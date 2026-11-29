@@ -1,5 +1,245 @@
 [
  {
+  "file": "Aburasoba-Nishio_dot.png",
+  "name": "東京油そば本舗 西尾店",
+  "subject": "「東京油そば本舗 西尾店」の看板と店舗入口",
+  "category": "店舗",
+  "caption": "大きな赤い「油」の文字が目印の油そば専門店",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:Aburasoba-Nishio.jpg"
+ },
+ {
+  "file": "Aichi-Prefectural-Kakujogaoka-High-School-1_dot.png",
+  "name": "愛知県立鶴城丘高等学校 正門（西尾市）",
+  "subject": "石造りの校門と赤茶色の鉄扉、背後の校舎",
+  "category": "名所",
+  "caption": "石柱と鉄扉が印象的な、歴史を感じる高校の正門。",
+  "license": "CC0",
+  "artist": "Evelyn-rose",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi-Prefectural-Kakujogaoka-High-School-1.jpg"
+ },
+ {
+  "file": "Aichi-Prefectural-Nishio-High-School-1_dot.png",
+  "name": "愛知県立西尾高等学校（西尾市）",
+  "subject": "西尾高校の校舎、ソテツの植え込み、創立100周年の横断幕",
+  "category": "名所",
+  "caption": "青空に映える西尾高校の校舎。創立100周年を迎える横断幕が掲げられている。",
+  "license": "CC0",
+  "artist": "Evelyn-rose",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi-Prefectural-Nishio-High-School-1.jpg"
+ },
+ {
+  "file": "Aichi-Prefectural-Nishio-High-School-2_dot.png",
+  "name": "愛知県立西尾高等学校 正門（西尾市）",
+  "subject": "西尾高校の石造りの門柱と赤茶色の門扉、奥に校舎",
+  "category": "名所",
+  "caption": "歴史を感じさせる石の門柱と赤茶色の門扉。西尾高校の正門。",
+  "license": "CC0",
+  "artist": "Evelyn-rose",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi-Prefectural-Nishio-High-School-2.jpg"
+ },
+ {
+  "file": "Aichi_Bank_Nishio_Branch_dot.png",
+  "name": "愛知銀行 西尾支店",
+  "subject": "愛知銀行の支店ビルと屋上看板、自転車の人",
+  "category": "店舗",
+  "caption": "赤い三角ロゴと赤レンガ調の外壁が目を引く銀行支店",
+  "license": "CC BY-SA 4.0",
+  "artist": "Suikotei",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Bank_Nishio_Branch.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260505_1532_dot.png",
+  "name": "名鉄西尾線 西尾駅のホーム",
+  "subject": "駅ホームの発車案内表示器（安城・名古屋方面／吉良吉田・蒲郡方面）",
+  "category": "乗り物",
+  "caption": "青い案内板に各駅停車と急行の行先が光るホーム",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260505_1532.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260505_1535_dot.png",
+  "name": "ヴェルサウォーク西尾（西尾市の商業施設）",
+  "subject": "緑色の大きな「Versa Walk」看板が付いた建物の屋上部分",
+  "category": "店舗",
+  "caption": "青空に映える緑のロゴが目印のショッピングモール。",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260505_1535.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260505_1540_dot.png",
+  "name": "ヴェルサウォーク西尾",
+  "subject": "versa walk（ヴェルサウォーク）の外壁ロゴ看板",
+  "category": "店舗",
+  "caption": "緑の葉をかたどったロゴが目立つ商業施設の外壁",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260505_1540.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260505_1543c_dot.png",
+  "name": "名鉄西尾線の車内（次駅 GN11 福地）",
+  "subject": "車内案内表示器（急行 吉良吉田行、次は福地）",
+  "category": "乗り物",
+  "caption": "次は福地と表示する、文字がくっきりした車内ディスプレイ",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260505_1543c.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260505_1547a_dot.png",
+  "name": "名鉄西尾線 福地駅（GN11）",
+  "subject": "名鉄福地駅の駅名標（壁掛け）",
+  "category": "その他",
+  "caption": "福地駅の駅名標。隣は西尾駅と上横須賀駅。",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260505_1547a.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260505_1547b_dot.png",
+  "name": "名鉄西尾線 福地駅（GN11）",
+  "subject": "名鉄福地駅の吊り下げ式駅名標",
+  "category": "その他",
+  "caption": "ホーム屋根から下がる福地駅の駅名標。錆びた梁が味を出している。",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260505_1547b.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260505_1551b_dot.png",
+  "name": "福地バス停（西尾市）",
+  "subject": "「福地 のりば」バス停標識のアップ",
+  "category": "その他",
+  "caption": "白地に赤帯の丸いバス停標識。形と文字がくっきりしている。",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260505_1551b.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260505_1551c_dot.png",
+  "name": "JAあいちエネルギー 西三河配送センター（西尾市）",
+  "subject": "JAあいちエネルギーの灯油配達タンクローリー（トヨタ・ダイナ）",
+  "category": "乗り物",
+  "caption": "「灯油 配達承り中」と書かれた白い小型ローリー。「危」マークが目立つ。",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260505_1551c.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260505_1552a_dot.png",
+  "name": "JAあいち西三河 西三河配送センター（西尾市）周辺",
+  "subject": "JAあいちエネルギーの灯油配達トラック（トヨタ ダイナ）",
+  "category": "乗り物",
+  "caption": "「灯油 配達承り中」の文字と黄色い「危」マークが目印の白い灯油配達トラック",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260505_1552a.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260505_1552c_dot.png",
+  "name": "丸山製麺の冷凍ラーメン自販機（西尾市）",
+  "subject": "冷凍ラーメン自販機「ヌードルツアーズ」のアップ",
+  "category": "食べ物",
+  "caption": "有名店の味が買える赤白デザインの冷凍ラーメン自販機",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260505_1552c.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260505_1553a_dot.png",
+  "name": "JA西三河の支店（西尾市内）",
+  "subject": "JAの平屋の店舗・支店建物と広い駐車場",
+  "category": "店舗",
+  "caption": "大きな屋根とガラス張りの壁が特徴の、青空の下のJA支店",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260505_1553a.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260505_1553b_dot.png",
+  "name": "西尾自動車学校（Nishio Drivers School）",
+  "subject": "西尾自動車学校の「仮免許練習中」看板",
+  "category": "その他",
+  "caption": "「抹茶より濃い教習」のキャッチコピーが目を引く、緑と黄色の自動車学校看板。",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260505_1553b.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260505_1556a_dot.png",
+  "name": "天竹神社（棉祖神社）／憩の農園（西尾市）",
+  "subject": "憩の農園・天竹神社（棉祖神社）の案内標識",
+  "category": "名所",
+  "caption": "緑地に白文字の道路案内標識。矢印は左を指し、天竹神社まで1.6km。",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260505_1556a.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260505_1556c_dot.png",
+  "name": "つばさ交通の車庫(西尾市周辺)",
+  "subject": "つばさ交通の観光バス(いすゞ ガーラ)の側面・前面",
+  "category": "乗り物",
+  "caption": "車体の青と黄色のラインが目を引くつばさ交通の大型観光バス",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260505_1556c.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260505_1556d_dot.png",
+  "name": "つばさ交通の車庫(西尾市周辺)",
+  "subject": "つばさ交通の観光バス(いすゞ ガーラ)と後方に並ぶバス",
+  "category": "乗り物",
+  "caption": "車庫に並ぶ白地に青・黄・緑のラインの観光バス",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260505_1556d.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260505_1557c_dot.png",
+  "name": "西尾市内の県道41号と県道12号が交わる交差点付近",
+  "subject": "青い案内標識（一色・幸田・碧南、県道41号と12号）",
+  "category": "その他",
+  "caption": "一色・幸田・碧南の方向を示す青い道路案内標識",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260505_1557c.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260505_1559b_dot.png",
+  "name": "西尾市斉藤町（県道41号西尾幸田線）",
+  "subject": "愛知県道41号の標識と「西尾幸田線」「西尾市斉藤町」の補助板",
+  "category": "その他",
+  "caption": "青い六角形の県道41号標識と西尾幸田線の路線名板",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260505_1559b.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260505_1600_dot.png",
+  "name": "西尾市の汚水マンホール(場所は特定できず)",
+  "subject": "木の模様のマンホールの蓋(汚水)",
+  "category": "その他",
+  "caption": "葉の茂る木を描いた汚水用マンホールの蓋",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260505_1600.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260505_1602a_dot.png",
+  "name": "炭火職人 うなみ(西尾市のうなぎ店)",
+  "subject": "黒い外壁の和風店舗「炭火職人 うなみ」",
+  "category": "店舗",
+  "caption": "黒い外壁に金色の看板が映える、うなぎ店の外観",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260505_1602a.jpg"
+ },
+ {
   "file": "Aichi_Nishio_c20260505_1602b_dot.png",
   "name": "炭火職人 うなみ（西尾市）。西尾は一色うなぎで知られる",
   "subject": "炭火焼うなぎ店「炭火職人 うなみ」の外観",
@@ -8,5 +248,365 @@
   "license": "CC BY-SA 4.0",
   "artist": "円周率３パーセント",
   "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260505_1602b.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260505_1603b_dot.png",
+  "name": "六万石くるりんバス「斉藤」バス停（西尾市）",
+  "subject": "くるりんバス「斉藤」バス停標識のアップ",
+  "category": "乗り物",
+  "caption": "ピンク地に抹茶やえびなどの西尾名物柄をあしらった、7番の丸型バス停標識",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260505_1603b.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260505_1603c_dot.png",
+  "name": "炭火職人 うなみ（西尾市）の別アングル（建物の側面・裏側）",
+  "subject": "「炭火職人」の看板を掲げた平屋の建物と白い軽トラック",
+  "category": "店舗",
+  "caption": "シャッターが並ぶグレーの建物。看板の「炭火職人」の文字が大きく見える",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260505_1603c.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260505_1604a_dot.png",
+  "name": "西尾市の庁舎・支所らしき建物（推定）",
+  "subject": "タイル張りの5階建て公共施設風の建物と駐車場",
+  "category": "その他",
+  "caption": "塔屋のある昭和風の庁舎ビル",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260505_1604a.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260505_1607b_dot.png",
+  "name": "愛知県立にしお特別支援学校",
+  "subject": "特別支援学校の校舎全景と手前の植え込み、オレンジ色のポール",
+  "category": "名所",
+  "caption": "青空の下で校舎の形がはっきり見える全景",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260505_1607b.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260505_1607c_dot.png",
+  "name": "愛知県立にしお特別支援学校",
+  "subject": "特別支援学校の校舎全景、青空、手前の道路とカラーコーン",
+  "category": "名所",
+  "caption": "空の青さが濃く、建物の輪郭と色のコントラストが最もはっきりした一枚",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260505_1607c.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260505_1608_dot.png",
+  "name": "田んぼ越しに見える白い大型の工場・倉庫風の建物",
+  "subject": "田んぼ越しに見える白い大型の工場・倉庫風の建物",
+  "category": "風景",
+  "caption": "青空と黄緑色の田んぼの前に建つ、白い箱形の建物。",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260505_1608.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260505_1610a_dot.png",
+  "name": "トタン壁に掲げられたYKKアルミサッシ・バルコニーの古い看板",
+  "subject": "トタン壁に掲げられたYKKアルミサッシ・バルコニーの古い看板",
+  "category": "店舗",
+  "caption": "赤いYKKの文字と青いカタカナが目立つレトロな看板。",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260505_1610a.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260505_1610b_dot.png",
+  "name": "小さな祠に祀られた赤い帽子とよだれかけの地蔵2体",
+  "subject": "小さな祠に祀られた赤い帽子とよだれかけの地蔵2体",
+  "category": "名所",
+  "caption": "花が供えられた、住宅脇の素朴な地蔵堂。",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260505_1610b.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260505_1610d_dot.png",
+  "name": "西尾市内の小さな神社境内（福地地区周辺と推定、神社名は不明）",
+  "subject": "神社の石鳥居としめ縄、奥に児童遊園",
+  "category": "名所",
+  "caption": "しめ縄を張った石鳥居と、奥に滑り台が見える境内。",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260505_1610d.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260505_1610e_dot.png",
+  "name": "西尾市内の小さな神社境内（福地地区周辺と推定、神社名は不明）",
+  "subject": "石鳥居、しめ縄、神社の社殿",
+  "category": "名所",
+  "caption": "青空の下の鳥居と瓦屋根の社殿。",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260505_1610e.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260505_1613_dot.png",
+  "name": "JA西三河 福地支店（西尾市）",
+  "subject": "JA西三河 福地支店の緑色の看板",
+  "category": "店舗",
+  "caption": "緑色の縦長看板が目を引くJA福地支店。",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260505_1613.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260505_1615_dot.png",
+  "name": "JA西三河(西尾市内の施設)",
+  "subject": "JA西三河の軽トラック(危険物運搬用タンク付き)",
+  "category": "乗り物",
+  "caption": "「危」マークとタンクを積んだJA西三河の白い小型トラック",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260505_1615.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260505_1616b_dot.png",
+  "name": "名鉄福地駅付近の踏切",
+  "subject": "自動車通行止めの道路標識",
+  "category": "その他",
+  "caption": "赤い輪に青い車、背後に踏切警報機が見える標識",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260505_1616b.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260505_1617_dot.png",
+  "name": "名鉄西尾線 福地駅",
+  "subject": "名鉄福地駅の駅舎",
+  "category": "名所",
+  "caption": "アーチ屋根と茶色いタイル壁が特徴の福地駅舎",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260505_1617.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260505_1618a_dot.png",
+  "name": "名鉄西尾線 福地駅",
+  "subject": "名鉄福地駅の駅名標（GN11）",
+  "category": "その他",
+  "caption": "ふくち。西尾と上横須賀の間にある駅名標。",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260505_1618a.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260505_1618c_dot.png",
+  "name": "名鉄西尾線 福地駅",
+  "subject": "名鉄福地駅の駅名標（GN11・壁掛け）",
+  "category": "その他",
+  "caption": "反対側ホームの福地駅名標。上横須賀方面と西尾方面が見える。",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260505_1618c.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260709_1455a_dot.png",
+  "name": "名鉄西尾線 吉良吉田駅",
+  "subject": "緑色の旧型電車の先頭車（蒲郡行き）",
+  "category": "乗り物",
+  "caption": "ツートンの緑が目を引くレトロな名鉄6000系電車",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260709_1455a.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260709_1456a_dot.png",
+  "name": "名鉄西尾線 吉良吉田駅",
+  "subject": "ホームから見た緑の電車の正面（普通 蒲郡行き・ワンマン）",
+  "category": "乗り物",
+  "caption": "青空の下、蒲郡行きのワンマン電車が停車中",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260709_1456a.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260709_1456b_dot.png",
+  "name": "名鉄西尾線 吉良吉田駅",
+  "subject": "緑色の電車の正面アップ（縦構図）",
+  "category": "乗り物",
+  "caption": "丸いライトと緑の2色塗装が特徴的な電車の顔",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260709_1456b.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260709_1456c_dot.png",
+  "name": "名鉄西尾線または蒲郡線の駅(西尾市内の駅と推定、駅名は不明)",
+  "subject": "名鉄の緑色の電車(普通 蒲郡行き)と駅ホーム",
+  "category": "乗り物",
+  "caption": "緑のレトロな電車が停まる、のどかなローカル駅の風景",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260709_1456c.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260709_1456d_dot.png",
+  "name": "名鉄蒲郡線の駅(西尾市内と推定、駅名は不明)",
+  "subject": "緑色の電車の正面アップ(普通 蒲郡 ワンマン表示)",
+  "category": "乗り物",
+  "caption": "丸いライトと2トーンの緑が目を引く電車の顔",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260709_1456d.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260709_1456e_dot.png",
+  "name": "名鉄蒲郡線の駅(西尾市内と推定、駅名は不明)",
+  "subject": "緑色の電車の正面アップ(普通 蒲郡 ワンマン表示)",
+  "category": "乗り物",
+  "caption": "ほぼ同じ構図の電車の顔。形がシンプルで絵にしやすい",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260709_1456e.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260709_1456f_dot.png",
+  "name": "名鉄蒲郡線の駅(西尾市内と推定、駅名は不明)",
+  "subject": "緑色の電車の斜め前からの全体像(車両番号8200付近)",
+  "category": "乗り物",
+  "caption": "ホームに停車中の緑の電車。編成の長さまで伝わる一枚",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260709_1456f.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260709_1457a_dot.png",
+  "name": "名鉄西尾線・蒲郡線の車内（ワンマン運転の車両）",
+  "subject": "電車内の自動両替器付き運賃箱",
+  "category": "乗り物",
+  "caption": "赤い「自動両替器付 運賃箱」の表示が目を引く、昔ながらの車内設備",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260709_1457a.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260709_1457b_dot.png",
+  "name": "名鉄西尾線・蒲郡線の車内（ワンマン運転の車両）",
+  "subject": "電車内の自動両替器付き運賃箱（別アングル）",
+  "category": "乗り物",
+  "caption": "灰色の箱と赤い表示板の対比がはっきりした、レトロな運賃箱",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260709_1457b.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_s20260610_1407a_dot.png",
+  "name": "名鉄西尾線 米津駅（西尾市）",
+  "subject": "駅名標「米津 YONEZU GN07」",
+  "category": "名所",
+  "caption": "白地にはっきりした文字とラインカラーの駅名標。",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_s20260610_1407a.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_s20260610_140941_dot.png",
+  "name": "米津駅バス停（西尾市コミュニティバス「くるりんバス」）／JA西三河 米津支店前",
+  "subject": "米津駅のくるりんバス停留所標識とJAの建物",
+  "category": "乗り物",
+  "caption": "丸い標識が目印のくるりんバス米津駅停留所。",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_s20260610_140941.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_s20260610_140956_dot.png",
+  "name": "JA西三河 米津支店",
+  "subject": "青いガラス張りのJA支店の建物",
+  "category": "店舗",
+  "caption": "青いガラスが目を引く、角のJA支店。",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_s20260610_140956.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_s20260610_141006_dot.png",
+  "name": "西尾信用金庫 米津支店（推定）",
+  "subject": "西尾信用金庫の建物（正面外観）",
+  "category": "店舗",
+  "caption": "黒い大きな庇が特徴的な信用金庫。ATMコーナーと駐車場が見える。",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_s20260610_141006.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_s20260610_141045_dot.png",
+  "name": "米津駅西交差点（名鉄西尾線 米津駅付近）",
+  "subject": "「米津駅西」の交差点名標識と信号機",
+  "category": "その他",
+  "caption": "青空に映える「米津駅西」の標識と青信号、事故多発地点の注意札。",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_s20260610_141045.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_s20260610_141325_dot.png",
+  "name": "パチンコ&スロット サンパレス（西尾市内）",
+  "subject": "パチンコ・スロット店「SUNPALACE」の外観と駐車場",
+  "category": "店舗",
+  "caption": "白い壁に金とグレーの渦模様が目立つパチンコ店。青空とのコントラストが鮮やか。",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_s20260610_141325.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_s20260610_141545_dot.png",
+  "name": "瓦屋根の日本家屋とたぬきの置物",
+  "subject": "瓦屋根の日本家屋とたぬきの置物",
+  "category": "その他",
+  "caption": "玄関先にたぬきの置物が立つ、黄土色の壁と黒い梁が印象的な古い日本家屋。",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_s20260610_141545.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_s20260610_141741_dot.png",
+  "name": "西尾警察署 米津交番（西尾市米津町）",
+  "subject": "米津交番と隣のファミリーマート",
+  "category": "名所",
+  "caption": "青空の下に建つ二階建ての「KOBAN」。看板と建物の形がはっきりしている",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_s20260610_141741.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_s20260610_141905_dot.png",
+  "name": "西尾市米津町八百目付近",
+  "subject": "電柱に付いた「米津八百目」の町名표示板",
+  "category": "風景",
+  "caption": "青空に映える青い町名板。形と色が単純でドット絵にしやすい",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_s20260610_141905.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_s20260610_142337_dot.png",
+  "name": "西尾市内の横浜家系ラーメン店（店名は確認できず）",
+  "subject": "赤鬼のイラスト入りの白い小皿と重ねた黒い皿",
+  "category": "店舗",
+  "caption": "「上から2枚目をご使用下さい」と書かれた赤鬼の小皿。卓上の薬味用の皿。",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_s20260610_142337.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_s20260610_142936_dot.png",
+  "name": "西尾市内の横浜家系ラーメン店（店名は確認できず）",
+  "subject": "家系ラーメン（のり・ほうれん草・チャーシュー・うずら卵）",
+  "category": "食べ物",
+  "caption": "黒い丼に入った豚骨醤油ラーメン。大きなのりとチャーシューが目を引く。",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_s20260610_142936.jpg"
  }
 ]

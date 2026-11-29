@@ -1,5 +1,15 @@
 [
  {
+  "file": "100Yen-House-Lemon-Nishio_dot.png",
+  "name": "100えんハウス レモン 西尾店",
+  "subject": "黄色いレモンのロゴ看板と赤レンガ調の外壁の100円ショップ",
+  "category": "店舗",
+  "caption": "レモンのロゴが目を引く、レンガ壁の100円ショップ。",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:100Yen-House-Lemon-Nishio.jpg"
+ },
+ {
   "file": "Aburasoba-Nishio_dot.png",
   "name": "東京油そば本舗 西尾店",
   "subject": "「東京油そば本舗 西尾店」の看板と店舗入口",
@@ -8,6 +18,36 @@
   "license": "CC BY-SA 4.0",
   "artist": "HQA02330",
   "source": "https://commons.wikimedia.org/wiki/File:Aburasoba-Nishio.jpg"
+ },
+ {
+  "file": "Adja-Nishio_dot.png",
+  "name": "神の教会アセンブリー（ADJA Japão Nishio）西尾教会",
+  "subject": "ポルトガル語の看板を掲げた白い2階建ての教会",
+  "category": "店舗",
+  "caption": "青空の下に建つ、看板が目印の四角い教会",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:Adja-Nishio.jpg"
+ },
+ {
+  "file": "Aichi-Kodomo-Kisya-station-002_dot.png",
+  "name": "愛知こどもの国（幸田町）のこども汽車駅",
+  "subject": "「こども汽車駅」の建物と動物の壁絵、植え込みの坂道",
+  "category": "名所",
+  "caption": "動物の絵が楽しい丘の上のこども汽車駅",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi-Kodomo-Kisya-station-002.jpg"
+ },
+ {
+  "file": "Aichi-Kodomo-no-kuni-LandTrain_dot.png",
+  "name": "愛知こどもの国（幸田町）のランドトレイン「はなのき」",
+  "subject": "白い蒸気機関車風のランドトレインと乗客",
+  "category": "乗り物",
+  "caption": "園内を走る白い機関車型のかわいいトレイン",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi-Kodomo-no-kuni-LandTrain.jpg"
  },
  {
   "file": "Aichi-Prefectural-Kakujogaoka-High-School-1_dot.png",
@@ -48,6 +88,16 @@
   "license": "CC BY-SA 4.0",
   "artist": "Suikotei",
   "source": "https://commons.wikimedia.org/wiki/File:Aichi_Bank_Nishio_Branch.jpg"
+ },
+ {
+  "file": "Aichi_Kariya_c20260509_1529_dot.png",
+  "name": "西尾信用金庫 刈谷支店。所在は刈谷市で西尾市外",
+  "subject": "西尾信用金庫のガラス張りの建物とキャッシュコーナー",
+  "category": "店舗",
+  "caption": "赤紫の縦看板が目立つ、西尾信用金庫のガラス張り支店",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Kariya_c20260509_1529.jpg"
  },
  {
   "file": "Aichi_Nishio_c20260505_1532_dot.png",
@@ -690,6 +740,56 @@
   "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_s20260610_150253.jpg"
  },
  {
+  "file": "Aichi_Pref_r-303_Heisaka_dot.png",
+  "name": "西尾市平坂町 平坂橋交差点(県道303号)",
+  "subject": "県道303号の案内標識と平坂橋の交差点",
+  "category": "風景",
+  "caption": "信号と県道303号・43号の青い標識が目立つ平坂橋の交差点",
+  "license": "CC0",
+  "artist": "Charidri",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Pref_r-303_Heisaka.JPG"
+ },
+ {
+  "file": "Aichi_Pref_r-309_312_Komi_dot.png",
+  "name": "西尾市巨海町（県道309号 刈宿住崎線／県道312号 荻原巨海線の交差点付近）",
+  "subject": "県道309号・312号の案内標識とセブンイレブンの看板",
+  "category": "店舗",
+  "caption": "県道309号と312号の標識、セブンイレブンの看板、大きな松と鉄塔が見える。",
+  "license": "CC0",
+  "artist": "Charidri",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Pref_r-309_%26_312_Komi.JPG"
+ },
+ {
+  "file": "Aichi_Pref_r-310_Kezoji_dot.png",
+  "name": "西尾市善明町（県道310号 花蔵寺花ノ木線）",
+  "subject": "県道310号の標識と田園地帯の直線道路",
+  "category": "風景",
+  "caption": "県道310号が田んぼの中をまっすぐ延びる、見通しのよい道。",
+  "license": "CC0",
+  "artist": "Charidri",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Pref_r-310_Kezoji.JPG"
+ },
+ {
+  "file": "Aichi_Pref_r-320_Nishihazu_dot.png",
+  "name": "西尾市(旧幡豆町)西幡豆の幸田幡豆線",
+  "subject": "県道320号(幸田幡豆線)の標識とカーブ、ガードレール、矢印看板",
+  "category": "風景",
+  "caption": "緑に囲まれた西幡豆の急カーブ。赤い矢印看板と六角形の標識がはっきり見える。",
+  "license": "CC0",
+  "artist": "Charidri",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Pref_r-320_Nishihazu.JPG"
+ },
+ {
+  "file": "Aichi_Pref_r-330_Bicycle_Track_dot.png",
+  "name": "並木道沿いの自転車道と青い自転車専用標識",
+  "subject": "並木道沿いの自転車道と青い自転車専用標識",
+  "category": "風景",
+  "caption": "ツツジと街路樹に囲まれた自転車道。青い丸標識が目印",
+  "license": "CC0",
+  "artist": "Charidri",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Pref_r-330_Bicycle_Track.JPG"
+ },
+ {
   "file": "Aichi_Prefectural_Isshiki_High_School_dot.png",
   "name": "愛知県立一色高等学校（西尾市一色町）",
   "subject": "校門と3階建ての校舎、庭木",
@@ -710,6 +810,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:Aichi_nishio_it.png"
  },
  {
+  "file": "Amida_Buddha_of_Konrenji_Temple_in_Nishio_city_Aichi_pref_Japan_3914326907__dot.png",
+  "name": "金蓮寺（西尾市）",
+  "subject": "蓮華座に座り光背を背負う阿弥陀如来坐像（正面）",
+  "category": "名所",
+  "caption": "正面から見た金蓮寺の阿弥陀如来像。シルエットがはっきりしてドット絵向き",
+  "license": "CC BY-SA 2.0",
+  "artist": "atsushi masegi",
+  "source": "https://commons.wikimedia.org/wiki/File:Amida_Buddha_of_Konrenji_Temple_in_Nishio_city,_Aichi_pref_Japan(3914326907).jpg"
+ },
+ {
   "file": "Amiyaki-tei-Yazone-Nishio_dot.png",
   "name": "あみやき亭 西尾矢曽根店（ファイル名より推定）",
   "subject": "焼肉店「あみやき亭」の建物と赤い看板、のぼり旗",
@@ -718,6 +828,16 @@
   "license": "CC BY-SA 4.0",
   "artist": "HQA02330",
   "source": "https://commons.wikimedia.org/wiki/File:Amiyaki-tei-Yazone-Nishio.jpg"
+ },
+ {
+  "file": "Ando-Securities-Nishio_dot.png",
+  "name": "安藤証券 西尾支店",
+  "subject": "安藤証券の店舗外観と青い看板",
+  "category": "店舗",
+  "caption": "ルーバー付きの近代的な建物と、青地に白文字の縦型看板が目印の証券会社。",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:Ando-Securities-Nishio.jpg"
  },
  {
   "file": "Anraku-ji_Nishio_2025-10_ac_2__dot.png",
@@ -750,6 +870,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:Anraku-ji_Nishio_bell_2025-10_ac_(6).jpg"
  },
  {
+  "file": "Apple-Auto-Network-Nishio_dot.png",
+  "name": "アップル 西尾店（中古車買取・販売）",
+  "subject": "アップル西尾店の外観と赤いのぼり、黒いオープンカー",
+  "category": "店舗",
+  "caption": "赤とグリーンの大きな看板と「買取」のぼりが目を引く車買取店。",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:Apple-Auto-Network-Nishio.jpg"
+ },
+ {
   "file": "BIGMOTOR-Nishio-Aichi_dot.png",
   "name": "ビッグモーター 西尾店（愛知県西尾市）",
   "subject": "ビッグモーター 西尾店の店舗外観と「BIG 車買取」看板",
@@ -768,6 +898,16 @@
   "license": "CC BY-SA 4.0",
   "artist": "Suikotei",
   "source": "https://commons.wikimedia.org/wiki/File:Bank_of_Nagoya_Nishio_Branch.jpg"
+ },
+ {
+  "file": "Bikkuri-Donkey-Nishio_dot.png",
+  "name": "びっくりドンキー 西尾店",
+  "subject": "びっくりドンキー西尾店の木造風外観と黄色いイチョウの木",
+  "category": "店舗",
+  "caption": "山小屋風の建物と黄色い文字の看板が特徴的なハンバーグレストラン。",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:Bikkuri-Donkey-Nishio.jpg"
  },
  {
   "file": "BroncoBilly-Nishio_dot.png",
@@ -1808,5 +1948,465 @@
   "license": "CC BY-SA 3.0",
   "artist": "Lincun at Japanese Wikipedia. Original file : here.",
   "source": "https://commons.wikimedia.org/wiki/File:Nishio_in_Aichi_Prefecture_Ja.svg"
+ },
+ {
+  "file": "Nishio_tea_plantations_2011-05_dot.png",
+  "name": "西尾の茶畑(抹茶の産地)",
+  "subject": "遮光棚が設けられた茶畑の畝",
+  "category": "農作物",
+  "caption": "丸く刈り込まれた茶の畝が並ぶ、西尾名産の抹茶の原料畑。緑の曲線がドット絵向き。",
+  "license": "CC BY-SA 3.0",
+  "artist": "At by At",
+  "source": "https://commons.wikimedia.org/wiki/File:Nishio_tea_plantations_2011-05.JPG"
+ },
+ {
+  "file": "OGIYA-Pachinko-Nishio_dot.png",
+  "name": "OGIYA 西尾店(パチンコ店)",
+  "subject": "OGIYAのロゴ看板とカラフルな店舗外観",
+  "category": "店舗",
+  "caption": "赤い大きなロゴと橙の円柱、カラフルな外壁が目を引く。色がはっきりしていてドット絵に向く。",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:OGIYA-Pachinko-Nishio.jpg"
+ },
+ {
+  "file": "On-Yasai-Nishio_dot.png",
+  "name": "温野菜 西尾店（西尾市）",
+  "subject": "しゃぶしゃぶ・すき焼き店「温野菜」の店舗外観と看板",
+  "category": "店舗",
+  "caption": "黄色い帯と大きな看板が目を引くしゃぶしゃぶ専門店",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:On-Yasai-Nishio.jpg"
+ },
+ {
+  "file": "RB-Nishio-eki-bus-stop-Ver2_dot.png",
+  "name": "西尾駅のバス停（六万石くるりんバス 市街地線）",
+  "subject": "青い小型コミュニティバスとバス停",
+  "category": "乗り物",
+  "caption": "西尾市のコミュニティバス「六万石くるりんバス」が停まる西尾駅のバス停。",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:RB-Nishio-eki-bus-stop-Ver2.jpg"
+ },
+ {
+  "file": "Rairaitei-Nishio_dot.png",
+  "name": "ラーメン 来来亭 西尾店",
+  "subject": "黄色い看板のラーメン店と駐車場",
+  "category": "店舗",
+  "caption": "黄色い看板が目印のラーメンチェーン、来来亭の西尾店。",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:Rairaitei-Nishio.jpg"
+ },
+ {
+  "file": "Ryusan-ji_Nishio_2025-06_ac_3__dot.png",
+  "name": "龍讃寺（西尾市）",
+  "subject": "装飾的な瓦屋根をのせた石の寺号碑「善徳山 龍讃寺」",
+  "category": "名所",
+  "caption": "渦巻く瓦飾りが目を引く龍讃寺の寺号碑",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Ryusan-ji_Nishio_2025-06_ac_(3).jpg"
+ },
+ {
+  "file": "Ryusan-ji_Nishio_bell_2025-06_ac_1__dot.png",
+  "name": "龍讃寺（西尾市）の鐘楼",
+  "subject": "鐘楼につり下げられた青銅の梵鐘（乳と蓮華紋の装飾あり）",
+  "category": "名所",
+  "caption": "緑青をまとった龍讃寺の梵鐘",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Ryusan-ji_Nishio_bell_2025-06_ac_(1).jpg"
+ },
+ {
+  "file": "Ryusan-ji_Nishio_bell_2025-06_ac_2__dot.png",
+  "name": "龍讃寺（西尾市）の鐘楼",
+  "subject": "鐘楼の梵鐘と撞木の綱（別角度）",
+  "category": "名所",
+  "caption": "綱が下がる龍讃寺の梵鐘を別の角度から撮影",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Ryusan-ji_Nishio_bell_2025-06_ac_(2).jpg"
+ },
+ {
+  "file": "Ryusan-ji_Nishio_bell_2025-06_ac_3__dot.png",
+  "name": "龍讃寺（西尾市）の梵鐘",
+  "subject": "鐘楼に吊るされた銅製の梵鐘（龍讃寺・銘文面）",
+  "category": "名所",
+  "caption": "乳と銘文が並ぶ龍讃寺の古い梵鐘",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Ryusan-ji_Nishio_bell_2025-06_ac_(3).jpg"
+ },
+ {
+  "file": "Ryusan-ji_Nishio_bell_2025-06_ac_4__dot.png",
+  "name": "龍讃寺（西尾市）の梵鐘",
+  "subject": "鐘楼に吊るされた梵鐘（銘文のない面・撞座つき）",
+  "category": "名所",
+  "caption": "撞座と乳が目を引く龍讃寺の梵鐘",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Ryusan-ji_Nishio_bell_2025-06_ac_(4).jpg"
+ },
+ {
+  "file": "SYABU-YO-Nishio-Aichi_dot.png",
+  "name": "しゃぶ葉 西尾店（西尾市）",
+  "subject": "しゃぶ葉の店舗外観と看板（食べ放題の料金表示）",
+  "category": "店舗",
+  "caption": "道路沿いの食べ放題しゃぶしゃぶ店「しゃぶ葉」",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:SYABU-YO-Nishio-Aichi.jpg"
+ },
+ {
+  "file": "Sansuitei-Nishio-Higashi_dot.png",
+  "name": "三水亭 西尾東店（うなぎ割烹 みかわ）",
+  "subject": "うなぎ料理店「三水亭」の外観",
+  "category": "店舗",
+  "caption": "雨に濡れた和風の二階建てで、手前に松の庭木がある鰻料理店。",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:Sansuitei-Nishio-Higashi.jpg"
+ },
+ {
+  "file": "Seigan-ji_Nishio_2024-05_ac_2__dot.png",
+  "name": "盛巌寺（西尾市、曹洞宗）",
+  "subject": "盛巌寺の山門と寺号石柱",
+  "category": "名所",
+  "caption": "反りのある瓦屋根と木造の門が目を引く曹洞宗の寺。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Seigan-ji_Nishio_2024-05_ac_(2).jpg"
+ },
+ {
+  "file": "Shin-Jidai-Nishio-Kamimachi_dot.png",
+  "name": "新時代 西尾上町店（ファイル名と看板の「新時代」表記からの推定）",
+  "subject": "焼き鳥居酒屋「新時代」の店舗外観（伝串50円の大看板と駐車場）",
+  "category": "店舗",
+  "caption": "「伝串50円」の巨大看板が目を引く、パリモチ鶏皮串の居酒屋。",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:Shin-Jidai-Nishio-Kamimachi.jpg"
+ },
+ {
+  "file": "Shinryu-ji_Nishio_small_bell_2026-06_ac_2__dot.png",
+  "name": "真龍寺（西尾市）の小鐘（ファイル名からの推定）",
+  "subject": "緑青をまとった青銅の梵鐘を下から見上げたアップ（乳と撞座の花文様）",
+  "category": "名所",
+  "caption": "釣り鐘の乳（突起）と花形の撞座がくっきり見える見上げアングル。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Shinryu-ji_Nishio_small_bell_2026-06_ac_(2).jpg"
+ },
+ {
+  "file": "Shinryu-ji_Nishio_small_bell_2026-06_ac_3__dot.png",
+  "name": "真龍寺（西尾市）の小鐘（ファイル名からの推定）",
+  "subject": "吊られた青銅の梵鐘の全体像（龍頭・乳・撞座）と中庭",
+  "category": "名所",
+  "caption": "龍頭から撞座まで全体が収まった、緑青色の古びた釣り鐘。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Shinryu-ji_Nishio_small_bell_2026-06_ac_(3).jpg"
+ },
+ {
+  "file": "Shufuku-ji_Nishio_2026-06_ac_1__dot.png",
+  "name": "西尾市・寿福寺（じゅふくじ）山門",
+  "subject": "寺の山門（瓦屋根の門と中に置かれた木のベンチ・テーブル）",
+  "category": "名所",
+  "caption": "鬼瓦をのせた木造の山門。門の下に休憩用のベンチがある。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Shufuku-ji_Nishio_2026-06_ac_(1).jpg"
+ },
+ {
+  "file": "Shufuku-ji_Nishio_bell_2026-06_ac_1__dot.png",
+  "name": "西尾市・寿福寺 梵鐘",
+  "subject": "「南無阿弥陀佛」と刻まれた梵鐘のアップ",
+  "category": "名所",
+  "caption": "乳（突起）と六字名号が目を引く青銅の釣鐘。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Shufuku-ji_Nishio_bell_2026-06_ac_(1).jpg"
+ },
+ {
+  "file": "Shufuku-ji_Nishio_bell_2026-06_ac_2__dot.png",
+  "name": "西尾市 周福寺（ファイル名より推定）の鐘",
+  "subject": "波板屋根の下に吊るされた梵鐘（乳と呼ばれる突起、縦帯、唐草風の池の間・駒の爪の文様）",
+  "category": "名所",
+  "caption": "緑青色の梵鐘。乳の粒々と堂々としたシルエットが目を引く",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Shufuku-ji_Nishio_bell_2026-06_ac_(2).jpg"
+ },
+ {
+  "file": "Shufuku-ji_Nishio_bell_2026-06_ac_3__dot.png",
+  "name": "西尾市 周福寺（ファイル名より推定）の鐘",
+  "subject": "梵鐘の側面。「南無釈迦牟尼佛」の銘と昭和の年号の刻字、蓮華文の撞座",
+  "category": "名所",
+  "caption": "「南無釈迦牟尼佛」の文字と丸い撞座が見える梵鐘",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Shufuku-ji_Nishio_bell_2026-06_ac_(3).jpg"
+ },
+ {
+  "file": "Steak-Asakuma-Nishio_dot.png",
+  "name": "ステーキのあさくま 西尾店",
+  "subject": "ステーキ＆ハンバーグ店「ステーキのあさくま」の外観",
+  "category": "店舗",
+  "caption": "急勾配の黒い屋根と赤い看板が目印のステーキ店",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:Steak-Asakuma-Nishio.jpg"
+ },
+ {
+  "file": "Sukiya-Nishio-Isshiki_dot.png",
+  "name": "すき家 西尾一色店",
+  "subject": "牛丼チェーン「すき家」の店舗外観と看板",
+  "category": "店舗",
+  "caption": "赤い看板が目立つドライブスルー付きの牛丼店",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:Sukiya-Nishio-Isshiki.jpg"
+ },
+ {
+  "file": "Tenjiku_shrine1_Nishio_Aichi._2018-09__dot.png",
+  "name": "天竺神社（西尾市）",
+  "subject": "石の鳥居としめ縄、拝殿、社号標、石灯籠",
+  "category": "名所",
+  "caption": "青空の下、石鳥居の奥に拝殿が見える天竺神社の参道",
+  "license": "CC BY-SA 4.0",
+  "artist": "Edotih Yno",
+  "source": "https://commons.wikimedia.org/wiki/File:Tenjiku_shrine1%EF%BC%88Nishio,_Aichi._2018-09%EF%BC%89.jpg"
+ },
+ {
+  "file": "Tenjiku_shrine2_Nishio_Aichi._2018-09__dot.png",
+  "name": "天竺神社 拝殿（西尾市）",
+  "subject": "神社の拝殿、狛犬、石灯籠",
+  "category": "名所",
+  "caption": "瓦屋根と木造の彫刻が印象的な拝殿を、狛犬が守る",
+  "license": "CC BY-SA 4.0",
+  "artist": "Edotih Yno",
+  "source": "https://commons.wikimedia.org/wiki/File:Tenjiku_shrine2%EF%BC%88Nishio,_Aichi._2018-09%EF%BC%89.jpg"
+ },
+ {
+  "file": "Tokai-Mazda-Nishio-eki-mae_dot.png",
+  "name": "東海マツダ 西尾駅前店",
+  "subject": "マツダ販売店の外観と駐車中の車",
+  "category": "店舗",
+  "caption": "曲線の建物が目印のマツダ販売店",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:Tokai-Mazda-Nishio-eki-mae.jpg"
+ },
+ {
+  "file": "Unagi-Sengokutei-Nishio_dot.png",
+  "name": "うなぎ屋「千石亭」（西尾市）と推定",
+  "subject": "瓦屋根の和風うなぎ店の外観、暖簾と「うなぎ」の幟",
+  "category": "店舗",
+  "caption": "瓦屋根と白い暖簾が目を引くうなぎ店。",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:Unagi-Sengokutei-Nishio.jpg"
+ },
+ {
+  "file": "Unagi-Yakiman-Nishio_dot.png",
+  "name": "焼鰻の店「やきまん」（西尾市）と推定",
+  "subject": "黒い外壁の店舗、「鰻」「焼鰻」の看板",
+  "category": "店舗",
+  "caption": "黒い壁に大きな「鰻」の文字が映える店構え。",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:Unagi-Yakiman-Nishio.jpg"
+ },
+ {
+  "file": "Yakiniku-Kalbi-Itcho-Nishio_dot.png",
+  "name": "焼肉カルビ一丁 西尾店",
+  "subject": "韓国風の瓦屋根と狛犬が目を引く焼肉店「カルビ一丁」",
+  "category": "店舗",
+  "caption": "黒毛和牛のぼりと石像が並ぶ和風焼肉店。",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:Yakiniku-Kalbi-Itcho-Nishio.jpg"
+ },
+ {
+  "file": "Yamada-Denki-Nishio_dot.png",
+  "name": "ヤマダデンキ 西尾店",
+  "subject": "赤い外観の家電量販店「YAMADA」と駐車場",
+  "category": "店舗",
+  "caption": "赤い大きなロゴが目立つ家電量販店。",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:Yamada-Denki-Nishio.jpg"
+ },
+ {
+  "file": "Yamanaka-Shimomachi-Nishio_dot.png",
+  "name": "ヤマナカ 下町店（西尾市）",
+  "subject": "スーパー「ヤマナカ」の店舗と駐車場、自転車置き場",
+  "category": "店舗",
+  "caption": "赤いYロゴの地域密着型スーパー。夜11時まで営業。",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:Yamanaka-Shimomachi-Nishio.jpg"
+ },
+ {
+  "file": "Yamatoya-Butsudan-Nishio_dot.png",
+  "name": "大和屋仏壇店（西尾市）",
+  "subject": "白い3階建ての仏壇店の建物と駐車場",
+  "category": "店舗",
+  "caption": "塔屋に「仏壇 ぶつだん」の看板を掲げた白い仏壇店",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:Yamatoya-Butsudan-Nishio.jpg"
+ },
+ {
+  "file": "Yoju-ji_Nishio_2026-06_ac_1__dot.png",
+  "name": "養寿寺（西尾市）",
+  "subject": "寺院の本堂（正面）",
+  "category": "名所",
+  "caption": "大きな瓦屋根と木造の柱が印象的な養寿寺の本堂",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Yoju-ji_Nishio_2026-06_ac_(1).jpg"
+ },
+ {
+  "file": "Yoju-ji_Nishio_2026-06_ac_2__dot.png",
+  "name": "養寿寺 鐘楼門（西尾市）",
+  "subject": "二層の鐘楼門",
+  "category": "名所",
+  "caption": "反り返る二重屋根が目を引く養寿寺の鐘楼門",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Yoju-ji_Nishio_2026-06_ac_(2).jpg"
+ },
+ {
+  "file": "Yoju-ji_Nishio_ac_1__dot.png",
+  "name": "養寿寺（西尾市）",
+  "subject": "養寿寺の本堂（斜め前から）",
+  "category": "名所",
+  "caption": "大きな瓦屋根が目を引く、重厚な寺の本堂",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Yoju-ji_Nishio_ac_(1).jpg"
+ },
+ {
+  "file": "Yoju-ji_Nishio_ac_2__dot.png",
+  "name": "養寿寺（西尾市）",
+  "subject": "養寿寺の本堂（正面）",
+  "category": "名所",
+  "caption": "正面から見た左右対称の入母屋造の本堂",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Yoju-ji_Nishio_ac_(2).jpg"
+ },
+ {
+  "file": "Yoju-ji_Nishio_ac_3__dot.png",
+  "name": "養寿寺（西尾市）",
+  "subject": "養寿寺の鐘楼門と本堂",
+  "category": "名所",
+  "caption": "二層の屋根を持つ鐘楼門と奥に見える本堂",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Yoju-ji_Nishio_ac_(3).jpg"
+ },
+ {
+  "file": "Yoroigabuchi_dot.png",
+  "name": "鎧ケ淵古戦場（西尾市）",
+  "subject": "「史跡 鎧ケ淵古戦場」の石碑と説明板、桜の咲く公園",
+  "category": "名所",
+  "caption": "桜と芝生が広がる史跡公園の石碑と案内板",
+  "license": "CC BY-SA 4.0",
+  "artist": "Bariston",
+  "source": "https://commons.wikimedia.org/wiki/File:Yoroigabuchi.jpg"
+ },
+ {
+  "file": "Yoroigahuchi_dot.png",
+  "name": "鎧ケ淵古戦場（西尾市）",
+  "subject": "「史跡 鎧ケ淵古戦場」と刻まれた御影石の石碑",
+  "category": "名所",
+  "caption": "芝生の中に立つ四角い石碑のシンプルな一枚",
+  "license": "CC BY-SA 3.0",
+  "artist": "GAVVA",
+  "source": "https://commons.wikimedia.org/wiki/File:Yoroigahuchi.jpg"
+ },
+ {
+  "file": "Zengyo-ji_Nishio_bell_2026-06_ac_1__dot.png",
+  "name": "善行寺（西尾市）の梵鐘",
+  "subject": "鐘楼の梵鐘（正面。「南無阿弥陀仏」の銘が側面に見える）",
+  "category": "名所",
+  "caption": "乳と波模様が目を引く、善行寺の釣鐘",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Zengyo-ji_Nishio_bell_2026-06_ac_(1).jpg"
+ },
+ {
+  "file": "Zengyo-ji_Nishio_bell_2026-06_ac_4__dot.png",
+  "name": "善行寺（西尾市）の梵鐘",
+  "subject": "鐘楼の梵鐘（境内側から）",
+  "category": "名所",
+  "caption": "境内から見上げる、どっしりした釣鐘と鐘楼",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Zengyo-ji_Nishio_bell_2026-06_ac_(4).jpg"
+ },
+ {
+  "file": "Zuigon-ji_Nishio_bell_2025-06_ac_1__dot.png",
+  "name": "隨蔵寺（西尾市）の梵鐘",
+  "subject": "鐘楼に吊るされた梵鐘（飛天と龍の浮彫、「南無阿弥陀仏」の文字）",
+  "category": "名所",
+  "caption": "飛天と龍の装飾が目を引く青銅の梵鐘",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Zuigon-ji_Nishio_bell_2025-06_ac_(1).jpg"
+ },
+ {
+  "file": "Zuigon-ji_Nishio_bell_2025-06_ac_3__dot.png",
+  "name": "隨蔵寺（西尾市）の梵鐘",
+  "subject": "鐘楼の梵鐘（「隨蔵寺」の文字と龍の浮彫、撞座）",
+  "category": "名所",
+  "caption": "寺名が刻まれた緑青色の梵鐘と龍の装飾",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Zuigon-ji_Nishio_bell_2025-06_ac_(3).jpg"
+ },
+ {
+  "file": "Zuigon-ji_Nishio_bell_2025-06_ac_4__dot.png",
+  "name": "瑞巌寺（西尾市）の鐘楼",
+  "subject": "鐘楼の梵鐘（全体）。飛天と龍のレリーフ、乳、撞座、銘文が見える",
+  "category": "名所",
+  "caption": "瑞巌寺の鐘楼に吊られた青緑色の梵鐘。飛天や龍の浮き彫りが美しい",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Zuigon-ji_Nishio_bell_2025-06_ac_(4).jpg"
+ },
+ {
+  "file": "Zuigon-ji_Nishio_bell_2025-06_ac_6__dot.png",
+  "name": "瑞巌寺（西尾市）の梵鐘",
+  "subject": "梵鐘の龍のレリーフのアップ",
+  "category": "名所",
+  "caption": "梵鐘の下部に刻まれた龍。シルエットがはっきりしている",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Zuigon-ji_Nishio_bell_2025-06_ac_(6).jpg"
+ },
+ {
+  "file": "伴五郎地蔵_dot.png",
+  "name": "伴五郎地蔵（ファイル名より推定。西尾市内の地蔵堂）",
+  "subject": "瓦屋根と木造の壁、格子戸を持つ小さな地蔵堂",
+  "category": "名所",
+  "caption": "田んぼのそばにたたずむ木造の小さなお堂。",
+  "license": "CC BY-SA 3.0",
+  "artist": "GAVVA",
+  "source": "https://commons.wikimedia.org/wiki/File:%E4%BC%B4%E4%BA%94%E9%83%8E%E5%9C%B0%E8%94%B5.jpg"
+ },
+ {
+  "file": "東条城_dot.png",
+  "name": "東条城跡（西尾市吉良町）",
+  "subject": "草地の丘に復元された木造の物見櫓と柵、小屋",
+  "category": "名所",
+  "caption": "青空の下にそびえる復元された城の櫓。",
+  "license": "CC BY-SA 3.0",
+  "artist": "GAVVA",
+  "source": "https://commons.wikimedia.org/wiki/File:%E6%9D%B1%E6%9D%A1%E5%9F%8E.jpg"
  }
 ]

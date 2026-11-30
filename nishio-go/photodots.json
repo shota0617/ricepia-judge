@@ -1660,6 +1660,26 @@
   "source": "https://commons.wikimedia.org/wiki/File:FB-Kirayoshida-eki-bus-stop.jpg"
  },
  {
+  "file": "FB-Kusu-mura-bus-stop_dot.png",
+  "name": "楠村バス停（西尾市、ふれんどバス）",
+  "subject": "ふれんどバスの「楠村」バス停標識",
+  "category": "乗り物",
+  "caption": "青空の下、緑縁の丸みあるバス停看板がくっきり目立つ一枚",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:FB-Kusu-mura-bus-stop.jpg"
+ },
+ {
+  "file": "FB-Matsukijima-bus-stop-Ver2_dot.png",
+  "name": "松木島バス停（西尾市、名鉄バス）",
+  "subject": "名鉄バスの「松木島」バス停（丸形標識）",
+  "category": "乗り物",
+  "caption": "赤白の丸い名鉄バス停が青空に映える、昔ながらの街並みの一枚",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:FB-Matsukijima-bus-stop-Ver2.jpg"
+ },
+ {
   "file": "FB-Nishi-konagi-bus-stop_dot.png",
   "name": "西尾市 ふれんどバス 西小椰バス停(幡豆地区)",
   "subject": "ふれんどバスの「西小椰」バス停標識と国道43号の標識",
@@ -1690,6 +1710,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:FB-Taihou-bashi-bus-stop-002.jpg"
  },
  {
+  "file": "FB-Terazu-futatsuya-bus-stop-Ver2_dot.png",
+  "name": "西尾市寺津町 寺津二ツ家バス停",
+  "subject": "名鉄バス「寺津二ツ家」バス停と道路・案内標識",
+  "category": "乗り物",
+  "caption": "赤い丸型の名鉄バス停標識が青空に映える、寺津の交差点そばの一枚。",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:FB-Terazu-futatsuya-bus-stop-Ver2.jpg"
+ },
+ {
   "file": "Flag_of_Nishio_Aichi.svg_dot.png",
   "name": "西尾市の市旗",
   "subject": "白地に赤い結びの市章を配した西尾市旗",
@@ -1708,6 +1738,16 @@
   "license": "CC BY-SA 4.0",
   "artist": "HQA02330",
   "source": "https://commons.wikimedia.org/wiki/File:French-Fries-Oneday-Fes-Isshiki.jpg"
+ },
+ {
+  "file": "FriendBus-Terazu-futatsuya-Bicycle-park_dot.png",
+  "name": "ふれんどバス 寺津・二ツ家付近の自転車置場",
+  "subject": "ふれんどバスの自転車置場の看板と黄色・緑のポール",
+  "category": "その他",
+  "caption": "黄色と緑のポールに囲まれた自転車置場の注意看板",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:FriendBus-Terazu-futatsuya-Bicycle-park.jpg"
  },
  {
   "file": "Fugetsudo_Kashiho_ac_dot.png",
@@ -1818,6 +1858,16 @@
   "license": "Public domain",
   "artist": "GAVVA",
   "source": "https://commons.wikimedia.org/wiki/File:Futaiin.jpg"
+ },
+ {
+  "file": "Ganjo-ji_Komi_ac_3__dot.png",
+  "name": "願成寺（西尾市小松島町付近、三河新四国霊場の札所）",
+  "subject": "願成寺の山門と「五十八番」の石標",
+  "category": "名所",
+  "caption": "瓦屋根が特徴的な願成寺の山門と札所の石標",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Ganjo-ji_Komi_ac_(3).jpg"
  },
  {
   "file": "Ganjo-ji_onigawara_ac_1__dot.png",
@@ -2040,6 +2090,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:Hazu-jinja_(Nishio),_torii.jpg"
  },
  {
+  "file": "Hazu_shrine1_dot.png",
+  "name": "羽豆神社（西尾市吉良町／幡豆町の羽豆岬周辺ではなく幡豆の神社）",
+  "subject": "社殿と石灯籠が並ぶ神社の境内",
+  "category": "名所",
+  "caption": "石灯籠と玉垣が並ぶ幡豆神社の正面参道と拝殿",
+  "license": "CC BY-SA 4.0",
+  "artist": "Bariston",
+  "source": "https://commons.wikimedia.org/wiki/File:Hazu_shrine1.jpg"
+ },
+ {
   "file": "Hazu_town_office_101013_dot.png",
   "name": "旧幡豆町役場（西尾市幡豆総合支所）",
   "subject": "3階建ての役場庁舎と駐車場の車",
@@ -2108,6 +2168,16 @@
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Hosen-ji_Kira_2026-06_ac_(1).jpg"
+ },
+ {
+  "file": "Hoshu-in_3__dot.png",
+  "name": "宝珠院（西尾市）の境内",
+  "subject": "石塔（宝塔）と背後の瓦屋根の堂",
+  "category": "名所",
+  "caption": "青空にそびえる石塔と瓦屋根が映える宝珠院の境内風景。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Hoshu-in_(3).jpg"
  },
  {
   "file": "Hoshu-in_4__dot.png",
@@ -2250,6 +2320,26 @@
   "source": "https://commons.wikimedia.org/wiki/File:Imagawahassho.jpg"
  },
  {
+  "file": "Inariyama_Tea_Garden_Park_ac_2__dot.png",
+  "name": "稲荷山茶園公園（西尾市）",
+  "subject": "石灯籠、冬枯れの木、石碑、奥に小さな祠",
+  "category": "名所",
+  "caption": "茶畑を見渡す高台に立つ石灯籠と石碑",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Inariyama_Tea_Garden_Park_ac_(2).jpg"
+ },
+ {
+  "file": "Inariyama_Tea_Garden_Park_ac_3__dot.png",
+  "name": "稲荷山茶園公園（西尾市）",
+  "subject": "「金石神社茶園」と刻まれた石碑、茶の木、冬枯れの木",
+  "category": "名所",
+  "caption": "茶の木に囲まれて立つ「金石神社茶園」の石碑",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Inariyama_Tea_Garden_Park_ac_(3).jpg"
+ },
+ {
   "file": "International-Christian-Community-Terazu-Nishio_dot.png",
   "name": "International Christian Community(西尾市寺津町周辺の教会)",
   "subject": "白い十字架の大きな黒看板",
@@ -2330,6 +2420,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:Isshikihasshou.jpg"
  },
  {
+  "file": "Iwase_Bunko_Library1_dot.png",
+  "name": "西尾市岩瀬文庫（旧書庫）",
+  "subject": "赤レンガ造りの洋風建築と大きな木、玄関前の石段と胸像",
+  "category": "名所",
+  "caption": "赤レンガと石の装飾が映える、岩瀬文庫の歴史ある旧書庫",
+  "license": "CC0",
+  "artist": "At by At",
+  "source": "https://commons.wikimedia.org/wiki/File:Iwase_Bunko_Library1.JPG"
+ },
+ {
   "file": "Iwase_Bunko_Library_old_book_storage_ac_dot.png",
   "name": "西尾市岩瀬文庫の旧書庫",
   "subject": "赤レンガ造りの旧書庫（2階建て・石造りの玄関ポーチ付き）",
@@ -2378,6 +2478,46 @@
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Jisso-ji_Nishio_ac_(1).jpg"
+ },
+ {
+  "file": "Jisso-ji_hojo_ac_1__dot.png",
+  "name": "実相寺（西尾市）の方丈",
+  "subject": "大きな屋根を持つ木造の方丈と案内板",
+  "category": "名所",
+  "caption": "どっしりした屋根が目を引く寺院の方丈",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Jisso-ji_hojo_ac_(1).jpg"
+ },
+ {
+  "file": "Jisso-ji_hojo_ac_3__dot.png",
+  "name": "実相寺（西尾市）方丈の梵鐘",
+  "subject": "軒下に吊るされた青銅製の梵鐘",
+  "category": "名所",
+  "caption": "緑青を帯びた古い釣鐘。形が単純でドット絵向き。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Jisso-ji_hojo_ac_(3).jpg"
+ },
+ {
+  "file": "Jisso-ji_shakado_ac_1__dot.png",
+  "name": "実相寺（西尾市）釈迦堂",
+  "subject": "釈迦堂（宝形造の木造仏堂）と木柵",
+  "category": "名所",
+  "caption": "どっしりした屋根と宝珠が目を引く釈迦堂。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Jisso-ji_shakado_ac_(1).jpg"
+ },
+ {
+  "file": "Jisso-ji_shakado_ac_3__dot.png",
+  "name": "実相寺 釈迦堂（西尾市）",
+  "subject": "松に囲まれた実相寺の釈迦堂（入母屋の檜皮葺風の大屋根と木柵）",
+  "category": "名所",
+  "caption": "松の緑と大屋根が印象的な、青空に映える古い釈迦堂。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Jisso-ji_shakado_ac_(3).jpg"
  },
  {
   "file": "Jisso-ji_temple_bell_ac_3__dot.png",
@@ -2478,6 +2618,16 @@
   "license": "CC BY-SA 4.0",
   "artist": "HQA02330",
   "source": "https://commons.wikimedia.org/wiki/File:Joyfull-restaurant-Isshiki-Nishio.jpg"
+ },
+ {
+  "file": "Kagakuji_dot.png",
+  "name": "嘉岳寺（西尾市）",
+  "subject": "瓦屋根の木造本堂と松、庭の砂利道",
+  "category": "名所",
+  "caption": "松に囲まれた落ち着きのある寺の本堂",
+  "license": "CC BY-SA 4.0",
+  "artist": "Bariston",
+  "source": "https://commons.wikimedia.org/wiki/File:Kagakuji.jpg"
  },
  {
   "file": "Kaizo-ji_Kira_2026-06_ac_3__dot.png",
@@ -2740,6 +2890,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:Konrenji_Temple_in_Nishio_city,_Aichi_pref_Japan(3914298293).jpg"
  },
  {
+  "file": "Konrenji_dot.png",
+  "name": "金蓮寺（西尾市）の弥陀堂",
+  "subject": "檜皮葺の古い木造仏堂と周囲の木々、青空",
+  "category": "名所",
+  "caption": "青空の下にたたずむ、反り屋根の古い弥陀堂",
+  "license": "CC BY-SA 4.0",
+  "artist": "Bariston",
+  "source": "https://commons.wikimedia.org/wiki/File:Konrenji.jpg"
+ },
+ {
   "file": "Kozen-ji_enmado_2024-06_ac_2__dot.png",
   "name": "幡豆の善明寺ではなく、松平家ゆかりの寺（例：西尾市の広泉寺閻魔堂）",
   "subject": "「康」の字の紋がある寺院の屋根の鬼瓦",
@@ -2748,6 +2908,16 @@
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Kozen-ji_enmado_2024-06_ac_(2).jpg"
+ },
+ {
+  "file": "Kozen-ji_hondo_2024-06_ac_1__dot.png",
+  "name": "光善寺（西尾市）本堂（推定）",
+  "subject": "寺の本堂とイチョウ・常緑樹",
+  "category": "名所",
+  "caption": "青空の下、白壁と黒瓦の本堂が堂々と建つ。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Kozen-ji_hondo_2024-06_ac_(1).jpg"
  },
  {
   "file": "Kozenji_Nishio_01_dot.png",
@@ -2868,6 +3038,36 @@
   "license": "CC BY-SA 4.0",
   "artist": "HQA02330",
   "source": "https://commons.wikimedia.org/wiki/File:MT-Hekikai-furui-station-name-board-002.jpg"
+ },
+ {
+  "file": "MT-Higashi-Hazu-a-train_dot.png",
+  "name": "名鉄蒲郡線 東幡豆駅（推定）",
+  "subject": "駅に停車中の赤いワンマン電車",
+  "category": "乗り物",
+  "caption": "青空の下、ホームに停まる赤い名鉄電車",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Higashi-Hazu-a-train.jpg"
+ },
+ {
+  "file": "MT-Higashi-hazu-station-platform-002_dot.png",
+  "name": "名鉄蒲郡線 東幡豆駅のホーム（西尾市）",
+  "subject": "赤い屋根のホームと乗車駅証明書発行機",
+  "category": "名所",
+  "caption": "赤い屋根と黄色い点字ブロックが続く、のどかなローカル駅のホーム。",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Higashi-hazu-station-platform-002.jpg"
+ },
+ {
+  "file": "MT-Higashi_Hazu_Station-Building_1_dot.png",
+  "name": "東幡豆駅の駅舎(名鉄蒲郡線・幡豆)",
+  "subject": "赤茶色のトタン屋根の古い駅舎と赤いポスト",
+  "category": "名所",
+  "caption": "さびた赤屋根と赤いポストが目を引く、昭和の雰囲気の小さな駅舎。",
+  "license": "CC BY-SA 4.0",
+  "artist": "ButuCC",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Higashi_Hazu_Station-Building_1.jpg"
  },
  {
   "file": "MT-Higashi_Hazu_Station-Platform_1_dot.png",

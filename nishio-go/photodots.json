@@ -3650,6 +3650,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:MT-Kira-Yoshida-station-name-board-Nishio-line-002.jpg"
  },
  {
+  "file": "MT-Kira-Yoshida-ticket_dot.png",
+  "name": "吉良吉田駅(名鉄西尾線・蒲郡線の接続駅・西尾市)",
+  "subject": "名鉄 吉良吉田駅の300円区間の切符",
+  "category": "乗り物",
+  "caption": "吉良吉田駅発の名鉄切符。太い文字と矢印で形がはっきりしている",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Kira-Yoshida-ticket.jpg"
+ },
+ {
   "file": "MT-Kira_Yoshida-train-Gamagori-Line_dot.png",
   "name": "名鉄蒲郡線 吉良吉田駅（西尾市）",
   "subject": "ホームに停車中の赤い名鉄電車",
@@ -4170,6 +4180,36 @@
   "source": "https://commons.wikimedia.org/wiki/File:MT-Yonezu-station-name-board.jpg"
  },
  {
+  "file": "MT-Yonezu-ticket_dot.png",
+  "name": "米津駅(名鉄西尾線・西尾市)",
+  "subject": "名鉄 米津駅の170円区間の切符",
+  "category": "乗り物",
+  "caption": "米津駅発の名鉄切符。シンプルで文字が読みやすい",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Yonezu-ticket.jpg"
+ },
+ {
+  "file": "MT-Yonezu_Station-Building_for_Nishio_dot.png",
+  "name": "名鉄西尾線 米津駅（西尾市）",
+  "subject": "名鉄米津駅の駅舎（看板「米津駅」、踏切と柵）",
+  "category": "名所",
+  "caption": "白とレンガ調の外壁が目を引く、踏切そばの小さな駅舎",
+  "license": "CC BY-SA 4.0",
+  "artist": "ButuCC",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Yonezu_Station-Building_for_Nishio.JPG"
+ },
+ {
+  "file": "MTB-Fukuchi-bus-stop-2_dot.png",
+  "name": "福地駅バス停（西尾市・六万石くるりんバス）",
+  "subject": "福地駅のバス停標識（名鉄東部交通バスとくるりんバス）",
+  "category": "乗り物",
+  "caption": "西尾城のイラスト入り、くるりんバスの丸いバス停標識",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MTB-Fukuchi-bus-stop-2.jpg"
+ },
+ {
   "file": "MTB-Fukuchi-bus-stop_dot.png",
   "name": "福地バス停(西尾市)",
   "subject": "名鉄東部交通バス「福地」のバス停標識",
@@ -4268,6 +4308,16 @@
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Matsukijima_Community_Center_ac.jpg"
+ },
+ {
+  "file": "Matsukijima_Kyoei-ji_ac_2__dot.png",
+  "name": "松木島の教栄寺（西尾市）",
+  "subject": "親鸞聖人と弟子の石像三体、説明の石碑、石灯籠",
+  "category": "名所",
+  "caption": "親鸞聖人とお弟子の石像が並び、黒い石碑に由来が刻まれている。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Matsukijima_Kyoei-ji_ac_(2).jpg"
  },
  {
   "file": "Matsukijima_Post_Office_ac_dot.png",
@@ -4570,6 +4620,26 @@
   "source": "https://commons.wikimedia.org/wiki/File:Menya-Kokoro-Nishio.jpg"
  },
  {
+  "file": "Mikawa_Isshiki_Suwa-jinja_Shrine_ac_1__dot.png",
+  "name": "三河一色諏訪神社(西尾市一色町)",
+  "subject": "神社の石の鳥居と参道、奥に拝殿",
+  "category": "名所",
+  "caption": "青空に映える白い鳥居と石灯籠。形がはっきりしていてドット絵向き",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Mikawa_Isshiki_Suwa-jinja_Shrine_ac_(1).jpg"
+ },
+ {
+  "file": "Mikawa_Isshiki_Suwa-jinja_Shrine_ac_2__dot.png",
+  "name": "三河一色諏訪神社（西尾市一色町）",
+  "subject": "諏訪神社の拝殿（入母屋造の瓦屋根と木造の社殿、賽銭箱）",
+  "category": "名所",
+  "caption": "青空に映える瓦屋根と彫刻が美しい諏訪神社の拝殿",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Mikawa_Isshiki_Suwa-jinja_Shrine_ac_(2).jpg"
+ },
+ {
   "file": "Mikawaya-Isshiki-Nishio_dot.png",
   "name": "スーパーマーケット Mikawaya 一色店(西尾市一色町)",
   "subject": "スーパーマーケット「Mikawaya」の入口の大きな看板と野菜のイラスト、自転車",
@@ -4608,6 +4678,16 @@
   "license": "CC BY-SA 4.0",
   "artist": "HQA02330",
   "source": "https://commons.wikimedia.org/wiki/File:Mister-Donut-Nishio.jpg"
+ },
+ {
+  "file": "Mitsurugi-hachimangu_ac_2__dot.png",
+  "name": "御剱八幡宮（西尾市）",
+  "subject": "茅葺き風の屋根の神社の門と両脇の赤茶色の狛犬",
+  "category": "名所",
+  "caption": "狛犬が両脇を守る、古い木造の社門",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Mitsurugi-hachimangu_ac_(2).jpg"
  },
  {
   "file": "Mitsurugi-hachimangu_komainu_ac_1__dot.png",
@@ -4658,6 +4738,26 @@
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Muryoju-ji_Heisaka_ac_(1).jpg"
+ },
+ {
+  "file": "Muryoju-ji_Heisaka_ac_2__dot.png",
+  "name": "無量寿寺（西尾市平坂町）",
+  "subject": "櫓付きの和風建物と松",
+  "category": "名所",
+  "caption": "黒い板壁と瓦屋根の小さな櫓が目を引く、松に囲まれた寺の建物。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Muryoju-ji_Heisaka_ac_(2).jpg"
+ },
+ {
+  "file": "Muryoju-ji_Heisaka_ac_3__dot.png",
+  "name": "無量寿寺 鐘楼（西尾市平坂町）",
+  "subject": "石積みの台座に建つ鐘楼",
+  "category": "名所",
+  "caption": "反り返る大きな屋根と彫刻が印象的な、石の基壇に載る鐘楼。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Muryoju-ji_Heisaka_ac_(3).jpg"
  },
  {
   "file": "Myoman-ji_Nishio_ac_1__dot.png",

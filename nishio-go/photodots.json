@@ -3330,6 +3330,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:MT-Mikawa_Toba_Station-Railway_Signal.jpg"
  },
  {
+  "file": "MT-Mikawa_Toba_Station-Signboard_dot.png",
+  "name": "名鉄蒲郡線 三河鳥羽駅(西尾市)",
+  "subject": "三河鳥羽駅の駅名看板と方面案内板、踏切脇の柵",
+  "category": "名所",
+  "caption": "MEITETSUのロゴが入った「三河鳥羽駅」の駅名看板と方面案内",
+  "license": "CC BY-SA 4.0",
+  "artist": "ButuCC",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Mikawa_Toba_Station-Signboard.jpg"
+ },
+ {
   "file": "MT-Minami-sakurai-station-board_dot.png",
   "name": "名鉄西尾線 南桜井駅（所在は安城市。西尾線の隣接駅として使用）",
   "subject": "南桜井駅の駅名標（GN06）",
@@ -3370,6 +3380,66 @@
   "source": "https://commons.wikimedia.org/wiki/File:MT-Nishi-Ishiki-Station-parking.jpg"
  },
  {
+  "file": "MT-Nishi-hazu-a-train_dot.png",
+  "name": "名鉄蒲郡線 西幡豆駅（西尾市）",
+  "subject": "名鉄の赤い電車と屋根付きホーム",
+  "category": "乗り物",
+  "caption": "青空の下、西幡豆駅に停車する真っ赤なワンマン電車",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Nishi-hazu-a-train.jpg"
+ },
+ {
+  "file": "MT-Nishi-hazu-board_dot.png",
+  "name": "名鉄蒲郡線 西幡豆駅（西尾市）",
+  "subject": "西幡豆駅の駅名標",
+  "category": "名所",
+  "caption": "GN15 西幡豆と書かれた駅名標",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Nishi-hazu-board.jpg"
+ },
+ {
+  "file": "MT-Nishi-hazu-station-platform-002_dot.png",
+  "name": "名鉄蒲郡線 西幡豆駅",
+  "subject": "ホームにある乗車駅証明書発行機と赤い屋根",
+  "category": "名所",
+  "caption": "ホームの中央に立つ乗車駅証明書発行機。",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Nishi-hazu-station-platform-002.jpg"
+ },
+ {
+  "file": "MT-Nishi-hazu-station-platform-005_dot.png",
+  "name": "名鉄蒲郡線 西幡豆駅(推定。ファイル名より)",
+  "subject": "ホームに停車中の赤い電車(普通 蒲郡行き、にしがま号)",
+  "category": "乗り物",
+  "caption": "正面の赤白カラーとホーム屋根がくっきり見える蒲郡行きの電車",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Nishi-hazu-station-platform-005.jpg"
+ },
+ {
+  "file": "MT-Nishi-hazu-station-platform-006_dot.png",
+  "name": "名鉄蒲郡線 西幡豆駅(推定。ファイル名より)",
+  "subject": "ホームに停車中の赤い電車と歩く乗客(普通 蒲郡行き)",
+  "category": "乗り物",
+  "caption": "青空の下、蒲郡行きの赤い電車がホームに停まっている",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Nishi-hazu-station-platform-006.jpg"
+ },
+ {
+  "file": "MT-Nishi-hazu-station-toilet-Ver2_dot.png",
+  "name": "名鉄蒲郡線 西幡豆駅のトイレ(推定。ファイル名より)",
+  "subject": "青い仮設トイレ2基と奥の駅ホーム",
+  "category": "その他",
+  "caption": "駅の敷地に置かれた青い仮設トイレ",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Nishi-hazu-station-toilet-Ver2.jpg"
+ },
+ {
   "file": "MT-Nishi-hazu-station-toilet_dot.png",
   "name": "西幡豆駅のホームのトイレ",
   "subject": "ホーム脇の小さな「お手洗」小屋と手洗い台、踏切の遮断機",
@@ -3378,6 +3448,36 @@
   "license": "CC BY-SA 4.0",
   "artist": "HQA02330",
   "source": "https://commons.wikimedia.org/wiki/File:MT-Nishi-hazu-station-toilet.jpg"
+ },
+ {
+  "file": "MT-Nishi-hazu-station-waiting-room-002_dot.png",
+  "name": "名鉄蒲郡線 西幡豆駅(西尾市)",
+  "subject": "西幡豆駅の待合所とトイレ棟",
+  "category": "名所",
+  "caption": "赤い屋根の木造待合所と茶色いトイレ棟が並ぶ西幡豆駅のホーム前",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Nishi-hazu-station-waiting-room-002.jpg"
+ },
+ {
+  "file": "MT-Nishi_Hazu_Station-Platform_3_dot.png",
+  "name": "名鉄西幡豆駅（西尾市）",
+  "subject": "西幡豆駅の駅名看板と赤い屋根のホーム",
+  "category": "名所",
+  "caption": "駅名看板が大きく写る西幡豆駅の入口付近",
+  "license": "CC BY-SA 4.0",
+  "artist": "ButuCC",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Nishi_Hazu_Station-Platform_3.jpg"
+ },
+ {
+  "file": "MT-Nishi_Hazu_Station-Platform_dot.png",
+  "name": "名鉄西幡豆駅のホーム（西尾市）",
+  "subject": "赤い屋根のホームと線路",
+  "category": "風景",
+  "caption": "黄色い点字ブロックと赤い屋根が目立つ",
+  "license": "CC BY-SA 4.0",
+  "artist": "ButuCC",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Nishi_Hazu_Station-Platform.jpg"
  },
  {
   "file": "MT-Nishio-Fukuchi-elevated-zone_dot.png",
@@ -3538,6 +3638,46 @@
   "license": "CC BY-SA 4.0",
   "artist": "HQA02330",
   "source": "https://commons.wikimedia.org/wiki/File:MT-Sakuramachi-mae-station-name-board.jpg"
+ },
+ {
+  "file": "MT-Sakuramachi-mae-station-platform_dot.png",
+  "name": "名鉄西尾線 桜町前駅（西尾市）",
+  "subject": "駅ホームに停車中の赤い名鉄電車と屋根付きホーム",
+  "category": "乗り物",
+  "caption": "青空の下、ホームに停まる赤い名鉄電車",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Sakuramachi-mae-station-platform.jpg"
+ },
+ {
+  "file": "MT-Shin-anjo-0-sign_dot.png",
+  "name": "名鉄西尾線 新安城駅（安城市）の起点0キロポスト",
+  "subject": "線路の終端付近に停まる赤い電車の先頭部と「0」キロポスト",
+  "category": "乗り物",
+  "caption": "西尾線の起点・0キロ地点に立つ赤い電車",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Shin-anjo-0-sign.jpg"
+ },
+ {
+  "file": "MT-Shin-anjo-station-name-board-Ver2_dot.png",
+  "name": "名鉄 新安城駅（安城市。西尾線の起点駅で、西尾市の場所ではない）",
+  "subject": "名鉄 新安城駅の駅名標（NH17、牛田・宇頭・北安城の隣駅表示つき）",
+  "category": "その他",
+  "caption": "名鉄西尾線の起点、新安城駅の駅名標",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Shin-anjo-station-name-board-Ver2.jpg"
+ },
+ {
+  "file": "MT-Shin-anjo-station-name-board_dot.png",
+  "name": "名鉄 新安城駅（安城市。西尾線の起点駅で、西尾市の場所ではない）",
+  "subject": "ホームに立つ新安城駅の駅名標（NH17）と背後の線路",
+  "category": "その他",
+  "caption": "ホームから見た新安城駅の駅名標",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Shin-anjo-station-name-board.jpg"
  },
  {
   "file": "MT-Yonezu-station-name-board-002_dot.png",
@@ -3750,6 +3890,36 @@
   "source": "https://commons.wikimedia.org/wiki/File:Meitetsu_3609_at_Nishio_Station.jpg"
  },
  {
+  "file": "Meitetsu_6000_series_at_Kira_Yoshida_Station_dot.png",
+  "name": "名鉄西尾線・吉良吉田駅",
+  "subject": "赤い名鉄6000系電車(蒲郡行き・ワンマン)と駅ホーム",
+  "category": "乗り物",
+  "caption": "吉良吉田駅2番線に停車する真っ赤な名鉄6000系",
+  "license": "CC BY-SA 4.0",
+  "artist": "Suikotei",
+  "source": "https://commons.wikimedia.org/wiki/File:Meitetsu_6000_series_at_Kira_Yoshida_Station.jpg"
+ },
+ {
+  "file": "Meitetsu_6210_at_Kira_Yoshida_Station_dot.png",
+  "name": "名鉄西尾線・吉良吉田駅",
+  "subject": "赤い名鉄6210形電車(普通・吉良吉田行き)と駅ホーム",
+  "category": "乗り物",
+  "caption": "ヤシの木が見える吉良吉田駅に停まる赤い名鉄電車",
+  "license": "CC BY-SA 4.0",
+  "artist": "Suikotei",
+  "source": "https://commons.wikimedia.org/wiki/File:Meitetsu_6210_at_Kira_Yoshida_Station.jpg"
+ },
+ {
+  "file": "Meitetsu_Express_3500_series_2_dot.png",
+  "name": "名鉄西尾線・蒲郡線の吉良吉田方面(吉良吉田駅は西尾市)",
+  "subject": "名鉄3500系の赤い電車(急行 吉良吉田行き)",
+  "category": "乗り物",
+  "caption": "赤い車体が目立つ、吉良吉田行きの名鉄急行",
+  "license": "CC BY-SA 4.0",
+  "artist": "ButuCC",
+  "source": "https://commons.wikimedia.org/wiki/File:Meitetsu_Express_3500_series_2.JPG"
+ },
+ {
   "file": "Meitetsu_Express_3500_series_dot.png",
   "name": "名鉄西尾線・矢作川橋梁付近（西尾市）と推定",
   "subject": "鉄橋を走る赤い名鉄3500系の急行電車",
@@ -3780,6 +3950,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:Meitetsu_Gamag%C5%8Dri_Line_6000_series_(6009F_Revival_painting)_2.jpg"
  },
  {
+  "file": "Meitetsu_Gamagōri_Line_6000_series_6010F_Revival_painting_4_dot.png",
+  "name": "名鉄蒲郡線(吉良吉田〜蒲郡間)",
+  "subject": "復刻塗装(ベージュと茶色)の名鉄6000系(蒲郡行きワンマン)",
+  "category": "乗り物",
+  "caption": "レトロな復刻塗装で走る蒲郡線のワンマン電車",
+  "license": "CC BY-SA 4.0",
+  "artist": "ButuCC",
+  "source": "https://commons.wikimedia.org/wiki/File:Meitetsu_Gamag%C5%8Dri_Line_6000_series_(6010F_Revival_painting)_4.jpg"
+ },
+ {
   "file": "Meitetsu_Kira-Yoshida_Station_ac_1__dot.png",
   "name": "名鉄吉良吉田駅(西尾市)",
   "subject": "名鉄吉良吉田駅の駅舎(正面)",
@@ -3798,6 +3978,16 @@
   "license": "CC BY-SA 4.0",
   "artist": "ButuCC",
   "source": "https://commons.wikimedia.org/wiki/File:Meitetsu_Ltd.Exp._3500_series_5.jpg"
+ },
+ {
+  "file": "Meitetsu_Ltd.Exp._R1200_Series-O_3_dot.png",
+  "name": "名鉄1200系の赤い電車(特急 名古屋行き)",
+  "subject": "名鉄1200系の赤い電車(特急 名古屋行き)",
+  "category": "乗り物",
+  "caption": "名古屋行きの赤い名鉄特急",
+  "license": "CC BY-SA 4.0",
+  "artist": "ButuCC",
+  "source": "https://commons.wikimedia.org/wiki/File:Meitetsu_Ltd.Exp._R1200_Series-O_3.JPG"
  },
  {
   "file": "Meitetsu_Nishio_Line_6000_series_6013F_Revival_painting_1_dot.png",
@@ -3888,6 +4078,16 @@
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Meitetu_Kira-Yoshida_Station_ac.jpg"
+ },
+ {
+  "file": "Memorial_monument_of_Sachio_Endo_Imperial_Japanese_navy_aviator_2017.08.14__dot.png",
+  "name": "遠藤幸男中佐ら「愛機月光最後の地」慰霊碑(西尾市内)",
+  "subject": "「慰霊」と刻まれた黒い石碑と供花",
+  "category": "名所",
+  "caption": "錆びたトタン板を背に立つ戦没者の慰霊碑",
+  "license": "CC BY-SA 4.0",
+  "artist": "Edotih Yno",
+  "source": "https://commons.wikimedia.org/wiki/File:Memorial_monument_of_Sachio_Endo,_Imperial_Japanese_navy_aviator_(2017.08.14).jpg"
  },
  {
   "file": "Menya-Kokoro-Nishio_dot.png",

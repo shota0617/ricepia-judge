@@ -4492,16 +4492,17 @@ function riceSpin(dx, dy, dt) {
   rumbleTick(roll.v, roll.gnd || GROUND.dirt);
   if (roll.kind === 'stop') { roll.idle += dt; if (roll.peak > 2.5) roll.happyT = 1.6; roll.peak = 0; }
   else { roll.idle = 0; roll.peak = Math.max(roll.peak, roll.v); }
-  if (roll.kind === 'spin') { roll.spinT += dt; if (roll.spinT > 1.2) roll.dizzyT = 1; } else roll.spinT = Math.max(0, roll.spinT - dt * 2);
+  if (roll.kind === 'spin' || (KP.spinAlways && d > 0.002 && d < 3)) { roll.spinT += dt; if (roll.spinT > 1.2) roll.dizzyT = 1; } else roll.spinT = Math.max(0, roll.spinT - dt * 2);
   const moving = d > 0.002 && d < 3 && v > 0.15, up = Math.round(roll.ang / (Math.PI * 2)) * Math.PI * 2, R2 = RICE_R * (KP.radius || 1);
   let target = up;
-  if (!KP.spinAlways && d > 1e-9 && d < 3) {
+  if (d > 1e-9 && d < 3) {
     const sc = KP.radius || 1, RS = window.nishioRollSync;
     const adv = RS ? RS.advance(dx, dy, sc) : { dAng: dx / R2, dPitch: dy / R2, dist: d };
     roll.ang += adv.dAng; roll.pitch += adv.dPitch;
     roll.av = adv.dAng / ft; roll.pv = adv.dPitch / ft;
     if (roll.h <= 0) roll.kind = 'tumble';
-    if (KP.spinMix) roll.spin += adv.dist / R2 * 0.5;
+    if (KP.spinAlways) roll.spin += adv.dist / R2;
+    else if (KP.spinMix) roll.spin += adv.dist / R2 * 0.5;
     else settleSpin(dt);
     if (Math.abs(dy) < 1e-6) settlePitch(dt);
     if (Math.abs(dx) >= 1e-6) return;

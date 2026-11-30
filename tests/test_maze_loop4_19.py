@@ -60,7 +60,8 @@ class Static(unittest.TestCase):
 
     def test_sync_not_gated_by_speed(self):
         body = PIXEL[PIXEL.index('function riceSpin'):PIXEL.index('function settlePitch')]
-        self.assertIn('!KP.spinAlways && d > 1e-9 && d < 3', body)
+        self.assertIn('if (d > 1e-9 && d < 3)', body)   # くるくるも進む向きに転がる（店主指示 2026-11-30で spinAlways の除外を廃止）
+        self.assertIn('if (KP.spinAlways) roll.spin += adv.dist / R2;', body)   # くるくるは転がりながら こま回りも足す
         self.assertNotIn('WADDLE_V', body)
 
     def test_html_script_order(self):

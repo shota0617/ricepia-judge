@@ -4492,16 +4492,17 @@ function riceSpin(dx, dy, dt) {
   rumbleTick(roll.v, roll.gnd || GROUND.dirt);
   if (roll.kind === 'stop') { roll.idle += dt; if (roll.peak > 2.5) roll.happyT = 1.6; roll.peak = 0; }   // 速く転がって止まったら うれしい
   else { roll.idle = 0; roll.peak = Math.max(roll.peak, roll.v); }
-  if (roll.kind === 'spin') { roll.spinT += dt; if (roll.spinT > 1.2) roll.dizzyT = 1; } else roll.spinT = Math.max(0, roll.spinT - dt * 2);   // くるくるが続くと 目が回る
+  if (roll.kind === 'spin' || (KP.spinAlways && d > 0.002 && d < 3)) { roll.spinT += dt; if (roll.spinT > 1.2) roll.dizzyT = 1; } else roll.spinT = Math.max(0, roll.spinT - dt * 2);   // くるくるが続くと 目が回る（くるくるは 進む向きに転がりながら回るので kind は tumble になる。目が回る判定はこちらでも数える）
   const moving = d > 0.002 && d < 3 && v > 0.15, up = Math.round(roll.ang / (Math.PI * 2)) * Math.PI * 2, R2 = RICE_R * (KP.radius || 1);   // R2：回る半径（転がり方で かわる）
   let target = up;
-  if (!KP.spinAlways && d > 1e-9 && d < 3) {   // 歩かず転がる：回る角度＝進んだ道のり÷半径（rollsync.js）。速さや moving 判定によらず、実際に進んだ分は はじめも止まり際も はね返りも 道のりと そろう（Codex指摘：微小な移動の取りこぼし対策）
+  if (d > 1e-9 && d < 3) {   // 歩かず転がる：回る角度＝進んだ道のり÷半径（rollsync.js）。速さや moving 判定によらず、実際に進んだ分は はじめも止まり際も はね返りも 道のりと そろう（Codex指摘：微小な移動の取りこぼし対策）。くるくるも ここを通る（店主指示 2026-11-30：進む向きにも転がること）
     const sc = KP.radius || 1, RS = window.nishioRollSync;
     const adv = RS ? RS.advance(dx, dy, sc) : { dAng: dx / R2, dPitch: dy / R2, dist: d };
     roll.ang += adv.dAng; roll.pitch += adv.dPitch;
     roll.av = adv.dAng / ft; roll.pv = adv.dPitch / ft;   // 止まり・コトンが見る、いまの回る速さ
     if (roll.h <= 0) roll.kind = 'tumble';
-    if (KP.spinMix) roll.spin += adv.dist / R2 * 0.5;   // ねじねじ：ころころしながら ひねる
+    if (KP.spinAlways) roll.spin += adv.dist / R2;   // くるくる：進む向きに転がりながら、こま回りもする
+    else if (KP.spinMix) roll.spin += adv.dist / R2 * 0.5;   // ねじねじ：ころころしながら ひねる
     else settleSpin(dt);
     if (Math.abs(dy) < 1e-6) settlePitch(dt);   // たてに進まないときは 起きあがる
     if (Math.abs(dx) >= 1e-6) return;   // よこが進まないときだけ、あとのばねで 立たせる

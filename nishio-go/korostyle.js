@@ -19,7 +19,7 @@ const MOTIONS = [
   { name: 'すいすい', desc: '氷の上のように すべって、なかなか止まらない', p: { crr: 0.4, lin: 0.5 } },
   { name: 'どっしり', desc: 'おもくて、コトンのたびに ずしん', p: { accel: 0.7, crr: 1.3, bounce: 0.1, kotoSq: 2.2, grav: 1.4 } },
   { name: 'ぽよん', desc: 'かべで よく はずむ', p: { bounce: 0.85, kotoSq: 1.5 } },
-  { name: 'くるくる', desc: 'どの向きでも こまのように回る', p: { spinAlways: true } },
+  { name: 'くるくる', desc: '進む向きに転がりながら こまのように回る', p: { spinAlways: true } },
   { name: 'よちよち', desc: 'かなり速くても よちよち ゆれて進む', p: { waddleV: 3 } },
   { name: 'ふわふわ', desc: 'とぶと ゆっくり 落ちてくる', p: { grav: 0.45, hopV: 3, hopPow: 0.9 } },
   { name: 'ぐるぐる', desc: 'ふつうの 倍 よく回る', p: { radius: 0.5 } },

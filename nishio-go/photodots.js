@@ -1,35 +1,273 @@
 // にしおさんぽGO：写真ドット（西尾の写真から作ったドット絵）
-// ・photodots.json（写真→ドット絵の変換ループが作る一覧）を読み、ドット絵帳の下に「写真ドット」欄を足すだけの追加モジュール
+// ・photodots.json（写真→ドット絵の変換ループが作る一覧）を読み、ドット絵帳の下に「写真ドット」欄を足す追加モジュール
 // ・既存のドット絵帳（dots.js の番号・セーブ・配布）には一切触らない。json が読めなければ何もしない
+// ・歩く地図への表示：spots.json / osm-spots.json / landmarks.json の地名と写真の名前を照合し、座標が決まった写真だけを
+//   その場所の真上に、白ふちの写真のように重ねて描く。照合できない写真は地図に出さない（無理に置かない）
+//   照合の規則は window.nishioPhotoDotsMap.matchAll（テスト用に公開）。地図が読めない・重ね描きで失敗しても、従来の動きは何も変わらない
 (() => {
   'use strict';
-  const grid = document.getElementById('dotGrid');
-  if (!grid || document.getElementById('photoDots')) return;
-  fetch('nishio-go/photodots.json').then(r => (r.ok ? r.json() : null)).then(list => {
-    if (!Array.isArray(list) || !list.length) return;
-    const h = document.createElement('h3');
-    h.id = 'photoDots';
-    h.textContent = '📷 写真ドット ';
-    const sm = document.createElement('small');
-    sm.textContent = list.length + '枚';
-    h.appendChild(sm);
-    const note = document.createElement('p');
-    note.className = 'note';
-    note.textContent = '西尾の写真から作ったドット絵。これから ふえていく';
-    const box = document.createElement('div');
-    box.className = 'dot-grid';
-    for (const it of list) {
-      if (!it || !it.file) continue;
-      const fig = document.createElement('figure');
-      const img = document.createElement('img');
-      img.src = 'nishio-go/photodots/' + it.file;
-      img.alt = it.name || '';
-      img.width = 96; img.height = 96; img.loading = 'lazy';
-      const cap = document.createElement('figcaption');
-      cap.textContent = it.name || it.caption || '';
-      fig.appendChild(img); fig.appendChild(cap);
-      box.appendChild(fig);
+
+  /* ===== 名前照合（純粋関数） ===== */
+  const norm = s => String(s == null ? '' : s).replace(/[\s　]+/g, '').replace(/ヶ/g, 'ケ').replace(/ヵ/g, 'カ');
+  function bracketsOf(s) {
+    const out = [], re = /（([^）]*)）|\(([^)]*)\)/g;
+    let m;
+    while ((m = re.exec(String(s == null ? '' : s)))) out.push(m[1] !== undefined ? m[1] : m[2]);
+    return out;
+  }
+  function coreOf(s) {
+    let t = String(s == null ? '' : s), prev = null;
+    while (prev !== t) { prev = t; t = t.replace(/（[^）]*）/g, '').replace(/\([^)]*\)/g, ''); }
+    return norm(t);
+  }
+  // 地名の一覧：spots.json（名所・優先）→ osm-spots.json → landmarks.json の順で、名前をキーに座標を集める
+  function buildPlaces(spotsJ, osmJ, lmJ) {
+    const places = new Map();
+    const add = (name, lat, lng, prio) => {
+      if (typeof name !== 'string' || !name) return;
+      if (typeof lat !== 'number' || typeof lng !== 'number' || !isFinite(lat) || !isFinite(lng)) return;
+      const ks = new Set([norm(name), coreOf(name)]);
+      for (const k of [...ks]) if (k.startsWith('名鉄') && k.length > 4) ks.add(k.slice(2));
+      for (const k of ks) {
+        if (k.length < 2) continue;
+        if (!places.has(k)) places.set(k, []);
+        places.get(k).push([lat, lng, prio, name]);
+      }
+    };
+    if (spotsJ && Array.isArray(spotsJ.spots)) for (const s of spotsJ.spots) if (s) add(s.name, s.lat, s.lng, 0);
+    if (osmJ && Array.isArray(osmJ.items)) for (const it of osmJ.items) if (Array.isArray(it)) add(it[1], it[3], it[4], 1);
+    if (lmJ && Array.isArray(lmJ.items)) for (const it of lmJ.items) if (Array.isArray(it)) add(it[3], it[0], it[1], 2);
+    return places;
+  }
+  // 同じ名前の座標が 近く（約500m以内）に固まっていれば 1か所とみなす
+  function clusterOf(coords) {
+    const sorted = coords.slice().sort((a, b) => a[2] - b[2]);
+    const cs = [];
+    for (const c of sorted) {
+      let hit = null;
+      for (const cl of cs) if (Math.abs(cl[0][0] - c[0]) < 0.005 && Math.abs(cl[0][1] - c[1]) < 0.005) { hit = cl; break; }
+      if (hit) hit.push(c); else cs.push([c]);
     }
-    grid.after(h, note, box);
-  }).catch(() => { /* 読めなければ何もしない */ });
+    return cs;
+  }
+  const NISHI_B = [34.70, 34.935, 136.99, 137.19];   // 西尾市の およその範囲（緯度・経度の順）
+  const inNishio = (lat, lng) => lat >= NISHI_B[0] && lat <= NISHI_B[1] && lng >= NISHI_B[2] && lng <= NISHI_B[3];
+  const OTHER_CITY = /西尾市外|刈谷市|半田市|安城市|岡崎市|幸田町|蒲郡市|知立市|碧南市|高浜市|西尾市ではない/;
+  const CLAIM = /西尾市|西尾店|西尾支店|西尾本店|西尾駅|平坂|一色町|吉良町|幡豆町|寺津町/;
+  const claimsNishio = name => CLAIM.test(name) && !OTHER_CITY.test(name);
+  const GENERIC = new Set(['自販機', '駐車場', 'トイレ', 'バス停', '交差点', '橋', '川', '公園', '駅', '食堂', '神社', '寺', '教会', '学校', '病院', '郵便局', '銀行', 'コンビニ']);
+  // 写真の名前から 照合のキーを作る（強い順）
+  function pdKeys(name) {
+    const c = coreOf(name);
+    const cand = [norm(name), c];
+    for (const p of String(name).split(/[／/]/)) cand.push(coreOf(p));
+    for (const seg of bracketsOf(name)) if (seg.length >= 2 && seg.length <= 12 && !seg.includes('、') && !seg.includes('・')) cand.push(norm(seg));
+    cand.push(c.replace(/(西尾|岡崎|安城|刈谷|蒲郡|幸田|一色|吉良|幡豆)?(支店|本店|駅前店|店)$/, ''));
+    cand.push(c.replace(/^(西尾市|西尾)の/, ''));
+    for (let i = 0; i < cand.length; i++) { const k = cand[i]; if (k.startsWith('名鉄') && k.length > 4) cand.push(k.slice(2)); }
+    const out = [];
+    for (const k of cand) if (k.length >= 2 && !out.includes(k)) out.push(k);
+    return out;
+  }
+  // 写真の一覧 → 地図に置けるものだけ [{file, name, lat, lng}]
+  function matchAll(list, spotsJ, osmJ, lmJ) {
+    const places = buildPlaces(spotsJ, osmJ, lmJ);
+    const matched = new Map();
+    const nameOfFile = new Map();
+    for (const it of list) if (it && it.file && it.name) nameOfFile.set(it.file, it.name);
+    for (const it of list) {
+      if (!it || !it.file || !it.name) continue;
+      const name = it.name;
+      if (name.includes('直方')) continue;   // 直方市（福岡）の西尾郵便局など、西尾ではない同名を避ける
+      let done = false;
+      for (const k of pdKeys(name)) {
+        if (GENERIC.has(k)) continue;
+        const coords = places.get(k);
+        if (!coords || !coords.length) continue;
+        const cs = clusterOf(coords);
+        let place = null;
+        if (cs.length === 1) place = cs[0][0];
+        else {
+          const inn = cs.filter(cl => inNishio(cl[0][0], cl[0][1]));
+          if (inn.length === 1 && name.includes('西尾')) place = inn[0][0];
+        }
+        if (!place) { done = true; break; }   // 同じ名前の場所が いくつもあって決められない
+        if (claimsNishio(name) && !inNishio(place[0], place[1])) { done = true; break; }   // 西尾の場所のはずが 座標が市外
+        matched.set(it.file, { name, key: k, lat: place[0], lng: place[1], method: 'strict' });
+        done = true; break;
+      }
+      if (done) continue;
+      // 包含での照合：地名が写真の名前の中にある（名鉄西尾駅東口 → 名鉄西尾駅）／写真の名前が地名の中にある
+      const c = coreOf(name);
+      const hits = new Map();
+      for (const [k, coords] of places) {
+        if (k.length >= 4 && !GENERIC.has(k) && c.includes(k)) {
+          const cs = clusterOf(coords);
+          if (cs.length === 1) hits.set(k, cs[0][0]);
+        }
+      }
+      if (!hits.size && c.length >= 4) {
+        const containing = [];
+        for (const k of places.keys()) if (k.includes(c)) containing.push(k);
+        if (containing.length <= 3) for (const k of containing) {   // 大きな組織名（JA西三河など）は 施設を決めない
+          const cs = clusterOf(places.get(k));
+          if (cs.length === 1) hits.set(k, cs[0][0]);
+        }
+      }
+      if (hits.size === 1) {
+        const [k, place] = [...hits.entries()][0];
+        if (!(claimsNishio(name) && !inNishio(place[0], place[1]))) {
+          matched.set(it.file, { name, key: k, lat: place[0], lng: place[1], method: 'contain' });
+        }
+      }
+    }
+    // 支店名を落とした照合で、違う支店の写真が同じ地点に来たら、その分は置かない（フカツ一色店と西尾本店など）
+    const byPlace = new Map();
+    for (const [f, v] of matched) {
+      const pk = v.lat.toFixed(4) + ',' + v.lng.toFixed(4);
+      if (!byPlace.has(pk)) byPlace.set(pk, []);
+      byPlace.get(pk).push(f);
+    }
+    const reject = new Set();
+    for (const fs of byPlace.values()) {
+      const rems = new Map();
+      for (const f of fs) {
+        const v = matched.get(f), c = coreOf(nameOfFile.get(f)), k = v.key;
+        if (v.method === 'strict' && c !== k && c.startsWith(k) && /(支店|本店|駅前店|店)$/.test(c.slice(k.length))) rems.set(f, c.slice(k.length));
+      }
+      if (new Set(rems.values()).size >= 2) for (const f of rems.keys()) reject.add(f);
+    }
+    for (const f of reject) matched.delete(f);
+    // 包含の照合で、同じ候補に違う地区（〜町）の写真が来たら置かない（別店舗の取り違え防止）
+    const groups = new Map();
+    for (const [f, v] of matched) {
+      if (v.method !== 'contain') continue;
+      const gk = v.key + '|' + v.lat + '|' + v.lng;
+      if (!groups.has(gk)) groups.set(gk, []);
+      groups.get(gk).push(f);
+    }
+    const reject2 = new Set();
+    for (const fs of groups.values()) {
+      if (fs.length < 2) continue;
+      const hints = new Set(fs.map(f => bracketsOf(nameOfFile.get(f)).filter(h => h.includes('町')).join('|')));
+      if (hints.size > 1) for (const f of fs) reject2.add(f);
+    }
+    for (const f of reject2) matched.delete(f);
+    return [...matched.entries()].map(([file, v]) => ({ file, name: v.name, lat: v.lat, lng: v.lng }));
+  }
+  window.nishioPhotoDotsMap = { matchAll, buildPlaces };
+
+  /* ===== ドット絵帳への追加（従来どおり） ===== */
+  const grid = document.getElementById('dotGrid');
+  if (grid && !document.getElementById('photoDots')) {
+    fetch('nishio-go/photodots.json').then(r => (r.ok ? r.json() : null)).then(list => {
+      if (!Array.isArray(list) || !list.length) return;
+      const h = document.createElement('h3');
+      h.id = 'photoDots';
+      h.textContent = '📷 写真ドット ';
+      const sm = document.createElement('small');
+      sm.textContent = list.length + '枚';
+      h.appendChild(sm);
+      const note = document.createElement('p');
+      note.className = 'note';
+      note.textContent = '西尾の写真から作ったドット絵。これから ふえていく';
+      const box = document.createElement('div');
+      box.className = 'dot-grid';
+      for (const it of list) {
+        if (!it || !it.file) continue;
+        const fig = document.createElement('figure');
+        const img = document.createElement('img');
+        img.src = 'nishio-go/photodots/' + it.file;
+        img.alt = it.name || '';
+        img.width = 96; img.height = 96; img.loading = 'lazy';
+        const cap = document.createElement('figcaption');
+        cap.textContent = it.name || it.caption || '';
+        fig.appendChild(img); fig.appendChild(cap);
+        box.appendChild(fig);
+      }
+      grid.after(h, note, box);
+    }).catch(() => { /* 読めなければ何もしない */ });
+  }
+
+  /* ===== 歩く地図への重ね描き ===== */
+  function initPhotoMap() {
+    const view = document.getElementById('pxView');
+    const base = document.getElementById('pxCanvas');
+    if (!view || !base || typeof fetch !== 'function') return;
+    const J = u => fetch(u).then(r => (r.ok ? r.json() : null)).catch(() => null);
+    Promise.all([J('nishio-go/photodots.json'), J('nishio-go/spots.json'), J('nishio-go/osm-spots.json'), J('nishio-go/landmarks.json')])
+      .then(([list, spotsJ, osmJ, lmJ]) => {
+        if (!Array.isArray(list) || !list.length) return;
+        let pins = null;
+        try { pins = matchAll(list, spotsJ, osmJ, lmJ); } catch (e) { pins = null; }
+        if (!pins || !pins.length) return;
+        startOverlay(base, pins);
+      })
+      .catch(() => { /* 読めなければ何もしない */ });
+  }
+  function startOverlay(base, pins) {
+    const cv = document.createElement('canvas');
+    cv.id = 'photoDotsMap';
+    cv.setAttribute('aria-hidden', 'true');
+    cv.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none;image-rendering:pixelated';
+    base.after(cv);
+    const ctx = cv.getContext('2d');
+    if (!ctx) return;
+    // 同じ場所の写真は、少しずつずらして並べる（重なって見えなくならないように）
+    const seen = new Map();
+    for (const p of pins) {
+      const pk = p.lat.toFixed(4) + ',' + p.lng.toFixed(4);
+      const j = seen.get(pk) || 0;
+      seen.set(pk, j + 1);
+      p.dx = ((j % 3) - 1) * 1.5;
+      p.dy = -Math.floor(j / 3) * 1.6;
+      p.tile = null;
+    }
+    const imgs = new Map();
+    const imgFor = p => {
+      if (!imgs.has(p.file)) {
+        const im = new Image();
+        im.src = 'nishio-go/photodots/' + p.file;
+        imgs.set(p.file, im);
+      }
+      return imgs.get(p.file);
+    };
+    function frame() {
+      requestAnimationFrame(frame);
+      try {
+        const P = window.nishioPixel;
+        if (!P || !P.tileToClient || !P.toTile || document.hidden) return;
+        const r = base.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        if (cv.width !== base.width || cv.height !== base.height) { cv.width = base.width; cv.height = base.height; }
+        const roll = P.roll;
+        if (P.worldMode || !roll || roll.x == null || roll.y == null) { ctx.clearRect(0, 0, cv.width, cv.height); return; }
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        const a = P.tileToClient(0, 0), b = P.tileToClient(1, 0);
+        const T = Math.abs(b.x - a.x);   // 1マスの画面の大きさ（px）
+        if (!(T > 2)) return;
+        const kx = cv.width / r.width, ky = cv.height / r.height;
+        const w = T * 2.3 * kx, h = T * 2.3 * ky;   // 写真の大きさ：マス約2.3個分
+        ctx.imageSmoothingEnabled = false;
+        for (const p of pins) {
+          if (!p.tile) p.tile = P.toTile(p.lat, p.lng);
+          const ddx = p.tile.x + p.dx - roll.x, ddy = p.tile.y + p.dy - roll.y;
+          if (ddx * ddx + ddy * ddy > 80 * 80) continue;   // 遠い写真は まだ読み込まない
+          const im = imgFor(p);
+          if (!im.complete || !im.naturalWidth) continue;
+          const q = P.tileToClient(p.tile.x + p.dx - 0.5, p.tile.y + p.dy - 0.5);
+          const cx = (q.x - r.left) * kx, cy = (q.y - r.top) * ky;
+          if (cx < -w || cx > cv.width + w || cy < -h || cy > cv.height + h) continue;
+          const pad = w * 0.05;
+          ctx.fillStyle = 'rgba(0,0,0,0.25)';
+          ctx.fillRect(cx - w / 2 - pad + w * 0.04, cy - h - pad + h * 0.05, w + pad * 2, h + pad * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(cx - w / 2 - pad, cy - h - pad, w + pad * 2, h + pad * 2);
+          ctx.drawImage(im, cx - w / 2, cy - h, w, h);
+        }
+      } catch (e) { /* 重ね描きで失敗しても ゲームは止めない */ }
+    }
+    requestAnimationFrame(frame);
+  }
+  initPhotoMap();
 })();

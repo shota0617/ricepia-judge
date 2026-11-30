@@ -7110,6 +7110,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:Sakushima_Post_Office_ac.jpg"
  },
  {
+  "file": "Sakushima_Post_office_dot.png",
+  "name": "佐久島郵便局(西尾市一色町佐久島)",
+  "subject": "赤い丸型ポストのある佐久島郵便局",
+  "category": "店舗",
+  "caption": "青空に映える白い壁とポストが目印の島の郵便局",
+  "license": "CC BY-SA 4.0",
+  "artist": "Alpsdake",
+  "source": "https://commons.wikimedia.org/wiki/File:Sakushima_Post_office.jpg"
+ },
+ {
   "file": "Sakushima_Reservoir_ac_dot.png",
   "name": "佐久島配水池(西尾市一色町佐久島)",
   "subject": "白い円筒形の配水池と黒い門扉",
@@ -7118,6 +7128,16 @@
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Sakushima_Reservoir_ac.jpg"
+ },
+ {
+  "file": "Sakushima_Seiho_Tsutsui_stone_monument_ac_dot.png",
+  "name": "佐久島の筒井青圃之碑(西尾市一色町佐久島)",
+  "subject": "松の下に立つ石碑",
+  "category": "名所",
+  "caption": "松の木のそばに立つ、苔むした縦長の石碑",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Sakushima_Seiho_Tsutsui_stone_monument_ac.jpg"
  },
  {
   "file": "Sakushima_Tsutsushima_Benzaiten_ac_1__dot.png",
@@ -7638,6 +7658,16 @@
   "license": "CC BY-SA 4.0",
   "artist": "HQA02330",
   "source": "https://commons.wikimedia.org/wiki/File:Sukiya-Nishio-Isshiki.jpg"
+ },
+ {
+  "file": "Takasu-Hospital-1_dot.png",
+  "name": "高須病院（西尾市）",
+  "subject": "高須病院の白い5階建て病棟と螺旋階段、手前に白い軽自動車",
+  "category": "名所",
+  "caption": "屋上看板と円筒形の螺旋階段が目印の白い病院建物",
+  "license": "CC0",
+  "artist": "Evelyn-rose",
+  "source": "https://commons.wikimedia.org/wiki/File:Takasu-Hospital-1.jpg"
  },
  {
   "file": "Takasu-hospital-Isshiki-Aichi-001_dot.png",
@@ -8310,6 +8340,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:Yoju-ji_alternative_temple_bell_ac_(2).jpg"
  },
  {
+  "file": "Yokoku-ji_Terazu_ac_2__dot.png",
+  "name": "養国寺（西尾市寺津町）",
+  "subject": "養国寺の山門と寺号標石",
+  "category": "名所",
+  "caption": "反った瓦屋根が目を引く、重蔵山 養国寺の山門。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Yokoku-ji_Terazu_ac_(2).jpg"
+ },
+ {
   "file": "Yokoku-ji_Terazu_ac_4__dot.png",
   "name": "西尾市の養国寺（ファイル名より）",
   "subject": "寺院の山門（二階建ての楼門）と境内の木々",
@@ -8590,6 +8630,56 @@
   "source": "https://commons.wikimedia.org/wiki/File:Zuiyo-ji_syamusho_ac.jpg"
  },
  {
+  "file": "おひるねハウス_愛知県西尾市_佐久島_-_panoramio_2__dot.png",
+  "name": "佐久島 おひるねハウス（アートプロジェクト作品No.7・南川祐輝作）",
+  "subject": "黒い箱型の建物「おひるねハウス」と案内看板",
+  "category": "名所",
+  "caption": "海辺に立つ黒い立方体のアート作品と7番の案内板。",
+  "license": "CC BY 3.0",
+  "artist": "gundam2345",
+  "source": "https://commons.wikimedia.org/wiki/File:%E3%81%8A%E3%81%B2%E3%82%8B%E3%81%AD%E3%83%8F%E3%82%A6%E3%82%B9_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio_(2).jpg"
+ },
+ {
+  "file": "おひるねハウス_愛知県西尾市_佐久島_-_panoramio_4__dot.png",
+  "name": "佐久島 おひるねハウス",
+  "subject": "正面から見た黒い格子状の箱型建築と2本のはしご",
+  "category": "名所",
+  "caption": "格子の向こうに空と海が抜けて見える、黒い立方体のアート。",
+  "license": "CC BY 3.0",
+  "artist": "gundam2345",
+  "source": "https://commons.wikimedia.org/wiki/File:%E3%81%8A%E3%81%B2%E3%82%8B%E3%81%AD%E3%83%8F%E3%82%A6%E3%82%B9_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio_(4).jpg"
+ },
+ {
+  "file": "すわるとこプロジェクト_愛知県西尾市_佐久島_-_panoramio_1__dot.png",
+  "name": "佐久島・すわるとこプロジェクト",
+  "subject": "海を背にした木製の段状ベンチと砂浜、青空",
+  "category": "名所",
+  "caption": "海を眺めるために置かれた、段のある木製ベンチ。",
+  "license": "CC BY 3.0",
+  "artist": "gundam2345",
+  "source": "https://commons.wikimedia.org/wiki/File:%E3%81%99%E3%82%8F%E3%82%8B%E3%81%A8%E3%81%93%E3%83%97%E3%83%AD%E3%82%B8%E3%82%A7%E3%82%AF%E3%83%88_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio_(1).jpg"
+ },
+ {
+  "file": "すわるとこプロジェクト_愛知県西尾市_佐久島_-_panoramio_dot.png",
+  "name": "佐久島・すわるとこプロジェクト(名城大学 三浦研究室、三河・佐久島アートプラン21)",
+  "subject": "芝生に置かれた木製の階段状ベンチと説明看板、背後に海と橋",
+  "category": "名所",
+  "caption": "島のアート作品として設置された、茶色い木製の腰掛け。",
+  "license": "CC BY 3.0",
+  "artist": "gundam2345",
+  "source": "https://commons.wikimedia.org/wiki/File:%E3%81%99%E3%82%8F%E3%82%8B%E3%81%A8%E3%81%93%E3%83%97%E3%83%AD%E3%82%B8%E3%82%A7%E3%82%AF%E3%83%88_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio.jpg"
+ },
+ {
+  "file": "つるや付近_愛知県西尾市_佐久島_-_panoramio_dot.png",
+  "name": "佐久島 つるや付近（西尾市）",
+  "subject": "黄色いトタン壁の家と、レンガ造りの小さなほこら（花が供えられている）",
+  "category": "名所",
+  "caption": "黄色い壁に、赤レンガのほこらがぽつり。",
+  "license": "CC BY 3.0",
+  "artist": "gundam2345",
+  "source": "https://commons.wikimedia.org/wiki/File:%E3%81%A4%E3%82%8B%E3%82%84%E4%BB%98%E8%BF%91_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio.jpg"
+ },
+ {
   "file": "アイシンエーアイ本社_dot.png",
   "name": "アイシンエーアイ本社（西尾市）",
   "subject": "白い工場・本社の建物と入口、公衆電話ボックス",
@@ -8598,6 +8688,16 @@
   "license": "CC BY-SA 4.0",
   "artist": "Tkhriws",
   "source": "https://commons.wikimedia.org/wiki/File:%E3%82%A2%E3%82%A4%E3%82%B7%E3%83%B3%E3%82%A8%E3%83%BC%E3%82%A2%E3%82%A4%E6%9C%AC%E7%A4%BE.jpg"
+ },
+ {
+  "file": "カモメの駐車場_愛知県西尾市_佐久島_-_panoramio_1__dot.png",
+  "name": "佐久島のカモメの駐車場(アートスポット)",
+  "subject": "石積みの堤防に並ぶカモメの模型(アップ)",
+  "category": "名所",
+  "caption": "黄色い脚の白灰色のカモメが同じ向きに並ぶ、輪郭がはっきりした作品。",
+  "license": "CC BY 3.0",
+  "artist": "gundam2345",
+  "source": "https://commons.wikimedia.org/wiki/File:%E3%82%AB%E3%83%A2%E3%83%A1%E3%81%AE%E9%A7%90%E8%BB%8A%E5%A0%B4_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio_(1).jpg"
  },
  {
   "file": "一色町の養鰻場1_dot.png",

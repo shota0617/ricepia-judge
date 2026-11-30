@@ -57,13 +57,30 @@
   const claimsNishio = name => CLAIM.test(name) && !OTHER_CITY.test(name);
   const GENERIC = new Set(['自販機', '駐車場', 'トイレ', 'バス停', '交差点', '橋', '川', '公園', '駅', '食堂', '神社', '寺', '教会', '学校', '病院', '郵便局', '銀行', 'コンビニ']);
   // 写真の名前から 照合のキーを作る（強い順）
+  const CITY_STOP = new Set(['西尾市', '愛知県', '西尾', '岡崎市', '安城市', '刈谷市', '蒲郡市', '幸田町', '碧南市', '高浜市', '知立市', '名古屋市']);
+  const PD_SUFFIX = ['のホーム', 'の駅舎', 'の駅名標', 'の改札口', 'の入口', 'の外観', 'の正門', 'の境内', '境内', 'の本堂', '本堂', 'の山門', '山門', 'の鐘楼', '鐘楼', 'の手水舎', '手水舎', 'の別アングル', 'の全景', 'の構内', 'の駐車場', 'の駐輪場', 'のロータリー', '付近', '周辺', 'の周辺', 'の前'];
   function pdKeys(name) {
     const c = coreOf(name);
     const cand = [norm(name), c];
     for (const p of String(name).split(/[／/]/)) cand.push(coreOf(p));
-    for (const seg of bracketsOf(name)) if (seg.length >= 2 && seg.length <= 12 && !seg.includes('、') && !seg.includes('・')) cand.push(norm(seg));
+    // 括弧の中の市町村名だけの言葉は 場所を特定できない（候補が大量に割れて照合を止めてしまう）のでキーにしない
+    for (const seg of bracketsOf(name)) if (seg.length >= 2 && seg.length <= 12 && !seg.includes('、') && !seg.includes('・') && !CITY_STOP.has(seg)) cand.push(norm(seg));
     cand.push(c.replace(/(西尾|岡崎|安城|刈谷|蒲郡|幸田|一色|吉良|幡豆)?(支店|本店|駅前店|店)$/, ''));
     cand.push(c.replace(/^(西尾市|西尾)の/, ''));
+    cand.push(c.replace(/^(愛知県立|愛知県|県立|西尾市立|市立)/, ''));
+    // 名鉄の線名を落とす（名鉄西尾線福地駅 → 福地駅）
+    const lm = c.match(/^名鉄(?:西尾線|蒲郡線)(.+)$/);
+    if (lm) cand.push(lm[1]);
+    // 末尾の説明的な言葉（〜の鐘楼・〜のホーム など）を落とした形も候補にする
+    for (const base of (lm ? [c, lm[1]] : [c])) {
+      let t = base;
+      for (let n = 0; n < 3; n++) {
+        const suf = PD_SUFFIX.find(s => t.length > s.length + 1 && t.endsWith(s));
+        if (!suf) break;
+        t = t.slice(0, -suf.length);
+        cand.push(t);
+      }
+    }
     for (let i = 0; i < cand.length; i++) { const k = cand[i]; if (k.startsWith('名鉄') && k.length > 4) cand.push(k.slice(2)); }
     const out = [];
     for (const k of cand) if (k.length >= 2 && !out.includes(k)) out.push(k);
@@ -79,7 +96,7 @@
       if (!it || !it.file || !it.name) continue;
       const name = it.name;
       if (name.includes('直方')) continue;   // 直方市（福岡）の西尾郵便局など、西尾ではない同名を避ける
-      let done = false;
+      let done = false, specificAmbiguous = false;
       for (const k of pdKeys(name)) {
         if (GENERIC.has(k)) continue;
         const coords = places.get(k);
@@ -91,17 +108,19 @@
           const inn = cs.filter(cl => inNishio(cl[0][0], cl[0][1]));
           if (inn.length === 1 && name.includes('西尾')) place = inn[0][0];
         }
-        if (!place) { done = true; break; }   // 同じ名前の場所が いくつもあって決められない
+        if (!place) { if (k.length >= 4) specificAmbiguous = true; continue; }   // このキーでは決められない。別のキーで決まるかもしれないので打ち切らない
         if (claimsNishio(name) && !inNishio(place[0], place[1])) { done = true; break; }   // 西尾の場所のはずが 座標が市外
         matched.set(it.file, { name, key: k, lat: place[0], lng: place[1], method: 'strict' });
         done = true; break;
       }
       if (done) continue;
+      if (specificAmbiguous) continue;   // 具体的な名前が複数の場所に割れている写真は、広い包含では推測しない
       // 包含での照合：地名が写真の名前の中にある（名鉄西尾駅東口 → 名鉄西尾駅）／写真の名前が地名の中にある
       const c = coreOf(name);
       const hits = new Map();
       for (const [k, coords] of places) {
-        if (k.length >= 4 && !GENERIC.has(k) && c.includes(k)) {
+        // 4文字以上の地名に加え、3文字の駅名（福地駅・米津駅など）も候補にする
+        if (((k.length >= 4) || (k.length >= 3 && k.endsWith('駅'))) && !GENERIC.has(k) && c.includes(k)) {
           const cs = clusterOf(coords);
           if (cs.length === 1) hits.set(k, cs[0][0]);
         }
@@ -114,10 +133,15 @@
           if (cs.length === 1) hits.set(k, cs[0][0]);
         }
       }
-      if (hits.size === 1) {
-        const [k, place] = [...hits.entries()][0];
-        if (!(claimsNishio(name) && !inNishio(place[0], place[1]))) {
-          matched.set(it.file, { name, key: k, lat: place[0], lng: place[1], method: 'contain' });
+      if (hits.size) {
+        // いちばん長いキー（いちばん具体的な名前）を優先し、その長さで場所が1つに定まれば置く
+        const maxLen = Math.max(...[...hits.keys()].map(k => k.length));
+        const winners = [...hits.entries()].filter(([k]) => k.length === maxLen);
+        if (new Set(winners.map(([, p]) => p[0] + ',' + p[1])).size === 1) {
+          const [k, place] = winners[0];
+          if (!(claimsNishio(name) && !inNishio(place[0], place[1]))) {
+            matched.set(it.file, { name, key: k, lat: place[0], lng: place[1], method: 'contain' });
+          }
         }
       }
     }

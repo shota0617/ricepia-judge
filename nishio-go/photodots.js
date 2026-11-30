@@ -86,10 +86,69 @@
     for (const k of cand) if (k.length >= 2 && !out.includes(k)) out.push(k);
     return out;
   }
+  // 追加照合だけに適用する。従来のキーと座標の優先順位は変えない。
+  const KANJI_VARIANTS = { 圓: '円', 國: '国', 澤: '沢', 濱: '浜', 濵: '浜', 舘: '館',
+    觀: '観', 實: '実', 壽: '寿', 覺: '覚', 藏: '蔵', 證: '証', 剱: '剣', 劔: '剣', 劍: '剣', 驛: '駅' };
+  const foldName = s => norm(s).replace(/[圓國澤濱濵舘觀實壽覺藏證剱劔劍驛]/g, c => KANJI_VARIANTS[c]);
+  const RELIGIOUS_PART = /^(.+?(?:寺|神社|八幡社|大社|神宮|天満宮))(?:の)?(?:山門と鐘楼|鐘楼門|山門|鐘楼|本堂|境内社|境内|手水舎|拝殿|本殿|参道入口|参道|鳥居|摂社|末社|社務所|方丈の梵鐘|方丈|梵鐘|釈迦堂|御影堂|付近|周辺)$/;
+  const STATION_NAME = /^(?:名古屋鉄道|名鉄)(?:(?:西尾線|蒲郡線)[・:：]?)?([^駅・／/〜～、。]+駅)(?:の?(?:駅舎|駅名標|ホーム|改札口|東口|西口|北口|南口|構内|ロータリー|付近|周辺))?$/;
+  const LOCAL_PREFIX = /^(?:愛知県)?西尾市(?:(?:一色町|吉良町|幡豆町|寺津町|平坂町))?(?:の|[\s・:：]+)\s*/;
+  // 写真と地名データで異なる、個別の施設の呼び名。
+  const PLACE_ALIASES = new Map([
+    ['妙善寺ハズ観音', '妙善寺'],
+    ['ハズ観音', '妙善寺'],
+    ['かぼちゃ寺', '妙善寺'],
+    ['岩瀬文庫', '西尾市岩瀬文庫'],
+    ['西尾市立幡豆図書館', '幡豆町立図書館'],
+    ['金蓮寺弥陀堂', '金蓮寺'],
+    ['金蓮寺の弥陀堂', '金蓮寺'],
+  ]);
+  // 市外の明記や所在地が不明な写真は追加照合の対象から外す。
+  const NONLOCAL_HINT = /市外|直方|西尾市ではな|名古屋市|豊田市|豊橋市|豊川市|額田郡|知多郡|武豊町|大府市|東海市|知多市|常滑市|他県|(?:場所|所在地|社名|寺名|駅名)(?:は|が)?不明/;
+  const BRANCH = /(?:支店|本店|駅前店|営業所|店)(?:$|[、・／/])/;
+  function expandedKeys(name) {
+    const key = foldName(coreOf(name.replace(LOCAL_PREFIX, '')));
+    const keys = [key];
+    const station = key.match(STATION_NAME);
+    const part = key.match(RELIGIOUS_PART);
+    if (station) keys.push(station[1]);
+    if (part) keys.push(part[1]);
+    if (PLACE_ALIASES.has(key)) keys.push(PLACE_ALIASES.get(key));
+    // 祭り名だけでは場所を決めず、写真名に会場の明記がある場合だけ対応させる。
+    if (/^(?:一色大提灯祭り|一色大提灯まつり|諏訪神社の一色大提灯まつり)$/.test(key)
+        && /[（(](?:西尾市)?一色町[・、]諏訪神社(?:境内|周辺)?[）)]/.test(name)) keys.push('三河一色諏訪神社');
+    return keys;
+  }
+  function addExpandedMatches(list, places, matched, blocked) {
+    const eligible = list.filter(it => it && it.file && it.name && !matched.has(it.file) && !blocked.has(it.file)
+      && (claimsNishio(it.name) || /佐久島/.test(it.name)) && !NONLOCAL_HINT.test(it.name)
+      && !bracketsOf(it.name).some(h => BRANCH.test(h)));
+    if (!eligible.length) return;
+
+    const foldedPlaces = new Map();
+    for (const [key, coords] of places) {
+      const folded = foldName(key);
+      if (!foldedPlaces.has(folded)) foldedPlaces.set(folded, []);
+      foldedPlaces.get(folded).push(...coords);
+    }
+    for (const { file, name } of eligible) {
+      if (matched.has(file)) continue;
+      for (const key of expandedKeys(name)) {
+        if (key.length < 2 || GENERIC.has(key) || !foldedPlaces.has(key)) continue;
+        const clusters = clusterOf(foldedPlaces.get(key));
+        // 同名が複数地点にあれば、地名が西尾を含んでいても追加しない。
+        if (clusters.length !== 1) break;
+        const [lat, lng] = clusters[0][0];
+        if (clusters[0].every(([y, x]) => inNishio(y, x))) matched.set(file, { name, lat, lng });
+        break;
+      }
+    }
+  }
   // 写真の一覧 → 地図に置けるものだけ [{file, name, lat, lng}]
   function matchAll(list, spotsJ, osmJ, lmJ) {
     const places = buildPlaces(spotsJ, osmJ, lmJ);
     const matched = new Map();
+    const blocked = new Set();
     const nameOfFile = new Map();
     for (const it of list) if (it && it.file && it.name) nameOfFile.set(it.file, it.name);
     for (const it of list) {
@@ -109,12 +168,12 @@
           if (inn.length === 1 && name.includes('西尾')) place = inn[0][0];
         }
         if (!place) { if (k.length >= 4) specificAmbiguous = true; continue; }   // このキーでは決められない。別のキーで決まるかもしれないので打ち切らない
-        if (claimsNishio(name) && !inNishio(place[0], place[1])) { done = true; break; }   // 西尾の場所のはずが 座標が市外
+        if (claimsNishio(name) && !inNishio(place[0], place[1])) { blocked.add(it.file); done = true; break; }   // 西尾の場所のはずが 座標が市外
         matched.set(it.file, { name, key: k, lat: place[0], lng: place[1], method: 'strict' });
         done = true; break;
       }
       if (done) continue;
-      if (specificAmbiguous) continue;   // 具体的な名前が複数の場所に割れている写真は、広い包含では推測しない
+      if (specificAmbiguous) { blocked.add(it.file); continue; }   // 具体的な名前が複数の場所に割れている写真は、広い包含では推測しない
       // 包含での照合：地名が写真の名前の中にある（名鉄西尾駅東口 → 名鉄西尾駅）／写真の名前が地名の中にある
       const c = coreOf(name);
       const hits = new Map();
@@ -141,8 +200,8 @@
           const [k, place] = winners[0];
           if (!(claimsNishio(name) && !inNishio(place[0], place[1]))) {
             matched.set(it.file, { name, key: k, lat: place[0], lng: place[1], method: 'contain' });
-          }
-        }
+          } else blocked.add(it.file);
+        } else blocked.add(it.file);
       }
     }
     // 支店名を落とした照合で、違う支店の写真が同じ地点に来たら、その分は置かない（フカツ一色店と西尾本店など）
@@ -177,6 +236,9 @@
       if (hints.size > 1) for (const f of fs) reject2.add(f);
     }
     for (const f of reject2) matched.delete(f);
+    for (const f of reject) blocked.add(f);
+    for (const f of reject2) blocked.add(f);
+    addExpandedMatches(list, places, matched, blocked);
     return [...matched.entries()].map(([file, v]) => ({ file, name: v.name, lat: v.lat, lng: v.lng }));
   }
   window.nishioPhotoDotsMap = { matchAll, buildPlaces };

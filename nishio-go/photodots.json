@@ -2420,6 +2420,36 @@
   "source": "https://commons.wikimedia.org/wiki/File:Kira_Aibajio-no-Sato_Iwdaniyama_1st_kofun_ac.jpg"
  },
  {
+  "file": "Kira_Aibajio-no-Sato_ac_1__dot.png",
+  "name": "吉良饗庭塩の里（西尾市吉良町）",
+  "subject": "吉良饗庭塩の里の外観（細長い塔のあるコンクリート建築）",
+  "category": "名所",
+  "caption": "青空に細長い塔が映える、塩づくりの歴史を伝える資料館の外観",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Kira_Aibajio-no-Sato_ac_(1).jpg"
+ },
+ {
+  "file": "Kira_Aibajio-no-Sato_concrete_bell_ac_1__dot.png",
+  "name": "吉良町 愛railway…相場城の里(あいばじょうのさと・吉良相場城跡)",
+  "subject": "コンクリート製の梵鐘",
+  "category": "名所",
+  "caption": "戦時中に金属供出の代用として作られたコンクリート製の梵鐘",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Kira_Aibajio-no-Sato_concrete_bell_ac_(1).jpg"
+ },
+ {
+  "file": "Kira_Aibajio-no-Sato_concrete_bell_ac_2__dot.png",
+  "name": "吉良町 相場城の里(相場城跡)",
+  "subject": "コンクリート製梵鐘と解説看板",
+  "category": "名所",
+  "caption": "解説看板つきで見られる戦時中のコンクリート製梵鐘",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Kira_Aibajio-no-Sato_concrete_bell_ac_(2).jpg"
+ },
+ {
   "file": "Kira_Yoshida_Post_office_dot.png",
   "name": "吉良吉田郵便局（吉良町）",
   "subject": "赤い庇の二階建て郵便局",
@@ -2428,6 +2458,16 @@
   "license": "CC BY-SA 4.0",
   "artist": "Suikotei",
   "source": "https://commons.wikimedia.org/wiki/File:Kira_Yoshida_Post_office.jpg"
+ },
+ {
+  "file": "Kira_densha_dot.png",
+  "name": "名鉄 西尾線・蒲郡線沿線(吉良・西尾周辺)",
+  "subject": "田んぼの向こうを走る赤い電車",
+  "category": "乗り物",
+  "caption": "夕日を浴びて田園を走る赤い名鉄電車",
+  "license": "CC BY-SA 3.0",
+  "artist": "Fugistier",
+  "source": "https://commons.wikimedia.org/wiki/File:Kira_densha.jpg"
  },
  {
   "file": "Kitahama_River_Sakuragi-cho_7-chome_ac_dot.png",
@@ -2650,6 +2690,36 @@
   "source": "https://commons.wikimedia.org/wiki/File:MT-Fukuchi-station-name-board-003.jpg"
  },
  {
+  "file": "MT-Hekikai-furui-station-name-board-002_dot.png",
+  "name": "名鉄西尾線 碧海古井駅（※所在地は安城市古井町で、西尾市ではない可能性が高い）",
+  "subject": "名鉄 碧海古井駅（GN03）の駅名標",
+  "category": "その他",
+  "caption": "正面から撮った駅名標。ロゴと色帯がはっきりしていて、ドット絵にしやすい。",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Hekikai-furui-station-name-board-002.jpg"
+ },
+ {
+  "file": "MT-Higashi_Hazu_Station-Platform_1_dot.png",
+  "name": "名鉄蒲郡線 東幡豆駅のホーム（西尾市東幡豆町）",
+  "subject": "赤い屋根の駅ホームと線路",
+  "category": "名所",
+  "caption": "赤い屋根が青空に映える、のどかな海沿いの小さな駅ホーム。",
+  "license": "CC BY-SA 4.0",
+  "artist": "ButuCC",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Higashi_Hazu_Station-Platform_1.jpg"
+ },
+ {
+  "file": "MT-Horiuchikoen-station-name-board_dot.png",
+  "name": "名鉄蒲郡線 堀内公園駅(隣駅は碧海古井・桜井)",
+  "subject": "名鉄 堀内公園駅の駅名標(GN04)",
+  "category": "その他",
+  "caption": "白地に紺文字と路線カラーがはっきりした駅名標",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Horiuchikoen-station-name-board.jpg"
+ },
+ {
   "file": "MT-Kami-Yokosuka-station-board_dot.png",
   "name": "名鉄西尾線 上横須賀駅",
   "subject": "上横須賀駅の駅名標（GN12）",
@@ -2668,6 +2738,16 @@
   "license": "CC BY-SA 4.0",
   "artist": "HQA02330",
   "source": "https://commons.wikimedia.org/wiki/File:MT-Kami-Yokosuka-station-name-board-002.jpg"
+ },
+ {
+  "file": "MT-Kira-Yoshida-platform-ticket_dot.png",
+  "name": "名鉄 吉良吉田駅(西尾市)",
+  "subject": "名鉄 吉良吉田駅の入場券(170円、2020年1月25日)",
+  "category": "その他",
+  "caption": "木目の机に置かれた黄色いMEITETSU柄の入場券",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Kira-Yoshida-platform-ticket.jpg"
  },
  {
   "file": "MT-Kira-Yoshida-station-board-Nishio-line_dot.png",
@@ -2690,6 +2770,26 @@
   "source": "https://commons.wikimedia.org/wiki/File:MT-Kira-Yoshida-station-name-board-Nishio-line-002.jpg"
  },
  {
+  "file": "MT-Kira_Yoshida-train-Gamagori-Line_dot.png",
+  "name": "名鉄蒲郡線 吉良吉田駅（西尾市）",
+  "subject": "ホームに停車中の赤い名鉄電車",
+  "category": "乗り物",
+  "caption": "青空の下でホームに停まる真っ赤な蒲郡線の電車。",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Kira_Yoshida-train-Gamagori-Line.jpg"
+ },
+ {
+  "file": "MT-Kodomonokuni-a-train_dot.png",
+  "name": "名鉄蒲郡線 こどもの国駅（西尾市）",
+  "subject": "駅に停車中の赤い名鉄電車（先頭車両）",
+  "category": "乗り物",
+  "caption": "住宅街の脇のホームに停まる赤い蒲郡線の電車。",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Kodomonokuni-a-train.jpg"
+ },
+ {
   "file": "MT-Kodomonokuni-station-platform-001_dot.png",
   "name": "名鉄西尾線・蒲郡線 こどもの国駅（愛知県西尾市）",
   "subject": "こどもの国駅のホームに停車する赤い名鉄電車と駅名標",
@@ -2698,6 +2798,116 @@
   "license": "CC BY-SA 4.0",
   "artist": "HQA02330",
   "source": "https://commons.wikimedia.org/wiki/File:MT-Kodomonokuni-station-platform-001.jpg"
+ },
+ {
+  "file": "MT-Kodomonokuni-station-ticket-vending-machine_dot.png",
+  "name": "名鉄蒲郡線 こどもの国駅（西尾市）",
+  "subject": "水色の名鉄線自動券売機",
+  "category": "その他",
+  "caption": "ホームの屋根の下にぽつんと立つ、年季の入った券売機",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Kodomonokuni-station-ticket-vending-machine.jpg"
+ },
+ {
+  "file": "MT-Kodomonokuni-station-ticket_dot.png",
+  "name": "名鉄蒲郡線 こどもの国駅（西尾市）",
+  "subject": "こどもの国駅発170円区間の名鉄の切符",
+  "category": "その他",
+  "caption": "こどもの国駅から乗れる170円区間の紙の切符",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Kodomonokuni-station-ticket.jpg"
+ },
+ {
+  "file": "MT-Matsukizima-Station-parking_dot.png",
+  "name": "名鉄松木島駅前の月極駐車場(西尾市)",
+  "subject": "名鉄協商パーキングの月ぎめ専用看板(松木島駐車場)",
+  "category": "その他",
+  "caption": "赤と青の配色が目を引く、松木島駅そばの駐車場看板",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Matsukizima-Station-parking.jpg"
+ },
+ {
+  "file": "MT-Mikawa-Ishiki-Station-parking_dot.png",
+  "name": "名鉄三河一色駅跡周辺の月極駐車場(西尾市)",
+  "subject": "名鉄協商パーキングの月ぎめ専用看板(三河一色駐車場)",
+  "category": "その他",
+  "caption": "赤・白・青のはっきりした配色の三河一色の駐車場看板",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Mikawa-Ishiki-Station-parking.jpg"
+ },
+ {
+  "file": "MT-Mikawa-Toba-Station-Gate_dot.png",
+  "name": "名鉄三河鳥羽駅の駅前(西尾市)",
+  "subject": "カラフルな模様が描かれた赤い駅舎トイレと駅前の駐輪場",
+  "category": "名所",
+  "caption": "赤地に白い渦模様のアートが目立つ三河鳥羽駅の建物",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Mikawa-Toba-Station-Gate.jpg"
+ },
+ {
+  "file": "MT-Mikawa_Heisaka-parking_dot.png",
+  "name": "名鉄西尾線 三河平坂駅付近の月極駐車場(看板の「三河平坂」より)",
+  "subject": "名鉄協商パーキングの看板「月ぎめ専用」と空き地",
+  "category": "店舗",
+  "caption": "大きな看板と青空が目を引く、三河平坂の月ぎめ駐車場。",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Mikawa_Heisaka-parking.jpg"
+ },
+ {
+  "file": "MT-Minami-sakurai-station-board_dot.png",
+  "name": "名鉄西尾線 南桜井駅（所在は安城市。西尾線の隣接駅として使用）",
+  "subject": "南桜井駅の駅名標（GN06）",
+  "category": "その他",
+  "caption": "桜井と米津に挟まれた南桜井駅の駅名標",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Minami-sakurai-station-board.jpg"
+ },
+ {
+  "file": "MT-Minami_Anjō_Station-Running_in_board_Construction__dot.png",
+  "name": "名鉄西尾線 南安城駅（所在は安城市。西尾線の隣接駅として使用）",
+  "subject": "南安城駅の駅名標（工事中の仮設版、GN02）",
+  "category": "その他",
+  "caption": "工事期間中に貼られた簡易版の南安城駅名標",
+  "license": "CC BY-SA 4.0",
+  "artist": "ButuCC",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Minami_Anj%C5%8D_Station-Running_in_board_(Construction).jpg"
+ },
+ {
+  "file": "MT-Minami_Anjō_Station-Running_in_board_dot.png",
+  "name": "名鉄西尾線 南安城駅（所在は安城市。西尾線の隣接駅として使用）",
+  "subject": "南安城駅の駅名標（GN02）",
+  "category": "その他",
+  "caption": "北安城と碧海古井に挟まれた南安城駅の駅名標",
+  "license": "CC BY-SA 4.0",
+  "artist": "ButuCC",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Minami_Anj%C5%8D_Station-Running_in_board.jpg"
+ },
+ {
+  "file": "MT-Nishi-Ishiki-Station-parking_dot.png",
+  "name": "西一色駅の月極駐車場(西一色 No.2252)",
+  "subject": "名鉄協商パーキングの「月ぎめ専用」看板",
+  "category": "その他",
+  "caption": "赤と青の配色がはっきりした駐車場看板",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Nishi-Ishiki-Station-parking.jpg"
+ },
+ {
+  "file": "MT-Nishi-hazu-station-toilet_dot.png",
+  "name": "西幡豆駅のホームのトイレ",
+  "subject": "ホーム脇の小さな「お手洗」小屋と手洗い台、踏切の遮断機",
+  "category": "名所",
+  "caption": "線路脇に立つ小さなレトロなお手洗い小屋",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Nishi-hazu-station-toilet.jpg"
  },
  {
   "file": "MT-Nishio-Fukuchi-elevated-zone_dot.png",
@@ -2810,6 +3020,26 @@
   "source": "https://commons.wikimedia.org/wiki/File:MT-Nishioguchi-station-board.jpg"
  },
  {
+  "file": "MT-Sakurai-station-board_dot.png",
+  "name": "名鉄西尾線 桜井駅（安城市のため西尾市外）",
+  "subject": "名鉄 桜井駅の駅名標（GN05）",
+  "category": "その他",
+  "caption": "青・赤・緑の帯が目を引く桜井駅の駅名標",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Sakurai-station-board.jpg"
+ },
+ {
+  "file": "MT-Sakurai-station-name-board-002_dot.png",
+  "name": "名鉄西尾線 桜井駅（安城市のため西尾市外）",
+  "subject": "名鉄 桜井駅の駅名標（GN05、隣駅表示が左右逆）",
+  "category": "その他",
+  "caption": "南桜井と堀内公園を結ぶ位置にある桜井駅の駅名標",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Sakurai-station-name-board-002.jpg"
+ },
+ {
   "file": "MT-Sakuramachi-mae-station-board_dot.png",
   "name": "桜町前駅（名鉄西尾線）",
   "subject": "桜町前駅の駅名標（GN08）",
@@ -2818,6 +3048,46 @@
   "license": "CC BY-SA 4.0",
   "artist": "HQA02330",
   "source": "https://commons.wikimedia.org/wiki/File:MT-Sakuramachi-mae-station-board.jpg"
+ },
+ {
+  "file": "MT-Sakuramachi-mae-station-name-board-002_dot.png",
+  "name": "名鉄西尾線 桜町前駅（西尾市）",
+  "subject": "名鉄 桜町前駅の駅名標（GN08）",
+  "category": "名所",
+  "caption": "西尾口と米津の間にある桜町前駅の駅名標。白地に青とピンクの帯で形がはっきりしている。",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Sakuramachi-mae-station-name-board-002.jpg"
+ },
+ {
+  "file": "MT-Sakuramachi-mae-station-name-board_dot.png",
+  "name": "名鉄西尾線 桜町前駅（西尾市）",
+  "subject": "名鉄 桜町前駅の駅名標（GN08）",
+  "category": "名所",
+  "caption": "桜町前駅の駅名標を別角度から撮影したもの。四角い形と色の帯がドット絵向き。",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Sakuramachi-mae-station-name-board.jpg"
+ },
+ {
+  "file": "MT-Yonezu-station-name-board-002_dot.png",
+  "name": "名鉄西尾線 米津駅（GN07）",
+  "subject": "名鉄米津駅の駅名標（正面アップ）",
+  "category": "乗り物",
+  "caption": "白地に太い文字と青・赤・緑のラインが入った駅名標。単純な形で輪郭がはっきりしている。",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Yonezu-station-name-board-002.jpg"
+ },
+ {
+  "file": "MT-Yonezu-station-name-board_dot.png",
+  "name": "名鉄西尾線 米津駅（GN07）",
+  "subject": "名鉄米津駅の駅名標（反対方向の面、正面アップ）",
+  "category": "乗り物",
+  "caption": "左が桜町前、右が南桜井の表記。背景が空で白く、ドット絵にしやすい。",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Yonezu-station-name-board.jpg"
  },
  {
   "file": "MTB-Fukuchi-bus-stop_dot.png",
@@ -2990,6 +3260,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:Meisen-ji_Nishio_2025-10_ac_(1).jpg"
  },
  {
+  "file": "Meitetsu32_HekinanLocal_MikawaAsahi-Nakabata_20020616_dot.png",
+  "name": "名鉄西尾線（旧・碧南ローカル）三河旭〜中畑付近（西尾市）",
+  "subject": "赤とクリーム色の名鉄ワンマン電車が築堤の橋を渡る様子",
+  "category": "乗り物",
+  "caption": "田園を走る赤白ツートンのレトロな名鉄ワンマン電車。",
+  "license": "CC0",
+  "artist": "Olegushka",
+  "source": "https://commons.wikimedia.org/wiki/File:Meitetsu32_HekinanLocal_MikawaAsahi-Nakabata_20020616.jpg"
+ },
+ {
   "file": "Meitetsu_3609_at_Nishio_Station_dot.png",
   "name": "名鉄西尾線 西尾駅",
   "subject": "西尾駅に停車中の名鉄3609号車（急行佐屋行き）と駅員",
@@ -2998,6 +3278,56 @@
   "license": "CC BY-SA 4.0",
   "artist": "Suikotei",
   "source": "https://commons.wikimedia.org/wiki/File:Meitetsu_3609_at_Nishio_Station.jpg"
+ },
+ {
+  "file": "Meitetsu_Express_3500_series_dot.png",
+  "name": "名鉄西尾線・矢作川橋梁付近（西尾市）と推定",
+  "subject": "鉄橋を走る赤い名鉄3500系の急行電車",
+  "category": "乗り物",
+  "caption": "青緑の鉄橋を渡る真っ赤な名鉄3500系急行。",
+  "license": "CC BY-SA 4.0",
+  "artist": "ButuCC",
+  "source": "https://commons.wikimedia.org/wiki/File:Meitetsu_Express_3500_series.JPG"
+ },
+ {
+  "file": "Meitetsu_Gamagōri_Line_6000_series_6009F_Revival_painting_1_dot.png",
+  "name": "名鉄蒲郡線の沿線（西尾市吉良町付近）",
+  "subject": "緑色の復刻塗装の名鉄6000系電車（普通・蒲郡行き、ワンマン）",
+  "category": "乗り物",
+  "caption": "青空の下を走る緑色のレトロ塗装の電車",
+  "license": "CC BY-SA 4.0",
+  "artist": "ButuCC",
+  "source": "https://commons.wikimedia.org/wiki/File:Meitetsu_Gamag%C5%8Dri_Line_6000_series_(6009F_Revival_painting)_1.jpg"
+ },
+ {
+  "file": "Meitetsu_Gamagōri_Line_6000_series_6009F_Revival_painting_2_dot.png",
+  "name": "名鉄蒲郡線の沿線（西尾市吉良町付近）",
+  "subject": "緑色の復刻塗装の名鉄6000系電車（6009F、ワンマン）",
+  "category": "乗り物",
+  "caption": "線路脇の草地を行く緑のレトロ電車",
+  "license": "CC BY-SA 4.0",
+  "artist": "ButuCC",
+  "source": "https://commons.wikimedia.org/wiki/File:Meitetsu_Gamag%C5%8Dri_Line_6000_series_(6009F_Revival_painting)_2.jpg"
+ },
+ {
+  "file": "Meitetsu_Kira-Yoshida_Station_ac_1__dot.png",
+  "name": "名鉄吉良吉田駅(西尾市)",
+  "subject": "名鉄吉良吉田駅の駅舎(正面)",
+  "category": "名所",
+  "caption": "緑の屋根と赤いポストが目印の吉良吉田駅の駅舎",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Meitetsu_Kira-Yoshida_Station_ac_(1).jpg"
+ },
+ {
+  "file": "Meitetsu_Ltd.Exp._3500_series_5_dot.png",
+  "name": "名鉄西尾線・蒲郡線沿線(吉良吉田駅付近の可能性)",
+  "subject": "名鉄3500系の赤い特急電車(須ケロ行き)",
+  "category": "乗り物",
+  "caption": "真っ赤な車体で線路を走る名鉄の特急電車",
+  "license": "CC BY-SA 4.0",
+  "artist": "ButuCC",
+  "source": "https://commons.wikimedia.org/wiki/File:Meitetsu_Ltd.Exp._3500_series_5.jpg"
  },
  {
   "file": "Meitetsu_Nishio_Line_6000_series_6013F_Revival_painting_1_dot.png",
@@ -3048,6 +3378,36 @@
   "license": "CC BY-SA 4.0",
   "artist": "ButuCC",
   "source": "https://commons.wikimedia.org/wiki/File:Meitetsu_Nishio_Line_6800_series.JPG"
+ },
+ {
+  "file": "Meitetsu_Series3500-3525_dot.png",
+  "name": "名鉄西尾線の沿線（西尾駅方面）",
+  "subject": "名鉄3500系 赤い電車（普通 西尾行き）",
+  "category": "乗り物",
+  "caption": "真っ赤な車体が青空に映える、西尾行きの普通電車",
+  "license": "CC0",
+  "artist": "MaedaAkihiko",
+  "source": "https://commons.wikimedia.org/wiki/File:Meitetsu_Series3500-3525.jpg"
+ },
+ {
+  "file": "Meitetsu_Series6000-6504_dot.png",
+  "name": "名鉄西尾線の沿線（西尾〜吉良吉田方面）",
+  "subject": "名鉄6000系 赤い電車（急行 吉良吉田行き）",
+  "category": "乗り物",
+  "caption": "角ばった赤い顔の急行電車が田んぼ沿いを走る",
+  "license": "CC0",
+  "artist": "MaedaAkihiko",
+  "source": "https://commons.wikimedia.org/wiki/File:Meitetsu_Series6000-6504.jpg"
+ },
+ {
+  "file": "Meitetsu_Series6800-6835_dot.png",
+  "name": "名鉄西尾線の沿線（西尾〜吉良吉田方面）",
+  "subject": "名鉄6800系 赤い電車（急行 吉良吉田行き）",
+  "category": "乗り物",
+  "caption": "名鉄らしい赤一色の車体で吉良吉田へ向かう急行",
+  "license": "CC0",
+  "artist": "MaedaAkihiko",
+  "source": "https://commons.wikimedia.org/wiki/File:Meitetsu_Series6800-6835.jpg"
  },
  {
   "file": "Meitetu_Kira-Yoshida_Station_ac_dot.png",
@@ -3128,6 +3488,16 @@
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Mitsurugi-hachimangu_komainu_ac_(3).jpg"
+ },
+ {
+  "file": "Miwa_Shrine_20220320_14_-_Nishio_Castle_20200320_02_dot.png",
+  "name": "西尾城跡（西尾市）の復元石垣",
+  "subject": "丸い川石を積んだ石垣の角",
+  "category": "名所",
+  "caption": "丸石を積み上げた城跡の石垣",
+  "license": "CC0",
+  "artist": "先従隗始",
+  "source": "https://commons.wikimedia.org/wiki/File:Miwa_Shrine_20220320_14_-_Nishio_Castle_20200320_02.jpg"
  },
  {
   "file": "Miyazaki-Hospital-Kira-Nishio_dot.png",
@@ -3240,6 +3610,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:Myozen-ji_Nishio_bell_2026-06_ac_(4).jpg"
  },
  {
+  "file": "NISHIO_TRAIN_ROAD_TRAIN_1__dot.png",
+  "name": "公園を走る赤とクリーム色のロードトレインと赤い制服の係員",
+  "subject": "公園を走る赤とクリーム色のロードトレインと赤い制服の係員",
+  "category": "乗り物",
+  "caption": "車体に「ロコロコトレイン」らしき文字があり、大阪城公園の可能性が高い。西尾市かどうかは要確認",
+  "license": "CC0",
+  "artist": "Tokumeigakarinoaoshima",
+  "source": "https://commons.wikimedia.org/wiki/File:NISHIO_TRAIN_ROAD_TRAIN_(1).JPG"
+ },
+ {
   "file": "NISHIO_TRAIN_ROAD_TRAIN_dot.png",
   "name": "蒸気機関車風のロードトレイン(遊園地の乗り物)",
   "subject": "蒸気機関車風のロードトレイン(遊園地の乗り物)",
@@ -3298,6 +3678,26 @@
   "license": "CC0",
   "artist": "Evelyn-rose",
   "source": "https://commons.wikimedia.org/wiki/File:Ninomaru-Ushitora-Yagura-2.jpg"
+ },
+ {
+  "file": "Nishi-hazu-station-with-toilet-bc-002_dot.png",
+  "name": "名鉄蒲郡線 西幡豆駅（西尾市）",
+  "subject": "西幡豆駅の駅名標、トイレ小屋、ベンチ、赤い屋根のホーム",
+  "category": "名所",
+  "caption": "青空の下、赤い屋根と木目調のトイレ小屋が目立つ西幡豆駅",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:Nishi-hazu-station-with-toilet-bc-002.jpg"
+ },
+ {
+  "file": "Nishi-shin-ATM-Shiroyama-Hekinan_dot.png",
+  "name": "西尾信用金庫 碧南城山店の店外ATM（碧南市城山付近）",
+  "subject": "にしんATMコーナー（ステンレス外装の独立型ATMブース）",
+  "category": "店舗",
+  "caption": "ピンクの看板が目印の小さなATMブース",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:Nishi-shin-ATM-Shiroyama-Hekinan.jpg"
  },
  {
   "file": "Nishio-Castle-2_dot.png",
@@ -3740,6 +4140,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:Nishio_City_Hazu_Library_exterior_ac_(3).jpg"
  },
  {
+  "file": "Nishio_City_Iwase_Bunko_in_1908_1__dot.png",
+  "name": "西尾市岩瀬文庫(1908年頃)",
+  "subject": "開館当時の岩瀬文庫の建物と正門(白黒の古写真)",
+  "category": "名所",
+  "caption": "低く長い瓦屋根の木造建築と、中央の玄関、手前の門が目を引く明治の姿",
+  "license": "Public domain",
+  "artist": "Unknown authorUnknown author",
+  "source": "https://commons.wikimedia.org/wiki/File:Nishio_City_Iwase_Bunko_in_1908_(1).jpg"
+ },
+ {
   "file": "Nishio_City_Kira_Library_exterior_ac_2__dot.png",
   "name": "西尾市立吉良図書館",
   "subject": "図書館の正面入口と駐車場、石碑、庭木",
@@ -3898,6 +4308,16 @@
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Nishio_City_Sakushima_Shiosai_School_ac_(2).jpg"
+ },
+ {
+  "file": "Nishio_City_Shiro_Ozaki_Memorial_Museum_exterior_ac_1__dot.png",
+  "name": "尾崎士郎記念館（西尾市吉良町）",
+  "subject": "尾崎士郎記念館の外観。瓦屋根の平屋で、手前に木々がある",
+  "category": "名所",
+  "caption": "青空の下に建つ瓦屋根の記念館。形がはっきりしていてドット絵向き",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Nishio_City_Shiro_Ozaki_Memorial_Museum_exterior_ac_(1).jpg"
  },
  {
   "file": "Nishio_City_Yoshida_Elementary_School_ac_dot.png",
@@ -4070,6 +4490,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:Nishio_Seigan-ji_2021-10_ac_(1).jpg"
  },
  {
+  "file": "Nishio_Shigezaemon_House_ac_2__dot.png",
+  "name": "格子窓と木の戸口、ベンチのある二階建て町家の正面",
+  "subject": "格子窓と木の戸口、ベンチのある二階建て町家の正面",
+  "category": "名所",
+  "caption": "格子と庇が印象的な町家の正面",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Nishio_Shigezaemon_House_ac_(2).jpg"
+ },
+ {
   "file": "Nishio_Shimo-machi_tea_garden_ac_5__dot.png",
   "name": "西尾市下町の茶園(抹茶用の覆下茶園)",
   "subject": "黒い遮光ネットを巻き上げた茶畑と支柱",
@@ -4188,6 +4618,26 @@
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Nishio_city_Jisso-ji_ac_(1).jpg"
+ },
+ {
+  "file": "Nishio_city_Kasuya_House_exterior_ac_dot.png",
+  "name": "旧糟谷邸（西尾市）",
+  "subject": "瓦屋根の古い日本家屋の母屋と前庭の植え込み",
+  "category": "名所",
+  "caption": "瓦屋根と白砂の庭が印象的な、江戸〜明治の趣を残す屋敷の外観",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Nishio_city_Kasuya_House_exterior_ac.jpg"
+ },
+ {
+  "file": "Nishio_city_Kasuya_House_nagayamon_ac_dot.png",
+  "name": "旧糟谷邸 長屋門（西尾市）",
+  "subject": "白壁と瓦屋根の長屋門",
+  "category": "名所",
+  "caption": "白い漆喰壁と黒い瓦屋根がくっきりした屋敷の長屋門",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Nishio_city_Kasuya_House_nagayamon_ac.jpg"
  },
  {
   "file": "Nishio_city_Koju-in_ac_1__dot.png",
@@ -4370,6 +4820,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:OGIYA-Pachinko-Nishio.jpg"
  },
  {
+  "file": "Ogawa-cho_tea_plantation_ac_3__dot.png",
+  "name": "西尾市小川町の茶畑（抹茶用の覆下茶園）",
+  "subject": "黒い遮光ネットで覆われた茶畑と青空、電柱",
+  "category": "農作物",
+  "caption": "黒い覆いの下で育つ、西尾名産の抹茶用の茶畑。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Ogawa-cho_tea_plantation_ac_(3).jpg"
+ },
+ {
   "file": "Okashi-Daikichiya-Yazone-Nishio_dot.png",
   "name": "御菓子処 大吉屋 矢曽根店(西尾市)",
   "subject": "「御菓子処 大吉屋」の和風の店構えとのぼり旗",
@@ -4440,6 +4900,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:Ota_House_grave_ac_(1).jpg"
  },
  {
+  "file": "Otics-building-Nishio_dot.png",
+  "name": "オティックス 西尾の事業所",
+  "subject": "ピンク色の2階建てビルと「OTICS」の青い看板",
+  "category": "その他",
+  "caption": "青空に映える、ピンクの壁と青いロゴの企業ビル。",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:Otics-building-Nishio.jpg"
+ },
+ {
   "file": "Oyaoya_Cafe_Monpemaruke_ac_dot.png",
   "name": "おやおやカフェ もんぺまるけ（西尾市・佐久島）",
   "subject": "カフェの手作り木製看板、石畳の小道、古民家",
@@ -4508,6 +4978,16 @@
   "license": "CC BY-SA 4.0",
   "artist": "HQA02330",
   "source": "https://commons.wikimedia.org/wiki/File:Pub-Angeles-Nishio.jpg"
+ },
+ {
+  "file": "RB-Fukuchi-eki-bus-stop_dot.png",
+  "name": "名鉄西尾線 福地駅(西尾市)",
+  "subject": "福地駅の駅舎と六万石くるりんバスの丸いバス停標識",
+  "category": "乗り物",
+  "caption": "西尾城のイラスト入りの丸いバス停と福地駅。自転車が並ぶ駅前の風景。",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:RB-Fukuchi-eki-bus-stop.jpg"
  },
  {
   "file": "RB-Nishio-eki-bus-stop-Ver2_dot.png",
@@ -4710,6 +5190,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:Saku_cafe_aohana_ac.jpg"
  },
  {
+  "file": "Sakuramachi-mae-station-building-bc_dot.png",
+  "name": "名鉄西尾線 桜町前駅(西尾市)",
+  "subject": "桜町前駅の駅舎",
+  "category": "風景",
+  "caption": "かまぼこ型の屋根が特徴的な桜町前駅。青空の下の白いシンプルな駅舎。",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:Sakuramachi-mae-station-building-bc.jpg"
+ },
+ {
   "file": "Sakushima_Elementary_school_and_Junior_high_school_dot.png",
   "name": "西尾市立佐久島小中学校（ファイル名より）",
   "subject": "白い校舎と校庭、青空",
@@ -4768,6 +5258,26 @@
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Sakushima_Tsutsushima_Benzaiten_ac_(2).jpg"
+ },
+ {
+  "file": "Sansuitei-Fall-002_dot.png",
+  "name": "うなぎ割烹 みかわ 三水亭の庭園の滝(西尾市)",
+  "subject": "岩組みの人工滝と池、錦鯉、松、手前にライト",
+  "category": "風景",
+  "caption": "岩の間から水が落ちる、池と錦鯉のある庭園の滝",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:Sansuitei-Fall-002.jpg"
+ },
+ {
+  "file": "Sansuitei-Honkan_dot.png",
+  "name": "三水亭 本館(西尾市)",
+  "subject": "和風の平屋の入口、大きな松、「三水亭 本館」の表札",
+  "category": "店舗",
+  "caption": "松が枝を広げる三水亭本館の玄関",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:Sansuitei-Honkan.jpg"
  },
  {
   "file": "Sansuitei-Nishio-Higashi_dot.png",
@@ -5140,6 +5650,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:Takasu-hospital-Isshiki-Aichi-003.jpg"
  },
  {
+  "file": "Takasu_Hospital_ac_1__dot.png",
+  "name": "高須病院（西尾市）",
+  "subject": "白い外壁の病院の建物と駐車場、「高須病院」の看板",
+  "category": "その他",
+  "caption": "駐車場に車が並ぶ、白い箱形の高須病院",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Takasu_Hospital_ac_(1).jpg"
+ },
+ {
   "file": "Tenjiku_shrine1_Nishio_Aichi._2018-09__dot.png",
   "name": "天竺神社（西尾市）",
   "subject": "石の鳥居としめ縄、拝殿、社号標、石灯籠",
@@ -5180,6 +5700,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:Tenrikyo-ito-higashi-bunkyokai-Nishio.jpg"
  },
  {
+  "file": "Teraduhachiman_sekihi_dot.png",
+  "name": "寺津八幡社（西尾市寺津町）の大河内氏塁跡地碑",
+  "subject": "「大河内氏塁跡地」の石碑と石灯籠、ツツジ",
+  "category": "名所",
+  "caption": "石灯籠と縦長の石碑が並ぶ史跡。シルエットがはっきりしていてドット絵向き。",
+  "license": "CC BY-SA 4.0",
+  "artist": "コヲダ",
+  "source": "https://commons.wikimedia.org/wiki/File:Teraduhachiman_sekihi.jpg"
+ },
+ {
   "file": "Terazu_Hachimansha_2023-06_ac_3__dot.png",
   "name": "寺津八幡社（西尾市寺津町）",
   "subject": "八角形の石柱に「神道」と刻まれた方位盤付きの道標と参道",
@@ -5188,6 +5718,26 @@
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Terazu_Hachimansha_2023-06_ac_(3).jpg"
+ },
+ {
+  "file": "Terazu_Hachimansha_stele_ac_2__dot.png",
+  "name": "寺津八幡社（西尾市寺津町）",
+  "subject": "「渡邊政香翁頌」と刻まれた石碑と庭木",
+  "category": "名所",
+  "caption": "神社境内に立つ渡邊政香翁の顕彰碑。縦長で輪郭がはっきりしている。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Terazu_Hachimansha_stele_ac_(2).jpg"
+ },
+ {
+  "file": "Terazu_Hachimansha_stele_ac_3__dot.png",
+  "name": "寺津八幡社（西尾市寺津町）",
+  "subject": "「大河内氏發跡地」と刻まれた石柱と石灯籠",
+  "category": "名所",
+  "caption": "大河内氏ゆかりの地を示す高い石柱。石灯籠と合わせるとシンボルになりやすい。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Terazu_Hachimansha_stele_ac_(3).jpg"
  },
  {
   "file": "Terazu_Village_km_zero_ac_dot.png",
@@ -5790,6 +6340,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:Zuigon-ji_Nishio_bell_2025-06_ac_(6).jpg"
  },
  {
+  "file": "アイシンエーアイ本社_dot.png",
+  "name": "アイシンエーアイ本社（西尾市）",
+  "subject": "白い工場・本社の建物と入口、公衆電話ボックス",
+  "category": "店舗",
+  "caption": "青空の下に建つ「AiA」ロゴの白い大きな工場棟。形がシンプルで分かりやすい。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Tkhriws",
+  "source": "https://commons.wikimedia.org/wiki/File:%E3%82%A2%E3%82%A4%E3%82%B7%E3%83%B3%E3%82%A8%E3%83%BC%E3%82%A2%E3%82%A4%E6%9C%AC%E7%A4%BE.jpg"
+ },
+ {
   "file": "一色町の養鰻場1_dot.png",
   "name": "一色町（西尾市）の養鰻場",
   "subject": "ビニールハウス型の養鰻場と水路",
@@ -5870,6 +6430,23 @@
   "source": "https://commons.wikimedia.org/wiki/File:%E5%90%89%E8%89%AF%E7%BE%A9%E5%BC%A5%E3%81%AE%E5%A2%93.jpg"
  },
  {
+  "file": "名鉄6000系電車_6011F__dot.png",
+  "name": "名鉄西尾線・蒲郡線(西尾市周辺)と推定",
+  "subject": "赤い電車(名鉄6000系)が走る様子。行先表示は「普通 吉良吉田」",
+  "category": "乗り物",
+  "caption": "緑の山を背に走る、真っ赤な名鉄6000系の普通電車。",
+  "license": "CC0",
+  "artist": "Kznrhsd",
+  "source": "https://commons.wikimedia.org/wiki/File:%E5%90%8D%E9%89%846000%E7%B3%BB%E9%9B%BB%E8%BB%8A(6011F).jpg"
+ },
+ {
+  "file": "地図-愛知県西尾市-2006_dot.png",
+  "name": "愛知県西尾市（市域全体）",
+  "subject": "愛知県内の西尾市の位置を緑で示した地図",
+  "category": "その他",
+  "caption": "黄色の愛知県の中に緑で西尾市を示した簡易地図。色と輪郭がはっきりしている。"
+ },
+ {
   "file": "平坂中学校_2_dot.png",
   "name": "平坂中学校(西尾市)",
   "subject": "校庭越しに見える3階建ての中学校校舎",
@@ -5878,6 +6455,16 @@
   "license": "CC BY 4.0",
   "artist": "Iphone3GS2009",
   "source": "https://commons.wikimedia.org/wiki/File:%E5%B9%B3%E5%9D%82%E4%B8%AD%E5%AD%A6%E6%A0%A1_2.jpg"
+ },
+ {
+  "file": "愛知県西尾市_20250215_1308_dot.png",
+  "name": "名鉄西尾線 上横須賀駅（西尾市）",
+  "subject": "名鉄 上横須賀駅の駅舎と駐輪場",
+  "category": "名所",
+  "caption": "かまぼこ屋根の駅舎と自転車がずらりと並ぶ、地元の足となる駅。",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_20250215_1308.jpg"
  },
  {
   "file": "愛知県西尾市_20250215_1309-2_dot.png",

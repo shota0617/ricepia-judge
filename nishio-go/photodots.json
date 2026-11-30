@@ -2810,6 +2810,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:JGR_Kiha43000_Takatori-Hyogo.jpg"
  },
  {
+  "file": "JGR_Moha52_firstmodel_dot.png",
+  "name": "国鉄モハ52形(初期型)の流線形電車の編成",
+  "subject": "国鉄モハ52形(初期型)の流線形電車の編成",
+  "category": "乗り物",
+  "caption": "丸みのある先頭形状が特徴の戦前の電車。西尾との関係は見当たらない。",
+  "license": "Public domain",
+  "artist": "Katsusaburo NISHIO / 西尾克三郎",
+  "source": "https://commons.wikimedia.org/wiki/File:JGR_Moha52_firstmodel.jpg"
+ },
+ {
   "file": "JGR_Moha52_secondmodel_dot.png",
   "name": "国鉄モハ52形(後期型)の電車、2色塗装の先頭車",
   "subject": "国鉄モハ52形(後期型)の電車、2色塗装の先頭車",
@@ -3800,6 +3810,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:MT-Horiuchikoen-station-ticket.jpg"
  },
  {
+  "file": "MT-Horiuchikōen_Station-Building_dot.png",
+  "name": "名鉄蒲郡線 堀内公園駅（駅名看板より）",
+  "subject": "名鉄堀内公園駅の駅舎とかまぼこ形の屋根",
+  "category": "その他",
+  "caption": "青緑のアーチ屋根が印象的な駅舎。背後に観覧車が見える。",
+  "license": "CC BY-SA 4.0",
+  "artist": "ButuCC",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Horiuchik%C5%8Den_Station-Building.jpg"
+ },
+ {
   "file": "MT-Kami-Yokosuka-station-board_dot.png",
   "name": "名鉄西尾線 上横須賀駅",
   "subject": "上横須賀駅の駅名標（GN12）",
@@ -3900,6 +3920,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:MT-Kira_Yoshida-train-Gamagori-Line.jpg"
  },
  {
+  "file": "MT-Kira_Yoshida_Station-Building_dot.png",
+  "name": "名鉄吉良吉田駅(西尾市)",
+  "subject": "青い屋根の小さな駅舎と駅前の観光案内マップ",
+  "category": "名所",
+  "caption": "青緑の屋根と白い壁がかわいい吉良吉田駅の駅舎。",
+  "license": "Public domain",
+  "artist": "ButuCC",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Kira_Yoshida_Station-Building.jpg"
+ },
+ {
   "file": "MT-Kita-anjo-station-name-board-002_dot.png",
   "name": "北安城駅の駅名標（GN01）",
   "subject": "北安城駅の駅名標（GN01）",
@@ -3918,6 +3948,16 @@
   "license": "CC BY-SA 4.0",
   "artist": "HQA02330",
   "source": "https://commons.wikimedia.org/wiki/File:MT-Kita-anjo-station-platform.jpg"
+ },
+ {
+  "file": "MT-Kita_Anjō_Station-Building_dot.png",
+  "name": "名鉄 北安城駅（安城市）。西尾市ではない可能性が高い",
+  "subject": "北安城駅の駅舎と自動販売機",
+  "category": "名所",
+  "caption": "かまぼこ形の屋根が特徴的な北安城駅の小さな駅舎",
+  "license": "CC BY-SA 3.0",
+  "artist": "ButuCC",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Kita_Anj%C5%8D_Station-Building.JPG"
  },
  {
   "file": "MT-Kodomonokuni-a-train_dot.png",
@@ -4410,6 +4450,26 @@
   "source": "https://commons.wikimedia.org/wiki/File:MT-Sakuramachi-mae-ticket.jpg"
  },
  {
+  "file": "MT-Sakuramachi-mae_Station-Building_1_dot.png",
+  "name": "名鉄西尾線 桜町前駅（西尾市）",
+  "subject": "小さな駅舎と屋根、自動販売機、駅名看板「桜町前駅」",
+  "category": "名所",
+  "caption": "自販機が並ぶ緑屋根のこぢんまりした桜町前駅の駅舎",
+  "license": "CC BY-SA 4.0",
+  "artist": "ButuCC",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Sakuramachi-mae_Station-Building_1.jpg"
+ },
+ {
+  "file": "MT-Sakuramachi-mae_Station-Building_2_dot.png",
+  "name": "名鉄桜町前駅(西尾市)",
+  "subject": "名鉄 桜町前駅の駅舎(アーチ屋根の白い建物)",
+  "category": "名所",
+  "caption": "丸い屋根が目印の、青空に映える桜町前駅の駅舎",
+  "license": "CC BY-SA 4.0",
+  "artist": "ButuCC",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Sakuramachi-mae_Station-Building_2.jpg"
+ },
+ {
   "file": "MT-Shin-anjo-0-sign_dot.png",
   "name": "名鉄西尾線 新安城駅（安城市）の起点0キロポスト",
   "subject": "線路の終端付近に停まる赤い電車の先頭部と「0」キロポスト",
@@ -4478,6 +4538,26 @@
   "license": "CC BY-SA 4.0",
   "artist": "ButuCC",
   "source": "https://commons.wikimedia.org/wiki/File:MT-Yonezu_Station-Building_for_Nishio.JPG"
+ },
+ {
+  "file": "MT-Yonezu_Station-Building_for_Shin_Anjō_2_dot.png",
+  "name": "名鉄西尾線 米津駅（西尾市）",
+  "subject": "名鉄米津駅の駅舎（新安城方面ホーム側）と自動販売機、植え込み",
+  "category": "名所",
+  "caption": "白とレンガ調の壁が目印の、箱形でコンパクトな米津駅舎。",
+  "license": "CC BY-SA 4.0",
+  "artist": "ButuCC",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Yonezu_Station-Building_for_Shin_Anj%C5%8D_2.jpg"
+ },
+ {
+  "file": "MT-Yonezu_Station-Building_for_Shin_Anjō_3_dot.png",
+  "name": "名鉄西尾線 米津駅（西尾市）",
+  "subject": "名鉄米津駅の駅舎正面と赤い電車、自動販売機",
+  "category": "名所",
+  "caption": "赤い電車が隣を走る、四角い形がわかりやすい米津駅の入口。",
+  "license": "CC BY-SA 4.0",
+  "artist": "ButuCC",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Yonezu_Station-Building_for_Shin_Anj%C5%8D_3.jpg"
  },
  {
   "file": "MT-deconstruct-Mikawa-kusu-station-2_dot.png",
@@ -5070,6 +5150,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:Miyazaki-Hospital-Kira-Nishio.jpg"
  },
  {
+  "file": "Mon_Ogyu.svg_dot.png",
+  "name": "西尾藩主だった大給松平家ゆかりの紋の可能性（推定）",
+  "subject": "白黒の大きな家紋（大給の文字をデザインしたもの）",
+  "category": "その他",
+  "caption": "黒地に白の太い線で描かれた家紋。輪郭がはっきりしており、ドット絵向き。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Majo statt Senf",
+  "source": "https://commons.wikimedia.org/wiki/File:Mon_Ogyu.svg"
+ },
+ {
   "file": "Muryoju-ji_Heisaka_ac_1__dot.png",
   "name": "無量寿寺(平坂)。ファイル名による推定",
   "subject": "瓦屋根の木造の山門と石灯籠、手前に停まった車",
@@ -5328,6 +5418,16 @@
   "license": "CC0",
   "artist": "Evelyn-rose",
   "source": "https://commons.wikimedia.org/wiki/File:Ninomaru-Ushitora-Yagura-2.jpg"
+ },
+ {
+  "file": "Nishi-Hazu_Station_dot.png",
+  "name": "名鉄蒲郡線 西幡豆駅（西尾市幡豆町）",
+  "subject": "名鉄西幡豆駅の木造駅舎とポスト",
+  "category": "名所",
+  "caption": "昔ながらの木造駅舎が残る、海沿いの小さなローカル駅。",
+  "license": "CC BY-SA 3.0",
+  "artist": "おはぐろ蜻蛉 at Japanese Wikipedia",
+  "source": "https://commons.wikimedia.org/wiki/File:Nishi-Hazu_Station.JPG"
  },
  {
   "file": "Nishi-hazu-station-with-toilet-bc-002_dot.png",
@@ -5888,6 +5988,16 @@
   "license": "CC BY 2.0",
   "artist": "inunami",
   "source": "https://commons.wikimedia.org/wiki/File:Nishio_20221103151332_(52653645103).jpg"
+ },
+ {
+  "file": "Nishio_Aichi_chapter_dot.png",
+  "name": "赤い中国結び風のロゴマーク（白背景）",
+  "subject": "赤い中国結び風のロゴマーク（白背景）",
+  "category": "その他",
+  "caption": "太い赤線の結び目ロゴ。シンプルで輪郭が明快",
+  "license": "Public domain",
+  "artist": "mti",
+  "source": "https://commons.wikimedia.org/wiki/File:Nishio_Aichi_chapter.JPG"
  },
  {
   "file": "Nishio_Castle_Yagura_dot.png",

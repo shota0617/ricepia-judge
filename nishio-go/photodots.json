@@ -3560,6 +3560,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:MSN-GN09.svg"
  },
  {
+  "file": "MSN-GN10.svg_dot.png",
+  "name": "名鉄蒲郡線の駅(GN10)。西尾市内の駅とみられる(駅名は画像からは断定不可)",
+  "subject": "名鉄駅ナンバリング標識「GN10」(紫地に白文字)",
+  "category": "その他",
+  "caption": "GN09と同じデザインで番号が10になった駅ナンバリング標識",
+  "license": "CC BY-SA 4.0",
+  "artist": "Original image by ButuCCVectorized by ReneeWrites",
+  "source": "https://commons.wikimedia.org/wiki/File:MSN-GN10.svg"
+ },
+ {
   "file": "MT-Fukuchi-Station-ticket_dot.png",
   "name": "名鉄福地駅（西尾市・西尾線）",
   "subject": "名鉄 福地駅発の乗車券（300円）",
@@ -3708,6 +3718,16 @@
   "license": "CC BY-SA 4.0",
   "artist": "HQA02330",
   "source": "https://commons.wikimedia.org/wiki/File:MT-Kami-Yokosuka-station-name-board-002.jpg"
+ },
+ {
+  "file": "MT-Kami-Yokosuka-ticket_dot.png",
+  "name": "名鉄 上横須賀駅(西尾市)",
+  "subject": "名鉄の上横須賀駅発の切符(230円区間)",
+  "category": "その他",
+  "caption": "2019年6月16日発行の名鉄線の硬券風きっぷ",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Kami-Yokosuka-ticket.jpg"
  },
  {
   "file": "MT-Kira-Yoshida-6010-2020-01-25_dot.png",
@@ -3960,6 +3980,36 @@
   "source": "https://commons.wikimedia.org/wiki/File:MT-Minami_Anj%C5%8D_Station-Running_in_board.jpg"
  },
  {
+  "file": "MT-Minami_Anjō_Station_2019_dot.png",
+  "name": "高架の駅舎の外観と「南安城駅」の看板",
+  "subject": "高架の駅舎の外観と「南安城駅」の看板",
+  "category": "風景",
+  "caption": "茶色と白の壁が目立つ南安城駅の外観。安城市の駅です",
+  "license": "CC BY-SA 4.0",
+  "artist": "ButuCC",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Minami_Anj%C5%8D_Station_2019.jpg"
+ },
+ {
+  "file": "MT-Minami_Sakurai_Station-EastGate_dot.png",
+  "name": "名鉄西尾線 南桜井駅(西尾市)",
+  "subject": "名鉄南桜井駅の東口出入口と駅名看板",
+  "category": "名所",
+  "caption": "レンガ調の壁に駅名看板が目立つ南桜井駅の東口。踏切も見える。",
+  "license": "CC BY-SA 4.0",
+  "artist": "ButuCC",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Minami_Sakurai_Station-EastGate.jpg"
+ },
+ {
+  "file": "MT-Narumi_Station-Temporary_Platform_dot.png",
+  "name": "名鉄鳴海駅（名古屋市緑区、西尾市外）",
+  "subject": "ホームに到着する赤い名鉄電車",
+  "category": "乗り物",
+  "caption": "工事中の仮設ホームに入る赤い電車",
+  "license": "CC BY-SA 4.0",
+  "artist": "ButuCC",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Narumi_Station-Temporary_Platform.jpg"
+ },
+ {
   "file": "MT-Nishi-Ishiki-Station-parking_dot.png",
   "name": "西一色駅の月極駐車場(西一色 No.2252)",
   "subject": "名鉄協商パーキングの「月ぎめ専用」看板",
@@ -4200,6 +4250,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:MT-Sakurai-station-name-board-002.jpg"
  },
  {
+  "file": "MT-Sakurai_Station-EastGate_dot.png",
+  "name": "名鉄桜井駅 東口（安城市。西尾市外の可能性が高い）",
+  "subject": "駅舎の東口と「桜井駅」の看板、青空",
+  "category": "名所",
+  "caption": "青空の下にそびえる桜井駅東口の駅舎",
+  "license": "CC BY-SA 4.0",
+  "artist": "ButuCC",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Sakurai_Station-EastGate.jpg"
+ },
+ {
   "file": "MT-Sakuramachi-mae-station-board_dot.png",
   "name": "桜町前駅（名鉄西尾線）",
   "subject": "桜町前駅の駅名標（GN08）",
@@ -4238,6 +4298,16 @@
   "license": "CC BY-SA 4.0",
   "artist": "HQA02330",
   "source": "https://commons.wikimedia.org/wiki/File:MT-Sakuramachi-mae-station-platform.jpg"
+ },
+ {
+  "file": "MT-Sakuramachi-mae-ticket_dot.png",
+  "name": "名鉄西尾線 桜町前駅",
+  "subject": "名鉄の桜町前発170円の硬券風きっぷ",
+  "category": "その他",
+  "caption": "桜町前駅から購入した名鉄の乗車券。",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-Sakuramachi-mae-ticket.jpg"
  },
  {
   "file": "MT-Shin-anjo-0-sign_dot.png",
@@ -4310,6 +4380,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:MT-Yonezu_Station-Building_for_Nishio.JPG"
  },
  {
+  "file": "MT-deconstruct-Mikawa-kusu-station-2_dot.png",
+  "name": "名鉄西尾線 三河楠駅付近(解体工事)",
+  "subject": "オレンジ色のショベルカーと工事現場、軽トラック",
+  "category": "乗り物",
+  "caption": "三河楠駅周辺で作業する重機。",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:MT-deconstruct-Mikawa-kusu-station-2.jpg"
+ },
+ {
   "file": "MTB-Fukuchi-bus-stop-2_dot.png",
   "name": "福地駅バス停（西尾市・六万石くるりんバス）",
   "subject": "福地駅のバス停標識（名鉄東部交通バスとくるりんバス）",
@@ -4360,6 +4440,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:MTB-Minato-mae-bus-stop.jpg"
  },
  {
+  "file": "MT_number-GN.svg_dot.png",
+  "name": "名鉄蒲郡線(西尾市内の駅を含む路線)",
+  "subject": "紫の角丸四角に白文字「GN」の駅ナンバリング標識",
+  "category": "その他",
+  "caption": "名鉄蒲郡線の路線記号 GN のアイコン",
+  "license": "CC BY-SA 4.0",
+  "artist": "渡海 千明",
+  "source": "https://commons.wikimedia.org/wiki/File:MT_number-GN.svg"
+ },
+ {
   "file": "MUFG_Bank_Nishio_Branch_dot.png",
   "name": "三菱UFJ銀行 西尾支店",
   "subject": "三菱UFJ銀行の縦看板がある3階建ての銀行支店",
@@ -4408,6 +4498,16 @@
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Matsuba_Wedding_Hall_ac_(2).jpg"
+ },
+ {
+  "file": "Matsudaira_Noriyasu_dot.png",
+  "name": "西尾城(西尾藩主・松平乗全と推定)",
+  "subject": "赤い束帯姿で笏を持って座る殿様の肖像画",
+  "category": "人物",
+  "caption": "赤い装束をまとった西尾藩主・松平乗全の肖像画",
+  "license": "Public domain",
+  "artist": "Unknown authorUnknown author",
+  "source": "https://commons.wikimedia.org/wiki/File:Matsudaira_Noriyasu.jpg"
  },
  {
   "file": "Matsukijima_Community_Center_ac_dot.png",

@@ -9600,6 +9600,7 @@ const DEMO_WORLD_MS = 6000;
 
 
 const DEMO_TAP_MS = 900, DEMO_AHEAD = 3;
+const DEMO_FIRST_WALK_MS = 300;
 
 
 
@@ -9736,7 +9737,7 @@ function demoLeadAim(path) {
   demoLead.tx = lim(r.width / 2, path[i][0] * MZ_K + MZ_K / 2 - rp.x);
   demoLead.ty = lim((r.height - cover) / 2, path[i][1] * MZ_K + MZ_K / 2 - rp.y);
 }
-const tapDemo = { el: null, ph: null, at: performance.now(), x: null, y: null, n: 0, side: '', up: false, walked: false, walkT: -1e9, sp: null, last: null, fresh: true, home: null, fastT: 0 };
+const tapDemo = { el: null, ph: null, at: performance.now(), x: null, y: null, n: 0, side: '', up: false, walked: false, walkMoved: false, walkT: -1e9, sp: null, last: null, fresh: true, home: null, fastT: 0 };
 
 
 
@@ -9750,6 +9751,7 @@ function tapDemoFresh() {
   return tapDemo.fresh;
 }
 function tapDemoTouch() {
+  tapDemo.walkMoved = false;
   tapDemo.fresh = false;
   tapDemo.at = performance.now();
   if (tapDemo.el && !tapDemo.el.hidden && tapDemo.sp) tapDemo.last = { ...tapDemo.sp, at: tapDemo.at };
@@ -9761,6 +9763,7 @@ function tapDemoTouch() {
 
 function demoMissTap() {
   const now = performance.now();
+  tapDemo.walkMoved = false;
   if (typeof tiltAsk.at === 'number' && now - tiltAsk.at < 300) { if (tapDemo.missT) { tapDemo.walked = false; tapDemo.missT = 0; } return; }
   tapDemo.walked = true; tapDemo.missT = now;
 }
@@ -9772,13 +9775,16 @@ function tapDemoTick() {
   const moved = rp.x === null || tapDemo.x === null ? rp.x !== tapDemo.x : Math.hypot(rp.x - tapDemo.x, rp.y - tapDemo.y) > DEMO_MOVE;
   tapDemo.x = rp.x; tapDemo.y = rp.y;
   if (moved) { tapDemo.at = now; tapDemo.walked = now - tapDemo.walkT < 700; }
+  if (moved) tapDemo.walkMoved = tapDemo.walked;
   if (moved) demoLead.tx = demoLead.ty = 0;
   const path = mzRt.path;
 
 
   const first = tiltBtnWanted() && !tiltG.asked;
+
+  const earlyWalkDemo = tapDemo.walkMoved && now - tapDemo.at >= DEMO_FIRST_WALK_MS && mzGoalsDone() < 1;
   const fresh = tapDemoFresh();
-  const ok = active && !meiroPause && !document.hidden && rp.x !== null && mazeOn() && howtoEl.hidden && !mapCovered() && !tapS.goal && !!path && path.length > 1 && (typeof mzGoalStop === 'undefined' || now >= mzGoalStop.until) && (fresh || now - tapDemo.at >= (first ? 0 : tapDemo.walked ? DEMO_TAP_MS : DEMO_IDLE_MS));
+  const ok = active && !meiroPause && !document.hidden && rp.x !== null && mazeOn() && howtoEl.hidden && !mapCovered() && !tapS.goal && !!path && path.length > 1 && (typeof mzGoalStop === 'undefined' || now >= mzGoalStop.until) && (fresh || earlyWalkDemo || now - tapDemo.at >= (first ? 0 : tapDemo.walked ? DEMO_TAP_MS : DEMO_IDLE_MS));
   if (!ok && !moved) { demoLead.tx = demoLead.x; demoLead.ty = demoLead.y; }
   const mkEls = () => {
     if (tapDemo.el) return;

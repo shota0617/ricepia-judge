@@ -2,7 +2,8 @@
 window.NSG_EDITION = Object.freeze({
   id: 'okazaki',
   shops: false,
-  center: [34.9560, 137.1585],
+  // 岡崎城の到着半径の外から、すぐ近くの入口へ向かう。
+  center: [34.95564, 137.15839],
   region: window.NISHIO_REGION.cities.find(city => city.id === 'okazaki'),
 });
 

@@ -3,8 +3,8 @@
     {
       "id": "okazaki-castle",
       "name": "岡崎城",
-      "lat": 34.956324,
-      "lng": 137.158807,
+      "lat": 34.956094,
+      "lng": 137.158688,
       "icon": "🏯",
       "cat": "castle",
       "src": "https://en.wikipedia.org/wiki/Okazaki_Castle"
@@ -12,8 +12,8 @@
     {
       "id": "okazaki-park",
       "name": "岡崎公園",
-      "lat": 34.95563,
-      "lng": 137.15949,
+      "lat": 34.958078,
+      "lng": 137.159859,
       "icon": "🌳",
       "cat": "park",
       "src": "https://okazaki-kanko.jp/okazaki-park"
@@ -21,8 +21,8 @@
     {
       "id": "okazaki-kakukyu",
       "name": "八丁味噌の蔵（カクキュー）",
-      "lat": 34.957862,
-      "lng": 137.152684,
+      "lat": 34.957929,
+      "lng": 137.152609,
       "icon": "🫘",
       "cat": "sight",
       "src": "https://rurubu.jp/andmore/spot/80023872"
@@ -30,8 +30,8 @@
     {
       "id": "okazaki-iga-hachimangu",
       "name": "伊賀八幡宮",
-      "lat": 34.971484,
-      "lng": 137.164686,
+      "lat": 34.969295,
+      "lng": 137.164563,
       "icon": "⛩️",
       "cat": "shrine",
       "src": "https://aichinow.pref.aichi.jp/spots/detail/2023/"
@@ -39,8 +39,8 @@
     {
       "id": "okazaki-daijuji",
       "name": "大樹寺",
-      "lat": 34.984318,
-      "lng": 137.165292,
+      "lat": 34.983674,
+      "lng": 137.165156,
       "icon": "🛕",
       "cat": "temple",
       "src": "https://aichinow.pref.aichi.jp/spots/detail/38/"
@@ -48,11 +48,38 @@
     {
       "id": "okazaki-rokusho-jinja",
       "name": "六所神社",
-      "lat": 34.949433,
-      "lng": 137.168446,
+      "lat": 34.949579,
+      "lng": 137.168076,
       "icon": "⛩️",
       "cat": "shrine",
       "src": "https://aichinow.pref.aichi.jp/spots/detail/1966/"
+    },
+    {
+      "id": "okazaki-takisanji",
+      "name": "滝山寺",
+      "lat": 34.984144,
+      "lng": 137.199502,
+      "icon": "🛕",
+      "cat": "temple",
+      "src": "https://www.openstreetmap.org/node/4597258714"
+    },
+    {
+      "id": "okazaki-fujikawa-shuku",
+      "name": "藤川宿",
+      "lat": 34.912605,
+      "lng": 137.217616,
+      "icon": "🏘️",
+      "cat": "sight",
+      "src": "https://www.openstreetmap.org/node/4615750590"
+    },
+    {
+      "id": "okazaki-higashi-okazaki-sta",
+      "name": "東岡崎駅",
+      "lat": 34.951908,
+      "lng": 137.167451,
+      "icon": "🚉",
+      "cat": "station",
+      "src": "https://www.openstreetmap.org/node/8108665365"
     }
   ]
 }

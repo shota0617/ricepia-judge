@@ -1550,6 +1550,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:Emblem_of_Nishio,_Aichi.svg"
  },
  {
+  "file": "Enma-dou-Kariyado-Nishio_dot.png",
+  "name": "苅宿の閻魔堂（西尾市）",
+  "subject": "閻魔堂の前に立つ赤鬼・青鬼風の石像2体",
+  "category": "名所",
+  "caption": "お堂の両脇で見張る、ミカンを持った鬼の像",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:Enma-dou-Kariyado-Nishio.jpg"
+ },
+ {
   "file": "Enshin-ji_Nishio_2025-10_ac_1__dot.png",
   "name": "円心寺（西尾市）",
   "subject": "円心寺の本堂（瓦屋根の寺院建築と銀杏の木）",
@@ -1608,6 +1618,16 @@
   "license": "CC BY-SA 4.0",
   "artist": "HQA02330",
   "source": "https://commons.wikimedia.org/wiki/File:FB-Heisaka-Minato-mae-bus-stop.jpg"
+ },
+ {
+  "file": "FB-Heisaka-minato-mae_dot.png",
+  "name": "ふれんどバス 平坂港前バス停（西尾市）",
+  "subject": "ふれんどバスの「平坂港前」バス停標識",
+  "category": "乗り物",
+  "caption": "青空の下にある緑と青のバス停。標識は輪郭がはっきりしている",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:FB-Heisaka-minato-mae.jpg"
  },
  {
   "file": "FB-Heisaka-syo-minami-bus-stop_dot.png",
@@ -1770,6 +1790,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:FB-Nishikonagi-bus-stop-Ver2.jpg"
  },
  {
+  "file": "FB-Oojima-bus-stop-Ver2_dot.png",
+  "name": "西尾市 大島バス停（三ヶ根山スカイライン方面の案内標識付近）",
+  "subject": "名鉄バス「大島」バス停と田園の道路",
+  "category": "乗り物",
+  "caption": "青空の下、田んぼ沿いの道に立つ赤い名鉄バスの大島バス停。",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:FB-Oojima-bus-stop-Ver2.jpg"
+ },
+ {
   "file": "FB-Taihou-bashi-bus-stop-002_dot.png",
   "name": "西尾市 大宝橋バス停（ふれんどバス）",
   "subject": "ふれんどバス「大宝橋」バス停の標識と街並み",
@@ -1778,6 +1808,16 @@
   "license": "CC BY-SA 4.0",
   "artist": "HQA02330",
   "source": "https://commons.wikimedia.org/wiki/File:FB-Taihou-bashi-bus-stop-002.jpg"
+ },
+ {
+  "file": "FB-Taihou-bashi-bus-stop_dot.png",
+  "name": "西尾市 大宝橋バス停（市営ふれんどバス）",
+  "subject": "ふれんどバス「大宝橋」バス停と街並み",
+  "category": "乗り物",
+  "caption": "青と緑の丸いふれんどバス標識が目印の大宝橋バス停。",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:FB-Taihou-bashi-bus-stop.jpg"
  },
  {
   "file": "FB-Terazu-futatsuya-bus-stop-Ver2_dot.png",
@@ -1928,6 +1968,16 @@
   "license": "Public domain",
   "artist": "GAVVA",
   "source": "https://commons.wikimedia.org/wiki/File:Futaiin.jpg"
+ },
+ {
+  "file": "Ganjo-ji_Komi_ac_2__dot.png",
+  "name": "西尾市 願成寺（山門）",
+  "subject": "瓦屋根の山門と寺名の札、両脇の地蔵",
+  "category": "名所",
+  "caption": "どっしりした瓦屋根の山門が構える願成寺の入口。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Ganjo-ji_Komi_ac_(2).jpg"
  },
  {
   "file": "Ganjo-ji_Komi_ac_3__dot.png",
@@ -2108,6 +2158,56 @@
   "license": "CC0",
   "artist": "Charidri",
   "source": "https://commons.wikimedia.org/wiki/File:Hadzu_Nishio_Town_km_zero.JPG"
+ },
+ {
+  "file": "Hakken-jinja_Komi_ac_1__dot.png",
+  "name": "八剱神社（西尾市・小見地区）拝殿",
+  "subject": "神社の拝殿、狛犬と石灯籠",
+  "category": "名所",
+  "caption": "狛犬が守る、瓦屋根と金の飾りが映える拝殿。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Hakken-jinja_Komi_ac_(1).jpg"
+ },
+ {
+  "file": "Hakken-jinja_Komi_ac_2__dot.png",
+  "name": "八剱神社（西尾市・小見地区）参道入口",
+  "subject": "神社の鳥居としめ縄、「郷社八劔神社」の社号標",
+  "category": "名所",
+  "caption": "大きなしめ縄の鳥居と社号標が迎える参道入口。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Hakken-jinja_Komi_ac_(2).jpg"
+ },
+ {
+  "file": "Hakken-jinja_Komi_ac_3__dot.png",
+  "name": "八劔神社（西尾市 小島・駒場周辺の八劔神社）の手水舎",
+  "subject": "神社の手水舎と社号標・石碑",
+  "category": "名所",
+  "caption": "瓦屋根が目を引く手水舎。大きな屋根と柱のシルエットがはっきりしている。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Hakken-jinja_Komi_ac_(3).jpg"
+ },
+ {
+  "file": "Hakken-jinja_sessha_ac_1__dot.png",
+  "name": "八劔神社境内の摂社・秋葉社",
+  "subject": "秋葉社の鳥居としめ縄、社号標、石灯籠",
+  "category": "名所",
+  "caption": "しめ縄をかけた白い鳥居と「秋葉社」の石柱が並ぶ境内の小さな社。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Hakken-jinja_sessha_ac_(1).jpg"
+ },
+ {
+  "file": "Hakken-jinja_sessha_ac_2__dot.png",
+  "name": "八劔神社境内の摂社・合祀社（琴平社・津島社・平島社など）",
+  "subject": "合祀社の鳥居、社号標、狛犬、石灯籠",
+  "category": "名所",
+  "caption": "鳥居と石灯籠が左右対称に並ぶ、参道の奥に社がある合祀社。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Hakken-jinja_sessha_ac_(2).jpg"
  },
  {
   "file": "Hananoki_Land_Consolidation_Association_Stele_ac_1__dot.png",

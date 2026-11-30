@@ -247,23 +247,40 @@
         const T = Math.abs(b.x - a.x);   // 1マスの画面の大きさ（px）
         if (!(T > 2)) return;
         const kx = cv.width / r.width, ky = cv.height / r.height;
-        const w = T * 2.3 * kx, h = T * 2.3 * ky;   // 写真の大きさ：マス約2.3個分
+        const w = T * 3.4 * kx, h = T * 3.4 * ky;   // 写真の大きさ：マス約3.4個分（目に入りやすく大きめ。店主指示 2026-11-30）
         ctx.imageSmoothingEnabled = false;
+        let near = null, nearD2 = 45 * 45;   // 画面の外にある、いちばん近い写真（端っこの目印用）
         for (const p of pins) {
           if (!p.tile) p.tile = P.toTile(p.lat, p.lng);
           const ddx = p.tile.x + p.dx - roll.x, ddy = p.tile.y + p.dy - roll.y;
-          if (ddx * ddx + ddy * ddy > 80 * 80) continue;   // 遠い写真は まだ読み込まない
+          const d2 = ddx * ddx + ddy * ddy;
+          if (d2 > 80 * 80) continue;   // 遠い写真は まだ読み込まない
           const im = imgFor(p);
           if (!im.complete || !im.naturalWidth) continue;
           const q = P.tileToClient(p.tile.x + p.dx - 0.5, p.tile.y + p.dy - 0.5);
           const cx = (q.x - r.left) * kx, cy = (q.y - r.top) * ky;
-          if (cx < -w || cx > cv.width + w || cy < -h || cy > cv.height + h) continue;
+          if (cx < -w || cx > cv.width + w || cy < -h || cy > cv.height + h) {
+            if (d2 < nearD2) { nearD2 = d2; near = { im, cx, cy }; }   // 画面外でも 近ければ 目印の候補にする
+            continue;
+          }
           const pad = w * 0.05;
           ctx.fillStyle = 'rgba(0,0,0,0.25)';
           ctx.fillRect(cx - w / 2 - pad + w * 0.04, cy - h - pad + h * 0.05, w + pad * 2, h + pad * 2);
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(cx - w / 2 - pad, cy - h - pad, w + pad * 2, h + pad * 2);
           ctx.drawImage(im, cx - w / 2, cy - h, w, h);
+        }
+        // いちばん近い写真が画面の外にあるときは、画面の端っこに小さく出して そちらへ転がれば会えることを知らせる（1枚だけ・文字なし）
+        if (near) {
+          const ew = T * 1.3 * kx, eh = T * 1.3 * ky, m = ew * 0.75;
+          const ex = Math.max(m, Math.min(cv.width - m, near.cx));
+          const ey = Math.max(m, Math.min(cv.height - m, near.cy));
+          const pad = ew * 0.06;
+          ctx.fillStyle = 'rgba(0,0,0,0.25)';
+          ctx.fillRect(ex - ew / 2 - pad + ew * 0.04, ey - eh / 2 - pad + eh * 0.05, ew + pad * 2, eh + pad * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(ex - ew / 2 - pad, ey - eh / 2 - pad, ew + pad * 2, eh + pad * 2);
+          ctx.drawImage(near.im, ex - ew / 2, ey - eh / 2, ew, eh);
         }
       } catch (e) { /* 重ね描きで失敗しても ゲームは止めない */ }
     }

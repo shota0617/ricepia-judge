@@ -2800,6 +2800,26 @@
   "source": "https://commons.wikimedia.org/wiki/File:JGR_C5343_hauling_train.jpg"
  },
  {
+  "file": "JGR_C5343_sideview_dot.png",
+  "name": "流線形の蒸気機関車 C53形（43号機）の側面",
+  "subject": "流線形の蒸気機関車 C53形（43号機）の側面",
+  "category": "乗り物",
+  "caption": "流線形カバーを付けた国鉄C53形蒸気機関車。西尾の場所との関連は不明。",
+  "license": "Public domain",
+  "artist": "Katsusaburo NISHIO / 西尾克三郎",
+  "source": "https://commons.wikimedia.org/wiki/File:JGR_C5343_sideview.jpg"
+ },
+ {
+  "file": "JGR_C5520_sideview_dot.png",
+  "name": "流線形の蒸気機関車 C55形（20号機）の側面",
+  "subject": "流線形の蒸気機関車 C55形（20号機）の側面",
+  "category": "乗り物",
+  "caption": "黒く滑らかな流線形の国鉄C55形蒸気機関車。西尾の場所との関連は不明。",
+  "license": "Public domain",
+  "artist": "Katsusaburo NISHIO / 西尾克三郎",
+  "source": "https://commons.wikimedia.org/wiki/File:JGR_C5520_sideview.jpg"
+ },
+ {
   "file": "JGR_Kiha43000_Takatori-Hyogo_dot.png",
   "name": "国鉄キハ43000形(43001)の編成が線路を走る白黒写真",
   "subject": "国鉄キハ43000形(43001)の編成が線路を走る白黒写真",
@@ -10617,6 +10637,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:%E7%84%BC%E3%81%8D%E7%89%A9%E3%81%AE%E3%81%8A%E5%BA%97_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82%E6%A1%9C%E7%94%BA)_-_panoramio.jpg"
  },
  {
+  "file": "町立佐久島診療所付近_愛知県西尾市_佐久島_-_panoramio_dot.png",
+  "name": "町立佐久島診療所付近（佐久島）",
+  "subject": "赤いホース格納庫と消火栓標識、白壁の建物",
+  "category": "その他",
+  "caption": "青空の下で赤が際立つ、島の消防ホース格納庫。",
+  "license": "CC BY 3.0",
+  "artist": "gundam2345",
+  "source": "https://commons.wikimedia.org/wiki/File:%E7%94%BA%E7%AB%8B%E4%BD%90%E4%B9%85%E5%B3%B6%E8%A8%BA%E7%99%82%E6%89%80%E4%BB%98%E8%BF%91_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio.jpg"
+ },
+ {
   "file": "祟運寺付近_愛知県西尾市_佐久島_-_panoramio_dot.png",
   "name": "佐久島 崇運寺付近",
   "subject": "石垣の上に建つ寺と黒い板壁の古い家並み",
@@ -10707,6 +10737,46 @@
   "source": "https://commons.wikimedia.org/wiki/File:%E8%A5%BF%E5%B0%BE%E5%B8%82%E7%AB%8B%E5%9B%B3%E6%9B%B8%E9%A4%A8%E3%81%8A%E3%82%82%E3%81%A1%E3%82%83%E9%A4%A8%EF%BC%88%E6%97%A7%E5%B2%A9%E7%80%AC%E6%96%87%E5%BA%AB%E5%85%90%E7%AB%A5%E9%A4%A8%EF%BC%89.jpg"
  },
  {
+  "file": "西港_愛知県西尾市_佐久島_-_panoramio_1__dot.png",
+  "name": "佐久島 西港付近(西尾市)",
+  "subject": "「三河湾の黒真珠 佐久島」の看板と坂道",
+  "category": "名所",
+  "caption": "「三河湾の黒真珠」と書かれた看板が迎える佐久島の入口",
+  "license": "CC BY 3.0",
+  "artist": "gundam2345",
+  "source": "https://commons.wikimedia.org/wiki/File:%E8%A5%BF%E6%B8%AF_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio_(1).jpg"
+ },
+ {
+  "file": "西港_愛知県西尾市_佐久島_-_panoramio_dot.png",
+  "name": "佐久島 西港",
+  "subject": "「三河湾の黒真珠 佐久島」の看板、港の岸壁、海、小屋",
+  "category": "名所",
+  "caption": "「三河湾の黒真珠」の看板が迎える佐久島の港",
+  "license": "CC BY 3.0",
+  "artist": "gundam2345",
+  "source": "https://commons.wikimedia.org/wiki/File:%E8%A5%BF%E6%B8%AF_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio.jpg"
+ },
+ {
+  "file": "西港_自販機_愛知県西尾市_佐久島_-_panoramio_dot.png",
+  "name": "佐久島 西港付近",
+  "subject": "駐車場脇のPOKKA自販機とカラフルな看板",
+  "category": "その他",
+  "caption": "青空の下にぽつんと立つ白い自販機。",
+  "license": "CC BY 3.0",
+  "artist": "gundam2345",
+  "source": "https://commons.wikimedia.org/wiki/File:%E8%A5%BF%E6%B8%AF_%E8%87%AA%E8%B2%A9%E6%A9%9F_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio.jpg"
+ },
+ {
+  "file": "足湯_一休さん_愛知県西尾市_佐久島_-_panoramio_1__dot.png",
+  "name": "佐久島 足湯「一休さん」",
+  "subject": "屋根付きの足湯「一休さん」と仮面ライダー風のオブジェ",
+  "category": "名所",
+  "caption": "島のアートが楽しい木造の足湯小屋。",
+  "license": "CC BY 3.0",
+  "artist": "gundam2345",
+  "source": "https://commons.wikimedia.org/wiki/File:%E8%B6%B3%E6%B9%AF_%E4%B8%80%E4%BC%91%E3%81%95%E3%82%93_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio_(1).jpg"
+ },
+ {
   "file": "金蓮寺_愛知県吉良町_01_dot.png",
   "name": "金蓮寺（西尾市吉良町）",
   "subject": "寺の境内にある鐘楼、茅葺き風の古い堂、石灯籠、大きな木",
@@ -10715,5 +10785,35 @@
   "license": "Public domain",
   "artist": "おはぐろ蜻蛉",
   "source": "https://commons.wikimedia.org/wiki/File:%E9%87%91%E8%93%AE%E5%AF%BA_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E5%90%89%E8%89%AF%E7%94%BA)01.jpg"
+ },
+ {
+  "file": "鈴木屋_愛知県西尾市_佐久島_-_panoramio_dot.png",
+  "name": "佐久島の旅館 鈴木屋(西尾市一色町佐久島)",
+  "subject": "佐久島の旅館「鈴木屋」と細い路地、黒い板壁の家",
+  "category": "店舗",
+  "caption": "青空の下、路地の奥に海を感じる佐久島の旅館",
+  "license": "CC BY 3.0",
+  "artist": "gundam2345",
+  "source": "https://commons.wikimedia.org/wiki/File:%E9%88%B4%E6%9C%A8%E5%B1%8B_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio.jpg"
+ },
+ {
+  "file": "鳥羽神明社_愛知県幡豆郡幡豆町鳥羽_-_panoramio_1__dot.png",
+  "name": "鳥羽神明社(西尾市鳥羽町)",
+  "subject": "鳥羽神明社の拝殿、石段、狛犬、幕と提灯、参拝者",
+  "category": "名所",
+  "caption": "祭りの幟や提灯が並ぶ鳥羽神明社の拝殿",
+  "license": "CC BY 3.0",
+  "artist": "gundam2345",
+  "source": "https://commons.wikimedia.org/wiki/File:%E9%B3%A5%E7%BE%BD%E7%A5%9E%E6%98%8E%E7%A4%BE_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E5%B9%A1%E8%B1%86%E9%83%A1%E5%B9%A1%E8%B1%86%E7%94%BA%E9%B3%A5%E7%BE%BD)_-_panoramio_(1).jpg"
+ },
+ {
+  "file": "鳥羽神明社_愛知県幡豆郡幡豆町鳥羽_-_panoramio_2__dot.png",
+  "name": "鳥羽神明社(西尾市幡豆町鳥羽)の火祭り",
+  "subject": "藁やカヤで作られた巨大な松明(たいまつ)と梯子",
+  "category": "名所",
+  "caption": "鳥羽の火祭りで使われる、藁を束ねた巨大な松明",
+  "license": "CC BY 3.0",
+  "artist": "gundam2345",
+  "source": "https://commons.wikimedia.org/wiki/File:%E9%B3%A5%E7%BE%BD%E7%A5%9E%E6%98%8E%E7%A4%BE_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E5%B9%A1%E8%B1%86%E9%83%A1%E5%B9%A1%E8%B1%86%E7%94%BA%E9%B3%A5%E7%BE%BD)_-_panoramio_(2).jpg"
  }
 ]

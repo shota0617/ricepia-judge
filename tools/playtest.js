@@ -307,7 +307,7 @@ async function firstMinuteChecks(browser, R) {
         const otherBtn = !b.hidden && document.getElementById('spinName').textContent === other.name && !G.state.visits[other.id];
         return { goal: g.name, shown, h0, hMax, checked, other: other.name, otherBtn, pop, ok: shown === 0 && checked && otherBtn };
       });
-      return { firstGoalNear: fg, lazySprites: lz, playAskQuick: pa, worldBack: wb, tiltDeniedMsg: tm, swipeWalk: sw, swipeHold: { ...(sw.hold || { why: 'no-route' }), ok: !!sw.holdOk }, tapStepPace: { ...(sw.pace || { why: 'no-route' }), ok: !!sw.paceOk }, arriveNoSpin: an, ptsPop: { ...(an.pop || { why: an.why || 'no-goal' }), ok: !!an.pop && an.pop.gained >= 5 && an.pop.seen && (an.pop.scale >= 1.05 || an.pop.gold) && !an.pop.left && an.pop.shown && /^[\d,]+(pt)?$/.test(an.pop.text) }, ...(await startSteadyChecks(browser, R)), ...(await a2hsChecks(browser, R)), ...(await tapDemoChecks(browser, R)), ...(await cycle214Checks(browser, R)), ...(await cycle212Checks(browser, R)), ...(await cycle210Checks(browser, R)), ...(await cycle209Checks(browser, R)), ...(await cycle208Checks(browser, R)), ...(await cycle207Checks(browser, R)), ...(await cycle206Checks(browser, R)), ...(await slowStartChecks(browser, R)) };
+      return { firstGoalNear: fg, lazySprites: lz, playAskQuick: pa, worldBack: wb, tiltDeniedMsg: tm, swipeWalk: sw, swipeHold: { ...(sw.hold || { why: 'no-route' }), ok: !!sw.holdOk }, tapStepPace: { ...(sw.pace || { why: 'no-route' }), ok: !!sw.paceOk }, arriveNoSpin: an, ptsPop: { ...(an.pop || { why: an.why || 'no-goal' }), ok: !!an.pop && an.pop.gained >= 5 && an.pop.seen && (an.pop.scale >= 1.05 || an.pop.gold) && !an.pop.left && an.pop.shown && /^[\d,]+(pt)?$/.test(an.pop.text) }, ...(await startSteadyChecks(browser, R)), ...(await a2hsChecks(browser, R)), ...(await tapDemoChecks(browser, R)), ...(await cycle214Checks(browser, R)), ...(await cycle212Checks(browser, R)), ...(await cycle210Checks(browser, R)), ...(await cycle209Checks(browser, R)), ...(await cycle208Checks(browser, R)), ...(await cycle207Checks(browser, R)), ...(await cycle206Checks(browser, R)), ...(await slowStartChecks(browser, R)), leafletCssNoBlock: await leafletCssCheck(browser, R) };
     } finally { R.errors.push(...v.errors); await v.ctx.close(); }
 }
 // サイクル193（運営者の声 2026-11-10「さんぽGOホーム画面に追加を控えめに促す」）：ホーム画面に追加の おすすめは 小さな 1行の 札。
@@ -645,6 +645,52 @@ async function slowStartChecks(browser, R) {
   } finally { R.errors.push(...v.errors); await v.ctx.close(); }
   return out;
 }
+// 地図の CSS だけが 遅い 間にも、最初の 手本の タップで 歩ける。
+async function leafletCssCheck(browser, R) {
+  const v = await newPage(browser, { howto: true, auto: true, isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 } });
+  const p = v.page, out = {};
+  let releaseCss;
+  const holdCss = new Promise(resolve => { releaseCss = resolve; });
+  try {
+    await p.route('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', async r => {
+      out.requested = true;
+      await holdCss;
+      if (process.env.LEAFLET_DIR) {
+        await r.fulfill({ path: path.join(process.env.LEAFLET_DIR, 'leaflet.css'), contentType: 'text/css' });
+      } else {
+        await r.continue();
+      }
+    });
+    await p.goto(URL, { waitUntil: 'commit' });
+    const demo = await p.waitForFunction(() => {
+      const P = window.nishioPixel, hand = document.querySelector('#tapDemo:not([hidden])');
+      if (P && P.roll.ready && hand && !document.getElementById('bootCover')) {
+        return { x: parseFloat(hand.style.left), y: parseFloat(hand.style.top), ms: Math.round(performance.now()), rice: [P.roll.x, P.roll.y] };
+      }
+    }, null, { timeout: 8000 }).then(h => h.jsonValue(), () => null);
+    out.demoMs = demo && demo.ms;
+    if (demo) {
+      await p.touchscreen.tap(demo.x, demo.y);
+      out.moveMs = await p.waitForFunction(([x, y]) => {
+        const r = nishioPixel.roll;
+        return Math.hypot(r.x - x, r.y - y) > 0.1 && Math.round(performance.now());
+      }, demo.rice, { timeout: 2000 }).then(h => h.jsonValue(), () => null);
+      out.clear = await p.evaluate(() => !nishioPixel.mapCovered());
+    }
+    releaseCss();
+    out.applied = await p.waitForFunction(() => {
+      const pane = document.querySelector('#map .leaflet-map-pane');
+      return pane && getComputedStyle(pane).position === 'absolute';
+    }, null, { timeout: 8000 }).then(() => true, () => false);
+    out.ok = !!(out.requested && out.demoMs && out.moveMs && out.clear && out.applied);
+  } finally {
+    releaseCss();
+    R.errors.push(...v.errors);
+    await v.ctx.close();
+  }
+  return out;
+}
+
 // サイクル206（はじめの 1分・さがし役が 見つけた 欠陥）：本当の タッチ（CDP）と にせの 傾きで 確かめる。
 // ①歩きの はねる 高さ・つぶれ ②道すじの マスは 縁の 矢印より 先 ③置いた まま の 指が あっても タップ・なぞりが 効く／2本指の 動きでは 歩かない
 // ④少し 傾いて いても 手本が 出る ⑤小さな 傾きは タップの 歩きを 取り消さない・強い 傾きは 取り消す・歩いて いない ときの 傾きは 転がる ⑥はば 320px で 名所の 窓の「▶ とじる」が 押せる ⑦字の スタイルシートを 待たない
@@ -1330,6 +1376,7 @@ async function cycle214Checks(browser, R) {
   return out;
 }
 const FIRST_MINUTE_NEED = {
+  leafletCssNoBlock: '地図の CSS が 届く 前に 手本の タップで 歩けない／届いた CSS が 地図に 効かない',
   slowCover: '読みこみ中の 題字が スタイルシートを 待つ（head に ある）／題字の 下に 動く しるし（米つぶ）が ない',
   bgmAfterMap: '地図が 動きだす 前の タップで 曲（mp3）を 読みはじめる／動きだした あとの タップで 曲が 鳴らない',
   houseLazy: '家の 絵（2500マス）を 読みこみの ときに ぜんぶ 切りだして いる',

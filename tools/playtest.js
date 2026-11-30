@@ -450,7 +450,7 @@ async function tapDemoChecks(browser, R) {
     const v = await open(false), p = v.page;
     try {
       const goals = () => p.evaluate(() => +localStorage.getItem('nsg_mzgoals') || 0);
-      const t0 = Date.now(), waits = [], wins = [], hands = [];
+      const t0 = Date.now(), waits = [], firstWaits = [], wins = [], hands = [];
       let taps = 0, taps1 = -1, sec1 = -1;
       while (Date.now() - t0 < 110000 && (await goals()) < 2) {
         const tw = Date.now();
@@ -460,7 +460,11 @@ async function tapDemoChecks(browser, R) {
           if (wins.length > 3) break;
           continue;
         }
-        if (taps > 0) waits.push(Date.now() - tw);
+        if (taps > 0) {
+          const ms = Date.now() - tw;
+          waits.push(ms);
+          if (taps1 < 0) firstWaits.push(ms);
+        }
         const q = await spot(p);
         hands.push(await p.evaluate(() => { const P = nishioPixel, d = document.getElementById('tapDemo'), dn = d.classList.contains('dn'), x = parseFloat(d.style.left), y = parseFloat(d.style.top); return { at: [x, y], dn, hand: P.tapDemo.walks({ x, y: y + (dn ? -20 : 20) }), other: P.tapDemo.walks({ x, y: y + (dn ? 20 : -20) }) }; }));   // 手の 絵の まん中（指先から 20px。さかさの ときは 上）を 押しても 歩けるか
         await v.touch('touchStart', [[q.x, q.y]]); await p.waitForTimeout(90); await v.touch('touchEnd', []);
@@ -474,6 +478,7 @@ async function tapDemoChecks(browser, R) {
       const med = waits.length ? waits[waits.length >> 1] : -1;
       out.tapDemoFollow = { goals: g, taps, taps1, sec1, wins, ok: g >= 2 && taps1 > 0 && taps1 <= 7 && opened.length === 0 };
       out.tapDemoQuick = { n: waits.length, med, min: waits[0], ok: waits.length >= 4 && med > 0 && med < 1700 };   // 歩きおわってから 次の 手本が 見えるまで（ミリ秒・まん中の 値）
+      out.firstWalkDemoWait = { waits: firstWaits, ok: taps1 > 1 && firstWaits.length === taps1 - 1 && firstWaits.every(ms => ms < 800) };
       // サイクル200：手本の 手の 絵が、押すと 窓が 開く 所（駅の 特大の 絵 など）に のらない（逆の 向きなら のらない ときは そちらを 使う）
       const handBad = hands.filter(h => !h.hand);
       out.tapDemoHand = { stops: hands.length, bad: handBad, ok: g >= 2 && hands.length >= 5 && handBad.length === 0 };
@@ -1362,6 +1367,7 @@ const FIRST_MINUTE_NEED = {
   tapDemoLabel: 'まだ 許可を 聞けて いない 人に 出る「タップ！」の 札・指の 絵が お米に かぶる・札が 画面や 下の 欄に はみ出す（なぞって 歩く 人）',
   tapDemoFollow: '手本の 指を タップして 進むと 説明・話の 窓が 開く／ゴール 2つ まで 行けない／はじめての ゴールまで 8タップ 以上',
   tapDemoQuick: 'タップで 歩いて 着いた あと、次の 手本が 出るまでが 1.7秒 以上',
+  firstWalkDemoWait: '最初の ゴールまで、手本を タップして 歩きおわった あと、次の 手本が 0.8秒 以内に 出ない',
   tapDemoInMap: '横向き（地図の 高さ 166px）で 指の 手本・「タップ！」の 札が 上の バーや 下の 欄に かくれる／指先が 歩けない 点／手本が ほとんど 出ない',
   tapDemoHand: '手本の 手の 絵が、押すと 説明の 窓が 開く 所（駅の 特大の 絵 など）に のる（逆の 向きなら のらない のに）',
   worldBackDemo: 'めいろの とちゅうで せかいちずを 開いた 人に、👣（もどる）を 押す 手本が 出ない／3.5秒 より おそい／手の 絵を 押しても もどれない／もどった あと めいろの 手本が 出ない',

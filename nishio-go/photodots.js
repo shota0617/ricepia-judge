@@ -250,9 +250,11 @@
   }
   /* ===== 地図に 出す 写真を えらんで 並べる（純粋関数） ===== */
   // 1か所に 何十枚も 積むと、道と まわりの 名所を かくして しまう（吉良吉田駅 21枚で 7段。店主「問題を修正」2026-12-01）。
-  // 地図に 出すのは 1か所 6枚（3列 × 2段）まで。7枚 以上 ある 場所は、日ごとに 出す 6枚を 1枚ずつ ずらして、ぜんぶの 写真に 順番が 回る ように する。
+  // 地図に 出すのは 1か所 4枚（2列 × 2段）まで。写真を 特大（マス 6.8個分）に した ので、6枚から 4枚に へらした（かたまりは 約 10×10マス）。
+  // 5枚 以上 ある 場所は、日ごとに 出す 4枚を 1枚ずつ ずらして、ぜんぶの 写真に 順番が 回る ように する。
   // 照合の 結果（matchAll）は 変えない。出さない 写真も、一覧（photodots.html）と ドット絵帳には 出る
-  const STACK_MAX = 6;
+  const STACK_MAX = 4;
+  const PHOTO_TILES = 6.8;   // 写真の 1枚の 大きさ（マス）。前は 3.4。「小さすぎるので 特大に 配置」（店主 2026-12-01）で 2倍に
   const dayNumber = () => Math.floor((Date.now() + 9 * 3600 * 1000) / 86400000);   // 日本時間の 日の 通し番号
   function layoutPins(pins, day) {
     const groups = new Map();
@@ -266,7 +268,7 @@
       const n = g.length, show = Math.min(n, STACK_MAX), start = n > STACK_MAX ? ((day % n) + n) % n : 0;
       for (let j = 0; j < show; j++) {
         const p = g[(start + j) % n];
-        out.push({ file: p.file, name: p.name, lat: p.lat, lng: p.lng, dx: ((j % 3) - 1) * 1.5, dy: -Math.floor(j / 3) * 1.6, tile: null });
+        out.push({ file: p.file, name: p.name, lat: p.lat, lng: p.lng, dx: ((j % 2) - 0.5) * 3.0, dy: -Math.floor(j / 2) * 3.2, tile: null });
       }
     }
     return out;
@@ -355,7 +357,7 @@
         const T = Math.abs(b.x - a.x);   // 1マスの画面の大きさ（px）
         if (!(T > 2)) return;
         const kx = cv.width / r.width, ky = cv.height / r.height;
-        const w = T * 3.4 * kx, h = T * 3.4 * ky;   // 写真の大きさ：マス約3.4個分（目に入りやすく大きめ。店主指示 2026-11-30）
+        const w = T * PHOTO_TILES * kx, h = T * PHOTO_TILES * ky;   // 写真の大きさ：マス約6.8個分（特大。店主指示 2026-12-01。その前は 3.4）
         ctx.imageSmoothingEnabled = false;
         let near = null, nearD2 = 45 * 45;   // 画面の外にある、いちばん近い写真（端っこの目印用）
         for (const p of pins) {

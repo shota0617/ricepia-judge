@@ -4722,7 +4722,8 @@ const LANDMARK_ART = {
   'f-anjo-horiuchi-park': 'anjoHoriuchiPark', 'f-anjo-park': 'anjoPark', 'f-anjo-futago-kofun': 'anjoFutagoKofun', 'f-anjo-himeogawa-kofun': 'anjoHimeogawaKofun', 'f-anjo-station': 'anjoStation',
   'f-anjo-mikawa-anjo-station': 'anjoMikawaAnjoStation', 'f-anjo-minami-anjo-station': 'anjoMinamiAnjoStation', 'f-anjo-cityhall': 'anjoCityhall', 'f-hekinan-rinkai-park': 'hekinanRinkaiPark', 'f-hekinan-akashi-park': 'hekinanAkashiPark',
   'f-hekinan-shomyoji': 'hekinanShomyoji', 'f-hekinan-kaitokuji': 'hekinanKaitokuji', 'f-hekinan-kokonoe-mirin': 'hekinanKokonoeMirin', 'f-hekinan-fujii-museum': 'hekinanFujiiMuseum', 'f-hekinan-kumano': 'hekinanKumano',
-  'f-hekinan-mugaen': 'hekinanMugaen', 'f-hekinan-oninji': 'hekinanOninji', 'f-hekinan-station': 'hekinanStation', 'f-hekinan-chuo-station': 'hekinanChuoStation', 'f-hekinan-cityhall': 'hekinanCityhall',
+  'f-hekinan-mugaen': 'hekinanMugaen', 'f-hekinan-oninji': 'hekinanOninji', 'f-hekinan-aoi-park': 'hekinanAoiPark', 'f-hekinan-saihoji': 'hekinanSaihoji',
+  'f-nishio-shiryokan': 'nishioShiryokan', 'f-seiganji': 'seiganji', 'f-futaiin': 'futaiin', 'f-joken-ji': 'jokenji', 'f-hekinan-station': 'hekinanStation', 'f-hekinan-chuo-station': 'hekinanChuoStation', 'f-hekinan-cityhall': 'hekinanCityhall',
   'f-takahama-minato-station': 'takahamaMinatoStation', 'f-takahama-kasuga': 'takahamaKasuga', 'f-takahama-oyama': 'takahamaOyama', 'f-takahama-mikawa-takahama-station': 'takahamaMikawaTakahamaStation', 'f-takahama-yoshihama-station': 'takahamaYoshihamaStation',
   'f-takahama-cityhall': 'takahamaCityhall', 'f-kota-honkoji': 'kotaHonkoji', 'f-kota-kyodo-shiryokan': 'kotaKyodoShiryokan', 'f-kota-bunka-hiroba': 'kotaBunkaHiroba', 'f-kota-michinoeki': 'kotaMichinoeki',
   'f-kota-hishiike': 'kotaHishiike', 'f-kota-happiness-hill': 'kotaHappinessHill', 'f-kota-townhall': 'kotaTownhall', 'f-kota-station': 'kotaStation', 'f-kota-sangane-station': 'kotaSanganeStation',
@@ -6106,6 +6107,102 @@ spotSprites.hekinanCityhall = hiCanvas((r, h) => {
   for (let k = 0; k < 14; k++) h(8 + k, 15 - Math.round(k * 1.1), 16 + Math.round(k * 1.1), k < 6 ? '#c4c0b6' : '#aeaba1'); for (let k = 2; k < 14; k += 2) h(8 + k, 15 - Math.round(k * 1.1) + 1, 16 + Math.round(k * 1.1) - 1, '#9e9b91');   // 四角すいの屋根
   h(22, 0, 31, '#7a786e'); r(1, 23, 30, 13, '#d4d0c4'); for (let x = 3; x < 30; x += 5) r(x, 26, 3, 6, '#4a5868'); r(13, 25, 6, 10, '#5a6a7a');
   r(0, 36, 48, 3, '#8a8a86'); r(0, 39, 48, 9, '#5a5a5c'); for (const x of [6, 21]) { r(x, 28, 1, 11, '#5a4030'); r(x - 2, 29, 2, 1, '#5a4030'); r(x + 1, 30, 2, 1, '#5a4030'); r(x - 3, 28, 1, 1, '#5a4030'); r(x + 3, 29, 1, 1, '#5a4030'); }   // 冬の街路樹
+});
+// あおいパーク（碧南市農業活性化センター）：緑の切妻屋根と黄緑のふちの白い棟が2つ、手前に緑の屋根の低いガラスの回廊、右にガラスの温室（三角の屋根）。枯れ芝の広場と赤茶のれんが道
+spotSprites.hekinanAoiPark = hiCanvas((r, h) => {
+  const GR = '#3f9a6a', GD = '#2c7450', GL = '#63b98c', CR = '#f1ecd8', LM = '#a8c838', WN = '#3a4654', GS = '#c4e3ec', GF = '#7aa2b4';
+  for (let k = 0; k < 6; k++) { h(13 + k, 27 - k, 28 + k, k < 1 ? GL : GR); r(27 - k - 1, 13 + k, 1, 1, LM); r(28 + k + 1, 13 + k, 1, 1, LM); }   // 奥の小さい棟
+  r(22, 19, 12, 12, CR); for (const x of [25, 29]) r(x, 21, 2, 4, WN);
+  for (let k = 0; k < 10; k++) { h(5 + k, 12 - k, 13 + k, k < 2 ? GL : GR); r(12 - k - 1, 5 + k, 1, 1, LM); r(13 + k + 1, 5 + k, 1, 1, LM); }   // 手前の大きい棟
+  h(15, 2, 23, GD); r(3, 16, 20, 12, CR); r(3, 16, 1, 12, LM);
+  for (const x of [10, 14]) r(x, 9, 2, 5, WN); for (const x of [7, 11, 15, 19]) r(x, 18, 2, 5, WN);
+  r(0, 26, 25, 2, GR); h(28, 0, 24, GD); r(0, 29, 25, 7, '#d6e8ea'); for (let x = 1; x < 25; x += 4) r(x, 29, 1, 7, LM); h(32, 0, 24, '#9fc0c6');   // 緑の屋根の回廊（ガラス）
+  for (const cx of [37, 44]) for (let k = 0; k < 7; k++) { const a = cx - k, b = Math.min(47, cx + k); h(15 + k, a, b, GS); r(a, 15 + k, 1, 1, GF); r(b, 15 + k, 1, 1, GF); r(cx, 15 + k, 1, 1, GF); }   // 温室の三角の屋根
+  r(30, 22, 18, 14, GS); for (let x = 30; x < 48; x += 3) r(x, 22, 1, 14, GF); for (const y of [22, 27, 32]) h(y, 30, 47, GF);
+  r(0, 36, 48, 12, '#cdb97a'); for (const [x, y] of [[3, 38], [9, 43], [15, 40], [5, 46], [44, 39], [40, 45]]) r(x, y, 2, 1, '#9fae5e');   // 枯れ芝の広場
+  for (let y = 36; y < 48; y++) { const a = 20 + Math.round((y - 36) * 0.6), b = 31 + Math.round((y - 36) * 1.3); h(y, a, Math.min(47, b), y % 2 ? '#8c4d40' : '#7a4136'); for (let x = a + (y % 2 ? 1 : 3); x < Math.min(47, b); x += 4) r(x, y, 1, 1, '#a86a58'); }   // れんが道
+  r(27, 33, 1, 3, '#5a4030'); r(25, 30, 5, 3, '#4f8a4a'); r(26, 29, 3, 1, '#4f8a4a');   // 植木
+});
+// 西方寺（清澤満之記念館）：黒い板と白い漆喰の長い塀のまん中に瓦屋根の山門、右に二重の太鼓楼。浜寺町の道ぞい
+spotSprites.hekinanSaihoji = hiCanvas((r, h) => {
+  const BR = ['#75777e', '#55575e', '#26282c', '#41434a'], WH = '#f0efea', BK = '#1e1e21', BK2 = '#33343a', WD = '#4a3a30';
+  tileRoof(r, h, 6, [[37, 43], [36, 44], [35, 45]], BR); r(39, 4, 3, 2, BR[2]);   // 太鼓楼の 上の重
+  r(37, 9, 7, 5, WH); r(39, 10, 3, 3, BK); h(14, 36, 44, WD);
+  tileRoof(r, h, 15, [[34, 46], [33, 47], [32, 47]], BR); r(34, 18, 13, 8, WH); for (const x of [36, 40, 44]) r(x, 20, 2, 3, BK);
+  tileRoof(r, h, 9, [[14, 26], [12, 28], [10, 30], [8, 32], [7, 33]], BR); r(19, 7, 3, 2, BR[2]); r(18, 8, 1, 1, BR[2]); r(22, 8, 1, 1, BR[2]);   // 山門の 屋根と 鬼瓦
+  r(11, 14, 2, 20, WD); r(28, 14, 2, 20, WD); r(13, 14, 15, 3, '#5a483c'); r(13, 17, 15, 17, '#17130f');
+  r(14, 19, 6, 15, '#5e4a3c'); r(21, 19, 6, 15, '#5e4a3c'); for (const x of [16, 18, 23, 25]) r(x, 19, 1, 15, '#473629'); r(20, 19, 1, 15, '#17130f');   // 門の とびら
+  tileRoof(r, h, 19, [[0, 10], [0, 10]], BR); r(0, 21, 11, 4, WH); r(0, 25, 11, 9, BK); for (let x = 1; x < 11; x += 3) r(x, 25, 1, 9, BK2);   // 左の 塀
+  tileRoof(r, h, 24, [[30, 47], [30, 47]], BR); r(30, 26, 18, 3, WH); r(30, 29, 18, 5, BK); for (let x = 31; x < 48; x += 3) r(x, 29, 1, 5, BK2); for (const x of [34, 41]) r(x, 30, 2, 2, WH);   // 右の 塀（白い 小窓）
+  r(0, 34, 48, 2, '#8e8c84'); for (let x = 0; x < 48; x += 5) r(x, 34, 1, 2, '#74726a');   // 石の 土台
+  r(0, 36, 48, 4, '#cfcbc2'); h(36, 0, 47, '#b4b0a6'); r(0, 40, 48, 8, '#5c5c60'); for (let x = 2; x < 48; x += 8) r(x, 44, 5, 1, '#e0a030');   // 歩道と 道
+  r(45, 27, 1, 9, '#3a3a3e'); r(44, 26, 3, 2, '#e8e2c0');   // 街灯
+});
+// 西尾市資料館：ひと目で「資料館」と 分かる ように、展示の 鯱瓦（しゃちがわら）を 大きく 前に。うしろに 白い 漆喰の 壁と 灰色の 瓦屋根の 建物
+spotSprites.nishioShiryokan = hiCanvas((r, h) => {
+  const BR = ['#9a9ca4', '#74767e', '#34363c', '#56585f'], WH = '#f3f2ee', S1 = '#5d6f86', S2 = '#8ea2ba', S3 = '#27313e', GD = '#f0c040';
+  tileRoof(r, h, 2, [[8, 39], [5, 42], [3, 44], [1, 46], [0, 47], [0, 47]], BR); r(21, 0, 6, 2, BR[2]);
+  r(2, 8, 44, 28, WH); h(8, 2, 45, '#d6d5cf'); for (const x of [5, 9, 38, 42]) { r(x, 12, 2, 3, '#4a4c54'); r(x, 13, 2, 1, '#8a8c94'); }
+  r(2, 30, 44, 6, '#3a3c42'); for (let x = 3; x < 46; x += 4) for (const y of [31, 34]) r(x + (y === 34 ? 2 : 0), y, 2, 1, '#e6e5df');   // なまこ壁の 腰
+  // 鯱瓦：頭を 下、尾を 上に そらせた 魚の 形
+  spanRows(h, 9, [[29, 31], [27, 33], [27, 34], [28, 33], [28, 32], [27, 31], [26, 31], [25, 31], [23, 31], [21, 31], [19, 31], [17, 30], [16, 29], [15, 28], [14, 27], [14, 26], [15, 25], [16, 24]], S1);
+  spanRows(h, 9, [[30, 31], [29, 33], [30, 34], [30, 33], [30, 32], [29, 31], [29, 31], [28, 31], [27, 31], [26, 31], [25, 31], [24, 30], [23, 29], [22, 28], [21, 27], [20, 26], [20, 25], [19, 24]], S2);   // 背の 明るい 所
+  for (const [x, y] of [[26, 15], [24, 17], [22, 18], [20, 19], [18, 20], [25, 19], [23, 21], [21, 22], [19, 23], [24, 23], [22, 25]]) r(x, y, 2, 1, S3);   // うろこ
+  for (const [x, y] of [[33, 9], [35, 11], [24, 14], [21, 16], [18, 18]]) r(x, y, 2, 2, S3);   // 尾びれと 背びれ
+  r(16, 22, 3, 3, '#ffffff'); r(17, 23, 2, 2, GD); r(18, 24, 1, 1, '#1a1a1a'); h(25, 14, 18, S3); r(14, 24, 2, 1, '#ffffff');   // 目と 口と 歯
+  r(11, 27, 22, 3, '#8a6a48'); h(27, 11, 32, '#a8845c'); r(13, 30, 3, 6, '#6a4e34'); r(28, 30, 3, 6, '#6a4e34');   // 木の 台
+  r(36, 26, 8, 10, '#5a4a3c'); r(37, 27, 6, 6, '#cfe0e6'); r(38, 29, 4, 3, '#8a7458');   // となりの 展示ケース
+  r(0, 36, 48, 12, '#d9d3c1'); h(36, 0, 47, '#b9b29c'); for (const [x, y] of [[5, 40], [22, 43], [40, 41], [12, 46]]) r(x, y, 3, 1, '#c6bfaa');
+});
+// 盛巌寺：大きく そり上がった 瓦屋根（正面に 丸い 破風）の 山門。開いた 門の 奥に 本堂の 屋根と 緑。両わきに 白壁と 黒板の 塀、右に 寺号の 石柱、左に 松
+spotSprites.seiganji = hiCanvas((r, h) => {
+  const BR = ['#9a9ca4', '#74767e', '#2e3035', '#56585f'], WD = '#6a4e36', WD2 = '#46321f', WH = '#f1f0ea', BK = '#222226';
+  r(22, 0, 4, 3, BR[2]); r(21, 2, 6, 1, BR[2]);   // 棟の 鬼瓦
+  spanRows(h, 3, [[20, 27], [17, 30], [14, 33], [11, 36], [8, 39], [6, 41], [4, 43], [3, 44], [2, 45]], i => i < 3 ? BR[0] : BR[1]);
+  for (let y = 4; y < 12; y += 2) for (let x = 24 - (y - 2) * 3 + 2; x < 24 + (y - 2) * 3; x += 2) if (x > 1 && x < 46) r(x, y, 1, 1, BR[3]);
+  r(1, 10, 2, 1, BR[0]); r(0, 9, 2, 1, BR[0]); r(45, 10, 2, 1, BR[0]); r(46, 9, 2, 1, BR[0]); h(12, 2, 45, BR[2]);   // そり上がった 軒先
+  spanRows(h, 8, [[19, 28], [16, 31], [14, 33], [13, 34]], '#e9dcc0'); r(22, 8, 4, 2, WD2); r(21, 10, 6, 1, '#b8975e');   // 正面の 丸い 破風と 彫り物
+  r(10, 13, 28, 3, WD2); r(17, 13, 14, 2, '#c9a56a');   // 横木と 扁額の 板
+  r(10, 16, 4, 20, WD); r(34, 16, 4, 20, WD); r(10, 16, 1, 20, '#8a6a4c'); r(34, 16, 1, 20, '#8a6a4c');
+  r(14, 16, 20, 20, '#bfe2a6'); spanRows(h, 17, [[20, 27], [18, 29], [16, 31], [15, 32]], '#6a6c74'); r(17, 21, 14, 6, WH); r(21, 22, 6, 5, '#4a3a2c');   // 門の 奥：本堂
+  r(14, 27, 20, 9, '#ded7c2'); r(22, 27, 4, 9, '#f0ebdc'); r(14, 16, 3, 20, WD2); r(31, 16, 3, 20, WD2);   // 参道と 開いた とびら
+  tileRoof(r, h, 20, [[0, 9], [0, 9]], BR); r(0, 22, 10, 5, WH); r(0, 27, 10, 9, BK); for (let x = 1; x < 10; x += 3) r(x, 27, 1, 9, '#3c3c42');
+  tileRoof(r, h, 20, [[38, 47], [38, 47]], BR); r(38, 22, 10, 5, WH); r(38, 27, 10, 9, BK); for (let x = 39; x < 48; x += 3) r(x, 27, 1, 9, '#3c3c42');
+  r(41, 15, 4, 21, '#c2c0b6'); r(42, 15, 1, 21, '#e2e0d8'); r(40, 36, 6, 2, '#9a988f'); for (const y of [18, 21, 24, 27, 30]) r(42, y, 2, 1, '#6a6860');   // 寺号の 石柱（字は 入れない）
+  for (const [x, y] of [[1, 12], [4, 15], [0, 17]]) pix(r, PINE, x, y, '#2f6a34'); r(4, 16, 2, 5, '#5a4030');   // 松
+  r(0, 36, 48, 12, '#d6cfba'); h(36, 0, 47, '#aaa594'); r(19, 37, 10, 11, '#e6e0cc');
+});
+// 不退院：四方に 流れる 大きな 灰色の 瓦屋根の 本堂（正面に 向拝の ひさしと 石段）。白壁に 格子の 戸、両わきに 松、手前に 大きな 庭石が 2つ
+spotSprites.futaiin = hiCanvas((r, h) => {
+  const BR = ['#a2a4ac', '#7a7c84', '#303238', '#585a62'], WH = '#f1f0ea', WD = '#5a4636';
+  r(17, 1, 14, 2, BR[2]); r(16, 0, 2, 2, BR[2]); r(30, 0, 2, 2, BR[2]);   // 大棟と 鬼瓦
+  for (let k = 0; k < 13; k++) { const a = 17 - Math.round(k * 1.3), b = 30 + Math.round(k * 1.3); h(3 + k, a, b, k < 5 ? BR[0] : BR[1]); for (let x = a + 1 + (k % 2); x < b; x += 2) r(x, 3 + k, 1, 1, BR[3]); r(a, 3 + k, 1, 1, '#c4c6cc'); r(b, 3 + k, 1, 1, '#c4c6cc'); }
+  h(16, 0, 47, BR[2]); r(0, 15, 2, 1, BR[0]); r(46, 15, 2, 1, BR[0]); r(0, 14, 1, 1, BR[0]); r(47, 14, 1, 1, BR[0]);
+  r(3, 17, 42, 16, WH); for (const x of [3, 10, 37, 44]) r(x, 17, 1, 16, WD); h(17, 3, 44, '#d6d5cf');
+  for (const [a, b] of [[4, 9], [38, 43]]) { r(a, 20, b - a + 1, 9, '#3a2e26'); for (let x = a; x <= b; x += 2) r(x, 20, 1, 9, '#8a7458'); }   // 左右の 格子窓
+  tileRoof(r, h, 18, [[14, 33], [12, 35], [11, 36]], BR);   // 向拝の ひさし
+  r(13, 21, 2, 12, WD); r(33, 21, 2, 12, WD); r(15, 21, 18, 12, '#3a2c22'); for (let x = 16; x < 33; x += 2) r(x, 22, 1, 10, '#9a7c54'); h(26, 15, 32, '#2a2018'); r(22, 22, 4, 10, '#c9a56a');   // 正面の 戸
+  spanRows(h, 33, [[13, 34], [12, 35], [11, 36]], i => i % 2 ? '#b0ac9f' : '#cfcbbd');   // 石段
+  for (const [x, y] of [[38, 22], [41, 27], [37, 31]]) { pix(r, PINE, x, y, '#2a6630'); h(y, x + 2, x + 4, '#4f9a4a'); } r(43, 26, 2, 10, '#5a4030');
+  for (const [x, y] of [[2, 23], [5, 28], [1, 31]]) { pix(r, PINE, x, y, '#2a6630'); h(y, x + 2, x + 4, '#4f9a4a'); } r(3, 27, 2, 9, '#5a4030');
+  r(0, 36, 48, 12, '#b6c494'); r(19, 36, 10, 12, '#dcd8c8');
+  r(7, 40, 7, 6, '#7c6a66'); r(8, 38, 5, 2, '#96847e'); r(9, 37, 3, 1, '#96847e');   // 左の 庭石（赤みの ある 石）
+  r(33, 41, 8, 5, '#8a8782'); r(34, 40, 6, 1, '#a6a39e'); r(36, 39, 3, 1, '#a6a39e');   // 庭石
+});
+// 浄賢寺：灰色の 瓦屋根の 山門（黒い 太い 柱）と、うしろに 高く 見える 本堂の 大屋根。両わきに 白壁と 茶色の 格子の 塀、右に 鐘楼の 小屋根と 松
+spotSprites.jokenji = hiCanvas((r, h) => {
+  const BR = ['#a2a4ac', '#7c7e86', '#34363c', '#5c5e66'], WH = '#f1f0ea', BN = '#a2683a', BN2 = '#7a4a28', K = '#2a2622';
+  r(17, 0, 14, 2, BR[2]); for (let k = 0; k < 6; k++) { h(2 + k, 16 - k * 2, 31 + k * 2, k < 3 ? BR[0] : BR[1]); for (let x = 17 - k * 2 + (k % 2); x < 31 + k * 2; x += 2) r(x, 2 + k, 1, 1, BR[3]); }   // うしろの 本堂の 大屋根
+  h(8, 4, 43, BR[2]); r(8, 9, 32, 4, WH); for (const x of [8, 16, 31, 39]) r(x, 9, 1, 4, '#5a4636');
+  r(13, 10, 22, 2, BR[2]); r(12, 9, 2, 2, BR[2]); r(34, 9, 2, 2, BR[2]);   // 山門の 棟と 鬼瓦
+  tileRoof(r, h, 12, [[12, 35], [10, 37], [8, 39], [7, 40], [6, 41]], BR); r(5, 15, 1, 1, BR[0]); r(42, 15, 1, 1, BR[0]);
+  r(10, 17, 28, 3, K); r(12, 20, 4, 16, K); r(32, 20, 4, 16, K); r(13, 20, 1, 16, '#5a5248'); r(33, 20, 1, 16, '#5a5248');   // 太い 柱と 横木
+  r(16, 20, 16, 16, '#e3ddcb'); r(16, 20, 16, 4, '#8fae7a'); r(21, 24, 6, 12, '#f2eddd'); r(16, 20, 3, 16, '#5a4028'); r(29, 20, 3, 16, '#5a4028');   // 門の 奥と 開いた とびら
+  tileRoof(r, h, 22, [[0, 11], [0, 11]], BR); r(0, 24, 12, 4, WH); r(0, 28, 12, 8, BN); for (let x = 1; x < 12; x += 2) r(x, 28, 1, 8, BN2); h(31, 0, 11, BN2);
+  tileRoof(r, h, 22, [[36, 47], [36, 47]], BR); r(36, 24, 12, 4, WH); r(36, 28, 12, 8, BN); for (let x = 37; x < 48; x += 2) r(x, 28, 1, 8, BN2); h(31, 36, 47, BN2);
+  tileRoof(r, h, 13, [[41, 47], [40, 47], [39, 47]], BR); r(42, 16, 1, 6, '#5a4636'); r(46, 16, 1, 6, '#5a4636'); r(43, 17, 3, 4, '#4f7a6a'); r(44, 16, 1, 1, '#3a5a4e');   // 鐘楼と 梵鐘
+  for (const [x, y] of [[0, 10], [2, 14], [0, 18]]) { pix(r, PINE, x, y, '#2a6630'); h(y, x + 2, x + 4, '#4f9a4a'); } r(3, 13, 2, 9, '#5a4030');
+  r(0, 36, 48, 12, '#d9d5c8'); h(36, 0, 47, '#b4b0a2'); r(19, 37, 10, 11, '#c9c5b6'); r(19, 37, 1, 11, '#f0ece2'); r(28, 37, 1, 11, '#f0ece2');
 });
 // 名鉄 高浜港駅：白い漆喰の壁に黒い瓦屋根の蔵づくりの駅舎、腰はなまこ壁（白と黒の格子）、窓の上に小さなひさし
 spotSprites.takahamaMinatoStation = hiCanvas((r, h) => {

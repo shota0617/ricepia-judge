@@ -1,0 +1,114 @@
+{
+  "spots": [
+    {
+      "id": "hekinan-station",
+      "name": "碧南駅",
+      "lat": 34.873525,
+      "lng": 136.985377,
+      "icon": "🚉",
+      "cat": "station",
+      "desc": "名鉄三河線の駅。九重味淋まで歩いて約5分で、大浜てらまちや碧南海浜水族館へも歩いて行ける。",
+      "src": "https://aichinow.pref.aichi.jp/spots/detail/2731/"
+    },
+    {
+      "id": "hekinan-aquarium",
+      "name": "碧南海浜水族館・碧南市青少年海の科学館",
+      "lat": 34.87989,
+      "lng": 136.981599,
+      "icon": "🐟",
+      "cat": "museum",
+      "desc": "1982年に開いた水族館。三河湾や伊勢湾の魚が泳ぐ200トンの大水槽があり、海の科学館もいっしょになっている。",
+      "src": "https://aichinow.pref.aichi.jp/spots/detail/3073/"
+    },
+    {
+      "id": "hekinan-rinkai-park",
+      "name": "碧南市臨海公園",
+      "lat": 34.875991,
+      "lng": 136.979199,
+      "icon": "🌳",
+      "cat": "park",
+      "desc": "碧南海浜水族館のすぐとなりにある公園。遊具があり、子どもも大人も自由に楽しめる市民のいこいの場。",
+      "src": "https://newt.net/jpn/aichi/mag-351777248794"
+    },
+    {
+      "id": "hekinan-akashi-park",
+      "name": "碧南市明石公園",
+      "lat": 34.904996,
+      "lng": 136.983538,
+      "icon": "🎡",
+      "cat": "park",
+      "desc": "入園は無料。1回100円で乗れるゴーカートやメリーゴーランドのほか、衣浦港が見わたせる高さ30mの観覧車がある。",
+      "src": "https://aichinow.pref.aichi.jp/spots/detail/1015/"
+    },
+    {
+      "id": "hekinan-shomyoji",
+      "name": "称名寺",
+      "lat": 34.8701,
+      "lng": 136.9792,
+      "icon": "🛕",
+      "cat": "temple",
+      "desc": "大浜てらまちのお寺。徳川家康の小さいころの名前「竹千代」を、このお寺の和尚さんが名づけたと伝わる。",
+      "src": "https://aichinow.pref.aichi.jp/events/detail/1233/"
+    },
+    {
+      "id": "hekinan-kaitokuji",
+      "name": "海徳寺",
+      "lat": 34.8722,
+      "lng": 136.9813,
+      "icon": "🛕",
+      "cat": "temple",
+      "desc": "本尊の阿弥陀如来坐像は国の重要文化財。明治のはじめに、伊勢（三重県）の菩提山神宮寺から移されてきた。",
+      "src": "https://online.bunka.go.jp/db/heritages/detail/158558"
+    },
+    {
+      "id": "hekinan-kokonoe-mirin",
+      "name": "九重味淋",
+      "lat": 34.8737,
+      "lng": 136.9806,
+      "icon": "🍶",
+      "cat": "sight",
+      "desc": "1772年創業の本みりんの老舗。昔ながらの作り方を守る工場と資料館を、予約すれば無料で見学できる。",
+      "src": "https://aichinow.pref.aichi.jp/spots/detail/2731/"
+    },
+    {
+      "id": "hekinan-fujii-museum",
+      "name": "碧南市藤井達吉現代美術館",
+      "lat": 34.873,
+      "lng": 136.9823,
+      "icon": "🎨",
+      "cat": "art",
+      "desc": "2008年4月5日、市制60周年の記念日に開館した市の美術館。旧商工会議所の建物を増改築して作られた。",
+      "src": "https://www.museum.or.jp/museum/16821"
+    },
+    {
+      "id": "hekinan-kumano",
+      "name": "大浜熊野大神社",
+      "lat": 34.861818,
+      "lng": 136.973888,
+      "icon": "⛩️",
+      "cat": "shrine",
+      "desc": "大浜の宮町にある神社で「下の宮」ともよばれる。お正月には初もうでの神社としても知られている。",
+      "src": "https://weathernews.jp/hatsumoude/area/aichi/23209/"
+    },
+    {
+      "id": "hekinan-aoi-park",
+      "name": "碧南市農業活性化センター あおいパーク",
+      "lat": 34.8519,
+      "lng": 136.968,
+      "icon": "🥕",
+      "cat": "sight",
+      "desc": "農業を元気にするための市の施設。野菜の直売所や、もぎとり体験ができる農園があり、にんじんの収穫体験もある。",
+      "src": "https://aichinow.pref.aichi.jp/spots/detail/1286/"
+    },
+    {
+      "id": "hekinan-saihoji",
+      "name": "西方寺（清澤満之記念館）",
+      "lat": 34.8731,
+      "lng": 136.9806,
+      "icon": "🛕",
+      "cat": "temple",
+      "desc": "明治時代の宗教思想家・清沢満之が最後の日々をすごしたお寺。境内に清澤満之記念館がある。",
+      "src": "https://www.city.hekinan.lg.jp/city_info/photo_news/backnumber/2023/19961.html"
+    }
+  ]
+}

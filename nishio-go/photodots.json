@@ -2870,26 +2870,6 @@
   "source": "https://commons.wikimedia.org/wiki/File:Jofuku-ji-Nishio.jpg"
  },
  {
-  "file": "Jofuku-ji_Nishio_ac_2__dot.png",
-  "name": "西尾市の浄福寺（ファイル名より）",
-  "subject": "寺院の本堂と手前の松",
-  "category": "名所",
-  "caption": "瓦屋根が堂々とした本堂。松の木が前に立つ",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Jofuku-ji_Nishio_ac_(2).jpg"
- },
- {
-  "file": "Jofuku-ji_Nishio_ac_3__dot.png",
-  "name": "西尾市の浄福寺の山門（ファイル名より）",
-  "subject": "瓦屋根の古い木造の門",
-  "category": "名所",
-  "caption": "風格ある瓦屋根の門。境内の入口",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Jofuku-ji_Nishio_ac_(3).jpg"
- },
- {
   "file": "Jofuku-ji_Nishio_ac_4__dot.png",
   "name": "常福寺（西尾市）手水舎",
   "subject": "寺の境内にある瓦屋根の手水舎",
@@ -2910,6 +2890,26 @@
   "source": "https://commons.wikimedia.org/wiki/File:Jofuku-ji-Nishio-002.jpg"
  },
  {
+  "file": "Jofuku-ji_Nishio_ac_2__dot.png",
+  "name": "常福寺（西尾市）",
+  "subject": "寺院の本堂と手前の松",
+  "category": "名所",
+  "caption": "瓦屋根が堂々とした本堂。松の木が前に立つ",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Jofuku-ji_Nishio_ac_(2).jpg"
+ },
+ {
+  "file": "Jofuku-ji_Nishio_ac_3__dot.png",
+  "name": "常福寺（西尾市）",
+  "subject": "瓦屋根の古い木造の門",
+  "category": "名所",
+  "caption": "風格ある瓦屋根の門。境内の入口",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Jofuku-ji_Nishio_ac_(3).jpg"
+ },
+ {
   "file": "Joken-ji_2024-05_ac_1__dot.png",
   "name": "浄賢寺（西尾市）山門",
   "subject": "瓦屋根の山門と、その奥に続く参道",
@@ -2921,7 +2921,7 @@
  },
  {
   "file": "Joken-ji_2024-05_ac_2__dot.png",
-  "name": "浄顕寺（西尾市）の本堂",
+  "name": "浄賢寺（西尾市）",
   "subject": "瓦屋根の寺院の本堂と中庭のカエデ、青空",
   "category": "名所",
   "caption": "青空の下、カエデが映える瓦屋根の本堂",
@@ -2931,7 +2931,7 @@
  },
  {
   "file": "Joken-ji_hondo_ac_1__dot.png",
-  "name": "常顕寺(西尾市)の本堂",
+  "name": "浄賢寺（西尾市）",
   "subject": "寺院の本堂と前庭の大きな木",
   "category": "名所",
   "caption": "青空の下、新緑の大木が茂る瓦屋根の本堂",
@@ -2941,7 +2941,7 @@
  },
  {
   "file": "Joken-ji_temple_bell_ac_1__dot.png",
-  "name": "常顕寺(西尾市)の鐘楼",
+  "name": "浄賢寺（西尾市）",
   "subject": "寺院の鐘楼と背後の墓地",
   "category": "名所",
   "caption": "石積みの基壇に建つ瓦屋根の鐘楼",
@@ -2951,7 +2951,7 @@
  },
  {
   "file": "Joken-ji_temple_bell_ac_2__dot.png",
-  "name": "西尾市の常賢寺（Joken-ji）鐘楼",
+  "name": "浄賢寺（西尾市）",
   "subject": "鐘楼に吊るされた青銅の梵鐘と撞木",
   "category": "名所",
   "caption": "木組みの鐘楼に下がる、彫刻と銘文入りの大きな梵鐘",
@@ -3011,7 +3011,7 @@
  },
  {
   "file": "Kaizo-ji_Kira_old_bell_2026-06_ac_2__dot.png",
-  "name": "西尾市吉良町の海蔵寺の旧梵鐘（ファイル名からの推定）",
+  "name": "海蔵寺（旧梵鐘）",
   "subject": "青銅の古い梵鐘のアップ。乳（突起）と「南無阿弥陀佛」の銘、蓮の文様",
   "category": "名所",
   "caption": "緑青をまとった梵鐘。丸い乳が並び、形がはっきりしている。",
@@ -3358,16 +3358,6 @@
   "license": "CC BY-SA 4.0",
   "artist": "Bariston",
   "source": "https://commons.wikimedia.org/wiki/File:Konrenji.jpg"
- },
- {
-  "file": "Kozen-ji_dainichido_2024-06_ac_1__dot.png",
-  "name": "光前寺 大日堂（西尾市）。ファイル名からの推定",
-  "subject": "寺院の大日堂（瓦屋根の木造小堂）と石灯籠、のぼり旗",
-  "category": "名所",
-  "caption": "青空に映える瓦屋根の小さな木造の大日堂",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Kozen-ji_dainichido_2024-06_ac_(1).jpg"
  },
  {
   "file": "Kozen-ji_enmado_2024-06_ac_1__dot.png",
@@ -5031,7 +5021,7 @@
  },
  {
   "file": "Mitsurugi-hachimangu_ac_1__dot.png",
-  "name": "御剱八幡宮（西尾市一色町）",
+  "name": "西尾市歴史公園（御剱八幡宮）",
   "subject": "注連縄のかかった鳥居と石灯籠、奥の社殿",
   "category": "名所",
   "caption": "木立の中にたたずむ、注連縄つきの静かな鳥居。",
@@ -5041,7 +5031,7 @@
  },
  {
   "file": "Mitsurugi-hachimangu_ac_2__dot.png",
-  "name": "御剱八幡宮（西尾市）",
+  "name": "西尾市歴史公園（御剱八幡宮の拝殿）",
   "subject": "茅葺き風の屋根の神社の門と両脇の赤茶色の狛犬",
   "category": "名所",
   "caption": "狛犬が両脇を守る、古い木造の社門",
@@ -5051,7 +5041,7 @@
  },
  {
   "file": "Mitsurugi-hachimangu_komainu_ac_1__dot.png",
-  "name": "御剱八幡宮（西尾市）",
+  "name": "西尾市歴史公園（御剱八幡宮の狛犬）",
   "subject": "赤茶色の陶製狛犬（角あり）と石の台座",
   "category": "名所",
   "caption": "御剱八幡宮に奉納された、赤茶色の陶製狛犬。",
@@ -5061,7 +5051,7 @@
  },
  {
   "file": "Mitsurugi-hachimangu_komainu_ac_3__dot.png",
-  "name": "御剱八幡宮（西尾市）",
+  "name": "西尾市歴史公園（御剱八幡宮の狛犬）",
   "subject": "赤茶色の陶製狛犬のアップ（正面寄り）",
   "category": "名所",
   "caption": "表情と巻き毛が際立つ、御剱八幡宮の狛犬の正面ショット。",
@@ -5280,16 +5270,6 @@
   "source": "https://commons.wikimedia.org/wiki/File:NISHIO_TRAIN_ROAD_TRAIN.JPG"
  },
  {
-  "file": "NIshio-Castle-4_dot.png",
-  "name": "西尾城(西尾市)・二の丸丸の内の庭園側の茶室",
-  "subject": "庭園越しに見える西尾城の天守と茶席の湯呑み・和菓子",
-  "category": "名所",
-  "caption": "新緑の庭園の向こうに西尾城がのぞく茶席からの眺め",
-  "license": "CC0",
-  "artist": "Evelyn-rose",
-  "source": "https://commons.wikimedia.org/wiki/File:NIshio-Castle-4.jpg"
- },
- {
   "file": "NP-GN.svg_dot.png",
   "name": "紫地に白文字「GN」と黒の「00」が入った駅ナンバリング風のアイコン",
   "subject": "紫地に白文字「GN」と黒の「00」が入った駅ナンバリング風のアイコン",
@@ -5351,7 +5331,7 @@
  },
  {
   "file": "Ninomaru-Ushitora-Yagura-1_dot.png",
-  "name": "西尾城 二の丸丑寅櫓",
+  "name": "西尾市歴史公園（西尾城二の丸丑寅櫓）",
   "subject": "石垣の上に建つ黒い下見板張りの二層櫓と周囲の住宅地・駐車場",
   "category": "名所",
   "caption": "石垣の上に建つ西尾城の丑寅櫓。黒い壁と白い漆喰、灰色の瓦屋根がくっきりしている。",
@@ -5361,7 +5341,7 @@
  },
  {
   "file": "Ninomaru-Ushitora-Yagura-2_dot.png",
-  "name": "西尾城二の丸丑寅櫓",
+  "name": "西尾市歴史公園（西尾城二の丸丑寅櫓）",
   "subject": "石垣の上に建つ二層の隅櫓（白壁と黒い下見板張り）",
   "category": "名所",
   "caption": "黒と白のコントラストが映える、復元された西尾城の丑寅櫓。",
@@ -5561,7 +5541,7 @@
  },
  {
   "file": "Nishio-Castle-2_dot.png",
-  "name": "西尾城（丑寅櫓）",
+  "name": "西尾城本丸丑寅櫓（西尾市）",
   "subject": "白壁と石垣の上に建つ三層の城の櫓",
   "category": "名所",
   "caption": "青空に映える、反り屋根が美しい西尾城の櫓",
@@ -5571,7 +5551,7 @@
  },
  {
   "file": "Nishio-Castle-5_dot.png",
-  "name": "西尾城（丑寅櫓）",
+  "name": "西尾市歴史公園（西尾城）",
   "subject": "石垣と白壁の上に建つ三層の城の櫓",
   "category": "名所",
   "caption": "青空に映える西尾城の櫓。石垣と白壁、瓦屋根の輪郭がくっきり。",
@@ -5700,16 +5680,6 @@
   "source": "https://commons.wikimedia.org/wiki/File:Nishio-City-Yatsuomote-Elementary-School-2.jpg"
  },
  {
-  "file": "Nishio-Jinja-1_dot.png",
-  "name": "西尾市内の神社(ファイル名より。具体的な社名は不明)",
-  "subject": "神社の石鳥居としめ縄、参道と拝殿",
-  "category": "名所",
-  "caption": "しめ縄を張った石の鳥居が参道の先の社殿へ続く、緑に囲まれた神社",
-  "license": "CC0",
-  "artist": "Evelyn-rose",
-  "source": "https://commons.wikimedia.org/wiki/File:Nishio-Jinja-1.jpg"
- },
- {
   "file": "Nishio-Keiganji-1_dot.png",
   "name": "慶栄寺（西尾市の寺院）",
   "subject": "瓦屋根の大きな本堂と石灯籠のある寺院境内",
@@ -5728,6 +5698,16 @@
   "license": "CC0",
   "artist": "Evelyn-rose",
   "source": "https://commons.wikimedia.org/wiki/File:Nishio-Kyu-Konoetei-1.jpg"
+ },
+ {
+  "file": "NIshio-Castle-4_dot.png",
+  "name": "旧近衛邸（西尾市）",
+  "subject": "庭園越しに見える西尾城の天守と茶席の湯呑み・和菓子",
+  "category": "名所",
+  "caption": "新緑の庭園の向こうに西尾城がのぞく茶席からの眺め",
+  "license": "CC0",
+  "artist": "Evelyn-rose",
+  "source": "https://commons.wikimedia.org/wiki/File:NIshio-Castle-4.jpg"
  },
  {
   "file": "Nishio-Megumi-Christ-Church_dot.png",
@@ -5811,7 +5791,7 @@
  },
  {
   "file": "Nishio-cjk-gate_dot.png",
-  "name": "西尾城の城門（西尾市）",
+  "name": "西尾市歴史公園（西尾城鍮石門）",
   "subject": "瓦屋根の木造城門（櫓門）",
   "category": "名所",
   "caption": "二重の瓦屋根が目を引く復元の城門",
@@ -5850,8 +5830,18 @@
   "source": "https://commons.wikimedia.org/wiki/File:Nishio-jinja_ac_(3).jpg"
  },
  {
+  "file": "Nishio-Jinja-1_dot.png",
+  "name": "西尾神社（西尾市）",
+  "subject": "神社の石鳥居としめ縄、参道と拝殿",
+  "category": "名所",
+  "caption": "しめ縄を張った石の鳥居が参道の先の社殿へ続く、緑に囲まれた神社",
+  "license": "CC0",
+  "artist": "Evelyn-rose",
+  "source": "https://commons.wikimedia.org/wiki/File:Nishio-Jinja-1.jpg"
+ },
+ {
   "file": "Nishio-usitora-yagura_dot.png",
-  "name": "西尾城 丑寅櫓（うしとらやぐら）",
+  "name": "西尾城本丸丑寅櫓（西尾市）",
   "subject": "木々の間にそびえる三層の城櫓（瓦屋根・しゃちほこ付き）",
   "category": "名所",
   "caption": "緑の中に建つ西尾城の丑寅櫓。三重の屋根と鯱が目印",
@@ -5951,7 +5941,7 @@
  },
  {
   "file": "Nishio_Castle_Yagura_dot.png",
-  "name": "西尾城（西尾市。復元された丑寅櫓と土塀と思われる）",
+  "name": "西尾市歴史公園（西尾城二の丸丑寅櫓と土塀）",
   "subject": "城の櫓と白い土塀",
   "category": "名所",
   "caption": "土手の上にそびえる黒壁の櫓と白い土塀。",
@@ -6110,26 +6100,6 @@
   "source": "https://commons.wikimedia.org/wiki/File:Nishio_City_Museum_kawara_ac_(3).jpg"
  },
  {
-  "file": "Nishio_City_Museum_kawara_ac_4__dot.png",
-  "name": "西尾城(西尾市資料館の展示)",
-  "subject": "鯱瓦(しゃちがわら)の展示",
-  "category": "名所",
-  "caption": "西尾城を飾った鯱瓦。うろこ模様が力強い。",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Nishio_City_Museum_kawara_ac_(4).jpg"
- },
- {
-  "file": "Nishio_City_Museum_waniguchi_ac_1__dot.png",
-  "name": "西尾市岩瀬文庫または西尾市歴史公園周辺の資料館(展示物)",
-  "subject": "展示された古い金属製の鰐口(銘文入り)",
-  "category": "その他",
-  "caption": "銘文が刻まれた丸い青銅の鰐口",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Nishio_City_Museum_waniguchi_ac_(1).jpg"
- },
- {
   "file": "Nishio_City_Nishio_Elementary_School_ac_1__dot.png",
   "name": "西尾市立西尾小学校 旧校舎（昭和初期の鉄筋校舎）",
   "subject": "時計付きのレトロモダンな白い校舎と駐車中の車",
@@ -6158,6 +6128,26 @@
   "license": "CC BY-SA 3.0",
   "artist": "At by At",
   "source": "https://commons.wikimedia.org/wiki/File:Nishio_City_Reference_Library1.jpg"
+ },
+ {
+  "file": "Nishio_City_Museum_kawara_ac_4__dot.png",
+  "name": "西尾市資料館（鯱瓦）",
+  "subject": "鯱瓦(しゃちがわら)の展示",
+  "category": "名所",
+  "caption": "西尾城を飾った鯱瓦。うろこ模様が力強い。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Nishio_City_Museum_kawara_ac_(4).jpg"
+ },
+ {
+  "file": "Nishio_City_Museum_waniguchi_ac_1__dot.png",
+  "name": "西尾市資料館（御剱八幡宮の鰐口）",
+  "subject": "展示された古い金属製の鰐口(銘文入り)",
+  "category": "その他",
+  "caption": "銘文が刻まれた丸い青銅の鰐口",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Nishio_City_Museum_waniguchi_ac_(1).jpg"
  },
  {
   "file": "Nishio_City_Sakushima_Shiosai_School_ac_1__dot.png",
@@ -6281,7 +6271,7 @@
  },
  {
   "file": "Nishio_Igetaya_Park_Postbox_ac_dot.png",
-  "name": "西尾市の「いげたや公園」(まごころポスト)",
+  "name": "井桁屋公園（抹茶色の丸型ポスト）",
   "subject": "緑色の丸型ポストと説明板、竹垣",
   "category": "名所",
   "caption": "竹垣の前に立つ緑色のレトロな丸型ポスト",
@@ -6291,7 +6281,7 @@
  },
  {
   "file": "Nishio_Joken-ji_2021-10_ac_1__dot.png",
-  "name": "常賢寺（西尾市）",
+  "name": "浄賢寺（西尾市）",
   "subject": "寺院の山門と参道",
   "category": "名所",
   "caption": "瓦屋根と木の門が印象的な常賢寺の山門。",
@@ -6348,16 +6338,6 @@
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Nishio_Sakanamachi_Street_2020-12_ac_(3).jpg"
- },
- {
-  "file": "Nishio_Seigan-ji_2021-10_ac_1__dot.png",
-  "name": "西尾市 誓願寺（ファイル名より）",
-  "subject": "瓦屋根の本堂と手入れされた庭木",
-  "category": "名所",
-  "caption": "どっしりした瓦屋根が目を引く、静かな寺の本堂",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Nishio_Seigan-ji_2021-10_ac_(1).jpg"
  },
  {
   "file": "Nishio_Shigezaemon_House_ac_2__dot.png",
@@ -6418,16 +6398,6 @@
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Nishio_Shozan-ji_ac_(1).jpg"
- },
- {
-  "file": "Nishio_Town_km_zero_ac_dot.png",
-  "name": "西尾町の道路元標（西尾市中心部の里程ゼロ地点）",
-  "subject": "道路元標の石柱（里程元標）",
-  "category": "名所",
-  "caption": "町の道路の起点を示す、角が丸い古い石柱。",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Nishio_Town_km_zero_ac.jpg"
  },
  {
   "file": "Nishio_Zenpukuji_ac_dot.png",
@@ -6570,8 +6540,28 @@
   "source": "https://commons.wikimedia.org/wiki/File:Nishio_city_Kozen-ji_ac_(1).jpg"
  },
  {
+  "file": "Kozen-ji_dainichido_2024-06_ac_1__dot.png",
+  "name": "康全寺（大日堂）",
+  "subject": "寺院の大日堂（瓦屋根の木造小堂）と石灯籠、のぼり旗",
+  "category": "名所",
+  "caption": "青空に映える瓦屋根の小さな木造の大日堂",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Kozen-ji_dainichido_2024-06_ac_(1).jpg"
+ },
+ {
+  "file": "Nishio_Town_km_zero_ac_dot.png",
+  "name": "康全寺（西尾町道路元標）",
+  "subject": "道路元標の石柱（里程元標）",
+  "category": "名所",
+  "caption": "町の道路の起点を示す、角が丸い古い石柱。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Nishio_Town_km_zero_ac.jpg"
+ },
+ {
   "file": "Nishio_city_Kozen-ji_ac_2__dot.png",
-  "name": "金蓮寺・光善寺系の寺院（光善寺・西尾市）",
+  "name": "康全寺（西尾市）",
   "subject": "白壁と木の扉の本堂、大きな常緑樹と石碑",
   "category": "名所",
   "caption": "白壁と茶色い扉の本堂の前に、大きな木と石柱が立つ境内。",
@@ -6651,7 +6641,7 @@
  },
  {
   "file": "Nishio_green_post_ac_1__dot.png",
-  "name": "西尾市の緑色ポスト(抹茶にちなんだ「おもてなし・まごころポスト」)",
+  "name": "井桁屋公園（おもてなし・まごころポスト）",
   "subject": "緑色の丸型ポストと説明板",
   "category": "名所",
   "caption": "竹垣の前に立つ西尾名物の緑のポスト",
@@ -7538,6 +7528,16 @@
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Seigan-ji_Nishio_2024-05_ac_(2).jpg"
+ },
+ {
+  "file": "Nishio_Seigan-ji_2021-10_ac_1__dot.png",
+  "name": "盛巌寺（西尾市）",
+  "subject": "瓦屋根の本堂と手入れされた庭木",
+  "category": "名所",
+  "caption": "どっしりした瓦屋根が目を引く、静かな寺の本堂",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Nishio_Seigan-ji_2021-10_ac_(1).jpg"
  },
  {
   "file": "Seikai-ji_Kira_2026-06_ac_1__dot.png",

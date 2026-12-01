@@ -96,3 +96,11 @@ process.stdout.write(JSON.stringify(win.nishioPhotoDotsMap.matchAll(list, J('spo
 """
     done = subprocess.run(["node", "-e", script, str(ROOT)], capture_output=True, text=True, check=True)
     assert json.loads(done.stdout) == []
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node が 無い")
+def test_distance_sign_is_not_placed_at_the_park():
+    # 「愛知こどもの国まで 9km」の 道路標識は、園から はなれた 所の 写真。園の 上には 置かない
+    # （2026-12-01 店主の 承認で、これまでの 配置から この 1枚だけ 外した）
+    done = subprocess.run(["node", str(ROOT / "tests" / "nishio_photodot_match.cjs")], capture_output=True, text=True, check=True)
+    assert "愛知県西尾市_20250215_1325-3_dot.png" not in json.loads(done.stdout)

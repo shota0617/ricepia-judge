@@ -25,6 +25,7 @@ img{width:100%;height:auto;border-radius:4px}figcaption{font-size:12px;margin-to
 </head><body>
 <h1>📷 写真ドット一覧（{count}枚）</h1>
 <p>西尾の写真から作ったドット絵。にしおさんぽGOの「西尾ドット絵帳」で見られます。各写真の作者とライセンスは「原写真」から確認できます。</p>
+<p><a href="photodots-map.html">写真ドット配置マップを開く</a></p>
 <div class="grid">
 """
 # dotlike.js：写真ドットの いいね（♡）。一覧を 作りなおしても ボタンが 付いた ままに なる ように、ここで 読みこむ

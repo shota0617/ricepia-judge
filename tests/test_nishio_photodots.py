@@ -158,3 +158,26 @@ const c = M.layoutPins(pins, 20001).map(p => p.file + p.dx + p.dy).join();
 process.stdout.write(JSON.stringify({ n: files.length, seen: seen.size, perDay: [...new Set(days)], same: a === b, changes: a !== c }));
 """)
     assert got["seen"] == got["n"] and got["perDay"] == [4] and got["same"] and got["changes"]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node が 無い")
+def test_alias_named_photos_are_placed_at_their_sites():
+    # 山号つき・別名で 書かれた 写真も、その お寺・施設の 座標に 置く（同じ 名所の ほかの 写真と 同じ 座標）
+    # 吉良山安泰寺＝安泰寺（幡豆）／海会山願成寺＝願成寺／筒島弁財天・島弁天＝弁財天（佐久島・筒島）／
+    # 西尾市立幡豆図書館・幡豆児童館＝幡豆町立図書館（同じ 建物）／佐久島の崇運寺付近＝崇運寺（佐久島）／
+    # 諏訪神社の一色大提灯まつり＝三河一色諏訪神社（祭りの 会場）／養寿寺の参道・山門＝養寿寺
+    done = subprocess.run(["node", str(ROOT / "tests" / "nishio_photodot_match.cjs")], capture_output=True, text=True, check=True)
+    now = json.loads(done.stdout)
+    expected = {
+        "Antai-ji_Hazu_bell_ac_1__dot.png": [34.792561, 137.129608],
+        "Antai-ji_Hazu_bell_ac_3__dot.png": [34.792561, 137.129608],
+        "Ganjo-ji_onigawara_ac_1__dot.png": [34.907102, 137.159667],
+        "Nishio_City_Hazu_Library_exterior_ac_3__dot.png": [34.789882, 137.124969],
+        "祟運寺付近_愛知県西尾市_佐久島_-_panoramio_dot.png": [34.726694, 137.033722],
+        "Sakushima_Tsutsushima_Benzaiten_ac_1__dot.png": [34.714218, 137.047444],
+        "Sakushima_Tsutsushima_Benzaiten_ac_2__dot.png": [34.714218, 137.047444],
+        "一色大提灯祭り_愛知県西尾市一色町_-_panoramio_1__dot.png": [34.8085, 137.022806],
+        "Nishio-Yojuji-3_dot.png": [34.847806, 137.027472],
+    }
+    for name, coord in expected.items():
+        assert now.get(name) == coord, name

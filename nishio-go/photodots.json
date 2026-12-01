@@ -13242,5 +13242,105 @@
   "license": "公共データ利用規約（第1.0版）",
   "artist": "国土地理院",
   "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/17/115463/52013.jpg"
+ },
+ {
+  "file": "52009_dot.png",
+  "name": "三河鳥羽駅",
+  "subject": "三河鳥羽駅の線路と南に広がる田畑",
+  "category": "風景",
+  "caption": "画面上を横切る線路の南側に、細長い畑と住宅が並び、水路が斜めに延びる。（国土地理院「電子国土基本図（オルソ画像）」の空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/17/115454/52009.jpg"
+ },
+ {
+  "file": "52011_dot.png",
+  "name": "こどもの国駅",
+  "subject": "こどもの国駅と東幡豆の家並み",
+  "category": "風景",
+  "caption": "線路と道路が画面上を斜めに走り、その南に緑の木立と細い道に沿った家並みが続く。（国土地理院「電子国土基本図（オルソ画像）」の空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/17/115475/52011.jpg"
+ },
+ {
+  "file": "104020_dot.png",
+  "name": "シーサイド公園",
+  "subject": "シーサイド公園と吉良町吉田の住宅街",
+  "category": "風景",
+  "caption": "道に囲まれた住宅街の一角に砂色の広場があり、縁に木が並ぶ。（国土地理院「電子国土基本図（オルソ画像）」の空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230884/104020.jpg"
+ },
+ {
+  "file": "103944_dot.png",
+  "name": "鶴城1号公園",
+  "subject": "鶴城1号公園の南側と鶴城町のまちなみ",
+  "category": "風景",
+  "caption": "公園の南側を斜めに道が走る。向かいには建物が並び、その先に四角い緑の区画が見える。（国土地理院「電子国土基本図（オルソ画像）」の空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230868/103944.jpg"
+ },
+ {
+  "file": "cvfLS9HKcGBr4vG8OA6XHfjf3iUkymTUhV825hdN_dot.png",
+  "name": "米津公園",
+  "subject": "米津公園の四本の色違いの支柱と三連鉄棒",
+  "category": "風景",
+  "caption": "水色、赤、緑、白の四本の支柱が並び、異なる高さに鉄棒が渡してある。 西尾市フォトギャラリー「米津公園 (3)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13704"
+ },
+ {
+  "file": "OZFSEmPcB7DXd2na7SFDbpswpBvyFLZGpRf02szJ_dot.png",
+  "name": "十三新田公園",
+  "subject": "十三新田公園の二つの高さのすべり台",
+  "category": "風景",
+  "caption": "青い階段から、高い青色のすべり台と、低い緑色のすべり台へ上がる。 西尾市フォトギャラリー「十三新田公園 (1)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13645"
+ },
+ {
+  "file": "Q52pUIloUMpwMKyHY9iPJFq88TElwEsLjODUixco_dot.png",
+  "name": "一色大提灯祭り（西尾市一色町・諏訪神社境内）",
+  "subject": "薄暮の一色大提灯祭りに浮かぶ大提灯と赤い屋根",
+  "category": "名所",
+  "caption": "夕空の青が残る境内。赤い屋根の下に、人物や山を描いた大提灯が並ぶ。 西尾市フォトギャラリー「三河一色大提灯祭り (3)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13742"
+ },
+ {
+  "file": "51974_dot.png",
+  "name": "和気神社",
+  "subject": "和気町の田んぼに浮かぶ和気神社の森",
+  "category": "風景",
+  "caption": "西尾の和気町では、小さな境内が田んぼの中の島のように見える。集落から農道をたどると、木立に囲まれた境内に行き着く。（出典：国土地理院「電子国土基本図（オルソ画像）」をもとにドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/17/115446/51974.jpg"
+ },
+ {
+  "file": "103948_dot.png",
+  "name": "久麻久神社（熊味町）",
+  "subject": "熊味町の久麻久神社と南側の家並み",
+  "category": "風景",
+  "caption": "熊味町の久麻久神社は、森の南側に屋根をのぞかせている。上から見ると、境内のそばまで家並みと田畑が迫っている。（出典：国土地理院「電子国土基本図（オルソ画像）」をもとにドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230883/103948.jpg"
+ },
+ {
+  "file": "103961_dot.png",
+  "name": "妙恩寺",
+  "subject": "今川町の家並みに囲まれた妙恩寺",
+  "category": "風景",
+  "caption": "妙恩寺の明るい中庭は、いくつかの屋根に囲まれている。すぐそばには、大きな建物や駐車場も広がる。（出典：国土地理院「電子国土基本図（オルソ画像）」をもとにドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230875/103961.jpg"
  }
 ]

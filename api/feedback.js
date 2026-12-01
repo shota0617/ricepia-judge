@@ -196,6 +196,37 @@ async function storeKome(x, now) {
   return '';
 }
 
+// 写真ドットへの いいね（ドット絵帳・写真ドット一覧の ♡）：1日1つの Issue（ラベル dot-likes）にコメントで足す。
+// 送るのは ドット絵のファイル名だけ（個人を特定する情報は送らない・書かない）。数は 静かに 数えるだけ（順位や競争には使わない）
+const DOTLIKE_PER_IP = 120;   // 早すぎる送信のしきい値は REACT_MIN_MS（300ms）を ひとこと と共用する
+function parseDotlike(b) {
+  if (!b || typeof b !== 'object' || Array.isArray(b)) return null;
+  if (typeof b.file !== 'string' || b.file.length < 5 || b.file.length > 120) return null;
+  if (!/^[^/\\\u0000-\u001f\u007f]+\.png$/.test(b.file)) return null;   // パス区切り・制御文字は受けない
+  return { file: b.file };
+}
+const dotlikeIssue = { d: '', n: 0 };
+async function storeDotlike(x, now) {
+  const d = new Date(now + 9 * 3600e3).toISOString().slice(0, 10), title = `[ドットいいね] ${d}`;
+  const cap = Math.max(10, Math.min(5000, Number(process.env.FEEDBACK_DOTLIKE_DAILY_MAX) || 3000));
+  let n = dotlikeIssue.d === d ? dotlikeIssue.n : 0;
+  const list = await gh('/issues?labels=dot-likes&state=open&sort=created&direction=desc&per_page=10');
+  const today = list.find(i => i.title === title);
+  if (today) { n = today.number; if (today.comments >= cap) return 'daily'; }
+  if (!n) {
+    await ensureLabels(['dot-likes']);
+    const mine = (await gh('/issues', { method: 'POST', body: JSON.stringify({ title, labels: ['dot-likes'], body: '写真ドットへの いいね（1日ぶん）。1コメントが1いいね（ドット絵のファイル名だけ）。個人を特定する情報は含みません。' }) })).number;
+    // その日の最初の いいねが同時に来ると、どちらも「まだない」と見て2つ作る。作ったあとに一番小さい番号へまとめ、あとは閉じる（storeKome と同じ流儀）
+    const firstList = await gh('/issues?labels=dot-likes&state=open&sort=created&direction=desc&per_page=20');
+    const first = firstList.filter(i => i.title === title).sort((a, b) => a.number - b.number)[0];
+    n = first ? first.number : mine;
+    if (n !== mine) await gh(`/issues/${mine}`, { method: 'PATCH', body: JSON.stringify({ state: 'closed', state_reason: 'not_planned' }) });
+  }
+  dotlikeIssue.d = d; dotlikeIssue.n = n;
+  await gh(`/issues/${n}/comments`, { method: 'POST', body: JSON.stringify({ body: `♡ ${x.file}\n<!-- dot-like:${Buffer.from(JSON.stringify(x)).toString('base64')} -->` }) });
+  return '';
+}
+
 const playIssue = { d: '', n: 0 };
 // その日の Issue（同じ 題が いくつか あれば いちばん 番号の 小さい もの）
 const playToday = async title => (await gh('/issues?labels=play-ratings&state=open&sort=created&direction=desc&per_page=20')).filter(i => i.title === title).sort((a, b) => a.number - b.number)[0] || null;
@@ -251,9 +282,18 @@ module.exports = async function handler(req, res) {
   let b = req.body;
   if (typeof b === 'string') { if (b.length > MAX_BODY) return res.status(413).json({ error: 'size' }); try { b = JSON.parse(b); } catch (_) { b = null; } }
   // わな（人には見えない欄）に何か入っている・早すぎる送信は、受けとったふりをして捨てる
-  const isReact = !!b && typeof b === 'object' && b.kind === 'react', isPlay = !!b && typeof b === 'object' && b.kind === 'play', isKensa = !!b && typeof b === 'object' && b.kind === 'kensa', isKome = !!b && typeof b === 'object' && b.kind === 'kome';
+  const isReact = !!b && typeof b === 'object' && b.kind === 'react', isPlay = !!b && typeof b === 'object' && b.kind === 'play', isKensa = !!b && typeof b === 'object' && b.kind === 'kensa', isKome = !!b && typeof b === 'object' && b.kind === 'kome', isDotlike = !!b && typeof b === 'object' && b.kind === 'dotlike';
   if (fromKome(req) && !isKome) return res.status(403).json({ error: 'origin' });   // ricepia.jp からは 米づくり365の集計だけ
-  if (b && typeof b === 'object' && ((typeof b.hp === 'string' && b.hp) || !(Number(b.t) >= (isReact || isKensa || isKome ? REACT_MIN_MS : isPlay ? PLAY_MIN_MS : MIN_FILL_MS)))) return res.status(200).json({ ok: true });
+  if (b && typeof b === 'object' && ((typeof b.hp === 'string' && b.hp) || !(Number(b.t) >= (isReact || isKensa || isKome || isDotlike ? REACT_MIN_MS : isPlay ? PLAY_MIN_MS : MIN_FILL_MS)))) return res.status(200).json({ ok: true });
+  if (isDotlike) {
+    const x = parseDotlike(b);
+    if (!x) return res.status(400).json({ error: 'bad' });
+    const ip = String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
+    if (!rateOk(ip, Date.now(), 'd', DOTLIKE_PER_IP)) return res.status(429).json({ error: 'rate' });
+    try { if (await storeDotlike(x, Date.now())) return res.status(429).json({ error: 'daily' }); }
+    catch (e) { console.error('dotlike:', e.message); return res.status(502).json({ error: 'store' }); }
+    return res.status(200).json({ ok: true });
+  }
   if (isKome) {
     const x = parseKome(b);
     if (!x) return res.status(400).json({ error: 'bad' });
@@ -321,6 +361,7 @@ module.exports = async function handler(req, res) {
 };
 module.exports.parse = parse;
 module.exports.parseKensa = parseKensa;
+module.exports.parseDotlike = parseDotlike;
 module.exports.parseReact = parseReact;
 module.exports.parsePlay = parsePlay;
 module.exports.REACTS = REACTS;

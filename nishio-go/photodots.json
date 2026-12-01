@@ -13542,5 +13542,105 @@
   "license": "公共データ利用規約（第1.0版）",
   "artist": "国土地理院",
   "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/17/115445/51980.jpg"
+ },
+ {
+  "file": "51998_dot.png",
+  "name": "西一色郵便局",
+  "subject": "味浜の路地と西一色郵便局周辺",
+  "category": "風景",
+  "caption": "曲がりくねった道に沿って小さな屋根が並ぶ。西一色郵便局は画面左手の住宅街にある。（国土地理院「電子国土基本図（オルソ画像）」の空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/17/115425/51998.jpg"
+ },
+ {
+  "file": "51972_dot.png",
+  "name": "西尾八ツ面簡易郵便局",
+  "subject": "八ツ面町の田と西尾八ツ面簡易郵便局周辺",
+  "category": "風景",
+  "caption": "緑の田を道と水路が斜めに横切る。郵便局は画面右手、田と住宅が接する道沿いにある。（国土地理院「電子国土基本図（オルソ画像）」の空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/17/115441/51972.jpg"
+ },
+ {
+  "file": "51975_dot.png",
+  "name": "西尾鶴舞郵便局",
+  "subject": "大きな屋根と駐車場に囲まれた鶴舞町",
+  "category": "風景",
+  "caption": "広い駐車場と商業施設の屋根が集まり、その間を道路が斜めに走る。西尾鶴舞郵便局は画面右上の通り沿いにある。（国土地理院「電子国土基本図（オルソ画像）」の空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/17/115433/51975.jpg"
+ },
+ {
+  "file": "103976_dot.png",
+  "name": "西尾福地郵便局",
+  "subject": "菱池町の道と西尾福地郵便局周辺",
+  "category": "風景",
+  "caption": "直線の道が画面右上に向かって延び、周りには畑と建物が並ぶ。郵便局は右上の沿道にある。（国土地理院「電子国土基本図（オルソ画像）」の空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230866/103976.jpg"
+ },
+ {
+  "file": "W1nB24TsPSoBpNnqZzzfYkwCVyI1eP0US3vxQIkr_dot.png",
+  "name": "寺部海水浴場",
+  "subject": "寺部海水浴場のいかだレースでこぎ進む7号艇",
+  "category": "乗り物",
+  "caption": "黒い旗を掲げた7号艇の漕ぎ手たちが、海面にしぶきをあげて進む。 西尾市フォトギャラリー「ストーンカップ(1)」（撮影者名の記載なし）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市フォトギャラリー（撮影者名の記載なし）",
+  "source": "https://openphoto.app/c/nishiocity/photo/27878"
+ },
+ {
+  "file": "LKzGbbEJCQYx7Z9fSPXuhzo2EPVjHgKZtxhXUI8o_dot.png",
+  "name": "寺部海水浴場",
+  "subject": "寺部海水浴場のいかだレースで並走する18号艇と16号艇",
+  "category": "乗り物",
+  "caption": "白い番号札をつけた18号艇の向こうに16号艇が続き、ピンクの旗と黒い旗が風を受けている。 西尾市フォトギャラリー「ストーンカップ(2)」（撮影者名の記載なし）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市フォトギャラリー（撮影者名の記載なし）",
+  "source": "https://openphoto.app/c/nishiocity/photo/27879"
+ },
+ {
+  "file": "Ue0pWj0sYLhXGNCIANt7VqEj1rdDQoryLe2IcsVf_dot.png",
+  "name": "矢田公園（西尾市）",
+  "subject": "西尾市の矢田公園の三連鉄棒と奥の築山",
+  "category": "風景",
+  "caption": "青い継ぎ手の鉄棒の先に、階段を上がる築山がある。右奥には赤いすべり台が見える。 西尾市フォトギャラリー「矢田公園 (3)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13713"
+ },
+ {
+  "file": "52037_dot.png",
+  "name": "白浜",
+  "subject": "佐久島の西に弧を描く白浜",
+  "category": "風景",
+  "caption": "森のふちに沿って白い浜が弓なりに続く。浜から少し沖に、小舟が一そう浮かんでいる。（出典：国土地理院「電子国土基本図（オルソ画像）」をもとにドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/17/115429/52037.jpg"
+ },
+ {
+  "file": "17_115449_51972_dot.png",
+  "name": "江原神明社",
+  "subject": "江原神明社と田畑に囲まれた集落",
+  "category": "風景",
+  "caption": "田畑から集落に入る道をたどると、家並みの東に江原神明社の境内がある。（出典：国土地理院「電子国土基本図（オルソ画像）」をもとにドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/17/115449/51972.jpg"
+ },
+ {
+  "file": "103974_dot.png",
+  "name": "西尾市・華蔵寺（吉良町岡山の空中写真）",
+  "subject": "吉良町岡山の森に建つ華蔵寺",
+  "category": "風景",
+  "caption": "堂宇の灰色の屋根が森の緑に映える。庭や道をたどると、木々の間に小さな屋根が見える。（出典：国土地理院「電子国土基本図（オルソ画像）」をもとにドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230891/103974.jpg"
  }
 ]

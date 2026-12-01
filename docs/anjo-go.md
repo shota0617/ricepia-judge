@@ -1,0 +1,60 @@
+# あんじょうさんぽGO（安城市版）の土台
+
+にしおさんぽGO・おかざきさんぽGO と同じ共通エンジン（`nishio-go/min/pixel.js`）の上に置いた、安城市版の試作です。
+ページは `anjo-go.html`、版ごとのファイルは `anjo-go/` にあります。
+
+## 主人公とセリフ
+
+- 主人公は「あいちのかおりの こめつぶ」。
+- セリフは三河弁だけ。自分のことを「ぼく」と言わない（一人称を使わない）。のんびり・平和な調子。
+- セリフは `anjo-go/lines.js` にまとめてある。`game.js` やページにじかに書かない。
+- 品種の特ちょうや名所の由来などの事実は、セリフに書かない（書くときは出典をつける）。
+- 共通エンジンが出す操作の案内（「タップ！」の手本、「かたむけて ころがす」のボタン）は、ほかの版と同じ文のまま。
+
+## 地図の範囲
+
+安城市の市域（`nishio-go/region.js` の `anjo`。国土数値情報の行政区域を加工）。
+南西 34.888, 137.010 〜 北東 35.011, 137.127。市の外へは転がれない。
+はじまりは安城駅（JR）の南がわ（駅の到着半径40mの外）。
+
+## 名所9か所
+
+座標・説明・出典は、`nishio-go/spots.json` の安城の名所と同じ（`tests/test_anjo_go.py` がずれを見る）。
+名所のドット絵は、共通エンジンにすでにあるものを使う。
+
+| 名所 | 分類 | 出典 |
+| --- | --- | --- |
+| 安城駅（JR） | 駅 | https://aichinow.pref.aichi.jp/events/detail/136/ |
+| 三河安城駅 | 駅 | https://tabi-mag.jp/mikawaanjost/ |
+| デンパーク（安城産業文化公園） | 公園 | https://www.pref.aichi.jp/uploaded/attachment/554128.pdf |
+| 丈山苑 | 庭園 | https://aichinow.pref.aichi.jp/spots/detail/122/ |
+| 本證寺 | 寺 | https://online.bunka.go.jp/heritages/detail/278366 |
+| 安祥城址 | 城あと | https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/ieyasukankokaido.pdf |
+| 堀内公園 | 公園 | https://www.aichinow.pref.aichi.jp/spots/detail/2472/ |
+| 二子古墳 | 古墳 | https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/1hozonkanrikeikakunomokuteki.pdf |
+| 安城公園 | 公園 | https://aichinow.pref.aichi.jp/events/detail/1299/ |
+
+入れかえの候補（同じく `nishio-go/spots.json` にある）：安城市歴史博物館（安祥城址と同じ公園の中）、姫小川古墳、南安城駅、安城市役所。
+
+## 写真ドットの受け入れ
+
+岡崎版と同じ形です。
+
+- 画像を `anjo-go/photodots/` に置き、`anjo-go/photodots.json`（はじめは空の配列 `[]`）に項目を足す。
+- 取り込みは岡崎版のツールに出力先を渡す：
+  `python3 tools/import-okazaki-photodots.py metadata.json converted/ --output anjo-go`
+- `name` が名所の名前と一致した写真だけを、その名所の上に描く。空白と「ヶ／ヵ」のゆれ、末尾の「（安城市）」、名所名の括弧の前まで（「デンパーク」「安城駅」）を吸収する。部分一致では広げない。
+- 一覧は `anjo-go/photodots.html`（`photodots.json` を読んで、出典・ライセンス・作者つきで並べる）。
+
+## 確かめ方
+
+- `python3 -m pytest tests/test_anjo_go.py`（ブラウザなし）
+- `python3 -m http.server 8000` を動かしてから
+  - `node tests/test_anjo_go.cjs`（画面5とおり）
+  - `node tools/playtest-anjo-photodots.js`（写真ドットの描画・一覧・読めないとき）
+
+## まだないもの
+
+- OGP の画像（`og:image` は入れていない）
+- 名所の説明の表示、到着の記録の保存、せかいちず（岡崎版と同じく試作の範囲）
+- 写真ドット（0枚）

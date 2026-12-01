@@ -199,7 +199,7 @@
         if (new Set(winners.map(([, p]) => p[0] + ',' + p[1])).size === 1) {
           const [k, place] = winners[0];
           if (!(claimsNishio(name) && !inNishio(place[0], place[1]))) {
-            matched.set(it.file, { name, key: k, lat: place[0], lng: place[1], method: 'contain' });
+            matched.set(it.file, { name, key: k, lat: place[0], lng: place[1], method: 'contain', spot: place[2] === 0 });
           } else blocked.add(it.file);
         } else blocked.add(it.file);
       }
@@ -233,6 +233,9 @@
     for (const fs of groups.values()) {
       if (fs.length < 2) continue;
       const hints = new Set(fs.map(f => bracketsOf(nameOfFile.get(f)).filter(h => h.includes('町')).join('|')));
+      // 名所（spots.json）の名前で決まった写真は、地区の記載がないだけでは別の場所とみなさない（寺津八幡社の拝殿など）。
+      // 記載のある地区が2つ以上に割れたときは、これまでどおり置かない
+      if (fs.every(f => matched.get(f).spot)) hints.delete('');
       if (hints.size > 1) for (const f of fs) reject2.add(f);
     }
     for (const f of reject2) matched.delete(f);

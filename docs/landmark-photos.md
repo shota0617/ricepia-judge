@@ -522,6 +522,25 @@ Googleストリートビューの画像は、Google マップの利用規約で�
 - [Kiyozawa Manshi Memorial Hall ac (1).jpg](https://commons.wikimedia.org/wiki/File:Kiyozawa_Manshi_Memorial_Hall_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
 - [Kiyozawa Manshi Memorial Hall ac (2).jpg](https://commons.wikimedia.org/wiki/File:Kiyozawa_Manshi_Memorial_Hall_ac_(2).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
 
+
+## 西尾市資料館
+
+- [Nishio City Reference Library1.jpg](https://commons.wikimedia.org/wiki/File:Nishio_City_Reference_Library1.jpg) — At by At（CC BY-SA 3.0）
+
+## 盛巌寺
+
+- [Seigan-ji Nishio 2024-05 ac (2).jpg](https://commons.wikimedia.org/wiki/File:Seigan-ji_Nishio_2024-05_ac_(2).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+
+## 不退院
+
+- [Futaiin.jpg](https://commons.wikimedia.org/wiki/File:Futaiin.jpg) — GAVVA（Public domain）
+- [Hutaiin.jpg](https://commons.wikimedia.org/wiki/File:Hutaiin.jpg) — Bariston（CC BY-SA 4.0）
+
+## 浄賢寺
+
+- [Joken-ji 2024-05 ac (1).jpg](https://commons.wikimedia.org/wiki/File:Joken-ji_2024-05_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+- [Joken-ji 2024-05 ac (2).jpg](https://commons.wikimedia.org/wiki/File:Joken-ji_2024-05_ac_(2).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+
 ## 高浜港駅
 
 - [MT-Takahama-minato Station-Building 2024-4.jpg](https://commons.wikimedia.org/wiki/File:MT-Takahama-minato_Station-Building_2024-4.jpg) — ButuCC（CC BY-SA 4.0）

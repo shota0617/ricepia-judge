@@ -12842,5 +12842,105 @@
   "license": "公共データ利用規約（第1.0版）",
   "artist": "国土地理院",
   "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/15/28867/13003.jpg"
+ },
+ {
+  "file": "103937_dot.png",
+  "name": "戸ケ崎1号公園",
+  "subject": "木立に囲まれた戸ケ崎1号公園",
+  "category": "風景",
+  "caption": "木々が四角い広場の縁に並ぶ。南側の道を挟んで家並みと畑が続く。（国土地理院「電子国土基本図（オルソ画像）」の空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230880/103937.jpg"
+ },
+ {
+  "file": "51970_dot.png",
+  "name": "伊藤2号公園",
+  "subject": "住宅街の中に見える伊藤2号公園",
+  "category": "風景",
+  "caption": "斜めに走る道路の東側、家並みの間に小さな砂色の広場が見える。（国土地理院「電子国土基本図（オルソ画像）」の空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/17/115434/51970.jpg"
+ },
+ {
+  "file": "52000_dot.png",
+  "name": "一色平和公園",
+  "subject": "一色平和公園と前野の街並み",
+  "category": "風景",
+  "caption": "まっすぐ伸びる道路の南側、木々の間に広場が見える。周囲には畑と家並みが広がる。（国土地理院「電子国土基本図（オルソ画像）」の空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/17/115427/52000.jpg"
+ },
+ {
+  "file": "104017_dot.png",
+  "name": "一色漁港交流公園",
+  "subject": "一色漁港の芝生と園路",
+  "category": "風景",
+  "caption": "芝生を囲む園路が左側の道路に沿い、南の駐車場には白い区画が並ぶ。（国土地理院「電子国土基本図（オルソ画像）」の空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230841/104017.jpg"
+ },
+ {
+  "file": "RUsknA4Eu2kLVTCQoikvVU5h7TizY7oqfX04SAAj_dot.png",
+  "name": "緑町公園",
+  "subject": "緑町公園のブランコと花の咲く広場",
+  "category": "風景",
+  "caption": "黄色い枠のブランコの向こうに、花をつけた木と赤い屋根のすべり台が並ぶ。 西尾市フォトギャラリー「緑町公園 (1)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13720"
+ },
+ {
+  "file": "7wcjcUc26weGBNBwZwyn2T2UGJPn36wFp3XRE5y2_dot.png",
+  "name": "矢田公園（西尾市）",
+  "subject": "矢田公園のライオンの顔から滑るすべり台",
+  "category": "風景",
+  "caption": "ライオンの顔をかたどった入口からオレンジ色のすべり台が伸び、横には岩の形の登り口がある。 西尾市フォトギャラリー「矢田公園 (1)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13711"
+ },
+ {
+  "file": "cKlg3nJ44PsxMkW9GM6JQfklqakpWPVQhJtoaudQ_dot.png",
+  "name": "米津1号公園",
+  "subject": "米津１号公園の船をかたどった遊具",
+  "category": "風景",
+  "caption": "クリーム色の船体に丸窓と浮き輪が並び、船首には小さく「ship」と書かれている。 西尾市フォトギャラリー「米津１号公園 (4)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13700"
+ },
+ {
+  "file": "103945_dot.png",
+  "name": "上永良神明社（神明社の大シイ）",
+  "subject": "川沿いに木々が集まる上永良神明社の境内",
+  "category": "風景",
+  "caption": "川の流れに沿って細い道が曲がり、その西側にこんもりと茂った社の森がある。（出典：国土地理院「電子国土基本図（オルソ画像）」をもとにドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230915/103945.jpg"
+ },
+ {
+  "file": "104033_dot.png",
+  "name": "衣崎海岸（一色干潟）",
+  "subject": "衣崎海岸の堤防と砂の浜",
+  "category": "風景",
+  "caption": "細長い堤防を境に、一色の海と四角く区切られた陸の水路が向き合う。浜から沖へ短い突堤がのびている。（出典：国土地理院「電子国土基本図（オルソ画像）」をもとにドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230861/104033.jpg"
+ },
+ {
+  "file": "51999_dot.png",
+  "name": "三ヶ根観音",
+  "subject": "山の木々に囲まれた三ヶ根観音",
+  "category": "風景",
+  "caption": "濃い緑の尾根を道が曲がり、森が開けたところに参道と小さな屋根が集まっている。（出典：国土地理院「電子国土基本図（オルソ画像）」をもとにドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/17/115474/51999.jpg"
  }
 ]

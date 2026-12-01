@@ -26,7 +26,8 @@ img{width:100%;height:auto;border-radius:4px}figcaption{font-size:12px;margin-to
 <p>西尾の写真から作ったドット絵。にしおさんぽGOの「西尾ドット絵帳」で見られます。写真の出典・ライセンスは各ドット絵の元データ（Wikimedia Commons）に帰属します。</p>
 <div class="grid">
 """
-TAIL = "</div>\n</body></html>\n"
+# dotlike.js：写真ドットの いいね（♡）。一覧を 作りなおしても ボタンが 付いた ままに なる ように、ここで 読みこむ
+TAIL = "</div>\n<script defer src=\"dotlike.js\"></script>\n</body></html>\n"
 
 
 def render(photos):

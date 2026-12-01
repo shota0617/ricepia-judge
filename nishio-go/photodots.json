@@ -60,16 +60,6 @@
   "source": "https://commons.wikimedia.org/wiki/File:25%E7%95%AA_%E8%A5%BF%E7%A6%8F%E5%AF%BA-1.jpg"
  },
  {
-  "file": "25番_西福寺-2_dot.png",
-  "name": "西福寺(三河新四国霊場25番)",
-  "subject": "寺院の本堂と参道、松",
-  "category": "名所",
-  "caption": "黒瓦の大屋根が目を引く、砂利と参道が整った本堂",
-  "license": "CC0",
-  "artist": "Ukulele123",
-  "source": "https://commons.wikimedia.org/wiki/File:25%E7%95%AA_%E8%A5%BF%E7%A6%8F%E5%AF%BA-2.jpg"
- },
- {
   "file": "63番_64番_千手院_dot.png",
   "name": "千手院(三河新四国霊場63番・64番)",
   "subject": "赤い装飾の寺院本堂とソテツ、賽銭箱",
@@ -121,7 +111,7 @@
  },
  {
   "file": "Aichi-Kodomo-Kisya-station-002_dot.png",
-  "name": "愛知こどもの国（幸田町）のこども汽車駅",
+  "name": "愛知こどもの国（西尾市東幡豆町）のこども汽車駅",
   "subject": "「こども汽車駅」の建物と動物の壁絵、植え込みの坂道",
   "category": "名所",
   "caption": "動物の絵が楽しい丘の上のこども汽車駅",
@@ -131,7 +121,7 @@
  },
  {
   "file": "Aichi-Kodomo-no-kuni-LandTrain_dot.png",
-  "name": "愛知こどもの国（幸田町）のランドトレイン「はなのき」",
+  "name": "愛知こどもの国（西尾市東幡豆町）のランドトレイン「はなのき」",
   "subject": "白い蒸気機関車風のランドトレインと乗客",
   "category": "乗り物",
   "caption": "園内を走る白い機関車型のかわいいトレイン",
@@ -590,46 +580,6 @@
   "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260709_1456b.jpg"
  },
  {
-  "file": "Aichi_Nishio_c20260709_1456c_dot.png",
-  "name": "名鉄西尾線または蒲郡線の駅(西尾市内の駅と推定、駅名は不明)",
-  "subject": "名鉄の緑色の電車(普通 蒲郡行き)と駅ホーム",
-  "category": "乗り物",
-  "caption": "緑のレトロな電車が停まる、のどかなローカル駅の風景",
-  "license": "CC BY-SA 4.0",
-  "artist": "円周率３パーセント",
-  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260709_1456c.jpg"
- },
- {
-  "file": "Aichi_Nishio_c20260709_1456d_dot.png",
-  "name": "名鉄蒲郡線の駅(西尾市内と推定、駅名は不明)",
-  "subject": "緑色の電車の正面アップ(普通 蒲郡 ワンマン表示)",
-  "category": "乗り物",
-  "caption": "丸いライトと2トーンの緑が目を引く電車の顔",
-  "license": "CC BY-SA 4.0",
-  "artist": "円周率３パーセント",
-  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260709_1456d.jpg"
- },
- {
-  "file": "Aichi_Nishio_c20260709_1456e_dot.png",
-  "name": "名鉄蒲郡線の駅(西尾市内と推定、駅名は不明)",
-  "subject": "緑色の電車の正面アップ(普通 蒲郡 ワンマン表示)",
-  "category": "乗り物",
-  "caption": "ほぼ同じ構図の電車の顔。形がシンプルで絵にしやすい",
-  "license": "CC BY-SA 4.0",
-  "artist": "円周率３パーセント",
-  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260709_1456e.jpg"
- },
- {
-  "file": "Aichi_Nishio_c20260709_1456f_dot.png",
-  "name": "名鉄蒲郡線の駅(西尾市内と推定、駅名は不明)",
-  "subject": "緑色の電車の斜め前からの全体像(車両番号8200付近)",
-  "category": "乗り物",
-  "caption": "ホームに停車中の緑の電車。編成の長さまで伝わる一枚",
-  "license": "CC BY-SA 4.0",
-  "artist": "円周率３パーセント",
-  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260709_1456f.jpg"
- },
- {
   "file": "Aichi_Nishio_c20260709_1457a_dot.png",
   "name": "名鉄西尾線・蒲郡線の車内（ワンマン運転の車両）",
   "subject": "電車内の自動両替器付き運賃箱",
@@ -951,8 +901,8 @@
  },
  {
   "file": "Akabane_Betsuin_Shinsen-ji_ac_1__dot.png",
-  "name": "赤羽別院 親鸞寺(西尾市)",
-  "subject": "寺の本堂と、「親鸞寺」と刻まれた左右一対の石灯籠",
+  "name": "赤羽別院親宣寺（本堂）",
+  "subject": "石灯籠と赤羽別院親宣寺の本堂",
   "category": "名所",
   "caption": "緑の瓦屋根の本堂と石灯籠が並ぶ静かな寺",
   "license": "CC BY-SA 4.0",
@@ -961,7 +911,7 @@
  },
  {
   "file": "Akabane_Betsuin_Shinsen-ji_ac_2__dot.png",
-  "name": "真宗寺 赤羽別院(西尾市)",
+  "name": "赤羽別院親宣寺（山門）",
   "subject": "二層の楼門(山門)",
   "category": "名所",
   "caption": "重厚な瓦屋根が二重に重なる、赤羽別院の堂々たる山門",
@@ -1070,16 +1020,6 @@
   "source": "https://commons.wikimedia.org/wiki/File:Ankyuji1.jpg"
  },
  {
-  "file": "Ankyuji2_dot.png",
-  "name": "安休寺（西尾市）の本堂と推定",
-  "subject": "瓦屋根の寺の本堂と石灯籠、右奥に墓地",
-  "category": "名所",
-  "caption": "どっしりした入母屋の本堂と参道の石灯籠",
-  "license": "CC BY-SA 4.0",
-  "artist": "Bariston",
-  "source": "https://commons.wikimedia.org/wiki/File:Ankyuji2.jpg"
- },
- {
   "file": "Ankyuji4_dot.png",
   "name": "安休寺（西尾市）本堂",
   "subject": "安休寺本堂の外観（大きな瓦屋根と石灯籠、刈り込まれた植木）",
@@ -1098,6 +1038,16 @@
   "license": "CC BY-SA 3.0",
   "artist": "GAVVA",
   "source": "https://commons.wikimedia.org/wiki/File:Anky%C5%ABji01.jpg"
+ },
+ {
+  "file": "Ankyuji2_dot.png",
+  "name": "安休寺（西尾市）",
+  "subject": "瓦屋根の寺の本堂と石灯籠、右奥に墓地",
+  "category": "名所",
+  "caption": "どっしりした入母屋の本堂と参道の石灯籠",
+  "license": "CC BY-SA 4.0",
+  "artist": "Bariston",
+  "source": "https://commons.wikimedia.org/wiki/File:Ankyuji2.jpg"
  },
  {
   "file": "Anraku-ji_Nishio_2025-10_ac_2__dot.png",
@@ -1281,7 +1231,7 @@
  },
  {
   "file": "C11-296-Aichi-Kodomo-no-kuni-001_dot.png",
-  "name": "愛知こどもの国(幡豆郡幡豆町)",
+  "name": "愛知こどもの国（西尾市東幡豆町）",
   "subject": "保存されている蒸気機関車C11 296",
   "category": "乗り物",
   "caption": "屋根の下で静態保存されているC11形の黒い蒸気機関車",
@@ -1291,7 +1241,7 @@
  },
  {
   "file": "C11-296-Aichi-Kodomo-no-kuni-003_dot.png",
-  "name": "愛知こどもの国（幸田町）。西尾市ではない可能性が高い",
+  "name": "愛知こどもの国（西尾市東幡豆町）の蒸気機関車 C11 296",
   "subject": "C11 296 蒸気機関車の側面",
   "category": "乗り物",
   "caption": "ナンバープレートが目印のC11形SL",
@@ -1571,8 +1521,8 @@
  },
  {
   "file": "Enshin-ji_Nishio_2025-10_ac_1__dot.png",
-  "name": "円心寺（西尾市）",
-  "subject": "円心寺の本堂（瓦屋根の寺院建築と銀杏の木）",
+  "name": "縁心寺（西尾市）",
+  "subject": "縁心寺の本堂（瓦屋根の寺院建築と銀杏の木）",
   "category": "名所",
   "caption": "青空に映える重厚な瓦屋根の本堂。右手のイチョウが目印。",
   "license": "CC BY-SA 4.0",
@@ -1581,8 +1531,8 @@
  },
  {
   "file": "Enshin-ji_Nishio_2025-10_ac_2__dot.png",
-  "name": "円心寺 山門（西尾市）",
-  "subject": "円心寺の山門（木造の門と石碑、地蔵像）",
+  "name": "縁心寺（山門）",
+  "subject": "縁心寺の山門（木造の門と石碑、地蔵像）",
   "category": "名所",
   "caption": "反りのある屋根と太い柱が印象的な木造の山門。",
   "license": "CC BY-SA 4.0",
@@ -1930,16 +1880,6 @@
   "source": "https://commons.wikimedia.org/wiki/File:Fukatsu-Nishio-Honten.jpg"
  },
  {
-  "file": "Fukujo-ji_Nishio_2026-06_ac_1__dot.png",
-  "name": "福成寺（西尾市）",
-  "subject": "入母屋造の本堂（正面）。瓦屋根と木造の柱、前に石段",
-  "category": "名所",
-  "caption": "どっしりした瓦屋根が目を引く福成寺の本堂。",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Fukujo-ji_Nishio_2026-06_ac_(1).jpg"
- },
- {
   "file": "Fukujo-ji_Nishio_2026-06_ac_2__dot.png",
   "name": "福浄寺（西尾市）の鐘楼",
   "subject": "寺の境内にある木造の鐘楼（瓦屋根）と、背後の墓地",
@@ -1950,8 +1890,18 @@
   "source": "https://commons.wikimedia.org/wiki/File:Fukujo-ji_Nishio_2026-06_ac_(2).jpg"
  },
  {
+  "file": "Fukujo-ji_Nishio_2026-06_ac_1__dot.png",
+  "name": "福浄寺（本堂）",
+  "subject": "入母屋造の本堂（正面）。瓦屋根と木造の柱、前に石段",
+  "category": "名所",
+  "caption": "どっしりした瓦屋根が目を引く福浄寺の本堂。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Fukujo-ji_Nishio_2026-06_ac_(1).jpg"
+ },
+ {
   "file": "Fukujo-ji_Nishio_bell_2026-06_ac_2__dot.png",
-  "name": "福净寺（西尾市）の鐘楼",
+  "name": "福浄寺（梵鐘）",
   "subject": "鐘楼の梵鐘（銘文入り）",
   "category": "名所",
   "caption": "「南無阿弥陀仏」の文字と昭和の銘が刻まれた梵鐘。緑青の色合いが特徴的。",
@@ -1961,7 +1911,7 @@
  },
  {
   "file": "Fukujo-ji_Nishio_bell_2026-06_ac_4__dot.png",
-  "name": "福净寺（西尾市）の鐘楼",
+  "name": "福浄寺（梵鐘）",
   "subject": "鐘楼の梵鐘と撞木",
   "category": "名所",
   "caption": "撞木と撞座の蓮華文が写る梵鐘。シルエットがはっきりしている。",
@@ -2071,7 +2021,7 @@
  },
  {
   "file": "Genku-in_Nishio_bell_2025-10_ac_1__dot.png",
-  "name": "源空院（西尾市）の梵鐘",
+  "name": "源空院（西尾市）",
   "subject": "青緑色の緑青がふいた梵鐘（乳、蓮の模様、撞座、銘文）",
   "category": "名所",
   "caption": "緑青をまとった素朴な梵鐘。蓮の文様と撞座が目を引く。",
@@ -2081,7 +2031,7 @@
  },
  {
   "file": "Genku-in_Nishio_bell_2025-10_ac_2__dot.png",
-  "name": "西尾市 見性山 玄空院の梵鐘",
+  "name": "源空院（西尾市）",
   "subject": "寺の鐘楼に吊るされた青銅製の梵鐘（乳と銘文入り）",
   "category": "名所",
   "caption": "緑青をまとった古い釣鐘。乳と帯の模様がくっきり",
@@ -2091,7 +2041,7 @@
  },
  {
   "file": "Genku-in_Nishio_bell_2025-10_ac_3__dot.png",
-  "name": "西尾市 玄空院の梵鐘",
+  "name": "源空院（西尾市）",
   "subject": "鐘楼の梵鐘と撞木、撞座の蓮華文",
   "category": "名所",
   "caption": "撞座の花模様と「諸行無常」の文字が見える鐘",
@@ -2101,7 +2051,7 @@
  },
  {
   "file": "Genku-in_Nishio_bell_2025-10_ac_4__dot.png",
-  "name": "西尾市 玄空院の梵鐘",
+  "name": "源空院（西尾市）",
   "subject": "梵鐘と「南無阿弥陀仏」の銘、撞木、庭の石灯籠",
   "category": "名所",
   "caption": "南無阿弥陀仏の文字が刻まれた緑青の釣鐘",
@@ -2111,7 +2061,7 @@
  },
  {
   "file": "Go-Cart-Aichi-Kodomo-no-kuni-002_dot.png",
-  "name": "愛知こどもの国（幸田町）のゴーカートコース。西尾市内ではなく近隣の施設の可能性が高い",
+  "name": "愛知こどもの国（西尾市東幡豆町）のゴーカートコース",
   "subject": "コースを走る赤いゴーカート（後ろ上方から）",
   "category": "乗り物",
   "caption": "「追突注意」の看板があるカーブをゴーカートが曲がっていく。",
@@ -2290,16 +2240,6 @@
   "source": "https://commons.wikimedia.org/wiki/File:Happy-Science-Nishio.jpg"
  },
  {
-  "file": "Hazu-jinja_Nishio_haiden_dot.png",
-  "name": "西尾市 羽豆神社 拝殿",
-  "subject": "瓦屋根の拝殿、石灯籠、玉垣、正面へ続く石畳の参道",
-  "category": "名所",
-  "caption": "石灯籠が並ぶ参道の先にある、羽豆神社の拝殿",
-  "license": "CC0",
-  "artist": "Saigen Jiro",
-  "source": "https://commons.wikimedia.org/wiki/File:Hazu-jinja_(Nishio),_haiden.jpg"
- },
- {
   "file": "Hazu-jinja_Nishio_torii_dot.png",
   "name": "幡頭神社（西尾市）",
   "subject": "石造りの鳥居と社号標、松並木の参道",
@@ -2310,16 +2250,6 @@
   "source": "https://commons.wikimedia.org/wiki/File:Hazu-jinja_(Nishio),_torii.jpg"
  },
  {
-  "file": "Hazu_shrine1_dot.png",
-  "name": "羽豆神社（西尾市吉良町／幡豆町の羽豆岬周辺ではなく幡豆の神社）",
-  "subject": "社殿と石灯籠が並ぶ神社の境内",
-  "category": "名所",
-  "caption": "石灯籠と玉垣が並ぶ幡豆神社の正面参道と拝殿",
-  "license": "CC BY-SA 4.0",
-  "artist": "Bariston",
-  "source": "https://commons.wikimedia.org/wiki/File:Hazu_shrine1.jpg"
- },
- {
   "file": "Hazu_shrine3_dot.png",
   "name": "幡頭神社（西尾市幡豆地区）",
   "subject": "石の鳥居と社号標「式内 幡頭神社」、松並木の参道",
@@ -2328,6 +2258,26 @@
   "license": "CC BY-SA 4.0",
   "artist": "Bariston",
   "source": "https://commons.wikimedia.org/wiki/File:Hazu_shrine3.jpg"
+ },
+ {
+  "file": "Hazu-jinja_Nishio_haiden_dot.png",
+  "name": "幡頭神社（西尾市）",
+  "subject": "瓦屋根の拝殿、石灯籠、玉垣、正面へ続く石畳の参道",
+  "category": "名所",
+  "caption": "石灯籠が並ぶ参道の先にある、幡頭神社の拝殿",
+  "license": "CC0",
+  "artist": "Saigen Jiro",
+  "source": "https://commons.wikimedia.org/wiki/File:Hazu-jinja_(Nishio),_haiden.jpg"
+ },
+ {
+  "file": "Hazu_shrine1_dot.png",
+  "name": "幡頭神社（西尾市）",
+  "subject": "社殿と石灯籠が並ぶ神社の境内",
+  "category": "名所",
+  "caption": "石灯籠と玉垣が並ぶ幡頭神社の正面参道と拝殿",
+  "license": "CC BY-SA 4.0",
+  "artist": "Bariston",
+  "source": "https://commons.wikimedia.org/wiki/File:Hazu_shrine1.jpg"
  },
  {
   "file": "Hazu_town_office_101013_dot.png",
@@ -2460,46 +2410,6 @@
   "source": "https://commons.wikimedia.org/wiki/File:Hoshu-in_Hondo_ac_(1).jpg"
  },
  {
-  "file": "Hoshu-in_chukondo_ac_dot.png",
-  "name": "宝珠院（西尾市）の中興堂",
-  "subject": "反り屋根の小さな仏堂と石灯籠",
-  "category": "名所",
-  "caption": "反りのある瓦屋根が目を引く小さなお堂と、手前の石灯籠",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Hoshu-in_chukondo_ac.jpg"
- },
- {
-  "file": "Hoshu-in_pine_ac_dot.png",
-  "name": "西尾市 宝珠院の松（石標に「…の松」の文字）",
-  "subject": "段状に刈り込まれた大きな松と石標",
-  "category": "名所",
-  "caption": "三角形にそびえる、段々に整えられた見事な松",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Hoshu-in_pine_ac.jpg"
- },
- {
-  "file": "Hoshu-in_rokkaku_shoromon_ac_1__dot.png",
-  "name": "西尾市 宝珠院 六角鐘楼門",
-  "subject": "六角形の鐘楼門（朱塗りの柱と青緑の相輪）",
-  "category": "名所",
-  "caption": "青空に映える朱色の柱と反り屋根が印象的な六角形の鐘楼門",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Hoshu-in_rokkaku_shoromon_ac_(1).jpg"
- },
- {
-  "file": "Hoshu-in_rokkaku_shoromon_ac_2__dot.png",
-  "name": "西尾市 宝珠院 六角鐘楼門",
-  "subject": "六角鐘楼門と正面の仁王像",
-  "category": "名所",
-  "caption": "両脇に仁王像が立つ正面から見た六角鐘楼門",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Hoshu-in_rokkaku_shoromon_ac_(2).jpg"
- },
- {
   "file": "Hotel-Access-Inn-Nishio_dot.png",
   "name": "ホテルアクセスイン西尾（西尾駅周辺）",
   "subject": "白と黒の外壁の中層ホテル、「ACCESS」の看板",
@@ -2541,7 +2451,7 @@
  },
  {
   "file": "Hutaiin_dot.png",
-  "name": "西尾市の布袋院（ファイル名より推定）",
+  "name": "不退院（西尾市）",
   "subject": "寺院の本堂と庭の松・庭石",
   "category": "名所",
   "caption": "瓦屋根の大きな本堂と手入れされた庭木が並ぶ寺院",
@@ -2731,7 +2641,7 @@
  },
  {
   "file": "Isshikihasshou_dot.png",
-  "name": "一色氏発祥之地碑(西尾市一色町)",
+  "name": "安休寺（一色氏発祥之地碑）",
   "subject": "「一色氏発祥之地」と刻まれた石碑",
   "category": "名所",
   "caption": "一色氏ゆかりの地を示す縦長の石碑",
@@ -2940,16 +2850,6 @@
   "source": "https://commons.wikimedia.org/wiki/File:Jissoji2.jpg"
  },
  {
-  "file": "Jofuku-ji-Nishio-002_dot.png",
-  "name": "常福寺（西尾市）吉良西国札所",
-  "subject": "「吉良西国第十三番」と刻まれた札所の石碑",
-  "category": "名所",
-  "caption": "吉良西国十三番・海岸弘法第五十五番札所の石碑",
-  "license": "CC BY-SA 4.0",
-  "artist": "HQA02330",
-  "source": "https://commons.wikimedia.org/wiki/File:Jofuku-ji-Nishio-002.jpg"
- },
- {
   "file": "Jofuku-ji-Nishio_dot.png",
   "name": "常福寺（西尾市）",
   "subject": "瓦屋根の寺院の本堂と松の木",
@@ -2960,8 +2860,28 @@
   "source": "https://commons.wikimedia.org/wiki/File:Jofuku-ji-Nishio.jpg"
  },
  {
+  "file": "Jofuku-ji_Nishio_ac_4__dot.png",
+  "name": "常福寺（西尾市）手水舎",
+  "subject": "寺の境内にある瓦屋根の手水舎",
+  "category": "名所",
+  "caption": "境内に建つ手水舎。奥には本堂が見える。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Jofuku-ji_Nishio_ac_(4).jpg"
+ },
+ {
+  "file": "Jofuku-ji-Nishio-002_dot.png",
+  "name": "常福寺（西尾市）",
+  "subject": "「吉良西国第十三番」と刻まれた札所の石碑",
+  "category": "名所",
+  "caption": "吉良西国十三番・海岸弘法第五十五番札所の石碑",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:Jofuku-ji-Nishio-002.jpg"
+ },
+ {
   "file": "Jofuku-ji_Nishio_ac_2__dot.png",
-  "name": "西尾市の浄福寺（ファイル名より）",
+  "name": "常福寺（西尾市）",
   "subject": "寺院の本堂と手前の松",
   "category": "名所",
   "caption": "瓦屋根が堂々とした本堂。松の木が前に立つ",
@@ -2971,23 +2891,13 @@
  },
  {
   "file": "Jofuku-ji_Nishio_ac_3__dot.png",
-  "name": "西尾市の浄福寺の山門（ファイル名より）",
+  "name": "常福寺（西尾市）",
   "subject": "瓦屋根の古い木造の門",
   "category": "名所",
   "caption": "風格ある瓦屋根の門。境内の入口",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Jofuku-ji_Nishio_ac_(3).jpg"
- },
- {
-  "file": "Jofuku-ji_Nishio_ac_4__dot.png",
-  "name": "常福寺（西尾市）手水舎",
-  "subject": "寺の境内にある瓦屋根の手水舎",
-  "category": "名所",
-  "caption": "境内に建つ手水舎。奥には本堂が見える。",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Jofuku-ji_Nishio_ac_(4).jpg"
  },
  {
   "file": "Joken-ji_2024-05_ac_1__dot.png",
@@ -3001,7 +2911,7 @@
  },
  {
   "file": "Joken-ji_2024-05_ac_2__dot.png",
-  "name": "浄顕寺（西尾市）の本堂",
+  "name": "浄賢寺（西尾市）",
   "subject": "瓦屋根の寺院の本堂と中庭のカエデ、青空",
   "category": "名所",
   "caption": "青空の下、カエデが映える瓦屋根の本堂",
@@ -3011,7 +2921,7 @@
  },
  {
   "file": "Joken-ji_hondo_ac_1__dot.png",
-  "name": "常顕寺(西尾市)の本堂",
+  "name": "浄賢寺（西尾市）",
   "subject": "寺院の本堂と前庭の大きな木",
   "category": "名所",
   "caption": "青空の下、新緑の大木が茂る瓦屋根の本堂",
@@ -3021,7 +2931,7 @@
  },
  {
   "file": "Joken-ji_temple_bell_ac_1__dot.png",
-  "name": "常顕寺(西尾市)の鐘楼",
+  "name": "浄賢寺（西尾市）",
   "subject": "寺院の鐘楼と背後の墓地",
   "category": "名所",
   "caption": "石積みの基壇に建つ瓦屋根の鐘楼",
@@ -3031,7 +2941,7 @@
  },
  {
   "file": "Joken-ji_temple_bell_ac_2__dot.png",
-  "name": "西尾市の常賢寺（Joken-ji）鐘楼",
+  "name": "浄賢寺（西尾市）",
   "subject": "鐘楼に吊るされた青銅の梵鐘と撞木",
   "category": "名所",
   "caption": "木組みの鐘楼に下がる、彫刻と銘文入りの大きな梵鐘",
@@ -3071,7 +2981,7 @@
  },
  {
   "file": "Kagakuji_dot.png",
-  "name": "嘉岳寺（西尾市）",
+  "name": "花岳寺（西尾市）",
   "subject": "瓦屋根の木造本堂と松、庭の砂利道",
   "category": "名所",
   "caption": "松に囲まれた落ち着きのある寺の本堂",
@@ -3091,7 +3001,7 @@
  },
  {
   "file": "Kaizo-ji_Kira_old_bell_2026-06_ac_2__dot.png",
-  "name": "西尾市吉良町の海蔵寺の旧梵鐘（ファイル名からの推定）",
+  "name": "海蔵寺（旧梵鐘）",
   "subject": "青銅の古い梵鐘のアップ。乳（突起）と「南無阿弥陀佛」の銘、蓮の文様",
   "category": "名所",
   "caption": "緑青をまとった梵鐘。丸い乳が並び、形がはっきりしている。",
@@ -3440,46 +3350,6 @@
   "source": "https://commons.wikimedia.org/wiki/File:Konrenji.jpg"
  },
  {
-  "file": "Kozen-ji_dainichido_2024-06_ac_1__dot.png",
-  "name": "光前寺 大日堂（西尾市）。ファイル名からの推定",
-  "subject": "寺院の大日堂（瓦屋根の木造小堂）と石灯籠、のぼり旗",
-  "category": "名所",
-  "caption": "青空に映える瓦屋根の小さな木造の大日堂",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Kozen-ji_dainichido_2024-06_ac_(1).jpg"
- },
- {
-  "file": "Kozen-ji_enmado_2024-06_ac_1__dot.png",
-  "name": "西尾市 幸善寺 閻魔堂",
-  "subject": "閻魔堂の屋根と軒、「閻魔堂」の扁額",
-  "category": "名所",
-  "caption": "青空に映える鬼瓦と瓦屋根、垂木が整然と並ぶ閻魔堂の軒",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Kozen-ji_enmado_2024-06_ac_(1).jpg"
- },
- {
-  "file": "Kozen-ji_enmado_2024-06_ac_2__dot.png",
-  "name": "幡豆の善明寺ではなく、松平家ゆかりの寺（例：西尾市の広泉寺閻魔堂）",
-  "subject": "「康」の字の紋がある寺院の屋根の鬼瓦",
-  "category": "名所",
-  "caption": "青空に映える、「康」の文字入りの瓦屋根の飾り。",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Kozen-ji_enmado_2024-06_ac_(2).jpg"
- },
- {
-  "file": "Kozen-ji_hondo_2024-06_ac_1__dot.png",
-  "name": "光善寺（西尾市）本堂（推定）",
-  "subject": "寺の本堂とイチョウ・常緑樹",
-  "category": "名所",
-  "caption": "青空の下、白壁と黒瓦の本堂が堂々と建つ。",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Kozen-ji_hondo_2024-06_ac_(1).jpg"
- },
- {
   "file": "Kozen-ji_hondo_2024-06_ac_2__dot.png",
   "name": "康全寺 本堂（西尾市）",
   "subject": "康全寺本堂の正面、「西尾山」の扁額と三つ葉葵の紋が入った木戸",
@@ -3488,36 +3358,6 @@
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Kozen-ji_hondo_2024-06_ac_(2).jpg"
- },
- {
-  "file": "Kozen-ji_hondo_2024-06_ac_8__dot.png",
-  "name": "光前寺 本堂（西尾市）",
-  "subject": "彫刻装飾のある古い壁掛け時計",
-  "category": "その他",
-  "caption": "本堂に掛けられた昭和の面影を残す古時計",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Kozen-ji_hondo_2024-06_ac_(8).jpg"
- },
- {
-  "file": "Kozen-ji_inarido_2024-06_ac_3__dot.png",
-  "name": "光前寺 稲荷堂（西尾市）",
-  "subject": "「稲荷堂」の木製扁額と格子の引き戸",
-  "category": "名所",
-  "caption": "境内の稲荷堂に掲げられた木の看板",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Kozen-ji_inarido_2024-06_ac_(3).jpg"
- },
- {
-  "file": "Kozen-ji_sanmon_2024-06_ac_dot.png",
-  "name": "光前寺(西尾市)の山門",
-  "subject": "山門の屋根と軒下の木組み、家紋入りの瓦",
-  "category": "名所",
-  "caption": "青空に映える山門の反り屋根と家紋瓦",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Kozen-ji_sanmon_2024-06_ac.jpg"
  },
  {
   "file": "Kozenji_Nishio_01_dot.png",
@@ -3688,26 +3528,6 @@
   "license": "CC BY-SA 4.0",
   "artist": "ButuCC",
   "source": "https://commons.wikimedia.org/wiki/File:MSN-GN09.png"
- },
- {
-  "file": "MSN-GN10.svg_dot.png",
-  "name": "名鉄蒲郡線の駅(GN10)。西尾市内の駅とみられる(駅名は画像からは断定不可)",
-  "subject": "名鉄駅ナンバリング標識「GN10」(紫地に白文字)",
-  "category": "その他",
-  "caption": "GN09と同じデザインで番号が10になった駅ナンバリング標識",
-  "license": "CC BY-SA 4.0",
-  "artist": "Original image by ButuCCVectorized by ReneeWrites",
-  "source": "https://commons.wikimedia.org/wiki/File:MSN-GN10.svg"
- },
- {
-  "file": "MSN-GN10_dot.png",
-  "name": "名鉄西尾線の駅ナンバー(GN10)の可能性あり。駅名は断定できない",
-  "subject": "紫色の駅ナンバリング標識「GN10」",
-  "category": "その他",
-  "caption": "紫の角丸に白黒で「GN10」と書かれた駅ナンバー標識",
-  "license": "CC BY-SA 4.0",
-  "artist": "ButuCC",
-  "source": "https://commons.wikimedia.org/wiki/File:MSN-GN10.png"
  },
  {
   "file": "MT-Fukuchi-Station-ticket_dot.png",
@@ -4930,16 +4750,6 @@
   "source": "https://commons.wikimedia.org/wiki/File:Meitetsu_Gamag%C5%8Dri_Line_6000_series_(6009F_Revival_painting)_2.jpg"
  },
  {
-  "file": "Meitetsu_Gamagōri_Line_6000_series_6010F_Revival_painting_4_dot.png",
-  "name": "名鉄蒲郡線(吉良吉田〜蒲郡間)",
-  "subject": "復刻塗装(ベージュと茶色)の名鉄6000系(蒲郡行きワンマン)",
-  "category": "乗り物",
-  "caption": "レトロな復刻塗装で走る蒲郡線のワンマン電車",
-  "license": "CC BY-SA 4.0",
-  "artist": "ButuCC",
-  "source": "https://commons.wikimedia.org/wiki/File:Meitetsu_Gamag%C5%8Dri_Line_6000_series_(6010F_Revival_painting)_4.jpg"
- },
- {
   "file": "Meitetsu_Kira-Yoshida_Station_ac_1__dot.png",
   "name": "名鉄吉良吉田駅(西尾市)",
   "subject": "名鉄吉良吉田駅の駅舎(正面)",
@@ -4948,16 +4758,6 @@
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Meitetsu_Kira-Yoshida_Station_ac_(1).jpg"
- },
- {
-  "file": "Meitetsu_Ltd.Exp._3500_series_5_dot.png",
-  "name": "名鉄西尾線・蒲郡線沿線(吉良吉田駅付近の可能性)",
-  "subject": "名鉄3500系の赤い特急電車(須ケロ行き)",
-  "category": "乗り物",
-  "caption": "真っ赤な車体で線路を走る名鉄の特急電車",
-  "license": "CC BY-SA 4.0",
-  "artist": "ButuCC",
-  "source": "https://commons.wikimedia.org/wiki/File:Meitetsu_Ltd.Exp._3500_series_5.jpg"
  },
  {
   "file": "Meitetsu_Ltd.Exp._R1200_Series-O_3_dot.png",
@@ -5151,7 +4951,7 @@
  },
  {
   "file": "Mitsurugi-hachimangu_ac_1__dot.png",
-  "name": "御剱八幡宮（西尾市一色町）",
+  "name": "西尾市歴史公園（御剱八幡宮）",
   "subject": "注連縄のかかった鳥居と石灯籠、奥の社殿",
   "category": "名所",
   "caption": "木立の中にたたずむ、注連縄つきの静かな鳥居。",
@@ -5161,7 +4961,7 @@
  },
  {
   "file": "Mitsurugi-hachimangu_ac_2__dot.png",
-  "name": "御剱八幡宮（西尾市）",
+  "name": "西尾市歴史公園（御剱八幡宮の拝殿）",
   "subject": "茅葺き風の屋根の神社の門と両脇の赤茶色の狛犬",
   "category": "名所",
   "caption": "狛犬が両脇を守る、古い木造の社門",
@@ -5171,7 +4971,7 @@
  },
  {
   "file": "Mitsurugi-hachimangu_komainu_ac_1__dot.png",
-  "name": "御剱八幡宮（西尾市）",
+  "name": "西尾市歴史公園（御剱八幡宮の狛犬）",
   "subject": "赤茶色の陶製狛犬（角あり）と石の台座",
   "category": "名所",
   "caption": "御剱八幡宮に奉納された、赤茶色の陶製狛犬。",
@@ -5181,7 +4981,7 @@
  },
  {
   "file": "Mitsurugi-hachimangu_komainu_ac_3__dot.png",
-  "name": "御剱八幡宮（西尾市）",
+  "name": "西尾市歴史公園（御剱八幡宮の狛犬）",
   "subject": "赤茶色の陶製狛犬のアップ（正面寄り）",
   "category": "名所",
   "caption": "表情と巻き毛が際立つ、御剱八幡宮の狛犬の正面ショット。",
@@ -5400,16 +5200,6 @@
   "source": "https://commons.wikimedia.org/wiki/File:NISHIO_TRAIN_ROAD_TRAIN.JPG"
  },
  {
-  "file": "NIshio-Castle-4_dot.png",
-  "name": "西尾城(西尾市)・二の丸丸の内の庭園側の茶室",
-  "subject": "庭園越しに見える西尾城の天守と茶席の湯呑み・和菓子",
-  "category": "名所",
-  "caption": "新緑の庭園の向こうに西尾城がのぞく茶席からの眺め",
-  "license": "CC0",
-  "artist": "Evelyn-rose",
-  "source": "https://commons.wikimedia.org/wiki/File:NIshio-Castle-4.jpg"
- },
- {
   "file": "NP-GN.svg_dot.png",
   "name": "紫地に白文字「GN」と黒の「00」が入った駅ナンバリング風のアイコン",
   "subject": "紫地に白文字「GN」と黒の「00」が入った駅ナンバリング風のアイコン",
@@ -5471,7 +5261,7 @@
  },
  {
   "file": "Ninomaru-Ushitora-Yagura-1_dot.png",
-  "name": "西尾城 二の丸丑寅櫓",
+  "name": "西尾市歴史公園（西尾城二の丸丑寅櫓）",
   "subject": "石垣の上に建つ黒い下見板張りの二層櫓と周囲の住宅地・駐車場",
   "category": "名所",
   "caption": "石垣の上に建つ西尾城の丑寅櫓。黒い壁と白い漆喰、灰色の瓦屋根がくっきりしている。",
@@ -5481,7 +5271,7 @@
  },
  {
   "file": "Ninomaru-Ushitora-Yagura-2_dot.png",
-  "name": "西尾城二の丸丑寅櫓",
+  "name": "西尾市歴史公園（西尾城二の丸丑寅櫓）",
   "subject": "石垣の上に建つ二層の隅櫓（白壁と黒い下見板張り）",
   "category": "名所",
   "caption": "黒と白のコントラストが映える、復元された西尾城の丑寅櫓。",
@@ -5681,7 +5471,7 @@
  },
  {
   "file": "Nishio-Castle-2_dot.png",
-  "name": "西尾城（丑寅櫓）",
+  "name": "西尾城本丸丑寅櫓（西尾市）",
   "subject": "白壁と石垣の上に建つ三層の城の櫓",
   "category": "名所",
   "caption": "青空に映える、反り屋根が美しい西尾城の櫓",
@@ -5691,7 +5481,7 @@
  },
  {
   "file": "Nishio-Castle-5_dot.png",
-  "name": "西尾城（丑寅櫓）",
+  "name": "西尾市歴史公園（西尾城）",
   "subject": "石垣と白壁の上に建つ三層の城の櫓",
   "category": "名所",
   "caption": "青空に映える西尾城の櫓。石垣と白壁、瓦屋根の輪郭がくっきり。",
@@ -5820,16 +5610,6 @@
   "source": "https://commons.wikimedia.org/wiki/File:Nishio-City-Yatsuomote-Elementary-School-2.jpg"
  },
  {
-  "file": "Nishio-Jinja-1_dot.png",
-  "name": "西尾市内の神社(ファイル名より。具体的な社名は不明)",
-  "subject": "神社の石鳥居としめ縄、参道と拝殿",
-  "category": "名所",
-  "caption": "しめ縄を張った石の鳥居が参道の先の社殿へ続く、緑に囲まれた神社",
-  "license": "CC0",
-  "artist": "Evelyn-rose",
-  "source": "https://commons.wikimedia.org/wiki/File:Nishio-Jinja-1.jpg"
- },
- {
   "file": "Nishio-Keiganji-1_dot.png",
   "name": "慶栄寺（西尾市の寺院）",
   "subject": "瓦屋根の大きな本堂と石灯籠のある寺院境内",
@@ -5848,6 +5628,16 @@
   "license": "CC0",
   "artist": "Evelyn-rose",
   "source": "https://commons.wikimedia.org/wiki/File:Nishio-Kyu-Konoetei-1.jpg"
+ },
+ {
+  "file": "NIshio-Castle-4_dot.png",
+  "name": "旧近衛邸（西尾市）",
+  "subject": "庭園越しに見える西尾城の天守と茶席の湯呑み・和菓子",
+  "category": "名所",
+  "caption": "新緑の庭園の向こうに西尾城がのぞく茶席からの眺め",
+  "license": "CC0",
+  "artist": "Evelyn-rose",
+  "source": "https://commons.wikimedia.org/wiki/File:NIshio-Castle-4.jpg"
  },
  {
   "file": "Nishio-Megumi-Christ-Church_dot.png",
@@ -5931,7 +5721,7 @@
  },
  {
   "file": "Nishio-cjk-gate_dot.png",
-  "name": "西尾城の城門（西尾市）",
+  "name": "西尾市歴史公園（西尾城鍮石門）",
   "subject": "瓦屋根の木造城門（櫓門）",
   "category": "名所",
   "caption": "二重の瓦屋根が目を引く復元の城門",
@@ -5970,8 +5760,18 @@
   "source": "https://commons.wikimedia.org/wiki/File:Nishio-jinja_ac_(3).jpg"
  },
  {
+  "file": "Nishio-Jinja-1_dot.png",
+  "name": "西尾神社（西尾市）",
+  "subject": "神社の石鳥居としめ縄、参道と拝殿",
+  "category": "名所",
+  "caption": "しめ縄を張った石の鳥居が参道の先の社殿へ続く、緑に囲まれた神社",
+  "license": "CC0",
+  "artist": "Evelyn-rose",
+  "source": "https://commons.wikimedia.org/wiki/File:Nishio-Jinja-1.jpg"
+ },
+ {
   "file": "Nishio-usitora-yagura_dot.png",
-  "name": "西尾城 丑寅櫓（うしとらやぐら）",
+  "name": "西尾城本丸丑寅櫓（西尾市）",
   "subject": "木々の間にそびえる三層の城櫓（瓦屋根・しゃちほこ付き）",
   "category": "名所",
   "caption": "緑の中に建つ西尾城の丑寅櫓。三重の屋根と鯱が目印",
@@ -6071,7 +5871,7 @@
  },
  {
   "file": "Nishio_Castle_Yagura_dot.png",
-  "name": "西尾城（西尾市。復元された丑寅櫓と土塀と思われる）",
+  "name": "西尾市歴史公園（西尾城二の丸丑寅櫓と土塀）",
   "subject": "城の櫓と白い土塀",
   "category": "名所",
   "caption": "土手の上にそびえる黒壁の櫓と白い土塀。",
@@ -6230,26 +6030,6 @@
   "source": "https://commons.wikimedia.org/wiki/File:Nishio_City_Museum_kawara_ac_(3).jpg"
  },
  {
-  "file": "Nishio_City_Museum_kawara_ac_4__dot.png",
-  "name": "西尾城(西尾市資料館の展示)",
-  "subject": "鯱瓦(しゃちがわら)の展示",
-  "category": "名所",
-  "caption": "西尾城を飾った鯱瓦。うろこ模様が力強い。",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Nishio_City_Museum_kawara_ac_(4).jpg"
- },
- {
-  "file": "Nishio_City_Museum_waniguchi_ac_1__dot.png",
-  "name": "西尾市岩瀬文庫または西尾市歴史公園周辺の資料館(展示物)",
-  "subject": "展示された古い金属製の鰐口(銘文入り)",
-  "category": "その他",
-  "caption": "銘文が刻まれた丸い青銅の鰐口",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Nishio_City_Museum_waniguchi_ac_(1).jpg"
- },
- {
   "file": "Nishio_City_Nishio_Elementary_School_ac_1__dot.png",
   "name": "西尾市立西尾小学校 旧校舎（昭和初期の鉄筋校舎）",
   "subject": "時計付きのレトロモダンな白い校舎と駐車中の車",
@@ -6278,6 +6058,26 @@
   "license": "CC BY-SA 3.0",
   "artist": "At by At",
   "source": "https://commons.wikimedia.org/wiki/File:Nishio_City_Reference_Library1.jpg"
+ },
+ {
+  "file": "Nishio_City_Museum_kawara_ac_4__dot.png",
+  "name": "西尾市資料館（鯱瓦）",
+  "subject": "鯱瓦(しゃちがわら)の展示",
+  "category": "名所",
+  "caption": "西尾城を飾った鯱瓦。うろこ模様が力強い。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Nishio_City_Museum_kawara_ac_(4).jpg"
+ },
+ {
+  "file": "Nishio_City_Museum_waniguchi_ac_1__dot.png",
+  "name": "西尾市資料館（御剱八幡宮の鰐口）",
+  "subject": "展示された古い金属製の鰐口(銘文入り)",
+  "category": "その他",
+  "caption": "銘文が刻まれた丸い青銅の鰐口",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Nishio_City_Museum_waniguchi_ac_(1).jpg"
  },
  {
   "file": "Nishio_City_Sakushima_Shiosai_School_ac_1__dot.png",
@@ -6351,10 +6151,10 @@
  },
  {
   "file": "Nishio_Enshin-ji_2021-10_ac_dot.png",
-  "name": "円心寺（西尾市）",
+  "name": "縁心寺（西尾市）",
   "subject": "寺院の本堂と松・イチョウの木",
   "category": "名所",
-  "caption": "大きな瓦屋根が目を引く円心寺の本堂。",
+  "caption": "大きな瓦屋根が目を引く縁心寺の本堂。",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Nishio_Enshin-ji_2021-10_ac.jpg"
@@ -6401,7 +6201,7 @@
  },
  {
   "file": "Nishio_Igetaya_Park_Postbox_ac_dot.png",
-  "name": "西尾市の「いげたや公園」(まごころポスト)",
+  "name": "井桁屋公園（抹茶色の丸型ポスト）",
   "subject": "緑色の丸型ポストと説明板、竹垣",
   "category": "名所",
   "caption": "竹垣の前に立つ緑色のレトロな丸型ポスト",
@@ -6411,7 +6211,7 @@
  },
  {
   "file": "Nishio_Joken-ji_2021-10_ac_1__dot.png",
-  "name": "常賢寺（西尾市）",
+  "name": "浄賢寺（西尾市）",
   "subject": "寺院の山門と参道",
   "category": "名所",
   "caption": "瓦屋根と木の門が印象的な常賢寺の山門。",
@@ -6468,16 +6268,6 @@
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Nishio_Sakanamachi_Street_2020-12_ac_(3).jpg"
- },
- {
-  "file": "Nishio_Seigan-ji_2021-10_ac_1__dot.png",
-  "name": "西尾市 誓願寺（ファイル名より）",
-  "subject": "瓦屋根の本堂と手入れされた庭木",
-  "category": "名所",
-  "caption": "どっしりした瓦屋根が目を引く、静かな寺の本堂",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Nishio_Seigan-ji_2021-10_ac_(1).jpg"
  },
  {
   "file": "Nishio_Shigezaemon_House_ac_2__dot.png",
@@ -6540,16 +6330,6 @@
   "source": "https://commons.wikimedia.org/wiki/File:Nishio_Shozan-ji_ac_(1).jpg"
  },
  {
-  "file": "Nishio_Town_km_zero_ac_dot.png",
-  "name": "西尾町の道路元標（西尾市中心部の里程ゼロ地点）",
-  "subject": "道路元標の石柱（里程元標）",
-  "category": "名所",
-  "caption": "町の道路の起点を示す、角が丸い古い石柱。",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Nishio_Town_km_zero_ac.jpg"
- },
- {
   "file": "Nishio_Zenpukuji_ac_dot.png",
   "name": "善福寺（西尾市・真宗大谷派 太子山）",
   "subject": "寺院の山門と本堂の瓦屋根",
@@ -6600,6 +6380,46 @@
   "source": "https://commons.wikimedia.org/wiki/File:Nishio_city_Hosyu-in_ac_(3).jpg"
  },
  {
+  "file": "Hoshu-in_chukondo_ac_dot.png",
+  "name": "宝珠院（忠魂堂）",
+  "subject": "反り屋根の小さな仏堂と石灯籠",
+  "category": "名所",
+  "caption": "反りのある瓦屋根が目を引く小さなお堂と、手前の石灯籠",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Hoshu-in_chukondo_ac.jpg"
+ },
+ {
+  "file": "Hoshu-in_pine_ac_dot.png",
+  "name": "宝珠院（境内の松）",
+  "subject": "段状に刈り込まれた大きな松と石標",
+  "category": "名所",
+  "caption": "三角形にそびえる、段々に整えられた見事な松",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Hoshu-in_pine_ac.jpg"
+ },
+ {
+  "file": "Hoshu-in_rokkaku_shoromon_ac_1__dot.png",
+  "name": "宝珠院（六角鐘楼門）",
+  "subject": "六角形の鐘楼門（朱塗りの柱と青緑の相輪）",
+  "category": "名所",
+  "caption": "青空に映える朱色の柱と反り屋根が印象的な六角形の鐘楼門",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Hoshu-in_rokkaku_shoromon_ac_(1).jpg"
+ },
+ {
+  "file": "Hoshu-in_rokkaku_shoromon_ac_2__dot.png",
+  "name": "宝珠院（六角鐘楼門）",
+  "subject": "六角鐘楼門と正面の仁王像",
+  "category": "名所",
+  "caption": "両脇に仁王像が立つ正面から見た六角鐘楼門",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Hoshu-in_rokkaku_shoromon_ac_(2).jpg"
+ },
+ {
   "file": "Nishio_city_Jisso-ji_ac_1__dot.png",
   "name": "実相寺（西尾市）",
   "subject": "木造の古い仏堂と木柵",
@@ -6631,7 +6451,7 @@
  },
  {
   "file": "Nishio_city_Koju-in_ac_1__dot.png",
-  "name": "寿心院（西尾市）",
+  "name": "紅樹院（西尾市）",
   "subject": "瓦屋根の大きな寺院本堂と石灯籠",
   "category": "名所",
   "caption": "反りのある大きな瓦屋根が目を引く、どっしりとした本堂。",
@@ -6650,8 +6470,88 @@
   "source": "https://commons.wikimedia.org/wiki/File:Nishio_city_Kozen-ji_ac_(1).jpg"
  },
  {
+  "file": "Kozen-ji_dainichido_2024-06_ac_1__dot.png",
+  "name": "康全寺（大日堂）",
+  "subject": "寺院の大日堂（瓦屋根の木造小堂）と石灯籠、のぼり旗",
+  "category": "名所",
+  "caption": "青空に映える瓦屋根の小さな木造の大日堂",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Kozen-ji_dainichido_2024-06_ac_(1).jpg"
+ },
+ {
+  "file": "Kozen-ji_enmado_2024-06_ac_1__dot.png",
+  "name": "康全寺（焔魔堂）",
+  "subject": "閻魔堂の屋根と軒、「閻魔堂」の扁額",
+  "category": "名所",
+  "caption": "青空に映える鬼瓦と瓦屋根、垂木が整然と並ぶ閻魔堂の軒",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Kozen-ji_enmado_2024-06_ac_(1).jpg"
+ },
+ {
+  "file": "Kozen-ji_enmado_2024-06_ac_2__dot.png",
+  "name": "康全寺（焔魔堂）",
+  "subject": "「康」の字の紋がある寺院の屋根の鬼瓦",
+  "category": "名所",
+  "caption": "青空に映える、「康」の文字入りの瓦屋根の飾り。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Kozen-ji_enmado_2024-06_ac_(2).jpg"
+ },
+ {
+  "file": "Kozen-ji_hondo_2024-06_ac_1__dot.png",
+  "name": "康全寺（本堂）",
+  "subject": "寺の本堂とイチョウ・常緑樹",
+  "category": "名所",
+  "caption": "青空の下、白壁と黒瓦の本堂が堂々と建つ。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Kozen-ji_hondo_2024-06_ac_(1).jpg"
+ },
+ {
+  "file": "Kozen-ji_hondo_2024-06_ac_8__dot.png",
+  "name": "康全寺（本堂の柱時計）",
+  "subject": "彫刻装飾のある古い壁掛け時計",
+  "category": "その他",
+  "caption": "本堂に掛けられた昭和の面影を残す古時計",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Kozen-ji_hondo_2024-06_ac_(8).jpg"
+ },
+ {
+  "file": "Kozen-ji_inarido_2024-06_ac_3__dot.png",
+  "name": "康全寺（稲荷堂）",
+  "subject": "「稲荷堂」の木製扁額と格子の引き戸",
+  "category": "名所",
+  "caption": "境内の稲荷堂に掲げられた木の看板",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Kozen-ji_inarido_2024-06_ac_(3).jpg"
+ },
+ {
+  "file": "Kozen-ji_sanmon_2024-06_ac_dot.png",
+  "name": "康全寺（山門）",
+  "subject": "山門の屋根と軒下の木組み、家紋入りの瓦",
+  "category": "名所",
+  "caption": "青空に映える山門の反り屋根と家紋瓦",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Kozen-ji_sanmon_2024-06_ac.jpg"
+ },
+ {
+  "file": "Nishio_Town_km_zero_ac_dot.png",
+  "name": "康全寺（西尾町道路元標）",
+  "subject": "道路元標の石柱（里程元標）",
+  "category": "名所",
+  "caption": "町の道路の起点を示す、角が丸い古い石柱。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Nishio_Town_km_zero_ac.jpg"
+ },
+ {
   "file": "Nishio_city_Kozen-ji_ac_2__dot.png",
-  "name": "金蓮寺・光善寺系の寺院（光善寺・西尾市）",
+  "name": "康全寺（西尾市）",
   "subject": "白壁と木の扉の本堂、大きな常緑樹と石碑",
   "category": "名所",
   "caption": "白壁と茶色い扉の本堂の前に、大きな木と石柱が立つ境内。",
@@ -6731,7 +6631,7 @@
  },
  {
   "file": "Nishio_green_post_ac_1__dot.png",
-  "name": "西尾市の緑色ポスト(抹茶にちなんだ「おもてなし・まごころポスト」)",
+  "name": "井桁屋公園（おもてなし・まごころポスト）",
   "subject": "緑色の丸型ポストと説明板",
   "category": "名所",
   "caption": "竹垣の前に立つ西尾名物の緑のポスト",
@@ -6971,7 +6871,7 @@
  },
  {
   "file": "Pizza-California-Kira-Nishio_dot.png",
-  "name": "ピザ・カリフォルニア(西尾市吉良町)",
+  "name": "ピザカリフォルニア吉良店（西尾市）",
   "subject": "ピザ店「PIZZA CALIFORNIA」の入口と黄色い自販機",
   "category": "店舗",
   "caption": "白い外壁に黄色い自販機が映える宅配ピザ店",
@@ -7058,6 +6958,26 @@
   "license": "CC BY-SA 4.0",
   "artist": "HQA02330",
   "source": "https://commons.wikimedia.org/wiki/File:RB-Nishio-eki-bus-stop.jpg"
+ },
+ {
+  "file": "MSN-GN10.svg_dot.png",
+  "name": "名鉄西尾駅（駅番号 GN10）",
+  "subject": "名鉄駅ナンバリング標識「GN10」(紫地に白文字)",
+  "category": "その他",
+  "caption": "GN09と同じデザインで番号が10になった駅ナンバリング標識",
+  "license": "CC BY-SA 4.0",
+  "artist": "Original image by ButuCCVectorized by ReneeWrites",
+  "source": "https://commons.wikimedia.org/wiki/File:MSN-GN10.svg"
+ },
+ {
+  "file": "MSN-GN10_dot.png",
+  "name": "名鉄西尾駅（駅番号 GN10）",
+  "subject": "紫色の駅ナンバリング標識「GN10」",
+  "category": "その他",
+  "caption": "紫の角丸に白黒で「GN10」と書かれた駅ナンバー標識",
+  "license": "CC BY-SA 4.0",
+  "artist": "ButuCC",
+  "source": "https://commons.wikimedia.org/wiki/File:MSN-GN10.png"
  },
  {
   "file": "RB-Nishio-guchi-eki-bus-stop-Ver2_dot.png",
@@ -7310,6 +7230,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:Saihukuji1.jpg"
  },
  {
+  "file": "25番_西福寺-2_dot.png",
+  "name": "西福寺（西尾市）",
+  "subject": "寺院の本堂と参道、松",
+  "category": "名所",
+  "caption": "黒瓦の大屋根が目を引く、砂利と参道が整った本堂",
+  "license": "CC0",
+  "artist": "Ukulele123",
+  "source": "https://commons.wikimedia.org/wiki/File:25%E7%95%AA_%E8%A5%BF%E7%A6%8F%E5%AF%BA-2.jpg"
+ },
+ {
   "file": "Saihukuji2_dot.png",
   "name": "西福寺 鐘楼（西尾市）",
   "subject": "朱色の鐘楼と緑のもみじ",
@@ -7368,16 +7298,6 @@
   "license": "Public domain",
   "artist": "Umako",
   "source": "https://commons.wikimedia.org/wiki/File:Sakuramachi-mae_Station_090709.jpg"
- },
- {
-  "file": "Sakushima-1_dot.png",
-  "name": "佐久島のアート作品（西尾市）",
-  "subject": "海辺に置かれた黒い格子状の箱型オブジェと人",
-  "category": "名所",
-  "caption": "佐久島の浜辺に立つ黒い格子の大きなアート作品。",
-  "license": "CC0",
-  "artist": "Evelyn-rose",
-  "source": "https://commons.wikimedia.org/wiki/File:Sakushima-1.jpg"
  },
  {
   "file": "Sakushima_Amidaji_ac_1__dot.png",
@@ -7471,7 +7391,7 @@
  },
  {
   "file": "Sakushima_Seiho_Tsutsui_stone_monument_ac_dot.png",
-  "name": "佐久島の筒井青圃之碑(西尾市一色町佐久島)",
+  "name": "筒井正甫之碑（西尾市）",
   "subject": "松の下に立つ石碑",
   "category": "名所",
   "caption": "松の木のそばに立つ、苔むした縦長の石碑",
@@ -7498,26 +7418,6 @@
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Sakushima_Tsutsushima_Benzaiten_ac_(2).jpg"
- },
- {
-  "file": "Sankuro_Ogasawara_bust_2022-01_ac_dot.png",
-  "name": "小笠原三九郎胸像（西尾市内）",
-  "subject": "黒い台座の上に立つ眼鏡の人物の銅像（胸像）と竹垣",
-  "category": "名所",
-  "caption": "竹垣に囲まれた台座の上にたたずむ緑青色の胸像",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Sankuro_Ogasawara_bust_2022-01_ac.jpg"
- },
- {
-  "file": "Sankuro_Ogasawara_bust_ac_2__dot.png",
-  "name": "小笠原三九郎の胸像（西尾市内の施設と推定）",
-  "subject": "スーツ姿の人物の胸像と黒い御影石の台座、竹垣",
-  "category": "名所",
-  "caption": "レンガ造りの建物の前に立つ、石の台座に載った銅像の胸像。",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Sankuro_Ogasawara_bust_ac_(2).jpg"
  },
  {
   "file": "Sansuitei-Fall-002_dot.png",
@@ -7600,6 +7500,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:Seigan-ji_Nishio_2024-05_ac_(2).jpg"
  },
  {
+  "file": "Nishio_Seigan-ji_2021-10_ac_1__dot.png",
+  "name": "盛巌寺（西尾市）",
+  "subject": "瓦屋根の本堂と手入れされた庭木",
+  "category": "名所",
+  "caption": "どっしりした瓦屋根が目を引く、静かな寺の本堂",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Nishio_Seigan-ji_2021-10_ac_(1).jpg"
+ },
+ {
   "file": "Seikai-ji_Kira_2026-06_ac_1__dot.png",
   "name": "誓海寺（西尾市吉良町）",
   "subject": "黒ずんだ板張りの古い本堂と瓦屋根、ベンチ",
@@ -7641,7 +7551,7 @@
  },
  {
   "file": "Senryoji_dot.png",
-  "name": "専龍寺(西尾市の寺院と推定)",
+  "name": "専長寺（西尾市）",
   "subject": "入母屋造の瓦屋根の寺の本堂と、手前の松の庭木",
   "category": "名所",
   "caption": "青空に映える瓦屋根と朱色の柱が印象的な本堂",
@@ -7881,7 +7791,7 @@
  },
  {
   "file": "Shoraku1_dot.png",
-  "name": "正楽寺（推定）",
+  "name": "勝楽寺（西尾市）",
   "subject": "石段と本堂（寺院の堂宇）",
   "category": "名所",
   "caption": "青空の下、石段の上にたたずむ入母屋造の古い本堂。ソテツと松が目を引く。",
@@ -7911,7 +7821,7 @@
  },
  {
   "file": "Shourakuji_dot.png",
-  "name": "正楽寺（西尾市）",
+  "name": "勝楽寺（西尾市）",
   "subject": "山裾の寺の本堂、石段、狛犬、松などの木々",
   "category": "名所",
   "caption": "青空の下、石段の上にたたずむ木造の古寺。",
@@ -8051,17 +7961,17 @@
  },
  {
   "file": "Tenjiku_shrine1_Nishio_Aichi._2018-09__dot.png",
-  "name": "天竺神社（西尾市）",
+  "name": "天竹神社（西尾市）",
   "subject": "石の鳥居としめ縄、拝殿、社号標、石灯籠",
   "category": "名所",
-  "caption": "青空の下、石鳥居の奥に拝殿が見える天竺神社の参道",
+  "caption": "青空の下、石鳥居の奥に拝殿が見える天竹神社の参道",
   "license": "CC BY-SA 4.0",
   "artist": "Edotih Yno",
   "source": "https://commons.wikimedia.org/wiki/File:Tenjiku_shrine1%EF%BC%88Nishio,_Aichi._2018-09%EF%BC%89.jpg"
  },
  {
   "file": "Tenjiku_shrine2_Nishio_Aichi._2018-09__dot.png",
-  "name": "天竺神社 拝殿（西尾市）",
+  "name": "天竹神社（西尾市）",
   "subject": "神社の拝殿、狛犬、石灯籠",
   "category": "名所",
   "caption": "瓦屋根と木造の彫刻が印象的な拝殿を、狛犬が守る",
@@ -8158,16 +8068,6 @@
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Terazu_Hachimansha_2023-06_ac_(5).jpg"
- },
- {
-  "file": "Terazu_Hachimansha_2023-06_ac_6__dot.png",
-  "name": "護国神社(寺津八幡社境内、西尾市寺津町)",
-  "subject": "石の鳥居と朱塗りの社殿、石灯籠",
-  "category": "名所",
-  "caption": "石の鳥居の奥に朱色の社殿が見える護国神社。色のコントラストが強く映える",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Terazu_Hachimansha_2023-06_ac_(6).jpg"
  },
  {
   "file": "Terazu_Hachimansha_2023-06_ac_7__dot.png",
@@ -8285,6 +8185,16 @@
   "license": "CC BY-SA 4.0",
   "artist": "HQA02330",
   "source": "https://commons.wikimedia.org/wiki/File:The_screw_of_the_ship_Shirase.jpg"
+ },
+ {
+  "file": "Terazu_Hachimansha_2023-06_ac_6__dot.png",
+  "name": "寺津八幡社（西尾市）",
+  "subject": "石の鳥居と朱塗りの社殿、石灯籠",
+  "category": "名所",
+  "caption": "寺津八幡社の境内に立つ石の鳥居と朱色の社殿。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Terazu_Hachimansha_2023-06_ac_(6).jpg"
  },
  {
   "file": "Tokai-Mazda-Nishio-eki-mae_dot.png",
@@ -9027,16 +8937,6 @@
   "source": "https://commons.wikimedia.org/wiki/File:%E3%81%8A%E3%81%B2%E3%82%8B%E3%81%AD%E3%83%8F%E3%82%A6%E3%82%B9%E4%BB%98%E8%BF%91_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio.jpg"
  },
  {
-  "file": "かもめの駐車場_愛知県西尾市_佐久島_-_panoramio_1__dot.png",
-  "name": "佐久島のアート作品「かもめの駐車場」",
-  "subject": "防波堤の上に並ぶカモメの模型",
-  "category": "名所",
-  "caption": "堤防にずらりと並ぶカモメのオブジェ。",
-  "license": "CC BY 3.0",
-  "artist": "gundam2345",
-  "source": "https://commons.wikimedia.org/wiki/File:%E3%81%8B%E3%82%82%E3%82%81%E3%81%AE%E9%A7%90%E8%BB%8A%E5%A0%B4_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio_(1).jpg"
- },
- {
   "file": "すわるとこプロジェクト_愛知県西尾市_佐久島_-_panoramio_1__dot.png",
   "name": "佐久島・すわるとこプロジェクト",
   "subject": "海を背にした木製の段状ベンチと砂浜、青空",
@@ -9095,6 +8995,16 @@
   "license": "CC BY 3.0",
   "artist": "gundam2345",
   "source": "https://commons.wikimedia.org/wiki/File:%E3%82%AB%E3%83%A2%E3%83%A1%E3%81%AE%E9%A7%90%E8%BB%8A%E5%A0%B4_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio_(1).jpg"
+ },
+ {
+  "file": "かもめの駐車場_愛知県西尾市_佐久島_-_panoramio_1__dot.png",
+  "name": "カモメの駐車場（西尾市）",
+  "subject": "防波堤の上に並ぶカモメの模型",
+  "category": "名所",
+  "caption": "堤防にずらりと並ぶカモメのオブジェ。",
+  "license": "CC BY 3.0",
+  "artist": "gundam2345",
+  "source": "https://commons.wikimedia.org/wiki/File:%E3%81%8B%E3%82%82%E3%82%81%E3%81%AE%E9%A7%90%E8%BB%8A%E5%A0%B4_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio_(1).jpg"
  },
  {
   "file": "フラワーロード_愛知県西尾市_佐久島_-_panoramio_2__dot.png",
@@ -9338,7 +9248,7 @@
  },
  {
   "file": "吉良持廣の墓_dot.png",
-  "name": "吉良持廣の墓（西尾市吉良町の吉良氏歴代墓所、花岳寺周辺と推定）",
+  "name": "花岳寺（吉良持廣の墓）",
   "subject": "石造の五輪塔と墓標、石灯籠、ほおずきを活けた竹筒の花立",
   "category": "名所",
   "caption": "石灯籠と並ぶ吉良持廣の五輪塔",
@@ -9348,7 +9258,7 @@
  },
  {
   "file": "吉良満義の墓_dot.png",
-  "name": "吉良満義の墓（西尾市吉良町の吉良氏歴代墓所、花岳寺周辺と推定）",
+  "name": "花岳寺（吉良満義の墓）",
   "subject": "石造の五輪塔と「吉良満義公之墓」の墓標、ほおずきを活けた竹筒の花立",
   "category": "名所",
   "caption": "吉良氏初期の当主、満義を弔う石塔",
@@ -9464,6 +9374,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:%E5%A4%A7%E8%91%89%E9%82%B8%E4%BB%98%E8%BF%91_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio_(1).jpg"
  },
  {
+  "file": "Sakushima-1_dot.png",
+  "name": "おひるねハウス（西尾市）",
+  "subject": "海辺に置かれた黒い格子状の箱型オブジェと人",
+  "category": "名所",
+  "caption": "佐久島の浜辺に立つ黒い格子の大きなアート作品。",
+  "license": "CC0",
+  "artist": "Evelyn-rose",
+  "source": "https://commons.wikimedia.org/wiki/File:Sakushima-1.jpg"
+ },
+ {
   "file": "天神の浜_愛知県西尾市_佐久島_-_panoramio_1__dot.png",
   "name": "佐久島 天神の浜",
   "subject": "石畳の護岸から望む海と遠くの小島",
@@ -9554,16 +9474,6 @@
   "source": "https://commons.wikimedia.org/wiki/File:%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_20250215_1310-1.jpg"
  },
  {
-  "file": "愛知県西尾市_20250215_1310-2_dot.png",
-  "name": "西尾の和菓子・お茶の店（屋号は「○○園」、読み取り不確か）",
-  "subject": "白壁と瓦ひさしの和風店舗、行灯看板、のぼり",
-  "category": "店舗",
-  "caption": "蔵風の外観が印象的な、抹茶の街・西尾の和菓子店",
-  "license": "CC BY-SA 4.0",
-  "artist": "円周率３パーセント",
-  "source": "https://commons.wikimedia.org/wiki/File:%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_20250215_1310-2.jpg"
- },
- {
   "file": "愛知県西尾市_20250215_1311_dot.png",
   "name": "東角園(西尾市の和菓子店)",
   "subject": "白壁の和風建築の店舗と東角園の看板、駐車場",
@@ -9572,6 +9482,16 @@
   "license": "CC BY-SA 4.0",
   "artist": "円周率３パーセント",
   "source": "https://commons.wikimedia.org/wiki/File:%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_20250215_1311.jpg"
+ },
+ {
+  "file": "愛知県西尾市_20250215_1310-2_dot.png",
+  "name": "東角園（西尾市）",
+  "subject": "白壁と瓦ひさしの和風店舗、行灯看板、のぼり",
+  "category": "店舗",
+  "caption": "蔵風の外観が印象的な、抹茶の街・西尾の和菓子店",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_20250215_1310-2.jpg"
  },
  {
   "file": "愛知県西尾市_20250215_1312-1_dot.png",
@@ -9585,7 +9505,7 @@
  },
  {
   "file": "愛知県西尾市_20250215_1312_dot.png",
-  "name": "ドミー（西尾市内の店舗）",
+  "name": "ドミー吉良店（西尾市）",
   "subject": "スーパー「ドミー」の建物と入荷口",
   "category": "店舗",
   "caption": "緑のロゴが目立つ東海地方のご当地スーパー",
@@ -9685,7 +9605,7 @@
  },
  {
   "file": "愛知県西尾市_20250215_1325-3_dot.png",
-  "name": "愛知こどもの国（幡豆郡幸田町ではなく西尾市内の案内標識。施設は西尾市茶筅の里にある）",
+  "name": "西尾市内の道路案内標識（愛知こどもの国まで9km）",
   "subject": "「愛知こどもの国 9km」と書かれた青い案内標識",
   "category": "名所",
   "caption": "愛知こどもの国まで9kmを示す、青空に映える案内看板。",
@@ -10425,7 +10345,7 @@
  },
  {
   "file": "愛知県西尾市_佐久島_-_panoramio_19__dot.png",
-  "name": "佐久島のアート作品（黒い箱型の建築作品）",
+  "name": "おひるねハウス（西尾市）",
   "subject": "黒い木造の箱型建築と海辺",
   "category": "名所",
   "caption": "青空と海を背にした、黒い木格子の箱型オブジェ",
@@ -10542,6 +10462,56 @@
   "license": "CC BY-SA 4.0",
   "artist": "円周率３パーセント",
   "source": "https://commons.wikimedia.org/wiki/File:%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E5%90%89%E8%89%AF%E5%90%89%E7%94%B0%E9%A7%85_20250105_1556-2.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260709_1456c_dot.png",
+  "name": "名鉄吉良吉田駅（蒲郡行きの普通列車）",
+  "subject": "名鉄の緑色の電車(普通 蒲郡行き)と駅ホーム",
+  "category": "乗り物",
+  "caption": "緑のレトロな電車が停まる、のどかなローカル駅の風景",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260709_1456c.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260709_1456d_dot.png",
+  "name": "名鉄吉良吉田駅（蒲郡行きの列車の正面）",
+  "subject": "緑色の電車の正面アップ(普通 蒲郡 ワンマン表示)",
+  "category": "乗り物",
+  "caption": "丸いライトと2トーンの緑が目を引く電車の顔",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260709_1456d.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260709_1456e_dot.png",
+  "name": "名鉄吉良吉田駅（蒲郡行きの列車の正面）",
+  "subject": "緑色の電車の正面アップ(普通 蒲郡 ワンマン表示)",
+  "category": "乗り物",
+  "caption": "ほぼ同じ構図の電車の顔。形がシンプルで絵にしやすい",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260709_1456e.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260709_1456f_dot.png",
+  "name": "名鉄吉良吉田駅（ホームの普通列車）",
+  "subject": "緑色の電車の斜め前からの全体像(車両番号8200付近)",
+  "category": "乗り物",
+  "caption": "ホームに停車中の緑の電車。編成の長さまで伝わる一枚",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260709_1456f.jpg"
+ },
+ {
+  "file": "Meitetsu_Gamagōri_Line_6000_series_6010F_Revival_painting_4_dot.png",
+  "name": "名鉄吉良吉田駅（復刻塗装の6000系）",
+  "subject": "復刻塗装(ベージュと茶色)の名鉄6000系(蒲郡行きワンマン)",
+  "category": "乗り物",
+  "caption": "レトロな復刻塗装で走る蒲郡線のワンマン電車",
+  "license": "CC BY-SA 4.0",
+  "artist": "ButuCC",
+  "source": "https://commons.wikimedia.org/wiki/File:Meitetsu_Gamag%C5%8Dri_Line_6000_series_(6010F_Revival_painting)_4.jpg"
  },
  {
   "file": "愛知県西尾市_名鉄上横須賀駅_20250215_1251-2_dot.png",
@@ -10784,6 +10754,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:%E7%A6%8F%E5%9C%B0%E9%A7%85%E3%81%AB%E5%88%B0%E7%9D%80%E3%81%99%E3%82%8B%E3%81%8F%E3%82%8B%E3%82%8A%E3%82%93%E3%83%90%E3%82%B9.jpg"
  },
  {
+  "file": "Meitetsu_Ltd.Exp._3500_series_5_dot.png",
+  "name": "福地駅（ホームの3500系）",
+  "subject": "福地駅の名鉄3500系",
+  "category": "乗り物",
+  "caption": "真っ赤な車体で線路を走る名鉄の特急電車",
+  "license": "CC BY-SA 4.0",
+  "artist": "ButuCC",
+  "source": "https://commons.wikimedia.org/wiki/File:Meitetsu_Ltd.Exp._3500_series_5.jpg"
+ },
+ {
   "file": "第27番_金蓮寺-1_dot.png",
   "name": "西尾市 金蓮寺 弥陀堂",
   "subject": "茅葺き風の屋根の古いお堂を正面から見た景色と、梅や桜",
@@ -10795,7 +10775,7 @@
  },
  {
   "file": "荒川義広_市場姫_鳥居忠吉らの墓を含むとされる__dot.png",
-  "name": "市場姫の墓(鳥居忠吉らの墓とされる史跡・西尾市)",
+  "name": "不退院（西尾市）",
   "subject": "石塔・五輪塔が並ぶ墓所",
   "category": "名所",
   "caption": "苔むした石塔が並ぶ、鳥居忠吉らの墓とされる古い墓所",
@@ -10852,6 +10832,26 @@
   "license": "CC BY-SA 3.0",
   "artist": "At by At",
   "source": "https://commons.wikimedia.org/wiki/File:%E8%A5%BF%E5%B0%BE%E5%B8%82%E7%AB%8B%E5%9B%B3%E6%9B%B8%E9%A4%A8%E3%81%8A%E3%82%82%E3%81%A1%E3%82%83%E9%A4%A8%EF%BC%88%E6%97%A7%E5%B2%A9%E7%80%AC%E6%96%87%E5%BA%AB%E5%85%90%E7%AB%A5%E9%A4%A8%EF%BC%89.jpg"
+ },
+ {
+  "file": "Sankuro_Ogasawara_bust_2022-01_ac_dot.png",
+  "name": "西尾市立図書館（小笠原三九郎の胸像）",
+  "subject": "黒い台座の上に立つ眼鏡の人物の銅像（胸像）と竹垣",
+  "category": "名所",
+  "caption": "竹垣に囲まれた台座の上にたたずむ緑青色の胸像",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Sankuro_Ogasawara_bust_2022-01_ac.jpg"
+ },
+ {
+  "file": "Sankuro_Ogasawara_bust_ac_2__dot.png",
+  "name": "西尾市立図書館（小笠原三九郎の胸像）",
+  "subject": "スーツ姿の人物の胸像と黒い御影石の台座、竹垣",
+  "category": "名所",
+  "caption": "レンガ造りの建物の前に立つ、石の台座に載った銅像の胸像。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Sankuro_Ogasawara_bust_ac_(2).jpg"
  },
  {
   "file": "西港_愛知県西尾市_佐久島_-_panoramio_1__dot.png",
@@ -10932,5 +10932,1355 @@
   "license": "CC BY 3.0",
   "artist": "gundam2345",
   "source": "https://commons.wikimedia.org/wiki/File:%E9%B3%A5%E7%BE%BD%E7%A5%9E%E6%98%8E%E7%A4%BE_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E5%B9%A1%E8%B1%86%E9%83%A1%E5%B9%A1%E8%B1%86%E7%94%BA%E9%B3%A5%E7%BE%BD)_-_panoramio_(2).jpg"
+ },
+ {
+  "file": "1-s2.0-S0370269318309614-main.pdf_dot.png",
+  "name": "資料・物理学論文の表紙（核分裂障壁）",
+  "subject": "1-s2.0-S0370269318309614-main.pdf",
+  "category": "その他",
+  "caption": "核分裂障壁を扱う学術論文の第1ページ。収集資料として原文を収録しました。",
+  "license": "CC BY 4.0",
+  "artist": "T. Ichikawa and P. Möller",
+  "source": "https://commons.wikimedia.org/wiki/File:1-s2.0-S0370269318309614-main.pdf"
+ },
+ {
+  "file": "1-s2.0-S0370269320308200-main.pdf_dot.png",
+  "name": "資料・物理学論文の表紙（核分裂片）",
+  "subject": "1-s2.0-S0370269320308200-main.pdf",
+  "category": "その他",
+  "caption": "核分裂片の同位体組成を扱う学術論文の第1ページです。",
+  "license": "CC BY 4.0",
+  "artist": "C. Schmitt, P. Möller",
+  "source": "https://commons.wikimedia.org/wiki/File:1-s2.0-S0370269320308200-main.pdf"
+ },
+ {
+  "file": "160227_Koenbu_of_Shoboji_Kofun_dot.png",
+  "name": "正法寺古墳（吉良）",
+  "subject": "160227 Koenbu of Shoboji Kofun.jpg",
+  "category": "名所",
+  "caption": "後円部の斜面に落ち葉が積もり、木立の間から墳丘の丸みが見えます。",
+  "license": "CC BY-SA 3.0",
+  "artist": "名古屋太郎",
+  "source": "https://commons.wikimedia.org/wiki/File:160227_Koenbu_of_Shoboji_Kofun.jpg"
+ },
+ {
+  "file": "160227_Whole_view_of_Shoboji_Kofun_dot.png",
+  "name": "正法寺古墳（吉良）",
+  "subject": "160227 Whole view of Shoboji Kofun.jpg",
+  "category": "名所",
+  "caption": "草地の向こうに、前方後円墳のなだらかな輪郭が見えます。",
+  "license": "CC BY-SA 3.0",
+  "artist": "名古屋太郎",
+  "source": "https://commons.wikimedia.org/wiki/File:160227_Whole_view_of_Shoboji_Kofun.jpg"
+ },
+ {
+  "file": "160227_Zenpobu_of_Shoboji_Kofun_dot.png",
+  "name": "正法寺古墳（吉良）",
+  "subject": "160227 Zenpobu of Shoboji Kofun.jpg",
+  "category": "名所",
+  "caption": "落ち葉を踏んで進む道の両側に木が並ぶ、正法寺古墳の前方部です。",
+  "license": "CC BY-SA 3.0",
+  "artist": "名古屋太郎",
+  "source": "https://commons.wikimedia.org/wiki/File:160227_Zenpobu_of_Shoboji_Kofun.jpg"
+ },
+ {
+  "file": "20-Pub-LA-SKY-Nishio_dot.png",
+  "name": "Pub LA.SKY（西尾市）",
+  "subject": "20-Pub-LA-SKY-Nishio.jpg",
+  "category": "店舗",
+  "caption": "フィリピン国旗の色を使った看板が、生け垣の上にのぞいています。",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:20-Pub-LA-SKY-Nishio.jpg"
+ },
+ {
+  "file": "2022_Tour_of_Japan_P5226013_dot.png",
+  "name": "資料・ツアー・オブ・ジャパン（2022年）",
+  "subject": "2022 Tour of Japan P5226013.jpg",
+  "category": "人物",
+  "caption": "「水産物ふ頭」「大森」「城南島」の道路標識の下を、選手の集団が走ります。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Fukumoto",
+  "source": "https://commons.wikimedia.org/wiki/File:2022_Tour_of_Japan_P5226013.jpg"
+ },
+ {
+  "file": "20番_妙善寺-2_dot.png",
+  "name": "妙善寺 ハズ観音（西尾市）",
+  "subject": "20番 妙善寺-2.jpg",
+  "category": "名所",
+  "caption": "瓦屋根の下に香炉があり、その奥に本堂の縁側が続きます。",
+  "license": "CC0",
+  "artist": "Ukulele123",
+  "source": "https://commons.wikimedia.org/wiki/File:20%E7%95%AA_%E5%A6%99%E5%96%84%E5%AF%BA-2.jpg"
+ },
+ {
+  "file": "22番_運光院-1_dot.png",
+  "name": "運光院（吉良町宮崎）",
+  "subject": "22番 運光院-1.jpg",
+  "category": "名所",
+  "caption": "石垣に挟まれた石段の先に、瓦屋根のお堂が見えます。",
+  "license": "CC0",
+  "artist": "Ukulele123",
+  "source": "https://commons.wikimedia.org/wiki/File:22%E7%95%AA_%E9%81%8B%E5%85%89%E9%99%A2-1.jpg"
+ },
+ {
+  "file": "AD-Nishio_Station_1924_dot.png",
+  "name": "吾妻町の初代駅舎（1924年頃）",
+  "subject": "AD-Nishio Station 1924.jpg",
+  "category": "名所",
+  "caption": "移転前の西尾駅。塔のある駅舎と貨車が並ぶ、大正期の風景です。",
+  "license": "Public domain",
+  "artist": "（出版元）名古屋郷土出版社",
+  "source": "https://commons.wikimedia.org/wiki/File:AD-Nishio_Station_1924.jpg"
+ },
+ {
+  "file": "AD-Nishio_Station_Early_Showa_period_dot.png",
+  "name": "昭和初期の鉄道風景",
+  "subject": "AD-Nishio Station Early Showa period.jpg",
+  "category": "風景",
+  "caption": "西尾駅方面を見渡すと、手前に客車と貨車、その向こうに畑と家並みが広がっています。",
+  "license": "Public domain",
+  "artist": "（出版元）名古屋郷土出版社",
+  "source": "https://commons.wikimedia.org/wiki/File:AD-Nishio_Station_Early_Showa_period.jpg"
+ },
+ {
+  "file": "ADULLAM-CHURCH-Isshiki-Nishio_dot.png",
+  "name": "アドゥラム教会（一色町）",
+  "subject": "ADULLAM-CHURCH-Isshiki-Nishio.jpg",
+  "category": "店舗",
+  "caption": "木の扉に金色の「ADULLAM CHURCH」の文字が並んでいます。",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:ADULLAM-CHURCH-Isshiki-Nishio.jpg"
+ },
+ {
+  "file": "AIOI-UNIBIO-head-office_dot.png",
+  "name": "相生ユニビオ本社",
+  "subject": "AIOI-UNIBIO-head-office.jpg",
+  "category": "店舗",
+  "caption": "門柱に掲げた社名板の向こうに、工場の建物が見えます。",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:AIOI-UNIBIO-head-office.jpg"
+ },
+ {
+  "file": "AISIN_Kira_Factory_2026-06_ac_dot.png",
+  "name": "アイシン吉良工場",
+  "subject": "AISIN Kira Factory 2026-06 ac.jpg",
+  "category": "風景",
+  "caption": "田んぼ沿いの道の先に、山を背にした白い工場が見えます。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:AISIN_Kira_Factory_2026-06_ac.jpg"
+ },
+ {
+  "file": "A_Japanese_Tragedy_1946_film_08_wmplayer_2013-04-09_19-26-24-554_R_dot.png",
+  "name": "資料・映画『日本の悲劇』の一場面",
+  "subject": "A Japanese Tragedy 1946 film (08) wmplayer 2013-04-09 19-26-24-554 R.jpg",
+  "category": "人物",
+  "caption": "1946年の映画に登場する西尾末廣。画面下に人物名の字幕が入っています。",
+  "license": "Public domain",
+  "artist": "日本映画社",
+  "source": "https://commons.wikimedia.org/wiki/File:A_Japanese_Tragedy_1946_film_(08)_wmplayer_2013-04-09_19-26-24-554_R.jpg"
+ },
+ {
+  "file": "Nishio-Castle-1_dot.png",
+  "name": "西尾城本丸丑寅櫓",
+  "subject": "夏の木立の向こうに見える三層の櫓と石垣",
+  "category": "名所",
+  "caption": "夏の木立の向こうに見える三層の櫓と石垣。（原写真をドット絵化）",
+  "license": "CC0",
+  "artist": "Evelyn-rose",
+  "source": "https://commons.wikimedia.org/wiki/File:Nishio-Castle-1.jpg"
+ },
+ {
+  "file": "Iwase Bunko Library exterior ac (1)_dot.png",
+  "name": "西尾市岩瀬文庫",
+  "subject": "芝生を挟んで並ぶ岩瀬文庫の本館と赤れんがの書庫",
+  "category": "名所",
+  "caption": "芝生を挟んで並ぶ岩瀬文庫の本館と赤れんがの書庫。（原写真をドット絵化）",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Iwase_Bunko_Library_exterior_ac_(1).jpg"
+ },
+ {
+  "file": "Jisso-ji Japanese black pine community ac (1)_dot.png",
+  "name": "西尾市・実相寺",
+  "subject": "実相寺の参道を挟んで伸びる三河クロマツ",
+  "category": "名所",
+  "caption": "実相寺の参道を挟んで伸びる三河クロマツ。（原写真をドット絵化）",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Jisso-ji_Japanese_black_pine_community_ac_(1).jpg"
+ },
+ {
+  "file": "Kezoujiteien_dot.png",
+  "name": "西尾市・華蔵寺",
+  "subject": "華蔵寺の庭園。苔の間に石が並び、奥に瓦屋根がのぞく",
+  "category": "名所",
+  "caption": "華蔵寺の庭園。苔の間に石が並び、奥に瓦屋根がのぞく。（原写真をドット絵化）",
+  "license": "CC BY-SA 4.0",
+  "artist": "Bariston",
+  "source": "https://commons.wikimedia.org/wiki/File:Kezoujiteien.jpg"
+ },
+ {
+  "file": "Jofuku-ji amidanyorai ac (1)_dot.png",
+  "name": "常福寺（刈宿の大仏）",
+  "subject": "常福寺の木造阿弥陀如来立像。金色の天蓋の下に立つ姿",
+  "category": "名所",
+  "caption": "常福寺の木造阿弥陀如来立像。金色の天蓋の下に立つ姿。（原写真をドット絵化）",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Jofuku-ji_amidanyorai_ac_(1).jpg"
+ },
+ {
+  "file": "西港 (愛知県西尾市 佐久島) - panoramio (3)_dot.png",
+  "name": "佐久島 西港",
+  "subject": "波止場に並ぶ漁具と防波堤の向こうの海",
+  "category": "風景",
+  "caption": "波止場に並ぶ漁具と防波堤の向こうの海。（原写真をドット絵化）",
+  "license": "CC BY 3.0",
+  "artist": "gundam2345",
+  "source": "https://commons.wikimedia.org/wiki/File:%E8%A5%BF%E6%B8%AF_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio_(3).jpg"
+ },
+ {
+  "file": "東港から (愛知県西尾市 佐久島) - panoramio_dot.png",
+  "name": "佐久島 東港",
+  "subject": "東港から対岸を望む。木々の間に白い建物が見える",
+  "category": "風景",
+  "caption": "東港から対岸を望む。木々の間に白い建物が見える。（原写真をドット絵化）",
+  "license": "CC BY 3.0",
+  "artist": "gundam2345",
+  "source": "https://commons.wikimedia.org/wiki/File:%E6%9D%B1%E6%B8%AF%E3%81%8B%E3%82%89_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio.jpg"
+ },
+ {
+  "file": "東港 (愛知県西尾市 佐久島) - panoramio (1)_dot.png",
+  "name": "佐久島 東港",
+  "subject": "橋を渡るバイクと、日を受けて光る海面",
+  "category": "風景",
+  "caption": "橋を渡るバイクと、日を受けて光る海面。（原写真をドット絵化）",
+  "license": "CC BY 3.0",
+  "artist": "gundam2345",
+  "source": "https://commons.wikimedia.org/wiki/File:%E6%9D%B1%E6%B8%AF_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio_(1).jpg"
+ },
+ {
+  "file": "Nishio City Museum kawara ac (1)_dot.png",
+  "name": "西尾市資料館",
+  "subject": "土井氏の沢潟紋が浮かび上がる軒丸瓦",
+  "category": "名所",
+  "caption": "土井氏の沢潟紋が浮かび上がる軒丸瓦。（原写真をドット絵化）",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Nishio_City_Museum_kawara_ac_(1).jpg"
+ },
+ {
+  "file": "Nishio-Kyu-Konoetei-3_dot.png",
+  "name": "旧近衛邸",
+  "subject": "旧近衛邸の畳の座敷から、縁側越しに庭を望む",
+  "category": "名所",
+  "caption": "旧近衛邸の畳の座敷から、縁側越しに庭を望む。（原写真をドット絵化）",
+  "license": "CC0",
+  "artist": "Evelyn-rose",
+  "source": "https://commons.wikimedia.org/wiki/File:Nishio-Kyu-Konoetei-3.jpg"
+ },
+ {
+  "file": "渥美湾 - panoramio - Yobito KAYANUMA (1)_dot.png",
+  "name": "恵比寿海水浴場",
+  "subject": "海へ弧を描く階段護岸",
+  "category": "風景",
+  "caption": "曲線を描く護岸の先に、自転車と沖の島影が見える。（原写真をドット絵化）",
+  "license": "CC BY-SA 3.0",
+  "artist": "Yobito KAYANUMA",
+  "source": "https://commons.wikimedia.org/wiki/File:%E6%B8%A5%E7%BE%8E%E6%B9%BE_-_panoramio_-_Yobito_KAYANUMA_(1).jpg"
+ },
+ {
+  "file": "KiraWaikikiBeach04_dot.png",
+  "name": "吉良ワイキキビーチ（宮崎海水浴場）",
+  "subject": "宮崎海水浴場の波打ち際",
+  "category": "風景",
+  "caption": "波が砂浜に沿って寄せ、ヤシの並木が浜に続く。（原写真をドット絵化）",
+  "license": "CC BY-SA 4.0",
+  "artist": "Nryate",
+  "source": "https://commons.wikimedia.org/wiki/File:KiraWaikikiBeach04.jpg"
+ },
+ {
+  "file": "西港 (愛知県西尾市 佐久島) - panoramio (4)_dot.png",
+  "name": "佐久島 西港",
+  "subject": "岸壁に並ぶ漁かご",
+  "category": "風景",
+  "caption": "針金のかごと浮きが、港の岸壁に並ぶ。（原写真をドット絵化）",
+  "license": "CC BY 3.0",
+  "artist": "gundam2345",
+  "source": "https://commons.wikimedia.org/wiki/File:%E8%A5%BF%E6%B8%AF_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio_(4).jpg"
+ },
+ {
+  "file": "西港 (愛知県西尾市 佐久島) - panoramio (6)_dot.png",
+  "name": "佐久島 西港",
+  "subject": "西港の舟揚げ場",
+  "category": "風景",
+  "caption": "港から舟揚げ場を望む。木立の手前に小屋と小舟が見える。（原写真をドット絵化）",
+  "license": "CC BY 3.0",
+  "artist": "gundam2345",
+  "source": "https://commons.wikimedia.org/wiki/File:%E8%A5%BF%E6%B8%AF_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio_(6).jpg"
+ },
+ {
+  "file": "平原の滝_dot.png",
+  "name": "平原の滝",
+  "subject": "岩壁を伝う平原の滝と小さな祠",
+  "category": "名所",
+  "caption": "細い滝の右手、岩場の上に木の祠が見える。（原写真をドット絵化）",
+  "license": "CC BY-SA 3.0",
+  "artist": "Onaonan",
+  "source": "https://commons.wikimedia.org/wiki/File:%E5%B9%B3%E5%8E%9F%E3%81%AE%E6%BB%9D.JPG"
+ },
+ {
+  "file": "Observation deck of Mount Yatsuomote_dot.png",
+  "name": "八ツ面山",
+  "subject": "木々の間から見上げた八ツ面山展望台",
+  "category": "名所",
+  "caption": "枝越しに、手すりのある展望台がそびえる。（原写真をドット絵化）",
+  "license": "CC BY-SA 4.0",
+  "artist": "Nryate",
+  "source": "https://commons.wikimedia.org/wiki/File:Observation_deck_of_Mount_Yatsuomote.jpg"
+ },
+ {
+  "file": "Shoboji Kofun (Nishio), zenkei_dot.png",
+  "name": "正法寺古墳（吉良）",
+  "subject": "木立の向こうに見える正法寺古墳の墳丘",
+  "category": "名所",
+  "caption": "手前の広場から、木々に覆われた墳丘を望む。（原写真をドット絵化）",
+  "license": "CC0",
+  "artist": "Saigen Jiro",
+  "source": "https://commons.wikimedia.org/wiki/File:Shoboji_Kofun_(Nishio),_zenkei.jpg"
+ },
+ {
+  "file": "Nishio City Museum mica ac_dot.png",
+  "name": "西尾市資料館",
+  "subject": "西尾市資料館に展示された雲母の標本",
+  "category": "名所",
+  "caption": "光を受けて金色に輝く雲母。大きな塊の手前に、小さな薄片が並ぶ。（原写真をドット絵化）",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Nishio_City_Museum_mica_ac.jpg"
+ },
+ {
+  "file": "Nishio City Museum kawara ac (2)_dot.png",
+  "name": "西尾市資料館",
+  "subject": "太田氏の桔梗紋が刻まれた軒丸瓦",
+  "category": "名所",
+  "caption": "瓦の先に浮かぶ五弁の桔梗。西尾城主・太田氏の家紋が残る。（原写真をドット絵化）",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Nishio_City_Museum_kawara_ac_(2).jpg"
+ },
+ {
+  "file": "Nishio City Iwase Bunko in 1908 (2)_dot.png",
+  "name": "西尾市岩瀬文庫",
+  "subject": "開館当時の岩瀬文庫の建物",
+  "category": "名所",
+  "caption": "1908年、開館当時の岩瀬文庫。玄関に車寄せを備えた建物の様子を白黒で描いた。（原写真をドット絵化）",
+  "license": "Public domain",
+  "artist": "作者不詳",
+  "source": "https://commons.wikimedia.org/wiki/File:Nishio_City_Iwase_Bunko_in_1908_(2).jpg"
+ },
+ {
+  "file": "Koganedutsumi-1_dot.png",
+  "name": "黄金堤（吉良）",
+  "subject": "葉を落とした桜の並木道",
+  "category": "風景",
+  "caption": "葉を落とした木々が、堤の上の道を囲む。（原写真をドット絵化）",
+  "license": "CC BY-SA 3.0",
+  "artist": "onaonan",
+  "source": "https://commons.wikimedia.org/wiki/File:Koganedutsumi-1.JPG"
+ },
+ {
+  "file": "Koganezutsumi2_dot.png",
+  "name": "黄金堤（吉良）",
+  "subject": "堤に咲く桜",
+  "category": "風景",
+  "caption": "桜が頭上に枝を広げる、春の黄金堤。（原写真をドット絵化）",
+  "license": "CC BY-SA 4.0",
+  "artist": "Bariston",
+  "source": "https://commons.wikimedia.org/wiki/File:Koganezutsumi2.jpg"
+ },
+ {
+  "file": "尚古荘_dot.png",
+  "name": "尚古荘",
+  "subject": "庭から眺めた尚古荘の縁側",
+  "category": "風景",
+  "caption": "庭木の枝越しに、日を受けた縁側を望む。（原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市フォトギャラリー（提供）",
+  "source": "https://openphoto.app/c/nishiocity/photo/27795"
+ },
+ {
+  "file": "寺部海水浴場＿夏 (2)_dot.png",
+  "name": "寺部海水浴場",
+  "subject": "夏の砂浜と沖の防波堤",
+  "category": "風景",
+  "caption": "砂浜に並ぶ日よけの向こうに、穏やかな海と島影が広がる。（原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市（西尾市フォトギャラリー）",
+  "source": "https://openphoto.app/c/nishiocity/photo/13745"
+ },
+ {
+  "file": "Choen-ji Nishio 2026-06 ac (2)_dot.png",
+  "name": "西尾市・長圓寺",
+  "subject": "長圓寺の瓦屋根と境内の緑",
+  "category": "名所",
+  "caption": "木立の奥に、白壁と木組みの建物が並ぶ。（原写真をドット絵化）",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Choen-ji_Nishio_2026-06_ac_(2).jpg"
+ },
+ {
+  "file": "Shoboji Kofun (Nishio), funcho_dot.png",
+  "name": "正法寺古墳（吉良）",
+  "subject": "落ち葉に覆われた正法寺古墳の後円部墳頂",
+  "category": "名所",
+  "caption": "木々の間から日が差し、後円部の上を落ち葉が覆う。（原写真をドット絵化）",
+  "license": "CC0",
+  "artist": "Saigen Jiro",
+  "source": "https://commons.wikimedia.org/wiki/File:Shoboji_Kofun_(Nishio),_funcho.jpg"
+ },
+ {
+  "file": "Ixmq0EgWLkZ2XP5tZuOA71YD8pjgqcB1Oy6G2t6J_dot.png",
+  "name": "鶴城公園",
+  "subject": "鶴城公園の緑のらせん滑り台",
+  "category": "名所",
+  "caption": "青緑の滑り台と黄緑色の遊具。西尾市フォトギャラリー「鶴城公園 (2)」より。（原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13669"
+ },
+ {
+  "file": "朝焼け - panoramio_dot.png",
+  "name": "吉良サンライズパーク",
+  "subject": "宮崎海岸の朝焼けと山影",
+  "category": "風景",
+  "caption": "帯状の雲が朝日に照らされ、沖の山並みが影絵のように浮かぶ。（原写真をドット絵化）",
+  "license": "CC BY 3.0",
+  "artist": "キョトゥー",
+  "source": "https://commons.wikimedia.org/wiki/File:%E6%9C%9D%E7%84%BC%E3%81%91_-_panoramio.jpg"
+ },
+ {
+  "file": "宮崎海岸 - panoramio_dot.png",
+  "name": "吉良サンライズパーク",
+  "subject": "宮崎海岸の波に映る朝日",
+  "category": "風景",
+  "caption": "水平線の上に低い雲がたなびき、手前の波に金色の光が続く。（原写真をドット絵化）",
+  "license": "CC BY 3.0",
+  "artist": "キョトゥー",
+  "source": "https://commons.wikimedia.org/wiki/File:%E5%AE%AE%E5%B4%8E%E6%B5%B7%E5%B2%B8_-_panoramio.jpg"
+ },
+ {
+  "file": "渥美湾 - panoramio - Yobito KAYANUMA (2)_dot.png",
+  "name": "恵比寿海水浴場",
+  "subject": "恵比寿海水浴場の階段護岸と松の木",
+  "category": "風景",
+  "caption": "ゆるい弧を描く石段が、松の茂る海辺に続く。（原写真をドット絵化）",
+  "license": "CC BY-SA 3.0",
+  "artist": "Yobito KAYANUMA",
+  "source": "https://commons.wikimedia.org/wiki/File:%E6%B8%A5%E7%BE%8E%E6%B9%BE_-_panoramio_-_Yobito_KAYANUMA_(2).jpg"
+ },
+ {
+  "file": "Koganedutsumi-6_dot.png",
+  "name": "黄金堤（吉良）",
+  "subject": "木の影が伸びる冬の堤",
+  "category": "風景",
+  "caption": "冬の堤に、桜の木々の長い影が差す。（原写真をドット絵化）",
+  "license": "CC BY-SA 3.0",
+  "artist": "onaonan",
+  "source": "https://commons.wikimedia.org/wiki/File:Koganedutsumi-6.JPG"
+ },
+ {
+  "file": "95TdeWix9TaCiUhFPjTh57a7ib7KzR7f1Z2Y2MD4_dot.png",
+  "name": "コミュニティ公園",
+  "subject": "青い階段のすべり台",
+  "category": "風景",
+  "caption": "青い階段を上がると、銀色のすべり台がまっすぐ伸びる。（原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市（西尾市フォトギャラリー）",
+  "source": "https://openphoto.app/c/nishiocity/photo/13526"
+ },
+ {
+  "file": "No8HyK6gXwd04FR58Mrb8IyqAhXvkcHJ4cwwHhsm_dot.png",
+  "name": "伊藤1号公園",
+  "subject": "岩の形をしたクライミング遊具",
+  "category": "風景",
+  "caption": "岩の形をした遊具に、色の違う手掛かりが並ぶ。（原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市（西尾市フォトギャラリー）",
+  "source": "https://openphoto.app/c/nishiocity/photo/13530"
+ },
+ {
+  "file": "TFQwU05aMxAIOxiTFdKx4lTaMI67x4sgVntJM70Z_dot.png",
+  "name": "伊藤3号公園",
+  "subject": "丸い腰掛けが並ぶ五角形の砂場",
+  "category": "風景",
+  "caption": "砂場を囲む五つの角に、丸い腰掛けがひとつずつ付いている。（原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市（西尾市フォトギャラリー）",
+  "source": "https://openphoto.app/c/nishiocity/photo/13543"
+ },
+ {
+  "file": "h6meVEvjMuZm8UFbLYNl9L6XzAbqeIzO39BqRRDO_dot.png",
+  "name": "西尾城本丸丑寅櫓",
+  "subject": "紅葉の枝越しに見上げる西尾城本丸丑寅櫓",
+  "category": "名所",
+  "caption": "石垣の上に立つ白壁と黒い板張りの櫓。 西尾市フォトギャラリー「歴史公園＿秋＿紅葉 (2)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13752"
+ },
+ {
+  "file": "zlvbr7ZU7rTzzGDpiBxSghZEn0fAhf60bjkbMm8Z_dot.png",
+  "name": "三ヶ根山",
+  "subject": "三ヶ根山に咲く紫のアジサイ",
+  "category": "風景",
+  "caption": "葉の間で紫の花が色づき、奥に青い山並みがかすむ。 西尾市フォトギャラリー「三ヶ根山＿夏＿あじさい (2)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13485"
+ },
+ {
+  "file": "1FpZE5rcwiSA9rarX3PJIrzZ4oGMk9BVxjPZUGqW_dot.png",
+  "name": "古川緑地",
+  "subject": "古川緑地のテントウムシ型スプリング遊具",
+  "category": "風景",
+  "caption": "木漏れ日の下に、赤い背中と青い顔の小さな遊具がある。 西尾市フォトギャラリー「古川緑地 (3)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13592"
+ },
+ {
+  "file": "MEdmchCqljJdGshBH0IPIm4QncOfjut2vZEtZJPe_dot.png",
+  "name": "大浦海水浴場（佐久島）",
+  "subject": "引き潮の砂浜と海水浴客",
+  "category": "風景",
+  "caption": "引き潮の砂浜に小さなテントが並び、沖に島影が続く。（原題「大浦海水浴場」、出典：西尾市フォトギャラリー、撮影者名の記載なし、原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市フォトギャラリー（撮影者名の記載なし）",
+  "source": "https://openphoto.app/c/nishiocity/photo/27806"
+ },
+ {
+  "file": "cfDlnfUSh0NuJwOS4Ba848UOVN2fMKsoefhRsMkq_dot.png",
+  "name": "黒壁集落（佐久島）",
+  "subject": "黒壁が両側に続く佐久島の細道",
+  "category": "風景",
+  "caption": "両側の黒板塀が続く路地に、屋根の間から日が差す。（原題「佐久島＿黒壁」、出典：西尾市フォトギャラリー、権利者：西尾市、撮影者名の記載なし、原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13482"
+ },
+ {
+  "file": "j85C8xIr5xgEZsuVtL58DhG4Y1RtNgPGWUSTSyV2_dot.png",
+  "name": "佐久島クラインガルテン",
+  "subject": "畑の向こうに並ぶ滞在用の家",
+  "category": "風景",
+  "caption": "手前に野菜の畝が延び、奥には瓦屋根の家が並ぶ。（原題「佐久島_クラインガルテン」、出典：西尾市フォトギャラリー、撮影者名の記載なし、原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市フォトギャラリー（撮影者名の記載なし）",
+  "source": "https://openphoto.app/c/nishiocity/photo/27778"
+ },
+ {
+  "file": "VHtfRymy7yIulIdwgrvET93S8XB9RIUPEl94yVPU_dot.png",
+  "name": "永吉公園",
+  "subject": "波形のすべり台とトンネルのある複合遊具",
+  "category": "風景",
+  "caption": "高さを変えて並ぶ支柱の下に、白いすべり台とトンネルが続く。（原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市（西尾市フォトギャラリー）",
+  "source": "https://openphoto.app/c/nishiocity/photo/13566"
+ },
+ {
+  "file": "kpDyoxWInpHRsGLuh9LPzpzLRYD96Utn224nUUZi_dot.png",
+  "name": "荻西公園",
+  "subject": "緑のすべり台とあずまや",
+  "category": "風景",
+  "caption": "ピンクの支柱に緑のすべり台。奥の芝生にあずまやが建つ。（原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市（西尾市フォトギャラリー）",
+  "source": "https://openphoto.app/c/nishiocity/photo/13581"
+ },
+ {
+  "file": "lqERYXINxMWBECdWmzbijXo8cs2qwamE0X10xCiJ_dot.png",
+  "name": "羽塚1号公園",
+  "subject": "二つの高さの鉄棒",
+  "category": "風景",
+  "caption": "青い留め具の鉄棒が、左から右へ一段低くなる。（原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市（西尾市フォトギャラリー）",
+  "source": "https://openphoto.app/c/nishiocity/photo/13558"
+ },
+ {
+  "file": "gZ48JcLUXmr0hHBISS1uCWXOxDcuqoTl8UAGi3Dm_dot.png",
+  "name": "戸ケ崎2号公園",
+  "subject": "四色の支柱の鉄棒",
+  "category": "風景",
+  "caption": "赤、緑、青、ピンクの支柱が並ぶ鉄棒。右へ行くほど高くなる。（原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市（西尾市フォトギャラリー）",
+  "source": "https://openphoto.app/c/nishiocity/photo/13598"
+ },
+ {
+  "file": "laYYG4hAuuwnL72RCnqIPcjARK9qeHtlSzY9RJ9X_dot.png",
+  "name": "吉良ワイキキビーチ",
+  "subject": "吉良ワイキキビーチで眺める冬の朝日",
+  "category": "風景",
+  "caption": "防波堤の灯標のそばから朝日がのぼり、砂浜に立つ人たちの前で海面が光る。 西尾市フォトギャラリー「吉良ワイキキビーチ＿冬＿日の出」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13737"
+ },
+ {
+  "file": "2Gm58tJSssLEWGDTMpxckLDSnOvhHdFxJyBSki6y_dot.png",
+  "name": "愛知こどもの国",
+  "subject": "愛知こどもの国周辺の丘と三河湾の航空写真",
+  "category": "風景",
+  "caption": "空から見た緑の丘と海岸線。丘の両側には集落と港が見える。 西尾市フォトギャラリー「航空写真＿愛知こどもの国周辺(2)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13783"
+ },
+ {
+  "file": "jSPBF1M9uOf7jhpQVCBvsOZM0PRHfq2XRNkkYngp_dot.png",
+  "name": "米津公園",
+  "subject": "米津公園の水色と黄緑の滑り台",
+  "category": "風景",
+  "caption": "木々の前にのびる水色の滑り台を横から見たところ。 西尾市フォトギャラリー「米津公園 (4)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13705"
+ },
+ {
+  "file": "o5aLlN4GJUW2z09SjvqyVhnulEQ1VKVuNikoFAez_dot.png",
+  "name": "黒壁集落（佐久島）",
+  "subject": "西集落の黒壁と瓦屋根の路地",
+  "category": "風景",
+  "caption": "黒い板壁と瓦屋根の間を、細い路地が曲がっていく。（原題「佐久島_黒壁の西集落」、出典：西尾市フォトギャラリー、撮影者名の記載なし、原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市フォトギャラリー（撮影者名の記載なし）",
+  "source": "https://openphoto.app/c/nishiocity/photo/27793"
+ },
+ {
+  "file": "hkqYRSFTAjD3VLasevBAVxvPfpofAIkkX13kDvdv_dot.png",
+  "name": "恵比寿海水浴場",
+  "subject": "恵比寿海水浴場の砂浜と防波堤",
+  "category": "風景",
+  "caption": "ゆるい弧を描く浜の向こうに、防波堤の白い灯台と沖の島影が見える。（原題「恵比寿海水浴場(2)」、出典：西尾市フォトギャラリー、撮影者名の記載なし、原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市フォトギャラリー（撮影者名の記載なし）",
+  "source": "https://openphoto.app/c/nishiocity/photo/27789"
+ },
+ {
+  "file": "bWmYvgXgOO6VJSI6Z6FOoVmfauYLYJ46OHEgyOUu_dot.png",
+  "name": "シーサイド公園",
+  "subject": "ヤシの木の前に並ぶブランコ",
+  "category": "風景",
+  "caption": "ヤシの木を背に、緑の支柱からブランコが下がる。黄色い柵の影が砂地に伸びている。（原題「シーサイド公園 (2)」、出典：西尾市フォトギャラリー、権利者：西尾市、撮影者名の記載なし、原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13529"
+ },
+ {
+  "file": "NwLiWdMdJYUUFWhoow72JegsUgT6Rm4X144jDZlW_dot.png",
+  "name": "吉田公園",
+  "subject": "ブランコの手前にある二段の鉄棒",
+  "category": "風景",
+  "caption": "高さの異なる鉄棒の奥に、赤い柵で囲まれたブランコが見える。（原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市（西尾市フォトギャラリー）",
+  "source": "https://openphoto.app/c/nishiocity/photo/13588"
+ },
+ {
+  "file": "8XjX64jqFtjAXEYxCsNsE2XkDcmqTnpX5o07YS66_dot.png",
+  "name": "吉山公園",
+  "subject": "水色の遊具と紫の突起",
+  "category": "風景",
+  "caption": "三つの丸みがつながった水色の遊具から、紫の突起が伸びる。（原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市（西尾市フォトギャラリー）",
+  "source": "https://openphoto.app/c/nishiocity/photo/13582"
+ },
+ {
+  "file": "bjRA0bwmT2gwDhdBdaDYumL38bnqs9lgoif75uPo_dot.png",
+  "name": "コミュニティ公園",
+  "subject": "水色と黄色のバス型遊具",
+  "category": "風景",
+  "caption": "柵をバスに見立てた遊具。四角い窓の向こうに腰掛けが見える。（原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市（西尾市フォトギャラリー）",
+  "source": "https://openphoto.app/c/nishiocity/photo/13525"
+ },
+ {
+  "file": "vXE72rzfOqevDP9AQ65aoD4I3Kjp8ppO8B9Z4hlZ_dot.png",
+  "name": "羽塚1号公園",
+  "subject": "砂地に並ぶ二つのスプリング遊具",
+  "category": "風景",
+  "caption": "赤いゾウと黄色い遊具が、青いばねの上に並ぶ。（原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市（西尾市フォトギャラリー）",
+  "source": "https://openphoto.app/c/nishiocity/photo/13559"
+ },
+ {
+  "file": "l0tspmeZl3MGz3W55KcPvXKeE6bamro27nZaBbkh_dot.png",
+  "name": "徳次公園",
+  "subject": "徳次公園の空色のブランコ",
+  "category": "風景",
+  "caption": "空色の枠から四つの座板が下がり、周りを低い柵が囲む。 西尾市フォトギャラリー「徳次公園 (3)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13679"
+ },
+ {
+  "file": "mOeEKT5q1WhyQgXROTWYdIrVMfwk5kpmNuMuw8NO_dot.png",
+  "name": "田貫公園",
+  "subject": "田貫公園のアーチ形の遊具",
+  "category": "風景",
+  "caption": "黄色のはしごが弧を描いて、奥の赤いはしごにつながる。 西尾市フォトギャラリー「田貫公園 (4)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13675"
+ },
+ {
+  "file": "pv0YCnq6F3Y2ooxQjwgwj6O2BPpLkoBokMeLU7TD_dot.png",
+  "name": "津平公園",
+  "subject": "津平公園の動物の遊具",
+  "category": "風景",
+  "caption": "木の前にラクダ、パンダ、ゴリラが並んでいる。 西尾市フォトギャラリー「津平公園 (1)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13663"
+ },
+ {
+  "file": "4AclNFyLnQLNZeFN3Y35TxWYja76SNzUuq5g563Z_dot.png",
+  "name": "門内公園",
+  "subject": "木陰に並ぶ二つのスプリング遊具",
+  "category": "風景",
+  "caption": "木の柵の前で、淡い水色の遊具と鳥の形の遊具が向かい合う。（原題「門内公園 (1)」、出典：西尾市フォトギャラリー、権利者：西尾市、撮影者名の記載なし、原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13709"
+ },
+ {
+  "file": "kaqMfmxOe0VrWsNcZ7kuKJ2G4KMV3gfohETDI7eW_dot.png",
+  "name": "富田公園（西尾市）",
+  "subject": "草の上にある黄色の遊具",
+  "category": "風景",
+  "caption": "丸みのある黄色の遊具に、赤い取っ手と小さな足置きが付いている。（原題「富田公園 (3)」、出典：西尾市フォトギャラリー、権利者：西尾市、撮影者名の記載なし、原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13694"
+ },
+ {
+  "file": "jYR3HzxcCo8JD75CVCxwtjzplieRrekLmA1mhas6_dot.png",
+  "name": "富山公園",
+  "subject": "高さが三段階の鉄棒",
+  "category": "風景",
+  "caption": "色の違う4本の支柱を、少しずつ高さの違う3本の鉄棒が結ぶ。（原題「富山公園 (4)」、出典：西尾市フォトギャラリー、権利者：西尾市、撮影者名の記載なし、原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13691"
+ },
+ {
+  "file": "SRi26K1hd89rC8XqAMj24nPoGkpBasNL9Zg7WRe9_dot.png",
+  "name": "一色地域文化広場",
+  "subject": "タイヤの上で揺れる黄色のシーソー",
+  "category": "風景",
+  "caption": "黄色いシーソーの左右に、半分埋めた黒いタイヤがのぞく。（原題「一色地域文化広場 (4)」、西尾市フォトギャラリーの原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13550"
+ },
+ {
+  "file": "B9F6zruKQdsO86HWofxSd7tUotOFEh3NqavEMRJe_dot.png",
+  "name": "岡ノ山遊ぼっ茶広場",
+  "subject": "草地に並ぶ乗り物型の遊具",
+  "category": "風景",
+  "caption": "手前の緑のトラクターから、赤い乗り物と舟の形をした遊具が続く。（原題「岡ノ山遊ぼっ茶広場 (3)」、西尾市フォトギャラリーの原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13570"
+ },
+ {
+  "file": "gF674SJ7wxl4jCpvPhZwzDqzawmQvTfOEnwjqmQw_dot.png",
+  "name": "岡ノ山遊ぼっ茶広場",
+  "subject": "オレンジ色と桃色の山型遊具",
+  "category": "風景",
+  "caption": "桃色とオレンジ色の斜面が、裾で花びらのように広がる。（原題「岡ノ山遊ぼっ茶広場 (7)」、西尾市フォトギャラリーの原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13574"
+ },
+ {
+  "file": "pSE4yikDZVTobFMuptAX4mWIrCp2jH2TATz10fPP_dot.png",
+  "name": "コミュニティ公園",
+  "subject": "ゆるい坂になったロープ遊具",
+  "category": "風景",
+  "caption": "白い側板の間を、青い枠と赤いロープがつなぐ。（原題「コミュニティ公園 (3)」、西尾市フォトギャラリーの原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13524"
+ },
+ {
+  "file": "cem7KkDHGQ8tJslTmT0dwCRNd1nu4b9KZOkgqyRW_dot.png",
+  "name": "中畑公園",
+  "subject": "中畑公園の青と緑の滑り台",
+  "category": "風景",
+  "caption": "丸い窓を挟んで、青いらせん滑り台と緑の滑り台が並ぶ。 西尾市フォトギャラリー「中畑公園 (5)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13659"
+ },
+ {
+  "file": "fCU4lJv1lRQiQlSZCs6geDUUuyrg0iEhnusSFJzX_dot.png",
+  "name": "十三新田公園",
+  "subject": "十三新田公園の乗り物型遊具",
+  "category": "風景",
+  "caption": "手前にピンク、奥に青のスプリング遊具がある。 西尾市フォトギャラリー「十三新田公園 (5)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13649"
+ },
+ {
+  "file": "p0iiuWMvyeW2Izg5YYeJIVrRycc6dCdmyL3KH5aG_dot.png",
+  "name": "桜町公園",
+  "subject": "桜町公園の四つのブランコ",
+  "category": "風景",
+  "caption": "二つの平らな座板と、二つの赤い幼児用座席が並ぶ。 西尾市フォトギャラリー「桜町公園 (5)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13616"
+ },
+ {
+  "file": "uAHdRZuTraMqQJtS6TBoGTb2jQCghaRX0t6WvMzu_dot.png",
+  "name": "三ヶ根山",
+  "subject": "三ヶ根山から望む冬の日の出",
+  "category": "風景",
+  "caption": "山の展望地から見下ろす海に、朝日の光が帯のように伸びる。（原題「三ヶ根山＿冬＿日の出」、出典：西尾市フォトギャラリー、権利者：西尾市、撮影者名の記載なし、原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13486"
+ },
+ {
+  "file": "QfIVAJfzHAmtbQNZWltd5LDiJtQQdojVI1xUxKov_dot.png",
+  "name": "黄金堤（吉良）",
+  "subject": "黄金堤の桜と騎馬像",
+  "category": "風景",
+  "caption": "淡い桜に囲まれた騎馬像。馬の背や手綱にも花びらがとまっている。（原題「黄金堤＿春＿桜 (3)」、出典：西尾市フォトギャラリー、権利者：西尾市、撮影者名の記載なし、原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13732"
+ },
+ {
+  "file": "IZ4Lyhtf0RnPlDZulKbRxQkpQp6wGLHbo4uDKeUE_dot.png",
+  "name": "恵比寿海水浴場",
+  "subject": "防波堤の間の太陽と海に伸びる光",
+  "category": "風景",
+  "caption": "二つの防波堤の間に低い太陽があり、水面に細い光の筋が映る。（原題「恵比寿海水浴場(4)」、出典：西尾市フォトギャラリー、撮影者名の記載なし、原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市フォトギャラリー（撮影者名の記載なし）",
+  "source": "https://openphoto.app/c/nishiocity/photo/27791"
+ },
+ {
+  "file": "Jnz2Ab2rNZ5MoBDBZQuzkBYbTdZ8prwNAK89F9zY_dot.png",
+  "name": "伊藤3号公園",
+  "subject": "青い梁から下がるブランコ",
+  "category": "風景",
+  "caption": "赤いかご形の座席と板の座席が並び、奥には赤屋根の遊具が見える。（原題「伊藤３号公園 (3)」、西尾市フォトギャラリーの原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13545"
+ },
+ {
+  "file": "l7jOKX6AzXYr4U8tPv1uWyQTJ24Z5Zuw7bAZsYcr_dot.png",
+  "name": "一色地域文化広場",
+  "subject": "三角の登り遊具と赤い手掛かり",
+  "category": "風景",
+  "caption": "丸く曲がった金属の支柱に、青と黄色の板が付いている。（原題「一色地域文化広場 (2)」、西尾市フォトギャラリーの原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13548"
+ },
+ {
+  "file": "IrWuUMrVA28aoNcsLmwMI3jBVFvxNiUs06k7tDQm_dot.png",
+  "name": "岡ノ山遊ぼっ茶広場",
+  "subject": "赤い遊具とオレンジの取っ手",
+  "category": "風景",
+  "caption": "丸みのある赤い遊具が芝生の上にあり、長い影を左へ落としている。（原題「岡ノ山遊ぼっ茶広場 (2)」、西尾市フォトギャラリーの原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13569"
+ },
+ {
+  "file": "ltnm1rMY8k7NVWw7N94Pj0j3SbHQf6SSUXkrpiyr_dot.png",
+  "name": "戸ケ崎2号公園",
+  "subject": "すべり台の横に並ぶ四つのブランコ",
+  "category": "風景",
+  "caption": "緑の支柱に四つの座席が並ぶ。右には青いはしごとすべり台がある。（原題「戸ケ崎２号公園 (2)」、西尾市フォトギャラリーの原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13599"
+ },
+ {
+  "file": "f5Qfn8ZS1izWLPED6JzxqcgZZzzk4lmblAsbN2IJ_dot.png",
+  "name": "戸ケ崎公園",
+  "subject": "戸ケ崎公園の色違いの支柱の鉄棒",
+  "category": "風景",
+  "caption": "ピンク、オレンジ、水色の支柱が並び、鉄棒を支える。 西尾市フォトギャラリー「戸ケ崎公園 (2)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13604"
+ },
+ {
+  "file": "aCOKQv46VYryknIe4kKzRIir9V2t83kYWHNdPCf5_dot.png",
+  "name": "住崎2号公園",
+  "subject": "住崎２号公園の青いアーチ形の遊具",
+  "category": "風景",
+  "caption": "青いパイプのはしごが大きな弧を描く。 西尾市フォトギャラリー「住崎２号公園 (3)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13641"
+ },
+ {
+  "file": "4LOszGcLrxMptBifQ0PhlCGJ4dlTucxyq79TohlL_dot.png",
+  "name": "寺津3号公園",
+  "subject": "寺津３号公園の伝声管と低い柵の遊具",
+  "category": "風景",
+  "caption": "赤と黄色のマットに緑とオレンジのパイプが並び、上部にラッパ形の口がある。 西尾市フォトギャラリー「寺津３号公園 (7)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13632"
+ },
+ {
+  "file": "4G8DOtvseuJ7KIhUH7Jd7TsNLCWmR00EvMeVs1uJ_dot.png",
+  "name": "黄金堤（吉良）",
+  "subject": "桜の下を歩く黄金堤の散策路",
+  "category": "風景",
+  "caption": "左右から枝を伸ばした満開の桜が、堤の小道を包む。（原題「黄金堤＿春＿桜 (1)」、出典：西尾市フォトギャラリー、権利者：西尾市、撮影者名の記載なし、原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13730"
+ },
+ {
+  "file": "I0edChNvMx6MZxlO5fySmwvEMhiEd914dJbSKAHG_dot.png",
+  "name": "寺部海水浴場",
+  "subject": "上空から見た寺部海水浴場と周辺の海岸",
+  "category": "風景",
+  "caption": "砂浜の沖に二つの離岸堤が並ぶ。陸側には集落と緑の丘が広がる。（原題「航空写真＿寺部海水浴場周辺」、出典：西尾市フォトギャラリー、権利者：西尾市、撮影者名の記載なし、原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13761"
+ },
+ {
+  "file": "5x1C7vndxeDY7qFOPFXkgMqJc2NaPqp3WqkWA65D_dot.png",
+  "name": "吉良ワイキキビーチ（宮崎海水浴場）",
+  "subject": "上空から見た吉良ワイキキビーチの二つの浜",
+  "category": "風景",
+  "caption": "恵比寿海水浴場と宮崎海水浴場が、港を挟んで見渡せる。（原題「航空写真＿吉良ワイキキビーチ」、出典：西尾市フォトギャラリー、権利者：西尾市、撮影者名の記載なし、原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13775"
+ },
+ {
+  "file": "74Njzvpna4s5KKSLq7gsDTk2EQysJdB3Itf8WzVB_dot.png",
+  "name": "古川緑地",
+  "subject": "木陰にある黄色のシーソー",
+  "category": "風景",
+  "caption": "黄色い板に四つの赤い取っ手が並び、両端の下からタイヤがのぞく。（原題「古川緑地 (2)」、西尾市フォトギャラリーの原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13591"
+ },
+ {
+  "file": "R0Krq0xN6SKBA9062xiLvPjEAbpz0h8PfqH9GegG_dot.png",
+  "name": "伊藤1号公園",
+  "subject": "手すりのある階段とスロープ",
+  "category": "風景",
+  "caption": "緑の支柱に支えられた手すりの間に、黒い階段と緩やかなスロープが並ぶ。（原題「伊藤１号公園 (6)」、西尾市フォトギャラリーの原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13535"
+ },
+ {
+  "file": "cFFGmDgc6M8nEokXE0y4ZF0o19YxkPAahQMmkRZp_dot.png",
+  "name": "永吉公園",
+  "subject": "奥へ続く三段の鉄棒",
+  "category": "風景",
+  "caption": "水色の支柱に支えられた三つの鉄棒が、高さを変えて奥へと続く。（原題「永吉公園 (1)」、西尾市フォトギャラリーの原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13565"
+ },
+ {
+  "file": "J89cn8CMlYK8kdkLIXkkzyd02alD2ZqTH3K5mzqp_dot.png",
+  "name": "荻西公園",
+  "subject": "緑の支柱と四つのブランコ",
+  "category": "風景",
+  "caption": "黄色い柵の向こうに、板の座席と赤いかご形の座席が二つずつ下がる。（原題「荻西公園 (1)」、西尾市フォトギャラリーの原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13580"
+ },
+ {
+  "file": "CkLXkF722OlxvvxWnzVmjTwvbEyt76o9Zw8WHdfW_dot.png",
+  "name": "鶴城1号公園",
+  "subject": "鶴城１号公園のカメの遊具",
+  "category": "風景",
+  "caption": "草地に緑色のカメがいる。紺色の甲羅に黄色い線が入り、縁は白い。 西尾市フォトギャラリー「鶴城１号公園 (2)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13666"
+ },
+ {
+  "file": "xcTKHAmhjfJ2PDxURHQVIe7FFlA2LhPR3Vztin2Z_dot.png",
+  "name": "住崎3号公園",
+  "subject": "住崎３号公園の二つの滑り台",
+  "category": "風景",
+  "caption": "正面へ向かう滑り台と左に曲がる筒形の滑り台が、同じ足場につながる。 西尾市フォトギャラリー「住崎３号公園 (1)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13643"
+ },
+ {
+  "file": "XHMd1H3dfXqmYifTKWhpZFNekij2g54cwl5z5J72_dot.png",
+  "name": "寺津2号公園",
+  "subject": "寺津２号公園の紺色の乗用遊具",
+  "category": "風景",
+  "caption": "紺色の丸い遊具にオレンジ色の持ち手がつき、その影が地面にのびる。 西尾市フォトギャラリー「寺津２号公園 (4)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13624"
+ },
+ {
+  "file": "MttVuIBMuRswCCprLHZ6438aMWo8VfDQ5C9MVgdy_dot.png",
+  "name": "黄金堤（吉良）",
+  "subject": "満開の桜にカメラを向ける人",
+  "category": "風景",
+  "caption": "枝いっぱいに開いた花を、木の下からスマートフォンで撮っている。（原題「黄金堤＿春＿桜 (2)」、出典：西尾市フォトギャラリー、権利者：西尾市、撮影者名の記載なし、原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13731"
+ },
+ {
+  "file": "9V8FBQx4FHGDk5R8YErYbkvzWOKlHtkpECr3ZIYR_dot.png",
+  "name": "吉良ワイキキビーチ（宮崎海水浴場）",
+  "subject": "吉良ワイキキビーチの浜と周辺の田畑",
+  "category": "風景",
+  "caption": "沖から岸を見渡すと、宮崎海水浴場の沖に離岸堤が並び、陸側に林や田畑が続く。（原題「航空写真＿吉良ワイキキビーチ (2)」、出典：西尾市フォトギャラリー、権利者：西尾市、撮影者名の記載なし、原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13776"
+ },
+ {
+  "file": "9YZhp8m41Kc8rF3nJbGscuk91sNjCpaLW2e0Prxk_dot.png",
+  "name": "恵比寿海水浴場",
+  "subject": "恵比寿海水浴場の砂浜と沖の島影",
+  "category": "風景",
+  "caption": "弧を描く砂浜を上から眺める。海の向こうには、低い島と大きく広がる雲が見える。（原題「恵比寿海水浴場(3)」、出典：西尾市フォトギャラリー、撮影者名の記載なし、原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市フォトギャラリー（撮影者名の記載なし）",
+  "source": "https://openphoto.app/c/nishiocity/photo/27790"
+ },
+ {
+  "file": "bjQ4nSHMsFaY9b84b8lkODg6nM2o4ceEVEP6pUZO_dot.png",
+  "name": "シーサイド公園",
+  "subject": "砂地に並ぶ三段の鉄棒",
+  "category": "風景",
+  "caption": "水色の支柱を赤い金具でつないだ鉄棒が、フェンスの前で右に向かって高くなる。（原題「シーサイド公園 (1)」、西尾市フォトギャラリーの原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13528"
+ },
+ {
+  "file": "P2kU6eX7Z0e1HroULua0w1wqrzfdLpMnJvaK98kf_dot.png",
+  "name": "羽塚1号公園",
+  "subject": "赤い縁と黄色い手すりのすべり台",
+  "category": "風景",
+  "caption": "青い階段を上ると、黄色い手すりの間から白い滑走面が手前へ延びている。（原題「羽塚１号公園 (1)」、西尾市フォトギャラリーの原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13557"
+ },
+ {
+  "file": "mbNOXcbVYSahlDhNZqd5nA0zWXKbe5BZCDowhEtC_dot.png",
+  "name": "岡ノ山遊ぼっ茶広場",
+  "subject": "小さな階段と坂をつなぐ平均台",
+  "category": "風景",
+  "caption": "芝地の脇に赤とクリーム色の平均台があり、坂を上ると小さな段差を経て平らな板へ続く。（原題「岡ノ山遊ぼっ茶広場 (4)」、西尾市フォトギャラリーの原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13571"
+ },
+ {
+  "file": "tZhqZ8TlPgrBsbIJgNrPhHtYpaBCAUENUfjPulcl_dot.png",
+  "name": "古川緑地",
+  "subject": "木陰にある輪と波形の遊具",
+  "category": "風景",
+  "caption": "赤い輪の間を黄色い棒が通り、その奥に緑色の波形の遊具が並ぶ。（原題「古川緑地 (4)」、西尾市フォトギャラリーの原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13593"
+ },
+ {
+  "file": "tJPjihedJjxYNDD80w9UjmXZO8MFKtCTsyc16laK_dot.png",
+  "name": "住崎1号公園",
+  "subject": "住崎１号公園のロープ遊具",
+  "category": "風景",
+  "caption": "青い大きな支柱の下に乗り台があり、左手には石の水飲み場がある。 西尾市フォトギャラリー「住崎１号公園 (1)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13635"
+ },
+ {
+  "file": "fol9Ep9HjolY3VmChPlzqU7YoTpAnuGaz3hMecrx_dot.png",
+  "name": "寺津1号公園",
+  "subject": "寺津１号公園の四つの色のブランコ",
+  "category": "風景",
+  "caption": "空色の支柱から、緑、黄、水色、赤の座板が下がっている。 西尾市フォトギャラリー「寺津１号公園 (1)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13618"
+ },
+ {
+  "file": "5yKTSvQeUrvPRaRs3A4JIjMV0Er6ELQWfF8WB3w6_dot.png",
+  "name": "米津1号公園",
+  "subject": "米津１号公園の高さの異なるブランコ",
+  "category": "風景",
+  "caption": "青と赤の幼児用座席の隣に、緑の平らな座板が二つ下がる。 西尾市フォトギャラリー「米津１号公園 (1)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13697"
+ },
+ {
+  "file": "saXjiwT6RqoZkfwew2IpRSk2Q0m68tycCm1o4Cp3_dot.png",
+  "name": "吉良花火大会（吉良サンライズパーク）",
+  "subject": "宮崎漁港の夜空で交差する金の花火",
+  "category": "風景",
+  "caption": "金色の花火が交差した上で赤い花が開き、港の屋根が影になって浮かぶ。（原題「吉良花火大会 (1)」、出典：西尾市フォトギャラリー、権利者：西尾市、撮影者名の記載なし、原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13738"
+ },
+ {
+  "file": "WdX7xz5si8FBj3Ro2UAa9KpzYNRvztgAzo8sps9c_dot.png",
+  "name": "吉良花火大会（吉良サンライズパーク）",
+  "subject": "宮崎漁港に広がる枝垂れ花火と水面の光",
+  "category": "風景",
+  "caption": "夜空に銀色の光が枝垂れ、足元で扇のように開く花火が港の水面を照らす。（原題「吉良花火大会 (2)」、出典：西尾市フォトギャラリー、権利者：西尾市、撮影者名の記載なし、原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13739"
+ },
+ {
+  "file": "VxSWugH7NOJd2ylRIkC4715rzS57qOYgQWkS0okB_dot.png",
+  "name": "愛知こどもの国",
+  "subject": "上空から眺める愛知こどもの国周辺の丘と海",
+  "category": "風景",
+  "caption": "海岸から内陸へ丘が連なる。沖に浮かぶ小島の向こうには、防波堤のある港と海辺の集落が見える。（原題「航空写真＿愛知こどもの国周辺」、出典：西尾市フォトギャラリー、権利者：西尾市、撮影者名の記載なし、原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13782"
+ },
+ {
+  "file": "76UXXnPqfDKswUwCP94HzgB09zxYCdYWP2hwhKUu_dot.png",
+  "name": "一色地域文化広場",
+  "subject": "青いトンネルすべり台とピンクの旗",
+  "category": "風景",
+  "caption": "小さな旗の下から青いチューブが曲がり、砂場の手前で開いている。（原題「一色地域文化広場 (1)」、西尾市フォトギャラリーの原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13547"
+ },
+ {
+  "file": "x7Z88twPpeSg2oaExeaFJeTZUqxGDYKl2nUSGiVc_dot.png",
+  "name": "一色地域文化広場",
+  "subject": "二本の手すりに沿って並ぶ足場",
+  "category": "風景",
+  "caption": "緑の手すりに挟まれて、銀色の足場が高さと位置を変えながら並ぶ。（原題「一色地域文化広場 (8)」、西尾市フォトギャラリーの原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13554"
+ },
+ {
+  "file": "yXT69HLbWIImClcMiz9I1DHqnvoQuGPdIRcBxuz2_dot.png",
+  "name": "岡ノ山遊ぼっ茶広場",
+  "subject": "水色の丸い遊具と紫の取っ手",
+  "category": "風景",
+  "caption": "芝地の遊具には水色の丸いふくらみが連なり、上に紫の取っ手が突き出ている。（原題「岡ノ山遊ぼっ茶広場 (1)」、西尾市フォトギャラリーの原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13568"
+ },
+ {
+  "file": "zpBzQXTti0Jf8uBHuidTTj419MoUlKRhambvXo17_dot.png",
+  "name": "古川緑地",
+  "subject": "木陰を囲む黄色い柵とブランコ",
+  "category": "風景",
+  "caption": "黄色い低い柵の向こうで、青い支柱につり下げられた四つの座席が横に並ぶ。（原題「古川緑地 (1)」、西尾市フォトギャラリーの原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13590"
+ },
+ {
+  "file": "YgKVQMo6dEgguwe1Fwez1nsXwfd8RpnSrolDREsR_dot.png",
+  "name": "住崎2号公園",
+  "subject": "住崎２号公園の滑り台と輪の遊具",
+  "category": "風景",
+  "caption": "青い支柱の足場からベージュの滑り台がのび、右側にオレンジ色の輪が連なる。 西尾市フォトギャラリー「住崎２号公園 (4)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13642"
+ },
+ {
+  "file": "TgdgiF8VeTX6CvRKpJz7DQU6SUxuC2ErupC4jz3Q_dot.png",
+  "name": "十三新田公園",
+  "subject": "十三新田公園の筒形の遊具",
+  "category": "風景",
+  "caption": "草地に短い筒が横向きに置かれ、その横を青い金具が支える。 西尾市フォトギャラリー「十三新田公園 (4)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13648"
+ },
+ {
+  "file": "tfGWZtxh9RFyAdTJ38vUukB7FRaGw2W2EBClo6ce_dot.png",
+  "name": "鶴城1号公園",
+  "subject": "鶴城１号公園の高さが違うブランコ",
+  "category": "風景",
+  "caption": "中央の青い支柱から左右に赤い腕がのび、幼児用の赤い席と平らな座板が下がる。 西尾市フォトギャラリー「鶴城１号公園 (1)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13665"
+ },
+ {
+  "file": "WWQKmcJCG9k5v50ojKaNK9LHi7f9oKcLg7novJgk_dot.png",
+  "name": "熱池八幡社",
+  "subject": "赤い装束で境内を進むてんてこ祭の行列",
+  "category": "風景",
+  "caption": "赤い装束の参加者が大根を腰に結び、参道の両側で見守る人の間を社殿へ向かう。（原題「てんてこ祭」、出典：西尾市フォトギャラリー、撮影者名の記載なし、原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市フォトギャラリー（撮影者名の記載なし）",
+  "source": "https://openphoto.app/c/nishiocity/photo/27847"
+ },
+ {
+  "file": "WNaa4ywAOB3dcr4D3JMykRHbe3I7U07nT2zPF8in_dot.png",
+  "name": "西尾市岩瀬文庫",
+  "subject": "岩瀬文庫のガラス張りの本館とれんが造りの旧書庫",
+  "category": "風景",
+  "caption": "芝生の奥に赤れんがの旧書庫が立つ。ガラス張りの本館の前には、文庫の名前を刻んだ黒い館名板がある。（原題「西尾市岩瀬文庫 (2)」、出典：西尾市フォトギャラリー、権利者：西尾市、撮影者名の記載なし、原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13481"
+ },
+ {
+  "file": "aazGjokvNwvi5dtyVoF59Gxl8VSdB9dwSNMTURJl_dot.png",
+  "name": "大浦海水浴場（佐久島全景）",
+  "subject": "佐久島と南側の入り江に広がる大浦海水浴場",
+  "category": "風景",
+  "caption": "三河湾に浮かぶ佐久島を上空から眺める。島の南側に入り江が開き、大浦海水浴場の白い砂浜と、その前の弧を描く防波堤が見える。（原題「航空写真＿佐久島」、出典：西尾市フォトギャラリー、権利者：西尾市、撮影者名の記載なし、原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13773"
+ },
+ {
+  "file": "1vNHz0d7SKJG65kFjLJY96H4ukYkAEKTSZaE8CBH_dot.png",
+  "name": "吉山公園",
+  "subject": "オレンジ色の取っ手とピンクの乗り物",
+  "category": "風景",
+  "caption": "砂地に、小さな足掛けとオレンジ色の取っ手のついたピンクの遊具がある。（原題「吉山公園 (3)」、西尾市フォトギャラリーの原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13584"
+ },
+ {
+  "file": "q7dPyS1ZJgCoP9WNJngj3DXyzVWhbwTYEpcgR6pg_dot.png",
+  "name": "コミュニティ公園",
+  "subject": "丸い穴とつまみが並ぶ遊びのパネル",
+  "category": "風景",
+  "caption": "青い支柱の間に、アーチ形の穴が開いた黄色い板と、ひし形模様の緑の板が並ぶ。（原題「コミュニティ公園 (6)」、西尾市フォトギャラリーの原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13527"
+ },
+ {
+  "file": "UME8B9ew2CDtcR9cEIXLBn9YeHS3TiMqkWSYUDdC_dot.png",
+  "name": "一色地域文化広場",
+  "subject": "紫の取っ手がついた水色の遊具",
+  "category": "風景",
+  "caption": "二本の白い脚に三つの丸みが連なり、その上に紫色の取っ手が並んでいる。（原題「一色地域文化広場 (3)」、西尾市フォトギャラリーの原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13549"
+ },
+ {
+  "file": "UnczZj0g1JmFKqu47wqjMhMlYr1khYwMI8BiDtBj_dot.png",
+  "name": "岡ノ山遊ぼっ茶広場",
+  "subject": "青紫色のアーチ形のはしご",
+  "category": "風景",
+  "caption": "芝地に立つ二つの細長い輪が、頭上で弧を描いてつながっている。（原題「岡ノ山遊ぼっ茶広場 (8)」、西尾市フォトギャラリーの原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13575"
+ },
+ {
+  "file": "JWLZzIciasDgMCp8u2IopU4jmiwrXIFwN5MKJxPn_dot.png",
+  "name": "寺津2号公園",
+  "subject": "寺津２号公園の黄色い乗用遊具",
+  "category": "風景",
+  "caption": "中央の黄色い遊具にはオレンジ色の輪が二つあり、奥に水色と紺色の遊具も見える。 西尾市フォトギャラリー「寺津２号公園 (3)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13623"
+ },
+ {
+  "file": "kkPOzbnnXkZPZAkBp7IQKHryvaYqedv3TYvMf1xE_dot.png",
+  "name": "中畑公園",
+  "subject": "中畑公園の高さが異なる三段の鉄棒",
+  "category": "風景",
+  "caption": "黄色い金具で三本の鉄棒が水色の支柱に留められている。 西尾市フォトギャラリー「中畑公園 (3)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13657"
+ },
+ {
+  "file": "kJl27YHrK9Pfe3h8sYTRVZ9gzh2aa3ef05AImbKC_dot.png",
+  "name": "戸ケ崎公園",
+  "subject": "戸ケ崎公園の赤と青の幼児用ブランコ",
+  "category": "風景",
+  "caption": "黄とピンクの枠に赤い座席と青い座席が下がり、その奥には平らな座板がある。 西尾市フォトギャラリー「戸ケ崎公園 (1)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13603"
+ },
+ {
+  "file": "81MumKyfjZBgDBSoULD3YUvsI9AiBk3Y2DHgKurC_dot.png",
+  "name": "西尾城本丸丑寅櫓",
+  "subject": "桜が咲く堀の向こうの西尾城本丸丑寅櫓",
+  "category": "風景",
+  "caption": "桜の枝越しに、石垣に立つ三重の櫓を見上げる。瓦屋根の下には黒い板壁と白い土塀がのぞく。（原題「歴史公園＿春＿桜  (1)」、出典：西尾市フォトギャラリー、権利者：西尾市、撮影者名の記載なし、原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13754"
+ },
+ {
+  "file": "hNsXZoylcvmSEMcoOUaVqQBvn36ve1x1xbG77Fiw_dot.png",
+  "name": "前島（東幡豆の海岸と三河湾）",
+  "subject": "東幡豆の海岸と前島を見渡す三河湾の航空写真",
+  "category": "風景",
+  "caption": "東幡豆の集落と港の沖に前島が浮かぶ。海岸から島へ向かう浅瀬が、海の色の違いで見える。（原題「航空写真＿三河湾を望む (2)」、出典：西尾市フォトギャラリー、権利者：西尾市、撮影者名の記載なし、原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13772"
+ },
+ {
+  "file": "RB4fVsOYz2kBYblBhULSO87EclnVxsYbEq8e3HuC_dot.png",
+  "name": "西尾駅高架下の西尾未来共創拠点「ニコラボ」",
+  "subject": "名鉄西尾駅高架下にあるニコラボの室内",
+  "category": "風景",
+  "caption": "ガラス窓に沿って長いカウンターが続き、テーブルには観葉植物が置かれている。（原題「西尾未来創造拠点「ニコラボ」」、出典：西尾市フォトギャラリー、撮影者名の記載なし、原写真をドット絵化）",
+  "license": "CC BY 4.0",
+  "artist": "西尾市フォトギャラリー（撮影者名の記載なし）",
+  "source": "https://openphoto.app/c/nishiocity/photo/27801"
  }
 ]

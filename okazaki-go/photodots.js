@@ -6,7 +6,8 @@
   const parenthetical = /（[^）]*）|\([^)]*\)/g;
   const directory = 'okazaki-go/';
 
-  const STACK_MAX = 6;
+  const STACK_MAX = 4;
+  const PHOTO_TILES = 6.8;   // 写真の 1枚の 大きさ（マス）。前は 3.4。「小さすぎるので 特大に 配置」（店主 2026-12-01）で 2倍に
   const dayNumber = () => Math.floor((Date.now() + 9 * 3600 * 1000) / 86400000);   // 日本時間の 日の 通し番号
 
   function matchPhotos(list, spots, inPlay, day = dayNumber()) {
@@ -22,7 +23,7 @@
     }
 
     // 1か所に 何十枚も 積むと、道と まわりの 名所を かくして しまう（岡崎城 98枚で 33段。店主「問題を修正」2026-12-01）。
-    // 地図に 出すのは 1か所 STACK_MAX 枚（3列 × 2段）まで。それより 多い 名所は、日ごとに 出す 写真を 1枚ずつ ずらして 順番に 回す。
+    // 地図に 出すのは 1か所 STACK_MAX 枚（2列 × 2段）まで。写真は 特大（マス 6.8個分）。それより 多い 名所は、日ごとに 出す 写真を 1枚ずつ ずらして 順番に 回す。
     // 出さない 写真も 一覧（photodots.html）には 出る
     const seen = new Set();
     const groups = new Map();
@@ -46,7 +47,7 @@
       const start = total > STACK_MAX ? ((day % total) + total) % total : 0;
       for (let index = 0; index < Math.min(total, STACK_MAX); index++) {
         const { file, lat, lng } = group[(start + index) % total];
-        pins.push({ file, lat, lng, dx: (index % 3) * 1.5, dy: -Math.floor(index / 3) * 1.6 });
+        pins.push({ file, lat, lng, dx: (index % 2) * 3.0, dy: -Math.floor(index / 2) * 3.2 });
       }
     }
     return pins;
@@ -77,8 +78,8 @@
       if (!(tileSize > 2)) return;
       const scaleX = canvas.width / rect.width;
       const scaleY = canvas.height / rect.height;
-      const width = tileSize * 3.4 * scaleX;
-      const height = tileSize * 3.4 * scaleY;
+      const width = tileSize * PHOTO_TILES * scaleX;
+      const height = tileSize * PHOTO_TILES * scaleY;
       ctx.imageSmoothingEnabled = false;
 
       for (const pin of pins) {

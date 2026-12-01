@@ -123,8 +123,9 @@ const pins = M.matchAll(J('photodots.json'), J('spots.json'), J('osm-spots.json'
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node が 無い")
-def test_map_shows_at_most_six_photos_per_place():
-    # 1か所に 何十枚も 積むと 道と まわりの 名所を かくす（吉良吉田駅 21枚で 7段）。地図に 出すのは 1か所 6枚（3列×2段）まで。
+def test_map_shows_at_most_four_extra_large_photos_per_place():
+    # 1か所に 何十枚も 積むと 道と まわりの 名所を かくす（吉良吉田駅 21枚で 7段）。地図に 出すのは 1か所 4枚（2列×2段）まで。
+    # 写真は 特大（マス 6.8個分。店主「小さすぎるので 特大に 配置」2026-12-01）
     # 照合の 結果（配置の 控え）は 変えない
     got = _layout("""
 const key = p => p.lat.toFixed(4) + ',' + p.lng.toFixed(4);
@@ -133,17 +134,19 @@ const all = count(pins), shown = count(M.layoutPins(pins, 0));
 const lay = M.layoutPins(pins, 0);
 process.stdout.write(JSON.stringify({ max: M.STACK_MAX, places: Object.keys(all).length, shownPlaces: Object.keys(shown).length,
   over: Object.keys(all).filter(k => shown[k] !== Math.min(all[k], M.STACK_MAX)).length, biggest: Math.max(...Object.values(all)),
-  rows: Math.max(...lay.map(p => -p.dy / 1.6)) + 1, cols: [...new Set(lay.map(p => p.dx))].sort((a, b) => a - b), matched: pins.length }));
+  rows: Math.max(...lay.map(p => -p.dy / 3.2)) + 1, cols: [...new Set(lay.map(p => p.dx))].sort((a, b) => a - b), matched: pins.length }));
 """)
     kept = json.loads((ROOT / "tests" / "nishio_photodot_pins.json").read_text(encoding="utf-8"))
-    assert got["max"] == 6 and got["over"] == 0 and got["rows"] == 2 and got["cols"] == [-1.5, 0, 1.5]
+    assert got["max"] == 4 and got["over"] == 0 and got["rows"] == 2 and got["cols"] == [-1.5, 1.5]
+    source = (EDITION / "photodots.js").read_text(encoding="utf-8")
+    assert "const PHOTO_TILES = 6.8;" in source and "T * PHOTO_TILES * kx" in source
     assert got["places"] == got["shownPlaces"], "写真の ある 場所が 地図から 消えた"
-    assert got["biggest"] > 6 and got["matched"] == len(kept)
+    assert got["biggest"] > 4 and got["matched"] == len(kept)
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node が 無い")
 def test_crowded_place_rotates_through_every_photo():
-    # 7枚 以上 ある 場所は、日ごとに 1枚ずつ ずらして、ぜんぶの 写真に 順番が 回る。同じ 日は 同じ 並び
+    # 5枚 以上 ある 場所は、日ごとに 1枚ずつ ずらして、ぜんぶの 写真に 順番が 回る。同じ 日は 同じ 並び
     got = _layout("""
 const key = p => p.lat.toFixed(4) + ',' + p.lng.toFixed(4);
 const groups = {}; for (const p of pins) (groups[key(p)] = groups[key(p)] || []).push(p.file);
@@ -154,4 +157,4 @@ const a = M.layoutPins(pins, 20000).map(p => p.file + p.dx + p.dy).join(), b = M
 const c = M.layoutPins(pins, 20001).map(p => p.file + p.dx + p.dy).join();
 process.stdout.write(JSON.stringify({ n: files.length, seen: seen.size, perDay: [...new Set(days)], same: a === b, changes: a !== c }));
 """)
-    assert got["seen"] == got["n"] and got["perDay"] == [6] and got["same"] and got["changes"]
+    assert got["seen"] == got["n"] and got["perDay"] == [4] and got["same"] and got["changes"]

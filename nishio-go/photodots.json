@@ -60,16 +60,6 @@
   "source": "https://commons.wikimedia.org/wiki/File:25%E7%95%AA_%E8%A5%BF%E7%A6%8F%E5%AF%BA-1.jpg"
  },
  {
-  "file": "25番_西福寺-2_dot.png",
-  "name": "西福寺(三河新四国霊場25番)",
-  "subject": "寺院の本堂と参道、松",
-  "category": "名所",
-  "caption": "黒瓦の大屋根が目を引く、砂利と参道が整った本堂",
-  "license": "CC0",
-  "artist": "Ukulele123",
-  "source": "https://commons.wikimedia.org/wiki/File:25%E7%95%AA_%E8%A5%BF%E7%A6%8F%E5%AF%BA-2.jpg"
- },
- {
   "file": "63番_64番_千手院_dot.png",
   "name": "千手院(三河新四国霊場63番・64番)",
   "subject": "赤い装飾の寺院本堂とソテツ、賽銭箱",
@@ -1030,16 +1020,6 @@
   "source": "https://commons.wikimedia.org/wiki/File:Ankyuji1.jpg"
  },
  {
-  "file": "Ankyuji2_dot.png",
-  "name": "安休寺（西尾市）の本堂と推定",
-  "subject": "瓦屋根の寺の本堂と石灯籠、右奥に墓地",
-  "category": "名所",
-  "caption": "どっしりした入母屋の本堂と参道の石灯籠",
-  "license": "CC BY-SA 4.0",
-  "artist": "Bariston",
-  "source": "https://commons.wikimedia.org/wiki/File:Ankyuji2.jpg"
- },
- {
   "file": "Ankyuji4_dot.png",
   "name": "安休寺（西尾市）本堂",
   "subject": "安休寺本堂の外観（大きな瓦屋根と石灯籠、刈り込まれた植木）",
@@ -1058,6 +1038,16 @@
   "license": "CC BY-SA 3.0",
   "artist": "GAVVA",
   "source": "https://commons.wikimedia.org/wiki/File:Anky%C5%ABji01.jpg"
+ },
+ {
+  "file": "Ankyuji2_dot.png",
+  "name": "安休寺（西尾市）",
+  "subject": "瓦屋根の寺の本堂と石灯籠、右奥に墓地",
+  "category": "名所",
+  "caption": "どっしりした入母屋の本堂と参道の石灯籠",
+  "license": "CC BY-SA 4.0",
+  "artist": "Bariston",
+  "source": "https://commons.wikimedia.org/wiki/File:Ankyuji2.jpg"
  },
  {
   "file": "Anraku-ji_Nishio_2025-10_ac_2__dot.png",
@@ -2651,7 +2641,7 @@
  },
  {
   "file": "Isshikihasshou_dot.png",
-  "name": "一色氏発祥之地碑(西尾市一色町)",
+  "name": "安休寺（一色氏発祥之地碑）",
   "subject": "「一色氏発祥之地」と刻まれた石碑",
   "category": "名所",
   "caption": "一色氏ゆかりの地を示す縦長の石碑",
@@ -2991,7 +2981,7 @@
  },
  {
   "file": "Kagakuji_dot.png",
-  "name": "嘉岳寺（西尾市）",
+  "name": "花岳寺（西尾市）",
   "subject": "瓦屋根の木造本堂と松、庭の砂利道",
   "category": "名所",
   "caption": "松に囲まれた落ち着きのある寺の本堂",
@@ -3360,36 +3350,6 @@
   "source": "https://commons.wikimedia.org/wiki/File:Konrenji.jpg"
  },
  {
-  "file": "Kozen-ji_enmado_2024-06_ac_1__dot.png",
-  "name": "西尾市 幸善寺 閻魔堂",
-  "subject": "閻魔堂の屋根と軒、「閻魔堂」の扁額",
-  "category": "名所",
-  "caption": "青空に映える鬼瓦と瓦屋根、垂木が整然と並ぶ閻魔堂の軒",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Kozen-ji_enmado_2024-06_ac_(1).jpg"
- },
- {
-  "file": "Kozen-ji_enmado_2024-06_ac_2__dot.png",
-  "name": "幡豆の善明寺ではなく、松平家ゆかりの寺（例：西尾市の広泉寺閻魔堂）",
-  "subject": "「康」の字の紋がある寺院の屋根の鬼瓦",
-  "category": "名所",
-  "caption": "青空に映える、「康」の文字入りの瓦屋根の飾り。",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Kozen-ji_enmado_2024-06_ac_(2).jpg"
- },
- {
-  "file": "Kozen-ji_hondo_2024-06_ac_1__dot.png",
-  "name": "光善寺（西尾市）本堂（推定）",
-  "subject": "寺の本堂とイチョウ・常緑樹",
-  "category": "名所",
-  "caption": "青空の下、白壁と黒瓦の本堂が堂々と建つ。",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Kozen-ji_hondo_2024-06_ac_(1).jpg"
- },
- {
   "file": "Kozen-ji_hondo_2024-06_ac_2__dot.png",
   "name": "康全寺 本堂（西尾市）",
   "subject": "康全寺本堂の正面、「西尾山」の扁額と三つ葉葵の紋が入った木戸",
@@ -3398,36 +3358,6 @@
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Kozen-ji_hondo_2024-06_ac_(2).jpg"
- },
- {
-  "file": "Kozen-ji_hondo_2024-06_ac_8__dot.png",
-  "name": "光前寺 本堂（西尾市）",
-  "subject": "彫刻装飾のある古い壁掛け時計",
-  "category": "その他",
-  "caption": "本堂に掛けられた昭和の面影を残す古時計",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Kozen-ji_hondo_2024-06_ac_(8).jpg"
- },
- {
-  "file": "Kozen-ji_inarido_2024-06_ac_3__dot.png",
-  "name": "光前寺 稲荷堂（西尾市）",
-  "subject": "「稲荷堂」の木製扁額と格子の引き戸",
-  "category": "名所",
-  "caption": "境内の稲荷堂に掲げられた木の看板",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Kozen-ji_inarido_2024-06_ac_(3).jpg"
- },
- {
-  "file": "Kozen-ji_sanmon_2024-06_ac_dot.png",
-  "name": "光前寺(西尾市)の山門",
-  "subject": "山門の屋根と軒下の木組み、家紋入りの瓦",
-  "category": "名所",
-  "caption": "青空に映える山門の反り屋根と家紋瓦",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Kozen-ji_sanmon_2024-06_ac.jpg"
  },
  {
   "file": "Kozenji_Nishio_01_dot.png",
@@ -6521,7 +6451,7 @@
  },
  {
   "file": "Nishio_city_Koju-in_ac_1__dot.png",
-  "name": "寿心院（西尾市）",
+  "name": "紅樹院（西尾市）",
   "subject": "瓦屋根の大きな寺院本堂と石灯籠",
   "category": "名所",
   "caption": "反りのある大きな瓦屋根が目を引く、どっしりとした本堂。",
@@ -6548,6 +6478,66 @@
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Kozen-ji_dainichido_2024-06_ac_(1).jpg"
+ },
+ {
+  "file": "Kozen-ji_enmado_2024-06_ac_1__dot.png",
+  "name": "康全寺（焔魔堂）",
+  "subject": "閻魔堂の屋根と軒、「閻魔堂」の扁額",
+  "category": "名所",
+  "caption": "青空に映える鬼瓦と瓦屋根、垂木が整然と並ぶ閻魔堂の軒",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Kozen-ji_enmado_2024-06_ac_(1).jpg"
+ },
+ {
+  "file": "Kozen-ji_enmado_2024-06_ac_2__dot.png",
+  "name": "康全寺（焔魔堂）",
+  "subject": "「康」の字の紋がある寺院の屋根の鬼瓦",
+  "category": "名所",
+  "caption": "青空に映える、「康」の文字入りの瓦屋根の飾り。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Kozen-ji_enmado_2024-06_ac_(2).jpg"
+ },
+ {
+  "file": "Kozen-ji_hondo_2024-06_ac_1__dot.png",
+  "name": "康全寺（本堂）",
+  "subject": "寺の本堂とイチョウ・常緑樹",
+  "category": "名所",
+  "caption": "青空の下、白壁と黒瓦の本堂が堂々と建つ。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Kozen-ji_hondo_2024-06_ac_(1).jpg"
+ },
+ {
+  "file": "Kozen-ji_hondo_2024-06_ac_8__dot.png",
+  "name": "康全寺（本堂の柱時計）",
+  "subject": "彫刻装飾のある古い壁掛け時計",
+  "category": "その他",
+  "caption": "本堂に掛けられた昭和の面影を残す古時計",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Kozen-ji_hondo_2024-06_ac_(8).jpg"
+ },
+ {
+  "file": "Kozen-ji_inarido_2024-06_ac_3__dot.png",
+  "name": "康全寺（稲荷堂）",
+  "subject": "「稲荷堂」の木製扁額と格子の引き戸",
+  "category": "名所",
+  "caption": "境内の稲荷堂に掲げられた木の看板",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Kozen-ji_inarido_2024-06_ac_(3).jpg"
+ },
+ {
+  "file": "Kozen-ji_sanmon_2024-06_ac_dot.png",
+  "name": "康全寺（山門）",
+  "subject": "山門の屋根と軒下の木組み、家紋入りの瓦",
+  "category": "名所",
+  "caption": "青空に映える山門の反り屋根と家紋瓦",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Kozen-ji_sanmon_2024-06_ac.jpg"
  },
  {
   "file": "Nishio_Town_km_zero_ac_dot.png",
@@ -6881,7 +6871,7 @@
  },
  {
   "file": "Pizza-California-Kira-Nishio_dot.png",
-  "name": "ピザ・カリフォルニア(西尾市吉良町)",
+  "name": "ピザカリフォルニア吉良店（西尾市）",
   "subject": "ピザ店「PIZZA CALIFORNIA」の入口と黄色い自販機",
   "category": "店舗",
   "caption": "白い外壁に黄色い自販機が映える宅配ピザ店",
@@ -7240,6 +7230,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:Saihukuji1.jpg"
  },
  {
+  "file": "25番_西福寺-2_dot.png",
+  "name": "西福寺（西尾市）",
+  "subject": "寺院の本堂と参道、松",
+  "category": "名所",
+  "caption": "黒瓦の大屋根が目を引く、砂利と参道が整った本堂",
+  "license": "CC0",
+  "artist": "Ukulele123",
+  "source": "https://commons.wikimedia.org/wiki/File:25%E7%95%AA_%E8%A5%BF%E7%A6%8F%E5%AF%BA-2.jpg"
+ },
+ {
   "file": "Saihukuji2_dot.png",
   "name": "西福寺 鐘楼（西尾市）",
   "subject": "朱色の鐘楼と緑のもみじ",
@@ -7298,16 +7298,6 @@
   "license": "Public domain",
   "artist": "Umako",
   "source": "https://commons.wikimedia.org/wiki/File:Sakuramachi-mae_Station_090709.jpg"
- },
- {
-  "file": "Sakushima-1_dot.png",
-  "name": "佐久島のアート作品（西尾市）",
-  "subject": "海辺に置かれた黒い格子状の箱型オブジェと人",
-  "category": "名所",
-  "caption": "佐久島の浜辺に立つ黒い格子の大きなアート作品。",
-  "license": "CC0",
-  "artist": "Evelyn-rose",
-  "source": "https://commons.wikimedia.org/wiki/File:Sakushima-1.jpg"
  },
  {
   "file": "Sakushima_Amidaji_ac_1__dot.png",
@@ -7401,7 +7391,7 @@
  },
  {
   "file": "Sakushima_Seiho_Tsutsui_stone_monument_ac_dot.png",
-  "name": "佐久島の筒井青圃之碑(西尾市一色町佐久島)",
+  "name": "筒井正甫之碑（西尾市）",
   "subject": "松の下に立つ石碑",
   "category": "名所",
   "caption": "松の木のそばに立つ、苔むした縦長の石碑",
@@ -7428,26 +7418,6 @@
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Sakushima_Tsutsushima_Benzaiten_ac_(2).jpg"
- },
- {
-  "file": "Sankuro_Ogasawara_bust_2022-01_ac_dot.png",
-  "name": "小笠原三九郎胸像（西尾市内）",
-  "subject": "黒い台座の上に立つ眼鏡の人物の銅像（胸像）と竹垣",
-  "category": "名所",
-  "caption": "竹垣に囲まれた台座の上にたたずむ緑青色の胸像",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Sankuro_Ogasawara_bust_2022-01_ac.jpg"
- },
- {
-  "file": "Sankuro_Ogasawara_bust_ac_2__dot.png",
-  "name": "小笠原三九郎の胸像（西尾市内の施設と推定）",
-  "subject": "スーツ姿の人物の胸像と黒い御影石の台座、竹垣",
-  "category": "名所",
-  "caption": "レンガ造りの建物の前に立つ、石の台座に載った銅像の胸像。",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Sankuro_Ogasawara_bust_ac_(2).jpg"
  },
  {
   "file": "Sansuitei-Fall-002_dot.png",
@@ -7581,7 +7551,7 @@
  },
  {
   "file": "Senryoji_dot.png",
-  "name": "専龍寺(西尾市の寺院と推定)",
+  "name": "専長寺（西尾市）",
   "subject": "入母屋造の瓦屋根の寺の本堂と、手前の松の庭木",
   "category": "名所",
   "caption": "青空に映える瓦屋根と朱色の柱が印象的な本堂",
@@ -7821,7 +7791,7 @@
  },
  {
   "file": "Shoraku1_dot.png",
-  "name": "正楽寺（推定）",
+  "name": "勝楽寺（西尾市）",
   "subject": "石段と本堂（寺院の堂宇）",
   "category": "名所",
   "caption": "青空の下、石段の上にたたずむ入母屋造の古い本堂。ソテツと松が目を引く。",
@@ -7851,7 +7821,7 @@
  },
  {
   "file": "Shourakuji_dot.png",
-  "name": "正楽寺（西尾市）",
+  "name": "勝楽寺（西尾市）",
   "subject": "山裾の寺の本堂、石段、狛犬、松などの木々",
   "category": "名所",
   "caption": "青空の下、石段の上にたたずむ木造の古寺。",
@@ -7991,17 +7961,17 @@
  },
  {
   "file": "Tenjiku_shrine1_Nishio_Aichi._2018-09__dot.png",
-  "name": "天竺神社（西尾市）",
+  "name": "天竹神社（西尾市）",
   "subject": "石の鳥居としめ縄、拝殿、社号標、石灯籠",
   "category": "名所",
-  "caption": "青空の下、石鳥居の奥に拝殿が見える天竺神社の参道",
+  "caption": "青空の下、石鳥居の奥に拝殿が見える天竹神社の参道",
   "license": "CC BY-SA 4.0",
   "artist": "Edotih Yno",
   "source": "https://commons.wikimedia.org/wiki/File:Tenjiku_shrine1%EF%BC%88Nishio,_Aichi._2018-09%EF%BC%89.jpg"
  },
  {
   "file": "Tenjiku_shrine2_Nishio_Aichi._2018-09__dot.png",
-  "name": "天竺神社 拝殿（西尾市）",
+  "name": "天竹神社（西尾市）",
   "subject": "神社の拝殿、狛犬、石灯籠",
   "category": "名所",
   "caption": "瓦屋根と木造の彫刻が印象的な拝殿を、狛犬が守る",
@@ -8098,16 +8068,6 @@
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Terazu_Hachimansha_2023-06_ac_(5).jpg"
- },
- {
-  "file": "Terazu_Hachimansha_2023-06_ac_6__dot.png",
-  "name": "護国神社(寺津八幡社境内、西尾市寺津町)",
-  "subject": "石の鳥居と朱塗りの社殿、石灯籠",
-  "category": "名所",
-  "caption": "石の鳥居の奥に朱色の社殿が見える護国神社。色のコントラストが強く映える",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Terazu_Hachimansha_2023-06_ac_(6).jpg"
  },
  {
   "file": "Terazu_Hachimansha_2023-06_ac_7__dot.png",
@@ -8225,6 +8185,16 @@
   "license": "CC BY-SA 4.0",
   "artist": "HQA02330",
   "source": "https://commons.wikimedia.org/wiki/File:The_screw_of_the_ship_Shirase.jpg"
+ },
+ {
+  "file": "Terazu_Hachimansha_2023-06_ac_6__dot.png",
+  "name": "寺津八幡社（西尾市）",
+  "subject": "石の鳥居と朱塗りの社殿、石灯籠",
+  "category": "名所",
+  "caption": "寺津八幡社の境内に立つ石の鳥居と朱色の社殿。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Terazu_Hachimansha_2023-06_ac_(6).jpg"
  },
  {
   "file": "Tokai-Mazda-Nishio-eki-mae_dot.png",
@@ -8967,16 +8937,6 @@
   "source": "https://commons.wikimedia.org/wiki/File:%E3%81%8A%E3%81%B2%E3%82%8B%E3%81%AD%E3%83%8F%E3%82%A6%E3%82%B9%E4%BB%98%E8%BF%91_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio.jpg"
  },
  {
-  "file": "かもめの駐車場_愛知県西尾市_佐久島_-_panoramio_1__dot.png",
-  "name": "佐久島のアート作品「かもめの駐車場」",
-  "subject": "防波堤の上に並ぶカモメの模型",
-  "category": "名所",
-  "caption": "堤防にずらりと並ぶカモメのオブジェ。",
-  "license": "CC BY 3.0",
-  "artist": "gundam2345",
-  "source": "https://commons.wikimedia.org/wiki/File:%E3%81%8B%E3%82%82%E3%82%81%E3%81%AE%E9%A7%90%E8%BB%8A%E5%A0%B4_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio_(1).jpg"
- },
- {
   "file": "すわるとこプロジェクト_愛知県西尾市_佐久島_-_panoramio_1__dot.png",
   "name": "佐久島・すわるとこプロジェクト",
   "subject": "海を背にした木製の段状ベンチと砂浜、青空",
@@ -9035,6 +8995,16 @@
   "license": "CC BY 3.0",
   "artist": "gundam2345",
   "source": "https://commons.wikimedia.org/wiki/File:%E3%82%AB%E3%83%A2%E3%83%A1%E3%81%AE%E9%A7%90%E8%BB%8A%E5%A0%B4_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio_(1).jpg"
+ },
+ {
+  "file": "かもめの駐車場_愛知県西尾市_佐久島_-_panoramio_1__dot.png",
+  "name": "カモメの駐車場（西尾市）",
+  "subject": "防波堤の上に並ぶカモメの模型",
+  "category": "名所",
+  "caption": "堤防にずらりと並ぶカモメのオブジェ。",
+  "license": "CC BY 3.0",
+  "artist": "gundam2345",
+  "source": "https://commons.wikimedia.org/wiki/File:%E3%81%8B%E3%82%82%E3%82%81%E3%81%AE%E9%A7%90%E8%BB%8A%E5%A0%B4_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio_(1).jpg"
  },
  {
   "file": "フラワーロード_愛知県西尾市_佐久島_-_panoramio_2__dot.png",
@@ -9278,7 +9248,7 @@
  },
  {
   "file": "吉良持廣の墓_dot.png",
-  "name": "吉良持廣の墓（西尾市吉良町の吉良氏歴代墓所、花岳寺周辺と推定）",
+  "name": "花岳寺（吉良持廣の墓）",
   "subject": "石造の五輪塔と墓標、石灯籠、ほおずきを活けた竹筒の花立",
   "category": "名所",
   "caption": "石灯籠と並ぶ吉良持廣の五輪塔",
@@ -9288,7 +9258,7 @@
  },
  {
   "file": "吉良満義の墓_dot.png",
-  "name": "吉良満義の墓（西尾市吉良町の吉良氏歴代墓所、花岳寺周辺と推定）",
+  "name": "花岳寺（吉良満義の墓）",
   "subject": "石造の五輪塔と「吉良満義公之墓」の墓標、ほおずきを活けた竹筒の花立",
   "category": "名所",
   "caption": "吉良氏初期の当主、満義を弔う石塔",
@@ -9404,6 +9374,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:%E5%A4%A7%E8%91%89%E9%82%B8%E4%BB%98%E8%BF%91_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio_(1).jpg"
  },
  {
+  "file": "Sakushima-1_dot.png",
+  "name": "おひるねハウス（西尾市）",
+  "subject": "海辺に置かれた黒い格子状の箱型オブジェと人",
+  "category": "名所",
+  "caption": "佐久島の浜辺に立つ黒い格子の大きなアート作品。",
+  "license": "CC0",
+  "artist": "Evelyn-rose",
+  "source": "https://commons.wikimedia.org/wiki/File:Sakushima-1.jpg"
+ },
+ {
   "file": "天神の浜_愛知県西尾市_佐久島_-_panoramio_1__dot.png",
   "name": "佐久島 天神の浜",
   "subject": "石畳の護岸から望む海と遠くの小島",
@@ -9494,16 +9474,6 @@
   "source": "https://commons.wikimedia.org/wiki/File:%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_20250215_1310-1.jpg"
  },
  {
-  "file": "愛知県西尾市_20250215_1310-2_dot.png",
-  "name": "西尾の和菓子・お茶の店（屋号は「○○園」、読み取り不確か）",
-  "subject": "白壁と瓦ひさしの和風店舗、行灯看板、のぼり",
-  "category": "店舗",
-  "caption": "蔵風の外観が印象的な、抹茶の街・西尾の和菓子店",
-  "license": "CC BY-SA 4.0",
-  "artist": "円周率３パーセント",
-  "source": "https://commons.wikimedia.org/wiki/File:%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_20250215_1310-2.jpg"
- },
- {
   "file": "愛知県西尾市_20250215_1311_dot.png",
   "name": "東角園(西尾市の和菓子店)",
   "subject": "白壁の和風建築の店舗と東角園の看板、駐車場",
@@ -9512,6 +9482,16 @@
   "license": "CC BY-SA 4.0",
   "artist": "円周率３パーセント",
   "source": "https://commons.wikimedia.org/wiki/File:%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_20250215_1311.jpg"
+ },
+ {
+  "file": "愛知県西尾市_20250215_1310-2_dot.png",
+  "name": "東角園（西尾市）",
+  "subject": "白壁と瓦ひさしの和風店舗、行灯看板、のぼり",
+  "category": "店舗",
+  "caption": "蔵風の外観が印象的な、抹茶の街・西尾の和菓子店",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_20250215_1310-2.jpg"
  },
  {
   "file": "愛知県西尾市_20250215_1312-1_dot.png",
@@ -9525,7 +9505,7 @@
  },
  {
   "file": "愛知県西尾市_20250215_1312_dot.png",
-  "name": "ドミー（西尾市内の店舗）",
+  "name": "ドミー吉良店（西尾市）",
   "subject": "スーパー「ドミー」の建物と入荷口",
   "category": "店舗",
   "caption": "緑のロゴが目立つ東海地方のご当地スーパー",
@@ -10365,7 +10345,7 @@
  },
  {
   "file": "愛知県西尾市_佐久島_-_panoramio_19__dot.png",
-  "name": "佐久島のアート作品（黒い箱型の建築作品）",
+  "name": "おひるねハウス（西尾市）",
   "subject": "黒い木造の箱型建築と海辺",
   "category": "名所",
   "caption": "青空と海を背にした、黒い木格子の箱型オブジェ",
@@ -10852,6 +10832,26 @@
   "license": "CC BY-SA 3.0",
   "artist": "At by At",
   "source": "https://commons.wikimedia.org/wiki/File:%E8%A5%BF%E5%B0%BE%E5%B8%82%E7%AB%8B%E5%9B%B3%E6%9B%B8%E9%A4%A8%E3%81%8A%E3%82%82%E3%81%A1%E3%82%83%E9%A4%A8%EF%BC%88%E6%97%A7%E5%B2%A9%E7%80%AC%E6%96%87%E5%BA%AB%E5%85%90%E7%AB%A5%E9%A4%A8%EF%BC%89.jpg"
+ },
+ {
+  "file": "Sankuro_Ogasawara_bust_2022-01_ac_dot.png",
+  "name": "西尾市立図書館（小笠原三九郎の胸像）",
+  "subject": "黒い台座の上に立つ眼鏡の人物の銅像（胸像）と竹垣",
+  "category": "名所",
+  "caption": "竹垣に囲まれた台座の上にたたずむ緑青色の胸像",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Sankuro_Ogasawara_bust_2022-01_ac.jpg"
+ },
+ {
+  "file": "Sankuro_Ogasawara_bust_ac_2__dot.png",
+  "name": "西尾市立図書館（小笠原三九郎の胸像）",
+  "subject": "スーツ姿の人物の胸像と黒い御影石の台座、竹垣",
+  "category": "名所",
+  "caption": "レンガ造りの建物の前に立つ、石の台座に載った銅像の胸像。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Sankuro_Ogasawara_bust_ac_(2).jpg"
  },
  {
   "file": "西港_愛知県西尾市_佐久島_-_panoramio_1__dot.png",

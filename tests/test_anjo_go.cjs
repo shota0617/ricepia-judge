@@ -48,7 +48,7 @@ async function run() {
       await page.locator('#howtoOpen').tap();
       assert(await page.locator('#howto').isVisible());
       assert.deepEqual(await page.locator('#howto .howto-list span').allTextContents(), [
-        'スマホを かたむけるか、いきたい ほうを タップ しりん', 'キーボードなら 矢印キーで ころがるでね', '黄色い▼と 水色の 道しるべを たどって いこまい']);
+        'スマホを かたむけるか、いきたい ほうを タップ しりん', 'キーボードなら 矢印キーで ころがるでね', '黄色い▼と 水色の 道しるべを たどって いこまい', 'きそわんでも ええでね。じぶんの はやさで ころがりん']);
       const sheet = await page.locator('#sheet').boundingBox(), credit = await page.locator('.anjo-credit').boundingBox();
       assert(sheet.y + sheet.height <= credit.y + 1 && credit.y + credit.height <= height + 1, '案内と クレジットが 重ならない・はみ出さない');
       await page.locator('#howtoOk').tap();

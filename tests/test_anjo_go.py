@@ -81,7 +81,7 @@ process.stdout.write(JSON.stringify({ hero: L.hero, said: [L.loading, L.goal('�
         assert not FIRST_PERSON.search(line), f"一人称が ある：{line}"
     # ページに はじめから 書いて ある 文（読みこみ中・あそびかた）も 同じ セリフ
     page = (ROOT / "anjo-go.html").read_text(encoding="utf-8")
-    for line in lines["said"][:1] + lines["said"][-3:]:
+    for line in lines["said"][:1] + lines["said"][-4:]:
         assert line in page, line
     game = (EDITION / "game.js").read_text(encoding="utf-8")
     assert not re.search(r"textContent = [`'][^`']*[ぁ-ん]", game), "game.js に セリフを じかに 書かない（lines.js に 置く）"
@@ -92,3 +92,12 @@ def test_photodot_frame_starts_empty():
     overlay = (EDITION / "photodots.js").read_text(encoding="utf-8")
     assert "'anjo-go/'" in overlay and "!== 'anjo'" in overlay and "（安城市）" in overlay
     assert "okazaki" not in overlay and "岡崎" not in overlay
+
+
+def test_no_competition_is_stated_and_not_built():
+    # 参考メモ（docs/game-dev-notes-shincode.md）から：のんびり・平和・競わない を 表に 出す。順位・点数・時間制限は 作らない
+    page = (ROOT / "anjo-go.html").read_text(encoding="utf-8")
+    assert "だれとも競いません" in page and "きそわんでも ええでね" in page
+    for name in ("game.js", "lines.js"):
+        text = (EDITION / name).read_text(encoding="utf-8")
+        assert not re.search(r"ランキング|順位|スコア|タイム|制限時間|points", text), name

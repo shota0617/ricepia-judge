@@ -9,6 +9,16 @@ ricepia.jp（さくらのレンタルサーバ）の `www/index.html` に、に�
 | `current.html` | 公開中のトップページを保存したもの（`.github/workflows/ricepia-jp-snapshot.yml` が保存） |
 | `index.html` | `current.html` にお知らせ欄を入れた案（`python3 tools/build-ricepia-jp.py` で作る）。確認用で、手でアップロードするときはこれを使う |
 
+## いまの作り（2026-12-01 から）
+
+公開中のトップページは、ゲームの紹介が「らいすぴあのゲーム」の欄（`<!-- games-compact:start` 〜 `games-compact:end -->`。にしおさんぽGO のカード1枚。2026-11-29 店主決定）になっている。
+`tools/build-ricepia-jp.py` は、その欄の にしおさんぽGO のカードのすぐ下に `games-city.html`（あんじょうさんぽGO・へきなんさんぽGO のカード。2026-12-01 店主「安城碧南も公開」）を入れる。ほかの所は変えない。
+欄の形が変わっているときは、何も書かずに止まる。上の表の `game-section.html`・`tractor-section.html`（前の大きなお知らせ欄）は、もう入れない（ファイルは残してある）。`current.html` は古い写しで、いまの作りとは合わない。
+
+3枚とも、名前は各版のタイトルロゴ、カードの右がわ（名前・説明・「あそぶ」）は各版のメインカラーで ぬる（西尾＝緑 #2f5d3a、安城＝稲穂のこがね色 #e6ad2e、碧南＝海のあお #1d5f8f。2026-12-01 店主「西尾散歩もタイトルロゴを。それぞれメインカラーを」「メインカラーはっきりつける」）。にしおさんぽGO のカード（欄の 1枚め）は、道具が `games-nishio.html` に まるごと 置きかえる（絵と「あそぶ」の行き先は 変えない）。
+
+カードの絵は go.ricepia.jp の `anjo-go/shots/play.webp`・`hekinan-go/shots/play.webp`。カードだけ消すときは、`<!-- games-city:start` から `<!-- games-city:end -->` までを消す。
+
 ## GitHub Actions でアップロードする
 
 `.github/workflows/ricepia-jp.yml` が FTPS でつなぎます。シークレット `SAKURA_FTP_SERVER`・`SAKURA_FTP_USER`・`SAKURA_FTP_PASSWORD` が必要です。
@@ -34,6 +44,9 @@ ricepia.jp（さくらのレンタルサーバ）の `www/index.html` に、に�
 サーバーの `www/index.html.bak-日時` を `www/index.html` に名前を戻します。お知らせ欄だけ消すときは、`<!-- nishio-go:start` から `<!-- nishio-go:end -->` まで（トラクターは `<!-- tractor:start` から `<!-- tractor:end -->` まで）を消します。
 
 ## 記録
+
+- 2026-12-01 14:33：「らいすぴあのゲーム」の欄に、あんじょうさんぽGO・へきなんさんぽGO のカード（タイトルロゴ入り）を入れてアップロード（元のファイルは `www/index.html.bak-20261201-143314`）。店主が 国外IPアドレスフィルタを一時的に無効にし、作業ブランチの `deploy.txt` で GitHub Actions を手で動かした（run 46583631323。main には `deploy.txt` を入れていない）
+- 2026-12-01 15:43：3枚のカードを、タイトルロゴ（西尾も）と各版のメインカラー（カードの右がわを ぬる）にしてアップロード（元のファイルは `www/index.html.bak-20261201-154339`。run 46592546275）。その前の 15:27 の実行（run 46590512182）は、国外IPアドレスフィルタが有効で FTP につながらず、何も変えずに止まった
 
 - 2026-10-16 17:03：お知らせ欄を入れてアップロード（元のファイルは `www/index.html.bak-20261016-170334`）。アップロード後は `deploy.txt` を消してある（ふだんはフィルタを有効にしておくので、確認だけの実行で FTP につながらなくても失敗にしない）。
 - 2026-10-22 14:04：お知らせ欄を「スマホを傾けて、お米を転がすゲーム。」に書きかえてアップロード（元のファイルは `www/index.html.bak-20261022-140428`）。国外IPアドレスフィルタを一時的に無効にし、作業ブランチに `deploy.txt` を置いて GitHub Actions を手で動かした（main には `deploy.txt` を入れていない）。終わったらフィルタを有効に戻す

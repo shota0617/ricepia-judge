@@ -50,6 +50,9 @@
     }
     return cs;
   }
+  // 同じ名前の座標が ほぼ同じ点（約50m以内）だけなら 1つの施設。近くに同名の別施設（久麻久神社と久麻久神社（熊味町）など）が
+  // まざっているクラスタは 1つの施設とみなさない
+  const isOneSite = cl => cl.every(c => Math.abs(c[0] - cl[0][0]) < 0.0005 && Math.abs(c[1] - cl[0][1]) < 0.0005);
   const NISHI_B = [34.70, 34.935, 136.99, 137.19];   // 西尾市の およその範囲（緯度・経度の順）
   const inNishio = (lat, lng) => lat >= NISHI_B[0] && lat <= NISHI_B[1] && lng >= NISHI_B[2] && lng <= NISHI_B[3];
   const OTHER_CITY = /西尾市外|刈谷市|半田市|安城市|岡崎市|幸田町|蒲郡市|知立市|碧南市|高浜市|西尾市ではない/;
@@ -177,11 +180,12 @@
       // 包含での照合：地名が写真の名前の中にある（名鉄西尾駅東口 → 名鉄西尾駅）／写真の名前が地名の中にある
       const c = coreOf(name);
       const hits = new Map();
+      const oneSite = new Map();   // 候補の座標 → その名前の座標が 1つの施設にまとまっているか
       for (const [k, coords] of places) {
         // 4文字以上の地名に加え、3文字の駅名（福地駅・米津駅など）も候補にする
         if (((k.length >= 4) || (k.length >= 3 && k.endsWith('駅'))) && !GENERIC.has(k) && c.includes(k)) {
           const cs = clusterOf(coords);
-          if (cs.length === 1) hits.set(k, cs[0][0]);
+          if (cs.length === 1) { hits.set(k, cs[0][0]); oneSite.set(cs[0][0], isOneSite(cs[0])); }
         }
       }
       if (!hits.size && c.length >= 4) {
@@ -189,7 +193,7 @@
         for (const k of places.keys()) if (k.includes(c)) containing.push(k);
         if (containing.length <= 3) for (const k of containing) {   // 大きな組織名（JA西三河など）は 施設を決めない
           const cs = clusterOf(places.get(k));
-          if (cs.length === 1) hits.set(k, cs[0][0]);
+          if (cs.length === 1) { hits.set(k, cs[0][0]); oneSite.set(cs[0][0], isOneSite(cs[0])); }
         }
       }
       if (hits.size) {
@@ -199,7 +203,7 @@
         if (new Set(winners.map(([, p]) => p[0] + ',' + p[1])).size === 1) {
           const [k, place] = winners[0];
           if (!(claimsNishio(name) && !inNishio(place[0], place[1]))) {
-            matched.set(it.file, { name, key: k, lat: place[0], lng: place[1], method: 'contain' });
+            matched.set(it.file, { name, key: k, lat: place[0], lng: place[1], method: 'contain', spot: place[2] === 0 && oneSite.get(place) === true });
           } else blocked.add(it.file);
         } else blocked.add(it.file);
       }
@@ -233,6 +237,9 @@
     for (const fs of groups.values()) {
       if (fs.length < 2) continue;
       const hints = new Set(fs.map(f => bracketsOf(nameOfFile.get(f)).filter(h => h.includes('町')).join('|')));
+      // 名所（spots.json）の名前で決まり、その名前の座標が1つの施設にまとまっている写真は、地区の記載がないだけでは別の場所とみなさない（寺津八幡社の拝殿など）。
+      // 記載のある地区が2つ以上に割れたときは、これまでどおり置かない
+      if (fs.every(f => matched.get(f).spot)) hints.delete('');
       if (hints.size > 1) for (const f of fs) reject2.add(f);
     }
     for (const f of reject2) matched.delete(f);

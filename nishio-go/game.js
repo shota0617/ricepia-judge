@@ -3467,7 +3467,7 @@ function renderLog() {
   renderPhotoQuiz();
   renderDayStamps();
   const jOk = featuredToday();   // ミニゲームは、きょう名所でチェックインしたら
-  $('jumpBtn').disabled = !jOk;
+  $('jumpBtn').style.opacity = jOk ? '' : '0.55';   // 無効にはしない（押すと openJump が案内を出す）。色だけ薄くする
   $('jumpNote').textContent = jOk ? 'コインを集めて西尾城の旗をめざそう（ごほうびは1日1回）' : '名所（注目スポット）でチェックインすると、その日あそべます';
   renderTomorrow();
   renderKoroRec();

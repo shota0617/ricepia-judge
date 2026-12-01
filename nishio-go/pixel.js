@@ -3796,7 +3796,10 @@ const roll = { d: 0, last: null, lastK: null, ang: 0, av: 0, side: 0, sq: 0, sqv
     riceBallInit(cut(0, 0));
     riceSprites.ready = true; setHeroMarker(); dirty = true;
   };
-  img.onerror = () => { riceSprites.failed = true; };   // サイクル202：お米の 絵が 読めなくても 地図は 動く（前からの 絵で 進む）。曲の 解禁（game.js の mapUp）を この絵の 成功に たよらせない
+  img.onerror = () => {   // サイクル202：お米の 絵が 読めなくても 地図は 動く（前からの 絵で 進む）。曲の 解禁（game.js の mapUp）を この絵の 成功に たよらせない
+    if (!riceSprites.retried) { riceSprites.retried = true; img.src = 'nishio-go/art/rice.png?retry=1'; return; }   // ただし 1回だけ 読み直す（回線の 一瞬の 失敗で、その回ずっと 主人公が 人型の 仮の姿に ならないように。2026-12-01 店主の 実機で 発生）
+    riceSprites.failed = true;
+  };
   img.src = 'nishio-go/art/rice.png';
 })();
 // 丸く見せる：お米を 画面の 細かさで 回し、光を いつも左上から当てなおす（つぶを たまごの形とみて、点ごとに 面の向きを出す）。

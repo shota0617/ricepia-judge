@@ -13142,5 +13142,105 @@
   "license": "公共データ利用規約（第1.0版）",
   "artist": "国土地理院",
   "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/16/57725/26006.jpg"
+ },
+ {
+  "file": "51977_dot.png",
+  "name": "西尾駅東駅前広場",
+  "subject": "線路の東にひらける西尾駅前",
+  "category": "風景",
+  "caption": "斜めに走る線路と建物の間に、駅東側の広場と車の乗り入れるロータリーが並ぶ。（国土地理院「電子国土基本図（オルソ画像）」の空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/17/115437/51977.jpg"
+ },
+ {
+  "file": "52010_dot.png",
+  "name": "名鉄東幡豆駅",
+  "subject": "東幡豆駅と線路沿いの家並み",
+  "category": "風景",
+  "caption": "まちを横切る線路に沿って細いホームが伸び、道路が画面の右手で線路に交わる。（国土地理院「電子国土基本図（オルソ画像）」の空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/17/115469/52010.jpg"
+ },
+ {
+  "file": "103938_dot.png",
+  "name": "桜町公園",
+  "subject": "住宅に囲まれた三角形の桜町公園",
+  "category": "風景",
+  "caption": "木々に囲まれた砂色の広場が細い三角形を描き、南側の道に沿って家が並ぶ。（国土地理院「電子国土基本図（オルソ画像）」の空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230875/103938.jpg"
+ },
+ {
+  "file": "103940_dot.png",
+  "name": "戸ケ崎公園",
+  "subject": "戸ケ崎公園の広場と南の住宅街",
+  "category": "風景",
+  "caption": "木々の縁取りをたどると、広場の南側に道が続き、向かいには住宅が並んでいる。（国土地理院「電子国土基本図（オルソ画像）」の空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230879/103940.jpg"
+ },
+ {
+  "file": "akAPgnhAIal0EovoUrQy2UF21TDxBpfLSHjxzPOl_dot.png",
+  "name": "西尾市歴史公園",
+  "subject": "西尾市歴史公園の木戸越しに見る櫓と紅葉",
+  "category": "名所",
+  "caption": "竹垣の木戸越しに櫓が見え、その脇に赤く色づいたカエデが広がる。 西尾市フォトギャラリー「歴史公園＿秋＿紅葉 (3)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13753"
+ },
+ {
+  "file": "nlx5HFK7S7ClTAXPCCxamKlHVZ2h5oLWT5k4LJG1_dot.png",
+  "name": "西尾市歴史公園",
+  "subject": "春の西尾市歴史公園に並ぶ桜と時計塔と櫓",
+  "category": "名所",
+  "caption": "桜を挟んで左に瓦屋根の櫓、右に時計塔が立つ。手前の園路には花見の人が行き交う。 西尾市フォトギャラリー「歴史公園＿春＿桜  (7)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13758"
+ },
+ {
+  "file": "FH4FVmb2lAuoBbebMT2VBUusONKFU0b2CYuo9KyA_dot.png",
+  "name": "一色大提灯祭り（西尾市一色町・諏訪神社境内）",
+  "subject": "夜の一色大提灯祭りの提灯列と見物客",
+  "category": "名所",
+  "caption": "夜の境内に大提灯が並び、手前には「宮前中」と書かれた二張り、その下には見物客の姿が見える。 西尾市フォトギャラリー「三河一色大提灯祭り (2)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13741"
+ },
+ {
+  "file": "104004_dot.png",
+  "name": "築籠神社",
+  "subject": "一色の田んぼに囲まれた築籠神社",
+  "category": "風景",
+  "caption": "田んぼの真ん中に、木々に縁取られた築籠神社の境内がある。南側では、農道が境内の角に集まっている。（出典：国土地理院「電子国土基本図（オルソ画像）」をもとにドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230861/104004.jpg"
+ },
+ {
+  "file": "52007_dot.png",
+  "name": "吉田神社",
+  "subject": "吉良町の畑と町並みに囲まれた吉田神社",
+  "category": "風景",
+  "caption": "畑と家並みが出会うところに、吉田神社の木々がまとまって見える。すぐ北には、線を引いた四角いコートが並ぶ。（出典：国土地理院「電子国土基本図（オルソ画像）」をもとにドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/17/115439/52007.jpg"
+ },
+ {
+  "file": "52013_dot.png",
+  "name": "寺部海水浴場",
+  "subject": "寺部海水浴場の砂浜と海沿いのグラウンド",
+  "category": "風景",
+  "caption": "寺部の海辺では、野球場などのグラウンドのすぐ南に砂浜が広がる。細い海沿いの道が、砂浜に沿ってゆるく曲がっている。（出典：国土地理院「電子国土基本図（オルソ画像）」をもとにドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/17/115463/52013.jpg"
  }
 ]

@@ -3796,7 +3796,10 @@ const roll = { d: 0, last: null, lastK: null, ang: 0, av: 0, side: 0, sq: 0, sqv
     riceBallInit(cut(0, 0));
     riceSprites.ready = true; setHeroMarker(); dirty = true;
   };
-  img.onerror = () => { riceSprites.failed = true; };
+  img.onerror = () => {
+    if (!riceSprites.retried) { riceSprites.retried = true; img.src = 'nishio-go/art/rice.png?retry=1'; return; }
+    riceSprites.failed = true;
+  };
   img.src = 'nishio-go/art/rice.png';
 })();
 

@@ -1,5 +1,10 @@
 body {
   --tabs-h: 28px;
+  --fuji: #5a4083;
+  --fuji-dark: #382751;
+  --fuji-pale: #f3eff9;
+  --green: var(--fuji);
+  --bg: var(--fuji-pale);
 }
 
 .bar h1 {
@@ -42,7 +47,32 @@ body {
   inset: auto 0 0;
   z-index: 3;
   padding: 4px 6px calc(4px + var(--safe-b));
-  background: #f7efdc;
+  background: var(--fuji-pale);
   text-align: center;
   font-size: 10px;
+}
+
+body.px #sheet {
+  background: var(--fuji-dark);
+  border-color: #d6c8e8;
+}
+
+.howto-box {
+  border-color: var(--fuji);
+}
+
+.howto-box h2,
+.okazaki-credit a {
+  color: var(--fuji);
+}
+
+.howto-box .btn.big {
+  background: var(--fuji);
+  box-shadow: 0 3px 0 var(--fuji-dark);
+}
+
+#pxTilt {
+  background: radial-gradient(circle at 50% 35%, #7856a1, var(--fuji-dark));
+  border-color: var(--fuji-pale);
+  box-shadow: 0 0 0 2px #bba6d4, 0 3px 8px rgba(0, 0, 0, .35);
 }

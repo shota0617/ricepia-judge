@@ -8,6 +8,7 @@ photodots.json の名前・分類・説明を直したら、これでページ�
 """
 import html
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -23,7 +24,7 @@ figure{margin:0;background:#fff;border-radius:8px;padding:8px}
 img{width:100%;height:auto;border-radius:4px}figcaption{font-size:12px;margin-top:4px}</style>
 </head><body>
 <h1>📷 写真ドット一覧（{count}枚）</h1>
-<p>西尾の写真から作ったドット絵。にしおさんぽGOの「西尾ドット絵帳」で見られます。写真の出典・ライセンスは各ドット絵の元データ（Wikimedia Commons）に帰属します。</p>
+<p>西尾の写真から作ったドット絵。にしおさんぽGOの「西尾ドット絵帳」で見られます。各写真の作者とライセンスは「原写真」から確認できます。</p>
 <div class="grid">
 """
 # dotlike.js：写真ドットの いいね（♡）。一覧を 作りなおしても ボタンが 付いた ままに なる ように、ここで 読みこむ
@@ -32,11 +33,29 @@ TAIL = "</div>\n<script defer src=\"dotlike.js\"></script>\n</body></html>\n"
 
 def render(photos):
     e = html.escape
-    rows = [
-        '<figure><img src="photodots/%s" alt="%s" loading="lazy"><figcaption><b>%s</b><br>%s<br><small>%s</small></figcaption></figure>\n'
-        % (e(p["file"]), e(p["name"]), e(p["name"]), e(p["category"]), e(p["caption"]))
-        for p in photos
-    ]
+    rows = []
+    for p in photos:
+        credit = ""
+        source = p.get("source", "")
+        if source.startswith(("https://", "http://")):
+            parts = [f'<a href="{e(source)}">原写真</a>']
+            if p.get("artist"):
+                parts.append(e(p["artist"]))
+            license_name = p.get("license", "")
+            cc = re.fullmatch(r"CC (BY(?:-SA)?) (2\.0|3\.0|4\.0)", license_name)
+            if cc:
+                url = f"https://creativecommons.org/licenses/{cc[1].lower()}/{cc[2]}/"
+                parts.append(f'<a href="{url}">{e(license_name)}</a>')
+            elif license_name == "CC0":
+                parts.append('<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>')
+            elif license_name:
+                parts.append(e(license_name))
+            credit = "<br><small>" + " · ".join(parts) + "</small>"
+        rows.append(
+            f'<figure><img src="photodots/{e(p["file"])}" alt="{e(p["name"])}" loading="lazy">'
+            f'<figcaption><b>{e(p["name"])}</b><br>{e(p["category"])}<br>'
+            f'<small>{e(p["caption"])}</small>{credit}</figcaption></figure>\n'
+        )
     return HEAD.replace("{count}", str(len(photos))) + "".join(rows) + TAIL
 
 

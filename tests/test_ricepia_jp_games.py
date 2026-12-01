@@ -1,0 +1,64 @@
+"""ricepia.jp の「らいすぴあのゲーム」の 欄に、安城・碧南の カードを 入れる 道具（tools/build-ricepia-jp.py）。
+
+- にしおさんぽGO の カードの すぐ 下に 2枚 入る。ほかの 所は 1文字も 変えない。何度 動かしても 同じ
+- 前の 大きな お知らせ欄（にしおさんぽGO・トラクター）は 入れない（2026-11-29 に 紹介から 外した）
+- 欄の 形が ちがう ページでは、何も 書かずに 止まる
+"""
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+TOOL = ROOT / "tools" / "build-ricepia-jp.py"
+PAGE = """<html><body>
+<h1>らいすぴあ</h1>
+<!-- games-compact:start ゲームの紹介 -->
+<section id="games" class="section rp-games">
+  <div class="rp-games__inner section-inner">
+    <article class="rp-games__card">
+      <img src="games_nishio_play.webp" alt="にしおさんぽGOのプレイ画面">
+      <div class="rp-games__body"><h3 class="rp-games__name">にしおさんぽGO</h3></div>
+    </article>
+  </div>
+</section>
+<!-- games-compact:end -->
+<!-- ▼ 動画コーナー（ここから） -->
+<p>つづき</p>
+</body></html>
+"""
+
+
+def build(tmp_path, page):
+    src, out = tmp_path / "in.html", tmp_path / "out.html"
+    src.write_text(page, encoding="utf-8", newline="")
+    done = subprocess.run([sys.executable, str(TOOL), str(src), str(out)], capture_output=True, text=True)
+    return done, (out.read_text(encoding="utf-8") if out.exists() else None)
+
+
+def test_city_cards_go_right_under_the_nishio_card(tmp_path):
+    done, html = build(tmp_path, PAGE)
+    assert done.returncode == 0, done.stderr
+    cards = (ROOT / "ricepia-jp" / "games-city.html").read_text(encoding="utf-8").strip("\n")
+    assert html == PAGE.replace("  </div>\n</section>\n<!-- games-compact:end -->", cards + "\n  </div>\n</section>\n<!-- games-compact:end -->")
+    assert html.count('class="rp-games__card"') == 3
+    assert html.index("にしおさんぽGO</h3>") < html.index("あんじょうさんぽGO</h3>") < html.index("へきなんさんぽGO</h3>") < html.index("games-compact:end")
+    assert "nishio-go:start" not in html and "tractor:start" not in html
+    again, html2 = build(tmp_path, html)
+    assert again.returncode == 0 and html2 == html, "2回めで 中身が 変わる"
+
+
+def test_cards_link_to_the_two_editions():
+    cards = (ROOT / "ricepia-jp" / "games-city.html").read_text(encoding="utf-8")
+    for city in ("anjo", "hekinan"):
+        assert f'href="https://go.ricepia.jp/{city}-go.html?utm_source=ricepia.jp&amp;utm_medium=referral&amp;utm_campaign=homepage"' in cards
+        assert f'src="https://go.ricepia.jp/{city}-go/shots/play.webp"' in cards
+        assert (ROOT / f"{city}-go" / "shots" / "play.webp").is_file()
+        assert (ROOT / f"{city}-go.html").is_file()
+
+
+def test_stops_when_the_games_section_is_different(tmp_path):
+    for page in (PAGE.replace("games-compact", "games-wide"),
+                 PAGE.replace("</article>\n  </div>", "</article>\n    <article class=\"rp-games__card\"><h3>べつの ゲーム</h3></article>\n  </div>")):
+        done, html = build(tmp_path, page)
+        assert done.returncode != 0 and html is None
+        (tmp_path / "out.html").unlink(missing_ok=True)

@@ -9,6 +9,14 @@ ricepia.jp（さくらのレンタルサーバ）の `www/index.html` に、に�
 | `current.html` | 公開中のトップページを保存したもの（`.github/workflows/ricepia-jp-snapshot.yml` が保存） |
 | `index.html` | `current.html` にお知らせ欄を入れた案（`python3 tools/build-ricepia-jp.py` で作る）。確認用で、手でアップロードするときはこれを使う |
 
+## いまの作り（2026-12-01 から）
+
+公開中のトップページは、ゲームの紹介が「らいすぴあのゲーム」の欄（`<!-- games-compact:start` 〜 `games-compact:end -->`。にしおさんぽGO のカード1枚。2026-11-29 店主決定）になっている。
+`tools/build-ricepia-jp.py` は、その欄の にしおさんぽGO のカードのすぐ下に `games-city.html`（あんじょうさんぽGO・へきなんさんぽGO のカード。2026-12-01 店主「安城碧南も公開」）を入れる。ほかの所は変えない。
+欄の形が変わっているときは、何も書かずに止まる。上の表の `game-section.html`・`tractor-section.html`（前の大きなお知らせ欄）は、もう入れない（ファイルは残してある）。`current.html` は古い写しで、いまの作りとは合わない。
+
+カードの絵は go.ricepia.jp の `anjo-go/shots/play.webp`・`hekinan-go/shots/play.webp`。カードだけ消すときは、`<!-- games-city:start` から `<!-- games-city:end -->` までを消す。
+
 ## GitHub Actions でアップロードする
 
 `.github/workflows/ricepia-jp.yml` が FTPS でつなぎます。シークレット `SAKURA_FTP_SERVER`・`SAKURA_FTP_USER`・`SAKURA_FTP_PASSWORD` が必要です。

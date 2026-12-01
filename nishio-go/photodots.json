@@ -590,46 +590,6 @@
   "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260709_1456b.jpg"
  },
  {
-  "file": "Aichi_Nishio_c20260709_1456c_dot.png",
-  "name": "名鉄西尾線または蒲郡線の駅(西尾市内の駅と推定、駅名は不明)",
-  "subject": "名鉄の緑色の電車(普通 蒲郡行き)と駅ホーム",
-  "category": "乗り物",
-  "caption": "緑のレトロな電車が停まる、のどかなローカル駅の風景",
-  "license": "CC BY-SA 4.0",
-  "artist": "円周率３パーセント",
-  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260709_1456c.jpg"
- },
- {
-  "file": "Aichi_Nishio_c20260709_1456d_dot.png",
-  "name": "名鉄蒲郡線の駅(西尾市内と推定、駅名は不明)",
-  "subject": "緑色の電車の正面アップ(普通 蒲郡 ワンマン表示)",
-  "category": "乗り物",
-  "caption": "丸いライトと2トーンの緑が目を引く電車の顔",
-  "license": "CC BY-SA 4.0",
-  "artist": "円周率３パーセント",
-  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260709_1456d.jpg"
- },
- {
-  "file": "Aichi_Nishio_c20260709_1456e_dot.png",
-  "name": "名鉄蒲郡線の駅(西尾市内と推定、駅名は不明)",
-  "subject": "緑色の電車の正面アップ(普通 蒲郡 ワンマン表示)",
-  "category": "乗り物",
-  "caption": "ほぼ同じ構図の電車の顔。形がシンプルで絵にしやすい",
-  "license": "CC BY-SA 4.0",
-  "artist": "円周率３パーセント",
-  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260709_1456e.jpg"
- },
- {
-  "file": "Aichi_Nishio_c20260709_1456f_dot.png",
-  "name": "名鉄蒲郡線の駅(西尾市内と推定、駅名は不明)",
-  "subject": "緑色の電車の斜め前からの全体像(車両番号8200付近)",
-  "category": "乗り物",
-  "caption": "ホームに停車中の緑の電車。編成の長さまで伝わる一枚",
-  "license": "CC BY-SA 4.0",
-  "artist": "円周率３パーセント",
-  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260709_1456f.jpg"
- },
- {
   "file": "Aichi_Nishio_c20260709_1457a_dot.png",
   "name": "名鉄西尾線・蒲郡線の車内（ワンマン運転の車両）",
   "subject": "電車内の自動両替器付き運賃箱",
@@ -951,8 +911,8 @@
  },
  {
   "file": "Akabane_Betsuin_Shinsen-ji_ac_1__dot.png",
-  "name": "赤羽別院 親鸞寺(西尾市)",
-  "subject": "寺の本堂と、「親鸞寺」と刻まれた左右一対の石灯籠",
+  "name": "赤羽別院親宣寺（本堂）",
+  "subject": "石灯籠と赤羽別院親宣寺の本堂",
   "category": "名所",
   "caption": "緑の瓦屋根の本堂と石灯籠が並ぶ静かな寺",
   "license": "CC BY-SA 4.0",
@@ -961,7 +921,7 @@
  },
  {
   "file": "Akabane_Betsuin_Shinsen-ji_ac_2__dot.png",
-  "name": "真宗寺 赤羽別院(西尾市)",
+  "name": "赤羽別院親宣寺（山門）",
   "subject": "二層の楼門(山門)",
   "category": "名所",
   "caption": "重厚な瓦屋根が二重に重なる、赤羽別院の堂々たる山門",
@@ -1571,8 +1531,8 @@
  },
  {
   "file": "Enshin-ji_Nishio_2025-10_ac_1__dot.png",
-  "name": "円心寺（西尾市）",
-  "subject": "円心寺の本堂（瓦屋根の寺院建築と銀杏の木）",
+  "name": "縁心寺（西尾市）",
+  "subject": "縁心寺の本堂（瓦屋根の寺院建築と銀杏の木）",
   "category": "名所",
   "caption": "青空に映える重厚な瓦屋根の本堂。右手のイチョウが目印。",
   "license": "CC BY-SA 4.0",
@@ -1581,8 +1541,8 @@
  },
  {
   "file": "Enshin-ji_Nishio_2025-10_ac_2__dot.png",
-  "name": "円心寺 山門（西尾市）",
-  "subject": "円心寺の山門（木造の門と石碑、地蔵像）",
+  "name": "縁心寺（山門）",
+  "subject": "縁心寺の山門（木造の門と石碑、地蔵像）",
   "category": "名所",
   "caption": "反りのある屋根と太い柱が印象的な木造の山門。",
   "license": "CC BY-SA 4.0",
@@ -1930,16 +1890,6 @@
   "source": "https://commons.wikimedia.org/wiki/File:Fukatsu-Nishio-Honten.jpg"
  },
  {
-  "file": "Fukujo-ji_Nishio_2026-06_ac_1__dot.png",
-  "name": "福成寺（西尾市）",
-  "subject": "入母屋造の本堂（正面）。瓦屋根と木造の柱、前に石段",
-  "category": "名所",
-  "caption": "どっしりした瓦屋根が目を引く福成寺の本堂。",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Fukujo-ji_Nishio_2026-06_ac_(1).jpg"
- },
- {
   "file": "Fukujo-ji_Nishio_2026-06_ac_2__dot.png",
   "name": "福浄寺（西尾市）の鐘楼",
   "subject": "寺の境内にある木造の鐘楼（瓦屋根）と、背後の墓地",
@@ -1950,8 +1900,18 @@
   "source": "https://commons.wikimedia.org/wiki/File:Fukujo-ji_Nishio_2026-06_ac_(2).jpg"
  },
  {
+  "file": "Fukujo-ji_Nishio_2026-06_ac_1__dot.png",
+  "name": "福浄寺（本堂）",
+  "subject": "入母屋造の本堂（正面）。瓦屋根と木造の柱、前に石段",
+  "category": "名所",
+  "caption": "どっしりした瓦屋根が目を引く福浄寺の本堂。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Fukujo-ji_Nishio_2026-06_ac_(1).jpg"
+ },
+ {
   "file": "Fukujo-ji_Nishio_bell_2026-06_ac_2__dot.png",
-  "name": "福净寺（西尾市）の鐘楼",
+  "name": "福浄寺（梵鐘）",
   "subject": "鐘楼の梵鐘（銘文入り）",
   "category": "名所",
   "caption": "「南無阿弥陀仏」の文字と昭和の銘が刻まれた梵鐘。緑青の色合いが特徴的。",
@@ -1961,7 +1921,7 @@
  },
  {
   "file": "Fukujo-ji_Nishio_bell_2026-06_ac_4__dot.png",
-  "name": "福净寺（西尾市）の鐘楼",
+  "name": "福浄寺（梵鐘）",
   "subject": "鐘楼の梵鐘と撞木",
   "category": "名所",
   "caption": "撞木と撞座の蓮華文が写る梵鐘。シルエットがはっきりしている。",
@@ -2071,7 +2031,7 @@
  },
  {
   "file": "Genku-in_Nishio_bell_2025-10_ac_1__dot.png",
-  "name": "源空院（西尾市）の梵鐘",
+  "name": "源空院（西尾市）",
   "subject": "青緑色の緑青がふいた梵鐘（乳、蓮の模様、撞座、銘文）",
   "category": "名所",
   "caption": "緑青をまとった素朴な梵鐘。蓮の文様と撞座が目を引く。",
@@ -2081,7 +2041,7 @@
  },
  {
   "file": "Genku-in_Nishio_bell_2025-10_ac_2__dot.png",
-  "name": "西尾市 見性山 玄空院の梵鐘",
+  "name": "源空院（西尾市）",
   "subject": "寺の鐘楼に吊るされた青銅製の梵鐘（乳と銘文入り）",
   "category": "名所",
   "caption": "緑青をまとった古い釣鐘。乳と帯の模様がくっきり",
@@ -2091,7 +2051,7 @@
  },
  {
   "file": "Genku-in_Nishio_bell_2025-10_ac_3__dot.png",
-  "name": "西尾市 玄空院の梵鐘",
+  "name": "源空院（西尾市）",
   "subject": "鐘楼の梵鐘と撞木、撞座の蓮華文",
   "category": "名所",
   "caption": "撞座の花模様と「諸行無常」の文字が見える鐘",
@@ -2101,7 +2061,7 @@
  },
  {
   "file": "Genku-in_Nishio_bell_2025-10_ac_4__dot.png",
-  "name": "西尾市 玄空院の梵鐘",
+  "name": "源空院（西尾市）",
   "subject": "梵鐘と「南無阿弥陀仏」の銘、撞木、庭の石灯籠",
   "category": "名所",
   "caption": "南無阿弥陀仏の文字が刻まれた緑青の釣鐘",
@@ -2290,16 +2250,6 @@
   "source": "https://commons.wikimedia.org/wiki/File:Happy-Science-Nishio.jpg"
  },
  {
-  "file": "Hazu-jinja_Nishio_haiden_dot.png",
-  "name": "西尾市 羽豆神社 拝殿",
-  "subject": "瓦屋根の拝殿、石灯籠、玉垣、正面へ続く石畳の参道",
-  "category": "名所",
-  "caption": "石灯籠が並ぶ参道の先にある、羽豆神社の拝殿",
-  "license": "CC0",
-  "artist": "Saigen Jiro",
-  "source": "https://commons.wikimedia.org/wiki/File:Hazu-jinja_(Nishio),_haiden.jpg"
- },
- {
   "file": "Hazu-jinja_Nishio_torii_dot.png",
   "name": "幡頭神社（西尾市）",
   "subject": "石造りの鳥居と社号標、松並木の参道",
@@ -2310,16 +2260,6 @@
   "source": "https://commons.wikimedia.org/wiki/File:Hazu-jinja_(Nishio),_torii.jpg"
  },
  {
-  "file": "Hazu_shrine1_dot.png",
-  "name": "羽豆神社（西尾市吉良町／幡豆町の羽豆岬周辺ではなく幡豆の神社）",
-  "subject": "社殿と石灯籠が並ぶ神社の境内",
-  "category": "名所",
-  "caption": "石灯籠と玉垣が並ぶ幡豆神社の正面参道と拝殿",
-  "license": "CC BY-SA 4.0",
-  "artist": "Bariston",
-  "source": "https://commons.wikimedia.org/wiki/File:Hazu_shrine1.jpg"
- },
- {
   "file": "Hazu_shrine3_dot.png",
   "name": "幡頭神社（西尾市幡豆地区）",
   "subject": "石の鳥居と社号標「式内 幡頭神社」、松並木の参道",
@@ -2328,6 +2268,26 @@
   "license": "CC BY-SA 4.0",
   "artist": "Bariston",
   "source": "https://commons.wikimedia.org/wiki/File:Hazu_shrine3.jpg"
+ },
+ {
+  "file": "Hazu-jinja_Nishio_haiden_dot.png",
+  "name": "幡頭神社（西尾市）",
+  "subject": "瓦屋根の拝殿、石灯籠、玉垣、正面へ続く石畳の参道",
+  "category": "名所",
+  "caption": "石灯籠が並ぶ参道の先にある、幡頭神社の拝殿",
+  "license": "CC0",
+  "artist": "Saigen Jiro",
+  "source": "https://commons.wikimedia.org/wiki/File:Hazu-jinja_(Nishio),_haiden.jpg"
+ },
+ {
+  "file": "Hazu_shrine1_dot.png",
+  "name": "幡頭神社（西尾市）",
+  "subject": "社殿と石灯籠が並ぶ神社の境内",
+  "category": "名所",
+  "caption": "石灯籠と玉垣が並ぶ幡頭神社の正面参道と拝殿",
+  "license": "CC BY-SA 4.0",
+  "artist": "Bariston",
+  "source": "https://commons.wikimedia.org/wiki/File:Hazu_shrine1.jpg"
  },
  {
   "file": "Hazu_town_office_101013_dot.png",
@@ -2460,46 +2420,6 @@
   "source": "https://commons.wikimedia.org/wiki/File:Hoshu-in_Hondo_ac_(1).jpg"
  },
  {
-  "file": "Hoshu-in_chukondo_ac_dot.png",
-  "name": "宝珠院（西尾市）の中興堂",
-  "subject": "反り屋根の小さな仏堂と石灯籠",
-  "category": "名所",
-  "caption": "反りのある瓦屋根が目を引く小さなお堂と、手前の石灯籠",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Hoshu-in_chukondo_ac.jpg"
- },
- {
-  "file": "Hoshu-in_pine_ac_dot.png",
-  "name": "西尾市 宝珠院の松（石標に「…の松」の文字）",
-  "subject": "段状に刈り込まれた大きな松と石標",
-  "category": "名所",
-  "caption": "三角形にそびえる、段々に整えられた見事な松",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Hoshu-in_pine_ac.jpg"
- },
- {
-  "file": "Hoshu-in_rokkaku_shoromon_ac_1__dot.png",
-  "name": "西尾市 宝珠院 六角鐘楼門",
-  "subject": "六角形の鐘楼門（朱塗りの柱と青緑の相輪）",
-  "category": "名所",
-  "caption": "青空に映える朱色の柱と反り屋根が印象的な六角形の鐘楼門",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Hoshu-in_rokkaku_shoromon_ac_(1).jpg"
- },
- {
-  "file": "Hoshu-in_rokkaku_shoromon_ac_2__dot.png",
-  "name": "西尾市 宝珠院 六角鐘楼門",
-  "subject": "六角鐘楼門と正面の仁王像",
-  "category": "名所",
-  "caption": "両脇に仁王像が立つ正面から見た六角鐘楼門",
-  "license": "CC BY-SA 4.0",
-  "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Hoshu-in_rokkaku_shoromon_ac_(2).jpg"
- },
- {
   "file": "Hotel-Access-Inn-Nishio_dot.png",
   "name": "ホテルアクセスイン西尾（西尾駅周辺）",
   "subject": "白と黒の外壁の中層ホテル、「ACCESS」の看板",
@@ -2541,7 +2461,7 @@
  },
  {
   "file": "Hutaiin_dot.png",
-  "name": "西尾市の布袋院（ファイル名より推定）",
+  "name": "不退院（西尾市）",
   "subject": "寺院の本堂と庭の松・庭石",
   "category": "名所",
   "caption": "瓦屋根の大きな本堂と手入れされた庭木が並ぶ寺院",
@@ -2940,16 +2860,6 @@
   "source": "https://commons.wikimedia.org/wiki/File:Jissoji2.jpg"
  },
  {
-  "file": "Jofuku-ji-Nishio-002_dot.png",
-  "name": "常福寺（西尾市）吉良西国札所",
-  "subject": "「吉良西国第十三番」と刻まれた札所の石碑",
-  "category": "名所",
-  "caption": "吉良西国十三番・海岸弘法第五十五番札所の石碑",
-  "license": "CC BY-SA 4.0",
-  "artist": "HQA02330",
-  "source": "https://commons.wikimedia.org/wiki/File:Jofuku-ji-Nishio-002.jpg"
- },
- {
   "file": "Jofuku-ji-Nishio_dot.png",
   "name": "常福寺（西尾市）",
   "subject": "瓦屋根の寺院の本堂と松の木",
@@ -2988,6 +2898,16 @@
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Jofuku-ji_Nishio_ac_(4).jpg"
+ },
+ {
+  "file": "Jofuku-ji-Nishio-002_dot.png",
+  "name": "常福寺（西尾市）",
+  "subject": "「吉良西国第十三番」と刻まれた札所の石碑",
+  "category": "名所",
+  "caption": "吉良西国十三番・海岸弘法第五十五番札所の石碑",
+  "license": "CC BY-SA 4.0",
+  "artist": "HQA02330",
+  "source": "https://commons.wikimedia.org/wiki/File:Jofuku-ji-Nishio-002.jpg"
  },
  {
   "file": "Joken-ji_2024-05_ac_1__dot.png",
@@ -3688,26 +3608,6 @@
   "license": "CC BY-SA 4.0",
   "artist": "ButuCC",
   "source": "https://commons.wikimedia.org/wiki/File:MSN-GN09.png"
- },
- {
-  "file": "MSN-GN10.svg_dot.png",
-  "name": "名鉄蒲郡線の駅(GN10)。西尾市内の駅とみられる(駅名は画像からは断定不可)",
-  "subject": "名鉄駅ナンバリング標識「GN10」(紫地に白文字)",
-  "category": "その他",
-  "caption": "GN09と同じデザインで番号が10になった駅ナンバリング標識",
-  "license": "CC BY-SA 4.0",
-  "artist": "Original image by ButuCCVectorized by ReneeWrites",
-  "source": "https://commons.wikimedia.org/wiki/File:MSN-GN10.svg"
- },
- {
-  "file": "MSN-GN10_dot.png",
-  "name": "名鉄西尾線の駅ナンバー(GN10)の可能性あり。駅名は断定できない",
-  "subject": "紫色の駅ナンバリング標識「GN10」",
-  "category": "その他",
-  "caption": "紫の角丸に白黒で「GN10」と書かれた駅ナンバー標識",
-  "license": "CC BY-SA 4.0",
-  "artist": "ButuCC",
-  "source": "https://commons.wikimedia.org/wiki/File:MSN-GN10.png"
  },
  {
   "file": "MT-Fukuchi-Station-ticket_dot.png",
@@ -4930,16 +4830,6 @@
   "source": "https://commons.wikimedia.org/wiki/File:Meitetsu_Gamag%C5%8Dri_Line_6000_series_(6009F_Revival_painting)_2.jpg"
  },
  {
-  "file": "Meitetsu_Gamagōri_Line_6000_series_6010F_Revival_painting_4_dot.png",
-  "name": "名鉄蒲郡線(吉良吉田〜蒲郡間)",
-  "subject": "復刻塗装(ベージュと茶色)の名鉄6000系(蒲郡行きワンマン)",
-  "category": "乗り物",
-  "caption": "レトロな復刻塗装で走る蒲郡線のワンマン電車",
-  "license": "CC BY-SA 4.0",
-  "artist": "ButuCC",
-  "source": "https://commons.wikimedia.org/wiki/File:Meitetsu_Gamag%C5%8Dri_Line_6000_series_(6010F_Revival_painting)_4.jpg"
- },
- {
   "file": "Meitetsu_Kira-Yoshida_Station_ac_1__dot.png",
   "name": "名鉄吉良吉田駅(西尾市)",
   "subject": "名鉄吉良吉田駅の駅舎(正面)",
@@ -4948,16 +4838,6 @@
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Meitetsu_Kira-Yoshida_Station_ac_(1).jpg"
- },
- {
-  "file": "Meitetsu_Ltd.Exp._3500_series_5_dot.png",
-  "name": "名鉄西尾線・蒲郡線沿線(吉良吉田駅付近の可能性)",
-  "subject": "名鉄3500系の赤い特急電車(須ケロ行き)",
-  "category": "乗り物",
-  "caption": "真っ赤な車体で線路を走る名鉄の特急電車",
-  "license": "CC BY-SA 4.0",
-  "artist": "ButuCC",
-  "source": "https://commons.wikimedia.org/wiki/File:Meitetsu_Ltd.Exp._3500_series_5.jpg"
  },
  {
   "file": "Meitetsu_Ltd.Exp._R1200_Series-O_3_dot.png",
@@ -6351,10 +6231,10 @@
  },
  {
   "file": "Nishio_Enshin-ji_2021-10_ac_dot.png",
-  "name": "円心寺（西尾市）",
+  "name": "縁心寺（西尾市）",
   "subject": "寺院の本堂と松・イチョウの木",
   "category": "名所",
-  "caption": "大きな瓦屋根が目を引く円心寺の本堂。",
+  "caption": "大きな瓦屋根が目を引く縁心寺の本堂。",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Nishio_Enshin-ji_2021-10_ac.jpg"
@@ -6598,6 +6478,46 @@
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Nishio_city_Hosyu-in_ac_(3).jpg"
+ },
+ {
+  "file": "Hoshu-in_chukondo_ac_dot.png",
+  "name": "宝珠院（忠魂堂）",
+  "subject": "反り屋根の小さな仏堂と石灯籠",
+  "category": "名所",
+  "caption": "反りのある瓦屋根が目を引く小さなお堂と、手前の石灯籠",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Hoshu-in_chukondo_ac.jpg"
+ },
+ {
+  "file": "Hoshu-in_pine_ac_dot.png",
+  "name": "宝珠院（境内の松）",
+  "subject": "段状に刈り込まれた大きな松と石標",
+  "category": "名所",
+  "caption": "三角形にそびえる、段々に整えられた見事な松",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Hoshu-in_pine_ac.jpg"
+ },
+ {
+  "file": "Hoshu-in_rokkaku_shoromon_ac_1__dot.png",
+  "name": "宝珠院（六角鐘楼門）",
+  "subject": "六角形の鐘楼門（朱塗りの柱と青緑の相輪）",
+  "category": "名所",
+  "caption": "青空に映える朱色の柱と反り屋根が印象的な六角形の鐘楼門",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Hoshu-in_rokkaku_shoromon_ac_(1).jpg"
+ },
+ {
+  "file": "Hoshu-in_rokkaku_shoromon_ac_2__dot.png",
+  "name": "宝珠院（六角鐘楼門）",
+  "subject": "六角鐘楼門と正面の仁王像",
+  "category": "名所",
+  "caption": "両脇に仁王像が立つ正面から見た六角鐘楼門",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asturio Cantabrio",
+  "source": "https://commons.wikimedia.org/wiki/File:Hoshu-in_rokkaku_shoromon_ac_(2).jpg"
  },
  {
   "file": "Nishio_city_Jisso-ji_ac_1__dot.png",
@@ -7058,6 +6978,26 @@
   "license": "CC BY-SA 4.0",
   "artist": "HQA02330",
   "source": "https://commons.wikimedia.org/wiki/File:RB-Nishio-eki-bus-stop.jpg"
+ },
+ {
+  "file": "MSN-GN10.svg_dot.png",
+  "name": "名鉄西尾駅（駅番号 GN10）",
+  "subject": "名鉄駅ナンバリング標識「GN10」(紫地に白文字)",
+  "category": "その他",
+  "caption": "GN09と同じデザインで番号が10になった駅ナンバリング標識",
+  "license": "CC BY-SA 4.0",
+  "artist": "Original image by ButuCCVectorized by ReneeWrites",
+  "source": "https://commons.wikimedia.org/wiki/File:MSN-GN10.svg"
+ },
+ {
+  "file": "MSN-GN10_dot.png",
+  "name": "名鉄西尾駅（駅番号 GN10）",
+  "subject": "紫色の駅ナンバリング標識「GN10」",
+  "category": "その他",
+  "caption": "紫の角丸に白黒で「GN10」と書かれた駅ナンバー標識",
+  "license": "CC BY-SA 4.0",
+  "artist": "ButuCC",
+  "source": "https://commons.wikimedia.org/wiki/File:MSN-GN10.png"
  },
  {
   "file": "RB-Nishio-guchi-eki-bus-stop-Ver2_dot.png",
@@ -10544,6 +10484,56 @@
   "source": "https://commons.wikimedia.org/wiki/File:%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E5%90%89%E8%89%AF%E5%90%89%E7%94%B0%E9%A7%85_20250105_1556-2.jpg"
  },
  {
+  "file": "Aichi_Nishio_c20260709_1456c_dot.png",
+  "name": "名鉄吉良吉田駅（蒲郡行きの普通列車）",
+  "subject": "名鉄の緑色の電車(普通 蒲郡行き)と駅ホーム",
+  "category": "乗り物",
+  "caption": "緑のレトロな電車が停まる、のどかなローカル駅の風景",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260709_1456c.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260709_1456d_dot.png",
+  "name": "名鉄吉良吉田駅（蒲郡行きの列車の正面）",
+  "subject": "緑色の電車の正面アップ(普通 蒲郡 ワンマン表示)",
+  "category": "乗り物",
+  "caption": "丸いライトと2トーンの緑が目を引く電車の顔",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260709_1456d.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260709_1456e_dot.png",
+  "name": "名鉄吉良吉田駅（蒲郡行きの列車の正面）",
+  "subject": "緑色の電車の正面アップ(普通 蒲郡 ワンマン表示)",
+  "category": "乗り物",
+  "caption": "ほぼ同じ構図の電車の顔。形がシンプルで絵にしやすい",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260709_1456e.jpg"
+ },
+ {
+  "file": "Aichi_Nishio_c20260709_1456f_dot.png",
+  "name": "名鉄吉良吉田駅（ホームの普通列車）",
+  "subject": "緑色の電車の斜め前からの全体像(車両番号8200付近)",
+  "category": "乗り物",
+  "caption": "ホームに停車中の緑の電車。編成の長さまで伝わる一枚",
+  "license": "CC BY-SA 4.0",
+  "artist": "円周率３パーセント",
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_c20260709_1456f.jpg"
+ },
+ {
+  "file": "Meitetsu_Gamagōri_Line_6000_series_6010F_Revival_painting_4_dot.png",
+  "name": "名鉄吉良吉田駅（復刻塗装の6000系）",
+  "subject": "復刻塗装(ベージュと茶色)の名鉄6000系(蒲郡行きワンマン)",
+  "category": "乗り物",
+  "caption": "レトロな復刻塗装で走る蒲郡線のワンマン電車",
+  "license": "CC BY-SA 4.0",
+  "artist": "ButuCC",
+  "source": "https://commons.wikimedia.org/wiki/File:Meitetsu_Gamag%C5%8Dri_Line_6000_series_(6010F_Revival_painting)_4.jpg"
+ },
+ {
   "file": "愛知県西尾市_名鉄上横須賀駅_20250215_1251-2_dot.png",
   "name": "名鉄上横須賀駅",
   "subject": "名鉄上横須賀駅の駅名標（GN12）",
@@ -10784,6 +10774,16 @@
   "source": "https://commons.wikimedia.org/wiki/File:%E7%A6%8F%E5%9C%B0%E9%A7%85%E3%81%AB%E5%88%B0%E7%9D%80%E3%81%99%E3%82%8B%E3%81%8F%E3%82%8B%E3%82%8A%E3%82%93%E3%83%90%E3%82%B9.jpg"
  },
  {
+  "file": "Meitetsu_Ltd.Exp._3500_series_5_dot.png",
+  "name": "福地駅（ホームの3500系）",
+  "subject": "福地駅の名鉄3500系",
+  "category": "乗り物",
+  "caption": "真っ赤な車体で線路を走る名鉄の特急電車",
+  "license": "CC BY-SA 4.0",
+  "artist": "ButuCC",
+  "source": "https://commons.wikimedia.org/wiki/File:Meitetsu_Ltd.Exp._3500_series_5.jpg"
+ },
+ {
   "file": "第27番_金蓮寺-1_dot.png",
   "name": "西尾市 金蓮寺 弥陀堂",
   "subject": "茅葺き風の屋根の古いお堂を正面から見た景色と、梅や桜",
@@ -10795,7 +10795,7 @@
  },
  {
   "file": "荒川義広_市場姫_鳥居忠吉らの墓を含むとされる__dot.png",
-  "name": "市場姫の墓(鳥居忠吉らの墓とされる史跡・西尾市)",
+  "name": "不退院（西尾市）",
   "subject": "石塔・五輪塔が並ぶ墓所",
   "category": "名所",
   "caption": "苔むした石塔が並ぶ、鳥居忠吉らの墓とされる古い墓所",

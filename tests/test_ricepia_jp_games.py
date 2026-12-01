@@ -17,7 +17,8 @@ PAGE = """<html><body>
   <div class="rp-games__inner section-inner">
     <article class="rp-games__card">
       <img src="games_nishio_play.webp" alt="にしおさんぽGOのプレイ画面">
-      <div class="rp-games__body"><h3 class="rp-games__name">にしおさんぽGO</h3></div>
+      <div class="rp-games__body"><h3 class="rp-games__name">にしおさんぽGO</h3>
+        <a class="rp-games__play" href="https://go.ricepia.jp/?utm_source=ricepia.jp&amp;utm_medium=referral&amp;utm_campaign=homepage">あそぶ</a></div>
     </article>
   </div>
 </section>
@@ -39,12 +40,33 @@ def test_city_cards_go_right_under_the_nishio_card(tmp_path):
     done, html = build(tmp_path, PAGE)
     assert done.returncode == 0, done.stderr
     cards = (ROOT / "ricepia-jp" / "games-city.html").read_text(encoding="utf-8").strip("\n")
-    assert html == PAGE.replace("  </div>\n</section>\n<!-- games-compact:end -->", cards + "\n  </div>\n</section>\n<!-- games-compact:end -->")
+    assert cards + "\n  </div>\n</section>\n<!-- games-compact:end -->" in html
     assert html.count('class="rp-games__card"') == 3
-    assert html.index("にしおさんぽGO</h3>") < html.index('alt="あんじょうさんぽGO"') < html.index('alt="へきなんさんぽGO"') < html.index("games-compact:end")
+    assert html.index('alt="にしおさんぽGO" width="272"') < html.index('alt="あんじょうさんぽGO"') < html.index('alt="へきなんさんぽGO"') < html.index("games-compact:end")
     assert "nishio-go:start" not in html and "tractor:start" not in html
+    # 欄の 外は 1文字も 変えない
+    head, tail = PAGE.split("<!-- games-compact:start")[0], PAGE.split("<!-- games-compact:end -->")[1]
+    assert html.startswith(head) and html.endswith(tail)
     again, html2 = build(tmp_path, html)
     assert again.returncode == 0 and html2 == html, "2回めで 中身が 変わる"
+
+
+def test_each_card_has_its_title_logo_and_main_color(tmp_path):
+    # 2026-12-01 店主「西尾散歩もタイトルロゴを。それぞれメインカラーを」「メインカラーはっきりつける」
+    done, html = build(tmp_path, PAGE)
+    assert done.returncode == 0, done.stderr
+    for logo in ("nishio-go/logo.svg", "anjo-go/logo-title.svg", "hekinan-go/logo-title.svg"):
+        assert html.count(f'src="https://go.ricepia.jp/{logo}"') == 1
+    assert '<h3 class="rp-games__name">にしおさんぽGO</h3>' not in html
+    # カードの 右がわ（名前・説明・あそぶ）を 各版の メインカラーで ぬる。3色は べつの 色
+    colors = ("#2f5d3a", "#e6ad2e", "#1d5f8f")
+    for color in colors:
+        assert html.count(f'<div class="rp-games__body" style="background:{color}">') == 1
+        assert html.count(f'border:2px solid {color}') == 1
+    assert len(set(colors)) == 3
+    # にしおさんぽGO の カードは、絵と 行き先を 変えない
+    assert html.count('<img src="games_nishio_play.webp"') == 1
+    assert html.count('href="https://go.ricepia.jp/?utm_source=ricepia.jp&amp;utm_medium=referral&amp;utm_campaign=homepage"') == 1
 
 
 def test_cards_link_to_the_two_editions():

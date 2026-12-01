@@ -541,6 +541,16 @@ Googleストリートビューの画像は、Google マップの利用規約で�
 - [Joken-ji 2024-05 ac (1).jpg](https://commons.wikimedia.org/wiki/File:Joken-ji_2024-05_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
 - [Joken-ji 2024-05 ac (2).jpg](https://commons.wikimedia.org/wiki/File:Joken-ji_2024-05_ac_(2).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
 
+
+## 西福寺鐘楼（吉良）
+
+- [Nishio city Saifuku-ji ac (3).jpg](https://commons.wikimedia.org/wiki/File:Nishio_city_Saifuku-ji_ac_(3).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+- [Saihukuji1.jpg](https://commons.wikimedia.org/wiki/File:Saihukuji1.jpg) — Bariston（CC BY-SA 4.0）
+
+## 恵比寿海水浴場
+
+- [KiraWaikikiBeach01.jpg](https://commons.wikimedia.org/wiki/File:KiraWaikikiBeach01.jpg) — Nryate（CC BY-SA 4.0）
+
 ## 高浜港駅
 
 - [MT-Takahama-minato Station-Building 2024-4.jpg](https://commons.wikimedia.org/wiki/File:MT-Takahama-minato_Station-Building_2024-4.jpg) — ButuCC（CC BY-SA 4.0）

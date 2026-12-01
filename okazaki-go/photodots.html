@@ -46,6 +46,7 @@
           const link = document.createElement('a');
           link.href = photo.source;
           link.textContent = '元写真';
+          if (photo.subject) link.title = photo.subject;
           credit.append(' ', link);
         }
         cards.append(card);

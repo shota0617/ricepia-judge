@@ -248,7 +248,30 @@
     addExpandedMatches(list, places, matched, blocked);
     return [...matched.entries()].map(([file, v]) => ({ file, name: v.name, lat: v.lat, lng: v.lng }));
   }
-  window.nishioPhotoDotsMap = { matchAll, buildPlaces };
+  /* ===== 地図に 出す 写真を えらんで 並べる（純粋関数） ===== */
+  // 1か所に 何十枚も 積むと、道と まわりの 名所を かくして しまう（吉良吉田駅 21枚で 7段。店主「問題を修正」2026-12-01）。
+  // 地図に 出すのは 1か所 6枚（3列 × 2段）まで。7枚 以上 ある 場所は、日ごとに 出す 6枚を 1枚ずつ ずらして、ぜんぶの 写真に 順番が 回る ように する。
+  // 照合の 結果（matchAll）は 変えない。出さない 写真も、一覧（photodots.html）と ドット絵帳には 出る
+  const STACK_MAX = 6;
+  const dayNumber = () => Math.floor((Date.now() + 9 * 3600 * 1000) / 86400000);   // 日本時間の 日の 通し番号
+  function layoutPins(pins, day) {
+    const groups = new Map();
+    for (const p of pins) {
+      const pk = p.lat.toFixed(4) + ',' + p.lng.toFixed(4);
+      if (!groups.has(pk)) groups.set(pk, []);
+      groups.get(pk).push(p);
+    }
+    const out = [];
+    for (const g of groups.values()) {
+      const n = g.length, show = Math.min(n, STACK_MAX), start = n > STACK_MAX ? ((day % n) + n) % n : 0;
+      for (let j = 0; j < show; j++) {
+        const p = g[(start + j) % n];
+        out.push({ file: p.file, name: p.name, lat: p.lat, lng: p.lng, dx: ((j % 3) - 1) * 1.5, dy: -Math.floor(j / 3) * 1.6, tile: null });
+      }
+    }
+    return out;
+  }
+  window.nishioPhotoDotsMap = { matchAll, buildPlaces, layoutPins, STACK_MAX };
 
   /* ===== ドット絵帳への追加（従来どおり） ===== */
   const grid = document.getElementById('dotGrid');
@@ -306,16 +329,8 @@
     base.after(cv);
     const ctx = cv.getContext('2d');
     if (!ctx) return;
-    // 同じ場所の写真は、少しずつずらして並べる（重なって見えなくならないように）
-    const seen = new Map();
-    for (const p of pins) {
-      const pk = p.lat.toFixed(4) + ',' + p.lng.toFixed(4);
-      const j = seen.get(pk) || 0;
-      seen.set(pk, j + 1);
-      p.dx = ((j % 3) - 1) * 1.5;
-      p.dy = -Math.floor(j / 3) * 1.6;
-      p.tile = null;
-    }
+    // 同じ場所の写真は、少しずつずらして並べる。地図に出すのは 1か所 STACK_MAX 枚まで（残りは 一覧で 見る）
+    pins = layoutPins(pins, dayNumber());
     const imgs = new Map();
     const imgFor = p => {
       if (!imgs.has(p.file)) {

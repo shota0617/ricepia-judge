@@ -6,7 +6,10 @@
   const parenthetical = /（[^）]*）|\([^)]*\)/g;
   const directory = 'okazaki-go/';
 
-  function matchPhotos(list, spots, inPlay) {
+  const STACK_MAX = 6;
+  const dayNumber = () => Math.floor((Date.now() + 9 * 3600 * 1000) / 86400000);   // 日本時間の 日の 通し番号
+
+  function matchPhotos(list, spots, inPlay, day = dayNumber()) {
     const places = new Map();
     for (const spot of spots) {
       if (!spot || typeof spot.name !== 'string' || !Number.isFinite(spot.lat) || !Number.isFinite(spot.lng)) continue;
@@ -18,24 +21,35 @@
       }
     }
 
-    const pins = new Map();
-    const counts = new Map();
+    // 1か所に 何十枚も 積むと、道と まわりの 名所を かくして しまう（岡崎城 98枚で 33段。店主「問題を修正」2026-12-01）。
+    // 地図に 出すのは 1か所 STACK_MAX 枚（3列 × 2段）まで。それより 多い 名所は、日ごとに 出す 写真を 1枚ずつ ずらして 順番に 回す。
+    // 出さない 写真も 一覧（photodots.html）には 出る
+    const seen = new Set();
+    const groups = new Map();
     for (const photo of list) {
       if (!photo || typeof photo.name !== 'string' || typeof photo.file !== 'string'
           || !/^[a-z0-9_-][a-z0-9_.-]*\.(png|webp|jpe?g|gif)$/i.test(photo.file)
-          || pins.has(photo.file)) continue;
+          || seen.has(photo.file)) continue;
       const name = normalize(photo.name).replace(/(?:（岡崎市）|\(岡崎市\))$/, '');
       const matches = places.get(name);
       if (!matches || matches.length !== 1) continue;
       const { lat, lng } = matches[0];
       if (!inPlay(lat, lng)) continue;
-
+      seen.add(photo.file);
       const key = lat + ',' + lng;
-      const index = counts.get(key) || 0;
-      counts.set(key, index + 1);
-      pins.set(photo.file, { file: photo.file, lat, lng, dx: (index % 3) * 1.5, dy: -Math.floor(index / 3) * 1.6 });
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push({ file: photo.file, lat, lng });
     }
-    return [...pins.values()];
+    const pins = [];
+    for (const group of groups.values()) {
+      const total = group.length;
+      const start = total > STACK_MAX ? ((day % total) + total) % total : 0;
+      for (let index = 0; index < Math.min(total, STACK_MAX); index++) {
+        const { file, lat, lng } = group[(start + index) % total];
+        pins.push({ file, lat, lng, dx: (index % 3) * 1.5, dy: -Math.floor(index / 3) * 1.6 });
+      }
+    }
+    return pins;
   }
 
   function startOverlay(base, pins) {

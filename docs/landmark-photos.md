@@ -510,6 +510,18 @@ Googleストリートビューの画像は、Google マップの利用規約で�
 
 - [Hekinan City Hall 2023-12 ac (2).jpg](https://commons.wikimedia.org/wiki/File:Hekinan_City_Hall_2023-12_ac_(2).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
 
+
+## あおいパーク（碧南市農業活性化センター）
+
+- [Aoipark1.JPG](https://commons.wikimedia.org/wiki/File:Aoipark1.JPG) — Bariston（CC BY-SA 4.0）
+- [Aoipark2.JPG](https://commons.wikimedia.org/wiki/File:Aoipark2.JPG) — Bariston（CC BY-SA 4.0）
+
+## 西方寺（清澤満之記念館）
+
+- [Saihoji (Hekinan) 01.jpg](https://commons.wikimedia.org/wiki/File:Saihoji_(Hekinan)_01.jpg) — Suikotei（CC BY-SA 4.0）
+- [Kiyozawa Manshi Memorial Hall ac (1).jpg](https://commons.wikimedia.org/wiki/File:Kiyozawa_Manshi_Memorial_Hall_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+- [Kiyozawa Manshi Memorial Hall ac (2).jpg](https://commons.wikimedia.org/wiki/File:Kiyozawa_Manshi_Memorial_Hall_ac_(2).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+
 ## 高浜港駅
 
 - [MT-Takahama-minato Station-Building 2024-4.jpg](https://commons.wikimedia.org/wiki/File:MT-Takahama-minato_Station-Building_2024-4.jpg) — ButuCC（CC BY-SA 4.0）

@@ -41,7 +41,7 @@ def test_city_cards_go_right_under_the_nishio_card(tmp_path):
     cards = (ROOT / "ricepia-jp" / "games-city.html").read_text(encoding="utf-8").strip("\n")
     assert html == PAGE.replace("  </div>\n</section>\n<!-- games-compact:end -->", cards + "\n  </div>\n</section>\n<!-- games-compact:end -->")
     assert html.count('class="rp-games__card"') == 3
-    assert html.index("にしおさんぽGO</h3>") < html.index("あんじょうさんぽGO</h3>") < html.index("へきなんさんぽGO</h3>") < html.index("games-compact:end")
+    assert html.index("にしおさんぽGO</h3>") < html.index('alt="あんじょうさんぽGO"') < html.index('alt="へきなんさんぽGO"') < html.index("games-compact:end")
     assert "nishio-go:start" not in html and "tractor:start" not in html
     again, html2 = build(tmp_path, html)
     assert again.returncode == 0 and html2 == html, "2回めで 中身が 変わる"
@@ -53,6 +53,7 @@ def test_cards_link_to_the_two_editions():
         assert f'href="https://go.ricepia.jp/{city}-go.html?utm_source=ricepia.jp&amp;utm_medium=referral&amp;utm_campaign=homepage"' in cards
         assert f'src="https://go.ricepia.jp/{city}-go/shots/play.webp"' in cards
         assert (ROOT / f"{city}-go" / "shots" / "play.webp").is_file()
+        assert f'src="https://go.ricepia.jp/{city}-go/logo-title.svg"' in cards and (ROOT / f"{city}-go" / "logo-title.svg").is_file()
         assert (ROOT / f"{city}-go.html").is_file()
 
 

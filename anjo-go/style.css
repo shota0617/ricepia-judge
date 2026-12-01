@@ -1,5 +1,20 @@
+/* 安城版のメインカラー：稲穂のこがね色（運営者の声 2026-12-01）。
+   帯は明るいこがね色に こげ茶の文字（コントラスト比 約8:1）、ボタンと見出しは白い文字が読める濃いこがね色（約5:1） */
 body {
   --tabs-h: 28px;
+  --green: #8a6100;
+  --green2: #a87a0a;
+  --anjo-gold: #e6ad2e;
+  --anjo-ink: #3a2a0a;
+}
+
+header.bar {
+  background: var(--anjo-gold);
+  color: var(--anjo-ink);
+}
+
+.btn.big {
+  box-shadow: 0 3px 0 #5c4000;
 }
 
 .bar h1 {
@@ -16,7 +31,7 @@ body {
   border: 1px solid currentColor;
   border-radius: 6px;
   background: transparent;
-  color: #fff;
+  color: var(--anjo-ink);
   min-height: 36px;
 }
 
@@ -56,4 +71,18 @@ body {
 
 #komeTalk::before {
   content: "🌾 ";
+}
+
+/* あそびかたの わくと ボタンも こがね色に そろえる */
+.howto-box {
+  border-color: var(--anjo-gold);
+}
+
+.howto-box h2 {
+  color: var(--green);
+}
+
+.howto-box .btn.big {
+  background: var(--green);
+  box-shadow: 0 3px 0 #5c4000;
 }

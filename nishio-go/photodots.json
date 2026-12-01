@@ -15242,5 +15242,105 @@
   "license": "公共データ利用規約（第1.0版）",
   "artist": "海上保安庁",
   "source": "https://www.kaiho.mlit.go.jp/04kanku/nagoya/lh/l03.htm"
+ },
+ {
+  "file": "17_115459_51977_dot.png",
+  "name": "西尾いきものふれあいの里",
+  "subject": "小草池の岸と里山の小道",
+  "category": "風景",
+  "caption": "西尾いきものふれあいの里の小草池を空から見ると、木々の間を通る小道が水辺へと下っている。（国土地理院「電子国土基本図（オルソ画像）」の空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/17/115459/51977.jpg"
+ },
+ {
+  "file": "17_115444_51972_dot.png",
+  "name": "八ツ面山公園",
+  "subject": "八ツ面山公園・女山の芝生広場",
+  "category": "風景",
+  "caption": "女山の樹林の中に芝生の広場が開けている。広場の西側には細長い屋根が並び、すぐそばまで木々が迫る。（国土地理院「電子国土基本図（オルソ画像）」の空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/17/115444/51972.jpg"
+ },
+ {
+  "file": "17_115423_52011_dot.png",
+  "name": "一色海浜公園",
+  "subject": "一色海浜公園・坂田テニスコートと周辺施設",
+  "category": "風景",
+  "caption": "一色海浜公園の北側を空から見た風景。画面の右に坂田テニスコートが並び、道路を挟んで港側の建物が見える。（国土地理院「電子国土基本図（オルソ画像）」の空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/17/115423/52011.jpg"
+ },
+ {
+  "file": "17_115473_52010_dot.png",
+  "name": "愛知こどもの国",
+  "subject": "愛知こどもの国・ゆうひが丘の園路と木立",
+  "category": "風景",
+  "caption": "ゆうひが丘の斜面を上から眺めると、園路が深い木立を縫い、開けた一角と小さな屋根をつないでいる。（国土地理院「電子国土基本図（オルソ画像）」の空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/17/115473/52010.jpg"
+ },
+ {
+  "file": "20250530_134444_143_dot.png",
+  "name": "稲荷山茶園公園",
+  "subject": "稲荷山茶園公園、茶の棚に沿って続く細道",
+  "category": "風景",
+  "caption": "茶畑と木立の間を細い道が延び、茶の木の上には巻き上げた覆いが渡る。 Irvin Chen 撮影「20250530_134444_143.jpg」をドット絵に加工。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Irvin Chen",
+  "source": "https://panoramax.osm.tw/#focus=pic&pic=059a387f-3d2f-47cf-b3ab-8b623d55beec"
+ },
+ {
+  "file": "IMG_20250530_123053_00_538_dot.png",
+  "name": "稲荷山茶園公園",
+  "subject": "稲荷山茶園公園、畝の正面から見た覆い棚",
+  "category": "風景",
+  "caption": "茶の畝を正面から見渡すと、巻き上げた覆いの上に細い吊り線が何本も伸びる。手前の黄色い支えが目印。 Irvin Chen 撮影「IMG_20250530_123053_00_538.jpg」のパノラマから一部を切り出し、ドット絵に加工。",
+  "license": "CC BY-SA 4.0",
+  "artist": "Irvin Chen",
+  "source": "https://panoramax.osm.tw/#focus=pic&pic=32c373d4-a7ab-4069-bb2f-752a9575e9b9"
+ },
+ {
+  "file": "18_230881_104006_dot.png",
+  "name": "黒野床屋",
+  "subject": "吉良町荻原、線路際の床屋KURONO",
+  "category": "店舗",
+  "caption": "吉良町荻原の踏切のそばに、床屋KURONOの白い屋根が見える。店の西を名鉄西尾線が通っている。国土地理院「電子国土基本図（オルソ画像）」をドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230881/104006.jpg"
+ },
+ {
+  "file": "18_230860_104077_dot.png",
+  "name": "佐久島クラインガルテン",
+  "subject": "佐久島クラインガルテンのそばの畑と島道",
+  "category": "風景",
+  "caption": "森に囲まれた畑の間を細い道が抜け、南側を島道が通る。 国土地理院の空中写真をもとに、らいすぴあがドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230860/104077.jpg"
+ },
+ {
+  "file": "18_230865_104083_dot.png",
+  "name": "イーストハウス",
+  "subject": "イーストハウス北端の堤と海",
+  "category": "風景",
+  "caption": "佐久島と大島を結ぶ堤の北端側。細長い堤の脇で、水面が白く光る。 国土地理院の空中写真をもとに、らいすぴあがドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230865/104083.jpg"
+ },
+ {
+  "file": "18_230844_103991_dot.png",
+  "name": "喫茶　ぽん太",
+  "subject": "喫茶ぽん太がある一色町開正の国道沿い",
+  "category": "店舗",
+  "caption": "国道沿いに瓦屋根や赤い屋根が並び、そのすぐ脇に四角い田が広がる。国土地理院の空中写真をもとに、らいすぴあがドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230844/103991.jpg"
  }
 ]

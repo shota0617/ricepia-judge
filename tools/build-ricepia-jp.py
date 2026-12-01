@@ -21,6 +21,19 @@ if html.count('<!-- games-compact:start') != 1 or html.count(END) != 1:
 block = html[html.index('<!-- games-compact:start'):html.index(END)]
 if block.count('<article class="rp-games__card"') != 1 or 'にしおさんぽGO' not in block or not block.rstrip().endswith('</article>'):
     sys.exit('games-compact の欄の中が、にしおさんぽGO のカード1枚ではありません。ページの作りが変わったので、見直してください')
+# にしおさんぽGO のカードも、名前をタイトルロゴに、上の線と「あそぶ」を メインカラー（緑）にする（2026-12-01 店主「西尾散歩もタイトルロゴを。それぞれメインカラーを」）。
+# 変えるのは games-compact の欄の中の 3か所だけ。もう変えてあれば そのまま（何度実行しても同じ）
+NISHIO = '#2f5d3a'
+LOGO = ('<img src="https://go.ricepia.jp/nishio-go/logo.svg" alt="にしおさんぽGO" width="272" height="40" loading="lazy" '
+        'style="width:auto;max-width:100%;height:40px;aspect-ratio:auto;object-fit:contain;image-rendering:pixelated;display:block">')
+new = block
+new = new.replace('<article class="rp-games__card">', f'<article class="rp-games__card" style="border-top:4px solid {NISHIO}">', 1)
+new = new.replace('<h3 class="rp-games__name">にしおさんぽGO</h3>', f'<h3 class="rp-games__name">{LOGO}</h3>', 1)
+new = new.replace('<a class="rp-games__play" href="https://go.ricepia.jp/?', f'<a class="rp-games__play" style="background:{NISHIO}" href="https://go.ricepia.jp/?', 1)
+for must in (f'style="border-top:4px solid {NISHIO}"', LOGO, f'<a class="rp-games__play" style="background:{NISHIO}"'):
+    if new.count(must) != 1:
+        sys.exit('にしおさんぽGO のカードの形が変わっています。見直してください')
+html = html.replace(block, new)
 html = html.replace(END, cards + '\n' + END)
 with open(out, 'w', encoding='utf-8', newline='') as f:
     f.write(html)

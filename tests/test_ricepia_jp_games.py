@@ -17,7 +17,8 @@ PAGE = """<html><body>
   <div class="rp-games__inner section-inner">
     <article class="rp-games__card">
       <img src="games_nishio_play.webp" alt="にしおさんぽGOのプレイ画面">
-      <div class="rp-games__body"><h3 class="rp-games__name">にしおさんぽGO</h3></div>
+      <div class="rp-games__body"><h3 class="rp-games__name">にしおさんぽGO</h3>
+        <a class="rp-games__play" href="https://go.ricepia.jp/?utm_source=ricepia.jp&amp;utm_medium=referral&amp;utm_campaign=homepage">あそぶ</a></div>
     </article>
   </div>
 </section>
@@ -39,12 +40,27 @@ def test_city_cards_go_right_under_the_nishio_card(tmp_path):
     done, html = build(tmp_path, PAGE)
     assert done.returncode == 0, done.stderr
     cards = (ROOT / "ricepia-jp" / "games-city.html").read_text(encoding="utf-8").strip("\n")
-    assert html == PAGE.replace("  </div>\n</section>\n<!-- games-compact:end -->", cards + "\n  </div>\n</section>\n<!-- games-compact:end -->")
+    assert cards + "\n  </div>\n</section>\n<!-- games-compact:end -->" in html
     assert html.count('class="rp-games__card"') == 3
-    assert html.index("にしおさんぽGO</h3>") < html.index('alt="あんじょうさんぽGO"') < html.index('alt="へきなんさんぽGO"') < html.index("games-compact:end")
+    assert html.index('alt="にしおさんぽGO" width="272"') < html.index('alt="あんじょうさんぽGO"') < html.index('alt="へきなんさんぽGO"') < html.index("games-compact:end")
     assert "nishio-go:start" not in html and "tractor:start" not in html
+    # 欄の 外は 1文字も 変えない
+    head, tail = PAGE.split("<!-- games-compact:start")[0], PAGE.split("<!-- games-compact:end -->")[1]
+    assert html.startswith(head) and html.endswith(tail)
     again, html2 = build(tmp_path, html)
     assert again.returncode == 0 and html2 == html, "2回めで 中身が 変わる"
+
+
+def test_each_card_has_its_title_logo_and_main_color(tmp_path):
+    # 2026-12-01 店主「西尾散歩もタイトルロゴを。それぞれメインカラーを」
+    done, html = build(tmp_path, PAGE)
+    assert done.returncode == 0, done.stderr
+    for logo in ("nishio-go/logo.svg", "anjo-go/logo-title.svg", "hekinan-go/logo-title.svg"):
+        assert html.count(f'src="https://go.ricepia.jp/{logo}"') == 1
+    assert '<h3 class="rp-games__name">にしおさんぽGO</h3>' not in html
+    for color, link in (("#2f5d3a", "https://go.ricepia.jp/?"), ("#8a6100", "https://go.ricepia.jp/anjo-go.html?"), ("#1d5f8f", "https://go.ricepia.jp/hekinan-go.html?")):
+        assert f'<a class="rp-games__play" style="background:{color}" href="{link}' in html
+    assert html.count("border-top:4px solid") == 3
 
 
 def test_cards_link_to_the_two_editions():

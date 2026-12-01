@@ -13742,5 +13742,105 @@
   "license": "公共データ利用規約（第1.0版）",
   "artist": "国土地理院",
   "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230870/103948.jpg"
+ },
+ {
+  "file": "18_230864_103972_dot.png",
+  "name": "菱池町公民館",
+  "subject": "菱池町公民館の屋根と田畑",
+  "category": "風景",
+  "caption": "田に沿って曲がる道の北側に、公民館の細長い屋根と前庭が見える。東側には畑と住宅が並ぶ。（国土地理院「電子国土基本図（オルソ画像）」の空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230864/103972.jpg"
+ },
+ {
+  "file": "18_230870_103956_dot.png",
+  "name": "矢谷公園",
+  "subject": "永楽町の街角にある矢谷公園",
+  "category": "風景",
+  "caption": "斜めに延びる大通りの北西側に、木立と小さな広場がある。道路の両側には家々が並ぶ。（国土地理院「電子国土基本図（オルソ画像）」の空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230870/103956.jpg"
+ },
+ {
+  "file": "18_230872_104009_dot.png",
+  "name": "荻西公園",
+  "subject": "荻西公園の一角と吉良町荻原の田畑",
+  "category": "風景",
+  "caption": "画面左下に公園の曲線を描く植え込みと広場が見える。隣には長方形の畑があり、その北に細い道と住宅が続く。（国土地理院「電子国土基本図（オルソ画像）」の空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230872/104009.jpg"
+ },
+ {
+  "file": "18_230879_104006_dot.png",
+  "name": "尾崎士郎記念館（西尾市吉良町）",
+  "subject": "尾﨑士郎記念館と旧糟谷邸の屋根並み",
+  "category": "風景",
+  "caption": "吉良町の文化施設を上から望む。木立に沿って大小の屋根が集まり、南側には道が走っている。（国土地理院「電子国土基本図（オルソ画像）」の空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230879/104006.jpg"
+ },
+ {
+  "file": "吉良海水浴場 - panoramio_dot.png",
+  "name": "吉良ワイキキビーチ",
+  "subject": "宮崎海水浴場の砂浜と沖に並ぶ離岸堤",
+  "category": "風景",
+  "caption": "海岸の東側から見た吉良ワイキキビーチ。浜沿いの建物の前に、石を積んだ堤が並ぶ。Yobito KAYANUMA「吉良海水浴場」をドット絵に加工。",
+  "license": "CC BY-SA 3.0",
+  "artist": "Yobito KAYANUMA",
+  "source": "https://commons.wikimedia.org/wiki/File:%E5%90%89%E8%89%AF%E6%B5%B7%E6%B0%B4%E6%B5%B4%E5%A0%B4_-_panoramio.jpg"
+ },
+ {
+  "file": "18_230877_103949_dot.png",
+  "name": "西尾市・西尾口駅",
+  "subject": "上空から見た西尾口駅周辺の線路と駐車場",
+  "category": "乗り物",
+  "caption": "画面の右側を線路が斜めに通り、西側に大きな駐車場が隣り合う。 国土地理院「電子国土基本図（オルソ画像）」をドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230877/103949.jpg"
+ },
+ {
+  "file": "17_115442_51992_dot.png",
+  "name": "西尾市・上横須賀駅",
+  "subject": "上空から見た上横須賀駅と吉良町の街並み",
+  "category": "乗り物",
+  "caption": "細長いホームの北側で、斜めの道路が線路を横切る。 国土地理院「電子国土基本図（オルソ画像）」をドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/17/115442/51992.jpg"
+ },
+ {
+  "file": "18_230859_104072_dot.png",
+  "name": "小浜",
+  "subject": "海と森が接する佐久島の小浜",
+  "category": "風景",
+  "caption": "森に沿って続く細い砂浜が小浜。波打ち際を境に、海の青緑が白い浜へと変わる。（出典：国土地理院「電子国土基本図（オルソ画像）」をもとにドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230859/104072.jpg"
+ },
+ {
+  "file": "18_230847_103975_dot.png",
+  "name": "浄名寺（円空仏）",
+  "subject": "徳永町にある浄名寺と周囲の家並み",
+  "category": "風景",
+  "caption": "徳永町の浄名寺と、周辺の家並みを空から眺める。屋根の間に、道と庭が広がっている。（出典：国土地理院「電子国土基本図（オルソ画像）」をもとにドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230847/103975.jpg"
+ },
+ {
+  "file": "18_230872_103950_dot.png",
+  "name": "勝山寺（節分会）",
+  "subject": "瓦町の通りに面した勝山寺と周辺の家並み",
+  "category": "風景",
+  "caption": "瓦町の通りに沿って、小さな境内と家々が並ぶ。上から見ると、屋根の間の庭や細い道がよくわかる。（出典：国土地理院「電子国土基本図（オルソ画像）」をもとにドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230872/103950.jpg"
  }
 ]

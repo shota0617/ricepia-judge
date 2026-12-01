@@ -13042,5 +13042,105 @@
   "license": "公共データ利用規約（第1.0版）",
   "artist": "国土地理院",
   "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/17/115432/52043.jpg"
+ },
+ {
+  "file": "104021_dot.png",
+  "name": "こども汽車乗り場駅",
+  "subject": "ゆうひが丘のこども汽車駅",
+  "category": "風景",
+  "caption": "オレンジ色の長い屋根に沿って線路が延び、木立を縫ってカーブする。（国土地理院「電子国土基本図（オルソ画像）」の空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230945/104021.jpg"
+ },
+ {
+  "file": "103989_dot.png",
+  "name": "津平公園",
+  "subject": "津平公園の園路と向かいの森",
+  "category": "風景",
+  "caption": "木々の間を明るい園路が緩やかに曲がる。広場の南側を東西に道が走り、向かいには森が広がる。（国土地理院「電子国土基本図（オルソ画像）」の空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230900/103989.jpg"
+ },
+ {
+  "file": "104015_dot.png",
+  "name": "吉田公園",
+  "subject": "線路沿いに延びる吉田公園",
+  "category": "風景",
+  "caption": "家並みの間を走る線路に沿って、木々の立つ細長い公園が延びる。（国土地理院「電子国土基本図（オルソ画像）」の空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230883/104015.jpg"
+ },
+ {
+  "file": "103960_dot.png",
+  "name": "住崎1号公園",
+  "subject": "住崎1号公園の広場と緑地",
+  "category": "風景",
+  "caption": "砂色の広場と緑の一画が隣り合う。道を隔てた北側には住宅が並ぶ。（国土地理院「電子国土基本図（オルソ画像）」の空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230864/103960.jpg"
+ },
+ {
+  "file": "nhkC7FBGIwMuMPefDbcpbCBpIvnegYQjSc9v702G_dot.png",
+  "name": "恵比寿海水浴場",
+  "subject": "恵比寿海水浴場の波打ち際と赤い屋根の監視所",
+  "category": "風景",
+  "caption": "砂浜が弧を描く恵比寿海岸。浅瀬で遊ぶ人たちの向こうに、赤い屋根の監視所とホテルが見える。 西尾市フォトギャラリー「吉良ワイキキビーチ＿夏 (1)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13734"
+ },
+ {
+  "file": "SxWqcU9Fv2cwFcgIXEcSEeunS0EkuBdabHa1w05X_dot.png",
+  "name": "吉良ワイキキビーチ",
+  "subject": "吉良ワイキキビーチのヤシ並木と顔出し看板",
+  "category": "風景",
+  "caption": "ヤシの下に南国の衣装を描いた顔出し看板があり、海側には黒いベンチが並ぶ。 西尾市フォトギャラリー「吉良ワイキキビーチ＿夏 (2)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13735"
+ },
+ {
+  "file": "1ZOnHeyh7ZVHqy1n7GfjnBYIdisRuwVIDw75FtPi_dot.png",
+  "name": "一色大提灯祭り（西尾市一色町・諏訪神社境内）",
+  "subject": "一色大提灯祭りの大きな墨文字と武者絵",
+  "category": "名所",
+  "caption": "赤い屋根の下の大提灯を見上げた様子。太い墨文字と鮮やかな武者絵が、丸く張った紙の上に並ぶ。 西尾市フォトギャラリー「三河一色大提灯祭り (1)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13740"
+ },
+ {
+  "file": "51988_dot.png",
+  "name": "熱池八幡社（てんてこ祭）",
+  "subject": "田を背にした熱池八幡社の鎮守の森",
+  "category": "風景",
+  "caption": "広い田んぼと集落の境目に、小さな森がある。熱池八幡社の境内を囲む木々の間に、明るい土の色がのぞく。（出典：国土地理院「電子国土基本図（オルソ画像）」をもとにドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/17/115431/51988.jpg"
+ },
+ {
+  "file": "51990_dot.png",
+  "name": "東条城跡（吉良）",
+  "subject": "吉良の東条城跡と丘を囲む集落",
+  "category": "風景",
+  "caption": "木立に囲まれた城跡の丘が田畑と家並みのそばに残る。上から見ると、林の中に開けた平らな場所の形が分かる。（出典：国土地理院「電子国土基本図（オルソ画像）」をもとにドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/17/115449/51990.jpg"
+ },
+ {
+  "file": "26006_dot.png",
+  "name": "吉良温泉",
+  "subject": "吉良温泉の山際と宮崎海岸",
+  "category": "風景",
+  "caption": "森に覆われた斜面のふもとに、吉良温泉の建物が並ぶ。山から海へ目を移すと、宮崎海岸の砂浜が細く弧を描いている。（出典：国土地理院「電子国土基本図（オルソ画像）」をもとにドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/16/57725/26006.jpg"
  }
 ]

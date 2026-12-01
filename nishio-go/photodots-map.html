@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>写真ドット配置マップ｜さんぽGO</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f4ec;color:#282e26;font:1rem/1.55 system-ui,sans-serif;--accent:#335f45}body.okazaki{--accent:#5a4083}main{max-width:1240px;margin:auto;padding:clamp(12px,3vw,32px)}h1{font-size:clamp(23px,4vw,34px);margin:0 0 8px}nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}a{color:var(--accent)}nav a,button,select{font:inherit}nav a{padding:5px 12px;border:1px solid var(--accent);border-radius:16px;text-decoration:none}nav [aria-current]{background:var(--accent);color:white}#status{margin:12px 0}.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(250px,1fr);gap:14px;align-items:start}#map{height:clamp(390px,70vh,720px);background:#e9f0e6;border-radius:10px}.detail{background:#fffdf8;border-radius:10px;padding:16px}.detail select{max-width:100%;width:100%;padding:6px}.detail img{display:block;width:100%;height:auto;max-height:310px;object-fit:contain;image-rendering:pixelated;margin:14px 0 5px}.detail p{margin:5px 0}#credit{font-size:.85em}.paging{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:14px}.paging button{min-width:50px;padding:4px 10px}.tile-photo{border:2px solid white;border-radius:4px;box-shadow:0 1px 5px #203322aa;background-color:#faf9f3;image-rendering:pixelated}.tile-photo.chosen{outline:3px solid var(--accent);z-index:10000!important}.tile-photo span{position:absolute;bottom:-5px;right:-6px;font:700 10px/1 system-ui;border-radius:8px;color:white;background:var(--accent);padding:3px}.leaflet-control-attribution{font-size:10px}.links{margin:12px 0}button:disabled{opacity:.5}@media(max-width:640px){.layout{grid-template-columns:1fr}#map{height:48vh;min-height:290px}.detail{padding:12px}}
+</style></head><body><main>
+<h1>写真ドット配置マップ</h1><nav aria-label="地域"><a href="?city=nishio" id="nishio">にしおさんぽGO</a><a href="?city=okazaki" id="okazaki">おかざきさんぽGO</a></nav>
+<p id="status" role="status">配置を読み込んでいます。</p>
+<div class="layout"><div id="map" aria-label="写真ドットの地点地図"></div>
+<section class="detail" aria-label="地点の写真"><label for="sites">地点を選ぶ</label><select id="sites" disabled></select>
+<img id="photo" hidden alt=""><strong id="title"></strong><p id="caption"></p><p id="credit"></p>
+<div class="paging"><button id="prev" aria-label="前のドット絵" disabled>前へ</button><output id="position" aria-live="polite"></output><button id="next" aria-label="次のドット絵" disabled>次へ</button></div></section></div>
+<p class="links"><a id="gallery" href="photodots.html">写真ドット一覧</a>　<a id="game" href="../nishio-go.html">ゲームを開く</a></p>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="region.js"></script><script src="photodots.js"></script><script src="photodots-map.js"></script>
+</body></html>

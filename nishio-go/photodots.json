@@ -12942,5 +12942,105 @@
   "license": "公共データ利用規約（第1.0版）",
   "artist": "国土地理院",
   "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/17/115474/51999.jpg"
+ },
+ {
+  "file": "52012_dot.png",
+  "name": "一色海浜公園",
+  "subject": "一色海浜公園の球場と護岸",
+  "category": "風景",
+  "caption": "砂色のグラウンドの外周を樹木が囲み、南側には護岸に沿って水路が延びる。（国土地理院「電子国土基本図（オルソ画像）」の空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/17/115423/52012.jpg"
+ },
+ {
+  "file": "103987_dot.png",
+  "name": "横須賀公園",
+  "subject": "横須賀公園の運動広場とテニスコート",
+  "category": "風景",
+  "caption": "広いグラウンドの北側に木が並び、その奥に長方形のコートが見える。（国土地理院「電子国土基本図（オルソ画像）」の空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230889/103987.jpg"
+ },
+ {
+  "file": "103952_dot.png",
+  "name": "おしろタウンシャオ",
+  "subject": "おしろタウンシャオの白い大屋根",
+  "category": "風景",
+  "caption": "長い白い屋根の東側に車の列が並び、南側の交差点につながる。（国土地理院「電子国土基本図（オルソ画像）」の空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230865/103952.jpg"
+ },
+ {
+  "file": "103943_dot.png",
+  "name": "抹茶ミュージアム西条園和く和く",
+  "subject": "抹茶ミュージアムがある西条園の敷地",
+  "category": "風景",
+  "caption": "上町の道沿いに工場の屋根と前庭が並び、南東へ住宅地が広がる。（国土地理院「電子国土基本図（オルソ画像）」の空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230861/103943.jpg"
+ },
+ {
+  "file": "xnhsypPTpX8cozh9ssF8reixHlQHhdHr1LI2tAzk_dot.png",
+  "name": "西尾市歴史公園",
+  "subject": "西尾市歴史公園の桜と十二支の文字盤",
+  "category": "風景",
+  "caption": "春の桜に囲まれた時計に、十二支とローマ数字の目盛が並ぶ。文字盤には原写真の形と針を残した。 西尾市フォトギャラリー「歴史公園＿春＿桜  (2)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13755"
+ },
+ {
+  "file": "qLkFmRJCNkTsuNbxubPUS9JtEDe2HG4y4XBlmJWL_dot.png",
+  "name": "西尾市役所",
+  "subject": "上空から見た西尾市役所の庁舎と広場",
+  "category": "風景",
+  "caption": "市街地の航空写真から庁舎を中心に切り出した。庁舎の脇に広場と駐車場が広がる。 西尾市フォトギャラリー「航空写真＿市街地 (2)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13764"
+ },
+ {
+  "file": "Fg5HJ99SvVbbZpiPIhxSlqysIIqtIWUZW0qh0YhT_dot.png",
+  "name": "一色港（佐久島行き船のりば）",
+  "subject": "海上から望む一色港の岸壁と防波堤",
+  "category": "風景",
+  "caption": "西尾沿岸の航空写真から一色港を切り出した。段状に突き出した岸壁から河口の対岸へ港が広がる。 西尾市フォトギャラリー「航空写真＿海上から」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13777"
+ },
+ {
+  "file": "104076_dot.png",
+  "name": "波ヶ崎",
+  "subject": "佐久島西岸の波ヶ崎と磯",
+  "category": "風景",
+  "caption": "岬の縁に沿って細い道が折れ曲がる。波ヶ崎の岸辺では、水面の下まで岩の筋が続いている。（出典：国土地理院「電子国土基本図（オルソ画像）」をもとにドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230854/104076.jpg"
+ },
+ {
+  "file": "52044_dot.png",
+  "name": "弁財天",
+  "subject": "佐久島の弁財天をまつる筒島の磯",
+  "category": "風景",
+  "caption": "筒島は、弁天様をまつる小さな島。丸みのある岩の縁が、木々の緑と三河湾の青を隔てている。（出典：国土地理院「電子国土基本図（オルソ画像）」をもとにドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/17/115433/52044.jpg"
+ },
+ {
+  "file": "52043_dot.png",
+  "name": "佐久島のお庭",
+  "subject": "大島の「佐久島のお庭」と南の岩浜",
+  "category": "風景",
+  "caption": "大島の草地には「佐久島のお庭」の小道が続く。その南の波打ち際では、岩の筋が海に長く伸びている。（出典：国土地理院「電子国土基本図（オルソ画像）」をもとにドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/17/115432/52043.jpg"
  }
 ]

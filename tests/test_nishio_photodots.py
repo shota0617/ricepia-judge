@@ -77,3 +77,22 @@ def test_spot_photos_without_district_note_are_placed():
     shrine = [34.841389, 137.013889]
     for name in ("Terazu_Hachimansha_haiden_ac_1__dot.png", "Terazu_Hachimansha_sessha_ac_2__dot.png", "Teraduhachiman_haiden_dot.png"):
         assert now.get(name) == shrine, name
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node が 無い")
+def test_same_name_sites_nearby_are_not_merged():
+    # 久麻久神社（八ツ面山）と 久麻久神社（熊味町）は 近くに ある 別の 神社。地区を 書いた 写真と 書いて いない 写真が
+    # まざっても、八ツ面山の ほうへ まとめて 置かない
+    script = """
+const fs = require('fs'), vm = require('vm'), path = require('path');
+const dir = path.join(process.argv[1], 'nishio-go');
+const win = { addEventListener() {} };
+const doc = { readyState: 'loading', addEventListener() {}, getElementById: () => null, querySelector: () => null };
+const ctx = vm.createContext({ window: win, document: doc, fetch: () => new Promise(() => {}), console, setTimeout, requestAnimationFrame() {} });
+try { vm.runInContext(fs.readFileSync(path.join(dir, 'photodots.js'), 'utf8'), ctx); } catch (e) { if (!win.nishioPhotoDotsMap) throw e; }
+const J = f => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+const list = [{ file: 'a_dot.png', name: '久麻久神社 拝殿（西尾市熊味町）' }, { file: 'b_dot.png', name: '久麻久神社 鳥居' }];
+process.stdout.write(JSON.stringify(win.nishioPhotoDotsMap.matchAll(list, J('spots.json'), J('osm-spots.json'), J('landmarks.json'))));
+"""
+    done = subprocess.run(["node", "-e", script, str(ROOT)], capture_output=True, text=True, check=True)
+    assert json.loads(done.stdout) == []

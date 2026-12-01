@@ -13442,5 +13442,105 @@
   "license": "公共データ利用規約（第1.0版）",
   "artist": "国土地理院",
   "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/17/115423/51995.jpg"
+ },
+ {
+  "file": "103993_dot.png",
+  "name": "赤羽別院ちびっこ広場",
+  "subject": "赤羽別院の建物と木立に囲まれた広場",
+  "category": "風景",
+  "caption": "木立の間に細長い広場があり、その両側に建物が並ぶ。画面左上には石が整然と並んでいる。（国土地理院「電子国土基本図（オルソ画像）」の空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230846/103993.jpg"
+ },
+ {
+  "file": "52016_dot.png",
+  "name": "吉良宮崎郵便局",
+  "subject": "吉良宮崎郵便局から海沿いに続く家並み",
+  "category": "風景",
+  "caption": "吉良町宮崎の海沿いを道が曲がり、陸側に住宅の屋根が並ぶ。郵便局は画面右手の道が曲がるあたりにある。（国土地理院「電子国土基本図（オルソ画像）」の空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/17/115447/52016.jpg"
+ },
+ {
+  "file": "103947_dot.png",
+  "name": "西尾鶴城郵便局",
+  "subject": "大通りに面した西尾鶴城郵便局周辺",
+  "category": "風景",
+  "caption": "斜めに走る大通りに沿って、大小の屋根や駐車場が並ぶ。郵便局は画面右手の道の北側にある。（国土地理院「電子国土基本図（オルソ画像）」の空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230874/103947.jpg"
+ },
+ {
+  "file": "103973_dot.png",
+  "name": "西尾鵜ケ池簡易郵便局",
+  "subject": "鵜ケ池の曲がり道と簡易郵便局周辺",
+  "category": "風景",
+  "caption": "田畑と家並みの間を道路が弧を描いて走る。画面の中央より左、道の南西側にあるのが簡易郵便局の一角。（国土地理院「電子国土基本図（オルソ画像）」の空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230878/103973.jpg"
+ },
+ {
+  "file": "avyQ6EtmXtJ1QtJLpVNLZPLcUU0s7R5ufTr3caht_dot.png",
+  "name": "トンボロ干潟（前島）",
+  "subject": "前島の赤い屋根を望む干潟の潮干狩り",
+  "category": "風景",
+  "caption": "潮が引いた浅瀬で、バケツを手にした人たちが貝を探す。奥に前島の樹林と長い赤屋根の建物が見える。 西尾市フォトギャラリー「潮干狩り(2)」（撮影者名の記載なし）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市フォトギャラリー（撮影者名の記載なし）",
+  "source": "https://openphoto.app/c/nishiocity/photo/27862"
+ },
+ {
+  "file": "FypcbnkTL9ealDUHjBY6IWxgwh2VbvHRV7zaFMFi_dot.png",
+  "name": "吉良ワイキキビーチ",
+  "subject": "宮崎海水浴場の舞台で踊る2017年のハワイアンフェスティバル",
+  "category": "風景",
+  "caption": "海を背にした舞台に色とりどりの衣装の踊り手が並び、客席の向こうに防波堤が見える。 西尾市フォトギャラリー「ハワイアンフェスティバル」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13724"
+ },
+ {
+  "file": "QGjoOb8p40AFv0LOjmTZ1Hozi1EP5t3w9Wl10x2E_dot.png",
+  "name": "緑町公園",
+  "subject": "緑町公園の白と緑のすべり台と茶色のトンネル",
+  "category": "風景",
+  "caption": "木の葉の形をした飾りの下で、波打つすべり台と曲がったトンネルの入口が並ぶ。 西尾市フォトギャラリー「緑町公園 (4)」（西尾市）をドット絵化。",
+  "license": "CC BY 4.0",
+  "artist": "西尾市",
+  "source": "https://openphoto.app/c/nishiocity/photo/13723"
+ },
+ {
+  "file": "104009_dot.png",
+  "name": "小山田神明社",
+  "subject": "吉良町小山田の森に建つ神明社",
+  "category": "風景",
+  "caption": "山の木々が、神明社の小さな屋根を取り囲んでいる。木立を抜けると、境内へ続く明るい道が見える。（出典：国土地理院「電子国土基本図（オルソ画像）」をもとにドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230888/104009.jpg"
+ },
+ {
+  "file": "52005_dot.png",
+  "name": "正龍寺",
+  "subject": "田んぼと山の間に建つ小山田の正龍寺",
+  "category": "風景",
+  "caption": "道路沿いに建つ正龍寺の南では、田んぼの間を農道が通る。細い道を東へたどると、木々の茂る山のふちに出る。（出典：国土地理院「電子国土基本図（オルソ画像）」をもとにドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/17/115446/52005.jpg"
+ },
+ {
+  "file": "51980_dot.png",
+  "name": "慶恩寺",
+  "subject": "高河原町の家並みの中にある慶恩寺",
+  "category": "風景",
+  "caption": "高河原町の家々の間に、慶恩寺の屋根と庭が見える。細い道が曲がりながら集落をつなぎ、外側には畑が広がっている。（出典：国土地理院「電子国土基本図（オルソ画像）」をもとにドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/17/115445/51980.jpg"
  }
 ]

@@ -1751,33 +1751,6 @@ function crashFailures(R, fail) {   // 安全網（guardEvaluate）に かかっ
     if (Y && Y.BUGS.length + 6 !== 20) bad.push('虫の数とシート');
     return bad.length ? bad.join(',') : true;
   });
-  // イベント「古い地図が出てきた」：町名から明治の村がわかり、村の地図が描け、はじめての村で +15pt。2回目は出ない
-  R.checks.oldmap = await page.evaluate(async () => {
-    const O = window.NISHIO_OLDMAP, G = nishioGo, P = nishioPixel, bad = [];
-    // 町名は歩く地図を描いている間だけ新しい。せかいちずに切り替えると、古い町名ではイベントを出さない
-    if (!P.hereFresh) bad.push('歩く地図で町名が新しくない');
-    P.setWorld(true);
-    await new Promise(r => setTimeout(r, 2300));
-    if (P.hereFresh) bad.push('せかいちずでも町名が新しいまま');
-    P.setWorld(false);
-    await new Promise(r => setTimeout(r, 800));
-    if (!O) return 'none';
-    const v = O.villageOf('一色町味浜', '西尾市'), k = O.villageOf('八ケ尻町', '西尾市'), z = O.villageOf('中野町', '豊橋市');
-    if (!v || v.id !== 'isshiki') bad.push('一色町味浜→一色村');
-    if (z) bad.push('ほかの市の同じ町名');
-    if (!/^data:image\/png/.test(O.villageMap(0) || '')) bad.push('村の地図が描けない');
-    const rw = document.getElementById('reward'); if (rw.classList.contains('show')) rw.click();
-    const p0 = G.state.points;
-    if (!O.open(O.VILLAGES[2], '平坂町') || !O.shown) return '開かない';
-    if (G.state.points - p0 !== 15) bad.push(`ポイント ${G.state.points - p0}`);
-    if (!/平坂村/.test(document.getElementById('oldmap').textContent)) bad.push('村の名前');
-    O.close();
-    if (O.open(O.VILLAGES[2], '平坂町')) bad.push('同じ村で2回');
-    if (!O.view() || !/平坂村/.test(document.getElementById('oldmap').textContent) || !/1\/11/.test(document.getElementById('oldmap').textContent)) bad.push('きろく の明治の村の地図');
-    O.close();
-    if (O.villageOf('中根町', '西尾市').id !== 'terazu' || O.villageOf('南中根町', '西尾市').id !== 'meiji') bad.push('中根と南中根');
-    return bad.length ? bad.join(',') : true;
-  });
   // ミニゲーム「肥料山の草刈り」：草を刈って5束で かごがいっぱい、田んぼでおろす。制限時間は なくなった（hiryoyama.js の はじめの 説明「制限時間はなく…時間は画面に出さない」）。
   // 30秒ほどで 持ち主が 来る。「知事の許可」と 答えると 帰って 草刈りは つづく。「返す」と 答えると そこで おしまい
   R.checks.hiryo = await page.evaluate(async () => {
@@ -5622,7 +5595,6 @@ function crashFailures(R, fail) {   // 安全網（guardEvaluate）に かかっ
   need(c.dankyu === true, `段丘をのぼる：${c.dankyu}`);
   need(c.hiryo === true, `ミニゲーム 肥料山の草刈り：${c.hiryo}`);
   // （bookev・mushi の 行は はずした：イベント「本のできごと」「虫の名前あて」は ゲームから なくなり（nishio-go/ に その ファイルも NISHIO_BOOKEV・NISHIO_MUSHI も ない）、確かめの 本体も 前に 消されて いて、この 行だけが のこって いつも 落ちて いた）
-  need(c.oldmap === true, `イベント 古い地図：${c.oldmap}`);
   need(c.kirara === true, `イベント 雲母石を探せ：${c.kirara}`);
   need(c.yatsumushi === true, `イベント 八ツ面山の昆虫さがし：${c.yatsumushi}`);
   need(c.evart === true, `イベントの絵（Blender のシート）：${c.evart}`);

@@ -158,10 +158,13 @@
   }
   // 座標つきの一覧（photodot-places.json）による配置：名前で決まらなかった写真だけを、その写真の出典で確かめた座標に置く。
   // 名前で決まった写真は動かさない。座標が西尾の範囲の外・数でないものは使わない
+  // 名前照合で「決められない」と止めた写真（blocked）でも、一覧にその写真の座標の明示があれば置く。
+  // 支店名の曖昧さ（フカツ一色店と西尾本店など同名の別支店）で止めた分も、支店ごとの座標が一覧で分かっているなら置ける。
+  // 名前だけで決める照合（上の照合と追加照合）の止める条件は変えない（blocked 引数は、呼び出しの形をそろえるためだけに受ける）
   function addCoordinateMatches(list, matched, blocked, placesJ) {
     if (!placesJ || typeof placesJ !== 'object') return;
     for (const it of list) {
-      if (!it || !it.file || !it.name || matched.has(it.file) || blocked.has(it.file)) continue;
+      if (!it || !it.file || !it.name || matched.has(it.file)) continue;
       const c = placesJ[it.file];
       if (!Array.isArray(c) || c.length !== 2) continue;
       const [lat, lng] = c;

@@ -184,6 +184,35 @@ def test_alias_named_photos_are_placed_at_their_sites():
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node が 無い")
+def test_branch_blocked_photos_are_placed_by_coordinate_list():
+    # 同じチェーンの 違う支店の 写真は、支店名を 落とした 名前照合では 同じ 地点に 集まって しまうので 置かない。
+    # ただし 座標つきの一覧（photodot-places.json）に その写真の 出典で 確かめた 座標が 明示されて いる 分は、
+    # 支店ごとの 座標が 分かって いるので、その 座標に 置く。一覧に 無い 分は これまで どおり 置かない
+    script = """
+const fs = require('fs'), vm = require('vm'), path = require('path');
+const dir = path.join(process.argv[1], 'nishio-go');
+const win = { addEventListener() {} };
+const doc = { readyState: 'loading', addEventListener() {}, getElementById: () => null, querySelector: () => null };
+const ctx = vm.createContext({ window: win, document: doc, fetch: () => new Promise(() => {}), console, setTimeout, requestAnimationFrame() {} });
+try { vm.runInContext(fs.readFileSync(path.join(dir, 'photodots.js'), 'utf8'), ctx); } catch (e) { if (!win.nishioPhotoDotsMap) throw e; }
+const spots = { spots: [{ name: 'テスト食堂', lat: 34.86, lng: 137.06 }] };
+const empty = { items: [] };
+const list = [
+  { file: 'branch_a_dot.png', name: 'テスト食堂 一色店（西尾市一色町）' },
+  { file: 'branch_b_dot.png', name: 'テスト食堂 西尾本店' },
+  { file: 'branch_c_dot.png', name: 'テスト食堂 吉良店（西尾市吉良町）' },
+];
+const places = { 'branch_a_dot.png': [34.811, 137.029], 'branch_b_dot.png': [34.864, 137.063] };
+process.stdout.write(JSON.stringify(win.nishioPhotoDotsMap.matchAll(list, spots, empty, empty, places)));
+"""
+    done = subprocess.run(["node", "-e", script, str(ROOT)], capture_output=True, text=True, check=True)
+    pins = {p["file"]: [p["lat"], p["lng"]] for p in json.loads(done.stdout)}
+    assert pins.get("branch_a_dot.png") == [34.811, 137.029]   # 一覧の 座標（支店の 場所）に 置く
+    assert pins.get("branch_b_dot.png") == [34.864, 137.063]
+    assert "branch_c_dot.png" not in pins   # 一覧に 無い 分は、支店名の 曖昧さで これまで どおり 置かない
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node が 無い")
 def test_coordinate_list_places_only_unmatched_photos():
     # 座標つきの一覧（photodot-places.json）で置くのは、名前で決まらなかった写真だけ。
     # 名前で決まった写真は座標の一覧で動かさない。西尾の範囲の外の座標は使わない

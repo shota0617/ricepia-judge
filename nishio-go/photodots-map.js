@@ -50,7 +50,7 @@
     const region = NISHIO_REGION.cities.find(r => r.id === (city === 'nishio' ? 'nishio-city' : 'okazaki'));
     const [photos, spots, atlas, extra] = await Promise.all([
       read('photodots'), read('spots'), read('photodots-map-thumbnails').catch(() => null),
-      city === 'nishio' ? Promise.all([read('osm-spots'),read('landmarks')]) : Promise.resolve([])
+      city === 'nishio' ? Promise.all([read('osm-spots'),read('landmarks'),read('photodot-places').catch(() => null)]) : Promise.resolve([])
     ]);
     const pins = city === 'nishio' ? nishioPhotoDotsMap.matchAll(photos,spots,...extra) : okazakiPins(photos,spots.spots,region);
     const lookup = new Map(photos.map(p => [p.file,p]));

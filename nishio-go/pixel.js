@@ -4620,17 +4620,18 @@ const SPOT_ORDER = ['park0', 'park1', 'park2', 'park3', 'historic', 'view', 'sig
 const pix = (r, rows, ox, oy, col) => rows.forEach((row, y) => [...row].forEach((ch, i) => { if (ch === '#') r(ox + i, oy + y, 1, 1, col); }));
 // サイクル189（はじめの 1分）：手描きの 名所の 絵（約250枚）は、はじめて 使う ときに 作る。読みこみの ときに ぜんぶ 作ると（1枚ごとに 色の 読みとり 2〜3回）、
 // 地図が 出るまでの 時間の 半分ほどを 使って いた（はかった 数は docs/meiro.md）。返すのは これまでと 同じ [ふつう, 灰色]（[0]・[1] で 使う）
-function shopCanvas(draw, outline = false, size = 32) {
+function shopCanvas(draw, outline = false, size = 32, fine = 1) {   // fine：点の 細かさ（2 は 1点が 半分の 大きさ。96×96 で 描いて、地図の 上では 48×48 と 同じ 3マス）
   let pair = null;
-  const make = () => pair || (pair = shopCanvasNow(draw, outline, size));
-  return { get 0() { return make()[0]; }, set 0(v) { make()[0] = v; }, get 1() { return make()[1]; }, set 1(v) { make()[1] = v; }, length: 2, size, get made() { return !!pair; } };
+  const make = () => pair || (pair = shopCanvasNow(draw, outline, size, fine));
+  return { get 0() { return make()[0]; }, set 0(v) { make()[0] = v; }, get 1() { return make()[1]; }, set 1(v) { make()[1] = v; }, length: 2, size: size / fine, get made() { return !!pair; } };
 }
-function shopCanvasNow(draw, outline, size) {   // size：絵の細かさ（32 か、名所の細かい絵は 48）
+function shopCanvasNow(draw, outline, size, fine = 1) {   // size：絵の細かさ（32 か、名所の細かい絵は 48）
   const c = document.createElement('canvas');
   c.width = c.height = size;
   const x = c.getContext('2d'), r = (px, py, w, h, col) => { x.fillStyle = col; x.fillRect(px, py, w, h); };
   draw(r, (py, x0, x1, col) => r(x0, py, x1 - x0 + 1, 1, col));   // 2つめ：1行を x0〜x1 まで塗る
-  if (outline) {   // 絵のまわりを黒くふちどる（すきとおった所のうち、上下左右に色がある所）
+  c.fine = fine;
+  for (let k = 0; outline && k < fine; k++) {   // 絵のまわりを黒くふちどる（すきとおった所のうち、上下左右に色がある所）。細かい 絵は 2回（ふちの 太さを そろえる）
     const d = x.getImageData(0, 0, size, size), a = i => d.data[i * 4 + 3] > 0, edge = [];
     for (let i = 0; i < size * size; i++) {
       const px = i % size, py = (i - px) / size;
@@ -4639,7 +4640,7 @@ function shopCanvasNow(draw, outline, size) {   // size：絵の細かさ（32 �
     for (const i of edge) r(i % size, Math.floor(i / size), 1, 1, '#000');
   }
   const g = document.createElement('canvas');   // チェックインしたあと（しばらく）は灰色に
-  g.width = g.height = size;
+  g.width = g.height = size; g.fine = fine;
   const gx = g.getContext('2d'), d = x.getImageData(0, 0, size, size);
   for (let i = 0; i < d.data.length; i += 4) { const v = Math.round(0.3 * d.data[i] + 0.59 * d.data[i + 1] + 0.11 * d.data[i + 2]); d.data[i] = d.data[i + 1] = d.data[i + 2] = v; }
   gx.putImageData(d, 0, 0);
@@ -4647,6 +4648,14 @@ function shopCanvasNow(draw, outline, size) {   // size：絵の細かさ（32 �
 }
 // 48×48 の名所の絵（写真から測った色で、日の当たる面と影の面を分けて描く）
 const hiCanvas = draw => shopCanvas(draw, true, 48);
+const fineCanvas = draw => shopCanvas(draw, true, 96, 2);   // 倍の 細かさの 名所の 絵（96×96 で 描く。置く 大きさは 48×48 と 同じ。運営者 2026-12-02「さらに 鮮明に」）
+// 細かい 絵の 道具：ell＝だ円を 塗る、line＝太さ w の 線を 引く、ring＝ふちどりつきの だ円
+const fineKit = (r, h) => {
+  const ell = (cx, cy, rx, ry, col) => { for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(1 - y * y / ((ry + 0.5) * (ry + 0.5)))); h(cy + y, cx - w, cx + w, col); } };
+  const line = (x0, y0, x1, y1, w, col) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) r(Math.round(x0 + (x1 - x0) * i / n - w / 2), Math.round(y0 + (y1 - y0) * i / n - w / 2), w, w, col); };
+  const ring = (cx, cy, rx, ry, col, ol = '#1c1c20') => { ell(cx, cy, rx + 2, ry + 2, ol); ell(cx, cy, rx, ry, col); };
+  return { ell, line, ring };
+};
 // 瓦屋根の帯：spans の行を上から塗り、上ほど明るく、2マスおきに瓦の筋、いちばん下は軒の影。軒先は1マス反り上げる
 function tileRoof(r, h, y0, spans, [light, mid, dark, line]) {
   spans.forEach(([a, b], i) => {
@@ -4723,7 +4732,7 @@ const LANDMARK_ART = {
   'f-anjo-mikawa-anjo-station': 'anjoMikawaAnjoStation', 'f-anjo-minami-anjo-station': 'anjoMinamiAnjoStation', 'f-anjo-cityhall': 'anjoCityhall', 'f-hekinan-rinkai-park': 'hekinanRinkaiPark', 'f-hekinan-akashi-park': 'hekinanAkashiPark',
   'f-hekinan-shomyoji': 'hekinanShomyoji', 'f-hekinan-kaitokuji': 'hekinanKaitokuji', 'f-hekinan-kokonoe-mirin': 'hekinanKokonoeMirin', 'f-hekinan-fujii-museum': 'hekinanFujiiMuseum', 'f-hekinan-kumano': 'hekinanKumano',
   'f-hekinan-mugaen': 'hekinanMugaen', 'f-hekinan-oninji': 'hekinanOninji', 'f-hekinan-aoi-park': 'hekinanAoiPark', 'f-hekinan-saihoji': 'hekinanSaihoji',
-  'f-saifukuji': 'saifukujiShoro', 'f-ebisu-beach': 'ebisuBeach', 'f-atsuike-hachiman': 'atsuikeHachiman', 'f-tombolo': 'tomboloHigata', 'f-takakura-jinja': 'takakuraTengu', 'f-terabe-beach': 'terabeBeach', 'f-benten-salon': 'bentenSalon', 'f-ikimono-sato': 'ikimonoSato', 'f-nishio-shiryokan': 'nishioShiryokan', 'f-seiganji': 'seiganji', 'f-futaiin': 'futaiin', 'f-joken-ji': 'jokenji', 'f-hekinan-station': 'hekinanStation', 'f-hekinan-chuo-station': 'hekinanChuoStation', 'f-hekinan-cityhall': 'hekinanCityhall',
+  'f-saifukuji': 'saifukujiShoro', 'f-ebisu-beach': 'ebisuBeach', 'f-atsuike-hachiman': 'atsuikeHachiman', 'f-tombolo': 'tomboloHigata', 'f-takakura-jinja': 'takakuraTengu', 'f-terabe-beach': 'terabeBeach', 'f-benten-salon': 'bentenSalon', 'f-ikimono-sato': 'ikimonoSato', 'f-nakahata-hachiman': 'nakahataOmanto', 'f-nishio-shiryokan': 'nishioShiryokan', 'f-seiganji': 'seiganji', 'f-futaiin': 'futaiin', 'f-joken-ji': 'jokenji', 'f-hekinan-station': 'hekinanStation', 'f-hekinan-chuo-station': 'hekinanChuoStation', 'f-hekinan-cityhall': 'hekinanCityhall',
   'f-takahama-minato-station': 'takahamaMinatoStation', 'f-takahama-kasuga': 'takahamaKasuga', 'f-takahama-oyama': 'takahamaOyama', 'f-takahama-mikawa-takahama-station': 'takahamaMikawaTakahamaStation', 'f-takahama-yoshihama-station': 'takahamaYoshihamaStation',
   'f-takahama-cityhall': 'takahamaCityhall', 'f-kota-honkoji': 'kotaHonkoji', 'f-kota-kyodo-shiryokan': 'kotaKyodoShiryokan', 'f-kota-bunka-hiroba': 'kotaBunkaHiroba', 'f-kota-michinoeki': 'kotaMichinoeki',
   'f-kota-hishiike': 'kotaHishiike', 'f-kota-happiness-hill': 'kotaHappinessHill', 'f-kota-townhall': 'kotaTownhall', 'f-kota-station': 'kotaStation', 'f-kota-sangane-station': 'kotaSanganeStation',
@@ -6235,88 +6244,122 @@ spotSprites.ebisuBeach = hiCanvas((r, h) => {
   r(17, 10, 1, 3, '#6a5236'); for (const [dx, dy] of [[-2, 0], [-1, -1], [1, -1], [2, 0]]) r(17 + dx, 10 + dy, 2, 1, '#3f9a46'); for (let x = 4; x < 15; x += 3) r(x, 10, 2, 2, '#e8a0b8');   // ヤシの 絵と 色の 点（字の かわり）
   spanRows(h, 34, [[13, 16], [11, 18], [10, 19]], '#e85040'); for (const x of [12, 15, 18]) r(x, 35, 1, 2, '#ffffff'); r(14, 37, 1, 6, '#8a6a48'); h(43, 11, 18, SAND2);   // 浜の パラソル（赤と 白）
 });
-// 熱池八幡社（てんてこ祭）：社殿の 前に、赤い ずきんと 赤い 衣の 厄男が 大きく 立つ。腰に 白い 大根、手に ささ竹。黒い ふちどりで はっきり
-spotSprites.atsuikeHachiman = hiCanvas((r, h) => {
-  const BR = ['#a2a4ac', '#7a7c84', '#303238', '#585a62'], OL = '#1c1c20', RD = '#ee2d1c', RD2 = '#b81a10', SK = '#f6d2a8', W = '#ffffff';
-  tileRoof(r, h, 2, [[8, 39], [5, 42], [2, 45], [0, 47]], BR);
-  r(3, 6, 42, 30, '#f4f1e6'); r(3, 6, 1, 30, '#5a4636'); r(44, 6, 1, 30, '#5a4636'); r(12, 8, 24, 28, '#4a3a2c');
-  r(0, 36, 48, 12, '#ddd6c2'); h(36, 0, 47, '#aaa48e');
-  r(40, 6, 2, 34, '#4f7a2a'); for (const [x, y, w] of [[36, 4, 6], [41, 6, 6], [35, 8, 6], [41, 10, 6], [36, 12, 5], [41, 14, 5]]) r(x, y, w, 2, '#6cc23a');   // ささ竹
-  r(17, 9, 14, 12, OL); r(18, 10, 12, 10, RD); r(20, 13, 8, 6, SK); r(22, 15, 1, 2, OL); r(25, 15, 1, 2, OL); r(23, 18, 2, 1, RD2);   // 赤い ずきんと 顔
-  r(13, 20, 22, 20, OL); r(14, 21, 20, 18, RD); r(23, 21, 2, 6, RD2);   // 赤い 衣
-  r(9, 22, 5, 12, OL); r(10, 23, 4, 10, RD); r(34, 22, 5, 12, OL); r(34, 23, 4, 10, RD); r(10, 33, 3, 2, SK); r(35, 33, 3, 2, SK);   // そでと 手
-  r(14, 27, 20, 2, W);   // 白い 帯
-  r(20, 28, 8, 12, OL); r(21, 29, 6, 9, W); r(22, 38, 4, 1, W); r(21, 26, 6, 3, '#58b83a'); r(23, 25, 2, 1, '#58b83a'); h(32, 22, 25, '#d8d8d0'); h(35, 22, 25, '#d8d8d0');   // 腰の 白い 大根（葉は 緑）
-  r(15, 40, 7, 4, OL); r(16, 40, 5, 3, W); r(26, 40, 7, 4, OL); r(27, 40, 5, 3, W);   // 白い たび
+// 熱池八幡社（てんてこ祭・倍の 細かさ）：社殿の 前に、赤い ずきんと 赤い 衣の 厄男が 大きく 立つ。腰に 白い 大根、手に ささ竹
+spotSprites.atsuikeHachiman = fineCanvas((r, h) => {
+  const { ell, line, ring } = fineKit(r, h), BR = ['#c2c5cc', '#8e9199', '#2a2c32', '#63666e'], OL = '#1c1c20', RD = '#ee2d1c', RD2 = '#b81a10', RD3 = '#ff6a50', SK = '#f6d2a8', W = '#ffffff';
+  r(30, 2, 36, 3, BR[2]); tileRoof(r, h, 5, [[22, 73], [18, 77], [14, 81], [10, 85], [7, 88], [4, 91], [2, 93], [0, 95], [0, 95]], BR);
+  r(6, 14, 84, 58, '#f4f1e6'); r(6, 14, 84, 3, '#3a2a20'); for (const x of [6, 22, 72, 88]) r(x, 14, 2, 58, '#6a4e38'); r(24, 18, 48, 54, '#4a3a2c'); for (let x = 27; x < 72; x += 4) r(x, 20, 1, 52, '#7a6248');   // 社殿の 壁と 格子戸
+  r(0, 72, 96, 24, '#ddd6c2'); h(72, 0, 95, '#aaa48e'); r(20, 72, 56, 4, '#c8c2b0'); for (const [x, y, w] of [[4, 84, 10], [70, 90, 12], [36, 92, 8]]) r(x, y, w, 1, '#c4bca6');
+  line(82, 12, 81, 80, 3, '#4f7a2a'); line(82, 12, 81, 80, 1, '#7aa84a'); for (const [x, y, d] of [[82, 12, -1], [82, 18, 1], [82, 24, -1], [82, 30, 1], [81, 36, -1], [81, 42, 1]]) { line(x, y, x + d * 10, y - 4, 2, '#6cc23a'); line(x, y + 2, x + d * 8, y + 2, 2, '#58a830'); }   // ささ竹
+  ring(48, 28, 13, 12, RD); ell(44, 22, 6, 3, RD3); ell(48, 31, 8, 7, SK); r(43, 29, 2, 3, OL); r(51, 29, 2, 3, OL); r(45, 34, 6, 1, '#c8603a'); r(46, 35, 4, 1, '#c8603a'); r(40, 32, 3, 2, '#ffb09a'); r(53, 32, 3, 2, '#ffb09a');   // 赤い ずきんと 顔
+  r(26, 40, 44, 42, OL); r(28, 42, 40, 38, RD); for (const x of [34, 41, 55, 62]) r(x, 46, 1, 34, RD2); r(46, 42, 4, 12, RD2); r(29, 43, 3, 36, RD3);   // 赤い 衣
+  r(16, 44, 12, 26, OL); r(18, 46, 9, 22, RD); r(18, 46, 2, 22, RD3); r(68, 44, 12, 26, OL); r(69, 46, 9, 22, RD); ring(22, 71, 3, 3, SK); ring(74, 71, 3, 3, SK);   // そでと 手
+  r(28, 54, 40, 4, W); r(28, 57, 40, 1, '#d8d8d0');   // 白い 帯
+  r(42, 53, 12, 4, OL); for (const [x, y, x1, y1] of [[48, 55, 42, 49], [48, 55, 48, 47], [48, 55, 54, 49]]) line(x, y, x1, y1, 2, '#58b83a');   // 大根の 葉
+  for (let y = 0; y < 26; y++) { const w = y < 16 ? 6 : Math.max(1, 6 - Math.round((y - 16) * 0.55)); h(56 + y, 48 - w - 2, 47 + w + 2, OL); } for (let y = 0; y < 24; y++) { const w = y < 16 ? 6 : Math.max(1, 6 - Math.round((y - 16) * 0.6)); h(57 + y, 48 - w, 47 + w, W); if (y % 5 === 3) h(57 + y, 48 - w + 2, 47 + w - 3, '#d8d8d0'); }   // 腰の 白い 大根
+  r(30, 80, 14, 8, OL); r(32, 80, 10, 6, W); r(52, 80, 14, 8, OL); r(54, 80, 10, 6, W);   // 白い たび
 });
-// トンボロ干潟（前島）：青い 海の まん中を、砂の 道が くねって 緑の 前島へ つづく。道に 潮干狩りの 人と 青い バケツ
-spotSprites.tomboloHigata = hiCanvas((r, h) => {
-  const OL = '#1e3a22', G = '#3fae4a', G2 = '#2a8a3a', SEA = '#1f86d8', SEA2 = '#58b4f0', SAND = '#f4dc9a', SAND2 = '#d8b870', W = '#ffffff';
-  r(0, 2, 48, 12, '#bfe6fa'); r(34, 4, 9, 2, W); r(36, 3, 5, 1, W);
-  r(0, 14, 48, 34, SEA); for (const [x, y, w] of [[2, 18, 9], [36, 20, 9], [1, 27, 7], [39, 30, 8], [3, 37, 8], [37, 40, 9], [2, 45, 6]]) h(y, x, x + w, SEA2);
-  const isl = [[17, 29], [13, 33], [11, 35], [9, 37], [8, 38], [7, 39], [7, 39], [7, 39], [7, 39]];
-  spanRows(h, 4, isl.map(([a, b]) => [a - 1, b + 1]).concat([[6, 40]]), OL); spanRows(h, 5, isl, i => i < 2 ? '#6fd060' : G);
-  for (const [x, y] of [[12, 9], [19, 8], [26, 10], [32, 9], [15, 11], [23, 12], [30, 12]]) r(x, y, 4, 2, G2);
-  h(14, 6, 40, SAND);
-  for (let y = 15; y < 48; y++) { const c = 24 + Math.round(5 * Math.sin((y - 15) / 5.5)), w = 3 + Math.floor((y - 15) / 4); h(y, c - w - 1, c + w + 1, W); h(y, c - w, c + w, SAND); if (y % 5 === 2) h(y, c - w + 1, c - w + 3, SAND2); if (y % 5 === 4) h(y, c + w - 3, c + w - 1, SAND2); }   // 砂の 道（ふちは 白い 波）
-  const man = (x, y, c) => { r(x - 1, y - 1, 6, 5, '#1c1c20'); r(x - 2, y + 3, 8, 6, '#1c1c20'); r(x - 1, y + 9, 6, 3, '#1c1c20'); r(x, y, 4, 3, '#f6d2a8'); r(x - 3, y - 1, 10, 1, '#1c1c20'); r(x - 2, y - 2, 8, 1, W); r(x, y - 3, 4, 1, W); r(x - 1, y + 4, 6, 4, c); r(x, y + 9, 1, 2, '#30406a'); r(x + 3, y + 9, 1, 2, '#30406a'); r(x + 1, y + 9, 2, 2, SAND); };   // 白い ぼうしの 人
-  man(20, 30, '#ee3a2c'); man(29, 35, '#f0c020');
-  r(25, 37, 3, 4, '#1c1c20'); r(25, 38, 3, 3, '#2a6ae0'); r(34, 43, 3, 4, '#1c1c20'); r(34, 44, 3, 3, '#2a6ae0');   // 青い バケツ
+// トンボロ干潟（前島・倍の 細かさ）：青い 海の まん中を、砂の 道が くねって 緑の 前島へ つづく。道に 潮干狩りの 人と 青い バケツ
+spotSprites.tomboloHigata = fineCanvas((r, h) => {
+  const { ell, line, ring } = fineKit(r, h), OL = '#1c1c20', G = '#3fae4a', G1 = '#7ad862', G2 = '#2a8a3a', SEA = '#1f86d8', SEA2 = '#58b4f0', SAND = '#f4dc9a', SAND2 = '#d8b870', W = '#ffffff', SK = '#f6d2a8';
+  r(0, 4, 96, 26, '#bfe6fa'); ell(72, 10, 10, 3, W); ell(64, 12, 6, 2, W); ell(14, 8, 7, 2, W);
+  r(0, 30, 96, 66, SEA); for (const [x, y, w] of [[4, 38, 16], [72, 42, 18], [2, 54, 12], [78, 60, 14], [6, 74, 14], [74, 80, 16], [4, 90, 10], [84, 92, 10]]) { h(y, x, x + w, SEA2); h(y + 1, x + 3, x + w - 4, '#9ad4f6'); }
+  ell(47, 30, 36, 4, SAND);   // 島の なぎさ
+  ell(47, 19, 34, 12, '#1e3a22'); r(11, 20, 73, 9, '#1e3a22'); ell(47, 19, 32, 10, G); r(15, 20, 65, 8, G); ell(40, 14, 20, 4, G1);
+  for (const [x, y, a, b] of [[24, 20, 6, 3], [38, 22, 7, 3], [54, 19, 6, 3], [68, 22, 6, 3], [30, 26, 5, 2], [46, 26, 6, 2], [62, 26, 5, 2]]) { ell(x, y, a, b, G2); ell(x - 1, y - 1, a - 2, b - 1, G); }   // 木の かたまり
+  for (let y = 31; y < 96; y++) { const c = 47 + Math.round(10 * Math.sin((y - 31) / 11)), w = 5 + Math.floor((y - 31) / 3.6); h(y, c - w - 2, c + w + 2, W); h(y, c - w, c + w, SAND); if (y % 7 === 3) h(y, c - w + 3, c - w + 8, SAND2); if (y % 7 === 6) h(y, c + w - 8, c + w - 3, SAND2); if (y % 9 === 0) h(y, c - 2, c + 3, '#fff0c0'); }   // 砂の 道（ふちは 白い 波）
+  const man = (x, y, c) => { r(x - 4, y + 9, 10, 12, OL); r(x - 2, y + 11, 6, 9, c); r(x - 3, y + 20, 4, 8, OL); r(x + 1, y + 20, 4, 8, OL); r(x - 2, y + 21, 2, 6, '#30406a'); r(x + 2, y + 21, 2, 6, '#30406a'); line(x - 4, y + 12, x - 7, y + 18, 2, OL); line(x + 5, y + 12, x + 8, y + 18, 2, OL); ring(x + 1, y + 5, 3, 3, SK); r(x - 5, y + 1, 12, 2, OL); r(x - 4, y, 10, 2, W); r(x - 2, y - 3, 6, 3, OL); r(x - 1, y - 2, 4, 2, W); r(x, y + 5, 1, 1, OL); r(x + 2, y + 5, 1, 1, OL); };   // 白い ぼうしの 人
+  man(40, 56, '#ee3a2c'); man(60, 66, '#f0c020');
+  const pail = (x, y) => { r(x - 1, y, 8, 8, OL); r(x, y + 1, 6, 6, '#2a6ae0'); r(x, y + 1, 6, 1, '#8ab4f6'); line(x, y, x + 5, y, 1, OL); r(x, y - 2, 1, 2, OL); r(x + 5, y - 2, 1, 2, OL); r(x, y - 3, 6, 1, OL); };   // 青い バケツ
+  pail(50, 76); pail(70, 86);
 });
-// 高倉神社（天狗祭）：大きな 赤い 天狗の 面（黒い 太い まゆ・金の 目・長い 鼻・白い 歯）が 絵の 大半。下で 赤い はっぴの 人が 棒で かつぐ
-spotSprites.takakuraTengu = hiCanvas((r, h) => {
-  const OL = '#1c1c20', RD = '#ee2416', RD2 = '#b01208', GD = '#ffd21e', W = '#ffffff', SK = '#f6d2a8';
-  const face = [[12, 26], [9, 29], [7, 31], [5, 33], [4, 34], [3, 35], [3, 35], [3, 35], [3, 35], [3, 35], [3, 35], [3, 35], [3, 35], [3, 35], [3, 35], [4, 34], [4, 34], [5, 33], [6, 32], [7, 31], [9, 29], [11, 27], [14, 24]];
-  spanRows(h, 1, [[11, 27]].concat(face.map(([a, b]) => [a - 1, b + 1])).concat([[13, 25]]), OL); spanRows(h, 2, face, i => i < 3 ? '#2a2a2e' : RD);   // 面（上は 黒い かみ）
-  r(6, 7, 10, 3, OL); r(8, 10, 8, 1, OL); r(22, 7, 10, 3, OL); r(22, 10, 8, 1, OL);   // 太い まゆ
-  r(7, 11, 8, 5, OL); r(8, 12, 6, 3, GD); r(11, 12, 2, 3, OL); r(23, 11, 8, 5, OL); r(24, 12, 6, 3, GD); r(25, 12, 2, 3, OL);   // 金の 目
-  spanRows(h, 13, [[17, 44], [16, 46], [16, 47], [16, 47], [17, 46], [18, 44]], OL); spanRows(h, 14, [[17, 45], [17, 46], [17, 46], [18, 45]], '#ff5a3c'); h(14, 30, 44, '#ffa080');   // 長い 鼻
-  r(9, 19, 20, 5, OL); r(10, 20, 18, 3, W); for (let x = 12; x < 28; x += 3) r(x, 20, 1, 3, OL); r(7, 18, 3, 3, RD2); r(28, 18, 3, 3, RD2);   // 口と 白い 歯
-  r(0, 27, 48, 3, OL); r(0, 28, 48, 1, '#a8743c');   // かつぎ棒
-  const man = x => { r(x - 1, 29, 10, 16, OL); r(x + 1, 30, 6, 4, SK); r(x + 1, 30, 6, 1, W); r(x, 34, 8, 7, RD); r(x + 3, 34, 2, 7, W); r(x, 41, 3, 3, '#30406a'); r(x + 5, 41, 3, 3, '#30406a'); };   // 赤い はっぴ・白い はちまき
-  man(4); man(20); man(36);
-  r(0, 44, 48, 4, '#d6cfbc'); h(44, 0, 47, '#aaa48e');
+// 高倉神社（天狗祭・倍の 細かさ）：大きな 赤い 天狗の 面（黒い 太い まゆ・金の 目・長い 鼻・白い 歯）が 絵の 大半。下で 赤い はっぴの 人が 棒で かつぐ
+spotSprites.takakuraTengu = fineCanvas((r, h) => {
+  const { ell, line, ring } = fineKit(r, h), OL = '#1c1c20', RD = '#ee2416', RD2 = '#b01208', RD3 = '#ff6a4c', GD = '#ffd21e', W = '#ffffff', SK = '#f6d2a8';
+  ring(38, 28, 33, 24, RD); ell(38, 10, 28, 6, '#2a2a2e'); ell(38, 8, 20, 3, '#4a4a50'); ell(30, 24, 20, 8, RD3); ell(38, 32, 30, 16, RD); ell(38, 46, 22, 5, RD2);   // 面（上は 黒い かみ）
+  for (const [x0, x1, d] of [[12, 32, 1], [64, 44, -1]]) { line(x0, 12, x1, 17, 5, OL); line(x0, 10, x0 + d * 6, 8, 4, OL); }   // 太い まゆ
+  ring(22, 24, 7, 4, GD); ell(24, 24, 3, 3, OL); r(22, 22, 2, 2, W); ring(54, 24, 7, 4, GD); ell(52, 24, 3, 3, OL); r(50, 22, 2, 2, W);   // 金の 目
+  line(38, 35, 86, 35, 12, OL); line(40, 35, 85, 35, 8, '#ff5a3c'); line(46, 33, 84, 33, 2, '#ffa080'); ell(88, 35, 4, 5, OL); ell(87, 35, 3, 4, '#ff5a3c');   // 長い 鼻
+  r(18, 43, 40, 9, OL); r(20, 45, 36, 5, W); for (let x = 25; x < 56; x += 6) r(x, 45, 1, 5, OL); line(14, 41, 18, 45, 3, RD2); line(62, 41, 58, 45, 3, RD2);   // 口と 白い 歯
+  r(0, 54, 96, 6, OL); r(0, 56, 96, 2, '#b8824a'); r(0, 56, 96, 1, '#dca868');   // かつぎ棒
+  const man = x => { r(x - 2, 58, 20, 32, OL); ring(x + 8, 64, 5, 4, SK); r(x + 2, 60, 12, 2, W); r(x + 14, 61, 3, 2, W); r(x + 5, 64, 2, 2, OL); r(x + 10, 64, 2, 2, OL); r(x + 6, 67, 4, 1, '#c8603a'); r(x, 70, 16, 14, RD); r(x, 70, 2, 14, RD3); r(x + 6, 70, 4, 14, W); r(x + 7, 70, 2, 14, '#d8d8d8'); r(x, 78, 16, 2, '#24346e'); r(x, 84, 6, 6, '#30406a'); r(x + 10, 84, 6, 6, '#30406a'); r(x + 6, 84, 4, 6, OL); };   // 赤い はっぴ・白い はちまき
+  man(8); man(40); man(72);
+  r(0, 88, 96, 8, '#d6cfbc'); h(88, 0, 95, '#aaa48e'); for (const [x, w] of [[30, 6], [62, 8]]) r(x, 92, w, 1, '#bcb49e');
 });
-// 寺部海水浴場：こい 青の 空と 海、白い 波、明るい 砂浜に 大きな しまの パラソルが 3本と うきわ。手前に 黄色と 黒の しまの 堤防
-spotSprites.terabeBeach = hiCanvas((r, h) => {
-  const OL = '#1c1c20', W = '#ffffff';
-  r(0, 2, 48, 9, '#4aa8f4'); r(4, 4, 12, 2, W); r(7, 3, 6, 1, W); r(30, 6, 10, 2, W);
-  r(0, 11, 48, 10, '#1668c8'); for (const [x, y, w] of [[3, 13, 9], [22, 15, 12], [38, 13, 7], [10, 18, 14], [32, 19, 10]]) h(y, x, x + w, '#5ab0f0');
-  h(11, 26, 44, '#70707a'); h(10, 28, 42, '#9a9aa2');   // 沖の 防波堤
-  r(0, 21, 48, 2, W); r(0, 23, 48, 18, '#f8e6a8');
-  const para = (x, y, c) => { spanRows(h, y - 1, [[x + 3, x + 9], [x + 1, x + 11], [x - 1, x + 13], [x - 1, x + 13], [x - 1, x + 13], [x - 1, x + 13]], OL); spanRows(h, y, [[x + 3, x + 9], [x + 1, x + 11], [x, x + 12], [x, x + 12]], c); r(x + 5, y, 3, 4, W); r(x + 1, y + 2, 2, 2, W); r(x + 10, y + 2, 2, 2, W); r(x + 6, y + 5, 1, 8, OL); h(y + 13, x + 2, x + 10, '#d8be78'); };   // しまの パラソルと かげ
-  para(2, 24, '#ee2a2a'); para(18, 27, '#1e9a4a'); para(34, 24, '#f07a10');
-  r(12, 34, 6, 6, OL); r(13, 35, 4, 4, '#ff4a8a'); r(14, 36, 2, 2, '#f8e6a8'); r(13, 35, 1, 1, W); r(16, 38, 1, 1, W);   // うきわ
-  r(0, 41, 48, 5, OL); for (let x = 0; x < 48; x += 8) r(x, 42, 4, 3, '#ffd21e'); r(0, 46, 48, 2, '#c8bc98');   // 黄色と 黒の しまの 堤防
+// 寺部海水浴場（倍の 細かさ）：こい 青の 空と 海、白い 波、明るい 砂浜に 大きな しまの パラソルが 3本と うきわ。手前に 黄色と 黒の しまの 堤防
+spotSprites.terabeBeach = fineCanvas((r, h) => {
+  const { ell, line, ring } = fineKit(r, h), OL = '#1c1c20', W = '#ffffff', SAND = '#f8e6a8', SAND2 = '#e0c880';
+  r(0, 4, 96, 18, '#4aa8f4'); ell(18, 10, 12, 3, W); ell(12, 12, 8, 2, W); ell(68, 13, 10, 2, W); ell(74, 11, 6, 2, W);
+  r(0, 22, 96, 20, '#1668c8'); for (const [x, y, w] of [[6, 26, 18], [44, 30, 24], [76, 26, 14], [20, 36, 28], [64, 38, 20]]) { h(y, x, x + w, '#5ab0f0'); h(y + 1, x + 4, x + w - 5, '#9ad0f8'); }
+  r(52, 20, 38, 3, OL); r(54, 20, 34, 2, '#9a9aa2'); r(56, 19, 30, 1, '#b8b8c0'); ell(30, 21, 6, 2, '#2e7a3a');   // 沖の 防波堤と 小島
+  for (let x = 0; x < 96; x++) { const y = 42 + Math.round(1.5 * Math.sin(x / 5)); r(x, y, 1, 4, W); } r(0, 46, 96, 36, SAND); for (const [x, y, w] of [[8, 52, 4], [30, 50, 3], [58, 54, 4], [84, 50, 3], [44, 76, 5], [70, 74, 4]]) r(x, y, w, 1, SAND2);
+  const para = (cx, y, c) => { ell(cx + 2, y + 27, 12, 2, SAND2); r(cx - 1, y + 6, 3, 21, OL); r(cx, y + 6, 1, 20, '#c8c8c8'); for (let i = 0; i <= 10; i++) { const w = Math.round(15 * Math.sqrt(1 - (10 - i) * (10 - i) / 110)); h(y - 2 + i, cx - w - 2, cx + w + 2, OL); } h(y + 9, cx - 17, cx + 17, OL); for (let i = 0; i <= 9; i++) { const w = Math.round(15 * Math.sqrt(1 - (9 - i) * (9 - i) / 90)); for (let x = cx - w; x <= cx + w; x++) r(x, y - 1 + i, 1, 1, Math.floor((x - cx + 18) / 6) % 2 ? W : c); } r(cx - 1, y - 4, 3, 3, OL); r(cx, y - 3, 1, 1, c); };   // しまの パラソルと かげ
+  para(16, 50, '#ee2a2a'); para(48, 56, '#1e9a4a'); para(80, 50, '#f07a10');
+  ring(30, 74, 5, 4, '#ff4a8a'); ell(30, 74, 2, 1, SAND); r(26, 72, 2, 2, W); r(33, 76, 2, 2, W);   // うきわ
+  r(62, 76, 12, 3, OL); r(63, 77, 10, 1, '#3ab0e0'); r(64, 73, 3, 3, '#ffd21e'); r(63, 79, 2, 2, OL);   // 砂浜の シートと バケツ
+  r(0, 82, 96, 10, OL); for (let x = 0; x < 96; x += 16) { r(x, 84, 8, 6, '#ffd21e'); r(x, 84, 8, 1, '#fff08a'); } r(0, 92, 96, 4, '#c8bc98');   // 黄色と 黒の しまの 堤防
 });
-// 佐久島弁天サロン：こげ茶の 板ばりの 古い 建物。灰色の 瓦屋根が 2段、白い しっくいの 壁、柱の 立つ 玄関と 石段。黒い ふちどりで はっきり
-spotSprites.bentenSalon = hiCanvas((r, h) => {
-  const BR = ['#b4b6be', '#84868e', '#2a2c32', '#5c5e66'], OL = '#1c1c20', WD = '#5a3a26', WD2 = '#3e2618', W = '#fbf8ee';
-  tileRoof(r, h, 2, [[17, 31], [15, 33], [13, 35]], BR);   // 上の 小さな 屋根
-  r(13, 7, 23, 6, OL); r(14, 8, 21, 4, WD); for (let x = 16; x < 34; x += 3) r(x, 8, 1, 4, WD2); r(20, 8, 9, 3, '#9fd4ee'); r(24, 8, 1, 3, OL);   // 2階の 板壁と 窓
-  tileRoof(r, h, 13, [[6, 41], [4, 43], [2, 45], [1, 46], [0, 47]], BR);   // 大きな 屋根
-  r(2, 20, 44, 20, OL); r(3, 21, 42, 18, W);   // 白い 壁
-  r(3, 30, 42, 9, WD); for (let x = 5; x < 45; x += 3) r(x, 30, 1, 9, WD2); h(30, 3, 44, OL);   // 下は こげ茶の 板ばり
-  r(3, 21, 14, 18, WD); for (let x = 5; x < 17; x += 3) r(x, 21, 1, 18, WD2); r(5, 24, 10, 7, OL); r(6, 25, 8, 5, '#9fd4ee'); r(10, 25, 1, 5, OL);   // 左の 板壁と ガラス窓
-  r(19, 22, 10, 17, OL); r(20, 23, 8, 16, '#6a4a34'); r(24, 23, 1, 16, OL); r(21, 25, 2, 6, '#9fd4ee'); r(26, 25, 2, 6, '#9fd4ee');   // 玄関の 引き戸
-  r(32, 20, 3, 21, OL); r(33, 20, 1, 20, '#8a5a3a');   // 玄関の 柱
-  r(16, 39, 22, 3, OL); r(17, 40, 20, 1, '#c8c4b8'); r(14, 42, 26, 3, OL); r(15, 43, 24, 1, '#c8c4b8');   // 石段
-  r(0, 45, 48, 3, '#d6d2c4');
+// 佐久島弁天サロン（倍の 細かさ）：こげ茶の 板ばりの 古い 建物。灰色の 瓦屋根が 2段、白い しっくいの 壁、格子の 引き戸、柱の 立つ 玄関と 石段
+spotSprites.bentenSalon = fineCanvas((r, h) => {
+  const BR = ['#c2c5cc', '#8e9199', '#2a2c32', '#63666e'], OL = '#1c1c20', WD = '#6a4530', WD2 = '#4a2d1c', WD3 = '#8a5e40', W = '#fbf8ee', WS = '#e2ddcc', GL = '#a8dcf2', GL2 = '#d8f0fa';
+  const boards = (x, y, w, hh) => { r(x, y, w, hh, WD); for (let i = x + 3; i < x + w; i += 4) r(i, y, 1, hh, WD2); for (let i = x + 1; i < x + w; i += 4) r(i, y, 1, hh, WD3); };
+  const win = (x, y, w, hh, nx, ny) => { r(x - 2, y - 2, w + 4, hh + 4, OL); r(x, y, w, hh, GL); r(x, y, w, 2, GL2); for (let i = 1; i < nx; i++) r(x + Math.round(i * w / nx) - 1, y, 1, hh, OL); for (let i = 1; i < ny; i++) r(x, y + Math.round(i * hh / ny), w, 1, OL); };
+  r(38, 3, 20, 3, BR[2]); r(36, 4, 2, 3, BR[2]); r(58, 4, 2, 3, BR[2]);   // 棟と 鬼瓦
+  tileRoof(r, h, 6, [[38, 57], [36, 59], [34, 61], [32, 63], [30, 65], [28, 67], [26, 69], [25, 70]], BR);   // 上の 小さな 屋根
+  r(28, 14, 40, 12, OL); boards(30, 14, 36, 10); win(38, 16, 20, 6, 4, 1);   // 2階の 板壁と 横長の 窓
+  tileRoof(r, h, 24, [[22, 73], [19, 76], [16, 79], [14, 81], [12, 83], [10, 85], [8, 87], [7, 88], [6, 89], [5, 90], [4, 91], [3, 92], [2, 93], [1, 94], [0, 95], [0, 95]], BR);   // 大きな 屋根
+  r(4, 40, 88, 44, OL); r(6, 40, 84, 3, '#3a2a20');   // 壁の ふちと 軒下の かげ
+  boards(6, 43, 30, 39); win(11, 50, 20, 16, 2, 2); r(9, 68, 24, 2, WD2);   // 左の 板壁と ガラス窓
+  r(36, 43, 54, 20, W); r(36, 43, 54, 2, WS); r(36, 61, 54, 2, OL); boards(36, 63, 54, 19);   // 右は 上が 白い しっくい・下が 板ばり
+  for (const x of [36, 60, 76, 89]) r(x, 43, 1, 20, '#7a5238');   // しっくいの 間の 柱
+  r(39, 46, 22, 38, OL); r(41, 48, 18, 34, '#7a5238'); r(49, 48, 2, 34, OL);   // 玄関の 引き戸
+  for (const x of [42, 52]) { r(x, 50, 6, 18, GL); r(x, 50, 6, 2, GL2); for (let y = 54; y < 68; y += 4) r(x, y, 6, 1, OL); r(x + 3, 50, 1, 18, OL); r(x, 70, 6, 10, WD2); }   // 格子の ガラスと 腰板
+  r(33, 52, 4, 12, OL); r(34, 53, 2, 10, '#d8b47a');   // 木の 表札（字は 入れない）
+  r(64, 40, 5, 46, OL); r(65, 40, 3, 45, '#9a6a46'); r(65, 40, 1, 45, '#b88458');   // 玄関の 柱
+  r(70, 48, 14, 10, OL); r(71, 49, 12, 8, '#efe8d2'); r(72, 51, 10, 1, '#c8bfa4'); r(72, 54, 10, 1, '#c8bfa4');   // 壁の はり紙（字は 入れない）
+  r(30, 83, 44, 4, OL); r(31, 84, 42, 2, '#d2cec2'); r(26, 87, 52, 4, OL); r(27, 88, 50, 2, '#c2beb2');   // 石段
+  r(0, 91, 96, 5, '#d8d4c6'); for (const [x, w] of [[6, 8], [40, 10], [80, 7]]) r(x, 93, w, 1, '#bcb8aa');
 });
-// 西尾いきものふれあいの里：緑の 木に かこまれた こげ茶の 木の 建物（三角屋根・たてに 長い 窓）、手前に 池と 木の 橋、草の 広場
-spotSprites.ikimonoSato = hiCanvas((r, h) => {
-  const OL = '#1c1c20', G = '#4cb848', G2 = '#2e8a3a', WD = '#6a4028', WD2 = '#4a2a1a', W = '#ffffff';
-  r(0, 2, 48, 20, '#c8ecfa');
-  const tree = (x, y, w) => { spanRows(h, y - 1, [[x + 2, x + w - 3], [x, x + w - 1], [x - 1, x + w], [x - 1, x + w], [x - 1, x + w], [x - 1, x + w], [x - 1, x + w], [x, x + w - 1], [x + 2, x + w - 3]], '#1e4a26'); spanRows(h, y, [[x + 2, x + w - 3], [x, x + w - 1], [x, x + w - 1], [x, x + w - 1], [x, x + w - 1], [x, x + w - 1], [x + 2, x + w - 3]], i => i < 2 ? '#7ad862' : G); r(x + 2, y + 3, 3, 2, G2); r(x + w - 5, y + 4, 3, 2, G2); r(x + (w >> 1) - 1, y + 7, 2, 6, '#6a4a2c'); };
-  tree(0, 5, 13); tree(35, 7, 13);
-  spanRows(h, 7, [[22, 25], [20, 27], [18, 29], [16, 31], [14, 33], [12, 35], [10, 37], [9, 38]], OL); spanRows(h, 8, [[22, 25], [20, 27], [18, 29], [16, 31], [14, 33], [12, 35], [11, 36]], '#8a8f98');   // 三角屋根
-  r(10, 15, 28, 13, OL); r(11, 15, 26, 12, WD); for (let x = 13; x < 37; x += 4) r(x, 15, 1, 12, WD2);
-  for (const x of [14, 19, 27, 32]) { r(x, 17, 3, 7, OL); r(x + 1, 18, 1, 5, '#fff2b0'); } r(22, 19, 4, 8, OL); r(23, 20, 2, 7, '#c89a5a');   // たてに 長い 窓と 入り口
-  for (let x = 12; x < 37; x += 3) r(x, 14, 2, 1, ['#ee3a2c', '#ffd21e', '#2a8ae0'][(x / 3 | 0) % 3]);   // のきの 小さな 旗
-  r(0, 27, 48, 21, '#7ad05a'); for (const [x, y] of [[3, 30], [16, 32], [40, 29], [8, 44], [20, 46]]) r(x, y, 3, 1, '#58b040');
-  spanRows(h, 33, [[30, 44], [27, 46], [25, 47], [24, 47], [24, 47], [25, 47], [26, 47], [28, 46], [31, 44]], OL); spanRows(h, 34, [[28, 45], [26, 46], [25, 46], [25, 46], [26, 46], [27, 45], [29, 44]], '#3a9ae0'); h(36, 30, 36, '#9ad4f6'); h(38, 36, 43, '#9ad4f6');   // 池
-  r(36, 35, 3, 2, '#58c040'); r(42, 39, 2, 1, '#58c040');   // 池の 浮き草
-  spanRows(h, 36, [[10, 22], [9, 22], [8, 21], [7, 20], [6, 19], [5, 18], [4, 17]], OL); spanRows(h, 37, [[10, 21], [9, 20], [8, 19], [7, 18], [6, 17]], '#d8b078'); for (let y = 37; y < 42; y += 2) h(y, 10 - (y - 37), 21 - (y - 37), '#b88a52');   // 木の 橋
+// 西尾いきものふれあいの里（倍の 細かさ）：緑の 木に かこまれた こげ茶の 木の 建物（三角屋根・たてに 長い 窓・のきの 小旗）、手前に 池と 木の 橋、草の 広場
+spotSprites.ikimonoSato = fineCanvas((r, h) => {
+  const { ell, line, ring } = fineKit(r, h), OL = '#1c1c20', G = '#4cb848', G1 = '#86e068', G2 = '#2e8a3a', WD = '#6e442c', WD2 = '#4c2c1c', WD3 = '#8e6042';
+  r(0, 4, 96, 52, '#c8ecfa'); ell(70, 12, 9, 3, '#ffffff'); ell(62, 14, 6, 2, '#ffffff');
+  const tree = (cx, cy, rx, ry) => { r(cx - 2, cy + ry - 4, 5, 22, OL); r(cx - 1, cy + ry - 4, 3, 22, '#7a5230'); ell(cx, cy, rx + 2, ry + 2, '#1e4a26'); ell(cx, cy, rx, ry, G); ell(cx - 3, cy - 3, rx - 5, ry - 5, G1); ell(cx + 4, cy + 4, 4, 2, G2); ell(cx - 5, cy + 5, 3, 2, G2); ell(cx + 1, cy - 2, 3, 1, G); };
+  tree(12, 24, 12, 11); tree(84, 28, 11, 10); tree(28, 30, 7, 6);
+  for (let y = 12; y <= 34; y++) { const w = Math.round((y - 12) * 1.55) + 3; h(y, 48 - w - 2, 48 + w + 2, OL); }
+  for (let y = 14; y <= 33; y++) { const w = Math.round((y - 14) * 1.55) + 2; h(y, 48 - w, 48 + w, y < 20 ? '#a4a9b2' : '#888d96'); if (y % 3 === 0) h(y, 48 - w + 1, 48 + w - 1, '#70757e'); }   // 三角屋根
+  r(15, 34, 66, 26, OL); r(17, 34, 62, 24, WD); for (let x = 20; x < 78; x += 4) { r(x, 34, 1, 24, WD2); r(x + 2, 34, 1, 24, WD3); }   // 木の 壁
+  r(41, 20, 14, 10, OL); r(43, 22, 10, 6, '#fff2b0'); r(47, 22, 2, 6, OL);   // 屋根の 下の 窓
+  for (const x of [22, 31, 58, 67]) { r(x, 38, 7, 16, OL); r(x + 2, 40, 3, 12, '#fff2b0'); r(x + 2, 45, 3, 1, OL); }   // たてに 長い 窓
+  r(42, 40, 12, 20, OL); r(44, 42, 8, 16, '#c89a5a'); r(47, 42, 2, 16, WD2); r(45, 50, 1, 2, OL); r(50, 50, 1, 2, OL);   // 入り口
+  for (let i = 0; i < 11; i++) { const x = 17 + i * 6, c = ['#ee3a2c', '#ffd21e', '#2a8ae0', '#3cb44a'][i % 4]; r(x, 35, 4, 1, c); r(x + 1, 36, 2, 1, c); r(x + 1, 37, 1, 1, c); }   // のきの 小旗
+  r(0, 56, 96, 40, '#7ad05a'); h(56, 0, 95, '#4a9a3a'); for (const [x, y] of [[4, 62], [30, 66], [78, 60], [14, 90], [40, 92], [60, 62], [88, 70]]) { r(x, y, 4, 1, '#58b040'); r(x + 1, y - 1, 1, 1, '#58b040'); }
+  for (const [x, y, c] of [[8, 70, '#ffffff'], [24, 60, '#ffd21e'], [70, 64, '#ff8ab0'], [90, 88, '#ffffff']]) { r(x, y, 2, 2, c); }   // 小さな 花
+  ring(68, 80, 22, 9, '#3a9ae0'); ell(66, 78, 16, 4, '#62b4ee'); h(77, 54, 66, '#c8e8fa'); h(82, 70, 82, '#c8e8fa'); ell(78, 78, 3, 1, '#58c040'); ell(58, 84, 2, 1, '#58c040'); r(78, 77, 1, 1, '#ff8ab0');   // 池と 浮き草
+  for (let y = 0; y < 14; y++) { h(72 + y, 22 - y - 2, 44 - y + 2, OL); } for (let y = 1; y < 13; y++) { h(72 + y, 22 - y, 44 - y, y % 3 === 0 ? '#a87a44' : '#dcb47c'); }   // 木の 橋
+});
+// 中畑八幡社（おまんと祭・倍の 細かさ）：丸太の さくの 中を、赤い おもがいと 鈴の 首かざりの 馬が 砂を けって 走る。紺の 上着・白い ももひきの 若者が 馬の 首に とびつく
+spotSprites.nakahataOmanto = fineCanvas((r, h) => {
+  const { ell, line, ring } = fineKit(r, h), OL = '#1c1c20', HS = '#e8a84a', HS2 = '#c4802c', HS3 = '#f6c672', MN = '#fff0c0', SK = '#f6d2a8', NV = '#24346e', NV2 = '#3a4e96', W = '#ffffff', RD = '#ee2416';
+  const limb = (pts, w, col) => { for (let i = 1; i < pts.length; i++) line(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], w + 4, OL); for (let i = 1; i < pts.length; i++) line(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], w, col); };
+  r(0, 4, 96, 62, '#cfeaf8');
+  for (const y of [12, 30]) { r(0, y, 96, 8, OL); r(0, y + 2, 96, 4, '#dcae6c'); r(0, y + 2, 96, 1, '#f0cc90'); for (let x = 9; x < 96; x += 22) r(x, y + 2, 2, 4, '#a87838'); }   // 丸太の さく
+  for (const x of [6, 84]) { r(x, 6, 8, 60, OL); r(x + 2, 6, 4, 60, '#c8964e'); r(x + 2, 6, 1, 60, '#e4b676'); }
+  r(0, 66, 96, 30, '#f0dca4'); h(66, 0, 95, '#c8b070'); for (const [x, y, w] of [[4, 74, 10], [60, 90, 12], [28, 92, 8], [80, 78, 8], [44, 72, 6]]) r(x, y, w, 1, '#d8c080');
+  limb([[26, 56], [17, 68], [7, 73]], 5, HS2); limb([[64, 56], [72, 67], [82, 72]], 5, HS2);   // 向こうがわの あし
+  limb([[21, 44], [10, 48], [5, 58]], 5, MN);   // 尾
+  ring(44, 50, 24, 11, HS); ring(24, 48, 10, 10, HS); ring(63, 47, 9, 11, HS); ell(44, 50, 24, 11, HS); ell(44, 56, 20, 5, HS2); ell(40, 44, 16, 3, HS3);   // 胴
+  limb([[64, 44], [76, 24]], 12, HS); limb([[76, 22], [88, 22]], 9, HS); ell(90, 24, 4, 4, HS3);   // 首と 頭
+  limb([[74, 13], [75, 10]], 2, HS); limb([[80, 12], [81, 9]], 2, HS);   // 耳
+  line(60, 36, 70, 16, 5, MN); line(72, 14, 78, 16, 4, MN);   // たてがみ
+  r(82, 18, 3, 3, OL); r(83, 18, 1, 1, W); r(91, 24, 2, 2, HS2);   // 目と 鼻
+  line(78, 14, 79, 27, 2, RD); line(79, 21, 92, 20, 2, RD); line(87, 17, 87, 28, 2, RD);   // 赤い おもがい
+  line(60, 34, 70, 46, 5, OL); for (const [x, y] of [[61, 35], [64, 39], [67, 43]]) r(x, y, 2, 2, '#ffd21e');   // 鈴の 首かざり
+  limb([[30, 58], [30, 72], [37, 82]], 5, HS); r(35, 83, 7, 4, OL); limb([[58, 58], [61, 72], [56, 82]], 5, HS); r(52, 83, 7, 4, OL); r(2, 73, 6, 4, OL); r(81, 72, 6, 4, OL);   // 手前の あしと ひづめ
+  limb([[40, 50], [28, 64], [18, 70]], 7, W); limb([[36, 48], [22, 58]], 7, W); r(12, 68, 8, 6, OL); r(14, 70, 5, 3, W);   // 白い ももひきと たび
+  ring(43, 40, 10, 9, NV); ell(41, 37, 6, 3, NV2); limb([[50, 36], [66, 30]], 5, NV); ring(68, 29, 2, 2, SK);   // 紺の 上着と、首へ のばした うで
+  ring(46, 25, 6, 6, SK); ell(46, 21, 6, 3, OL); r(40, 23, 13, 2, W); r(38, 24, 3, 2, W); r(49, 27, 2, 2, OL); r(48, 30, 3, 1, '#c8805a');   // 若者の 頭（白い はちまき）
+  for (const [x, y] of [[88, 76], [78, 82], [44, 86], [6, 80], [50, 78]]) { ell(x, y, 3, 1, '#fff6d8'); }   // けった 砂
 });
 // 名鉄 高浜港駅：白い漆喰の壁に黒い瓦屋根の蔵づくりの駅舎、腰はなまこ壁（白と黒の格子）、窓の上に小さなひさし
 spotSprites.takahamaMinatoStation = hiCanvas((r, h) => {
@@ -7836,8 +7879,8 @@ function fieldT(dpr) {
   const cw = cv.clientWidth || 390, ch = cv.clientHeight || 780;
   return 16 * Math.max(1, Math.round(Math.min(cw / 160, ch / 144) * dpr * curScale() / 2));
 }
-// 絵を描く大きさ：絵の1点が、マスの1ドットと同じ大きさになるように（16×16 の絵は1マス、24×24 は1.5マス、48×48 は3マス、96×96 は6マス）
-const dotSize = (img, T) => img.width * T / 16;
+// 絵を描く大きさ：絵の1点が、マスの1ドットと同じ大きさになるように（16×16 の絵は1マス、24×24 は1.5マス、48×48 は3マス、96×96 は6マス。細かい 絵（fine＝2）は 点が 半分の 大きさで、96×96 でも 3マス）
+const dotSize = (img, T) => img.width / (img.fine || 1) * T / 16;
 const RICE_BIG = 1.45;   // サイクル94：主人公（歩く地図・めいろ）の 拡大率。最初の1分で かおりちゃんの顔（目・ほっぺ・にっこり）が読める大きさに。物理・当たり判定は そのまま
 // ポケモン赤・緑（ゲームボーイ）の4色：歩く地図を 白・うす・こい・黒 の4つの色（緑がかったゲームボーイの画面の色）だけで描く。
 // せってい「ゲームボーイの4色」で切りかえ（はじめはオフ＝色つき）。絵は はじめて描くときに4色に直してとっておき、塗る色も4色のどれかにする

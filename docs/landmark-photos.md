@@ -575,6 +575,10 @@ Googleストリートビューの画像は、Google マップの利用規約で�
 
 - [西尾いきものふれあいの里](https://openphoto.app/c/nishiocity/photo/13760) — 西尾市フォトギャラリー（CC BY 4.0）
 
+## 中畑八幡社（おまんと祭）
+
+- [おまんと祭](https://openphoto.app/c/nishiocity/photo/27864) — 西尾市フォトギャラリー（CC BY 4.0）
+
 ## 高浜港駅
 
 - [MT-Takahama-minato Station-Building 2024-4.jpg](https://commons.wikimedia.org/wiki/File:MT-Takahama-minato_Station-Building_2024-4.jpg) — ButuCC（CC BY-SA 4.0）

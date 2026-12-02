@@ -1,5 +1,5 @@
 {
-  "note": "名所の 絵の もとに した 実物の 写真。tools/make-spot-photos.py が、写真を crop（左・上・右・下。0〜1）で 切りぬき、96×96 の 点に 落として 色を まとめる。描き足さない",
+  "note": "名所の 絵の もとに した 実物の 写真。tools/make-spot-photos.py が、写真を crop（左・上・右・下。0〜1）で 切りぬき、96×96 の 点に 落として 色を まとめる。描き足さない。dot が ある 絵は、リポジトリの 写真ドット（実物の 写真を 変えた もの）を 小さく して 作る",
   "spots": [
     {"key": "atsuikeHachiman", "name": "熱池八幡社（てんてこ祭）", "title": "てんてこ祭", "url": "https://openphoto.app/c/nishiocity/photo/27847", "artist": "西尾市フォトギャラリー", "license": "CC BY 4.0", "crop": [0.2, 0.0, 0.8667, 1.0]},
     {"key": "tomboloHigata", "name": "トンボロ干潟（前島）", "title": "潮干狩り(2)", "url": "https://openphoto.app/c/nishiocity/photo/27862", "artist": "西尾市フォトギャラリー", "license": "CC BY 4.0", "crop": [0.0, 0.0, 0.6667, 1.0]},
@@ -128,6 +128,10 @@
     {"key": "yatsurugi", "name": "八劔神社・神明社（佐久島）", "title": "Sakushima Hakken jinja and Shinmeisya ac (2).jpg", "url": "https://commons.wikimedia.org/wiki/File:Sakushima_Hakken_jinja_and_Shinmeisya_ac_(2).jpg", "artist": "Asturio Cantabrio", "license": "CC BY-SA 4.0", "crop": [0.17, 0.0, 0.8346, 1]},
     {"key": "konoeTei", "name": "旧近衛邸", "title": "Nishio-Kyu-Konoetei-1.jpg", "url": "https://commons.wikimedia.org/wiki/File:Nishio-Kyu-Konoetei-1.jpg", "artist": "Evelyn-rose", "license": "CC0", "crop": [0.12, 0.0, 0.8685, 1]},
     {"key": "iwaseBunko", "name": "西尾市岩瀬文庫", "title": "Iwase Bunko 2022-01 ac (1).jpg", "url": "https://commons.wikimedia.org/wiki/File:Iwase_Bunko_2022-01_ac_(1).jpg", "artist": "Asturio Cantabrio", "license": "CC BY-SA 4.0", "crop": [0.0, 0.0, 0.6636, 0.9999]},
-    {"key": "kamome", "name": "カモメの駐車場（佐久島）", "title": "カモメの駐車場 (愛知県西尾市 佐久島) - panoramio (1).jpg", "url": "https://commons.wikimedia.org/wiki/File:%E3%82%AB%E3%83%A2%E3%83%A1%E3%81%AE%E9%A7%90%E8%BB%8A%E5%A0%B4_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio_(1).jpg", "artist": "gundam2345", "license": "CC BY 3.0", "crop": [0.0, 0.3, 1.0, 0.9667]}
+    {"key": "kamome", "name": "カモメの駐車場（佐久島）", "title": "カモメの駐車場 (愛知県西尾市 佐久島) - panoramio (1).jpg", "url": "https://commons.wikimedia.org/wiki/File:%E3%82%AB%E3%83%A2%E3%83%A1%E3%81%AE%E9%A7%90%E8%BB%8A%E5%A0%B4_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio_(1).jpg", "artist": "gundam2345", "license": "CC BY 3.0", "crop": [0.0, 0.3, 1.0, 0.9667]},
+    {"key": "nishioCastle", "name": "西尾市歴史公園（西尾城跡）", "title": "Nishio-Castle-2.jpg", "url": "https://commons.wikimedia.org/wiki/File:Nishio-Castle-2.jpg", "artist": "Evelyn-rose", "license": "CC0", "crop": [0, 0, 1, 1], "dot": "nishio-go/photodots/Nishio-Castle-2_dot.png"},
+    {"key": "ebisuBeach", "name": "恵比寿海水浴場", "title": "恵比寿海水浴場", "url": "https://openphoto.app/c/nishiocity/photo/13734", "artist": "西尾市", "license": "CC BY 4.0", "crop": [0.17, 0, 0.8367, 1], "dot": "nishio-go/photodots/nhkC7FBGIwMuMPefDbcpbCBpIvnegYQjSc9v702G_dot.png"},
+    {"key": "kurokabe", "name": "黒壁集落（佐久島）", "title": "黒壁集落（佐久島）", "url": "https://openphoto.app/c/nishiocity/photo/27793", "artist": "西尾市フォトギャラリー（撮影者名の記載なし）", "license": "CC BY 4.0", "crop": [0.17, 0, 0.837, 1], "dot": "nishio-go/photodots/o5aLlN4GJUW2z09SjvqyVhnulEQ1VKVuNikoFAez_dot.png"},
+    {"key": "sakushimaNishi", "name": "佐久島 西港", "title": "西港 (愛知県西尾市 佐久島) - panoramio (3).jpg", "url": "https://commons.wikimedia.org/wiki/File:%E8%A5%BF%E6%B8%AF_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio_(3).jpg", "artist": "gundam2345", "license": "CC BY 3.0", "crop": [0.12, 0, 0.87, 1], "dot": "nishio-go/photodots/西港 (愛知県西尾市 佐久島) - panoramio (3)_dot.png"}
   ]
 }

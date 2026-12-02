@@ -567,6 +567,14 @@ Googleストリートビューの画像は、Google マップの利用規約で�
 
 - [寺部海水浴場＿夏 (2)](https://openphoto.app/c/nishiocity/photo/13745) — 西尾市フォトギャラリー（CC BY 4.0）
 
+## 佐久島弁天サロン
+
+- [佐久島_弁天サロン](https://openphoto.app/c/nishiocity/photo/27815) — 西尾市フォトギャラリー（CC BY 4.0）
+
+## 西尾いきものふれあいの里
+
+- [西尾いきものふれあいの里](https://openphoto.app/c/nishiocity/photo/13760) — 西尾市フォトギャラリー（CC BY 4.0）
+
 ## 高浜港駅
 
 - [MT-Takahama-minato Station-Building 2024-4.jpg](https://commons.wikimedia.org/wiki/File:MT-Takahama-minato_Station-Building_2024-4.jpg) — ButuCC（CC BY-SA 4.0）

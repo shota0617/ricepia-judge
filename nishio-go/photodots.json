@@ -16642,5 +16642,105 @@
   "license": "公共データ利用規約（第1.0版）",
   "artist": "国土地理院",
   "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/18/230876/103956.png"
+ },
+ {
+  "file": "17_115429_51970_dot.png",
+  "name": "西尾市・紅樹院",
+  "subject": "紅樹院の境内北東に接する茶畑",
+  "category": "名所",
+  "caption": "西尾市上町。寺のそばの細い道に沿って茶の畝が続き、その先に家並みが見える。（国土地理院の2022年度空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/17/115429/51970.png"
+ },
+ {
+  "file": "17_115448_51970_dot.png",
+  "name": "古川緑地公園",
+  "subject": "古川緑地の河川敷に下りる園路",
+  "category": "名所",
+  "caption": "西尾市志籠谷町の古川緑地。堤防から曲がって下りる園路が、小さな広場と川沿いの木立を結んでいる。（国土地理院の2022年度空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/17/115448/51970.png"
+ },
+ {
+  "file": "18_230953_104014_dot.png",
+  "name": "西尾市・愛知こどもの国　あさひが丘",
+  "subject": "あさひが丘の運動広場に沿う曲線",
+  "category": "名所",
+  "caption": "西尾市東幡豆町。運動広場の縁が弧を描き、舗装された広場と黄褐色の屋根、その向こうの木立が並ぶ。（国土地理院の2022年度空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/18/230953/104014.png"
+ },
+ {
+  "file": "NL47umi_p1_obj687_dot.png",
+  "name": "トンボロ干潟（前島）",
+  "subject": "東幡豆海岸の波打ち際に寄せたアオサ",
+  "category": "風景",
+  "caption": "東幡豆海岸の砂浜にアオサが打ち上がり、すぐそばで青い波が白い泡を残している。2021年8月4日の現地視察の記録。 国土交通省豊橋河川事務所「矢作川流域圏懇談会通信」の現地写真をドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土交通省中部地方整備局 豊橋河川事務所（矢作川流域圏懇談会事務局）",
+  "source": "https://www.cbr.mlit.go.jp/toyohashi/kaigi/yahagigawa/ryuiki-kondan/img/NL47umi.pdf#page=1&viewrect=464,325,98,74"
+ },
+ {
+  "file": "5siryo-3zentai_p16_obj74_dot.png",
+  "name": "白浜（佐久島）",
+  "subject": "佐久島の白浜海岸に残った漂着物の筋",
+  "category": "風景",
+  "caption": "佐久島の白浜海岸。砂浜には波が運んだものが細長く連なり、奥には海岸沿いの木立が続く。2013年7月20日、海岸調査を始める前の風景。 国土交通省豊橋河川事務所「矢作川流域圏懇談会通信」の現地写真をドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土交通省中部地方整備局 豊橋河川事務所（矢作川流域圏懇談会事務局）",
+  "source": "https://www.cbr.mlit.go.jp/toyohashi/kaigi/yahagigawa/ryuiki-kondan/img/5siryo-3zentai.pdf#page=16&viewrect=32,404,104,78"
+ },
+ {
+  "file": "5siryo-3zentai_p18_obj101_dot.png",
+  "name": "トンボロ干潟（前島）",
+  "subject": "東幡豆の干潟で砂の道を歩く人たち",
+  "category": "風景",
+  "caption": "潮の引いた東幡豆の干潟。砂の道を調査に向かう人たちが歩き、左には低い緑の岬が見える。2013年8月5日の生き物調査の記録。 国土交通省豊橋河川事務所「矢作川流域圏懇談会通信」の現地写真をドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土交通省中部地方整備局 豊橋河川事務所（矢作川流域圏懇談会事務局）",
+  "source": "https://www.cbr.mlit.go.jp/toyohashi/kaigi/yahagigawa/ryuiki-kondan/img/5siryo-3zentai.pdf#page=18&viewrect=32,370,104,78"
+ },
+ {
+  "file": "3915264220_d59641b840_o_dot.png",
+  "name": "吉良町歴史民俗資料館",
+  "subject": "岩場古墳出土品の土器片",
+  "category": "名所",
+  "caption": "割れ目を挟んで並ぶ土器片。右の破片には細い平行線が見える。 原写真「岩場古墳出土品 Iwaba Old Tomb's Excavated Articles, Kira, Japan」（atsushi masegi）をもとに、らいすぴあがドット絵に加工。",
+  "license": "CC BY-SA 2.0",
+  "artist": "atsushi masegi",
+  "source": "https://www.flickr.com/photos/mvj/3915264220/"
+ },
+ {
+  "file": "3914498819_57d981a92c_o_dot.png",
+  "name": "吉良町歴史民俗資料館",
+  "subject": "岩場古墳出土の須恵器壺",
+  "category": "名所",
+  "caption": "丸い胴に波形の文様が残る壺。展示札には「須恵器壺」「墳頂部」とある。 原写真「岩場古墳出土品 Iwaba Old Tomb's Excavated Articles, Kira, Japan」（atsushi masegi）をもとに、らいすぴあがドット絵に加工。",
+  "license": "CC BY-SA 2.0",
+  "artist": "atsushi masegi",
+  "source": "https://www.flickr.com/photos/mvj/3914498819/"
+ },
+ {
+  "file": "3914518871_f8f5ce1efa_o_dot.png",
+  "name": "吉良町歴史民俗資料館",
+  "subject": "岩場古墳の筒状の出土品",
+  "category": "名所",
+  "caption": "丸い端を手前に、横向きに展示された出土品。側面の筋が右奥まで続く。 原写真「岩場古墳出土品 Iwaba Old Tomb's Excavated Articles, Kira, Japan」（atsushi masegi）をもとに、らいすぴあがドット絵に加工。",
+  "license": "CC BY-SA 2.0",
+  "artist": "atsushi masegi",
+  "source": "https://www.flickr.com/photos/mvj/3914518871/"
+ },
+ {
+  "file": "3914397397_d63eb82634_o_dot.png",
+  "name": "正法寺古墳公園",
+  "subject": "正法寺古墳公園の木の幹",
+  "category": "風景",
+  "caption": "春の木立の中、太い幹の節の向こうに青空が見える。 原写真「正法寺古墳 Syoubouji Old Tomb, Kira, Japan」（atsushi masegi）をもとに、らいすぴあがドット絵に加工。",
+  "license": "CC BY-SA 2.0",
+  "artist": "atsushi masegi",
+  "source": "https://www.flickr.com/photos/mvj/3914397397/"
  }
 ]

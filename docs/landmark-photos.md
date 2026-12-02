@@ -783,3 +783,27 @@ Googleストリートビューの画像は、Google マップの利用規約で�
 - 海潮院：[Kamezaki Kaichoin ac (1).jpg](https://commons.wikimedia.org/wiki/File:Kamezaki_Kaichoin_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
 - 旧中埜半六邸：[Handa Nakano Hanroku House ac (1).jpg](https://commons.wikimedia.org/wiki/File:Handa_Nakano_Hanroku_House_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
 - 成石神社：[Naruishi Shrine in Handa City.jpg](https://commons.wikimedia.org/wiki/File:Naruishi_Shrine_in_Handa_City.jpg) — ブルーノ・プラス（CC BY 4.0）
+
+## 新安城駅
+
+- [MT-Shin Anjō Station-SouthGate 1.jpg](https://commons.wikimedia.org/wiki/File:MT-Shin_Anj%C5%8D_Station-SouthGate_1.jpg) — ButuCC（CC BY-SA 4.0）
+
+## 桜井駅
+
+- [MT-Sakurai Station-Building 2.jpg](https://commons.wikimedia.org/wiki/File:MT-Sakurai_Station-Building_2.jpg) — ButuCC（CC BY-SA 4.0）
+
+## 南桜井駅
+
+- [MT-Minami Sakurai Station-Building 2020.jpg](https://commons.wikimedia.org/wiki/File:MT-Minami_Sakurai_Station-Building_2020.jpg) — ButuCC（CC BY-SA 4.0）
+
+## 明治川神社
+
+- [Meijigawa Shrine 2.jpg](https://commons.wikimedia.org/wiki/File:Meijigawa_Shrine_2.jpg) — Tsukiyo-mi（CC BY-SA 4.0）
+
+## 桜井神社
+
+- [Anjo Sakurai-jinja honden ac (1).jpg](https://commons.wikimedia.org/wiki/File:Anjo_Sakurai-jinja_honden_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+
+## 不乗森神社
+
+- [Norazunomori-jinja ac (1).jpg](https://commons.wikimedia.org/wiki/File:Norazunomori-jinja_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）

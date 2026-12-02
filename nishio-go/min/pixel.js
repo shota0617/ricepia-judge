@@ -4651,9 +4651,10 @@ const hiCanvas = draw => shopCanvas(draw, true, 48);
 const fineCanvas = draw => shopCanvas(draw, true, 96, 2);
 
 
-const PHOTO_ART = ['atsuikeHachiman', 'tomboloHigata', 'takakuraTengu', 'terabeBeach', 'bentenSalon', 'ikimonoSato', 'nakahataOmanto', 'konrenji', 'nishiHazu', 'higashiHazu', 'chaen', 'choenji', 'cityhall', 'denpark', 'glassMuseum', 'hazuJinja', 'hekinanAquarium', 'ibunJinja', 'isshikiManabi', 'isshikiPort', 'isshikiSuwa', 'jissoji', 'kasuyaTei', 'kawaraMuseum', 'kiraYoshida', 'kodomoTrain', 'koganeZutsumi', 'kojuin', 'kozenji', 'kumakuJinja', 'myozenji', 'nishioStation', 'ohirune', 'ouraBeach', 'ozakiShiro', 'sakanaHiroba', 'shioNoSato', 'shokoso', 'terazuHachiman', 'tobaShinmei', 'tojoJo', 'waikiki', 'yatsuomote', 'yojuji', 'okazakiCastle', 'anjoCastle', 'anjoCityhall', 'anjoFutagoKofun', 'anjoHimeogawaKofun', 'anjoHonshoji', 'anjoHoriuchiPark', 'anjoJozanen', 'anjoStation', 'anjoMuseum', 'ankyuji', 'antaiji', 'ennyuji', 'fukusenji', 'futaiin', 'gamagoriAquarium', 'gamagoriStation', 'gamagoriTakeshima', 'genkuin', 'gentokuji', 'hekinanAkashiPark', 'hekinanAoiPark', 'hekinanChuoStation', 'hekinanCityhall', 'hekinanFujiiMuseum', 'hekinanKokonoeMirin', 'hekinanKumano', 'hekinanMugaen', 'hekinanOninji', 'hekinanRinkaiPark', 'hekinanSaihoji', 'hekinanShomyoji', 'hekinanStation', 'hirabaraTaki', 'jokenji', 'kagakuji', 'kaminagaraShinmei', 'kezoji', 'kiraOnsen', 'kodomonokuniSt', 'kotaAimiStation', 'kotaHishiike', 'kotaHonkoji', 'kotaKyodoShiryokan', 'kotaMichinoeki', 'kotaSanganeStation', 'kotaStation', 'kotaTownhall', 'michinoeki', 'nishioShiryokan', 'okazakiDaijuji', 'okazakiHigashiPark', 'okazakiHondaTei', 'okazakiHongusan', 'okazakiHozoji', 'okazakiIgaHachimangu', 'okazakiIwazuTenmangu', 'okazakiKuragari', 'okazakiMaruya', 'okazakiMinamiPark', 'okazakiMuseum', 'okazakiOkudonoJinya', 'okazakiRokushoJinja', 'okazakiShooji', 'saifukujiShoro', 'sairinji', 'seiganji', 'semonJinja', 'shohojiKofun', 'shorakuji', 'shozanji', 'suunji', 'takahamaCityhall', 'takahamaKasuga', 'takahamaMikawaTakahamaStation', 'takahamaMinatoStation', 'takahamaOyama', 'takahamaYoshihamaStation', 'tenjikuJinja', 'terabeJo', 'yatsurugi', 'konoeTei', 'iwaseBunko', 'kamome', 'nishioCastle', 'ebisuBeach', 'kurokabe', 'sakushimaNishi'];
+const PHOTO_ART = ['atsuikeHachiman', 'tomboloHigata', 'takakuraTengu', 'terabeBeach', 'bentenSalon', 'ikimonoSato', 'nakahataOmanto', 'konrenji', 'nishiHazu', 'higashiHazu', 'chaen', 'choenji', 'cityhall', 'denpark', 'glassMuseum', 'hazuJinja', 'hekinanAquarium', 'ibunJinja', 'isshikiManabi', 'isshikiPort', 'isshikiSuwa', 'jissoji', 'kasuyaTei', 'kawaraMuseum', 'kiraYoshida', 'kodomoTrain', 'koganeZutsumi', 'kojuin', 'kozenji', 'kumakuJinja', 'myozenji', 'nishioStation', 'ohirune', 'ouraBeach', 'ozakiShiro', 'sakanaHiroba', 'shioNoSato', 'shokoso', 'terazuHachiman', 'tobaShinmei', 'tojoJo', 'waikiki', 'yatsuomote', 'yojuji', 'okazakiCastle', 'anjoCastle', 'anjoCityhall', 'anjoFutagoKofun', 'anjoHimeogawaKofun', 'anjoHonshoji', 'anjoHoriuchiPark', 'anjoJozanen', 'anjoStation', 'anjoMuseum', 'ankyuji', 'antaiji', 'ennyuji', 'fukusenji', 'futaiin', 'gamagoriAquarium', 'gamagoriStation', 'gamagoriTakeshima', 'genkuin', 'gentokuji', 'hekinanAkashiPark', 'hekinanAoiPark', 'hekinanChuoStation', 'hekinanCityhall', 'hekinanFujiiMuseum', 'hekinanKokonoeMirin', 'hekinanKumano', 'hekinanMugaen', 'hekinanOninji', 'hekinanRinkaiPark', 'hekinanSaihoji', 'hekinanShomyoji', 'hekinanStation', 'hirabaraTaki', 'jokenji', 'kagakuji', 'kaminagaraShinmei', 'kezoji', 'kiraOnsen', 'kodomonokuniSt', 'kotaAimiStation', 'kotaHishiike', 'kotaHonkoji', 'kotaKyodoShiryokan', 'kotaMichinoeki', 'kotaSanganeStation', 'kotaStation', 'kotaTownhall', 'michinoeki', 'nishioShiryokan', 'okazakiDaijuji', 'okazakiHigashiPark', 'okazakiHondaTei', 'okazakiHongusan', 'okazakiHozoji', 'okazakiIgaHachimangu', 'okazakiIwazuTenmangu', 'okazakiKuragari', 'okazakiMaruya', 'okazakiMinamiPark', 'okazakiMuseum', 'okazakiOkudonoJinya', 'okazakiRokushoJinja', 'okazakiShooji', 'saifukujiShoro', 'sairinji', 'seiganji', 'semonJinja', 'shohojiKofun', 'shorakuji', 'shozanji', 'suunji', 'takahamaCityhall', 'takahamaKasuga', 'takahamaMikawaTakahamaStation', 'takahamaMinatoStation', 'takahamaOyama', 'takahamaYoshihamaStation', 'tenjikuJinja', 'terabeJo', 'yatsurugi', 'konoeTei', 'iwaseBunko', 'kamome', 'nishioCastle', 'ebisuBeach', 'kurokabe', 'sakushimaNishi', 'anjoShinAnjoStation', 'anjoSakuraiStation', 'anjoMinamiSakuraiStation', 'anjoMeijigawaJinja', 'anjoSakuraiJinja', 'anjoNorazunomoriJinja'];
 function photoSprite(key, base) {
   let pair = null, asked = false;
+  const B = () => (typeof base === 'function' ? base() : base) || [null, null];
   const load = () => {
     if (asked || typeof Image === 'undefined') return;
     asked = true;
@@ -4670,8 +4671,8 @@ function photoSprite(key, base) {
     };
     img.src = `nishio-go/art/spot/${key}.png`;
   };
-  return { get 0() { load(); return pair ? pair[0] : base[0]; }, set 0(v) { if (pair) pair[0] = v; else base[0] = v; }, get 1() { load(); return pair ? pair[1] : base[1]; }, set 1(v) { if (pair) pair[1] = v; else base[1] = v; },
-    length: 2, size: 48, photo: key, get made() { return !!pair || !!base.made; }, get photoReady() { return !!pair; } };
+  return { get 0() { load(); return pair ? pair[0] : B()[0]; }, set 0(v) { if (pair) pair[0] = v; else if (typeof base !== 'function') base[0] = v; }, get 1() { load(); return pair ? pair[1] : B()[1]; }, set 1(v) { if (pair) pair[1] = v; else if (typeof base !== 'function') base[1] = v; },
+    length: 2, size: 48, photo: key, get made() { return !!pair || !!B().made; }, get photoReady() { return !!pair; } };
 }
 
 const fineKit = (r, h) => {
@@ -4742,6 +4743,12 @@ spotSprites.kondo = shopCanvas(r => {
 });
 
 const LANDMARK_ART = {
+  'f-anjo-norazunomori-jinja': 'anjoNorazunomoriJinja',
+  'f-anjo-sakurai-jinja': 'anjoSakuraiJinja',
+  'f-anjo-meijigawa-jinja': 'anjoMeijigawaJinja',
+  'f-anjo-minami-sakurai-station': 'anjoMinamiSakuraiStation',
+  'f-anjo-sakurai-station': 'anjoSakuraiStation',
+  'f-anjo-shin-anjo-station': 'anjoShinAnjoStation',
   'f-nishio-castle': 'nishioCastle', 'f-iwase-bunko': 'iwaseBunko', 'f-konoe-tei': 'konoeTei', 'f-konrenji': 'konrenji', 'f-kira-yoshida': 'kiraYoshida',
   'f-ohirune-house': 'ohirune', 'f-kamome-parking': 'kamome', 'f-isshiki-sakana': 'sakanaHiroba', 'f-kurokabe': 'kurokabe', 'f-inariyama-chaen': 'chaen',
   'f-nishio-station': 'nishioStation', 'f-nishio-cityhall': 'cityhall', 'f-shokoso': 'shokoso', 'f-ibun-jinja': 'ibunJinja', 'f-wakuwaku': 'wakuwaku',
@@ -7533,7 +7540,9 @@ spotSprites.osmW848881120 = hiCanvas((r, h) => {
 });
 
 spotSprites.sakushimaNishi = spotSprites.sakushimaPort;
-for (const k of PHOTO_ART) if (spotSprites[k]) spotSprites[k] = photoSprite(k, spotSprites[k]);
+
+const PHOTO_BASE = { anjoShinAnjoStation: 'station', anjoSakuraiStation: 'station', anjoMinamiSakuraiStation: 'station', anjoMeijigawaJinja: 'torii', anjoSakuraiJinja: 'torii', anjoNorazunomoriJinja: 'torii' };
+for (const k of PHOTO_ART) spotSprites[k] = spotSprites[k] ? photoSprite(k, spotSprites[k]) : photoSprite(k, () => spotSprites[PHOTO_BASE[k]] || spotSprites.chest);
 
 
 

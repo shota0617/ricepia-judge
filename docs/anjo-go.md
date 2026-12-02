@@ -26,7 +26,7 @@
 南西 34.888, 137.010 〜 北東 35.011, 137.127。市の外へは転がれない。
 はじまりは安城駅（JR）の南がわ（駅の到着半径40mの外）。
 
-## 名所13か所
+## 名所19か所
 
 座標・説明・出典は、`nishio-go/spots.json` の安城の名所と同じ（`tests/test_anjo_go.py` がずれを見る）。
 名所のドット絵は、共通エンジンにすでにあるものを使う。
@@ -46,6 +46,12 @@
 | 姫小川古墳 | 古墳 | https://www.pref.aichi.jp/uploaded/attachment/553933.pdf |
 | 南安城駅 | 駅 | https://aichinow.pref.aichi.jp/spots/detail/2894/ |
 | 安城市役所 | 市役所 | https://www.city.anjo.aichi.jp/shisei/shokai/index.html |
+| 新安城駅 | 駅 | https://en.wikipedia.org/wiki/Shin_Anj%C5%8D_Station |
+| 桜井駅 | 駅 | https://en.wikipedia.org/wiki/Sakurai_Station_(Aichi) |
+| 南桜井駅 | 駅 | https://www.pref.aichi.jp/uploaded/attachment/26651.pdf |
+| 明治川神社 | 神社 | https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/2tokaidotokamakurakaido.pdf |
+| 桜井神社 | 神社 | https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/r4-2hogoiinkaishiryo.pdf |
+| 不乗森神社 | 神社 | https://www.aichinow.pref.aichi.jp/spots/detail/1626/ |
 
 2026-12-02：運営者「碧南安城のドット絵が少ないので追加して」で、絵のある 4か所（安城市歴史博物館・姫小川古墳・南安城駅・安城市役所）を足した。
 
@@ -73,3 +79,4 @@
 - OGP の画像（`og:image` は入れていない）
 - 名所の説明の表示、到着の記録の保存、せかいちず（岡崎版と同じく試作の範囲）
 - 写真ドット（0枚）
+同じ日に、新しい名所 6か所（新安城駅・桜井駅・南桜井駅・明治川神社・桜井神社・不乗森神社）も足した。名所の絵は Wikimedia Commons の写真から作った（`nishio-go/art/spot/sources.json`）。説明の出典は、調べ役が検索の要約で確かめたもので、出典のページそのものは開けていない（新安城駅・桜井駅は Wikipedia が出典）。

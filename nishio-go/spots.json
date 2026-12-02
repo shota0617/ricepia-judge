@@ -2441,6 +2441,102 @@
       "cat": "station",
       "desc": "1888年に開業したJR東海道本線の駅。名鉄蒲郡線の駅でもあり、名鉄は1936年に乗り入れました。",
       "src": "https://ja.wikipedia.org/wiki/%E8%92%B2%E9%83%A1%E9%A7%85"
+    },
+    {
+      "id": "anjo-shin-anjo-station",
+      "area": "anjo",
+      "name": "新安城駅",
+      "icon": "🚉",
+      "lat": 34.987088,
+      "lng": 137.08528,
+      "approx": false,
+      "match": [
+        "=新安城"
+      ],
+      "points": 30,
+      "cat": "station",
+      "desc": "名鉄名古屋本線と西尾線が分かれる駅。1923年6月1日に今村駅として開業し、1970年に新安城駅に改称した。",
+      "src": "https://en.wikipedia.org/wiki/Shin_Anj%C5%8D_Station"
+    },
+    {
+      "id": "anjo-sakurai-station",
+      "area": "anjo",
+      "name": "桜井駅",
+      "icon": "🚉",
+      "lat": 34.918034,
+      "lng": 137.088267,
+      "approx": false,
+      "match": [
+        "=桜井"
+      ],
+      "points": 30,
+      "cat": "station",
+      "desc": "名鉄西尾線の駅。1926年7月1日に碧海電気鉄道の碧海桜井駅として開業。2008年6月に高架の駅になり、桜井駅に改称した。",
+      "src": "https://en.wikipedia.org/wiki/Sakurai_Station_(Aichi)"
+    },
+    {
+      "id": "anjo-minami-sakurai-station",
+      "area": "anjo",
+      "name": "南桜井駅",
+      "icon": "🚉",
+      "lat": 34.906199,
+      "lng": 137.077107,
+      "approx": false,
+      "match": [
+        "=南桜井"
+      ],
+      "points": 30,
+      "cat": "station",
+      "desc": "名鉄西尾線の駅。2008年（平成20年）6月に開業した。",
+      "src": "https://www.pref.aichi.jp/uploaded/attachment/26651.pdf"
+    },
+    {
+      "id": "anjo-meijigawa-jinja",
+      "area": "anjo",
+      "name": "明治川神社",
+      "icon": "⛩️",
+      "lat": 34.9865,
+      "lng": 137.09989,
+      "approx": false,
+      "match": [
+        "明治川神社"
+      ],
+      "points": 40,
+      "cat": "shrine",
+      "desc": "1885年（明治18年）4月1日創建。もとは水神社といい、都築弥厚ら明治用水を開いた人たちをまつる。",
+      "src": "https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/2tokaidotokamakurakaido.pdf"
+    },
+    {
+      "id": "anjo-sakurai-jinja",
+      "area": "anjo",
+      "name": "桜井神社",
+      "icon": "⛩️",
+      "lat": 34.92631,
+      "lng": 137.09675,
+      "approx": false,
+      "match": [
+        "桜井神社"
+      ],
+      "points": 40,
+      "cat": "shrine",
+      "desc": "三河三白山のひとつ。本殿は室町時代の建物で安城市の指定文化財。境内のクロマツは市の天然記念物。",
+      "src": "https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/r4-2hogoiinkaishiryo.pdf"
+    },
+    {
+      "id": "anjo-norazunomori-jinja",
+      "area": "anjo",
+      "name": "不乗森神社",
+      "icon": "⛩️",
+      "lat": 34.99983,
+      "lng": 137.08761,
+      "approx": false,
+      "match": [
+        "不乗森神社"
+      ],
+      "points": 40,
+      "cat": "shrine",
+      "desc": "安城市里町森38番地の神社。猿を神さまの使いとして大切にし、境内に「見ざる・言わざる・聞かざる」の石像がある。",
+      "src": "https://www.aichinow.pref.aichi.jp/spots/detail/1626/"
     }
   ]
 }

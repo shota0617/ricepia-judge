@@ -2,7 +2,7 @@
 
 ブラウザで 見る 確認は、python3 -m http.server 8000 を 動かして から
   node tests/test_anjo_go.cjs             画面 5とおりで 開く・ころがる・行き先を かえる・セリフ
-  node tools/playtest-anjo-photodots.js   写真ドットが 名所 13か所の 上に 出る・一覧・読めない とき
+  node tools/playtest-anjo-photodots.js   写真ドットが 名所 19か所の 上に 出る・一覧・読めない とき
 """
 import json
 import re
@@ -40,8 +40,8 @@ def test_page_loads_shared_engine_and_anjo_files():
 @pytest.mark.skipif(shutil.which("node") is None, reason="node が 無い")
 def test_nine_spots_are_inside_anjo_with_sources():
     spots = json.loads((EDITION / "spots.json").read_text(encoding="utf-8"))["spots"]
-    assert len(spots) == 13   # 2026-12-02：運営者「碧南安城のドット絵が少ないので追加して」で 絵の ある 4か所を 足した
-    assert len({spot["id"] for spot in spots}) == 13 and len({spot["name"] for spot in spots}) == 13
+    assert len(spots) == 19   # 2026-12-02：運営者「碧南安城のドット絵が少ないので追加して」で 絵の ある 4か所と、新しい 6か所（新安城駅・桜井駅・南桜井駅・明治川神社・桜井神社・不乗森神社）を 足した
+    assert len({spot["id"] for spot in spots}) == 19 and len({spot["name"] for spot in spots}) == 19
     for spot in spots:
         assert spot["id"].startswith("anjo-")
         assert spot["src"].startswith("https://"), spot["name"]
@@ -58,7 +58,7 @@ const spots = JSON.parse(fs.readFileSync(path.join(process.argv[1], 'anjo-go/spo
 const ed = fs.readFileSync(path.join(process.argv[1], 'anjo-go/edition.js'), 'utf8').match(/center: \\[([\\d.]+), ([\\d.]+)\\]/);
 process.stdout.write(JSON.stringify({ spots: spots.map(s => inPlay(s.lat, s.lng)), start: inPlay(+ed[1], +ed[2]) }));
 """)
-    assert inside == {"spots": [True] * 13, "start": True}
+    assert inside == {"spots": [True] * 19, "start": True}
     # 西尾版の 名所と 同じ 座標・出典（片方だけ 直して ずれない ように）
     nishio = {spot["id"]: spot for spot in json.loads((ROOT / "nishio-go" / "spots.json").read_text(encoding="utf-8"))["spots"]}
     for spot in spots:

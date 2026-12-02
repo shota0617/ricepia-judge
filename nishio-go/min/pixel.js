@@ -4650,6 +4650,30 @@ function shopCanvasNow(draw, outline, size, fine = 1) {
 const hiCanvas = draw => shopCanvas(draw, true, 48);
 const fineCanvas = draw => shopCanvas(draw, true, 96, 2);
 
+
+const PHOTO_ART = ['atsuikeHachiman', 'tomboloHigata', 'takakuraTengu', 'terabeBeach', 'bentenSalon', 'ikimonoSato', 'nakahataOmanto'];
+function photoSprite(key, base) {
+  let pair = null, asked = false;
+  const load = () => {
+    if (asked || typeof Image === 'undefined') return;
+    asked = true;
+    const img = new Image();
+    img.onload = () => {
+      if (img.naturalWidth !== 96 || img.naturalHeight !== 96) return;
+      const mk = grey => {
+        const c = document.createElement('canvas'); c.width = c.height = 96; c.fine = 2;
+        const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+        if (grey) { const d = x.getImageData(0, 0, 96, 96); for (let i = 0; i < d.data.length; i += 4) { const v = Math.round(0.3 * d.data[i] + 0.59 * d.data[i + 1] + 0.11 * d.data[i + 2]); d.data[i] = d.data[i + 1] = d.data[i + 2] = v; } x.putImageData(d, 0, 0); }
+        return c;
+      };
+      try { pair = [mk(false), mk(true)]; } catch (e) { pair = null; }
+    };
+    img.src = `nishio-go/art/spot/${key}.png`;
+  };
+  return { get 0() { load(); return pair ? pair[0] : base[0]; }, set 0(v) { if (pair) pair[0] = v; else base[0] = v; }, get 1() { load(); return pair ? pair[1] : base[1]; }, set 1(v) { if (pair) pair[1] = v; else base[1] = v; },
+    length: 2, size: 48, photo: key, get made() { return !!pair || !!base.made; }, get photoReady() { return !!pair; } };
+}
+
 const fineKit = (r, h) => {
   const ell = (cx, cy, rx, ry, col) => { for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(1 - y * y / ((ry + 0.5) * (ry + 0.5)))); h(cy + y, cx - w, cx + w, col); } };
   const line = (x0, y0, x1, y1, w, col) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) r(Math.round(x0 + (x1 - x0) * i / n - w / 2), Math.round(y0 + (y1 - y0) * i / n - w / 2), w, w, col); };
@@ -7507,6 +7531,8 @@ spotSprites.osmW848881120 = hiCanvas((r, h) => {
   for (const x of [2, 38]) { r(x, 28, 8, 12, '#b8b4ac'); for (let y = 29; y < 40; y += 3) h(y, x, x + 7, '#9a968e'); r(x + 2, 24, 4, 4, '#8a867e'); r(x + 3, 23, 2, 1, '#8a867e'); }
   r(0, 40, 48, 8, '#b8b0a0'); for (const [x, y] of [[5, 43], [20, 45], [34, 42]]) r(x, y, 3, 1, '#9a9488');
 });
+
+for (const k of PHOTO_ART) if (spotSprites[k]) spotSprites[k] = photoSprite(k, spotSprites[k]);
 
 
 

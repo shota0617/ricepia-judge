@@ -4649,6 +4649,30 @@ function shopCanvasNow(draw, outline, size, fine = 1) {   // size：絵の細か
 // 48×48 の名所の絵（写真から測った色で、日の当たる面と影の面を分けて描く）
 const hiCanvas = draw => shopCanvas(draw, true, 48);
 const fineCanvas = draw => shopCanvas(draw, true, 96, 2);   // 倍の 細かさの 名所の 絵（96×96 で 描く。置く 大きさは 48×48 と 同じ。運営者 2026-12-02「さらに 鮮明に」）
+// 実物の 写真から 作った 名所の 絵（運営者 2026-12-02「ドット絵は 実物写真に 忠実に」）。nishio-go/art/spot/<名前>.png（96×96。tools/make-spot-photos.py が 写真から 作る）を、
+// 絵を はじめて 使う ときに 読みこむ。読めるまで・読めなかった ときは、コードで 描いた 絵（base）の まま（止まらない・待たせない）。置く 大きさは 3マス
+const PHOTO_ART = ['atsuikeHachiman', 'tomboloHigata', 'takakuraTengu', 'terabeBeach', 'bentenSalon', 'ikimonoSato', 'nakahataOmanto'];
+function photoSprite(key, base) {
+  let pair = null, asked = false;
+  const load = () => {
+    if (asked || typeof Image === 'undefined') return;
+    asked = true;
+    const img = new Image();
+    img.onload = () => {
+      if (img.naturalWidth !== 96 || img.naturalHeight !== 96) return;   // 大きさが ちがう 絵は 使わない
+      const mk = grey => {
+        const c = document.createElement('canvas'); c.width = c.height = 96; c.fine = 2;
+        const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+        if (grey) { const d = x.getImageData(0, 0, 96, 96); for (let i = 0; i < d.data.length; i += 4) { const v = Math.round(0.3 * d.data[i] + 0.59 * d.data[i + 1] + 0.11 * d.data[i + 2]); d.data[i] = d.data[i + 1] = d.data[i + 2] = v; } x.putImageData(d, 0, 0); }
+        return c;
+      };
+      try { pair = [mk(false), mk(true)]; } catch (e) { pair = null; }
+    };
+    img.src = `nishio-go/art/spot/${key}.png`;
+  };
+  return { get 0() { load(); return pair ? pair[0] : base[0]; }, set 0(v) { if (pair) pair[0] = v; else base[0] = v; }, get 1() { load(); return pair ? pair[1] : base[1]; }, set 1(v) { if (pair) pair[1] = v; else base[1] = v; },
+    length: 2, size: 48, photo: key, get made() { return !!pair || !!base.made; }, get photoReady() { return !!pair; } };
+}
 // 細かい 絵の 道具：ell＝だ円を 塗る、line＝太さ w の 線を 引く、ring＝ふちどりつきの だ円
 const fineKit = (r, h) => {
   const ell = (cx, cy, rx, ry, col) => { for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(1 - y * y / ((ry + 0.5) * (ry + 0.5)))); h(cy + y, cx - w, cx + w, col); } };
@@ -7507,6 +7531,8 @@ spotSprites.osmW848881120 = hiCanvas((r, h) => {
   for (const x of [2, 38]) { r(x, 28, 8, 12, '#b8b4ac'); for (let y = 29; y < 40; y += 3) h(y, x, x + 7, '#9a968e'); r(x + 2, 24, 4, 4, '#8a867e'); r(x + 3, 23, 2, 1, '#8a867e'); }   // 玉垣と狛犬
   r(0, 40, 48, 8, '#b8b0a0'); for (const [x, y] of [[5, 43], [20, 45], [34, 42]]) r(x, y, 3, 1, '#9a9488');
 });
+// ここまでで コードの 絵は ぜんぶ そろった
+for (const k of PHOTO_ART) if (spotSprites[k]) spotSprites[k] = photoSprite(k, spotSprites[k]);   // 写真から 作った 絵に 差しかえ（読めるまでは コードの 絵）
 /* ---------- 型でつくる名所の絵（48×48） ----------
    専用の絵がない OpenStreetMap の名所（神社・お寺・駅・史跡など）に、種類ごとの型で絵をつける。
    nishio-go/landmark-gen.js（tools/make-landmark-gen.js が作る）の NISHIO_LANDMARK_GEN = { OSMのid: [種類, 形の番号, 屋根の色, 壁の色, 差し色] }。

@@ -22,6 +22,13 @@ LICENSE_URL = {
 ITEM = re.compile(r'^- (?:(.+?)：)?\[(.+?)\]\((https://commons\.wikimedia\.org/wiki/File:.+?|https://openphoto\.app/c/nishiocity/photo/\d+)\) — (.+)（([^（）]+)）\s*$')
 
 e = html.escape
+import json
+SPOT = os.path.join(ROOT, 'nishio-go', 'art', 'spot', 'sources.json')
+_spots = json.load(open(SPOT, encoding='utf-8'))['spots'] if os.path.exists(SPOT) else []
+def _lic(l):
+    u = LICENSE_URL.get(l)
+    return f'<a href="{e(u)}" target="_blank" rel="noopener">{e(l)}</a>' if u else e(l)
+photo_items = ''.join(f'<li>{e(x["name"])}：<a href="{e(x["url"])}" target="_blank" rel="noopener">{e(x["title"])}</a> — {e(x["artist"])}（{_lic(x["license"])}）</li>' for x in _spots)
 sections, cur, n, bad = [], None, 0, []
 for line in open(SRC, encoding='utf-8'):
     line = line.rstrip('\n')
@@ -78,7 +85,9 @@ page = f'''<!DOCTYPE html>
 <main>
   <h1>名所のドット絵の参考にした写真</h1>
   <p class="date">対象：お散歩ゲーム「にしおさんぽGO」／運営：近藤米穀店 らいすぴあ／写真 {n} 枚</p>
-  <p>名所のドット絵は、<a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a> にある自由に使える写真（CC0・パブリックドメイン・CC BY・CC BY-SA）の外観を参考に、ドット絵として描きなおしたものです。写真そのものはゲームに入れていません。参考にした写真と、作者・ライセンスは次のとおりです（写真の名前を押すと、Wikimedia Commons のページが開きます）。</p>
+  <p>名所のドット絵は、<a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a> にある自由に使える写真（CC0・パブリックドメイン・CC BY・CC BY-SA）の外観を参考に、ドット絵として描きなおしたものです。参考にした写真と、作者・ライセンスは次のとおりです（写真の名前を押すと、写真のページが開きます）。</p>
+  <p>一部の名所の絵は、写真を もとに 作っています：写真を切りぬき、96×96 の点に小さくして、色の数をへらしました（描き足していません）。もとの写真の作者とライセンスは下のとおりです。この絵は、もとの写真と同じライセンスで使えます。</p>
+  <ul>{photo_items}</ul>
   <p>当店（近藤米穀店・らいすぴあ）の2店舗の絵は、お店の写真をもとにしています。</p>
 {body}
 </main>

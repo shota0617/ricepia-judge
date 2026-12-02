@@ -9,7 +9,8 @@ const ctx = vm.createContext({ window: win, document: doc, fetch: () => new Prom
 try { vm.runInContext(fs.readFileSync(process.argv[2] || path.join(dir, 'photodots.js'), 'utf8'), ctx); }
 catch (e) { if (!win.nishioPhotoDotsMap) throw e; }
 const J = f => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
-const pins = win.nishioPhotoDotsMap.matchAll(J('photodots.json'), J('spots.json'), J('osm-spots.json'), J('landmarks.json'));
+const placesJ = fs.existsSync(path.join(dir, 'photodot-places.json')) ? J('photodot-places.json') : null;
+const pins = win.nishioPhotoDotsMap.matchAll(J('photodots.json'), J('spots.json'), J('osm-spots.json'), J('landmarks.json'), placesJ);
 const out = {};
 for (const p of pins) out[p.file] = [p.lat, p.lng];
 process.stdout.write(JSON.stringify(out));

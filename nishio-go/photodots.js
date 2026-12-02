@@ -3,6 +3,7 @@
 // ・既存のドット絵帳（dots.js の番号・セーブ・配布）には一切触らない。json が読めなければ何もしない
 // ・歩く地図への表示：spots.json / osm-spots.json / landmarks.json の地名と写真の名前を照合し、座標が決まった写真だけを
 //   その場所の真上に、白ふちの写真のように重ねて描く。照合できない写真は地図に出さない（無理に置かない）
+//   名前で決まらない写真は、photodot-places.json（出典ページの座標を確かめた分だけ）で置く。座標の無い写真は地図に出さない
 //   照合の規則は window.nishioPhotoDotsMap.matchAll（テスト用に公開）。地図が読めない・重ね描きで失敗しても、従来の動きは何も変わらない
 (() => {
   'use strict';
@@ -155,8 +156,22 @@
       }
     }
   }
+  // 座標つきの一覧（photodot-places.json）による配置：名前で決まらなかった写真だけを、その写真の出典で確かめた座標に置く。
+  // 名前で決まった写真は動かさない。座標が西尾の範囲の外・数でないものは使わない
+  function addCoordinateMatches(list, matched, blocked, placesJ) {
+    if (!placesJ || typeof placesJ !== 'object') return;
+    for (const it of list) {
+      if (!it || !it.file || !it.name || matched.has(it.file) || blocked.has(it.file)) continue;
+      const c = placesJ[it.file];
+      if (!Array.isArray(c) || c.length !== 2) continue;
+      const [lat, lng] = c;
+      if (typeof lat !== 'number' || typeof lng !== 'number' || !isFinite(lat) || !isFinite(lng)) continue;
+      if (!inNishio(lat, lng)) continue;
+      matched.set(it.file, { name: it.name, lat, lng });
+    }
+  }
   // 写真の一覧 → 地図に置けるものだけ [{file, name, lat, lng}]
-  function matchAll(list, spotsJ, osmJ, lmJ) {
+  function matchAll(list, spotsJ, osmJ, lmJ, placesJ) {
     const places = buildPlaces(spotsJ, osmJ, lmJ);
     const matched = new Map();
     const blocked = new Set();
@@ -254,6 +269,7 @@
     for (const f of reject) blocked.add(f);
     for (const f of reject2) blocked.add(f);
     addExpandedMatches(list, places, matched, blocked);
+    addCoordinateMatches(list, matched, blocked, placesJ);
     return [...matched.entries()].map(([file, v]) => ({ file, name: v.name, lat: v.lat, lng: v.lng }));
   }
   /* ===== 地図に 出す 写真を えらんで 並べる（純粋関数） ===== */
@@ -321,11 +337,11 @@
     const base = document.getElementById('pxCanvas');
     if (!view || !base || typeof fetch !== 'function') return;
     const J = u => fetch(u).then(r => (r.ok ? r.json() : null)).catch(() => null);
-    Promise.all([J('nishio-go/photodots.json'), J('nishio-go/spots.json'), J('nishio-go/osm-spots.json'), J('nishio-go/landmarks.json')])
-      .then(([list, spotsJ, osmJ, lmJ]) => {
+    Promise.all([J('nishio-go/photodots.json'), J('nishio-go/spots.json'), J('nishio-go/osm-spots.json'), J('nishio-go/landmarks.json'), J('nishio-go/photodot-places.json')])
+      .then(([list, spotsJ, osmJ, lmJ, placesJ]) => {
         if (!Array.isArray(list) || !list.length) return;
         let pins = null;
-        try { pins = matchAll(list, spotsJ, osmJ, lmJ); } catch (e) { pins = null; }
+        try { pins = matchAll(list, spotsJ, osmJ, lmJ, placesJ); } catch (e) { pins = null; }
         if (!pins || !pins.length) return;
         startOverlay(base, pins);
       })

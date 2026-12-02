@@ -1,12 +1,16 @@
 {
   "note": "名所の 絵の もとに した 実物の 写真。tools/make-spot-photos.py が、写真を crop（左・上・右・下。0〜1）で 切りぬき、96×96 の 点に 落として 色を まとめる。描き足さない",
   "spots": [
-    { "key": "atsuikeHachiman", "name": "熱池八幡社（てんてこ祭）", "title": "てんてこ祭", "url": "https://openphoto.app/c/nishiocity/photo/27847", "artist": "西尾市フォトギャラリー", "license": "CC BY 4.0", "crop": [0.2, 0.0, 0.8667, 1.0] },
-    { "key": "tomboloHigata", "name": "トンボロ干潟（前島）", "title": "潮干狩り(2)", "url": "https://openphoto.app/c/nishiocity/photo/27862", "artist": "西尾市フォトギャラリー", "license": "CC BY 4.0", "crop": [0.0, 0.0, 0.6667, 1.0] },
-    { "key": "takakuraTengu", "name": "高倉神社（天狗祭）", "title": "天狗祭", "url": "https://openphoto.app/c/nishiocity/photo/27767", "artist": "西尾市フォトギャラリー", "license": "CC BY 4.0", "crop": [0.0, 0.08, 1.0, 0.7456] },
-    { "key": "terabeBeach", "name": "寺部海水浴場", "title": "寺部海水浴場＿夏 (2)", "url": "https://openphoto.app/c/nishiocity/photo/13745", "artist": "西尾市フォトギャラリー", "license": "CC BY 4.0", "crop": [0.3, 0.25, 0.8, 1.0] },
-    { "key": "bentenSalon", "name": "佐久島弁天サロン", "title": "佐久島_弁天サロン", "url": "https://openphoto.app/c/nishiocity/photo/27815", "artist": "西尾市フォトギャラリー", "license": "CC BY 4.0", "crop": [0.0, 0.0, 0.75, 1.0] },
-    { "key": "ikimonoSato", "name": "西尾いきものふれあいの里", "title": "西尾いきものふれあいの里", "url": "https://openphoto.app/c/nishiocity/photo/13760", "artist": "西尾市フォトギャラリー", "license": "CC BY 4.0", "crop": [0.38, 0.22, 0.9, 1.0] },
-    { "key": "nakahataOmanto", "name": "中畑八幡社（おまんと祭）", "title": "おまんと祭", "url": "https://openphoto.app/c/nishiocity/photo/27864", "artist": "西尾市フォトギャラリー", "license": "CC BY 4.0", "crop": [0.3, 0.0, 0.9667, 1.0] }
+    {"key": "atsuikeHachiman", "name": "熱池八幡社（てんてこ祭）", "title": "てんてこ祭", "url": "https://openphoto.app/c/nishiocity/photo/27847", "artist": "西尾市フォトギャラリー", "license": "CC BY 4.0", "crop": [0.2, 0.0, 0.8667, 1.0]},
+    {"key": "tomboloHigata", "name": "トンボロ干潟（前島）", "title": "潮干狩り(2)", "url": "https://openphoto.app/c/nishiocity/photo/27862", "artist": "西尾市フォトギャラリー", "license": "CC BY 4.0", "crop": [0.0, 0.0, 0.6667, 1.0]},
+    {"key": "takakuraTengu", "name": "高倉神社（天狗祭）", "title": "天狗祭", "url": "https://openphoto.app/c/nishiocity/photo/27767", "artist": "西尾市フォトギャラリー", "license": "CC BY 4.0", "crop": [0.0, 0.08, 1.0, 0.7456]},
+    {"key": "terabeBeach", "name": "寺部海水浴場", "title": "寺部海水浴場＿夏 (2)", "url": "https://openphoto.app/c/nishiocity/photo/13745", "artist": "西尾市フォトギャラリー", "license": "CC BY 4.0", "crop": [0.3, 0.25, 0.8, 1.0]},
+    {"key": "bentenSalon", "name": "佐久島弁天サロン", "title": "佐久島_弁天サロン", "url": "https://openphoto.app/c/nishiocity/photo/27815", "artist": "西尾市フォトギャラリー", "license": "CC BY 4.0", "crop": [0.0, 0.0, 0.75, 1.0]},
+    {"key": "ikimonoSato", "name": "西尾いきものふれあいの里", "title": "西尾いきものふれあいの里", "url": "https://openphoto.app/c/nishiocity/photo/13760", "artist": "西尾市フォトギャラリー", "license": "CC BY 4.0", "crop": [0.38, 0.22, 0.9, 1.0]},
+    {"key": "nakahataOmanto", "name": "中畑八幡社（おまんと祭）", "title": "おまんと祭", "url": "https://openphoto.app/c/nishiocity/photo/27864", "artist": "西尾市フォトギャラリー", "license": "CC BY 4.0", "crop": [0.3, 0.0, 0.9667, 1.0]},
+    {"key": "konrenji", "name": "金蓮寺（吉良）", "title": "Konrenji.jpg", "url": "https://commons.wikimedia.org/wiki/File:Konrenji.jpg", "artist": "Bariston", "license": "CC BY-SA 4.0", "crop": [0.117, 0.0, 0.7837, 1]},
+    {"key": "nishiHazu", "name": "名鉄 西幡豆駅", "title": "Nishi-Hazu Station.JPG", "url": "https://commons.wikimedia.org/wiki/File:Nishi-Hazu_Station.JPG", "artist": "おはぐろ蜻蛉 at Japanese Wikipedia", "license": "CC BY-SA 3.0", "crop": [0.2, 0.0, 0.95, 1]},
+    {"key": "higashiHazu", "name": "名鉄 東幡豆駅", "title": "Higashi-Hazu Station 2016.jpg", "url": "https://commons.wikimedia.org/wiki/File:Higashi-Hazu_Station_2016.jpg", "artist": "Kiyok", "license": "CC BY-SA 4.0", "crop": [0.3, 0.05, 0.9, 0.9528]},
+    {"key": "iwaseBunko", "name": "西尾市岩瀬文庫", "title": "Iwase bunko.jpg", "url": "https://commons.wikimedia.org/wiki/File:Iwase_bunko.jpg", "artist": "Bariston", "license": "CC BY-SA 4.0", "crop": [0.0, 0.0, 0.6656, 1.0]}
   ]
 }

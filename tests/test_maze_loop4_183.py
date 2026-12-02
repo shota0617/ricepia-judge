@@ -11,9 +11,9 @@ LAZY_MOVED = [
     "komebanashi", "michikusa", "otomo", "nimotsu", "yume", "deai", "kobore", "otedama", "kasa", "meguri",
     "tsun", "kage", "nedoko", "yuami", "horidashi", "chasetsu", "shimatabi", "isshiki", "chochinyoru", "hazusanpo",
     "kawabe", "tombolo", "mangekyo", "nazonazo", "youkoso", "shirushi", "monosashi", "okaeri", "furusato", "jokamachi",
-    "chatsumi", "tsutsumi", "kiri", "shopmap", "shomai", "oldmap", "kirara", "yatsumushi", "idlecard",
+    "chatsumi", "tsutsumi", "kiri", "shopmap", "shomai", "kirara", "yatsumushi", "idlecard",
 ]
-LAZY_OLD = ["runner", "harvest", "movie", "dankyu", "hiryoyama", "dots", "godot-field"]
+LAZY_OLD = ["runner", "harvest", "movie", "dankyu", "hiryoyama", "dots", "photodots", "dotlike", "godot-field"]
 SYNC = [
     "icons", "analytics", "events", "npcs", "meibutsu", "shizen", "kome", "sangyo", "machi", "edition", "region",
     "season", "weather", "osm-query", "gochiso", "kometalk", "course", "photoquiz", "daystamp", "rollsync",

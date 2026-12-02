@@ -9713,7 +9713,7 @@ function curScale() { return mazeOn() ? mzScale : scale; }
 
 // デモ：スティックで1マスずつ歩く（水と建物には入れない）
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
-const medashiShown = () => !!document.querySelector('.medashi:not([hidden])');   // イベントの窓（古い地図 oldmap.js・雲母石 kirara.js。どれも .medashi）が開いている
+const medashiShown = () => !!document.querySelector('.medashi:not([hidden])');   // イベントの窓（雲母石 kirara.js など。.medashi）が開いている
 function step(dir) {   // 1マス進めたら（人に話しかけたときも）true、通れなければ false
   if (!G.demo || sightBusy()) return false;   // 呼びとめられている間は動けない（話の窓・イベントの窓が開いていても歩ける）
   G.notePlayInput();

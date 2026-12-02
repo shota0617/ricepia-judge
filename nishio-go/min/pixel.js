@@ -4723,7 +4723,7 @@ const LANDMARK_ART = {
   'f-anjo-mikawa-anjo-station': 'anjoMikawaAnjoStation', 'f-anjo-minami-anjo-station': 'anjoMinamiAnjoStation', 'f-anjo-cityhall': 'anjoCityhall', 'f-hekinan-rinkai-park': 'hekinanRinkaiPark', 'f-hekinan-akashi-park': 'hekinanAkashiPark',
   'f-hekinan-shomyoji': 'hekinanShomyoji', 'f-hekinan-kaitokuji': 'hekinanKaitokuji', 'f-hekinan-kokonoe-mirin': 'hekinanKokonoeMirin', 'f-hekinan-fujii-museum': 'hekinanFujiiMuseum', 'f-hekinan-kumano': 'hekinanKumano',
   'f-hekinan-mugaen': 'hekinanMugaen', 'f-hekinan-oninji': 'hekinanOninji', 'f-hekinan-aoi-park': 'hekinanAoiPark', 'f-hekinan-saihoji': 'hekinanSaihoji',
-  'f-saifukuji': 'saifukujiShoro', 'f-ebisu-beach': 'ebisuBeach', 'f-nishio-shiryokan': 'nishioShiryokan', 'f-seiganji': 'seiganji', 'f-futaiin': 'futaiin', 'f-joken-ji': 'jokenji', 'f-hekinan-station': 'hekinanStation', 'f-hekinan-chuo-station': 'hekinanChuoStation', 'f-hekinan-cityhall': 'hekinanCityhall',
+  'f-saifukuji': 'saifukujiShoro', 'f-ebisu-beach': 'ebisuBeach', 'f-atsuike-hachiman': 'atsuikeHachiman', 'f-tombolo': 'tomboloHigata', 'f-takakura-jinja': 'takakuraTengu', 'f-terabe-beach': 'terabeBeach', 'f-nishio-shiryokan': 'nishioShiryokan', 'f-seiganji': 'seiganji', 'f-futaiin': 'futaiin', 'f-joken-ji': 'jokenji', 'f-hekinan-station': 'hekinanStation', 'f-hekinan-chuo-station': 'hekinanChuoStation', 'f-hekinan-cityhall': 'hekinanCityhall',
   'f-takahama-minato-station': 'takahamaMinatoStation', 'f-takahama-kasuga': 'takahamaKasuga', 'f-takahama-oyama': 'takahamaOyama', 'f-takahama-mikawa-takahama-station': 'takahamaMikawaTakahamaStation', 'f-takahama-yoshihama-station': 'takahamaYoshihamaStation',
   'f-takahama-cityhall': 'takahamaCityhall', 'f-kota-honkoji': 'kotaHonkoji', 'f-kota-kyodo-shiryokan': 'kotaKyodoShiryokan', 'f-kota-bunka-hiroba': 'kotaBunkaHiroba', 'f-kota-michinoeki': 'kotaMichinoeki',
   'f-kota-hishiike': 'kotaHishiike', 'f-kota-happiness-hill': 'kotaHappinessHill', 'f-kota-townhall': 'kotaTownhall', 'f-kota-station': 'kotaStation', 'f-kota-sangane-station': 'kotaSanganeStation',
@@ -6234,6 +6234,64 @@ spotSprites.ebisuBeach = hiCanvas((r, h) => {
   r(1, 8, 1, 24, '#b8b8b8'); r(2, 8, 20, 6, '#ffffff'); h(8, 2, 21, '#e8507a'); h(13, 2, 21, '#3f8fc6');
   r(17, 10, 1, 3, '#6a5236'); for (const [dx, dy] of [[-2, 0], [-1, -1], [1, -1], [2, 0]]) r(17 + dx, 10 + dy, 2, 1, '#3f9a46'); for (let x = 4; x < 15; x += 3) r(x, 10, 2, 2, '#e8a0b8');
   spanRows(h, 34, [[13, 16], [11, 18], [10, 19]], '#e85040'); for (const x of [12, 15, 18]) r(x, 35, 1, 2, '#ffffff'); r(14, 37, 1, 6, '#8a6a48'); h(43, 11, 18, SAND2);
+});
+
+spotSprites.atsuikeHachiman = hiCanvas((r, h) => {
+  const BR = ['#a2a4ac', '#7a7c84', '#303238', '#585a62'], WH = '#f1f0ea', RD = '#e23a26', RD2 = '#a82416';
+  tileRoof(r, h, 2, [[8, 39], [6, 41], [4, 43], [2, 45], [1, 46], [0, 47]], BR); r(20, 0, 8, 2, BR[2]);
+  r(4, 8, 40, 20, WH); for (const x of [4, 14, 33, 43]) r(x, 8, 1, 20, '#5a4636'); r(15, 10, 18, 18, '#3a2c22'); for (let x = 16; x < 33; x += 2) r(x, 11, 1, 16, '#8a7458');
+  r(21, 9, 6, 3, '#c9a56a'); r(22, 10, 4, 1, '#3a2c22');
+  r(15, 28, 18, 2, '#b8b4a8');
+
+  r(21, 14, 6, 5, RD); r(20, 15, 8, 3, RD); r(22, 13, 4, 1, RD2);
+  r(19, 19, 10, 15, RD); r(18, 21, 12, 11, RD); for (const x of [20, 24, 27]) r(x, 20, 1, 13, RD2);
+  r(16, 21, 3, 8, RD); r(29, 21, 3, 8, RD);
+  r(22, 25, 2, 7, '#f7f4ea'); r(23, 24, 1, 1, '#6fae52'); r(25, 26, 2, 5, '#f7f4ea');
+  r(20, 34, 3, 3, '#f7f4ea'); r(25, 34, 3, 3, '#f7f4ea');
+  r(3, 12, 1, 24, '#6a8a3a'); for (const [x, y] of [[1, 12], [4, 15], [0, 18], [4, 21], [1, 24], [5, 27]]) r(x, y, 4, 1, '#7fb04a');
+  for (const x of [36, 41]) { r(x, 27, 4, 9, x === 36 ? '#4a5a7a' : '#7a5a8a'); r(x + 1, 24, 2, 3, '#e6c8a8'); r(x + 1, 23, 2, 1, '#2a2a2a'); }
+  r(0, 36, 48, 12, '#d9d4c4'); h(36, 0, 47, '#b4b0a0'); r(18, 37, 12, 11, '#e8e4d6');
+});
+
+spotSprites.tomboloHigata = hiCanvas((r, h) => {
+  const G1 = '#4f8a4a', G2 = '#3a6e3c', MUD = '#b5aa94', MUD2 = '#9c917c', WT = '#bfd9e6';
+  r(0, 2, 48, 14, '#d6ecf6'); r(28, 4, 9, 2, '#ffffff'); r(31, 3, 4, 1, '#ffffff');
+  spanRows(h, 7, [[10, 20], [7, 26], [5, 31], [3, 35], [2, 38], [1, 40], [0, 42], [0, 43], [0, 44]], i => i < 3 ? '#6fae62' : G1);
+  for (const [x, y] of [[8, 10], [14, 9], [20, 11], [26, 12], [31, 13], [5, 13], [12, 13], [18, 14]]) r(x, y, 3, 2, G2);
+  r(0, 16, 46, 1, '#c8a078'); r(30, 14, 8, 2, '#d85a44'); r(31, 13, 6, 1, '#b84430');
+  r(0, 17, 48, 31, MUD); for (const [x, y, w] of [[2, 20, 12], [22, 19, 14], [38, 22, 9], [6, 27, 16], [28, 28, 15], [0, 35, 10], [16, 38, 18], [36, 40, 12], [8, 44, 14]]) { h(y, x, x + w, WT); h(y + 1, x + 1, x + w - 2, '#d9ebf2'); }
+  for (const [x, y] of [[4, 24], [18, 23], [30, 24], [44, 30], [12, 33], [26, 34], [40, 36], [4, 41], [30, 45]]) r(x, y, 3, 1, MUD2);
+  const person = (x, y, c) => { r(x, y, 4, 3, c); r(x + 3, y - 1, 2, 2, '#f0d8b8'); r(x + 3, y - 2, 2, 1, '#e8e4d8'); r(x, y + 3, 1, 2, '#3a3a40'); r(x + 3, y + 3, 1, 2, '#3a3a40'); };
+  person(8, 22, '#d85a6a'); person(24, 22, '#4a6aa8'); person(36, 26, '#e0a030'); person(14, 31, '#5a9a6a'); person(30, 35, '#8a5aa0');
+  for (const [x, y, c] of [[14, 25, '#3f8fc6'], [30, 25, '#e88a30'], [20, 34, '#3f8fc6'], [37, 38, '#e85040'], [6, 38, '#3f8fc6']]) { r(x, y, 3, 3, c); h(y, x, x + 2, '#ffffff'); }
+});
+
+spotSprites.takakuraTengu = hiCanvas((r, h) => {
+  const BR = ['#9a9ca4', '#74767e', '#303238', '#56585f'], RD = '#e02a20', RD2 = '#a81810', GD = '#f2c230';
+  tileRoof(r, h, 12, [[28, 47], [26, 47], [24, 47]], BR); r(26, 15, 22, 9, '#5a4636'); for (let x = 27; x < 48; x += 3) r(x, 16, 1, 8, '#8a7458');
+  spanRows(h, 1, [[12, 21], [9, 24], [7, 26], [6, 27], [5, 28], [5, 28], [5, 28], [5, 28], [5, 29], [5, 30], [5, 31], [5, 32], [6, 33], [6, 33], [7, 30], [7, 28], [8, 27], [9, 26], [10, 25], [12, 23]], i => i < 2 ? '#2a2a2a' : RD);
+  r(11, 1, 12, 2, '#1e1e1e'); r(9, 2, 2, 2, '#1e1e1e'); r(23, 2, 2, 2, '#1e1e1e');
+  for (const [x, y, w] of [[8, 6, 7], [18, 6, 7]]) { r(x, y, w, 2, '#1e1e1e'); r(x + 1, y + 2, w - 2, 1, '#1e1e1e'); }
+  r(9, 9, 5, 3, GD); r(11, 10, 2, 2, '#1e1e1e'); r(19, 9, 5, 3, GD); r(21, 10, 2, 2, '#1e1e1e');
+  r(15, 11, 4, 3, RD2); spanRows(h, 12, [[19, 30], [19, 33], [20, 34], [22, 34]], '#f04a3a'); r(31, 12, 3, 1, '#ff8a70');
+  r(10, 17, 14, 2, '#1e1e1e'); for (let x = 11; x < 23; x += 2) r(x, 17, 1, 1, '#ffffff'); r(9, 16, 2, 2, RD2); r(23, 16, 2, 2, RD2);
+  r(3, 21, 30, 2, '#6a4a2c');
+  const man = (x, c) => { r(x, 25, 5, 8, c); r(x + 1, 22, 3, 3, '#f0d8b8'); r(x, 21, 5, 1, RD2); r(x, 33, 2, 5, '#3a4a6a'); r(x + 3, 33, 2, 5, '#3a4a6a'); r(x - 1, 24, 1, 4, c); r(x + 5, 24, 1, 4, c); h(28, x, x + 4, '#ffffff'); };
+  man(4, RD); man(12, RD); man(20, RD); man(28, '#f0c830'); man(37, RD);
+  r(0, 38, 48, 10, '#cfcabb'); h(38, 0, 47, '#aaa594'); for (const [x, y] of [[6, 42], [22, 45], [38, 41]]) r(x, y, 2, 1, '#b8b29e');
+});
+
+spotSprites.terabeBeach = hiCanvas((r, h) => {
+  const SEA = '#2f7fc0', SEA2 = '#5aa6dc', SAND = '#efe2bc', SAND2 = '#d9c996';
+  r(0, 2, 48, 12, '#4f9be0'); for (const [x, y, w] of [[2, 9, 14], [20, 8, 12], [36, 10, 11], [10, 11, 20]]) { h(y, x, x + w, '#ffffff'); h(y + 1, x + 2, x + w - 3, '#e6f1fa'); }
+  r(0, 14, 48, 8, SEA); for (const [x, y, w] of [[3, 16, 8], [18, 18, 10], [34, 17, 9], [8, 20, 12]]) h(y, x, x + w, SEA2);
+  for (const [x, w] of [[6, 12], [24, 9], [40, 7]]) { h(15, x, x + w, '#6a6a6e'); h(14, x + 1, x + w - 1, '#8a8a8e'); } spanRows(h, 12, [[36, 39], [35, 41]], '#4f8a52');
+  h(22, 0, 47, '#ffffff'); r(0, 23, 48, 10, SAND); for (const [x, y] of [[5, 26], [15, 30], [27, 25], [35, 29], [44, 27]]) r(x, y, 2, 1, SAND2);
+  const para = (x, y, c) => { spanRows(h, y, [[x + 1, x + 3], [x, x + 4]], c); r(x + 2, y + 2, 1, 3, '#7a6a58'); r(x + 2, y, 1, 1, '#ffffff'); };
+  para(3, 23, '#e84a5a'); para(11, 25, '#f0b830'); para(20, 23, '#3fa0d8'); para(29, 26, '#e84a5a'); para(42, 24, '#58b060');
+  r(34, 24, 6, 1, '#ffffff'); r(33, 25, 8, 1, '#f4f4f4'); r(34, 26, 1, 4, '#b8b8b8'); r(39, 26, 1, 4, '#b8b8b8');
+  r(0, 33, 48, 5, '#2a2a2a'); for (let x = 0; x < 48; x += 8) { r(x, 33, 4, 5, '#f0c020'); r(x + 4, 33, 1, 5, '#e08a20'); } h(33, 0, 47, '#5a5a5a');
+  r(0, 38, 48, 10, '#cfc5a8'); for (const [x, y] of [[6, 41], [18, 44], [30, 40], [40, 45], [12, 46]]) r(x, y, 3, 1, '#b9ae8e');
 });
 
 spotSprites.takahamaMinatoStation = hiCanvas((r, h) => {

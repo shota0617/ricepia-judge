@@ -29,7 +29,7 @@
     const groups = new Map();
     for (const photo of list) {
       if (!photo || typeof photo.name !== 'string' || typeof photo.file !== 'string'
-          || !/^[a-z0-9_-][a-z0-9_.-]*\.(png|webp|jpe?g|gif)$/i.test(photo.file)
+          || !/^[\p{L}\p{N}_-][\p{L}\p{M}\p{N}_.-]*\.(png|webp|jpe?g|gif)$/iu.test(photo.file)
           || seen.has(photo.file)) continue;
       const name = normalize(photo.name).replace(/(?:（安城市）|\(安城市\))$/, '');
       const matches = places.get(name);

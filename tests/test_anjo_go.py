@@ -87,8 +87,17 @@ process.stdout.write(JSON.stringify({ hero: L.hero, said: [L.loading, L.goal('�
     assert not re.search(r"textContent = [`'][^`']*[ぁ-ん]", game), "game.js に セリフを じかに 書かない（lines.js に 置く）"
 
 
-def test_photodot_frame_starts_empty():
-    assert json.loads((EDITION / "photodots.json").read_text(encoding="utf-8")) == []
+def test_photodot_catalog_points_to_credited_images():
+    catalog = json.loads((EDITION / "photodots.json").read_text(encoding="utf-8"))
+    assert catalog
+    assert len({photo["file"] for photo in catalog}) == len(catalog)
+    for photo in catalog:
+        assert all(photo.get(key) for key in (
+            "file", "name", "subject", "category", "caption", "license", "artist", "source"))
+        filename = photo["file"]
+        assert Path(filename).name == filename and photo["source"].startswith("https://")
+        assert (EDITION / "photodots" / filename).is_file()
+
     overlay = (EDITION / "photodots.js").read_text(encoding="utf-8")
     assert "'anjo-go/'" in overlay and "!== 'anjo'" in overlay and "（安城市）" in overlay
     assert "okazaki" not in overlay and "岡崎" not in overlay

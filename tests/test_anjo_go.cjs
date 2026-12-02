@@ -3,6 +3,7 @@ const { chromium } = require('playwright');
 
 const url = new URL(process.env.ANJO_TEST_URL || 'http://localhost:8000/anjo-go.html');
 const ANJO_IDLE = ['いそがんでも ええでね、ゆっくり いこまい'];
+const spotNames = require('../anjo-go/spots.json').spots.map(spot => spot.name);
 const sizes = [[320, 568], [390, 844], [568, 320], [844, 390], [820, 1180]];
 
 async function run() {
@@ -32,7 +33,7 @@ async function run() {
       }));
       assert.deepEqual(initial, {
         center: [34.95955, 137.08705], city: '安城市', nishio: false,
-        spots: ['安城駅（JR）', '三河安城駅', 'デンパーク（安城産業文化公園）', '丈山苑', '本證寺', '安祥城址', '堀内公園', '二子古墳', '安城公園'],
+        spots: spotNames,
         npcs: 0, shop: false,
       });
       // セリフは 三河弁（anjo-go/lines.js）。あそびかたを 開いても 共通エンジンの 標準語に 書きかわらない

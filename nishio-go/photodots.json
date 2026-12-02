@@ -17242,5 +17242,105 @@
   "license": "公共データ利用規約（第1.0版）",
   "artist": "国土地理院",
   "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/18/230867/103954.png"
+ },
+ {
+  "file": "18_230878_103983_dot.png",
+  "name": "古川右岸１号緑地",
+  "subject": "矢作古川の右岸に沿う細長い緑地",
+  "category": "風景",
+  "caption": "西尾市天竹町の古川右岸1号緑地。堤の道と水際の並木に挟まれて、草地が帯状に続く。（国土地理院の2022年度空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/18/230878/103983.png"
+ },
+ {
+  "file": "18_230953_104013_dot.png",
+  "name": "愛知こどもの国あさひが丘",
+  "subject": "あさひが丘の運動広場を囲む木々と園路",
+  "category": "風景",
+  "caption": "西尾市東幡豆町。広場の北側では木々が長い影を落とし、その先の林を園路がゆるやかに曲がる。（国土地理院の2022年度空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/18/230953/104013.png"
+ },
+ {
+  "file": "17_115457_51986_dot.png",
+  "name": "茶臼山",
+  "subject": "西尾茶臼山の登山口へ続く深篠池の堤と北岸",
+  "category": "風景",
+  "caption": "西尾市家武町。茶臼山の西側にある深篠池では、直線の堤から岸沿いに道が曲がり、山の木々が水面に影を落とす。（国土地理院の2022年度空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/17/115457/51986.png"
+ },
+ {
+  "file": "18_230858_104077_dot.png",
+  "name": "黒壁集落（佐久島）",
+  "subject": "佐久島の西集落で細い路地をはさむ家並み",
+  "category": "風景",
+  "caption": "西港から続く西集落。屋根の間を細い道が通り、その北側には畑と木立が広がっている。 国土地理院の2022年度空中写真をドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/18/230858/104077.png"
+ },
+ {
+  "file": "18_230863_104080_dot.png",
+  "name": "大浦海水浴場（佐久島）",
+  "subject": "大浦海水浴場の沖を囲む防波堤の丸い先端",
+  "category": "風景",
+  "caption": "大浦海水浴場の沖では、石積みの防波堤が弧を描く。先端の両側に色の違う海面が広がる。 国土地理院の2022年度空中写真をドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/18/230863/104080.png"
+ },
+ {
+  "file": "NL22umi1_p2_obj9_dot.png",
+  "name": "白浜（佐久島）",
+  "subject": "白浜海岸で集めた木片の形くらべ",
+  "category": "風景",
+  "caption": "長い枝や角ばった木片が青いシートの上に並ぶ。2014年10月11日、佐久島の白浜海岸で行われた漂着物調査で記録された木材。 国土交通省豊橋河川事務所「矢作川流域圏懇談会通信」の掲載写真をドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土交通省中部地方整備局 豊橋河川事務所（矢作川流域圏懇談会事務局）",
+  "source": "https://www.cbr.mlit.go.jp/toyohashi/kaigi/yahagigawa/ryuiki-kondan/img/NL22umi1.pdf#page=2&viewrect=390,241,57,42"
+ },
+ {
+  "file": "NL21umi2_p1_obj77_dot.png",
+  "name": "衣崎海岸（一色干潟）",
+  "subject": "衣崎海岸の背後に広がる水辺",
+  "category": "風景",
+  "caption": "低い堤の内側で、水路が緑の湿地を縫っている。2014年9月、衣崎漁港周辺の鳥類調査でセイタカシギの繁殖環境として記録された風景。 国土交通省豊橋河川事務所「矢作川流域圏懇談会通信」の掲載写真をドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土交通省中部地方整備局 豊橋河川事務所（矢作川流域圏懇談会事務局）",
+  "source": "https://www.cbr.mlit.go.jp/toyohashi/kaigi/yahagigawa/ryuiki-kondan/img/NL21umi2.pdf#page=1&viewrect=444,515,127,95"
+ },
+ {
+  "file": "18_230886_103982_dot.png",
+  "name": "吉良町郵便局",
+  "subject": "吉良町郵便局の折れ曲がった屋根と西側の駐車場",
+  "category": "風景",
+  "caption": "吉良町木田の郵便局。明るい屋根が何段にも折れ曲がり、西隣には車が並ぶ。 国土地理院の2022年度空中写真の一部を、らいすぴあがドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/18/230886/103982.png"
+ },
+ {
+  "file": "18_230874_103950_dot.png",
+  "name": "伊文神社",
+  "subject": "伊文神社の境内東側に茂る木々",
+  "category": "風景",
+  "caption": "伊文町の境内には、色合いの違う木々が重なっている。木立の東側には、家並みに沿って細い道が通る。 国土地理院の2022年度空中写真の一部を、らいすぴあがドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/18/230874/103950.png"
+ },
+ {
+  "file": "18_230882_103985_dot.png",
+  "name": "セレモニーホール花調苑よこすかホール",
+  "subject": "上横須賀のよこすかホール東側にある駐車区画",
+  "category": "風景",
+  "caption": "吉良町上横須賀のよこすかホール。道路脇には四角い屋根があり、その西に駐車場の白線が並んでいる。 国土地理院の2022年度空中写真の一部を、らいすぴあがドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/18/230882/103985.png"
  }
 ]

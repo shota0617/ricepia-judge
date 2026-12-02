@@ -40,7 +40,11 @@ class SpotPhotos(unittest.TestCase):
             self.assertEqual(b[:8], b"\x89PNG\r\n\x1a\n", s["key"])
             self.assertEqual(struct.unpack(">II", b[16:24]), (96, 96), s["key"])   # 96×96
             self.assertLess(len(b), 20000, s["key"])
-            self.assertRegex(PIX, r"\nspotSprites\.%s = " % s["key"])   # 読めない ときの コードの 絵が ある
+            if s.get("base"):   # あとから 足した 名所：読めない ときは 種類の 絵（PHOTO_BASE）
+                self.assertIn("%s: '%s'" % (s["key"], s["base"]), line_of(PIX, "const PHOTO_BASE = "), s["key"])
+                self.assertIn(s["base"], ["station", "temple", "torii", "townhall", "library", "castle", "sight", "park0"])
+            else:
+                self.assertRegex(PIX, r"\nspotSprites\.%s = " % s["key"])   # 読めない ときの コードの 絵が ある
         self.assertEqual(subprocess.run(["python3", str(ROOT / "tools" / "make-spot-photos.py"), "--check"], capture_output=True).returncode, 0)
 
     def test_sources_are_credited(self):
@@ -68,6 +72,7 @@ imgs[0].naturalWidth = 96; imgs[0].naturalHeight = 96; imgs[0].onload();
 r.after = [s.photoReady, s[0].width, s[0].fine, s[1].fine, s[0] === s[0], s[0] !== s[1], imgs.length, s.made];
 const t = photoSprite('x', base); t[0];
 r.never = [t.photoReady, t[0].id, t[1].id];   // 読みこみが 来ない まま でも コードの 絵が 出る
+let late = null; const u = photoSprite('y', () => late); const u0 = u[0]; late = base; r.lazyBase = [u0 === null, u[0].id, u.made];   // 種類の 絵が あとから 読めても 出る
 console.log(JSON.stringify(r))""")
         self.assertEqual([out["size"], out["len"], out["asked0"]], [48, 2, 0])   # 使うまで 読みに 行かない
         self.assertEqual([out["first"], out["grey"], out["asked1"], out["ready0"]], ["code0", "code1", 1, False])   # 読めるまでは コードの 絵・読みに 行くのは 1回
@@ -75,11 +80,13 @@ console.log(JSON.stringify(r))""")
         self.assertEqual(out["wrongSize"], [False, "code0"])   # 大きさの ちがう 絵は 使わない
         self.assertEqual(out["after"], [True, 96, 2, 2, True, True, 1, True])   # 読めたら 写真の 絵（点は 96×96、置く 大きさは 3マス）
         self.assertEqual(out["never"], [False, "code0", "code1"])
+        self.assertEqual(out["lazyBase"], [True, "code0", True])
 
     def test_swap_happens_after_code_sprites(self):
-        i = PIX.index("for (const k of PHOTO_ART) if (spotSprites[k]) spotSprites[k] = photoSprite(k, spotSprites[k]);")
+        i = PIX.index("for (const k of PHOTO_ART) spotSprites[k] = spotSprites[k] ? photoSprite(k, spotSprites[k]) : photoSprite(k, () => spotSprites[PHOTO_BASE[k]] || spotSprites.chest);")
         for s in SRC:
-            self.assertLess(PIX.index("\nspotSprites.%s = " % s["key"]), i, s["key"])
+            if not s.get("base"):
+                self.assertLess(PIX.index("\nspotSprites.%s = " % s["key"]), i, s["key"])
 
 
 if __name__ == "__main__":

@@ -26,7 +26,7 @@
 南西 34.888, 137.010 〜 北東 35.011, 137.127。市の外へは転がれない。
 はじまりは安城駅（JR）の南がわ（駅の到着半径40mの外）。
 
-## 名所9か所
+## 名所13か所
 
 座標・説明・出典は、`nishio-go/spots.json` の安城の名所と同じ（`tests/test_anjo_go.py` がずれを見る）。
 名所のドット絵は、共通エンジンにすでにあるものを使う。
@@ -42,6 +42,12 @@
 | 堀内公園 | 公園 | https://www.aichinow.pref.aichi.jp/spots/detail/2472/ |
 | 二子古墳 | 古墳 | https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/1hozonkanrikeikakunomokuteki.pdf |
 | 安城公園 | 公園 | https://aichinow.pref.aichi.jp/events/detail/1299/ |
+| 安城市歴史博物館 | 博物館 | https://www.city.anjo.aichi.jp/shisei/koho/202101/documents/12.pdf |
+| 姫小川古墳 | 古墳 | https://www.pref.aichi.jp/uploaded/attachment/553933.pdf |
+| 南安城駅 | 駅 | https://aichinow.pref.aichi.jp/spots/detail/2894/ |
+| 安城市役所 | 市役所 | https://www.city.anjo.aichi.jp/shisei/shokai/index.html |
+
+2026-12-02：運営者「碧南安城のドット絵が少ないので追加して」で、絵のある 4か所（安城市歴史博物館・姫小川古墳・南安城駅・安城市役所）を足した。
 
 入れかえの候補（同じく `nishio-go/spots.json` にある）：安城市歴史博物館（安祥城址と同じ公園の中）、姫小川古墳、南安城駅、安城市役所。
 

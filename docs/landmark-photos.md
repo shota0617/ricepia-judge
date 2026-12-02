@@ -11,6 +11,7 @@ Googleストリートビューの画像は、Google マップの利用規約で�
 - [Nishio Castle.jpg](https://commons.wikimedia.org/wiki/File:Nishio_Castle.jpg) — Bariston（CC BY-SA 4.0）
 - [Nishio Castle Yagura.jpg](https://commons.wikimedia.org/wiki/File:Nishio_Castle_Yagura.jpg) — Bariston（CC BY-SA 4.0）
 - [Nishio-usitora-yagura.jpg](https://commons.wikimedia.org/wiki/File:Nishio-usitora-yagura.jpg) — 名古屋太郎（CC BY-SA 3.0）
+- [Nishio-Castle-2.jpg](https://commons.wikimedia.org/wiki/File:Nishio-Castle-2.jpg) — Evelyn-rose（CC0）
 
 ## 西尾市岩瀬文庫
 
@@ -42,6 +43,7 @@ Googleストリートビューの画像は、Google マップの利用規約で�
 ## 佐久島の黒壁集落
 
 - [Sakushima postoffice.jpg](https://commons.wikimedia.org/wiki/File:Sakushima_postoffice.jpg) — ブルーノ・プラス（CC BY-SA 4.0）
+- [黒壁集落（佐久島）](https://openphoto.app/c/nishiocity/photo/27793) — 西尾市フォトギャラリー（CC BY 4.0）
 
 ## 金蓮寺弥陀堂
 
@@ -192,6 +194,7 @@ Googleストリートビューの画像は、Google マップの利用規約で�
 
 - [西港 (愛知県西尾市 佐久島) - panoramio.jpg](https://commons.wikimedia.org/wiki/File:%E8%A5%BF%E6%B8%AF_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio.jpg) — gundam2345（CC BY 3.0）
 - [西港 (愛知県西尾市 佐久島) - panoramio (6).jpg](https://commons.wikimedia.org/wiki/File:%E8%A5%BF%E6%B8%AF_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio_(6).jpg) — gundam2345（CC BY 3.0）
+- [西港 (愛知県西尾市 佐久島) - panoramio (3).jpg](https://commons.wikimedia.org/wiki/File:%E8%A5%BF%E6%B8%AF_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio_(3).jpg) — gundam2345（CC BY 3.0）
 
 ## 佐久島 東港
 
@@ -550,6 +553,7 @@ Googleストリートビューの画像は、Google マップの利用規約で�
 ## 恵比寿海水浴場
 
 - [KiraWaikikiBeach01.jpg](https://commons.wikimedia.org/wiki/File:KiraWaikikiBeach01.jpg) — Nryate（CC BY-SA 4.0）
+- [恵比寿海水浴場](https://openphoto.app/c/nishiocity/photo/13734) — 西尾市（CC BY 4.0）
 
 ## 熱池八幡社（てんてこ祭）
 

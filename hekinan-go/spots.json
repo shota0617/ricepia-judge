@@ -109,6 +109,46 @@
       "cat": "temple",
       "desc": "明治時代の宗教思想家・清沢満之が最後の日々をすごしたお寺。境内に清澤満之記念館がある。",
       "src": "https://www.city.hekinan.lg.jp/city_info/photo_news/backnumber/2023/19961.html"
+    },
+    {
+      "id": "hekinan-mugaen",
+      "name": "哲学たいけん村 無我苑",
+      "lat": 34.9102,
+      "lng": 137.0109,
+      "icon": "🧘",
+      "cat": "museum",
+      "desc": "「無我愛」をとなえた哲学者・伊藤証信にちなむ施設。1992年に開き、瞑想室のある瞑想回廊や茶室がある。",
+      "src": "https://www.city.hekinan.lg.jp/soshiki/kyouiku/shogaigakushu/1_4/general_information/23986.html"
+    },
+    {
+      "id": "hekinan-oninji",
+      "name": "応仁寺",
+      "lat": 34.908719,
+      "lng": 137.012024,
+      "icon": "🛕",
+      "cat": "temple",
+      "desc": "蓮如上人（1415〜1499年）が、この地方で教えを広めるための拠点にしたお寺。近くは花しょうぶの名所。",
+      "src": "https://aichinow.pref.aichi.jp/spots/detail/2114/"
+    },
+    {
+      "id": "hekinan-chuo-station",
+      "name": "碧南中央駅",
+      "lat": 34.8871,
+      "lng": 136.98964,
+      "icon": "🚉",
+      "cat": "station",
+      "desc": "名鉄三河線の駅。碧南市をめぐる名鉄ハイキングでは、この駅がスタートの受付になったこともある。",
+      "src": "https://www.meitetsu.co.jp/hiking/railroad/detail/data1/1288692_8044.html"
+    },
+    {
+      "id": "hekinan-cityhall",
+      "name": "碧南市役所",
+      "lat": 34.884848,
+      "lng": 136.993655,
+      "icon": "🏛️",
+      "cat": "townhall",
+      "desc": "碧南市の市役所。碧南市は1948年に大浜町・新川町・棚尾町・旭村が合併し、県内で10番目の市になった。",
+      "src": "https://www.city.hekinan.lg.jp/material/files/group/1/1951_17.pdf"
     }
   ]
 }

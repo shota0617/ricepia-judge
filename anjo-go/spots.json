@@ -89,6 +89,46 @@
       "cat": "park",
       "desc": "桜町にある公園。ソメイヨシノが約170本あり、市内でも有数の桜の名所。安城桜まつりの会場のひとつ。",
       "src": "https://aichinow.pref.aichi.jp/events/detail/1299/"
+    },
+    {
+      "id": "anjo-museum",
+      "name": "安城市歴史博物館",
+      "lat": 34.945844,
+      "lng": 137.098047,
+      "icon": "🏛️",
+      "cat": "museum",
+      "desc": "安祥城址公園にある博物館。1991年（平成3年）2月に開館し、矢作川流域の歴史を原始から現代まで学べる。",
+      "src": "https://www.city.anjo.aichi.jp/shisei/koho/202101/documents/12.pdf"
+    },
+    {
+      "id": "anjo-himeogawa-kofun",
+      "name": "姫小川古墳",
+      "lat": 34.915511,
+      "lng": 137.095634,
+      "icon": "⛩️",
+      "cat": "historic",
+      "desc": "全長65mの古墳時代前期の前方後円墳で、市内で2番目に大きい。後円部に浅間神社の社殿が建つ。国の史跡。",
+      "src": "https://www.pref.aichi.jp/uploaded/attachment/553933.pdf"
+    },
+    {
+      "id": "anjo-minami-anjo-station",
+      "name": "南安城駅",
+      "lat": 34.951959,
+      "lng": 137.092513,
+      "icon": "🚉",
+      "cat": "station",
+      "desc": "名鉄西尾線の駅。安城市歴史博物館や安祥城址へは、ここから東へ歩いて15分ほど。",
+      "src": "https://aichinow.pref.aichi.jp/spots/detail/2894/"
+    },
+    {
+      "id": "anjo-cityhall",
+      "name": "安城市役所",
+      "lat": 34.959141,
+      "lng": 137.080196,
+      "icon": "🏢",
+      "cat": "townhall",
+      "desc": "安城市の市役所（桜町）。安城市は1952年（昭和27年）5月5日に、愛知県で13番目の市になった。",
+      "src": "https://www.city.anjo.aichi.jp/shisei/shokai/index.html"
     }
   ]
 }

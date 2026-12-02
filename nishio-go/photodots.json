@@ -16042,5 +16042,105 @@
   "license": "公共データ利用規約（第1.0版）",
   "artist": "国土地理院",
   "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230901/104029.jpg"
+ },
+ {
+  "name": "クリエイトSD",
+  "file": "18_230880_103957_dot.png",
+  "subject": "丁田町のクリエイトと通り沿いの屋根",
+  "category": "店舗",
+  "caption": "左下にクリエイトの白い大屋根がのぞく。道路の向かいには、太陽光パネルを載せた屋根と駐車場が並ぶ。（国土地理院の2022年度空中写真をドット絵に加工）",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/18/230880/103957.png",
+  "artist": "国土地理院",
+  "license": "公共データ利用規約（第1.0版）"
+ },
+ {
+  "name": "ドミー丁田店",
+  "file": "18_230881_103958_dot.png",
+  "subject": "ドミー丁田店の緑の屋根と駐車場",
+  "category": "店舗",
+  "caption": "緑色の大屋根が画面の右側を占める。向かいの細長い建物を囲むように、駐車場の白線が続く。（国土地理院の2022年度空中写真をドット絵に加工）",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/18/230881/103958.png",
+  "artist": "国土地理院",
+  "license": "公共データ利用規約（第1.0版）"
+ },
+ {
+  "name": "しあわせの緑のロンドンバス",
+  "file": "18_230870_103953_dot.png",
+  "subject": "本町の通りと緑のロンドンバスの屋根",
+  "category": "乗り物",
+  "caption": "本町の建物の間を通りが斜めに抜ける。上の方の白い屋根と駐車場の間に、小さな抹茶色のバスの屋根が見える。（国土地理院の2022年度空中写真をドット絵に加工）",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/18/230870/103953.png",
+  "artist": "国土地理院",
+  "license": "公共データ利用規約（第1.0版）"
+ },
+ {
+  "name": "ナンブ薬局西尾店",
+  "file": "17_115447_51969_dot.png",
+  "subject": "ナンブ薬局西尾店の周辺と畑に囲まれた交差点",
+  "category": "風景",
+  "caption": "志籠谷町の交差点へ、畑の間を通る道が集まる。ナンブ薬局のある一角は画面下部。北側には森に沿った長い駐車場が広がる。（国土地理院の2022年度空中写真をドット絵に加工）",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/17/115447/51969.png",
+  "artist": "国土地理院",
+  "license": "公共データ利用規約（第1.0版）"
+ },
+ {
+  "file": "18_230937_104022_dot.png",
+  "name": "西尾市・メールブリヤン",
+  "subject": "メールブリヤンに面した東幡豆の港",
+  "category": "風景",
+  "caption": "カフェに使われている旧漁協の建物は画面上辺。道の向かいには、海に突き出す岸壁と小舟が見える。 国土地理院の空中写真をドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230937/104022.jpg"
+ },
+ {
+  "file": "18_230881_104004_dot.png",
+  "name": "西尾市・クロノ種苗",
+  "subject": "吉良町荻原の種苗店と周辺の畑",
+  "category": "風景",
+  "caption": "画面下辺の青い屋根がクロノ種苗の所在地。家並みの間には、細かく区切られた畑が見える。 国土地理院の空中写真をドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230881/104004.jpg"
+ },
+ {
+  "file": "18_230882_104001_dot.png",
+  "name": "西尾市・TAC-MATE",
+  "subject": "タックメイト冨永のそばを流れる水路",
+  "category": "風景",
+  "caption": "吉良町荻原の田の間を、まっすぐな水路が斜めに横切る。タックメイト冨永の所在地は右下の道路沿い。 国土地理院の空中写真をドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230882/104001.jpg"
+ },
+ {
+  "file": "3918790758_fce82e0fc5_o_dot.png",
+  "name": "一色大提灯祭り（西尾市一色町・諏訪神社境内）",
+  "subject": "一色大提灯の覆いの下で綱を扱う人たち",
+  "category": "名所",
+  "caption": "赤い覆いの下で人たちが太い梁に腰を掛け、綱を手にしている。 原写真「一色大提灯 Big Japanese Lantern Festival, Ishiki, Japan」（atsushi masegi）をもとに、らいすぴあがドット絵に加工。",
+  "license": "CC BY-SA 2.0",
+  "artist": "atsushi masegi",
+  "source": "https://www.flickr.com/photos/mvj/3918790758/"
+ },
+ {
+  "file": "3918001107_19baf02883_o_dot.png",
+  "name": "一色大提灯祭り（西尾市一色町・諏訪神社境内）",
+  "subject": "青空にそびえる一色大提灯の青い覆い",
+  "category": "名所",
+  "caption": "青い覆いの下から長いはしごが下がる。左右には赤い覆いが並び、左の柱の向こうから日が差す。 原写真「一色大提灯 Big Japanese Lantern Festival, Ishiki, Japan」（atsushi masegi）をもとに、らいすぴあがドット絵に加工。",
+  "license": "CC BY-SA 2.0",
+  "artist": "atsushi masegi",
+  "source": "https://www.flickr.com/photos/mvj/3918001107/"
+ },
+ {
+  "file": "2009_04_p1_obj196_dot.png",
+  "name": "トンボロ干潟（前島）",
+  "subject": "2009年春、東幡豆の前島を前に潮干狩り",
+  "category": "風景",
+  "caption": "潮が引いた東幡豆海岸に人々が散らばり、腰をかがめてアサリを探す。国土交通省中部地方整備局 三河港湾事務所「Mini-WAN」2009年4月号に掲載された同年3月の現地写真をドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土交通省中部地方整備局 三河港湾事務所",
+  "source": "https://www.mikawa.pa.cbr.mlit.go.jp/file/lib/mini-wan/2009_04.pdf#page=1"
  }
 ]

@@ -2,7 +2,7 @@
 
 ブラウザで 見る 確認は、python3 -m http.server 8000 を 動かして から
   node tests/test_hekinan_go.cjs             画面 5とおりで 開く・ころがる・行き先を かえる・セリフ
-  node tools/playtest-hekinan-photodots.js   写真ドットが 名所 23か所の 上に 出る・一覧・読めない とき
+  node tools/playtest-hekinan-photodots.js   写真ドットが 名所 24か所の 上に 出る・一覧・読めない とき
 """
 import json
 import re
@@ -40,8 +40,8 @@ def test_page_loads_shared_engine_and_hekinan_files():
 @pytest.mark.skipif(shutil.which("node") is None, reason="node が 無い")
 def test_spots_are_inside_hekinan_with_sources():
     spots = json.loads((EDITION / "spots.json").read_text(encoding="utf-8"))["spots"]
-    assert len(spots) == 23   # 2026-12-02：運営者「碧南安城のドット絵が少ないので追加して」で 絵の ある 4か所と、新しい 5か所（旧大浜警察署・碧南市民図書館・妙福寺・林泉寺・宝珠寺）、さらに 3か所（清浄院・中山神明社・北新川駅）を 足した
-    assert len({spot["id"] for spot in spots}) == 23 and len({spot["name"] for spot in spots}) == 23
+    assert len(spots) == 24   # 2026-12-02：運営者「碧南安城のドット絵が少ないので追加して」で 絵の ある 4か所と、新しい 5か所（旧大浜警察署・碧南市民図書館・妙福寺・林泉寺・宝珠寺）、さらに 3か所（清浄院・中山神明社・北新川駅）を 足した。同じ 日に 1か所（光輪寺）
+    assert len({spot["id"] for spot in spots}) == 24 and len({spot["name"] for spot in spots}) == 24
     for spot in spots:
         assert spot["id"].startswith("hekinan-")
         assert spot["src"].startswith("https://"), spot["name"]
@@ -58,7 +58,7 @@ const spots = JSON.parse(fs.readFileSync(path.join(process.argv[1], 'hekinan-go/
 const ed = fs.readFileSync(path.join(process.argv[1], 'hekinan-go/edition.js'), 'utf8').match(/center: \\[([\\d.]+), ([\\d.]+)\\]/);
 process.stdout.write(JSON.stringify({ spots: spots.map(s => inPlay(s.lat, s.lng)), start: inPlay(+ed[1], +ed[2]) }));
 """)
-    assert inside == {"spots": [True] * 23, "start": True}
+    assert inside == {"spots": [True] * 24, "start": True}
     # 西尾版の 名所と 同じ 座標・出典（片方だけ 直して ずれない ように）
     nishio = {spot["id"]: spot for spot in json.loads((ROOT / "nishio-go" / "spots.json").read_text(encoding="utf-8"))["spots"]}
     for spot in spots:

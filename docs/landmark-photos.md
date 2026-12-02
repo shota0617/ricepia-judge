@@ -861,3 +861,31 @@ Googleストリートビューの画像は、Google マップの利用規約で�
 ## 藤川宿（本陣跡広場）
 
 - [Okazaki-Fujikawacho-3.jpg](https://commons.wikimedia.org/wiki/File:Okazaki-Fujikawacho-3.jpg) — Evelyn-rose（CC0）
+
+## 西心寺
+
+- [Saishin-ji Anjo ac (1).jpg](https://commons.wikimedia.org/wiki/File:Saishin-ji_Anjo_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+
+## 碧海古井駅
+
+- [MT-Hekikai Furui Station-Building.jpg](https://commons.wikimedia.org/wiki/File:MT-Hekikai_Furui_Station-Building.jpg) — ButuCC（CC BY-SA 4.0）
+
+## 堀内公園駅
+
+- [MT-Horiuchikōen Station-Building.jpg](https://commons.wikimedia.org/wiki/File:MT-Horiuchik%C5%8Den_Station-Building.jpg) — ButuCC（CC BY-SA 4.0）
+
+## 蓮泉寺
+
+- [Rensen-ji hondo ac (1).jpg](https://commons.wikimedia.org/wiki/File:Rensen-ji_hondo_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+
+## 円光寺
+
+- [Enko-ji taikoro ac (1).jpg](https://commons.wikimedia.org/wiki/File:Enko-ji_taikoro_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+
+## 菩提寺
+
+- [Bodai-ji Anjo 2025-05 ac.jpg](https://commons.wikimedia.org/wiki/File:Bodai-ji_Anjo_2025-05_ac.jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+
+## 光輪寺
+
+- [Korin-ji hondo ac (1).jpg](https://commons.wikimedia.org/wiki/File:Korin-ji_hondo_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）

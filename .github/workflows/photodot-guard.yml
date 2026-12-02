@@ -1,0 +1,38 @@
+# 写真ドットの 台帳（<版>-go/photodots.json）から 登録が 消える 書きこみが main に 入ったら、消えた 登録を 自動で もどす
+# （2026-12-02、古い 状態から 走る 定期の 作業が 西尾の 台帳を 1915 → 1100枚に 上書き した。1時間 ごとに くり返した）
+# わざと 消す ときは コミットに [photodot-remove] と 書く。もどす のは 台帳・消えた 絵・西尾の 一覧ページ だけ
+name: Photodot guard
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - nishio-go/photodots.json
+      - okazaki-go/photodots.json
+      - anjo-go/photodots.json
+      - hekinan-go/photodots.json
+permissions:
+  contents: write
+concurrency:
+  group: photodot-guard
+  cancel-in-progress: false
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - name: Restore lost photodot entries
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          python3 tools/photodot-guard.py --before "$BEFORE" --after HEAD --restore
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add nishio-go/photodots.json nishio-go/photodots.html okazaki-go/photodots.json anjo-go/photodots.json hekinan-go/photodots.json nishio-go/photodots okazaki-go/photodots anjo-go/photodots hekinan-go/photodots
+          if git diff --cached --quiet; then echo "消えた 登録なし"; exit 0; fi
+          git commit -m "写真ドットの台帳：消えた登録を元にもどす（自動）"
+          git pull --rebase origin main
+          git push origin HEAD:main

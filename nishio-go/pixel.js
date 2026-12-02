@@ -4651,7 +4651,7 @@ const hiCanvas = draw => shopCanvas(draw, true, 48);
 const fineCanvas = draw => shopCanvas(draw, true, 96, 2);   // 倍の 細かさの 名所の 絵（96×96 で 描く。置く 大きさは 48×48 と 同じ。運営者 2026-12-02「さらに 鮮明に」）
 // 実物の 写真から 作った 名所の 絵（運営者 2026-12-02「ドット絵は 実物写真に 忠実に」）。nishio-go/art/spot/<名前>.png（96×96。tools/make-spot-photos.py が 写真から 作る）を、
 // 絵を はじめて 使う ときに 読みこむ。読めるまで・読めなかった ときは、コードで 描いた 絵（base）の まま（止まらない・待たせない）。置く 大きさは 3マス
-const PHOTO_ART = ['atsuikeHachiman', 'tomboloHigata', 'takakuraTengu', 'terabeBeach', 'bentenSalon', 'ikimonoSato', 'nakahataOmanto', 'konrenji', 'nishiHazu', 'higashiHazu', 'iwaseBunko'];
+const PHOTO_ART = ['atsuikeHachiman', 'tomboloHigata', 'takakuraTengu', 'terabeBeach', 'bentenSalon', 'ikimonoSato', 'nakahataOmanto', 'konrenji', 'nishiHazu', 'higashiHazu', 'iwaseBunko', 'chaen', 'choenji', 'cityhall', 'denpark', 'glassMuseum', 'hazuJinja', 'hekinanAquarium', 'ibunJinja', 'isshikiManabi', 'isshikiPort', 'isshikiSuwa', 'jissoji', 'kasuyaTei', 'kawaraMuseum', 'kiraYoshida', 'kodomoTrain', 'koganeZutsumi', 'kojuin', 'kozenji', 'kumakuJinja', 'myozenji', 'nishioStation', 'ohirune', 'ouraBeach', 'ozakiShiro', 'sakanaHiroba', 'shioNoSato', 'shokoso', 'terazuHachiman', 'tobaShinmei', 'tojoJo', 'waikiki', 'yatsuomote', 'yojuji', 'okazakiCastle'];
 function photoSprite(key, base) {
   let pair = null, asked = false;
   const load = () => {

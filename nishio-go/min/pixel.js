@@ -4651,7 +4651,7 @@ const hiCanvas = draw => shopCanvas(draw, true, 48);
 const fineCanvas = draw => shopCanvas(draw, true, 96, 2);
 
 
-const PHOTO_ART = ['atsuikeHachiman', 'tomboloHigata', 'takakuraTengu', 'terabeBeach', 'bentenSalon', 'ikimonoSato', 'nakahataOmanto', 'konrenji', 'nishiHazu', 'higashiHazu', 'iwaseBunko'];
+const PHOTO_ART = ['atsuikeHachiman', 'tomboloHigata', 'takakuraTengu', 'terabeBeach', 'bentenSalon', 'ikimonoSato', 'nakahataOmanto', 'konrenji', 'nishiHazu', 'higashiHazu', 'iwaseBunko', 'chaen', 'choenji', 'cityhall', 'denpark', 'glassMuseum', 'hazuJinja', 'hekinanAquarium', 'ibunJinja', 'isshikiManabi', 'isshikiPort', 'isshikiSuwa', 'jissoji', 'kasuyaTei', 'kawaraMuseum', 'kiraYoshida', 'kodomoTrain', 'koganeZutsumi', 'kojuin', 'kozenji', 'kumakuJinja', 'myozenji', 'nishioStation', 'ohirune', 'ouraBeach', 'ozakiShiro', 'sakanaHiroba', 'shioNoSato', 'shokoso', 'terazuHachiman', 'tobaShinmei', 'tojoJo', 'waikiki', 'yatsuomote', 'yojuji', 'okazakiCastle'];
 function photoSprite(key, base) {
   let pair = null, asked = false;
   const load = () => {

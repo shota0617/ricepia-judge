@@ -11,6 +11,7 @@ FINE = ["atsuikeHachiman", "tomboloHigata", "takakuraTengu", "terabeBeach", "ben
         "nishioCastle", "iwaseBunko", "konoeTei", "nishioStation", "konrenji", "cityhall", "sakanaHiroba", "kiraYoshida", "daibutsu", "kurokabe", "ohirune", "kamome",
         "chaen", "shokoso", "ibunJinja", "wakuwaku", "glassMuseum", "michinoeki", "isshikiSuwa", "isshikiPort",
         "kodomoTrain", "tojoJo", "myozenji", "shioNoSato", "waikiki", "okazakiCastle", "misoBarrel", "denpark",
+        "hekinanAquarium", "kawaraMuseum", "jissoji", "kumakuJinja",
         "hekinanAoiPark", "hekinanSaihoji", "nishioShiryokan", "seiganji", "futaiin", "jokenji", "saifukujiShoro", "ebisuBeach"]
 
 

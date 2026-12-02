@@ -180,7 +180,7 @@ async function firstMinuteChecks(browser, R) {
       const lz = await p2.evaluate(() => {
         const P = nishioPixel, all = Object.values(P.spotSprites).filter(x => x && 'made' in x), made = all.filter(x => x.made).length;
         const c = P.spotSprites.nishioCastle, size = c.size, madeBefore = c.made, a = c[0], b = c[1];
-        return { lazy: all.length, made, size, madeBefore, w: a && a.width, gray: b && b.width, same: c[0] === a, madeAfter: c.made, ok: all.length >= 200 && made <= 30 && size === 48 && a.width === 48 && b.width === 48 && c[0] === a && c.made };
+        return { lazy: all.length, made, size, madeBefore, w: a && a.width, gray: b && b.width, fine: a && a.fine, same: c[0] === a, madeAfter: c.made, ok: all.length >= 200 && made <= 30 && size === 48 && a.fine === 2 && a.width === 96 && b.width === 96 && b.fine === 2 && c[0] === a && c.made };   // 西尾城は 倍の 細かさ（96×96 の 点を 48 ぶんの 大きさで 置く）
       });
       const pa = await p2.evaluate(() => {
         const G = nishioGo, g0 = localStorage.getItem('nsg_mzgoals');

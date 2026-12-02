@@ -18242,5 +18242,105 @@
   "license": "公共データ利用規約（第1.0版）",
   "artist": "国土地理院",
   "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/18/230877/103958.png"
+ },
+ {
+  "file": "yahagi-ref1-2-p73-972_dot.png",
+  "name": "矢作川西尾緑地テニスコート",
+  "subject": "矢作川の堤防から見下ろしたテニスコートと遊歩道",
+  "category": "風景",
+  "caption": "矢作川の岸に、赤と緑のテニスコートと遊歩道が並ぶ。国土交通省の2006年の資料に掲載された写真をドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土交通省",
+  "source": "https://www.mlit.go.jp/river/shinngikai_blog/shaseishin/kasenbunkakai/shouiinkai/kihonhoushin/060214/pdf/ref1-2.pdf#page=73&viewrect=243,337,252,181"
+ },
+ {
+  "file": "17_115421_51973_dot.png",
+  "name": "矢作川西尾緑地の運動広場",
+  "subject": "川岸の土のグラウンドと白いサッカーゴール",
+  "category": "風景",
+  "caption": "川と堤防の間にある運動広場。土が明るく見えるグラウンドに小さなゴールが立ち、隣に土の色が違うグラウンドが続く。（国土地理院の2022年度空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/17/115421/51973.png"
+ },
+ {
+  "file": "17_115438_51988_dot.png",
+  "name": "六万石くるりんバス「鵜ケ池」周辺",
+  "subject": "鵜ケ池バス停付近の道路と名鉄西尾線の踏切",
+  "category": "風景",
+  "caption": "鵜ケ池のバス停のそばから田畑の脇を進む道が、名鉄西尾線の線路を横切る。細長いハウスの屋根も見える。（国土地理院の2022年度空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/17/115438/51988.png"
+ },
+ {
+  "file": "16_57711_25989_dot.png",
+  "name": "ふれんどバス「平坂小南」周辺",
+  "subject": "平坂小南のバス通りと二つの学校",
+  "category": "風景",
+  "caption": "平坂小南の停留所がある通りを東へたどると、北に平坂小学校のグラウンド、南に平坂中学校のプールと校舎が見える。（国土地理院の2022年度空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/16/57711/25989.png"
+ },
+ {
+  "file": "NL21umi2_p1_obj76_dot.png",
+  "name": "衣崎海岸（一色干潟）",
+  "subject": "衣崎漁港周辺で水辺を見渡す調査員",
+  "category": "風景",
+  "caption": "2014年9月5日、衣崎漁港周辺で行われた鳥類調査。水路沿いに立つ調査員の向こうに、緑の岸が広がる。 国土交通省豊橋河川事務所の掲載写真を、にしおさんぽGOがドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土交通省中部地方整備局 豊橋河川事務所（矢作川流域圏懇談会事務局）",
+  "source": "https://www.cbr.mlit.go.jp/toyohashi/kaigi/yahagigawa/ryuiki-kondan/img/NL21umi2.pdf#page=1&viewrect=465,424,106,79"
+ },
+ {
+  "file": "4siryo16umi1_p2_obj4_dot.png",
+  "name": "白浜（佐久島）",
+  "subject": "台風のあと、佐久島の白浜に打ち上がった漂着物",
+  "category": "風景",
+  "caption": "2012年10月1日の佐久島白浜海岸。波打ち際には台風のあとに流れ着いた木片や容器が帯のように続き、奥には緑の岬が見える。 国土交通省豊橋河川事務所の掲載写真を、にしおさんぽGOがドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土交通省中部地方整備局 豊橋河川事務所（矢作川流域圏懇談会事務局）",
+  "source": "https://www.cbr.mlit.go.jp/toyohashi/kaigi/yahagigawa/ryuiki-kondan/img/4siryo16umi1.pdf#page=2&viewrect=95,612,196,146"
+ },
+ {
+  "file": "18_230892_104017_dot.png",
+  "name": "西尾市吉良町富好新田のファミリーマート吉良青鳥店",
+  "subject": "吉良青鳥店の白い屋根と西側の水路",
+  "category": "店舗",
+  "caption": "吉良町富好新田のファミリーマート吉良青鳥店。屋根の太陽光パネルがＬ字に並び、西側には細い水路が通る。国土地理院の2022年度空中写真の一部を、らいすぴあがドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/18/230892/104017.png"
+ },
+ {
+  "file": "17_115437_51982_dot.png",
+  "name": "今川町大城のスーパー（フェルナ今川店）",
+  "subject": "上空から見たフェルナ今川店と駐車場",
+  "category": "店舗",
+  "caption": "今川町の店舗を上空から。淡い色の屋根の西側に広い駐車場があり、東側には道路が通る。 国土地理院の空中写真（2022年度）の一部を、らいすぴあがドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/17/115437/51982.png"
+ },
+ {
+  "file": "18_230864_103958_dot.png",
+  "name": "住崎一丁目の薬局（クスリのアオキ住崎店）",
+  "subject": "上空から見たクスリのアオキ住崎店",
+  "category": "店舗",
+  "caption": "西側の通りに沿って、白い縞の入った屋根が立つ。屋根の北には駐車区画が何列も並ぶ。 国土地理院の空中写真（2022年度）の一部を、らいすぴあがドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/18/230864/103958.png"
+ },
+ {
+  "file": "18_230873_103953_dot.png",
+  "name": "永楽町交差点の銀行（三菱UFJ銀行西尾支店）",
+  "subject": "上空から見た三菱UFJ銀行西尾支店と水路",
+  "category": "建物",
+  "caption": "永楽町交差点に面する銀行。青みを帯びた屋根の奥に車が並び、建物の東には木立に沿って水路が延びる。 国土地理院の空中写真（2022年度）の一部を、らいすぴあがドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/18/230873/103953.png"
  }
 ]

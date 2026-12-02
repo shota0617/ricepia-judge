@@ -4654,7 +4654,14 @@ const fineKit = (r, h) => {
   const ell = (cx, cy, rx, ry, col) => { for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(1 - y * y / ((ry + 0.5) * (ry + 0.5)))); h(cy + y, cx - w, cx + w, col); } };
   const line = (x0, y0, x1, y1, w, col) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) r(Math.round(x0 + (x1 - x0) * i / n - w / 2), Math.round(y0 + (y1 - y0) * i / n - w / 2), w, w, col); };
   const ring = (cx, cy, rx, ry, col, ol = '#1c1c20') => { ell(cx, cy, rx + 2, ry + 2, ol); ell(cx, cy, rx, ry, col); };
-  return { ell, line, ring };
+
+  const roof = (cx, y0, top, bot, rows, [light, mid, dark, ln], curl = 2) => {
+    for (let k = 0; k < rows; k++) { const t = k / (rows - 1), w = Math.round(top + (bot - top) * Math.pow(t, 1.25)), y = y0 + k, last = k >= rows - 2; h(y, cx - w, cx + w, last ? dark : k < rows / 3 ? light : mid); if (!last) { for (let x = cx - w + 2; x < cx + w - 1; x += 3) r(x, y, 1, 1, ln); r(cx - w, y, 2, 1, light); r(cx + w - 1, y, 2, 1, light); } }
+    if (curl) { r(cx - bot - 1, y0 + rows - 2 - curl, 3, curl, dark); r(cx + bot - 1, y0 + rows - 2 - curl, 3, curl, dark); r(cx - bot - 2, y0 + rows - 3 - curl, 2, 2, dark); r(cx + bot + 1, y0 + rows - 3 - curl, 2, 2, dark); }
+  };
+  const pine = (x, y, n = 3) => { r(x - 1, y, 3, n * 7 + 6, '#5a4030'); r(x - 1, y, 1, n * 7 + 6, '#7a5a40'); for (let i = 0; i < n; i++) { const cx = x + (i % 2 ? 4 : -4), cy = y + i * 7; ell(cx, cy, 8, 3, '#1e4a26'); ell(cx, cy - 1, 7, 2, '#2f7a38'); ell(cx - 2, cy - 2, 4, 1, '#58a84e'); } };
+  const fence = (x0, x1, y, BR, low, low2) => { const cx = (x0 + x1) >> 1, w = (x1 - x0) >> 1; roof(cx, y, w, w, 5, BR, 0); r(x0, y + 5, x1 - x0 + 1, 10, '#f4f2ea'); r(x0, y + 5, x1 - x0 + 1, 1, '#d6d4cc'); r(x0, y + 15, x1 - x0 + 1, 18, low); for (let x = x0 + 2; x <= x1; x += 4) r(x, y + 15, 1, 18, low2); r(x0, y + 15, x1 - x0 + 1, 1, '#1c1c20'); };
+  return { ell, line, ring, roof, pine, fence };
 };
 
 function tileRoof(r, h, y0, spans, [light, mid, dark, line]) {
@@ -6118,131 +6125,122 @@ spotSprites.hekinanCityhall = hiCanvas((r, h) => {
   r(0, 36, 48, 3, '#8a8a86'); r(0, 39, 48, 9, '#5a5a5c'); for (const x of [6, 21]) { r(x, 28, 1, 11, '#5a4030'); r(x - 2, 29, 2, 1, '#5a4030'); r(x + 1, 30, 2, 1, '#5a4030'); r(x - 3, 28, 1, 1, '#5a4030'); r(x + 3, 29, 1, 1, '#5a4030'); }
 });
 
-spotSprites.hekinanAoiPark = hiCanvas((r, h) => {
-  const GR = '#3f9a6a', GD = '#2c7450', GL = '#63b98c', CR = '#f1ecd8', LM = '#a8c838', WN = '#3a4654', GS = '#c4e3ec', GF = '#7aa2b4';
-  for (let k = 0; k < 6; k++) { h(13 + k, 27 - k, 28 + k, k < 1 ? GL : GR); r(27 - k - 1, 13 + k, 1, 1, LM); r(28 + k + 1, 13 + k, 1, 1, LM); }
-  r(22, 19, 12, 12, CR); for (const x of [25, 29]) r(x, 21, 2, 4, WN);
-  for (let k = 0; k < 10; k++) { h(5 + k, 12 - k, 13 + k, k < 2 ? GL : GR); r(12 - k - 1, 5 + k, 1, 1, LM); r(13 + k + 1, 5 + k, 1, 1, LM); }
-  h(15, 2, 23, GD); r(3, 16, 20, 12, CR); r(3, 16, 1, 12, LM);
-  for (const x of [10, 14]) r(x, 9, 2, 5, WN); for (const x of [7, 11, 15, 19]) r(x, 18, 2, 5, WN);
-  r(0, 26, 25, 2, GR); h(28, 0, 24, GD); r(0, 29, 25, 7, '#d6e8ea'); for (let x = 1; x < 25; x += 4) r(x, 29, 1, 7, LM); h(32, 0, 24, '#9fc0c6');
-  for (const cx of [37, 44]) for (let k = 0; k < 7; k++) { const a = cx - k, b = Math.min(47, cx + k); h(15 + k, a, b, GS); r(a, 15 + k, 1, 1, GF); r(b, 15 + k, 1, 1, GF); r(cx, 15 + k, 1, 1, GF); }
-  r(30, 22, 18, 14, GS); for (let x = 30; x < 48; x += 3) r(x, 22, 1, 14, GF); for (const y of [22, 27, 32]) h(y, 30, 47, GF);
-  r(0, 36, 48, 12, '#cdb97a'); for (const [x, y] of [[3, 38], [9, 43], [15, 40], [5, 46], [44, 39], [40, 45]]) r(x, y, 2, 1, '#9fae5e');
-  for (let y = 36; y < 48; y++) { const a = 20 + Math.round((y - 36) * 0.6), b = 31 + Math.round((y - 36) * 1.3); h(y, a, Math.min(47, b), y % 2 ? '#8c4d40' : '#7a4136'); for (let x = a + (y % 2 ? 1 : 3); x < Math.min(47, b); x += 4) r(x, y, 1, 1, '#a86a58'); }
-  r(27, 33, 1, 3, '#5a4030'); r(25, 30, 5, 3, '#4f8a4a'); r(26, 29, 3, 1, '#4f8a4a');
+spotSprites.hekinanAoiPark = fineCanvas((r, h) => {
+  const { ell, line, ring } = fineKit(r, h), OL = '#1c1c20', GR = '#3f9a6a', GD = '#2c7450', GL = '#6cc496', CR = '#f4efdc', CR2 = '#dcd6c0', LM = '#a8c838', WN = '#3a4654', WN2 = '#8ab0c8', GS = '#cdeaf2', GF = '#7aa2b4';
+  const gable = (cx, y0, n, k) => { for (let i = 0; i < n; i++) { const w = Math.round(i * k) + 1; h(y0 + i, cx - w - 2, cx + w + 2, LM); h(y0 + i, cx - w, cx + w, i < 3 ? GL : i % 4 === 3 ? GD : GR); } };
+  const win = (x, y, w, hh) => { r(x - 1, y - 1, w + 2, hh + 2, OL); r(x, y, w, hh, WN); r(x, y, w, 2, WN2); r(x + (w >> 1), y, 1, hh, OL); };
+  gable(56, 26, 12, 1.0); r(44, 38, 25, 24, CR); r(44, 38, 25, 2, CR2); win(49, 42, 5, 9); win(59, 42, 5, 9);
+  gable(26, 9, 21, 1.05); r(4, 30, 45, 2, GD); r(6, 32, 41, 24, CR); r(6, 32, 2, 24, LM); r(6, 32, 41, 1, CR2);
+  win(20, 17, 4, 10); win(28, 17, 4, 10); for (const x of [13, 21, 29, 37]) win(x, 36, 5, 11);
+  r(0, 52, 51, 5, GR); r(0, 52, 51, 1, GL); r(0, 57, 51, 2, GD); r(0, 59, 51, 13, '#d6e8ea'); for (let x = 2; x < 51; x += 7) r(x, 59, 2, 13, LM); r(0, 65, 51, 1, '#9fc0c6'); r(0, 59, 51, 1, '#f2fafc');
+  for (const cx of [74, 88]) for (let i = 0; i < 14; i++) { const a = cx - i, b = Math.min(95, cx + i); h(30 + i, a - 1, Math.min(95, b + 1), GF); h(30 + i, a, b, GS); r(cx, 30 + i, 1, 1, GF); if (i % 5 === 4) h(30 + i, a, b, '#a8ccd8'); }
+  r(60, 44, 36, 28, GS); for (let x = 60; x < 96; x += 6) r(x, 44, 1, 28, GF); for (const y of [44, 53, 62, 71]) h(y, 60, 95, GF); for (const [x, y] of [[62, 46], [74, 55], [86, 46], [68, 64]]) r(x, y, 3, 1, '#ffffff');
+  r(0, 72, 96, 24, '#cdb97a'); h(72, 0, 95, '#a89860'); for (const [x, y] of [[6, 76], [18, 86], [30, 80], [10, 92], [88, 78], [80, 90]]) { r(x, y, 4, 1, '#9fae5e'); r(x + 1, y - 1, 1, 1, '#9fae5e'); }
+  for (let y = 72; y < 96; y++) { const a = 40 + Math.round((y - 72) * 0.6), b = Math.min(95, 62 + Math.round((y - 72) * 1.3)); h(y, a, b, (y >> 1) % 2 ? '#8c4d40' : '#7a4136'); if (y % 2 === 0) for (let x = a + ((y >> 1) % 2 ? 2 : 5); x < b; x += 6) r(x, y, 1, 2, '#b07260'); }
+  r(54, 64, 3, 9, '#5a4030'); ring(55, 61, 5, 4, '#4f9a4a'); ell(54, 60, 3, 2, '#7ac870');
 });
 
-spotSprites.hekinanSaihoji = hiCanvas((r, h) => {
-  const BR = ['#75777e', '#55575e', '#26282c', '#41434a'], WH = '#f0efea', BK = '#1e1e21', BK2 = '#33343a', WD = '#4a3a30';
-  tileRoof(r, h, 6, [[37, 43], [36, 44], [35, 45]], BR); r(39, 4, 3, 2, BR[2]);
-  r(37, 9, 7, 5, WH); r(39, 10, 3, 3, BK); h(14, 36, 44, WD);
-  tileRoof(r, h, 15, [[34, 46], [33, 47], [32, 47]], BR); r(34, 18, 13, 8, WH); for (const x of [36, 40, 44]) r(x, 20, 2, 3, BK);
-  tileRoof(r, h, 9, [[14, 26], [12, 28], [10, 30], [8, 32], [7, 33]], BR); r(19, 7, 3, 2, BR[2]); r(18, 8, 1, 1, BR[2]); r(22, 8, 1, 1, BR[2]);
-  r(11, 14, 2, 20, WD); r(28, 14, 2, 20, WD); r(13, 14, 15, 3, '#5a483c'); r(13, 17, 15, 17, '#17130f');
-  r(14, 19, 6, 15, '#5e4a3c'); r(21, 19, 6, 15, '#5e4a3c'); for (const x of [16, 18, 23, 25]) r(x, 19, 1, 15, '#473629'); r(20, 19, 1, 15, '#17130f');
-  tileRoof(r, h, 19, [[0, 10], [0, 10]], BR); r(0, 21, 11, 4, WH); r(0, 25, 11, 9, BK); for (let x = 1; x < 11; x += 3) r(x, 25, 1, 9, BK2);
-  tileRoof(r, h, 24, [[30, 47], [30, 47]], BR); r(30, 26, 18, 3, WH); r(30, 29, 18, 5, BK); for (let x = 31; x < 48; x += 3) r(x, 29, 1, 5, BK2); for (const x of [34, 41]) r(x, 30, 2, 2, WH);
-  r(0, 34, 48, 2, '#8e8c84'); for (let x = 0; x < 48; x += 5) r(x, 34, 1, 2, '#74726a');
-  r(0, 36, 48, 4, '#cfcbc2'); h(36, 0, 47, '#b4b0a6'); r(0, 40, 48, 8, '#5c5c60'); for (let x = 2; x < 48; x += 8) r(x, 44, 5, 1, '#e0a030');
-  r(45, 27, 1, 9, '#3a3a3e'); r(44, 26, 3, 2, '#e8e2c0');
+spotSprites.hekinanSaihoji = fineCanvas((r, h) => {
+  const { ell, line, ring, roof } = fineKit(r, h), BR = ['#9a9ca4', '#6e7078', '#26282c', '#484a52'], OL = '#1c1c20', WH = '#f4f2ea', BK = '#1e1e21', BK2 = '#3a3b42', WD = '#4e3c30', WD2 = '#6a5444';
+  r(78, 7, 6, 4, BR[2]); roof(81, 11, 7, 11, 7, BR, 1); r(74, 18, 15, 10, WH); r(74, 18, 15, 1, '#3a2a20'); r(78, 20, 7, 6, OL); r(79, 21, 5, 4, '#3a3028'); r(72, 28, 19, 2, WD);
+  roof(81, 30, 13, 16, 7, BR, 1); r(68, 37, 27, 16, WH); r(68, 37, 27, 1, '#3a2a20'); for (const x of [71, 79, 87]) { r(x, 40, 5, 7, OL); r(x + 1, 41, 3, 5, '#3a3028'); }
+  r(0, 38, 24, 4, BR[1]); for (let x = 1; x < 24; x += 3) r(x, 38, 1, 3, BR[3]); r(0, 41, 24, 1, BR[2]); r(0, 42, 24, 8, WH); r(0, 50, 24, 18, BK); for (let x = 2; x < 24; x += 5) r(x, 50, 1, 18, BK2); r(0, 50, 24, 1, OL);
+  r(58, 48, 38, 4, BR[1]); for (let x = 59; x < 96; x += 3) r(x, 48, 1, 3, BR[3]); r(58, 51, 38, 1, BR[2]); r(58, 52, 38, 6, WH); r(58, 58, 38, 10, BK); for (let x = 60; x < 96; x += 5) r(x, 58, 1, 10, BK2); for (const x of [68, 82]) { r(x, 60, 5, 5, OL); r(x + 1, 61, 3, 3, WH); }
+  r(37, 13, 8, 4, BR[2]); r(35, 15, 2, 3, BR[2]); r(45, 15, 2, 3, BR[2]); roof(41, 17, 13, 28, 12, BR, 2);
+  r(21, 29, 40, 6, OL); r(23, 29, 36, 5, '#5a483c'); r(23, 29, 36, 1, WD2);
+  r(26, 35, 30, 33, '#17130f'); for (const x of [28, 42]) { r(x, 38, 12, 30, WD2); for (let i = x + 3; i < x + 12; i += 4) r(i, 38, 1, 30, '#473629'); r(x, 46, 12, 1, '#3a2a20'); r(x, 58, 12, 1, '#3a2a20'); for (const y of [42, 52, 63]) for (const i of [x + 2, x + 9]) r(i, y, 1, 1, '#c8b890'); }
+  for (const x of [21, 55]) { r(x, 29, 6, 39, OL); r(x + 1, 30, 4, 38, WD); r(x + 1, 30, 1, 38, WD2); }
+  r(0, 68, 96, 4, '#8e8c84'); for (let x = 0; x < 96; x += 10) r(x, 68, 1, 4, '#74726a'); r(0, 68, 96, 1, '#a8a69e');
+  r(0, 72, 96, 8, '#cfcbc2'); h(72, 0, 95, '#b4b0a6'); for (let x = 12; x < 96; x += 24) r(x, 73, 1, 7, '#bcb8ae'); r(0, 80, 96, 16, '#5c5c60'); h(80, 0, 95, '#48484c'); for (let x = 4; x < 96; x += 16) r(x, 88, 10, 2, '#e0a030');
+  r(91, 52, 2, 20, '#3a3a3e'); r(88, 50, 7, 4, OL); r(89, 51, 5, 2, '#f0e8c0');
 });
 
-spotSprites.nishioShiryokan = hiCanvas((r, h) => {
-  const BR = ['#9a9ca4', '#74767e', '#34363c', '#56585f'], WH = '#f3f2ee', S1 = '#5d6f86', S2 = '#8ea2ba', S3 = '#27313e', GD = '#f0c040';
-  tileRoof(r, h, 2, [[8, 39], [5, 42], [3, 44], [1, 46], [0, 47], [0, 47]], BR); r(21, 0, 6, 2, BR[2]);
-  r(2, 8, 44, 28, WH); h(8, 2, 45, '#d6d5cf'); for (const x of [5, 9, 38, 42]) { r(x, 12, 2, 3, '#4a4c54'); r(x, 13, 2, 1, '#8a8c94'); }
-  r(2, 30, 44, 6, '#3a3c42'); for (let x = 3; x < 46; x += 4) for (const y of [31, 34]) r(x + (y === 34 ? 2 : 0), y, 2, 1, '#e6e5df');
-
-  spanRows(h, 9, [[29, 31], [27, 33], [27, 34], [28, 33], [28, 32], [27, 31], [26, 31], [25, 31], [23, 31], [21, 31], [19, 31], [17, 30], [16, 29], [15, 28], [14, 27], [14, 26], [15, 25], [16, 24]], S1);
-  spanRows(h, 9, [[30, 31], [29, 33], [30, 34], [30, 33], [30, 32], [29, 31], [29, 31], [28, 31], [27, 31], [26, 31], [25, 31], [24, 30], [23, 29], [22, 28], [21, 27], [20, 26], [20, 25], [19, 24]], S2);
-  for (const [x, y] of [[26, 15], [24, 17], [22, 18], [20, 19], [18, 20], [25, 19], [23, 21], [21, 22], [19, 23], [24, 23], [22, 25]]) r(x, y, 2, 1, S3);
-  for (const [x, y] of [[33, 9], [35, 11], [24, 14], [21, 16], [18, 18]]) r(x, y, 2, 2, S3);
-  r(16, 22, 3, 3, '#ffffff'); r(17, 23, 2, 2, GD); r(18, 24, 1, 1, '#1a1a1a'); h(25, 14, 18, S3); r(14, 24, 2, 1, '#ffffff');
-  r(11, 27, 22, 3, '#8a6a48'); h(27, 11, 32, '#a8845c'); r(13, 30, 3, 6, '#6a4e34'); r(28, 30, 3, 6, '#6a4e34');
-  r(36, 26, 8, 10, '#5a4a3c'); r(37, 27, 6, 6, '#cfe0e6'); r(38, 29, 4, 3, '#8a7458');
-  r(0, 36, 48, 12, '#d9d3c1'); h(36, 0, 47, '#b9b29c'); for (const [x, y] of [[5, 40], [22, 43], [40, 41], [12, 46]]) r(x, y, 3, 1, '#c6bfaa');
+spotSprites.nishioShiryokan = fineCanvas((r, h) => {
+  const { ell, line, ring, roof } = fineKit(r, h), BR = ['#c2c5cc', '#8e9199', '#2a2c32', '#63666e'], OL = '#1c1c20', WH = '#f6f5f0', S1 = '#5d6f86', S2 = '#9cb0c8', S3 = '#27313e', GD = '#f0c040';
+  r(42, 0, 12, 4, BR[2]); roof(48, 4, 30, 47, 13, BR, 2);
+  r(4, 17, 88, 56, WH); r(4, 17, 88, 2, '#d6d5cf'); for (const x of [10, 18, 74, 82]) { r(x, 24, 5, 7, OL); r(x + 1, 25, 3, 5, '#5a5c64'); r(x + 1, 27, 3, 1, '#9a9ca4'); }
+  r(4, 60, 88, 13, '#3a3c42'); for (let y = 0; y < 3; y++) for (let x = 6 + (y % 2) * 4; x < 90; x += 8) { r(x, 61 + y * 4, 4, 1, '#e6e5df'); r(x + 1, 62 + y * 4, 2, 1, '#e6e5df'); }
+  const bz = t => [34 + 2 * 24 * t * (1 - t) + 30 * t * t + 2 * t * (1 - t) * 6, 50 - 2 * 2 * t * (1 - t) - 32 * t * t], N = 40;
+  for (const [d, col] of [[2, OL], [0, S1]]) for (let i = 0; i <= N; i++) { const t = i / N, [x, y] = bz(t), rad = Math.round(10 - 7 * t) + d; ell(Math.round(x), Math.round(y), rad, rad, col); }
+  for (let i = 4; i <= N; i++) { const t = i / N, [x, y] = bz(t), rad = Math.round(10 - 7 * t); ell(Math.round(x + rad * 0.35), Math.round(y - rad * 0.45), Math.max(1, Math.round(rad * 0.45)), Math.max(1, Math.round(rad * 0.4)), S2); }
+  for (let i = 6; i < N - 4; i += 4) { const [x, y] = bz(i / N); r(Math.round(x) - 3, Math.round(y) + 2, 4, 1, S3); r(Math.round(x) - 4, Math.round(y) + 1, 1, 1, S3); r(Math.round(x) + 1, Math.round(y) + 1, 1, 1, S3); }
+  for (const [dx, dy] of [[8, -8], [10, -2], [3, -11]]) { line(64, 18, 64 + dx, 18 + dy, 4, OL); line(64, 18, 64 + dx, 18 + dy, 2, S1); }
+  for (const t of [0.3, 0.5, 0.7]) { const [x, y] = bz(t); line(Math.round(x) + 4, Math.round(y) - 7, Math.round(x) + 9, Math.round(y) - 12, 3, S3); }
+  ring(33, 46, 3, 3, '#ffffff'); ell(34, 46, 2, 2, GD); r(34, 46, 2, 2, OL); line(25, 54, 36, 56, 2, S3); for (let x = 27; x < 36; x += 3) r(x, 52, 2, 2, '#ffffff');
+  r(20, 58, 48, 6, OL); r(22, 59, 44, 4, '#a8845c'); r(22, 59, 44, 1, '#c8a47c'); for (const x of [26, 56]) { r(x, 64, 7, 10, OL); r(x + 1, 64, 5, 9, '#6a4e34'); }
+  r(72, 50, 18, 24, OL); r(74, 52, 14, 20, '#5a4a3c'); r(75, 53, 12, 13, '#cfe0e6'); r(75, 53, 12, 1, '#f2fafc'); ring(81, 61, 3, 2, '#8a7458'); r(78, 64, 6, 1, '#6a5a48');
+  r(0, 73, 96, 23, '#d9d3c1'); h(73, 0, 95, '#b9b29c'); for (const [x, y, w] of [[10, 80, 6], [44, 86, 6], [80, 82, 6], [24, 92, 6]]) r(x, y, w, 1, '#c6bfaa');
 });
 
-spotSprites.seiganji = hiCanvas((r, h) => {
-  const BR = ['#9a9ca4', '#74767e', '#2e3035', '#56585f'], WD = '#6a4e36', WD2 = '#46321f', WH = '#f1f0ea', BK = '#222226';
-  r(22, 0, 4, 3, BR[2]); r(21, 2, 6, 1, BR[2]);
-  spanRows(h, 3, [[20, 27], [17, 30], [14, 33], [11, 36], [8, 39], [6, 41], [4, 43], [3, 44], [2, 45]], i => i < 3 ? BR[0] : BR[1]);
-  for (let y = 4; y < 12; y += 2) for (let x = 24 - (y - 2) * 3 + 2; x < 24 + (y - 2) * 3; x += 2) if (x > 1 && x < 46) r(x, y, 1, 1, BR[3]);
-  r(1, 10, 2, 1, BR[0]); r(0, 9, 2, 1, BR[0]); r(45, 10, 2, 1, BR[0]); r(46, 9, 2, 1, BR[0]); h(12, 2, 45, BR[2]);
-  spanRows(h, 8, [[19, 28], [16, 31], [14, 33], [13, 34]], '#e9dcc0'); r(22, 8, 4, 2, WD2); r(21, 10, 6, 1, '#b8975e');
-  r(10, 13, 28, 3, WD2); r(17, 13, 14, 2, '#c9a56a');
-  r(10, 16, 4, 20, WD); r(34, 16, 4, 20, WD); r(10, 16, 1, 20, '#8a6a4c'); r(34, 16, 1, 20, '#8a6a4c');
-  r(14, 16, 20, 20, '#bfe2a6'); spanRows(h, 17, [[20, 27], [18, 29], [16, 31], [15, 32]], '#6a6c74'); r(17, 21, 14, 6, WH); r(21, 22, 6, 5, '#4a3a2c');
-  r(14, 27, 20, 9, '#ded7c2'); r(22, 27, 4, 9, '#f0ebdc'); r(14, 16, 3, 20, WD2); r(31, 16, 3, 20, WD2);
-  tileRoof(r, h, 20, [[0, 9], [0, 9]], BR); r(0, 22, 10, 5, WH); r(0, 27, 10, 9, BK); for (let x = 1; x < 10; x += 3) r(x, 27, 1, 9, '#3c3c42');
-  tileRoof(r, h, 20, [[38, 47], [38, 47]], BR); r(38, 22, 10, 5, WH); r(38, 27, 10, 9, BK); for (let x = 39; x < 48; x += 3) r(x, 27, 1, 9, '#3c3c42');
-  r(41, 15, 4, 21, '#c2c0b6'); r(42, 15, 1, 21, '#e2e0d8'); r(40, 36, 6, 2, '#9a988f'); for (const y of [18, 21, 24, 27, 30]) r(42, y, 2, 1, '#6a6860');
-  for (const [x, y] of [[1, 12], [4, 15], [0, 17]]) pix(r, PINE, x, y, '#2f6a34'); r(4, 16, 2, 5, '#5a4030');
-  r(0, 36, 48, 12, '#d6cfba'); h(36, 0, 47, '#aaa594'); r(19, 37, 10, 11, '#e6e0cc');
+spotSprites.seiganji = fineCanvas((r, h) => {
+  const { ell, line, ring, roof, pine, fence } = fineKit(r, h), BR = ['#c2c5cc', '#8e9199', '#2a2c32', '#63666e'], OL = '#1c1c20', WD = '#6e4f36', WD2 = '#46321f', WD3 = '#8e6c4c', WH = '#f4f2ea';
+  fence(0, 22, 40, BR, '#26262a', '#3e3e46'); fence(74, 95, 40, BR, '#26262a', '#3e3e46');
+  pine(8, 22, 3);
+  r(42, 0, 12, 4, BR[2]); r(40, 3, 16, 2, BR[2]); roof(48, 5, 9, 45, 20, BR, 3);
+  for (let y = 0; y < 10; y++) { const w = Math.round(21 * Math.sqrt(1 - (9 - y) * (9 - y) / 100)); h(15 + y, 48 - w - 2, 48 + w + 2, BR[2]); h(15 + y, 48 - w, 48 + w, y < 2 ? '#f6ecd4' : '#e9dcc0'); } r(44, 16, 8, 4, WD2); r(42, 20, 12, 2, '#b8975e'); h(25, 4, 91, BR[2]);
+  r(18, 26, 60, 7, OL); r(20, 27, 56, 5, WD2); r(34, 27, 28, 4, '#c9a56a'); r(34, 27, 28, 1, '#e4c48c');
+  r(28, 33, 40, 22, '#bfe2a6'); roof(48, 34, 10, 19, 8, BR, 0); r(32, 42, 32, 13, WH); r(42, 44, 12, 11, '#4a3a2c'); for (const x of [34, 39, 55, 60]) r(x, 44, 2, 8, '#3a2e26');
+  r(28, 55, 40, 18, '#ded7c2'); r(43, 55, 10, 18, '#f0ebdc'); h(55, 28, 67, '#b8b2a0');
+  for (const x of [28, 62]) { r(x, 33, 6, 40, WD2); r(x + 1, 33, 1, 40, WD); r(x + 4, 33, 1, 40, '#2e2014'); }
+  for (const x of [18, 68]) { r(x, 33, 10, 40, OL); r(x + 2, 33, 6, 40, WD); r(x + 2, 33, 2, 40, WD3); r(x, 70, 10, 3, '#8a8478'); }
+  r(80, 28, 10, 46, OL); r(82, 30, 6, 42, '#c8c6bc'); r(82, 30, 2, 42, '#e6e4dc'); for (let y = 35; y < 66; y += 6) r(84, y, 3, 2, '#7a786f'); r(78, 72, 14, 4, OL); r(79, 73, 12, 2, '#a6a49a');
+  r(0, 73, 96, 23, '#d6cfba'); h(73, 0, 95, '#aaa594'); r(38, 74, 20, 22, '#e6e0cc'); for (const [x, w] of [[6, 8], [70, 10]]) r(x, 86, w, 1, '#c4bca6');
 });
 
-spotSprites.futaiin = hiCanvas((r, h) => {
-  const BR = ['#a2a4ac', '#7a7c84', '#303238', '#585a62'], WH = '#f1f0ea', WD = '#5a4636';
-  r(17, 1, 14, 2, BR[2]); r(16, 0, 2, 2, BR[2]); r(30, 0, 2, 2, BR[2]);
-  for (let k = 0; k < 13; k++) { const a = 17 - Math.round(k * 1.3), b = 30 + Math.round(k * 1.3); h(3 + k, a, b, k < 5 ? BR[0] : BR[1]); for (let x = a + 1 + (k % 2); x < b; x += 2) r(x, 3 + k, 1, 1, BR[3]); r(a, 3 + k, 1, 1, '#c4c6cc'); r(b, 3 + k, 1, 1, '#c4c6cc'); }
-  h(16, 0, 47, BR[2]); r(0, 15, 2, 1, BR[0]); r(46, 15, 2, 1, BR[0]); r(0, 14, 1, 1, BR[0]); r(47, 14, 1, 1, BR[0]);
-  r(3, 17, 42, 16, WH); for (const x of [3, 10, 37, 44]) r(x, 17, 1, 16, WD); h(17, 3, 44, '#d6d5cf');
-  for (const [a, b] of [[4, 9], [38, 43]]) { r(a, 20, b - a + 1, 9, '#3a2e26'); for (let x = a; x <= b; x += 2) r(x, 20, 1, 9, '#8a7458'); }
-  tileRoof(r, h, 18, [[14, 33], [12, 35], [11, 36]], BR);
-  r(13, 21, 2, 12, WD); r(33, 21, 2, 12, WD); r(15, 21, 18, 12, '#3a2c22'); for (let x = 16; x < 33; x += 2) r(x, 22, 1, 10, '#9a7c54'); h(26, 15, 32, '#2a2018'); r(22, 22, 4, 10, '#c9a56a');
-  spanRows(h, 33, [[13, 34], [12, 35], [11, 36]], i => i % 2 ? '#b0ac9f' : '#cfcbbd');
-  for (const [x, y] of [[38, 22], [41, 27], [37, 31]]) { pix(r, PINE, x, y, '#2a6630'); h(y, x + 2, x + 4, '#4f9a4a'); } r(43, 26, 2, 10, '#5a4030');
-  for (const [x, y] of [[2, 23], [5, 28], [1, 31]]) { pix(r, PINE, x, y, '#2a6630'); h(y, x + 2, x + 4, '#4f9a4a'); } r(3, 27, 2, 9, '#5a4030');
-  r(0, 36, 48, 12, '#b6c494'); r(19, 36, 10, 12, '#dcd8c8');
-  r(7, 40, 7, 6, '#7c6a66'); r(8, 38, 5, 2, '#96847e'); r(9, 37, 3, 1, '#96847e');
-  r(33, 41, 8, 5, '#8a8782'); r(34, 40, 6, 1, '#a6a39e'); r(36, 39, 3, 1, '#a6a39e');
+spotSprites.futaiin = fineCanvas((r, h) => {
+  const { ell, line, ring, roof, pine } = fineKit(r, h), BR = ['#c2c5cc', '#8e9199', '#2a2c32', '#63666e'], OL = '#1c1c20', WH = '#f4f2ea', WD = '#5e4836', WD2 = '#3a2c22';
+  r(32, 0, 32, 5, BR[2]); r(30, 0, 4, 4, BR[2]); r(62, 0, 4, 4, BR[2]); roof(48, 5, 16, 47, 28, BR, 3);
+  r(6, 33, 84, 34, OL); r(8, 33, 80, 32, WH); r(8, 33, 80, 2, '#3a2a20'); for (const x of [8, 20, 74, 86]) r(x, 35, 2, 30, WD);
+  for (const x of [10, 77]) { r(x - 1, 40, 11, 20, OL); r(x, 41, 9, 18, WD2); for (let i = x + 1; i < x + 9; i += 2) r(i, 41, 1, 18, '#9a7c54'); r(x, 49, 9, 1, OL); }
+  roof(48, 36, 22, 28, 7, BR, 2);
+  for (const x of [25, 67]) { r(x, 43, 5, 24, OL); r(x + 1, 43, 3, 23, WD); r(x + 1, 43, 1, 23, '#7e6248'); }
+  r(30, 43, 37, 24, WD2); for (let x = 32; x < 66; x += 3) r(x, 45, 1, 20, '#9a7c54'); r(30, 54, 37, 1, OL); r(43, 45, 10, 20, '#d0ac70'); r(47, 45, 2, 20, WD2); r(43, 45, 10, 1, '#e8c890');
+  for (let i = 0; i < 3; i++) { r(24 - i * 2, 67 + i * 2, 48 + i * 4, 2, i % 2 ? '#b0ac9f' : '#d2cec0'); h(68 + i * 2, 24 - i * 2, 71 + i * 2, '#98948a'); }
+  pine(8, 44, 3); pine(88, 44, 3);
+  r(0, 73, 96, 23, '#b6c494'); h(73, 0, 95, '#8ea070'); r(38, 73, 20, 23, '#dcd8c8');
+  ring(20, 86, 8, 5, '#7c6a66'); ell(18, 84, 5, 2, '#9a8882'); ring(74, 87, 9, 4, '#8a8782'); ell(72, 85, 6, 1, '#a8a5a0');
 });
 
-spotSprites.jokenji = hiCanvas((r, h) => {
-  const BR = ['#a2a4ac', '#7c7e86', '#34363c', '#5c5e66'], WH = '#f1f0ea', BN = '#a2683a', BN2 = '#7a4a28', K = '#2a2622';
-  r(17, 0, 14, 2, BR[2]); for (let k = 0; k < 6; k++) { h(2 + k, 16 - k * 2, 31 + k * 2, k < 3 ? BR[0] : BR[1]); for (let x = 17 - k * 2 + (k % 2); x < 31 + k * 2; x += 2) r(x, 2 + k, 1, 1, BR[3]); }
-  h(8, 4, 43, BR[2]); r(8, 9, 32, 4, WH); for (const x of [8, 16, 31, 39]) r(x, 9, 1, 4, '#5a4636');
-  r(13, 10, 22, 2, BR[2]); r(12, 9, 2, 2, BR[2]); r(34, 9, 2, 2, BR[2]);
-  tileRoof(r, h, 12, [[12, 35], [10, 37], [8, 39], [7, 40], [6, 41]], BR); r(5, 15, 1, 1, BR[0]); r(42, 15, 1, 1, BR[0]);
-  r(10, 17, 28, 3, K); r(12, 20, 4, 16, K); r(32, 20, 4, 16, K); r(13, 20, 1, 16, '#5a5248'); r(33, 20, 1, 16, '#5a5248');
-  r(16, 20, 16, 16, '#e3ddcb'); r(16, 20, 16, 4, '#8fae7a'); r(21, 24, 6, 12, '#f2eddd'); r(16, 20, 3, 16, '#5a4028'); r(29, 20, 3, 16, '#5a4028');
-  tileRoof(r, h, 22, [[0, 11], [0, 11]], BR); r(0, 24, 12, 4, WH); r(0, 28, 12, 8, BN); for (let x = 1; x < 12; x += 2) r(x, 28, 1, 8, BN2); h(31, 0, 11, BN2);
-  tileRoof(r, h, 22, [[36, 47], [36, 47]], BR); r(36, 24, 12, 4, WH); r(36, 28, 12, 8, BN); for (let x = 37; x < 48; x += 2) r(x, 28, 1, 8, BN2); h(31, 36, 47, BN2);
-  tileRoof(r, h, 13, [[41, 47], [40, 47], [39, 47]], BR); r(42, 16, 1, 6, '#5a4636'); r(46, 16, 1, 6, '#5a4636'); r(43, 17, 3, 4, '#4f7a6a'); r(44, 16, 1, 1, '#3a5a4e');
-  for (const [x, y] of [[0, 10], [2, 14], [0, 18]]) { pix(r, PINE, x, y, '#2a6630'); h(y, x + 2, x + 4, '#4f9a4a'); } r(3, 13, 2, 9, '#5a4030');
-  r(0, 36, 48, 12, '#d9d5c8'); h(36, 0, 47, '#b4b0a2'); r(19, 37, 10, 11, '#c9c5b6'); r(19, 37, 1, 11, '#f0ece2'); r(28, 37, 1, 11, '#f0ece2');
+spotSprites.jokenji = fineCanvas((r, h) => {
+  const { ell, line, ring, roof, pine, fence } = fineKit(r, h), BR = ['#c2c5cc', '#8e9199', '#2a2c32', '#63666e'], OL = '#1c1c20', WH = '#f4f2ea', K = '#2a2622';
+  r(34, 0, 28, 4, BR[2]); roof(48, 4, 16, 40, 13, BR, 2); r(16, 17, 64, 8, WH); for (const x of [16, 32, 62, 78]) r(x, 17, 2, 8, '#5a4636');
+  roof(88, 24, 5, 9, 7, BR, 1); r(83, 31, 2, 13, '#5a4636'); r(92, 31, 2, 13, '#5a4636'); ring(88, 37, 3, 4, '#4f7a6a'); r(87, 31, 2, 2, '#3a5a4e');
+  fence(0, 24, 44, BR, '#a86c3c', '#7a4a28'); fence(72, 95, 44, BR, '#a86c3c', '#7a4a28');
+  pine(7, 20, 3);
+  r(26, 19, 44, 4, BR[2]); r(24, 18, 4, 4, BR[2]); r(68, 18, 4, 4, BR[2]); roof(48, 23, 23, 38, 11, BR, 2);
+  r(20, 34, 56, 6, K); r(20, 34, 56, 1, '#5a5248');
+  r(32, 40, 32, 33, '#e3ddcb'); r(32, 40, 32, 9, '#8fae7a'); ell(40, 44, 5, 3, '#6a9a5a'); ell(56, 45, 6, 3, '#6a9a5a'); r(42, 49, 12, 24, '#f2eddd'); h(49, 32, 63, '#b8b2a0');
+  for (const x of [32, 58]) { r(x, 40, 6, 33, '#5a4028'); r(x + 1, 40, 1, 33, '#7a5a3c'); r(x + 4, 40, 1, 33, '#3a2818'); }
+  for (const x of [24, 64]) { r(x, 40, 8, 33, K); r(x + 2, 40, 2, 33, '#5a5248'); r(x - 1, 70, 10, 3, '#8a8478'); }
+  r(0, 73, 96, 23, '#d9d5c8'); h(73, 0, 95, '#b4b0a2'); r(38, 74, 20, 22, '#c9c5b6'); r(38, 74, 2, 22, '#f0ece2'); r(56, 74, 2, 22, '#f0ece2');
 });
 
-spotSprites.saifukujiShoro = hiCanvas((r, h) => {
-  const BR = ['#a2a4ac', '#787a82', '#2e3035', '#585a62'], RD = '#c2402c', RD2 = '#8e2a1c', BK = '#26262a', BK2 = '#3c3c44';
-  r(18, 0, 12, 2, BR[2]); r(17, 1, 1, 2, BR[2]); r(30, 1, 1, 2, BR[2]);
-  spanRows(h, 2, [[17, 30], [15, 32], [13, 34], [11, 36], [9, 38], [7, 40], [5, 42], [4, 43], [3, 44]], i => i < 3 ? BR[0] : BR[1]);
-  for (let y = 3; y < 11; y += 2) for (let x = 24 - (y + 3) * 2 + 2; x < 24 + (y + 3) * 2; x += 2) if (x > 2 && x < 45) r(x, y, 1, 1, BR[3]);
-  h(11, 2, 45, BR[2]); r(1, 10, 2, 1, BR[0]); r(0, 9, 2, 1, BR[0]); r(45, 10, 2, 1, BR[0]); r(46, 9, 2, 1, BR[0]);
-  r(13, 12, 22, 2, RD2); for (let x = 14; x < 34; x += 3) r(x, 12, 2, 1, '#e0b060');
-  r(14, 14, 20, 7, '#3a2a22'); for (const x of [14, 19, 24, 29, 33]) r(x, 14, 1, 7, RD); r(20, 15, 4, 5, '#5a7a6a'); r(21, 14, 2, 1, '#3a5a4e'); r(25, 15, 4, 5, '#2a2018');
-  r(11, 21, 26, 1, RD2); r(11, 19, 26, 1, RD); for (let x = 11; x < 37; x += 2) r(x, 20, 1, 1, RD);
-  r(10, 22, 28, 2, RD2); r(9, 23, 30, 1, '#5a1a12');
-  for (let k = 0; k < 12; k++) { const a = 14 - Math.round(k * 0.45), b = 33 + Math.round(k * 0.45); h(24 + k, a, b, BK); for (let x = a + 1; x < b; x += 3) r(x, 24 + k, 1, 1, BK2); }
-  r(21, 29, 6, 7, '#15151a'); r(22, 28, 4, 1, '#15151a');
-  r(8, 36, 32, 2, '#a8a59a'); for (let x = 9; x < 40; x += 4) r(x, 36, 2, 1, '#8c897e');
-  for (const cx of [4, 43]) { r(cx, 27, 1, 9, '#6a5236'); for (const [dx, dy] of [[-3, 0], [-2, -2], [0, -3], [2, -2], [3, 0], [-1, -1], [1, -1]]) r(cx + dx, 26 + dy, 2, 1, '#3f8a46'); }
-  for (const x of [9, 34]) { r(x, 33, 5, 3, '#4f9a4a'); r(x + 1, 32, 3, 1, '#6fb866'); }
-  r(0, 38, 48, 10, '#d8d4c6'); h(38, 0, 47, '#b6b2a4'); for (const [x, y] of [[6, 42], [20, 45], [36, 41], [42, 46]]) r(x, y, 2, 1, '#c4c0b2');
+spotSprites.saifukujiShoro = fineCanvas((r, h) => {
+  const { ell, line, ring, roof } = fineKit(r, h), BR = ['#c2c5cc', '#8e9199', '#2a2c32', '#63666e'], OL = '#1c1c20', RD = '#d0442e', RD2 = '#8e2a1c', BK = '#26262a', BK2 = '#40404a';
+  r(36, 0, 24, 4, BR[2]); r(34, 2, 2, 4, BR[2]); r(60, 2, 2, 4, BR[2]); roof(48, 4, 14, 44, 19, BR, 3);
+  r(26, 23, 44, 5, RD2); for (let x = 28; x < 68; x += 5) { r(x, 23, 3, 2, '#e8b868'); r(x + 1, 25, 1, 2, '#e8b868'); }
+  r(28, 28, 40, 14, '#3a2a22'); for (const x of [28, 37, 47, 57, 66]) { r(x, 28, 2, 14, RD); r(x, 28, 1, 14, '#f07a5c'); } ring(43, 35, 3, 4, '#5a8a76'); r(42, 28, 3, 3, '#3a5a4e'); r(41, 39, 5, 1, '#3a5a4e');
+  r(22, 38, 52, 2, RD); r(22, 42, 52, 2, RD2); for (let x = 22; x < 74; x += 3) r(x, 40, 1, 2, RD);
+  r(20, 44, 56, 4, RD2); r(18, 46, 60, 2, '#5a1a12'); r(20, 44, 56, 1, RD);
+  for (let k = 0; k < 24; k++) { const a = 28 - Math.round(k * 0.45), b = 67 + Math.round(k * 0.45); h(48 + k, a - 1, b + 1, OL); h(48 + k, a, b, BK); for (let x = a + 2; x < b; x += 5) r(x, 48 + k, 1, 1, BK2); if (k % 6 === 5) h(48 + k, a, b, '#16161a'); }
+  for (let y = 0; y < 16; y++) { const w = y < 5 ? Math.round(6 * Math.sqrt(1 - (5 - y) * (5 - y) / 30)) : 6; h(56 + y, 48 - w, 47 + w, '#0e0e12'); }
+  r(16, 72, 64, 4, OL); r(17, 73, 62, 2, '#a8a59a'); for (let x = 19; x < 78; x += 8) r(x, 73, 4, 1, '#8c897e');
+  for (const cx of [8, 88]) { r(cx - 1, 52, 3, 21, '#6a5236'); for (let y = 54; y < 72; y += 3) r(cx - 1, y, 3, 1, '#4a3a24'); for (const [dx, dy] of [[-8, 2], [-6, -4], [-2, -7], [2, -7], [6, -4], [8, 2]]) { line(cx, 52, cx + dx, 52 + dy, 2, '#2a6a34'); line(cx, 51, cx + dx, 51 + dy, 1, '#58a850'); } }
+  for (const x of [22, 74]) { ring(x, 69, 5, 3, '#4f9a4a'); ell(x - 1, 68, 3, 1, '#7ac870'); }
+  r(0, 76, 96, 20, '#d8d4c6'); h(76, 0, 95, '#b6b2a4'); for (const [x, y, w] of [[10, 84, 6], [40, 90, 6], [72, 82, 5], [84, 92, 6]]) r(x, y, w, 1, '#c4c0b2');
 });
 
-spotSprites.ebisuBeach = hiCanvas((r, h) => {
-  const SEA = '#3f8fc6', SEA2 = '#6fb4dc', SAND = '#f1e3b6', SAND2 = '#dccb96';
-  r(0, 4, 48, 14, '#bfe3f4'); r(6, 6, 9, 2, '#ffffff'); r(8, 5, 5, 1, '#ffffff'); r(30, 8, 8, 2, '#ffffff');
-  r(0, 18, 48, 10, SEA); for (const [x, y, w] of [[2, 20, 6], [14, 22, 8], [28, 19, 7], [36, 23, 9], [8, 25, 7], [24, 26, 8]]) h(y, x, x + w, SEA2);
-  spanRows(h, 15, [[13, 18], [11, 21], [10, 23]], '#4f8a52'); h(18, 9, 24, '#3a6a40');
-  for (let k = 0; k < 4; k++) h(28 + k, 0, 47, k % 2 ? '#ffffff' : '#cfe9f4');
-  r(0, 31, 48, 17, SAND); for (const [x, y] of [[4, 34], [12, 40], [22, 36], [30, 43], [38, 35], [44, 41], [17, 45]]) r(x, y, 2, 1, SAND2);
-  for (const [tx, top] of [[38, 12], [44, 9], [33, 16]]) { r(tx, top + 6, 2, 26 - top, '#5a4030'); for (const [dx, dy, w] of [[-4, 0, 9], [-5, 2, 11], [-3, 4, 8], [-4, 6, 6], [1, 6, 5]]) h(top + dy, tx + dx, tx + dx + w, dy % 4 ? '#2a6630' : '#3f8a46'); }
-  r(1, 8, 1, 24, '#b8b8b8'); r(2, 8, 20, 6, '#ffffff'); h(8, 2, 21, '#e8507a'); h(13, 2, 21, '#3f8fc6');
-  r(17, 10, 1, 3, '#6a5236'); for (const [dx, dy] of [[-2, 0], [-1, -1], [1, -1], [2, 0]]) r(17 + dx, 10 + dy, 2, 1, '#3f9a46'); for (let x = 4; x < 15; x += 3) r(x, 10, 2, 2, '#e8a0b8');
-  spanRows(h, 34, [[13, 16], [11, 18], [10, 19]], '#e85040'); for (const x of [12, 15, 18]) r(x, 35, 1, 2, '#ffffff'); r(14, 37, 1, 6, '#8a6a48'); h(43, 11, 18, SAND2);
+spotSprites.ebisuBeach = fineCanvas((r, h) => {
+  const { ell, line, ring } = fineKit(r, h), OL = '#1c1c20', SEA = '#2f8fd0', SEA2 = '#6fb8e4', SAND = '#f4e6b8', SAND2 = '#dccb96', W = '#ffffff';
+  r(0, 8, 96, 28, '#bfe3f4'); ell(22, 13, 10, 3, W); ell(16, 15, 6, 2, W); ell(66, 18, 8, 2, W);
+  r(0, 36, 96, 20, SEA); for (const [x, y, w] of [[4, 40, 12], [28, 44, 16], [56, 38, 14], [72, 46, 18], [16, 50, 14], [48, 52, 16]]) { h(y, x, x + w, SEA2); h(y + 1, x + 3, x + w - 4, '#a8d8f2'); }
+  ring(34, 35, 14, 5, '#4f9a52'); ell(31, 33, 8, 2, '#7ac870'); r(18, 36, 33, 2, '#3a6a40'); r(16, 38, 37, 1, '#e8dcb0');
+  for (let x = 0; x < 96; x++) { const y = 56 + Math.round(1.5 * Math.sin(x / 6)); r(x, y, 1, 3, W); r(x, y + 3, 1, 2, '#cfe9f4'); } r(0, 61, 96, 35, SAND); for (const [x, y, w] of [[8, 68, 4], [24, 80, 4], [44, 72, 4], [60, 86, 4], [76, 70, 4], [88, 82, 4], [34, 90, 4]]) r(x, y, w, 1, SAND2);
+  const pine = (tx, top, lean) => { line(tx, 66, tx + lean, top + 6, 5, OL); line(tx, 66, tx + lean, top + 6, 3, '#6a4a34'); const cx = tx + lean; for (const [dx, dy, w] of [[0, 0, 9], [-6, 4, 8], [7, 5, 8], [-2, 9, 10], [6, 11, 6]]) { ell(cx + dx, top + dy, w + 1, 3, '#1e4a26'); ell(cx + dx, top + dy - 1, w, 2, '#2f7a38'); ell(cx + dx - 2, top + dy - 2, w - 4, 1, '#58a84e'); } };
+  pine(66, 30, 2); pine(78, 22, -2); pine(90, 16, -3);
+  r(2, 14, 3, 52, OL); r(3, 15, 1, 50, '#c8c8c8'); r(4, 14, 42, 16, OL); r(5, 15, 40, 14, W); r(5, 15, 40, 3, '#e8507a'); r(5, 26, 40, 3, '#3f8fc6');
+  line(36, 25, 37, 20, 2, '#6a5236'); for (const [dx, dy] of [[-4, -1], [-3, -3], [0, -4], [3, -3], [4, -1]]) line(37, 20, 37 + dx, 20 + dy, 1, '#2f9a46'); for (let x = 8; x < 30; x += 6) r(x, 20, 4, 4, ['#e8a0b8', '#f0c840', '#7ac0e8', '#8ad08a'][(x / 6 | 0) % 4]);
+  ell(32, 87, 10, 2, SAND2); r(29, 70, 3, 17, OL); r(30, 70, 1, 16, '#c8c8c8'); for (let i = 0; i <= 8; i++) { const w = Math.round(13 * Math.sqrt(1 - (8 - i) * (8 - i) / 72)); h(63 + i, 30 - w - 2, 30 + w + 2, OL); } h(72, 15, 45, OL); for (let i = 0; i <= 7; i++) { const w = Math.round(13 * Math.sqrt(1 - (7 - i) * (7 - i) / 56)); for (let x = 30 - w; x <= 30 + w; x++) r(x, 64 + i, 1, 1, Math.floor((x - 30 + 15) / 5) % 2 ? W : '#ee3a30'); }
 });
 
 spotSprites.atsuikeHachiman = fineCanvas((r, h) => {

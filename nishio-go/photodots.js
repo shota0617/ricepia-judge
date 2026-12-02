@@ -300,6 +300,16 @@
     const s = Math.min(T * PHOTO_TILES * kx, T * PHOTO_TILES * ky, cw * PHOTO_MAX_W, ch * PHOTO_MAX_H);
     return { w: s, h: s };
   }
+  // 地図と ドット絵帳には 小さい 絵（photodots-s/<名前>.webp。長い 辺 480px・1枚 およそ 45KB）を 読む。もとの 絵は 1枚 平均 1.4MB で、
+  // スマホの 回線では 出る までが おそい（2026-12-03 設計の 見直し 1番）。小さい 絵が 無い（あとから 足された 写真）・読めない（WebP を 読めない 古い 端末）ときは、
+  // 1回 だけ もとの 絵に 切りかえる。もとの 絵も 読めなければ 今まで どおり 出さない
+  const smallURL = file => 'nishio-go/photodots-s/' + String(file).replace(/\.[^.]+$/, '') + '.webp';
+  const fullURL = file => 'nishio-go/photodots/' + file;
+  function loadLight(img, file) {
+    let fell = false;
+    img.addEventListener('error', () => { if (!fell) { fell = true; img.src = fullURL(file); } });
+    img.src = smallURL(file);
+  }
   const dayNumber = () => Math.floor((Date.now() + 9 * 3600 * 1000) / 86400000);   // 日本時間の 日の 通し番号
   function layoutPins(pins, day) {
     const groups = new Map();
@@ -318,7 +328,7 @@
     }
     return out;
   }
-  window.nishioPhotoDotsMap = { matchAll, buildPlaces, layoutPins, STACK_MAX, nearestPin, photoPx };
+  window.nishioPhotoDotsMap = { matchAll, buildPlaces, layoutPins, STACK_MAX, nearestPin, photoPx, smallURL, fullURL, loadLight };
 
   /* ===== ドット絵帳への追加（従来どおり） ===== */
   const grid = document.getElementById('dotGrid');
@@ -340,7 +350,7 @@
         if (!it || !it.file) continue;
         const fig = document.createElement('figure');
         const img = document.createElement('img');
-        img.src = 'nishio-go/photodots/' + it.file;
+        loadLight(img, it.file);
         img.alt = it.name || '';
         img.width = 96; img.height = 96; img.loading = 'lazy';
         const cap = document.createElement('figcaption');
@@ -382,7 +392,7 @@
     const imgFor = p => {
       if (!imgs.has(p.file)) {
         const im = new Image();
-        im.src = 'nishio-go/photodots/' + p.file;
+        loadLight(im, p.file);
         imgs.set(p.file, im);
       }
       return imgs.get(p.file);

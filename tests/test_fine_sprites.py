@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PIX = (ROOT / "nishio-go" / "pixel.js").read_text(encoding="utf-8")
 FINE = ["atsuikeHachiman", "tomboloHigata", "takakuraTengu", "terabeBeach", "bentenSalon", "ikimonoSato", "nakahataOmanto",
-        "nishioCastle", "iwaseBunko", "konoeTei", "nishioStation", "konrenji", "cityhall", "sakanaHiroba", "kiraYoshida",
+        "nishioCastle", "iwaseBunko", "konoeTei", "nishioStation", "konrenji", "cityhall", "sakanaHiroba", "kiraYoshida", "daibutsu", "kurokabe", "ohirune", "kamome",
         "hekinanAoiPark", "hekinanSaihoji", "nishioShiryokan", "seiganji", "futaiin", "jokenji", "saifukujiShoro", "ebisuBeach"]
 
 

@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PIX = (ROOT / "nishio-go" / "pixel.js").read_text(encoding="utf-8")
 FINE = ["atsuikeHachiman", "tomboloHigata", "takakuraTengu", "terabeBeach", "bentenSalon", "ikimonoSato", "nakahataOmanto",
         "nishioCastle", "iwaseBunko", "konoeTei", "nishioStation", "konrenji", "cityhall", "sakanaHiroba", "kiraYoshida", "daibutsu", "kurokabe", "ohirune", "kamome",
-        "chaen", "shokoso", "ibunJinja", "wakuwaku",
+        "chaen", "shokoso", "ibunJinja", "wakuwaku", "glassMuseum", "michinoeki", "isshikiSuwa", "isshikiPort",
         "hekinanAoiPark", "hekinanSaihoji", "nishioShiryokan", "seiganji", "futaiin", "jokenji", "saifukujiShoro", "ebisuBeach"]
 
 

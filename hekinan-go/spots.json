@@ -199,6 +199,36 @@
       "cat": "temple",
       "desc": "大浜てらまちの曹洞宗の寺。徳川家康に仕えた大名・永井直勝（1563〜1625年）の生誕地と伝わる。",
       "src": "https://www.hekinan-kanko.jp/saneiketsu/spot/"
+    },
+    {
+      "id": "hekinan-seijoin",
+      "name": "清浄院",
+      "lat": 34.87167,
+      "lng": 136.98035,
+      "icon": "🛕",
+      "cat": "temple",
+      "desc": "1334年創建の浄土宗の寺。境内に金毘羅さんがまつられ、港町の海の安全と豊漁を見守っている。",
+      "src": "https://www.ohama-teramachi.jp/about/"
+    },
+    {
+      "id": "hekinan-nakayama-shinmeisha",
+      "name": "中山神明社",
+      "lat": 34.88017,
+      "lng": 136.99679,
+      "icon": "⛩️",
+      "cat": "shrine",
+      "desc": "もとは棚尾村の「源氏神明宮」。1622年（元和8年）に今の場所へ移されたと伝わり、1872年（明治5年）に神明社と改めた。",
+      "src": "https://n-shinmeisya.jp/yui.htm"
+    },
+    {
+      "id": "hekinan-kita-shinkawa-station",
+      "name": "北新川駅",
+      "lat": 34.90605,
+      "lng": 136.99254,
+      "icon": "🚉",
+      "cat": "station",
+      "desc": "1914年2月5日に三河鉄道の駅として開業した、名鉄三河線の駅。",
+      "src": "https://en.wikipedia.org/wiki/Kita_Shinkawa_Station"
     }
   ]
 }

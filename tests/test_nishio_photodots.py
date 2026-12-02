@@ -116,7 +116,7 @@ const ctx = vm.createContext({ window: win, document: doc, fetch: () => new Prom
 try { vm.runInContext(fs.readFileSync(path.join(root, 'nishio-go/photodots.js'), 'utf8'), ctx); } catch (e) { if (!win.nishioPhotoDotsMap) throw e; }
 const M = win.nishioPhotoDotsMap;
 const J = f => JSON.parse(fs.readFileSync(path.join(root, 'nishio-go', f), 'utf8'));
-const pins = M.matchAll(J('photodots.json'), J('spots.json'), J('osm-spots.json'), J('landmarks.json'));
+const pins = M.matchAll(J('photodots.json'), J('spots.json'), J('osm-spots.json'), J('landmarks.json'), J('photodot-places.json'));
 """ + script_body
     done = subprocess.run(["node", "-e", script, str(ROOT)], capture_output=True, text=True, check=True)
     return json.loads(done.stdout)
@@ -181,3 +181,30 @@ def test_alias_named_photos_are_placed_at_their_sites():
     }
     for name, coord in expected.items():
         assert now.get(name) == coord, name
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node が 無い")
+def test_coordinate_list_places_only_unmatched_photos():
+    # 座標つきの一覧（photodot-places.json）で置くのは、名前で決まらなかった写真だけ。
+    # 名前で決まった写真は座標の一覧で動かさない。西尾の範囲の外の座標は使わない
+    script = """
+const fs = require('fs'), vm = require('vm'), path = require('path');
+const dir = path.join(process.argv[1], 'nishio-go');
+const win = { addEventListener() {} };
+const doc = { readyState: 'loading', addEventListener() {}, getElementById: () => null, querySelector: () => null };
+const ctx = vm.createContext({ window: win, document: doc, fetch: () => new Promise(() => {}), console, setTimeout, requestAnimationFrame() {} });
+try { vm.runInContext(fs.readFileSync(path.join(dir, 'photodots.js'), 'utf8'), ctx); } catch (e) { if (!win.nishioPhotoDotsMap) throw e; }
+const J = f => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+const list = [
+  { file: 'coord_only_dot.png', name: '座標だけで置く写真（地名データに無い名前）' },
+  { file: 'outside_dot.png', name: '範囲の外の写真' },
+  { file: 'named_dot.png', name: '寺津八幡社 拝殿' },
+];
+const places = { 'coord_only_dot.png': [34.85, 137.05], 'outside_dot.png': [35.2, 137.05], 'named_dot.png': [34.8, 137.1] };
+process.stdout.write(JSON.stringify(win.nishioPhotoDotsMap.matchAll(list, J('spots.json'), J('osm-spots.json'), J('landmarks.json'), places)));
+"""
+    done = subprocess.run(["node", "-e", script, str(ROOT)], capture_output=True, text=True, check=True)
+    pins = {p["file"]: [p["lat"], p["lng"]] for p in json.loads(done.stdout)}
+    assert pins.get("coord_only_dot.png") == [34.85, 137.05]
+    assert "outside_dot.png" not in pins
+    assert pins.get("named_dot.png") == [34.841389, 137.013889]   # 名前で決まった座標のまま（座標の一覧の値では動かない）

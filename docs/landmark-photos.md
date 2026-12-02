@@ -835,3 +835,15 @@ Googleストリートビューの画像は、Google マップの利用規約で�
 ## 宝珠寺
 
 - [Hoshu-ji Hekinan 2025-05 ac (1).jpg](https://commons.wikimedia.org/wiki/File:Hoshu-ji_Hekinan_2025-05_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+
+## 清浄院
+
+- [Seijoin.jpg](https://commons.wikimedia.org/wiki/File:Seijoin.jpg) — Bariston（CC BY-SA 4.0）
+
+## 中山神明社
+
+- [Nakayama-shinmeisha ac (1).jpg](https://commons.wikimedia.org/wiki/File:Nakayama-shinmeisha_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+
+## 北新川駅
+
+- [MT-Kita Shinkawa Station-Building 2024 1.jpg](https://commons.wikimedia.org/wiki/File:MT-Kita_Shinkawa_Station-Building_2024_1.jpg) — ButuCC（CC BY-SA 4.0）

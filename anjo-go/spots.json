@@ -189,6 +189,26 @@
       "cat": "shrine",
       "desc": "安城市里町森38番地の神社。猿を神さまの使いとして大切にし、境内に「見ざる・言わざる・聞かざる」の石像がある。",
       "src": "https://www.aichinow.pref.aichi.jp/spots/detail/1626/"
+    },
+    {
+      "id": "anjo-kita-anjo-station",
+      "name": "北安城駅",
+      "lat": 34.964771,
+      "lng": 137.092057,
+      "icon": "🚉",
+      "cat": "station",
+      "desc": "名鉄西尾線の駅。1926年7月1日に碧海電気鉄道の駅として開業した。新安城駅から2.6km。ホームは1面の無人駅。",
+      "src": "https://en.wikipedia.org/wiki/Kita_Anj%C5%8D_Station"
+    },
+    {
+      "id": "anjo-gymnasium",
+      "name": "安城市体育館（東祥アリーナ安城）",
+      "lat": 34.97183,
+      "lng": 137.08997,
+      "icon": "📍",
+      "cat": "sight",
+      "desc": "安城市総合運動公園にある体育館。バスケットボールやバレーボールが3面とれるアリーナがある。2019年10月から愛称は「東祥アリーナ安城」。",
+      "src": "https://www.city.anjo.aichi.jp/shisei/shisetsu/undoshisetsu/taiikukan.html"
     }
   ]
 }

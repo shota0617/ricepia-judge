@@ -807,3 +807,31 @@ Googleストリートビューの画像は、Google マップの利用規約で�
 ## 不乗森神社
 
 - [Norazunomori-jinja ac (1).jpg](https://commons.wikimedia.org/wiki/File:Norazunomori-jinja_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+
+## 北安城駅
+
+- [MT-Kita Anjō Station-Building.JPG](https://commons.wikimedia.org/wiki/File:MT-Kita_Anj%C5%8D_Station-Building.JPG) — ButuCC（CC BY-SA 3.0）
+
+## 安城市体育館（東祥アリーナ安城）
+
+- [Anjo City Gymnasium ac.JPG](https://commons.wikimedia.org/wiki/File:Anjo_City_Gymnasium_ac.JPG) — Asturio Cantabrio（CC BY-SA 4.0）
+
+## 旧大浜警察署
+
+- [Former Ohama Police station 2022-01 ac (1).jpg](https://commons.wikimedia.org/wiki/File:Former_Ohama_Police_station_2022-01_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+
+## 碧南市民図書館
+
+- [Hekinan City Library.JPG](https://commons.wikimedia.org/wiki/File:Hekinan_City_Library.JPG) — Asasa198（CC BY-SA 3.0）
+
+## 妙福寺（志貴毘沙門天）
+
+- [Myofuku-ji main hall 2026-09 ac (1).jpg](https://commons.wikimedia.org/wiki/File:Myofuku-ji_main_hall_2026-09_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+
+## 林泉寺
+
+- [Rinsen-ji Hekinan 2026-09 ac (1).jpg](https://commons.wikimedia.org/wiki/File:Rinsen-ji_Hekinan_2026-09_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+
+## 宝珠寺
+
+- [Hoshu-ji Hekinan 2025-05 ac (1).jpg](https://commons.wikimedia.org/wiki/File:Hoshu-ji_Hekinan_2025-05_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）

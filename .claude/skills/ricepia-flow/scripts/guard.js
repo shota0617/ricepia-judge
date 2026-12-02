@@ -2,10 +2,12 @@
 // push の 前の 見張り：node guard.js [比べる元＝origin/main] [--pre-merge]
 // まもる きまり（くわしくは SKILL.md）を、機械で 見られる ところだけ 調べる。✖ は 直すまで push しない。⚠ は 目で 確かめる
 //   ✖ main に いる・作業用の ブランチ（RICEPIA_BRANCH）で ない
-//   ✖ ricepia-jp/deploy.txt が main に ある（本番の ricepia.jp を 書きかえる 合図。作業用の ブランチに だけ 置き、動かしたら すぐ 消す）。--pre-merge では ブランチに 残っていても ✖
+//   ✖ ricepia-jp/deploy.txt に「deploy」の 行が ある まま main に ある（本番の ricepia.jp を 書きかえる 合図）。--pre-merge では ブランチに 残っていても ✖
+//     中身が 空・「deploy」の 行が 無い deploy.txt は 合図に ならない（ワークフローは grep -qx deploy で 見る）ので 止めない。
+//     2026-12-01 運営者「見張りの決まりを変える」：main に 空の deploy.txt を 置いた まま に する 運用に 合わせた
 //   ✖ push する コミットの どれかに 秘密の 値らしい もの（API キー・トークン・パスワード・秘密鍵。あとで 消しても 途中の コミットに のこる）
 //   ✖ コミットの 文に モデルの 名前（Co-Authored-By の 行は のぞく）
-//   ⚠ コミットに Co-Authored-By・Claude-Session の 行が ない／ページや コードに メールアドレス／deploy.txt が ブランチに 残っている
+//   ⚠ コミットに Co-Authored-By・Claude-Session の 行が ない／ページや コードに メールアドレス／「deploy」と 書いた deploy.txt が ブランチに 残っている
 'use strict';
 const { git } = require('./env');
 
@@ -19,8 +21,13 @@ if (cur === 'main' || cur === 'master') bad.push(`main に いる（作業は ${
 else if (cur !== BRANCH) bad.push(`ブランチが ${cur}（push して よいのは ${BRANCH} だけ。別の ブランチは 運営者が 言った ときだけ）`);
 
 const has = (ref, f) => git('ls-tree', '--name-only', ref, f) === f;
-if (has(base, 'ricepia-jp/deploy.txt')) bad.push(`ricepia-jp/deploy.txt が ${base} に ある（main には ぜったい 置かない）`);
-if (has('HEAD', 'ricepia-jp/deploy.txt')) (PRE_MERGE ? bad : warn).push(PRE_MERGE ? 'ricepia-jp/deploy.txt が ブランチに 残っている：消してから マージする（main に 入ると、あとの push で 本番の ricepia.jp を 書きかえる）' : 'ricepia-jp/deploy.txt が ブランチに ある：運営者の OK を もらって ワークフローを 手で 動かしたら すぐ 消す（さくらの 国外IPアドレスフィルタを 戻すよう 運営者に 伝える）');
+// 合図に なる のは、「deploy」と だけ 書いた 行が ある とき（.github/workflows/ricepia-jp.yml の grep -qx 'deploy' と 同じ 見方）。読めない ときは 安全がわで「合図あり」
+const armed = ref => {
+  if (!has(ref, 'ricepia-jp/deploy.txt')) return false;
+  try { return git('show', `${ref}:ricepia-jp/deploy.txt`).split('\n').some(l => l === 'deploy'); } catch (e) { return true; }
+};
+if (armed(base)) bad.push(`「deploy」と 書いた ricepia-jp/deploy.txt が ${base} に ある（main には 合図を ぜったい 置かない。空に するか 消す）`);
+if (armed('HEAD')) (PRE_MERGE ? bad : warn).push(PRE_MERGE ? '「deploy」と 書いた ricepia-jp/deploy.txt が ブランチに 残っている：空に するか 消してから マージする（main に 入ると、あとの push で 本番の ricepia.jp を 書きかえる）' : '「deploy」と 書いた ricepia-jp/deploy.txt が ブランチに ある：運営者の OK を もらって ワークフローを 手で 動かしたら すぐ 消す（さくらの 国外IPアドレスフィルタを 戻すよう 運営者に 伝える）');
 
 // 足した 行
 const diff = git('-c', 'core.quotePath=false', 'diff', '--unified=0', '--no-color', `${base}...HEAD`);

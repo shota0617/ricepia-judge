@@ -17442,5 +17442,105 @@
   "license": "公共データ利用規約（第1.0版）",
   "artist": "国土地理院",
   "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/18/230886/103945.png"
+ },
+ {
+  "file": "16_57730_25994_dot.png",
+  "name": "茶臼山",
+  "subject": "茶臼山南面の山肌に刻まれた段状の採石場",
+  "category": "風景",
+  "caption": "西尾市吉良町宮迫の上空から見た茶臼山南面。林に囲まれた斜面に、採石でできた明るい岩の段と道が続く。（国土地理院の2022年度空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/16/57730/25994.png"
+ },
+ {
+  "file": "18_230840_104018_dot.png",
+  "name": "一色漁港交流公園",
+  "subject": "一色漁港交流公園の海沿いの道と木立",
+  "category": "風景",
+  "caption": "一色漁港交流公園の南西端。木立に沿って海沿いの道が延び、足元には白い消波ブロックが連なる。国土地理院の2022年度空中写真をドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/18/230840/104018.png"
+ },
+ {
+  "file": "35umi4siryou_p18_obj162_dot.png",
+  "name": "トンボロ干潟（前島）",
+  "subject": "東幡豆の浅い水に透ける干潟の丸石",
+  "category": "風景",
+  "caption": "前島へ続くトンボロの西側。波のすき間から、造成干潟をおおう丸石と緑の藻が見える。 豊橋河川事務所「東幡豆海岸 人工干潟モニタリング調査」の記録写真をドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土交通省中部地方整備局 豊橋河川事務所（資料掲載）／いであ株式会社（現地調査）／個別撮影者不詳",
+  "source": "https://www.cbr.mlit.go.jp/toyohashi/kaigi/yahagigawa/ryuiki-kondan/img/35umi4siryou.pdf#page=18&viewrect=177,327,255,191"
+ },
+ {
+  "file": "35umi4siryou_p23_obj406_dot.png",
+  "name": "トンボロ干潟（前島）",
+  "subject": "東幡豆の干潟で冬に採取した砂と小石",
+  "category": "風景",
+  "caption": "東幡豆の造成干潟で採られた冬の底質。水を張った緑の容器の中に、砂泥、丸い小石、白い貝片が見える。2016年3月14日の調査記録。 豊橋河川事務所「東幡豆海岸 人工干潟モニタリング調査」の記録写真をドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土交通省中部地方整備局 豊橋河川事務所（資料掲載）／いであ株式会社（現地調査）／個別撮影者不詳",
+  "source": "https://www.cbr.mlit.go.jp/toyohashi/kaigi/yahagigawa/ryuiki-kondan/img/35umi4siryou.pdf#page=23&viewrect=104,110,137,101"
+ },
+ {
+  "file": "18_230877_103955_dot.png",
+  "name": "ケンタッキーフライドチキン西尾店",
+  "subject": "上空から見た西尾店の北側と横断歩道",
+  "category": "風景",
+  "caption": "寄住町のケンタッキーフライドチキン西尾店を上空から。店の北側には車が通る細い通路があり、画面左下の道路には横断歩道が見える。 国土地理院の2022年度空中写真の一部を、らいすぴあがドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/18/230877/103955.png"
+ },
+ {
+  "file": "18_230862_103957_dot.png",
+  "name": "くら寿司西尾店",
+  "subject": "上空から見たくら寿司西尾店の白い屋根",
+  "category": "風景",
+  "caption": "住崎町のくら寿司西尾店を上空から。長方形の白い屋根が斜めに延び、その右手に駐車区画が並ぶ。 国土地理院の2022年度空中写真の一部を、らいすぴあがドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/18/230862/103957.png"
+ },
+ {
+  "file": "18_230901_103936_dot.png",
+  "name": "ニュー小島SS／エッソニュー小島ＳＳ（西尾市）",
+  "subject": "上空から見たニュー小島SSの三角形の敷地",
+  "category": "風景",
+  "caption": "小島町のニュー小島SSを上空から。角が細くなった敷地に、給油所の屋根と白い建物が並ぶ。 国土地理院の2022年度空中写真の一部を、らいすぴあがドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/18/230901/103936.png"
+ },
+ {
+  "file": "35umi4siryou_p4_obj10_dot.png",
+  "name": "トンボロ干潟（前島）",
+  "subject": "東幡豆の干潟で高さを測る二人",
+  "category": "風景",
+  "caption": "潮の引いた前島の干潟で、二人の調査員が測量を進める。奥には水面から何列もの杭がのぞく。 豊橋河川事務所「東幡豆海岸 人工干潟モニタリング調査」の記録写真をドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土交通省中部地方整備局 豊橋河川事務所（資料掲載）／いであ株式会社（現地調査）／個別撮影者不詳",
+  "source": "https://www.cbr.mlit.go.jp/toyohashi/kaigi/yahagigawa/ryuiki-kondan/img/35umi4siryou.pdf#page=4&viewrect=310,351,198,147"
+ },
+ {
+  "file": "18_230912_103932_dot.png",
+  "name": "咲々（西尾市東浅井町）",
+  "subject": "上空から見た東浅井町の美容室と県道",
+  "category": "風景",
+  "caption": "東浅井町の美容室「咲々」を上空から見たところ。斜めに延びる県道の北西側に、赤茶色の屋根がある。 国土地理院の2022年度空中写真の一部を、らいすぴあがドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/18/230912/103932.png"
+ },
+ {
+  "file": "18_230847_103976_dot.png",
+  "name": "鳥居（西尾市徳永町）",
+  "subject": "上空から見た徳永神明社の入口に茂る木々",
+  "category": "名所",
+  "caption": "徳永神明社の南の入口を上空から。鳥居の位置には木々が枝を広げ、境内の西側には家並みに沿って細い道が続く。 国土地理院の2022年度空中写真の一部を、らいすぴあがドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/18/230847/103976.png"
  }
 ]

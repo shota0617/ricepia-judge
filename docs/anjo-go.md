@@ -26,7 +26,7 @@
 南西 34.888, 137.010 〜 北東 35.011, 137.127。市の外へは転がれない。
 はじまりは安城駅（JR）の南がわ（駅の到着半径40mの外）。
 
-## 名所21か所
+## 名所27か所
 
 座標・説明・出典は、`nishio-go/spots.json` の安城の名所と同じ（`tests/test_anjo_go.py` がずれを見る）。
 名所のドット絵は、共通エンジンにすでにあるものを使う。
@@ -83,3 +83,9 @@
 さらに 2か所（北安城駅・安城市体育館）を足した（アンフォーレは、出典が http のページで確かめられず見送り）。出典：
 - 北安城駅：https://en.wikipedia.org/wiki/Kita_Anj%C5%8D_Station
 - 安城市体育館（東祥アリーナ安城）：https://www.city.anjo.aichi.jp/shisei/shisetsu/undoshisetsu/taiikukan.html
+
+同じ日に、さらに 6か所（西心寺・碧海古井駅・堀内公園駅・蓮泉寺・円光寺・菩提寺）を足した。座標はリポジトリの OpenStreetMap のデータ（`nishio-go/osm-spots.json`）から。出典（調べた時は、検索が返した要約で確かめた。原文は直接は開けていない）：
+- 西心寺：https://www.pref.aichi.jp/uploaded/attachment/398126.pdf
+- 碧海古井駅：https://en.wikipedia.org/wiki/Hekikai_Furui_Station
+- 堀内公園駅：https://en.wikipedia.org/wiki/Horiuchik%C5%8Den_Station
+- 蓮泉寺・円光寺・菩提寺：https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/2sakuraikohungun.pdf

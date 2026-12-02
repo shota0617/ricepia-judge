@@ -2699,6 +2699,118 @@
       "cat": "station",
       "desc": "1914年2月5日に三河鉄道の駅として開業した、名鉄三河線の駅。",
       "src": "https://en.wikipedia.org/wiki/Kita_Shinkawa_Station"
+    },
+    {
+      "id": "anjo-saishinji",
+      "area": "anjo",
+      "name": "西心寺",
+      "icon": "🛕",
+      "lat": 34.927591,
+      "lng": 137.105957,
+      "approx": false,
+      "match": [
+        "=西心寺"
+      ],
+      "points": 40,
+      "cat": "temple",
+      "desc": "川島町の寺。本堂は天保6年（1835）の建立で、四脚門の山門とともに国の登録有形文化財（令和3年度に登録）。",
+      "src": "https://www.pref.aichi.jp/uploaded/attachment/398126.pdf"
+    },
+    {
+      "id": "anjo-hekikai-furui-station",
+      "area": "anjo",
+      "name": "碧海古井駅",
+      "icon": "🚉",
+      "lat": 34.937025,
+      "lng": 137.090756,
+      "approx": false,
+      "match": [
+        "碧海古井駅"
+      ],
+      "points": 30,
+      "cat": "station",
+      "desc": "名鉄西尾線の駅。1926年（大正15年）7月1日に碧海電気鉄道の駅として開業した。ホーム1面の無人駅。",
+      "src": "https://en.wikipedia.org/wiki/Hekikai_Furui_Station"
+    },
+    {
+      "id": "anjo-horiuchi-koen-station",
+      "area": "anjo",
+      "name": "堀内公園駅",
+      "icon": "🚉",
+      "lat": 34.92745,
+      "lng": 137.089634,
+      "approx": false,
+      "match": [
+        "堀内公園駅"
+      ],
+      "points": 30,
+      "cat": "station",
+      "desc": "名鉄西尾線の駅。1926年7月1日に「碧海堀内駅」として開業し、2008年6月29日に今の駅名に変わった。",
+      "src": "https://en.wikipedia.org/wiki/Horiuchik%C5%8Den_Station"
+    },
+    {
+      "id": "anjo-rensenji",
+      "area": "anjo",
+      "name": "蓮泉寺",
+      "icon": "🛕",
+      "lat": 34.908948,
+      "lng": 137.092087,
+      "approx": false,
+      "match": [
+        "=蓮泉寺"
+      ],
+      "points": 40,
+      "cat": "temple",
+      "desc": "小川町の真宗大谷派の寺。明治4年（1871）の大浜騒動の首唱者・石川台嶺がいた寺で、近くに市指定の史跡「護法有志の墓」がある。",
+      "src": "https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/2sakuraikohungun.pdf"
+    },
+    {
+      "id": "anjo-enkoji",
+      "area": "anjo",
+      "name": "円光寺",
+      "icon": "🛕",
+      "lat": 34.925469,
+      "lng": 137.092559,
+      "approx": false,
+      "match": [
+        "=円光寺"
+      ],
+      "points": 40,
+      "cat": "temple",
+      "desc": "桜井町の寺。三河一向一揆のとき、住職の順正が本證寺の空誓の身代わりになって自害したと伝わる。太鼓楼がある。",
+      "src": "https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/2sakuraikohungun.pdf"
+    },
+    {
+      "id": "anjo-bodaiji",
+      "area": "anjo",
+      "name": "菩提寺",
+      "icon": "🛕",
+      "lat": 34.923895,
+      "lng": 137.092125,
+      "approx": false,
+      "match": [
+        "=菩提寺"
+      ],
+      "points": 40,
+      "cat": "temple",
+      "desc": "桜井町下谷の寺。桜井城主だった桜井松平氏の菩提寺で、歴代の墓所がある。",
+      "src": "https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/2sakuraikohungun.pdf"
+    },
+    {
+      "id": "hekinan-korinji",
+      "area": "hekinan",
+      "name": "光輪寺",
+      "icon": "🛕",
+      "lat": 34.871,
+      "lng": 136.990139,
+      "approx": false,
+      "match": [
+        "=光輪寺"
+      ],
+      "points": 40,
+      "cat": "temple",
+      "desc": "棚尾本町の寺。本堂の木造阿弥陀如来立像（像高90.8cm）は、1975年（昭和50年）10月15日に碧南市の指定文化財になった。",
+      "src": "https://www.city.hekinan.lg.jp/soshiki/kyouiku/bunkazai/bunkazaikakari/1_6/13583.html"
     }
   ]
 }

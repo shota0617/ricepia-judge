@@ -229,6 +229,16 @@
       "cat": "station",
       "desc": "1914年2月5日に三河鉄道の駅として開業した、名鉄三河線の駅。",
       "src": "https://en.wikipedia.org/wiki/Kita_Shinkawa_Station"
+    },
+    {
+      "id": "hekinan-korinji",
+      "name": "光輪寺",
+      "lat": 34.871,
+      "lng": 136.990139,
+      "icon": "🛕",
+      "cat": "temple",
+      "desc": "棚尾本町の寺。本堂の木造阿弥陀如来立像（像高90.8cm）は、1975年（昭和50年）10月15日に碧南市の指定文化財になった。",
+      "src": "https://www.city.hekinan.lg.jp/soshiki/kyouiku/bunkazai/bunkazaikakari/1_6/13583.html"
     }
   ]
 }

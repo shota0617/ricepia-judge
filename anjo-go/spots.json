@@ -209,6 +209,66 @@
       "cat": "sight",
       "desc": "安城市総合運動公園にある体育館。バスケットボールやバレーボールが3面とれるアリーナがある。2019年10月から愛称は「東祥アリーナ安城」。",
       "src": "https://www.city.anjo.aichi.jp/shisei/shisetsu/undoshisetsu/taiikukan.html"
+    },
+    {
+      "id": "anjo-saishinji",
+      "name": "西心寺",
+      "lat": 34.927591,
+      "lng": 137.105957,
+      "icon": "🛕",
+      "cat": "temple",
+      "desc": "川島町の寺。本堂は天保6年（1835）の建立で、四脚門の山門とともに国の登録有形文化財（令和3年度に登録）。",
+      "src": "https://www.pref.aichi.jp/uploaded/attachment/398126.pdf"
+    },
+    {
+      "id": "anjo-hekikai-furui-station",
+      "name": "碧海古井駅",
+      "lat": 34.937025,
+      "lng": 137.090756,
+      "icon": "🚉",
+      "cat": "station",
+      "desc": "名鉄西尾線の駅。1926年（大正15年）7月1日に碧海電気鉄道の駅として開業した。ホーム1面の無人駅。",
+      "src": "https://en.wikipedia.org/wiki/Hekikai_Furui_Station"
+    },
+    {
+      "id": "anjo-horiuchi-koen-station",
+      "name": "堀内公園駅",
+      "lat": 34.92745,
+      "lng": 137.089634,
+      "icon": "🚉",
+      "cat": "station",
+      "desc": "名鉄西尾線の駅。1926年7月1日に「碧海堀内駅」として開業し、2008年6月29日に今の駅名に変わった。",
+      "src": "https://en.wikipedia.org/wiki/Horiuchik%C5%8Den_Station"
+    },
+    {
+      "id": "anjo-rensenji",
+      "name": "蓮泉寺",
+      "lat": 34.908948,
+      "lng": 137.092087,
+      "icon": "🛕",
+      "cat": "temple",
+      "desc": "小川町の真宗大谷派の寺。明治4年（1871）の大浜騒動の首唱者・石川台嶺がいた寺で、近くに市指定の史跡「護法有志の墓」がある。",
+      "src": "https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/2sakuraikohungun.pdf"
+    },
+    {
+      "id": "anjo-enkoji",
+      "name": "円光寺",
+      "lat": 34.925469,
+      "lng": 137.092559,
+      "icon": "🛕",
+      "cat": "temple",
+      "desc": "桜井町の寺。三河一向一揆のとき、住職の順正が本證寺の空誓の身代わりになって自害したと伝わる。太鼓楼がある。",
+      "src": "https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/2sakuraikohungun.pdf"
+    },
+    {
+      "id": "anjo-bodaiji",
+      "name": "菩提寺",
+      "lat": 34.923895,
+      "lng": 137.092125,
+      "icon": "🛕",
+      "cat": "temple",
+      "desc": "桜井町下谷の寺。桜井城主だった桜井松平氏の菩提寺で、歴代の墓所がある。",
+      "src": "https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/2sakuraikohungun.pdf"
     }
   ]
 }

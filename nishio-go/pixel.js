@@ -3697,9 +3697,11 @@ function drawNight(w, h, ox, oy, T, cy, pois, now) {
   nightLamps.n = lamps.length;
   gbPause--;
 }
-// 人の話で 次の転がり先が決まる：転がしているとき、話で 行き先が決まったら、話を とじたときに その人が お米を 行き先のほうへ ころん と押してくれる
+// 人の話で 次の転がり先が決まる：転がしているとき、話で 行き先が決まったら、タップで話しかけたときに その人が お米を 行き先のほうへ ころん と押してくれる（会話の窓は出さない。2026-12-02）
 let npcSend = null;
-// 触れたとき（こつん・呼びとめ・めいろのゴール）は 話の 窓を 開かない（2026-11-03）。記録（はじめて話した・ポイント・次の行き先）は 裏で 残す。自分で タップしたとき（tapped）だけ 窓を 開く
+// 会話の 窓（おはなし窓）は 出さない（店主指示 2026-12-02：おはなし窓は 全廃。2026-11-03 の「タップしたときだけ開く」から進めた）。
+// 触れたとき（こつん・呼びとめ・めいろのゴール・自分でタップ）すべて、記録（はじめて話した・ポイント・次の行き先）は 裏で 残し、
+// 知らせは 下の知らせ・頭の上の印だけ。自分で タップしたとき（tapped）は、行き先への 押し出し（npcSend）だけ これまでどおり残す
 function openNpc(n, tapped) {
   const first = !G.npcMet(n.id);
   const r = G.talkNpc(n.id);
@@ -3707,8 +3709,7 @@ function openNpc(n, tapped) {
   const gs = G.state.guide;
   npcSend = rollOn && G.demo && gs && gs.byId === n.id && Date.now() - (gs.t || 0) < 3000 ? { n, name: gs.name } : null;
   npcEmotes.set(n.id, { t: performance.now(), k: first ? '!' : (n.id.length + G.state.met.length) % 2 ? '♪' : '♥' });
-  if (!tapped) { npcSend = null; return; }
-  $('pxInfoBody').innerHTML = r.html; $('pxInfo').hidden = false;
+  if (!tapped) npcSend = null;
 }
 // 呼びとめ（昔のドット絵RPGの「目が合ったら勝負」を、話しかけに）：まだ話していない人の まっすぐ前後左右 SIGHT マス以内に入り、
 // あいだに建物・水・ほかの人がなければ、頭に「！」が出て、その人のほうから歩いてきて話しかけてくる（行き先も その人のすすめに変わる）。

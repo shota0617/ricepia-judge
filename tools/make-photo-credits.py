@@ -17,8 +17,9 @@ LICENSE_URL = {
     'CC BY 2.0': 'https://creativecommons.org/licenses/by/2.0/deed.ja',
     'CC0': 'https://creativecommons.org/publicdomain/zero/1.0/deed.ja',
 }
+# 写真の 場所は Wikimedia Commons と、西尾市フォトギャラリー（openphoto.app）の 2つ
 # 「- [ファイル名](URL) — 作者（ライセンス）」と「- 名所：[ファイル名](URL) — 作者（ライセンス）」の2つの形
-ITEM = re.compile(r'^- (?:(.+?)：)?\[(.+?)\]\((https://commons\.wikimedia\.org/wiki/File:.+?)\) — (.+)（([^（）]+)）\s*$')
+ITEM = re.compile(r'^- (?:(.+?)：)?\[(.+?)\]\((https://commons\.wikimedia\.org/wiki/File:.+?|https://openphoto\.app/c/nishiocity/photo/\d+)\) — (.+)（([^（）]+)）\s*$')
 
 e = html.escape
 sections, cur, n, bad = [], None, 0, []

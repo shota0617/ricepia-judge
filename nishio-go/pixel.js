@@ -4723,7 +4723,7 @@ const LANDMARK_ART = {
   'f-anjo-mikawa-anjo-station': 'anjoMikawaAnjoStation', 'f-anjo-minami-anjo-station': 'anjoMinamiAnjoStation', 'f-anjo-cityhall': 'anjoCityhall', 'f-hekinan-rinkai-park': 'hekinanRinkaiPark', 'f-hekinan-akashi-park': 'hekinanAkashiPark',
   'f-hekinan-shomyoji': 'hekinanShomyoji', 'f-hekinan-kaitokuji': 'hekinanKaitokuji', 'f-hekinan-kokonoe-mirin': 'hekinanKokonoeMirin', 'f-hekinan-fujii-museum': 'hekinanFujiiMuseum', 'f-hekinan-kumano': 'hekinanKumano',
   'f-hekinan-mugaen': 'hekinanMugaen', 'f-hekinan-oninji': 'hekinanOninji', 'f-hekinan-aoi-park': 'hekinanAoiPark', 'f-hekinan-saihoji': 'hekinanSaihoji',
-  'f-saifukuji': 'saifukujiShoro', 'f-ebisu-beach': 'ebisuBeach', 'f-nishio-shiryokan': 'nishioShiryokan', 'f-seiganji': 'seiganji', 'f-futaiin': 'futaiin', 'f-joken-ji': 'jokenji', 'f-hekinan-station': 'hekinanStation', 'f-hekinan-chuo-station': 'hekinanChuoStation', 'f-hekinan-cityhall': 'hekinanCityhall',
+  'f-saifukuji': 'saifukujiShoro', 'f-ebisu-beach': 'ebisuBeach', 'f-atsuike-hachiman': 'atsuikeHachiman', 'f-tombolo': 'tomboloHigata', 'f-takakura-jinja': 'takakuraTengu', 'f-terabe-beach': 'terabeBeach', 'f-nishio-shiryokan': 'nishioShiryokan', 'f-seiganji': 'seiganji', 'f-futaiin': 'futaiin', 'f-joken-ji': 'jokenji', 'f-hekinan-station': 'hekinanStation', 'f-hekinan-chuo-station': 'hekinanChuoStation', 'f-hekinan-cityhall': 'hekinanCityhall',
   'f-takahama-minato-station': 'takahamaMinatoStation', 'f-takahama-kasuga': 'takahamaKasuga', 'f-takahama-oyama': 'takahamaOyama', 'f-takahama-mikawa-takahama-station': 'takahamaMikawaTakahamaStation', 'f-takahama-yoshihama-station': 'takahamaYoshihamaStation',
   'f-takahama-cityhall': 'takahamaCityhall', 'f-kota-honkoji': 'kotaHonkoji', 'f-kota-kyodo-shiryokan': 'kotaKyodoShiryokan', 'f-kota-bunka-hiroba': 'kotaBunkaHiroba', 'f-kota-michinoeki': 'kotaMichinoeki',
   'f-kota-hishiike': 'kotaHishiike', 'f-kota-happiness-hill': 'kotaHappinessHill', 'f-kota-townhall': 'kotaTownhall', 'f-kota-station': 'kotaStation', 'f-kota-sangane-station': 'kotaSanganeStation',
@@ -6234,6 +6234,60 @@ spotSprites.ebisuBeach = hiCanvas((r, h) => {
   r(1, 8, 1, 24, '#b8b8b8'); r(2, 8, 20, 6, '#ffffff'); h(8, 2, 21, '#e8507a'); h(13, 2, 21, '#3f8fc6');   // アーチ看板（白地に 赤と 青の 帯）
   r(17, 10, 1, 3, '#6a5236'); for (const [dx, dy] of [[-2, 0], [-1, -1], [1, -1], [2, 0]]) r(17 + dx, 10 + dy, 2, 1, '#3f9a46'); for (let x = 4; x < 15; x += 3) r(x, 10, 2, 2, '#e8a0b8');   // ヤシの 絵と 色の 点（字の かわり）
   spanRows(h, 34, [[13, 16], [11, 18], [10, 19]], '#e85040'); for (const x of [12, 15, 18]) r(x, 35, 1, 2, '#ffffff'); r(14, 37, 1, 6, '#8a6a48'); h(43, 11, 18, SAND2);   // 浜の パラソル（赤と 白）
+});
+// 熱池八幡社（てんてこ祭）：社殿の 前に、赤い ずきんと 赤い 衣の 厄男が 大きく 立つ。腰に 白い 大根、手に ささ竹。黒い ふちどりで はっきり
+spotSprites.atsuikeHachiman = hiCanvas((r, h) => {
+  const BR = ['#a2a4ac', '#7a7c84', '#303238', '#585a62'], OL = '#1c1c20', RD = '#ee2d1c', RD2 = '#b81a10', SK = '#f6d2a8', W = '#ffffff';
+  tileRoof(r, h, 2, [[8, 39], [5, 42], [2, 45], [0, 47]], BR);
+  r(3, 6, 42, 30, '#f4f1e6'); r(3, 6, 1, 30, '#5a4636'); r(44, 6, 1, 30, '#5a4636'); r(12, 8, 24, 28, '#4a3a2c');
+  r(0, 36, 48, 12, '#ddd6c2'); h(36, 0, 47, '#aaa48e');
+  r(40, 6, 2, 34, '#4f7a2a'); for (const [x, y, w] of [[36, 4, 6], [41, 6, 6], [35, 8, 6], [41, 10, 6], [36, 12, 5], [41, 14, 5]]) r(x, y, w, 2, '#6cc23a');   // ささ竹
+  r(17, 9, 14, 12, OL); r(18, 10, 12, 10, RD); r(20, 13, 8, 6, SK); r(22, 15, 1, 2, OL); r(25, 15, 1, 2, OL); r(23, 18, 2, 1, RD2);   // 赤い ずきんと 顔
+  r(13, 20, 22, 20, OL); r(14, 21, 20, 18, RD); r(23, 21, 2, 6, RD2);   // 赤い 衣
+  r(9, 22, 5, 12, OL); r(10, 23, 4, 10, RD); r(34, 22, 5, 12, OL); r(34, 23, 4, 10, RD); r(10, 33, 3, 2, SK); r(35, 33, 3, 2, SK);   // そでと 手
+  r(14, 27, 20, 2, W);   // 白い 帯
+  r(20, 28, 8, 12, OL); r(21, 29, 6, 9, W); r(22, 38, 4, 1, W); r(21, 26, 6, 3, '#58b83a'); r(23, 25, 2, 1, '#58b83a'); h(32, 22, 25, '#d8d8d0'); h(35, 22, 25, '#d8d8d0');   // 腰の 白い 大根（葉は 緑）
+  r(15, 40, 7, 4, OL); r(16, 40, 5, 3, W); r(26, 40, 7, 4, OL); r(27, 40, 5, 3, W);   // 白い たび
+});
+// トンボロ干潟（前島）：青い 海の まん中を、砂の 道が くねって 緑の 前島へ つづく。道に 潮干狩りの 人と 青い バケツ
+spotSprites.tomboloHigata = hiCanvas((r, h) => {
+  const OL = '#1e3a22', G = '#3fae4a', G2 = '#2a8a3a', SEA = '#1f86d8', SEA2 = '#58b4f0', SAND = '#f4dc9a', SAND2 = '#d8b870', W = '#ffffff';
+  r(0, 2, 48, 12, '#bfe6fa'); r(34, 4, 9, 2, W); r(36, 3, 5, 1, W);
+  r(0, 14, 48, 34, SEA); for (const [x, y, w] of [[2, 18, 9], [36, 20, 9], [1, 27, 7], [39, 30, 8], [3, 37, 8], [37, 40, 9], [2, 45, 6]]) h(y, x, x + w, SEA2);
+  const isl = [[17, 29], [13, 33], [11, 35], [9, 37], [8, 38], [7, 39], [7, 39], [7, 39], [7, 39]];
+  spanRows(h, 4, isl.map(([a, b]) => [a - 1, b + 1]).concat([[6, 40]]), OL); spanRows(h, 5, isl, i => i < 2 ? '#6fd060' : G);
+  for (const [x, y] of [[12, 9], [19, 8], [26, 10], [32, 9], [15, 11], [23, 12], [30, 12]]) r(x, y, 4, 2, G2);
+  h(14, 6, 40, SAND);
+  for (let y = 15; y < 48; y++) { const c = 24 + Math.round(5 * Math.sin((y - 15) / 5.5)), w = 3 + Math.floor((y - 15) / 4); h(y, c - w - 1, c + w + 1, W); h(y, c - w, c + w, SAND); if (y % 5 === 2) h(y, c - w + 1, c - w + 3, SAND2); if (y % 5 === 4) h(y, c + w - 3, c + w - 1, SAND2); }   // 砂の 道（ふちは 白い 波）
+  const man = (x, y, c) => { r(x - 1, y - 1, 6, 5, '#1c1c20'); r(x - 2, y + 3, 8, 6, '#1c1c20'); r(x - 1, y + 9, 6, 3, '#1c1c20'); r(x, y, 4, 3, '#f6d2a8'); r(x - 3, y - 1, 10, 1, '#1c1c20'); r(x - 2, y - 2, 8, 1, W); r(x, y - 3, 4, 1, W); r(x - 1, y + 4, 6, 4, c); r(x, y + 9, 1, 2, '#30406a'); r(x + 3, y + 9, 1, 2, '#30406a'); r(x + 1, y + 9, 2, 2, SAND); };   // 白い ぼうしの 人
+  man(20, 30, '#ee3a2c'); man(29, 35, '#f0c020');
+  r(25, 37, 3, 4, '#1c1c20'); r(25, 38, 3, 3, '#2a6ae0'); r(34, 43, 3, 4, '#1c1c20'); r(34, 44, 3, 3, '#2a6ae0');   // 青い バケツ
+});
+// 高倉神社（天狗祭）：大きな 赤い 天狗の 面（黒い 太い まゆ・金の 目・長い 鼻・白い 歯）が 絵の 大半。下で 赤い はっぴの 人が 棒で かつぐ
+spotSprites.takakuraTengu = hiCanvas((r, h) => {
+  const OL = '#1c1c20', RD = '#ee2416', RD2 = '#b01208', GD = '#ffd21e', W = '#ffffff', SK = '#f6d2a8';
+  const face = [[12, 26], [9, 29], [7, 31], [5, 33], [4, 34], [3, 35], [3, 35], [3, 35], [3, 35], [3, 35], [3, 35], [3, 35], [3, 35], [3, 35], [3, 35], [4, 34], [4, 34], [5, 33], [6, 32], [7, 31], [9, 29], [11, 27], [14, 24]];
+  spanRows(h, 1, [[11, 27]].concat(face.map(([a, b]) => [a - 1, b + 1])).concat([[13, 25]]), OL); spanRows(h, 2, face, i => i < 3 ? '#2a2a2e' : RD);   // 面（上は 黒い かみ）
+  r(6, 7, 10, 3, OL); r(8, 10, 8, 1, OL); r(22, 7, 10, 3, OL); r(22, 10, 8, 1, OL);   // 太い まゆ
+  r(7, 11, 8, 5, OL); r(8, 12, 6, 3, GD); r(11, 12, 2, 3, OL); r(23, 11, 8, 5, OL); r(24, 12, 6, 3, GD); r(25, 12, 2, 3, OL);   // 金の 目
+  spanRows(h, 13, [[17, 44], [16, 46], [16, 47], [16, 47], [17, 46], [18, 44]], OL); spanRows(h, 14, [[17, 45], [17, 46], [17, 46], [18, 45]], '#ff5a3c'); h(14, 30, 44, '#ffa080');   // 長い 鼻
+  r(9, 19, 20, 5, OL); r(10, 20, 18, 3, W); for (let x = 12; x < 28; x += 3) r(x, 20, 1, 3, OL); r(7, 18, 3, 3, RD2); r(28, 18, 3, 3, RD2);   // 口と 白い 歯
+  r(0, 27, 48, 3, OL); r(0, 28, 48, 1, '#a8743c');   // かつぎ棒
+  const man = x => { r(x - 1, 29, 10, 16, OL); r(x + 1, 30, 6, 4, SK); r(x + 1, 30, 6, 1, W); r(x, 34, 8, 7, RD); r(x + 3, 34, 2, 7, W); r(x, 41, 3, 3, '#30406a'); r(x + 5, 41, 3, 3, '#30406a'); };   // 赤い はっぴ・白い はちまき
+  man(4); man(20); man(36);
+  r(0, 44, 48, 4, '#d6cfbc'); h(44, 0, 47, '#aaa48e');
+});
+// 寺部海水浴場：こい 青の 空と 海、白い 波、明るい 砂浜に 大きな しまの パラソルが 3本と うきわ。手前に 黄色と 黒の しまの 堤防
+spotSprites.terabeBeach = hiCanvas((r, h) => {
+  const OL = '#1c1c20', W = '#ffffff';
+  r(0, 2, 48, 9, '#4aa8f4'); r(4, 4, 12, 2, W); r(7, 3, 6, 1, W); r(30, 6, 10, 2, W);
+  r(0, 11, 48, 10, '#1668c8'); for (const [x, y, w] of [[3, 13, 9], [22, 15, 12], [38, 13, 7], [10, 18, 14], [32, 19, 10]]) h(y, x, x + w, '#5ab0f0');
+  h(11, 26, 44, '#70707a'); h(10, 28, 42, '#9a9aa2');   // 沖の 防波堤
+  r(0, 21, 48, 2, W); r(0, 23, 48, 18, '#f8e6a8');
+  const para = (x, y, c) => { spanRows(h, y - 1, [[x + 3, x + 9], [x + 1, x + 11], [x - 1, x + 13], [x - 1, x + 13], [x - 1, x + 13], [x - 1, x + 13]], OL); spanRows(h, y, [[x + 3, x + 9], [x + 1, x + 11], [x, x + 12], [x, x + 12]], c); r(x + 5, y, 3, 4, W); r(x + 1, y + 2, 2, 2, W); r(x + 10, y + 2, 2, 2, W); r(x + 6, y + 5, 1, 8, OL); h(y + 13, x + 2, x + 10, '#d8be78'); };   // しまの パラソルと かげ
+  para(2, 24, '#ee2a2a'); para(18, 27, '#1e9a4a'); para(34, 24, '#f07a10');
+  r(12, 34, 6, 6, OL); r(13, 35, 4, 4, '#ff4a8a'); r(14, 36, 2, 2, '#f8e6a8'); r(13, 35, 1, 1, W); r(16, 38, 1, 1, W);   // うきわ
+  r(0, 41, 48, 5, OL); for (let x = 0; x < 48; x += 8) r(x, 42, 4, 3, '#ffd21e'); r(0, 46, 48, 2, '#c8bc98');   // 黄色と 黒の しまの 堤防
 });
 // 名鉄 高浜港駅：白い漆喰の壁に黒い瓦屋根の蔵づくりの駅舎、腰はなまこ壁（白と黒の格子）、窓の上に小さなひさし
 spotSprites.takahamaMinatoStation = hiCanvas((r, h) => {

@@ -551,6 +551,22 @@ Googleストリートビューの画像は、Google マップの利用規約で�
 
 - [KiraWaikikiBeach01.jpg](https://commons.wikimedia.org/wiki/File:KiraWaikikiBeach01.jpg) — Nryate（CC BY-SA 4.0）
 
+## 熱池八幡社（てんてこ祭）
+
+- [てんてこ祭](https://openphoto.app/c/nishiocity/photo/27847) — 西尾市フォトギャラリー（CC BY 4.0）
+
+## トンボロ干潟（前島）
+
+- [潮干狩り(2)](https://openphoto.app/c/nishiocity/photo/27862) — 西尾市フォトギャラリー（CC BY 4.0）
+
+## 高倉神社（天狗祭）
+
+- [天狗祭](https://openphoto.app/c/nishiocity/photo/27767) — 西尾市フォトギャラリー（CC BY 4.0）
+
+## 寺部海水浴場
+
+- [寺部海水浴場＿夏 (2)](https://openphoto.app/c/nishiocity/photo/13745) — 西尾市フォトギャラリー（CC BY 4.0）
+
 ## 高浜港駅
 
 - [MT-Takahama-minato Station-Building 2024-4.jpg](https://commons.wikimedia.org/wiki/File:MT-Takahama-minato_Station-Building_2024-4.jpg) — ButuCC（CC BY-SA 4.0）

@@ -17042,5 +17042,105 @@
   "license": "公共データ利用規約（第1.0版）",
   "artist": "国土交通省中部地方整備局 豊橋河川事務所（矢作川流域圏懇談会事務局）",
   "source": "https://www.cbr.mlit.go.jp/toyohashi/kaigi/yahagigawa/ryuiki-kondan/img/NL10umi1.pdf#page=1&viewrect=247,404,104,78"
+ },
+ {
+  "file": "18_230948_104020_dot.png",
+  "name": "愛知こどもの国",
+  "subject": "ゆうひが丘に並ぶこども汽車の線路と園路",
+  "category": "乗り物",
+  "caption": "西尾市東幡豆町のゆうひが丘。木々を挟んで、左にこども汽車の細い線路、右に大きく曲がる舗装路が見える。（国土地理院の2022年度空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/18/230948/104020.png"
+ },
+ {
+  "file": "hokoku30_p11_obj90_dot.png",
+  "name": "衣崎海岸（一色干潟）",
+  "subject": "衣崎海岸の沖の砂州で休む鳥の群れ",
+  "category": "風景",
+  "caption": "丸い視野の先、海面からのぞく砂州に鳥が集まっている。2012年8月12日、衣崎海岸で記録された風景。 国土交通省豊橋河川事務所の「第4回海部会WG アクセス改善調査 開催報告」掲載写真をドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土交通省中部地方整備局 豊橋河川事務所（矢作川流域圏懇談会事務局）",
+  "source": "https://www.cbr.mlit.go.jp/toyohashi/kaigi/yahagigawa/ryuiki-kondan/img/hokoku30.pdf#page=11&viewrect=227,686,151,113"
+ },
+ {
+  "file": "NL35umi_p1_obj70_dot.png",
+  "name": "トンボロ干潟（前島）",
+  "subject": "東幡豆の干潟で見つかった二枚貝と小さなカニ",
+  "category": "風景",
+  "caption": "白いトレーに並んだ二枚貝と、小皿の中のカニ。東幡豆のトンボロ干潟を観察した資料に、2016年4月の参考写真として掲載された。 国土交通省豊橋河川事務所の「矢作川流域圏懇談会通信」掲載写真をドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土交通省中部地方整備局 豊橋河川事務所（矢作川流域圏懇談会事務局）",
+  "source": "https://www.cbr.mlit.go.jp/toyohashi/kaigi/yahagigawa/ryuiki-kondan/img/NL35umi.pdf#page=1&viewrect=305,696,130,97"
+ },
+ {
+  "file": "NL28yamaumi_p1_obj67_dot.png",
+  "name": "西尾市・前島",
+  "subject": "前島を背に浜で並ぶ現地調査の参加者",
+  "category": "風景",
+  "caption": "低い緑の島を背に、調査に参加した人たちが浜で二列に並ぶ。2015年9月の東幡豆で開かれた合同調査の記念写真。 国土交通省豊橋河川事務所の「矢作川流域圏懇談会通信」掲載写真をドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土交通省中部地方整備局 豊橋河川事務所（矢作川流域圏懇談会事務局）",
+  "source": "https://www.cbr.mlit.go.jp/toyohashi/kaigi/yahagigawa/ryuiki-kondan/img/NL28yamaumi.pdf#page=1&viewrect=396,136,155,117"
+ },
+ {
+  "file": "3914341629_e049b48a4c_o_dot.png",
+  "name": "金蓮寺（西尾市吉良町）の弥陀堂",
+  "subject": "金蓮寺弥陀堂の開いた格子と閉じた格子",
+  "category": "名所",
+  "caption": "軒下の左側で格子が水平に持ち上がり、右の柱の脇では格子が閉じている。 原写真「金蓮寺 Konrenji Temple, Kira, Japan」（atsushi masegi）をもとに、らいすぴあがドット絵に加工。",
+  "license": "CC BY-SA 2.0",
+  "artist": "atsushi masegi",
+  "source": "https://www.flickr.com/photos/mvj/3914341629/"
+ },
+ {
+  "file": "3914391285_effdc6e637_o_dot.png",
+  "name": "正法寺古墳公園",
+  "subject": "正法寺古墳公園の木漏れ日を浴びた若芽",
+  "category": "風景",
+  "caption": "濃い緑のつやのある葉の間から、黄緑色の若い葉が顔を出している。 原写真「正法寺古墳 Syoubouji Old Tomb, Kira, Japan」（atsushi masegi）をもとに、らいすぴあがドット絵に加工。",
+  "license": "CC BY-SA 2.0",
+  "artist": "atsushi masegi",
+  "source": "https://www.flickr.com/photos/mvj/3914391285/"
+ },
+ {
+  "file": "3915280622_7cd5410e26_o_dot.png",
+  "name": "吉良町歴史民俗資料館",
+  "subject": "岩場古墳から出土した先端の細い鉄製品",
+  "category": "名所",
+  "caption": "展示台に並ぶ鉄製品。幅のある部分と、そこから先へ細くなった部分の形が見える。 原写真「岩場古墳出土品 Iwaba Old Tomb's Excavated Articles, Kira, Japan」（atsushi masegi）をもとに、らいすぴあが一部を切り出してドット絵に加工。",
+  "license": "CC BY-SA 2.0",
+  "artist": "atsushi masegi",
+  "source": "https://www.flickr.com/photos/mvj/3915280622/"
+ },
+ {
+  "file": "3914519593_a548783623_o_dot.png",
+  "name": "吉良町歴史民俗資料館",
+  "subject": "岩場古墳から出土した鉄刀",
+  "category": "名所",
+  "caption": "灰色の台に、鉄刀の破片が二列に分けて置かれている。手前の展示札には「鉄刀」とある。 原写真「岩場古墳出土品 Iwaba Old Tomb's Excavated Articles, Kira, Japan」（atsushi masegi）をもとに、らいすぴあがドット絵に加工。",
+  "license": "CC BY-SA 2.0",
+  "artist": "atsushi masegi",
+  "source": "https://www.flickr.com/photos/mvj/3914519593/"
+ },
+ {
+  "file": "18_230825_103992_dot.png",
+  "name": "14号地公園（西尾市港町）",
+  "subject": "衣浦14号地の公園西端の木立と道路",
+  "category": "名所",
+  "caption": "港町の14号地公園の西端。斜めに延びる道路の東側に帯状の木立が続き、その先に土の広場が見える。国土地理院の2022年度空中写真をドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/18/230825/103992.png"
+ },
+ {
+  "file": "18_230873_103959_dot.png",
+  "name": "いつも",
+  "subject": "フィールいつも！の屋上北西角と白い駐車区画",
+  "category": "店舗",
+  "caption": "西尾市矢曽根町のフィールいつも！。屋上には白い駐車区画が並び、北側の道路を挟んで家々の屋根が見える。国土地理院「電子国土基本図（オルソ画像）」をもとに、らいすぴあがドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/ort/18/230873/103959.jpg"
  }
 ]

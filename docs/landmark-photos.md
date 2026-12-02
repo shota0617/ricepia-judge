@@ -201,6 +201,7 @@ Googleストリートビューの画像は、Google マップの利用規約で�
 - [東港 (愛知県西尾市 佐久島) - panoramio.jpg](https://commons.wikimedia.org/wiki/File:%E6%9D%B1%E6%B8%AF_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio.jpg) — gundam2345（CC BY 3.0）
 - [東港から (愛知県西尾市 佐久島) - panoramio.jpg](https://commons.wikimedia.org/wiki/File:%E6%9D%B1%E6%B8%AF%E3%81%8B%E3%82%89_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio.jpg) — gundam2345（CC BY 3.0）
 - [東港付近 (愛知県西尾市 佐久島) - panoramio.jpg](https://commons.wikimedia.org/wiki/File:%E6%9D%B1%E6%B8%AF%E4%BB%98%E8%BF%91_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio.jpg) — gundam2345（CC BY 3.0）
+- [Sakushima East Port 2011-08.JPG](https://commons.wikimedia.org/wiki/File:Sakushima_East_Port_2011-08.JPG) — At by At（CC BY-SA 3.0）
 
 ## 大浦海水浴場（佐久島）
 
@@ -242,6 +243,7 @@ Googleストリートビューの画像は、Google マップの利用規約で�
 
 - [Kariyado Daibutsu ac (2).jpg](https://commons.wikimedia.org/wiki/File:Kariyado_Daibutsu_ac_(2).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
 - [Kariyado Daibutsu back ac (3).jpg](https://commons.wikimedia.org/wiki/File:Kariyado_Daibutsu_back_ac_(3).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+- [Kariyado Daibutsu ac (4).jpg](https://commons.wikimedia.org/wiki/File:Kariyado_Daibutsu_ac_(4).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
 
 ## 旧糟谷邸
 
@@ -356,6 +358,7 @@ Googleストリートビューの画像は、Google マップの利用規約で�
 ## 瀧山寺（滝山寺）
 
 - [Takisan-ji Temple Hondou, Yamagomori Taki-cho Okazaki 2022.jpg](https://commons.wikimedia.org/wiki/File:Takisan-ji_Temple_Hondou,_Yamagomori_Taki-cho_Okazaki_2022.jpg) — Tomio344456（CC BY-SA 4.0）
+- [Takisan-ji Sanmon 150505.JPG](https://commons.wikimedia.org/wiki/File:Takisan-ji_Sanmon_150505.JPG) — Umako（CC0）
 
 ## 岩津天満宮
 
@@ -388,10 +391,12 @@ Googleストリートビューの画像は、Google マップの利用規約で�
 ## 東岡崎駅
 
 - [MT-Higashi-okazaki-station-building.jpg](https://commons.wikimedia.org/wiki/File:MT-Higashi-okazaki-station-building.jpg) — HQA02330（CC BY-SA 4.0）
+- [Higashi-Okazaki-Station-1.jpg](https://commons.wikimedia.org/wiki/File:Higashi-Okazaki-Station-1.jpg) — Evelyn-rose（CC0）
 
 ## 岡崎駅
 
 - [JR Okazaki Station East Gate 140629.JPG](https://commons.wikimedia.org/wiki/File:JR_Okazaki_Station_East_Gate_140629.JPG) — Umako（CC0）
+- [JRC Okazaki-STA West.jpg](https://commons.wikimedia.org/wiki/File:JRC_Okazaki-STA_West.jpg) — MaedaAkihiko（CC0）
 
 ## 松應寺
 
@@ -453,10 +458,12 @@ Googleストリートビューの画像は、Google マップの利用規約で�
 
 - [Mikawa-Anjo Station shinkansen-south side.jpg](https://commons.wikimedia.org/wiki/File:Mikawa-Anjo_Station_shinkansen-south_side.jpg) — Umako（Public domain）
 - [Mikawa-Anjō Station.jpg](https://commons.wikimedia.org/wiki/File:Mikawa-Anj%C5%8D_Station.jpg) — EXECUTOR（CC0）
+- [Mikawa-Anjō Station.jpg](https://commons.wikimedia.org/wiki/File:Mikawa-Anjō_Station.jpg) — EXECUTOR（CC0）
 
 ## 南安城駅
 
 - [MT-Minami Anjō Station 2019.jpg](https://commons.wikimedia.org/wiki/File:MT-Minami_Anj%C5%8D_Station_2019.jpg) — ButuCC（CC BY-SA 4.0）
+- [MT-Minami Anjō Station 2019.jpg](https://commons.wikimedia.org/wiki/File:MT-Minami_Anjō_Station_2019.jpg) — ButuCC（CC BY-SA 4.0）
 
 ## 安城市役所
 
@@ -480,6 +487,7 @@ Googleストリートビューの画像は、Google マップの利用規約で�
 
 - [Kaitoku-ji-Hekinan-001.jpg](https://commons.wikimedia.org/wiki/File:Kaitoku-ji-Hekinan-001.jpg) — HQA02330（CC BY-SA 4.0）
 - [Ohama Kaitoku-ji ac (1).jpg](https://commons.wikimedia.org/wiki/File:Ohama_Kaitoku-ji_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+- [Kaitoku-ji hondo ac (1).jpg](https://commons.wikimedia.org/wiki/File:Kaitoku-ji_hondo_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
 
 ## 九重味淋
 
@@ -619,6 +627,7 @@ Googleストリートビューの画像は、Google マップの利用規約で�
 ## 幸田文化広場（幸田文化公園）
 
 - [Kota bunkahiroba sekihi.jpg](https://commons.wikimedia.org/wiki/File:Kota_bunkahiroba_sekihi.jpg) — コヲダ（CC BY-SA 4.0）
+- [Kota bunkahiroba kibounotou.jpg](https://commons.wikimedia.org/wiki/File:Kota_bunkahiroba_kibounotou.jpg) — コヲダ（CC BY-SA 4.0）
 
 ## 道の駅 筆柿の里・幸田
 
@@ -631,6 +640,7 @@ Googleストリートビューの画像は、Google マップの利用規約で�
 ## ハッピネス・ヒル・幸田（幸田町民会館）
 
 - [Kota Town Library exterior ac (4).jpg](https://commons.wikimedia.org/wiki/File:Kota_Town_Library_exterior_ac_(4).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+- [Happiness Hill Kota ac (5).jpg](https://commons.wikimedia.org/wiki/File:Happiness_Hill_Kota_ac_(5).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
 
 ## 幸田町役場
 
@@ -847,3 +857,7 @@ Googleストリートビューの画像は、Google マップの利用規約で�
 ## 北新川駅
 
 - [MT-Kita Shinkawa Station-Building 2024 1.jpg](https://commons.wikimedia.org/wiki/File:MT-Kita_Shinkawa_Station-Building_2024_1.jpg) — ButuCC（CC BY-SA 4.0）
+
+## 藤川宿（本陣跡広場）
+
+- [Okazaki-Fujikawacho-3.jpg](https://commons.wikimedia.org/wiki/File:Okazaki-Fujikawacho-3.jpg) — Evelyn-rose（CC0）

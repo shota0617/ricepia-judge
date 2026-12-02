@@ -282,6 +282,24 @@
   // 照合の 結果（matchAll）は 変えない。出さない 写真も、一覧（photodots.html）と ドット絵帳には 出る
   const STACK_MAX = 4;
   const PHOTO_TILES = 6.8;   // 写真の 1枚の 大きさ（マス）。前は 3.4。「小さすぎるので 特大に 配置」（店主 2026-12-01）で 2倍に
+  // 同時に 画面へ 出る 写真は、いちばん近い 名所の 1枚だけ（店主指示 2026-12-02：大きな写真が 何枚も 重なって 地図を 覆って いた）。
+  // 積み重ねの ずれ（dx,dy）も 含めた 位置で、いま いる所（マス）から いちばん近い 1枚を 選ぶ。出す 写真を 決めるだけの 純粋関数
+  function nearestPin(pins, x, y) {
+    let best = null, bestD2 = Infinity;
+    for (const p of pins || []) {
+      if (!p || !p.tile) continue;
+      const dx = p.tile.x + (p.dx || 0) - x, dy = p.tile.y + (p.dy || 0) - y, d2 = dx * dx + dy * dy;
+      if (d2 < bestD2) { bestD2 = d2; best = p; }
+    }
+    return best;
+  }
+  // 写真の 描く 大きさ（canvas の px）。特大（マス 6.8個分）が 基本だが、画面を 覆わないよう
+  // はば 45%・高さ 60% を 上限に する（店主指示 2026-12-02）。写真は 正方形のまま（ゆがめない）
+  const PHOTO_MAX_W = 0.45, PHOTO_MAX_H = 0.6;
+  function photoPx(T, kx, ky, cw, ch) {
+    const s = Math.min(T * PHOTO_TILES * kx, T * PHOTO_TILES * ky, cw * PHOTO_MAX_W, ch * PHOTO_MAX_H);
+    return { w: s, h: s };
+  }
   const dayNumber = () => Math.floor((Date.now() + 9 * 3600 * 1000) / 86400000);   // 日本時間の 日の 通し番号
   function layoutPins(pins, day) {
     const groups = new Map();
@@ -300,7 +318,7 @@
     }
     return out;
   }
-  window.nishioPhotoDotsMap = { matchAll, buildPlaces, layoutPins, STACK_MAX };
+  window.nishioPhotoDotsMap = { matchAll, buildPlaces, layoutPins, STACK_MAX, nearestPin, photoPx };
 
   /* ===== ドット絵帳への追加（従来どおり） ===== */
   const grid = document.getElementById('dotGrid');
@@ -384,41 +402,44 @@
         const T = Math.abs(b.x - a.x);   // 1マスの画面の大きさ（px）
         if (!(T > 2)) return;
         const kx = cv.width / r.width, ky = cv.height / r.height;
-        const w = T * PHOTO_TILES * kx, h = T * PHOTO_TILES * ky;   // 写真の大きさ：マス約6.8個分（特大。店主指示 2026-12-01。その前は 3.4）
+        const { w, h } = photoPx(T, kx, ky, cv.width, cv.height);   // 写真の大きさ：特大（マス約6.8個分）が基本。画面を覆わない上限つき（店主指示 2026-12-02）
         ctx.imageSmoothingEnabled = false;
-        let near = null, nearD2 = 45 * 45;   // 画面の外にある、いちばん近い写真（端っこの目印用）
+        // 同時に出す写真は、いちばん近い名所の1枚だけ（店主指示 2026-12-02：何枚も重なって地図を覆っていた）。
+        // 近くの写真の読み込みだけ 先に すすめる（出すのは その中の 1枚）
+        const ready = [];
         for (const p of pins) {
           if (!p.tile) p.tile = P.toTile(p.lat, p.lng);
           const ddx = p.tile.x + p.dx - roll.x, ddy = p.tile.y + p.dy - roll.y;
-          const d2 = ddx * ddx + ddy * ddy;
-          if (d2 > 80 * 80) continue;   // 遠い写真は まだ読み込まない
+          if (ddx * ddx + ddy * ddy > 80 * 80) continue;   // 遠い写真は まだ読み込まない
           const im = imgFor(p);
-          if (!im.complete || !im.naturalWidth) continue;
-          const q = P.tileToClient(p.tile.x + p.dx - 0.5, p.tile.y + p.dy - 0.5);
-          const cx = (q.x - r.left) * kx, cy = (q.y - r.top) * ky;
-          if (cx < -w || cx > cv.width + w || cy < -h || cy > cv.height + h) {
-            if (d2 < nearD2) { nearD2 = d2; near = { im, cx, cy }; }   // 画面外でも 近ければ 目印の候補にする
-            continue;
-          }
-          const pad = w * 0.05;
-          ctx.fillStyle = 'rgba(0,0,0,0.25)';
-          ctx.fillRect(cx - w / 2 - pad + w * 0.04, cy - h - pad + h * 0.05, w + pad * 2, h + pad * 2);
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(cx - w / 2 - pad, cy - h - pad, w + pad * 2, h + pad * 2);
-          ctx.drawImage(im, cx - w / 2, cy - h, w, h);
+          if (im.complete && im.naturalWidth) ready.push(p);
         }
-        // いちばん近い写真が画面の外にあるときは、画面の端っこに小さく出して そちらへ転がれば会えることを知らせる（1枚だけ・文字なし）
-        if (near) {
+        const pick = nearestPin(ready, roll.x, roll.y);
+        if (!pick) return;
+        const im = imgFor(pick);
+        const q = P.tileToClient(pick.tile.x + pick.dx - 0.5, pick.tile.y + pick.dy - 0.5);
+        const cx = (q.x - r.left) * kx, cy = (q.y - r.top) * ky;
+        if (cx < -w || cx > cv.width + w || cy < -h || cy > cv.height + h) {
+          // いちばん近い写真が画面の外にあるときは、画面の端っこに小さく出して そちらへ転がれば会えることを知らせる（1枚だけ・文字なし。45マス以内だけ）
+          const ddx = pick.tile.x + pick.dx - roll.x, ddy = pick.tile.y + pick.dy - roll.y;
+          if (ddx * ddx + ddy * ddy >= 45 * 45) return;
           const ew = T * 1.3 * kx, eh = T * 1.3 * ky, m = ew * 0.75;
-          const ex = Math.max(m, Math.min(cv.width - m, near.cx));
-          const ey = Math.max(m, Math.min(cv.height - m, near.cy));
+          const ex = Math.max(m, Math.min(cv.width - m, cx));
+          const ey = Math.max(m, Math.min(cv.height - m, cy));
           const pad = ew * 0.06;
           ctx.fillStyle = 'rgba(0,0,0,0.25)';
           ctx.fillRect(ex - ew / 2 - pad + ew * 0.04, ey - eh / 2 - pad + eh * 0.05, ew + pad * 2, eh + pad * 2);
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(ex - ew / 2 - pad, ey - eh / 2 - pad, ew + pad * 2, eh + pad * 2);
-          ctx.drawImage(near.im, ex - ew / 2, ey - eh / 2, ew, eh);
+          ctx.drawImage(im, ex - ew / 2, ey - eh / 2, ew, eh);
+          return;
         }
+        const pad = w * 0.05;
+        ctx.fillStyle = 'rgba(0,0,0,0.25)';
+        ctx.fillRect(cx - w / 2 - pad + w * 0.04, cy - h - pad + h * 0.05, w + pad * 2, h + pad * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(cx - w / 2 - pad, cy - h - pad, w + pad * 2, h + pad * 2);
+        ctx.drawImage(im, cx - w / 2, cy - h, w, h);
       } catch (e) { /* 重ね描きで失敗しても ゲームは止めない */ }
     }
     requestAnimationFrame(frame);

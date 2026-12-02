@@ -672,7 +672,7 @@ function talkNpc(id, page = 0) {
       brief.icons += '🎉';
       say.push(`🎉 ${S.guide.byId ? 'イベント達成：' : ''}${n.name}に会えた${pts ? ` +${pts}pt` : ''}`);
       const ml = [], mb = mazeGoal(n.id, n.name, ml), mz = takeMzShare();
-      if (mz) { mzNpcShare = { ...mz, id: n.id }; if (playAskOk(mz)) playAsk(mz); }
+      if (mz) { mzNpcShare = { ...mz, id: n.id }; if (playAskOk(mz)) { playAsk(mz); setTimeout(() => { if (playQ.pending) playShow(); }, 1500); } }
       if (mz) a2hsLater('goal');
       const spl = ml.find(l => l.startsWith('🏃'));
       if (spl && simple()) toastAfter(spl);
@@ -718,8 +718,9 @@ function renderNpcMarkers() {
     const cls = 'npc-mk' + (npcMet(n.id) ? ' met' : '');
     let m = npcMarkers.get(n.id);
     if (!m) {
+
       m = L.marker([n.lat, n.lng], { icon: L.divIcon({ className: '', html: `<div class="${cls}">${NPC_LOOK[n.look] || '🙂'}</div>`, iconSize: [30, 30], iconAnchor: [15, 15] }), zIndexOffset: 400, keyboard: false })
-        .bindPopup(() => talkNpc(n.id).html, { autoPanPaddingBottomRight: [10, 140] }).addTo(map);
+        .addTo(map);
       m._cls = cls; npcMarkers.set(n.id, m);
     } else if (m._cls !== cls) {
       m.setIcon(L.divIcon({ className: '', html: `<div class="${cls}">${NPC_LOOK[n.look] || '🙂'}</div>`, iconSize: [30, 30], iconAnchor: [15, 15] })); m._cls = cls;

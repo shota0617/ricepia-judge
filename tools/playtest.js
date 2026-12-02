@@ -1893,7 +1893,7 @@ function crashFailures(R, fail) {   // 安全網（guardEvaluate）に かかっ
   await page.evaluate(() => document.getElementById('badgeHead').scrollIntoView()); await page.waitForTimeout(300); await shot(page, '07-badges');   // バッジは きろく の下
   await page.click('[data-tab=map]'); await page.waitForTimeout(300);
   // 呼びとめ：まだ話していない人の まっすぐ5マス先に立ち、1歩近づくと「！」→ その人が歩いてきて話しかける（歩いてくる間は動けない）
-  // 話の 窓は 開かない（pixel.js の openNpc「触れたとき…は 話の 窓を 開かない（2026-11-03）。記録…は 裏で 残す。自分で タップしたとき だけ 窓を 開く」）
+  // 話の 窓は 開かない（pixel.js の openNpc「会話の窓は出さない（店主指示 2026-12-02：おはなし窓は全廃）。記録…は 裏で 残す」）
   const eye = await page.evaluate(() => {
     const P = nishioPixel, G = nishioGo, C = P.C, BL = new Set([C.A, C.B, C.M, C.X]);
     for (const n of G.npcs.filter(x => !G.npcMet(x.id))) {
@@ -1920,12 +1920,12 @@ function crashFailures(R, fail) {   // 安全網（guardEvaluate）に かかっ
     R.checks.eyeLocked = await page.evaluate(at => nishioGo.me.lat === at[0] && nishioGo.me.lng === at[1], at);
     await shot(page, '07b-eye');
     await page.waitForTimeout(1600);
-    // 歩いてきて 話しかけた：窓は 開かず、記録（はじめて話した）だけが のこる。その あと 自分で その人を タップすると 話の 窓が 開く
+    // 歩いてきて 話しかけた：窓は 開かず、記録（はじめて話した）だけが のこる。その あと 自分で その人を タップしても 窓は 開かない（2026-12-02 全廃）
     const quiet = await page.evaluate(e => ({ hidden: document.getElementById('pxInfo').hidden, met: nishioGo.state.met.length === e.met0 + 1 && nishioGo.npcMet(e.id), covered: nishioPixel.mapCovered(true) }), eye);
     for (let i = 0; i < 20 && await page.evaluate(() => nishioPixel.sightBusy()); i++) await page.waitForTimeout(150);
     const tapNpc = await page.evaluate(id => { const n = nishioGo.npcs.find(x => x.id === id), q = nishioPixel.npcTile(n), p = nishioPixel.tileToClient(q.x, q.y); return { x: p.x, y: p.y, clear: document.elementFromPoint(p.x, p.y) === document.getElementById('pxCanvas') }; }, eye.id);
     await page.mouse.click(tapNpc.x, tapNpc.y); await page.waitForTimeout(500);
-    const tapped = await page.evaluate(e => !document.getElementById('pxInfo').hidden && document.getElementById('pxInfoBody').innerText.includes(e.name), eye);
+    const tapped = await page.evaluate(e => document.getElementById('pxInfo').hidden, eye);
     R.checks.eyeTalkWin = { quiet, tapNpc, tapped };
     R.checks.eyeTalk = quiet.hidden && quiet.met && !quiet.covered && tapped;
     R.checks.parcel = await page.evaluate(id => { const p = nishioGo.state.parcel; return !(p && p.to === id) && nishioGo.state.log.some(l => l.type === 'parcel' && l.name.startsWith('おとどけもの：だれかから')); }, eye.id);   // 届けたあと、この人が次の荷物をあずけることもある
@@ -5590,7 +5590,7 @@ function crashFailures(R, fail) {   // 安全網（guardEvaluate）に かかっ
   need(c.heard === true, '聞いた名所：人に行き先をすすめられても、きろく の 聞いた名所 に載らない');
   need(c.parcel !== false, 'おとどけもの：あずかった荷物の あて先の人と話しても、届けられない');
   need(c.heardHint !== false, 'しらべるの手がかり：名所をすすめた人の話に、🔍 の手がかりのページが出ない');
-  need(c.eyeNotYet === true && c.eyeLocked === true && c.eyeTalk === true && c.eyeFree === true, `呼びとめ：まだ話していない人の まっすぐ4マス以内に入っても、その人が歩いてきて話しかけない（または、歩いてくる間に動ける・話の 窓が 勝手に 開く・自分で タップしても 開かない・話のあとに動けない。${JSON.stringify(c.eyeTalkWin)}）`);
+  need(c.eyeNotYet === true && c.eyeLocked === true && c.eyeTalk === true && c.eyeFree === true, `呼びとめ：まだ話していない人の まっすぐ4マス以内に入っても、その人が歩いてきて話しかけない（または、歩いてくる間に動ける・話の 窓が 開く（呼びとめでも 自分でタップしても）・話のあとに動けない。${JSON.stringify(c.eyeTalkWin)}）`);
   need(c.teleportNoBag === true, '歩く地図の1歩でない瞬間移動で、おみやげ袋が進んだ');
   need(c.dankyu === true, `段丘をのぼる：${c.dankyu}`);
   need(c.hiryo === true, `ミニゲーム 肥料山の草刈り：${c.hiryo}`);

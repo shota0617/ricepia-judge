@@ -3700,6 +3700,8 @@ function drawNight(w, h, ox, oy, T, cy, pois, now) {
 
 let npcSend = null;
 
+
+
 function openNpc(n, tapped) {
   const first = !G.npcMet(n.id);
   const r = G.talkNpc(n.id);
@@ -3707,8 +3709,7 @@ function openNpc(n, tapped) {
   const gs = G.state.guide;
   npcSend = rollOn && G.demo && gs && gs.byId === n.id && Date.now() - (gs.t || 0) < 3000 ? { n, name: gs.name } : null;
   npcEmotes.set(n.id, { t: performance.now(), k: first ? '!' : (n.id.length + G.state.met.length) % 2 ? '♪' : '♥' });
-  if (!tapped) { npcSend = null; return; }
-  $('pxInfoBody').innerHTML = r.html; $('pxInfo').hidden = false;
+  if (!tapped) npcSend = null;
 }
 
 

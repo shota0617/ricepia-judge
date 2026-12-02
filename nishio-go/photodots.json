@@ -16942,5 +16942,105 @@
   "license": "公共データ利用規約（第1.0版）",
   "artist": "国土交通省中部地方整備局 豊橋河川事務所（矢作川流域圏懇談会事務局）",
   "source": "https://www.cbr.mlit.go.jp/toyohashi/kaigi/yahagigawa/ryuiki-kondan/img/NL22umi1.pdf#page=1&viewrect=28,406,104,78"
+ },
+ {
+  "file": "17_115476_52000_dot.png",
+  "name": "三ケ根山",
+  "subject": "三ヶ根山スカイラインのつづら折り",
+  "category": "名所",
+  "caption": "西尾市東幡豆町の三ヶ根山。上空から見ると、尾根を下るスカイラインが色づいた森の間を何度も折り返している。（国土地理院の2022年度空中写真をドット絵に加工）",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/17/115476/52000.png"
+ },
+ {
+  "file": "NL28yamaumi_p1_obj76_dot.png",
+  "name": "トンボロ干潟（前島）",
+  "subject": "前島のトンボロ干潟で足元を観察する人たち",
+  "category": "風景",
+  "caption": "かがんだ二人を囲んで、調査者が浅い干潟をのぞき込む。2015年9月25・26日の東幡豆での合同調査より。 国土交通省豊橋河川事務所の「矢作川流域圏懇談会通信」掲載写真をドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土交通省中部地方整備局 豊橋河川事務所（矢作川流域圏懇談会事務局）",
+  "source": "https://www.cbr.mlit.go.jp/toyohashi/kaigi/yahagigawa/ryuiki-kondan/img/NL28yamaumi.pdf#page=1&viewrect=399,733,81,61"
+ },
+ {
+  "file": "NL35umi_p1_obj72_dot.png",
+  "name": "トンボロ干潟（前島）",
+  "subject": "杭の並ぶ東幡豆の干潟を進む調査者",
+  "category": "風景",
+  "caption": "杭が並ぶ浅瀬で、人々が水面や石の間を見ながら進む。2017年8月21日の東幡豆の干潟調査。 国土交通省豊橋河川事務所の「矢作川流域圏懇談会通信」掲載写真をドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土交通省中部地方整備局 豊橋河川事務所（矢作川流域圏懇談会事務局）",
+  "source": "https://www.cbr.mlit.go.jp/toyohashi/kaigi/yahagigawa/ryuiki-kondan/img/NL35umi.pdf#page=1&viewrect=31,692,130,98"
+ },
+ {
+  "file": "NL10umi1_p1_obj370_dot.png",
+  "name": "白浜（佐久島）",
+  "subject": "佐久島の白浜で調査範囲に広がる人々",
+  "category": "風景",
+  "caption": "淡い色の砂浜で、調査者が間隔を空けて立つ。2013年7月20日、佐久島白浜でごみや流木を調べたときの記録。 国土交通省豊橋河川事務所の「矢作川流域圏懇談会通信」掲載写真をドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土交通省中部地方整備局 豊橋河川事務所（矢作川流域圏懇談会事務局）",
+  "source": "https://www.cbr.mlit.go.jp/toyohashi/kaigi/yahagigawa/ryuiki-kondan/img/NL10umi1.pdf#page=1&viewrect=139,404,104,78"
+ },
+ {
+  "file": "3915112914_d8f5ec85f3_o_dot.png",
+  "name": "金蓮寺（西尾市吉良町）の弥陀堂",
+  "subject": "金蓮寺の木像の足元と蓮華座",
+  "category": "名所",
+  "caption": "花びらを重ねた木彫の台座に、木像の足がのっている。 原写真「金蓮寺 Konrenji Temple, Kira, Japan」（atsushi masegi）をもとに、らいすぴあがドット絵に加工。",
+  "license": "CC BY-SA 2.0",
+  "artist": "atsushi masegi",
+  "source": "https://www.flickr.com/photos/mvj/3915112914/"
+ },
+ {
+  "file": "3915146178_129a2591e7_o_dot.png",
+  "name": "正法寺古墳公園",
+  "subject": "正法寺古墳公園に散った春の花びら",
+  "category": "風景",
+  "caption": "薄桃色の花びらが地面に点々と広がり、その上に枝の影が落ちている。 原写真「正法寺古墳 Syoubouji Old Tomb, Kira, Japan」（atsushi masegi）をもとに、らいすぴあがドット絵に加工。",
+  "license": "CC BY-SA 2.0",
+  "artist": "atsushi masegi",
+  "source": "https://www.flickr.com/photos/mvj/3915146178/"
+ },
+ {
+  "file": "3915128306_8622848cd3_o_dot.png",
+  "name": "金蓮寺（西尾市吉良町）の弥陀堂",
+  "subject": "金蓮寺の木部にとまる小さな虫",
+  "category": "風景",
+  "caption": "日に照らされた木目のふちで、丸みのある黒い背が光る。 原写真「金蓮寺 Konrenji Temple, Kira, Japan」（atsushi masegi）をもとに、らいすぴあが一部を切り出してドット絵に加工。",
+  "license": "CC BY-SA 2.0",
+  "artist": "atsushi masegi",
+  "source": "https://www.flickr.com/photos/mvj/3915128306/"
+ },
+ {
+  "file": "NL30umi3_p1_obj57_dot.png",
+  "name": "トンボロ干潟（前島）",
+  "subject": "東幡豆の浅瀬で水の中を調べる人",
+  "category": "風景",
+  "caption": "前島へ続くトンボロ干潟の西側で、浅い水に身をかがめて観察する人たち。2016年4月27日の造成干潟の調査風景。 国土交通省豊橋河川事務所の「矢作川流域圏懇談会通信」掲載写真をドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土交通省中部地方整備局 豊橋河川事務所（矢作川流域圏懇談会事務局）",
+  "source": "https://www.cbr.mlit.go.jp/toyohashi/kaigi/yahagigawa/ryuiki-kondan/img/NL30umi3.pdf#page=1&viewrect=301,700,132,99"
+ },
+ {
+  "file": "hokoku30_p11_obj94_dot.png",
+  "name": "一色漁港交流公園",
+  "subject": "一色漁港の護岸沿いに張られた網",
+  "category": "風景",
+  "caption": "海沿いのコンクリートの通路に沿って網が張られている。2012年8月12日、一色さかな広場の西側で記録された風景。 国土交通省豊橋河川事務所の「第4回海部会WG アクセス改善調査 開催報告」掲載写真をドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土交通省中部地方整備局 豊橋河川事務所（矢作川流域圏懇談会事務局）",
+  "source": "https://www.cbr.mlit.go.jp/toyohashi/kaigi/yahagigawa/ryuiki-kondan/img/hokoku30.pdf#page=11&viewrect=227,202,151,113"
+ },
+ {
+  "file": "NL10umi1_p1_obj373_dot.png",
+  "name": "白浜（佐久島）",
+  "subject": "佐久島の白浜で青いシートに集めた漂着物",
+  "category": "風景",
+  "caption": "青いシートを広げ、海岸に落ちていたものを集める人々。2013年7月20日、佐久島白浜でごみや流木を調べたときの写真。 国土交通省豊橋河川事務所の「矢作川流域圏懇談会通信」掲載写真をドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土交通省中部地方整備局 豊橋河川事務所（矢作川流域圏懇談会事務局）",
+  "source": "https://www.cbr.mlit.go.jp/toyohashi/kaigi/yahagigawa/ryuiki-kondan/img/NL10umi1.pdf#page=1&viewrect=247,404,104,78"
  }
 ]

@@ -4652,8 +4652,9 @@ const fineCanvas = draw => shopCanvas(draw, true, 96, 2);   // 倍の 細かさ�
 // 実物の 写真から 作った 名所の 絵（運営者 2026-12-02「ドット絵は 実物写真に 忠実に」）。nishio-go/art/spot/<名前>.png（96×96。tools/make-spot-photos.py が 写真から 作る）を、
 // 絵を はじめて 使う ときに 読みこむ。読めるまで・読めなかった ときは、コードで 描いた 絵（base）の まま（止まらない・待たせない）。置く 大きさは 3マス
 const PHOTO_ART = ['atsuikeHachiman', 'tomboloHigata', 'takakuraTengu', 'terabeBeach', 'bentenSalon', 'ikimonoSato', 'nakahataOmanto', 'konrenji', 'nishiHazu', 'higashiHazu', 'chaen', 'choenji', 'cityhall', 'denpark', 'glassMuseum', 'hazuJinja', 'hekinanAquarium', 'ibunJinja', 'isshikiManabi', 'isshikiPort', 'isshikiSuwa', 'jissoji', 'kasuyaTei', 'kawaraMuseum', 'kiraYoshida', 'kodomoTrain', 'koganeZutsumi', 'kojuin', 'kozenji', 'kumakuJinja', 'myozenji', 'nishioStation', 'ohirune', 'ouraBeach', 'ozakiShiro', 'sakanaHiroba', 'shioNoSato', 'shokoso', 'terazuHachiman', 'tobaShinmei', 'tojoJo', 'waikiki', 'yatsuomote', 'yojuji', 'okazakiCastle', 'anjoCastle', 'anjoCityhall', 'anjoFutagoKofun', 'anjoHimeogawaKofun', 'anjoHonshoji', 'anjoHoriuchiPark', 'anjoJozanen', 'anjoStation', 'anjoMuseum', 'ankyuji', 'antaiji', 'ennyuji', 'fukusenji', 'futaiin', 'gamagoriAquarium', 'gamagoriStation', 'gamagoriTakeshima', 'genkuin', 'gentokuji', 'hekinanAkashiPark', 'hekinanAoiPark', 'hekinanChuoStation', 'hekinanCityhall', 'hekinanFujiiMuseum', 'hekinanKokonoeMirin', 'hekinanKumano', 'hekinanMugaen', 'hekinanOninji', 'hekinanRinkaiPark', 'hekinanSaihoji', 'hekinanShomyoji', 'hekinanStation', 'hirabaraTaki', 'jokenji', 'kagakuji', 'kaminagaraShinmei', 'kezoji', 'kiraOnsen', 'kodomonokuniSt', 'kotaAimiStation', 'kotaHishiike', 'kotaHonkoji', 'kotaKyodoShiryokan', 'kotaMichinoeki', 'kotaSanganeStation', 'kotaStation', 'kotaTownhall', 'michinoeki', 'nishioShiryokan', 'okazakiDaijuji', 'okazakiHigashiPark', 'okazakiHondaTei', 'okazakiHongusan', 'okazakiHozoji', 'okazakiIgaHachimangu', 'okazakiIwazuTenmangu', 'okazakiKuragari', 'okazakiMaruya', 'okazakiMinamiPark', 'okazakiMuseum', 'okazakiOkudonoJinya', 'okazakiRokushoJinja', 'okazakiShooji', 'saifukujiShoro', 'sairinji', 'seiganji', 'semonJinja', 'shohojiKofun', 'shorakuji', 'shozanji', 'suunji', 'takahamaCityhall', 'takahamaKasuga', 'takahamaMikawaTakahamaStation', 'takahamaMinatoStation', 'takahamaOyama', 'takahamaYoshihamaStation', 'tenjikuJinja', 'terabeJo', 'yatsurugi', 'konoeTei', 'iwaseBunko', 'kamome', 'nishioCastle', 'ebisuBeach', 'kurokabe', 'sakushimaNishi'];
-function photoSprite(key, base) {
+function photoSprite(key, base) {   // base：読めるまでの 絵。絵の 組 そのもの か、あとから 読みこまれる 種類の 絵（駅・寺 など）を 返す 関数
   let pair = null, asked = false;
+  const B = () => (typeof base === 'function' ? base() : base) || [null, null];
   const load = () => {
     if (asked || typeof Image === 'undefined') return;
     asked = true;
@@ -4670,8 +4671,8 @@ function photoSprite(key, base) {
     };
     img.src = `nishio-go/art/spot/${key}.png`;
   };
-  return { get 0() { load(); return pair ? pair[0] : base[0]; }, set 0(v) { if (pair) pair[0] = v; else base[0] = v; }, get 1() { load(); return pair ? pair[1] : base[1]; }, set 1(v) { if (pair) pair[1] = v; else base[1] = v; },
-    length: 2, size: 48, photo: key, get made() { return !!pair || !!base.made; }, get photoReady() { return !!pair; } };
+  return { get 0() { load(); return pair ? pair[0] : B()[0]; }, set 0(v) { if (pair) pair[0] = v; else if (typeof base !== 'function') base[0] = v; }, get 1() { load(); return pair ? pair[1] : B()[1]; }, set 1(v) { if (pair) pair[1] = v; else if (typeof base !== 'function') base[1] = v; },
+    length: 2, size: 48, photo: key, get made() { return !!pair || !!B().made; }, get photoReady() { return !!pair; } };
 }
 // 細かい 絵の 道具：ell＝だ円を 塗る、line＝太さ w の 線を 引く、ring＝ふちどりつきの だ円
 const fineKit = (r, h) => {
@@ -7533,7 +7534,9 @@ spotSprites.osmW848881120 = hiCanvas((r, h) => {
 });
 // ここまでで コードの 絵は ぜんぶ そろった
 spotSprites.sakushimaNishi = spotSprites.sakushimaPort;   // 佐久島の 西港：コードの 絵は 東港と 同じ。写真の 絵は 西港の 写真から 別に 作る
-for (const k of PHOTO_ART) if (spotSprites[k]) spotSprites[k] = photoSprite(k, spotSprites[k]);   // 写真から 作った 絵に 差しかえ（読めるまでは コードの 絵）
+// コードの 絵が 無い 名所（あとから 足した 名所）：読めるまでは 種類の 絵（駅・寺・神社・役所 など）。PHOTO_BASE の 名前の 絵が まだ 無ければ たからばこ
+const PHOTO_BASE = {};
+for (const k of PHOTO_ART) spotSprites[k] = spotSprites[k] ? photoSprite(k, spotSprites[k]) : photoSprite(k, () => spotSprites[PHOTO_BASE[k]] || spotSprites.chest);   // 写真から 作った 絵に 差しかえ（読めるまでは コードの 絵）
 /* ---------- 型でつくる名所の絵（48×48） ----------
    専用の絵がない OpenStreetMap の名所（神社・お寺・駅・史跡など）に、種類ごとの型で絵をつける。
    nishio-go/landmark-gen.js（tools/make-landmark-gen.js が作る）の NISHIO_LANDMARK_GEN = { OSMのid: [種類, 形の番号, 屋根の色, 壁の色, 差し色] }。

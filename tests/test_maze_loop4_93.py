@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parent.parent
 HTML = (ROOT / "nishio-go.html").read_text(encoding="utf-8")
 # サイクル183：任意機能の後読みを先頭に足した（元の文書順）
 LAZY183 = ["komebanashi", "michikusa", "otomo", "nimotsu", "yume", "deai", "kobore", "otedama", "kasa", "meguri", "tsun", "kage", "nedoko", "yuami", "horidashi", "chasetsu", "shimatabi", "isshiki", "chochinyoru", "hazusanpo", "kawabe", "tombolo", "mangekyo", "nazonazo", "youkoso", "shirushi", "monosashi", "okaeri", "furusato", "jokamachi", "chatsumi", "tsutsumi", "kiri", "shopmap", "shomai", "kirara", "yatsumushi", "idlecard"]
-LAZY = ["runner", "harvest", "movie", "dankyu", "hiryoyama", "dots", "photodots", "dotlike", "godot-field"]
+LAZY = ["runner", "harvest", "movie", "dankyu", "hiryoyama", "dots", "photodots", "dotlike", "godot-field", "gotouchi-cards"]   # ご当地カード：末尾に足した
 SYNC = ["icons", "analytics", "game", "pixel", "meiro", "share"]
 
 

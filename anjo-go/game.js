@@ -92,7 +92,7 @@
       const next = spots.filter(s => !state.visits[s.id]).sort((a, b) => dist(position, a) - dist(position, b))[0];
       selectGoal(next?.id);
       this.toast(LINES.arrive(spot.name));
-      say();
+      say(id);
       return true;
     },
   };
@@ -100,10 +100,17 @@
   // こめつぶの ひとこと：着いた ときと、20秒ごとに 1つ 出す（動き・時間・音は 変えない）
   const talk = document.getElementById('komeTalk');
   let talkAt = -1;
-  function say() {
+  // おまつり：今月の ものは「今月は…」、ほかの 月は 時期を、ひとことの 回しに 1つずつ 足す（表は matsuri.js。出典つき）
+  const MATSURI = window.NSG_MATSURI?.list || [];
+  const month = +window.nishioGo.ymd().slice(5, 7);
+  const said = [...LINES.idle, ...MATSURI.map(f => (f.months.includes(month) ? LINES.festivalNow(f.name) : LINES.festival(f.name, f.when)))];
+  function say(spotId) {
     if (!talk) return;
-    talkAt = (talkAt + 1) % LINES.idle.length;
-    talk.textContent = LINES.idle[talkAt];
+    // 会場の 名所に 着いた ときは、その おまつりの ことを 言う
+    const here = spotId && MATSURI.find(f => 'f-' + f.spot === spotId);
+    if (here) { talk.textContent = LINES.festivalHere(here.name, here.when); return; }
+    talkAt = (talkAt + 1) % said.length;
+    talk.textContent = said[talkAt];
   }
   status.textContent = LINES.loading;
   document.querySelectorAll('#howto .howto-list span').forEach((line, i) => { if (LINES.howto[i]) line.textContent = LINES.howto[i]; });

@@ -115,13 +115,14 @@ class Meet(unittest.TestCase):
 
 
 class Npc(unittest.TestCase):
-    def test_touch_does_not_open_window(self):
+    def test_talk_window_never_opens(self):
+        # 店主指示 2026-12-02：おはなし窓は全廃。触れたときも、自分でタップしたときも開かない
         o = body(PIXEL, 'function openNpc(')
-        i = o.index('if (!tapped)')
-        self.assertLess(i, o.index("$('pxInfo').hidden = false"))
-        self.assertIn('return;', o[i:i + 60])
+        self.assertNotIn("$('pxInfo').hidden = false", o)
+        self.assertNotIn("$('pxInfoBody').innerHTML", o)
 
-    def test_only_tap_opens(self):
+    def test_only_tap_sends(self):
+        # 行き先への押し出し（npcSend）が残るのは、自分でタップした1か所だけ
         calls = re.findall(r'openNpc\([^)]*\)', PIXEL)
         taps = [c for c in calls if 'true' in c]
         self.assertEqual(len(taps), 1)

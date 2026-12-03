@@ -2,7 +2,7 @@
 
 ブラウザで 見る 確認は、python3 -m http.server 8000 を 動かして から
   node tests/test_hekinan_go.cjs             画面 5とおりで 開く・ころがる・行き先を かえる・セリフ
-  node tools/playtest-hekinan-photodots.js   写真ドットが 名所 23か所の 上に 出る・一覧・読めない とき
+  node tools/playtest-hekinan-photodots.js   写真ドットが 名所 24か所の 上に 出る・一覧・読めない とき
 """
 import json
 import re
@@ -40,8 +40,8 @@ def test_page_loads_shared_engine_and_hekinan_files():
 @pytest.mark.skipif(shutil.which("node") is None, reason="node が 無い")
 def test_spots_are_inside_hekinan_with_sources():
     spots = json.loads((EDITION / "spots.json").read_text(encoding="utf-8"))["spots"]
-    assert len(spots) == 23   # 2026-12-02：運営者「碧南安城のドット絵が少ないので追加して」で 絵の ある 4か所と、新しい 5か所（旧大浜警察署・碧南市民図書館・妙福寺・林泉寺・宝珠寺）、さらに 3か所（清浄院・中山神明社・北新川駅）を 足した
-    assert len({spot["id"] for spot in spots}) == 23 and len({spot["name"] for spot in spots}) == 23
+    assert len(spots) == 24   # 2026-12-02：運営者「碧南安城のドット絵が少ないので追加して」で 絵の ある 4か所と、新しい 5か所（旧大浜警察署・碧南市民図書館・妙福寺・林泉寺・宝珠寺）、さらに 3か所（清浄院・中山神明社・北新川駅）を 足した。同じ 日に 1か所（光輪寺）
+    assert len({spot["id"] for spot in spots}) == 24 and len({spot["name"] for spot in spots}) == 24
     for spot in spots:
         assert spot["id"].startswith("hekinan-")
         assert spot["src"].startswith("https://"), spot["name"]
@@ -58,7 +58,7 @@ const spots = JSON.parse(fs.readFileSync(path.join(process.argv[1], 'hekinan-go/
 const ed = fs.readFileSync(path.join(process.argv[1], 'hekinan-go/edition.js'), 'utf8').match(/center: \\[([\\d.]+), ([\\d.]+)\\]/);
 process.stdout.write(JSON.stringify({ spots: spots.map(s => inPlay(s.lat, s.lng)), start: inPlay(+ed[1], +ed[2]) }));
 """)
-    assert inside == {"spots": [True] * 23, "start": True}
+    assert inside == {"spots": [True] * 24, "start": True}
     # 西尾版の 名所と 同じ 座標・出典（片方だけ 直して ずれない ように）
     nishio = {spot["id"]: spot for spot in json.loads((ROOT / "nishio-go" / "spots.json").read_text(encoding="utf-8"))["spots"]}
     for spot in spots:
@@ -87,8 +87,20 @@ process.stdout.write(JSON.stringify({ hero: L.hero, said: [L.loading, L.goal('�
     assert not re.search(r"textContent = [`'][^`']*[ぁ-ん]", game), "game.js に セリフを じかに 書かない（lines.js に 置く）"
 
 
-def test_photodot_frame_starts_empty():
-    assert json.loads((EDITION / "photodots.json").read_text(encoding="utf-8")) == []
+def test_photodots_are_registered_with_sources_and_land_on_one_spot():
+    # 2026-12-02 まで は 空（[]）の わく だけ だった。運営者「写真ドットの作成と配置」で 登録を 始めた ので、空で ある こと では なく 中身を 見る
+    photos = json.loads((EDITION / "photodots.json").read_text(encoding="utf-8"))
+    spots = json.loads((EDITION / "spots.json").read_text(encoding="utf-8"))["spots"]
+    names = [re.sub(r"（[^）]*）", "", spot["name"]) for spot in spots]
+    files = [photo["file"] for photo in photos]
+    assert len(set(files)) == len(files)
+    on_disk = {path.name for path in (EDITION / "photodots").iterdir() if path.is_file() and not path.name.startswith(".")} if (EDITION / "photodots").is_dir() else set()
+    assert on_disk == set(files), "台帳と 絵の ファイルが そろって いない"
+    for photo in photos:
+        assert set(photo) == {"file", "name", "subject", "category", "caption", "license", "artist", "source"}
+        assert re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9_.-]*_dot\.png", photo["file"]), photo["file"]   # photodots.js は 英数の 名前 だけ 地図に 出す
+        assert names.count(photo["name"]) == 1, photo["name"]   # 名所 ちょうど 1つに 当たる（当たらない・2つに 当たる 写真は 地図に 出ない）
+        assert photo["source"].startswith("https://") and photo["license"] and photo["artist"] and photo["caption"]
     overlay = (EDITION / "photodots.js").read_text(encoding="utf-8")
     assert "'hekinan-go/'" in overlay and "!== 'hekinan'" in overlay and "（碧南市）" in overlay
     assert not re.search("okazaki|岡崎|anjo|安城", overlay)

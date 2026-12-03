@@ -26,7 +26,7 @@
 南西 34.888, 137.010 〜 北東 35.011, 137.127。市の外へは転がれない。
 はじまりは安城駅（JR）の南がわ（駅の到着半径40mの外）。
 
-## 名所21か所
+## 名所27か所
 
 座標・説明・出典は、`nishio-go/spots.json` の安城の名所と同じ（`tests/test_anjo_go.py` がずれを見る）。
 名所のドット絵は、共通エンジンにすでにあるものを使う。
@@ -83,3 +83,24 @@
 さらに 2か所（北安城駅・安城市体育館）を足した（アンフォーレは、出典が http のページで確かめられず見送り）。出典：
 - 北安城駅：https://en.wikipedia.org/wiki/Kita_Anj%C5%8D_Station
 - 安城市体育館（東祥アリーナ安城）：https://www.city.anjo.aichi.jp/shisei/shisetsu/undoshisetsu/taiikukan.html
+
+同じ日に、さらに 6か所（西心寺・碧海古井駅・堀内公園駅・蓮泉寺・円光寺・菩提寺）を足した。座標はリポジトリの OpenStreetMap のデータ（`nishio-go/osm-spots.json`）から。出典（調べた時は、検索が返した要約で確かめた。原文は直接は開けていない）：
+- 西心寺：https://www.pref.aichi.jp/uploaded/attachment/398126.pdf
+- 碧海古井駅：https://en.wikipedia.org/wiki/Hekikai_Furui_Station
+- 堀内公園駅：https://en.wikipedia.org/wiki/Horiuchik%C5%8Den_Station
+- 蓮泉寺・円光寺・菩提寺：https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/2sakuraikohungun.pdf
+
+## 写真ドットの 重ね描きは 共通の 1本（2026-12-03）
+
+- 地図に 写真を 重ねる コードは `nishio-go/edition-photodots.js` の 1本（安城・碧南・岡崎で 同じ）。`anjo-go/photodots.js` は 設定（置き場・版の 名前・市の 名前）だけ。
+- 置き場の 決め方：① 写真の `name` が 名所の 名前と ぴったり 同じ（名所 ちょうど 1つ）→ ② 決まらない 写真 だけ、`anjo-go/photodot-places.json`（`{ "ファイル名": [緯度, 経度] }`。今は 空）の 座標へ。部分一致では 広げない。
+- 座標の 表に 書くのは、出典で 場所を 確かめた 写真 だけ。名前で 決まった 写真は 表が あっても 動かない。
+- 見はり：`tests/test_edition_photodots_shared.py`
+
+## 同時に 出す 写真は いちばん 近い 1枚（2026-12-03・設計の 見直し 8番）
+
+- 前は はじまりの 駅に 写真が 4枚（特大）かたまって 出て、はじめての 行き先の 絵と 輪・「タップ！」の 手本に かぶって いた。
+- 西尾版（店主指示 2026-12-02）と 同じ 決まりに そろえた：画面に 出すのは いま いる 所から いちばん 近い 1枚 だけ。大きさは マス 6.8個分（はば 45%・高さ 60% まで）。
+- 手本の 指と「タップ！」の 札に かぶる 間は 出さない（動きだして 手本が 消えたら 出る）。
+- 置き場（どの 写真が どの 名所か）と 1か所 4枚までの 回し方は 変えて いない。出て いない 写真は 一覧（photodots.html）で 見られる。
+- 前と 後の 画面：`docs/shots/edition-photo-one-*.png`。実機では 未確認。

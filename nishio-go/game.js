@@ -672,8 +672,8 @@ function talkNpc(id, page = 0) {
       brief.icons += '🎉';
       say.push(`🎉 ${S.guide.byId ? 'イベント達成：' : ''}${n.name}に会えた${pts ? ` +${pts}pt` : ''}`);
       const ml = [], mb = mazeGoal(n.id, n.name, ml), mz = takeMzShare();   // 地図の めいろの ゴールが この人だった：名所と 同じ ように 時間・★と 紙ふぶき
-      if (mz) { mzNpcShare = { ...mz, id: n.id }; if (playAskOk(mz)) playAsk(mz); }
-      if (mz) a2hsLater('goal');   // ホーム画面に追加の おすすめ（サイクル193）   // 話の 窓に「📣 シェア」（人の ゴールにも ごほうびの 窓は 出ないので）。「めいろ、どうだった？」は 話の 窓を とじた あと
+      if (mz) { mzNpcShare = { ...mz, id: n.id }; if (playAskOk(mz)) { playAsk(mz); setTimeout(() => { if (playQ.pending) playShow(); }, 1500); } }   // 会話の窓は出さない（2026-12-02）ので、「めいろ、どうだった？」は 窓の開閉ではなく ここから出す（名所のゴールと同じ形）
+      if (mz) a2hsLater('goal');   // ホーム画面に追加の おすすめ（サイクル193）
       const spl = ml.find(l => l.startsWith('🏃'));
       if (spl && simple()) toastAfter(spl);   // はやさ：文字を少なく では 下の 知らせが 絵だけに なるので、あとに 文で 出す
       if (ml.length) { if (mb) gainPoints(mb); brief.icons += '🏁'; say.unshift(...ml); }
@@ -718,8 +718,9 @@ function renderNpcMarkers() {
     const cls = 'npc-mk' + (npcMet(n.id) ? ' met' : '');
     let m = npcMarkers.get(n.id);
     if (!m) {
+      // 人の表示は残すが、タップしても会話の窓（ポップアップ）は出さない（店主指示 2026-12-02：おはなし窓は全廃）
       m = L.marker([n.lat, n.lng], { icon: L.divIcon({ className: '', html: `<div class="${cls}">${NPC_LOOK[n.look] || '🙂'}</div>`, iconSize: [30, 30], iconAnchor: [15, 15] }), zIndexOffset: 400, keyboard: false })
-        .bindPopup(() => talkNpc(n.id).html, { autoPanPaddingBottomRight: [10, 140] }).addTo(map);
+        .addTo(map);
       m._cls = cls; npcMarkers.set(n.id, m);
     } else if (m._cls !== cls) {
       m.setIcon(L.divIcon({ className: '', html: `<div class="${cls}">${NPC_LOOK[n.look] || '🙂'}</div>`, iconSize: [30, 30], iconAnchor: [15, 15] })); m._cls = cls;
@@ -4007,8 +4008,8 @@ function playAsk(mz) {
   playQ.pending = { sec: Math.round(mz.sec), st: 0, mz };   // mz：★4〜5 の ときの「友だちに」で シェアする ゴール（takeMzShare）
   react.pending = null;   // 名所の ひとこと は こんどに（2つ つづけて たずねない）
 }
-// 人が ゴールの めいろ：話の 窓（pxInfo）を とじた あとに 出す（名所の ゴールは ごほうびの 窓を とじた あと＝hideReward）。
-// これまで 人の ゴールでは たずねて いなかった（名所の ゴールの 声だけに かたよる）
+// 人が ゴールの めいろ：会話の窓は 出さない（2026-12-02）ので、talkNpc の 中で 時間を おいて 出す。
+// 下の見はりは、ほかの 窓（名所の窓など）が とじた あとに のこっていた分を 出すための 予備（名所の ゴールは ごほうびの 窓を とじた あと＝hideReward）
 new MutationObserver(() => { if (playQ.pending && $('pxInfo').hidden && !$('reward').classList.contains('show')) playShow(); }).observe($('pxInfo'), { attributes: true, attributeFilter: ['hidden'] });
 function playShow() {
   // 話の 窓が 出て いる 間は とっておく（人の ゴールで 話の 窓を 開いた まま タブを 切りかえると、ここで 使い切って その日は たずねられなかった。Codex の 指摘）

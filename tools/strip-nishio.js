@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // にしおさんぽGO の 配る 用の コピーを 作る（サイクル215）：コメント だけ を ぬく。動きは 1字も 変えない
-//   node tools/strip-nishio.js            nishio-go/{pixel,game,meiro}.js・style.css → nishio-go/min/ に 作り直す
+//   node tools/strip-nishio.js            nishio-go/{pixel,game,meiro,landmark-art}.js・style.css → nishio-go/min/ に 作り直す
 //   node tools/strip-nishio.js --check    置いて ある コピーが 元から 作り直した ものと 1字も ちがわないか（ちがえば 終了コード 1）
 //   node tools/strip-nishio.js --check --index     git に ステージした 中身どうしで 確かめる（コミットの 前の 見はり）
 //   node tools/strip-nishio.js --check --rev=HEAD  コミットの 中身どうしで 確かめる（push の 前の 見はり）
@@ -17,6 +17,8 @@ const { execFileSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const FILES = ['pixel.js', 'game.js', 'meiro.js', 'style.css'];
+// あとから 分けた ファイル（2026-12-03 設計の 見直し 6番：名所の 絵を pixel.js から 出した）。元が ある とき だけ コピーを 作り・確かめる（元が 無い 作業場では 何も しない）
+const EXTRA = ['landmark-art.js'];
 const SRC = f => `nishio-go/${f}`, OUT = f => `nishio-go/min/${f}`;
 
 const KW_BEFORE_REGEX = new Set(['return', 'typeof', 'instanceof', 'in', 'of', 'new', 'delete', 'void', 'throw', 'case', 'do', 'else', 'yield', 'await']);
@@ -265,9 +267,9 @@ function main() {
   const mode = { index: args.includes('--index'), rev };
   const quiet = args.includes('--quiet');
   let bad = [];
-  for (const f of FILES) {
+  for (const f of [...FILES, ...EXTRA]) {
     let src, want;
-    try { src = readSrc(SRC(f), mode); } catch (e) { bad.push(`${SRC(f)} が 読めない`); continue; }
+    try { src = readSrc(SRC(f), mode); } catch (e) { if (EXTRA.includes(f)) continue; bad.push(`${SRC(f)} が 読めない`); continue; }
     let r;
     try { r = build(f, src); } catch (e) { bad.push(`${SRC(f)}：${e.message}（コピーは 作らない）`); continue; }
     want = r.text;
@@ -294,4 +296,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { jsComments, cssScan, stripJs, stripCss, sameTokens, FILES };
+module.exports = { jsComments, cssScan, stripJs, stripCss, sameTokens, FILES, EXTRA };

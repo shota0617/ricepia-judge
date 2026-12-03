@@ -8,8 +8,12 @@ const base = process.argv[2] || 'http://localhost:8000/';
 const shots = process.argv[3] || '';
 const EDITIONS = [
   { id: 'anjo', spot: 'anjo-park', far: 'anjo-denpark' },
-  { id: 'hekinan', spot: 'hekinan-oninji', far: 'hekinan-station' },
+  { id: 'hekinan', spot: 'hekinan-oninji', far: 'hekinan-aoi-park' },
   { id: 'okazaki', spot: 'okazaki-park', far: 'okazaki-daijuji' },
+  // 2026-12-03「保留の祭りも入れる」で 足した 会場（たての 画面 だけ）
+  { id: 'hekinan', spot: 'hekinan-station', far: 'hekinan-aoi-park', sizes: [[390, 844]], shot: 'teramachi' },
+  { id: 'hekinan', spot: 'hekinan-cityhall', far: 'hekinan-aoi-park', sizes: [[390, 844]], shot: 'genkissu' },
+  { id: 'okazaki', spot: 'okazaki-castle', far: 'okazaki-daijuji', sizes: [[390, 844]], shot: 'hanabi' },
 ];
 const SIZES = [[390, 844], [844, 390], [320, 568], [568, 320], [820, 1180]];
 
@@ -26,7 +30,7 @@ async function put(page, id, edition, dx = 0) {
   let n = 0;
   try {
     for (const ed of EDITIONS) {
-      for (const [width, height] of SIZES) {
+      for (const [width, height] of ed.sizes || SIZES) {
         const page = await browser.newPage({ viewport: { width, height }, isMobile: true, hasTouch: true });
         const errors = [];
         page.on('pageerror', error => errors.push(error.message));
@@ -70,7 +74,7 @@ async function put(page, id, edition, dx = 0) {
         assert.ok(Math.abs(rate1 - rate0) <= 2, `速さが 変わった ${rate0} → ${rate1}`);
         const painted = await page.evaluate(id => { const c = document.getElementById(id + 'Matsuri'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let k = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) k++; return k; }, ed.id);
         assert.ok(painted > 200, '絵が かかれて いない');
-        if (shots && width === 390) await page.screenshot({ path: `${shots}/matsuri-${ed.id}.png` });
+        if (shots && width === 390) await page.screenshot({ path: `${shots}/matsuri-${ed.id}${ed.shot ? '-' + ed.shot : ''}.png` });
 
         // 🔇 で 止まり、読みこみ直しても 止まった まま
         await page.locator('#bgmToggle').tap();
@@ -83,7 +87,7 @@ async function put(page, id, edition, dx = 0) {
         assert.deepEqual(errors, []);
         await page.close();
         n++;
-        console.log(`OK ${ed.id} ${width}x${height} きざみ/2秒 ${rate0}→${rate1}`);
+        console.log(`OK ${ed.id} ${ed.spot} ${width}x${height} きざみ/2秒 ${rate0}→${rate1}`);
       }
     }
     console.log(`${n} 通り 通った`);

@@ -94,14 +94,14 @@ process.stdout.write(JSON.stringify({ small, wide, huge }));
 """)
         for s in (got["small"], got["wide"], got["huge"]):
             assert s["w"] == s["h"]   # 写真は正方形のまま（ゆがめない）
-        assert got["small"]["w"] <= 1170 * 0.45 + 1e-9
-        assert got["wide"]["h"] <= 1170 * 0.6 + 1e-9
-        assert got["huge"]["w"] <= 4000 * 0.45 + 1e-9 and got["huge"]["h"] <= 3000 * 0.6 + 1e-9
+        assert got["small"]["w"] <= 1170 * 0.55 + 1e-9
+        assert got["wide"]["h"] <= 1170 * 0.68 + 1e-9
+        assert got["huge"]["w"] <= 4000 * 0.55 + 1e-9 and got["huge"]["h"] <= 3000 * 0.68 + 1e-9
 
     def test_photo_size_keeps_extra_large_on_big_screens(self):
-        # 画面が広ければ、これまでどおり特大（マス 6.8個分）。上限は「覆うとき」だけ効く
+        # 画面が広ければ、これまでどおり特大（マス 8.5個分）。上限は「覆うとき」だけ効く
         got = _photo_map("""
 const s = M.photoPx(100, 1, 1, 4000, 3000);
 process.stdout.write(JSON.stringify(s));
 """)
-        assert got["w"] == 100 * 6.8
+        assert got["w"] == 100 * 8.5

@@ -102,8 +102,8 @@ def test_only_the_nearest_photo_is_shown_like_the_nishio_edition(result):
     assert one["none"] == [None, None]
     for shared, nishio in one["sizes"]:
         assert shared == nishio and shared["w"] == shared["h"], "大きさの 上限（はば 45%・高さ 60%）が 西尾版と ちがう"
-    assert one["sizes"][1][0]["w"] == pytest.approx(16 * 6.8 * 2), "ふつうの 画面では マス 6.8個分"
-    assert one["sizes"][2][0]["w"] == pytest.approx(320 * 0.45), "せまい 画面では はばの 45% まで"
+    assert one["sizes"][1][0]["w"] == pytest.approx(16 * 8.5 * 2), "ふつうの 画面では マス 8.5個分"
+    assert one["sizes"][2][0]["w"] == pytest.approx(320 * 0.55), "せまい 画面では はばの 55% まで"
     overlay = (ROOT / SHARED).read_text(encoding="utf-8")
     frame = overlay[overlay.index("function frame()"):]
     assert frame.count("ctx.drawImage(") == 1 and "nearestPin(ready" in frame, "1こまに 描く 写真は 1枚"

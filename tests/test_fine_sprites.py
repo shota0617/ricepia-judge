@@ -6,7 +6,17 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PIX = (ROOT / "nishio-go" / "pixel.js").read_text(encoding="utf-8")
+def _with_landmark_art(pixel):
+    """名所の 絵は nishio-go/landmark-art.js に 分けた（2026-12-03）。pixel.js が nsgLandmarkArt(…) を 呼ぶ 行に 絵の 中身を もどした 形で 読む（絵は もとの 場所に ある もの と して 確かめる）"""
+    art = (ROOT / "nishio-go" / "landmark-art.js").read_text(encoding="utf-8")
+    head = art.index("\n", art.index("function nsgLandmarkArt(")) + 1
+    body = art[head:art.rindex("\n}\n")]
+    call = pixel.index("if (typeof nsgLandmarkArt === 'function') nsgLandmarkArt(")
+    assert pixel.count("nsgLandmarkArt(") == 1, "呼ぶ のは 1回 だけ"
+    return pixel[:call] + body + pixel[pixel.index("\n", call):]
+
+
+PIX = _with_landmark_art((ROOT / "nishio-go" / "pixel.js").read_text(encoding="utf-8"))
 FINE = ["atsuikeHachiman", "tomboloHigata", "takakuraTengu", "terabeBeach", "bentenSalon", "ikimonoSato", "nakahataOmanto",
         "nishioCastle", "iwaseBunko", "konoeTei", "nishioStation", "konrenji", "cityhall", "sakanaHiroba", "kiraYoshida", "daibutsu", "kurokabe", "ohirune", "kamome",
         "chaen", "shokoso", "ibunJinja", "wakuwaku", "glassMuseum", "michinoeki", "isshikiSuwa", "isshikiPort",

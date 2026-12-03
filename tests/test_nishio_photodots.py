@@ -125,7 +125,7 @@ const pins = M.matchAll(J('photodots.json'), J('spots.json'), J('osm-spots.json'
 @pytest.mark.skipif(shutil.which("node") is None, reason="node が 無い")
 def test_map_shows_at_most_four_extra_large_photos_per_place():
     # 1か所に 何十枚も 積むと 道と まわりの 名所を かくす（吉良吉田駅 21枚で 7段）。地図に 出すのは 1か所 4枚（2列×2段）まで。
-    # 写真は 特大（マス 6.8個分。店主「小さすぎるので 特大に 配置」2026-12-01）
+    # 写真は 特大（マス 8.5個分。店主「一目でわかるドット絵に・大きく」2026-12-02/03で さらに拡大）
     # 照合の 結果（配置の 控え）は 変えない
     got = _layout("""
 const key = p => p.lat.toFixed(4) + ',' + p.lng.toFixed(4);
@@ -139,7 +139,7 @@ process.stdout.write(JSON.stringify({ max: M.STACK_MAX, places: Object.keys(all)
     kept = json.loads((ROOT / "tests" / "nishio_photodot_pins.json").read_text(encoding="utf-8"))
     assert got["max"] == 4 and got["over"] == 0 and got["rows"] == 2 and got["cols"] == [-1.5, 1.5]
     source = (EDITION / "photodots.js").read_text(encoding="utf-8")
-    assert "const PHOTO_TILES = 6.8;" in source and "T * PHOTO_TILES * kx" in source
+    assert "const PHOTO_TILES = 8.5;" in source and "T * PHOTO_TILES * kx" in source
     assert got["places"] == got["shownPlaces"], "写真の ある 場所が 地図から 消えた"
     assert got["biggest"] > 4 and got["matched"] == len(kept)
 

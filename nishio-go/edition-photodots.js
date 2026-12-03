@@ -14,7 +14,7 @@
   const parenthetical = /（[^）]*）|\([^)]*\)/g;
 
   const STACK_MAX = 4;
-  const PHOTO_TILES = 6.8;   // 写真の 1枚の 大きさ（マス）。前は 3.4。「小さすぎるので 特大に 配置」（店主 2026-12-01）で 2倍に
+  const PHOTO_TILES = 8.5;   // 写真の 1枚の 大きさ（マス）。前は 6.8。「一目でわかるドット絵に・大きく」（店主 2026-12-02/03）で さらに拡大
   const dayNumber = () => Math.floor((Date.now() + 9 * 3600 * 1000) / 86400000);   // 日本時間の 日の 通し番号
 
   // 絵の ファイル名：フォルダを またぐ 名前（/ や \・先頭の 点）と 絵で ない ものは 使わない。
@@ -87,7 +87,7 @@
     return best;
   }
   // 写真の 描く 大きさ（canvas の px）。マス 6.8個分が 基本。画面を おおわない よう はば 45%・高さ 60% まで（西尾版と 同じ）。正方形の まま
-  const PHOTO_MAX_W = 0.45, PHOTO_MAX_H = 0.6;
+  const PHOTO_MAX_W = 0.55, PHOTO_MAX_H = 0.68;   // 画面を 覆いすぎない 上限（幅 55%・高さ 68%）。スマホでも 写真の 大きさが 効くように 緩めた
   function photoPx(tileSize, scaleX, scaleY, canvasWidth, canvasHeight) {
     const size = Math.min(tileSize * PHOTO_TILES * scaleX, tileSize * PHOTO_TILES * scaleY, canvasWidth * PHOTO_MAX_W, canvasHeight * PHOTO_MAX_H);
     return { w: size, h: size };

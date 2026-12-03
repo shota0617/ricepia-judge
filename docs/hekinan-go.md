@@ -39,3 +39,10 @@
 
 同じ日に、さらに 1か所（光輪寺）を足した。座標は Wikimedia Commons のカテゴリのページに出ている値。出典（検索が返した要約で確かめた。原文は直接は開けていない）：
 - 光輪寺：https://www.city.hekinan.lg.jp/soshiki/kyouiku/bunkazai/bunkazaikakari/1_6/13583.html
+
+## 写真ドットの 重ね描きは 共通の 1本（2026-12-03）
+
+- 地図に 写真を 重ねる コードは `nishio-go/edition-photodots.js` の 1本（安城・碧南・岡崎で 同じ）。`hekinan-go/photodots.js` は 設定（置き場・版の 名前・市の 名前）だけ。
+- 置き場の 決め方：① 写真の `name` が 名所の 名前と ぴったり 同じ（名所 ちょうど 1つ）→ ② 決まらない 写真 だけ、`hekinan-go/photodot-places.json`（`{ "ファイル名": [緯度, 経度] }`。今は 空）の 座標へ。部分一致では 広げない。
+- 座標の 表に 書くのは、出典で 場所を 確かめた 写真 だけ。名前で 決まった 写真は 表が あっても 動かない。
+- 見はり：`tests/test_edition_photodots_shared.py`

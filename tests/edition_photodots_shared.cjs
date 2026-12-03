@@ -55,4 +55,21 @@ out.same = { stackShared: shared.STACK_MAX, stackNishio: nishio.STACK_MAX, tiles
 for (const day of [0, 1, 5, 6, 7, 20000, 20426]) {
   out.same.days.push([day, shared.matchPhotos(six, spots, inPlay, day).map(pin => pin.file), nishio.layoutPins(six, day).map(pin => pin.file)]);
 }
+// 8番：同時に 出すのは いちばん 近い 1枚・大きさの 上限・手本の 指と 札に かぶる 間は 出さない
+const el = (rect, classes, hidden = false) => ({ hidden, getBoundingClientRect: () => ({ left: rect[0], top: rect[1], right: rect[2], bottom: rect[3], width: rect[2] - rect[0], height: rect[3] - rect[1] }), classList: { contains: name => classes.includes(name) } });
+const near = [{ file: 'a', tile: { x: 10, y: 10 }, dx: 0, dy: 0 }, { file: 'b', tile: { x: 10, y: 10 }, dx: 3, dy: 0 }, { file: 'c', tile: { x: 30, y: 10 }, dx: 0, dy: 0 }, { file: 'no-tile' }];
+out.one = shared.nearestPin && {
+  picks: [[9, 10], [14, 10], [25, 10], [1000, 1000]].map(([x, y]) => [shared.nearestPin(near, x, y).file, nishio.nearestPin(near, x, y).file]),
+  none: [shared.nearestPin([], 0, 0), shared.nearestPin(null, 0, 0)],
+  sizes: [[16, 2, 2, 780, 1688], [16, 2, 2, 1688, 780], [40, 1, 1, 320, 568], [8, 3, 3, 2460, 3540]].map(a => [shared.photoPx(...a), nishio.photoPx(...a)]),
+  demo: {
+    none: [shared.demoBox(null), shared.demoBox(el([100, 100, 144, 138], ['first'], true)), shared.demoBox(el([0, 0, 0, 0], ['first']))],
+    plain: shared.demoBox(el([100, 100, 144, 138], [])),
+    below: shared.demoBox(el([100, 100, 144, 138], ['first'])),
+    above: shared.demoBox(el([100, 100, 144, 138], ['first', 'dn'])),
+    right: shared.demoBox(el([100, 100, 144, 138], ['first', 'lr'])),
+    left: shared.demoBox(el([100, 100, 160, 156], ['first', 'big', 'll'])),
+  },
+  overlaps: [shared.overlaps([0, 0, 10, 10], [5, 5, 20, 20]), shared.overlaps([0, 0, 10, 10], [10, 0, 20, 10]), shared.overlaps([0, 0, 10, 10], [0, 11, 10, 20])],
+};
 console.log(JSON.stringify(out));

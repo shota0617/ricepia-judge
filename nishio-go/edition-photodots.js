@@ -74,6 +74,47 @@
     return pins;
   }
 
+  // 同時に 画面へ 出す 写真は、いま いる 所から いちばん 近い 1枚 だけ（西尾版の 店主指示 2026-12-02 と 同じ：大きな 写真が 何枚も 重なって 地図を おおって いた。
+  // 版では はじまりの 駅に 4枚 かたまって、はじめての 行き先の 絵と 輪・「タップ！」の 手本に かぶって いた。2026-12-03 設計の 見直し 8番）。
+  // 積み重ねの ずれ（dx, dy）も 入れた 位置で 選ぶ。置き場（matchPhotos）は 変えない
+  function nearestPin(pins, x, y) {
+    let best = null, bestD2 = Infinity;
+    for (const pin of pins || []) {
+      if (!pin || !pin.tile) continue;
+      const d2 = (pin.tile.x + (pin.dx || 0) - x) ** 2 + (pin.tile.y + (pin.dy || 0) - y) ** 2;
+      if (d2 < bestD2) { bestD2 = d2; best = pin; }
+    }
+    return best;
+  }
+  // 写真の 描く 大きさ（canvas の px）。マス 6.8個分が 基本。画面を おおわない よう はば 45%・高さ 60% まで（西尾版と 同じ）。正方形の まま
+  const PHOTO_MAX_W = 0.45, PHOTO_MAX_H = 0.6;
+  function photoPx(tileSize, scaleX, scaleY, canvasWidth, canvasHeight) {
+    const size = Math.min(tileSize * PHOTO_TILES * scaleX, tileSize * PHOTO_TILES * scaleY, canvasWidth * PHOTO_MAX_W, canvasHeight * PHOTO_MAX_H);
+    return { w: size, h: size };
+  }
+  // 手本の 指（#tapDemo）と「タップ！」の 札の しめる 四角（画面の 点）。出て いなければ null。
+  // 札は CSS の ::after なので、大きさは nishio-go/style.css の #tapDemo.first（ふつう 96×32・大きい 形 146×58）から とる。押す 動きと 輪の ぶん 16px 広げる
+  function demoBox(el) {
+    if (!el || el.hidden) return null;
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height) return null;
+    const box = [r.left - 16, r.top - 16, r.right + 16, r.bottom + 16];
+    const has = name => el.classList.contains(name);
+    if (!has('first')) return box;
+    const label = has('big') ? { w: 146, h: 58, gap: 8, below: 66 } : { w: 96, h: 32, gap: 4, below: 46 };
+    const middle = (r.left + r.right) / 2;
+    if (has('lr')) box[2] = Math.max(box[2], r.right + label.gap + label.w);
+    else if (has('ll')) box[0] = Math.min(box[0], r.left - label.gap - label.w);
+    else {
+      box[0] = Math.min(box[0], middle - label.w / 2);
+      box[2] = Math.max(box[2], middle + label.w / 2);
+      if (has('dn')) box[1] = Math.min(box[1], r.bottom - label.below - label.h);
+      else box[3] = Math.max(box[3], r.top + label.below + label.h);
+    }
+    return box;
+  }
+  const overlaps = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+
   function startOverlay(base, pins, id, directory) {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
@@ -99,29 +140,36 @@
       if (!(tileSize > 2)) return;
       const scaleX = canvas.width / rect.width;
       const scaleY = canvas.height / rect.height;
-      const width = tileSize * PHOTO_TILES * scaleX;
-      const height = tileSize * PHOTO_TILES * scaleY;
+      const { w: width, h: height } = photoPx(tileSize, scaleX, scaleY, canvas.width, canvas.height);
       ctx.imageSmoothingEnabled = false;
 
+      // 近くの 写真の 読みこみ だけ 先に すすめる（出すのは その 中の 1枚）
+      const ready = [];
       for (const pin of pins) {
-        const tile = pin.tile ??= pixel.toTile(pin.lat, pin.lng);
-        const x = tile.x + pin.dx;
-        const y = tile.y + pin.dy;
-        if ((x - roll.x) ** 2 + (y - roll.y) ** 2 > 80 ** 2) continue;
-        const point = pixel.tileToClient(x - 0.5, y - 0.5);
-        const left = (point.x - rect.left) * scaleX - width / 2;
-        const top = (point.y - rect.top) * scaleY - height;
-        const pad = width * 0.05;
-        if (left > canvas.width || left + width < 0 || top > canvas.height || top + height < 0) continue;
+        pin.tile ??= pixel.toTile(pin.lat, pin.lng);
+        if ((pin.tile.x + pin.dx - roll.x) ** 2 + (pin.tile.y + pin.dy - roll.y) ** 2 > 80 ** 2) continue;
         if (!pin.image) {
           pin.image = new Image();
           pin.image.src = fileURL(directory, pin.file);
         }
-        if (!pin.image.complete || !pin.image.naturalWidth) continue;
-        ctx.fillStyle = '#fff';
-        ctx.fillRect(left - pad, top - pad, width + 2 * pad, height + 2 * pad);
-        ctx.drawImage(pin.image, left, top, width, height);
+        if (pin.image.complete && pin.image.naturalWidth) ready.push(pin);
       }
+      const pin = nearestPin(ready, roll.x, roll.y);
+      if (!pin) return;
+      const point = pixel.tileToClient(pin.tile.x + pin.dx - 0.5, pin.tile.y + pin.dy - 0.5);
+      const left = (point.x - rect.left) * scaleX - width / 2;
+      const top = (point.y - rect.top) * scaleY - height;
+      const pad = width * 0.05;
+      if (left > canvas.width || left + width < 0 || top > canvas.height || top + height < 0) return;
+      // 手本の 指と「タップ！」の 札に かぶる 間は 出さない（はじめての 人が 次に 何を するか を かくさない）
+      const demo = demoBox(document.getElementById('tapDemo'));
+      if (demo) {
+        const box = [(demo[0] - rect.left) * scaleX, (demo[1] - rect.top) * scaleY, (demo[2] - rect.left) * scaleX, (demo[3] - rect.top) * scaleY];
+        if (overlaps([left - pad, top - pad, left + width + pad, top + height + pad], box)) return;
+      }
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(left - pad, top - pad, width + 2 * pad, height + 2 * pad);
+      ctx.drawImage(pin.image, left, top, width, height);
     }
     requestAnimationFrame(frame);
   }
@@ -149,7 +197,7 @@
   }
 
   window.nsgEditionPhotoDots = {
-    matchPhotos, safeFile, fileURL, normalize, STACK_MAX, PHOTO_TILES,
+    matchPhotos, safeFile, fileURL, normalize, STACK_MAX, PHOTO_TILES, nearestPin, photoPx, demoBox, overlaps,
     start: config => start(config).catch(() => { /* 写真データを読めなくても、地図はそのまま使える。 */ }),
   };
 })();

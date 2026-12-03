@@ -90,3 +90,32 @@ def test_stack_size_and_rotation_match_the_nishio_edition(result):
     assert same["tilesShared"] == pytest.approx(same["tilesNishio"])
     for day, shared, nishio in same["days"]:
         assert shared == nishio and len(shared) == 4, f"{day}日め"
+
+
+def test_only_the_nearest_photo_is_shown_like_the_nishio_edition(result):
+    # 8番：版の はじまりの 駅に 4枚 かたまって、はじめての 行き先の 絵と 輪・手本に かぶって いた。西尾版（店主指示 2026-12-02）と 同じ 決まりに そろえる
+    one = result["one"]
+    assert one, "いちばん 近い 1枚を 選ぶ 関数が 無い"
+    assert [pick[0] for pick in one["picks"]] == ["a", "b", "c", "c"]
+    for shared, nishio in one["picks"]:
+        assert shared == nishio
+    assert one["none"] == [None, None]
+    for shared, nishio in one["sizes"]:
+        assert shared == nishio and shared["w"] == shared["h"], "大きさの 上限（はば 45%・高さ 60%）が 西尾版と ちがう"
+    assert one["sizes"][1][0]["w"] == pytest.approx(16 * 6.8 * 2), "ふつうの 画面では マス 6.8個分"
+    assert one["sizes"][2][0]["w"] == pytest.approx(320 * 0.45), "せまい 画面では はばの 45% まで"
+    overlay = (ROOT / SHARED).read_text(encoding="utf-8")
+    frame = overlay[overlay.index("function frame()"):]
+    assert frame.count("ctx.drawImage(") == 1 and "nearestPin(ready" in frame, "1こまに 描く 写真は 1枚"
+    assert frame.index("demoBox(") < frame.index("ctx.fillRect("), "手本に かぶるかを 見てから 描く"
+
+
+def test_photo_keeps_clear_of_the_tap_demo(result):
+    demo = result["one"]["demo"]
+    assert demo["none"] == [None, None, None], "出て いない 手本は よけない"
+    assert demo["plain"] == [84, 84, 160, 154], "指 だけ（押す 動きと 輪の ぶん 16px 広げる）"
+    assert demo["below"] == [74, 84, 170, 178], "札は 指の 下（96×32・指の 上から 46px 下）"
+    assert demo["above"] == [74, 60, 170, 154], "さかさの 指：札は 上"
+    assert demo["right"] == [84, 84, 244, 154], "札は 右よこ"
+    assert demo["left"] == [-54, 84, 176, 172], "大きい 形：札（146×58）は 左よこ"
+    assert result["one"]["overlaps"] == [True, False, False]

@@ -88,7 +88,7 @@ def test_festival_table_has_sources_and_points_at_one_real_spot():
 
 def test_art_is_small_pixel_art_without_unknown_colours():
     out = node("const { M } = load('anjo'); process.stdout.write(JSON.stringify({ art: M.ART, pal: Object.keys(M.PAL) }));")
-    assert set(out["art"]) == {"tanabata", "sakura", "shobu"}
+    assert set(out["art"]) == {"tanabata", "sakura", "shobu", "hanabi", "chochin", "taiko"}
     for kind, rows in out["art"].items():
         assert len(rows) == 12 and all(len(r) == 12 for r in rows), kind
         used = set("".join(rows)) - {"."}
@@ -145,3 +145,21 @@ process.stdout.write(JSON.stringify([L.festival('花しょうぶまつり', '5�
         game = (ROOT / f"{edition}-go/game.js").read_text(encoding="utf-8")
         assert "LINES.festivalNow(" in game and "LINES.festivalHere(" in game and "say(id)" in game
         assert not re.search(r"textContent = [`'][^`']*[ぁ-ん]", game)
+
+
+def test_held_festivals_are_placed_after_the_operator_said_so():
+    # 運営者 2026-12-03「保留の祭りも入れる」。出典が 見つからない 大浜の 秋の まつり だけ は 入れない（保留の まま）
+    want = {"hekinan": {"shobu": "hekinan-oninji", "teramachi": "hekinan-station", "genkissu": "hekinan-cityhall"},
+            "okazaki": {"sakura": "okazaki-park", "hanabi": "okazaki-castle"},
+            "anjo": {"tanabata": "anjo-station", "sakura": "anjo-park"}}
+    for edition, expected in want.items():
+        data = node(f"const {{ data }} = load('{edition}'); process.stdout.write(JSON.stringify(data));")
+        assert {f["id"]: f["spot"] for f in data["list"]} == expected, edition
+        urls = " ".join(s["url"] for s in data["sources"])
+        assert len(data["sources"]) >= len({f["id"] for f in data["list"]}) - (1 if edition == "hekinan" else 0) or edition == "anjo"
+        if edition == "hekinan":
+            assert "/1795" in urls and "/1356" in urls
+        if edition == "okazaki":
+            assert "/1602" in urls
+    text = (ROOT / "hekinan-go/matsuri.js").read_text(encoding="utf-8")
+    assert "保留" in text and "秋の まつり" in text

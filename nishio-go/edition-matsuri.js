@@ -74,6 +74,51 @@
       '.gG.gG..Gg..',
       '.GG.GG..GG..',
     ],
+    // 花火
+    hanabi: [
+      '.....y......',
+      '..r..y..b...',
+      '...r.y.b....',
+      '....ryb.....',
+      '.yyyywyyyy..',
+      '....boy.....',
+      '...b.o.r....',
+      '..b..o..r...',
+      '.....o......',
+      '............',
+      '.....w......',
+      '.....w......',
+    ],
+    // ちょうちん
+    chochin: [
+      '.....tt.....',
+      '....kkkk....',
+      '...rrrrrr...',
+      '..rryrrrrr..',
+      '..ryyrrrrr..',
+      '..rryrrrrr..',
+      '..rrrrrrrr..',
+      '..rrrrrrrr..',
+      '...rrrrrr...',
+      '....kkkk....',
+      '.....yy.....',
+      '.....yy.....',
+    ],
+    // たいこ
+    taiko: [
+      '............',
+      '..t......t..',
+      '...t....t...',
+      '...wwwwww...',
+      '..wwwwwwww..',
+      '..rrrrrrrr..',
+      '..ryryryry..',
+      '..rrrrrrrr..',
+      '..wwwwwwww..',
+      '...wwwwww...',
+      '...t....t...',
+      '..tt....tt..',
+    ],
   };
   function drawArt(ctx, kind, left, top, size) {
     const rows = ART[kind];

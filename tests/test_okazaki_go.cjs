@@ -30,8 +30,8 @@ async function run() {
         shop: NSG_EDITION.shops,
       }));
       assert.deepEqual(initial, {
-        center: [34.956, 137.1585], city: '岡崎市', nishio: false,
-        spots: ['岡崎城', '岡崎公園', '八丁味噌の蔵（カクキュー）', '伊賀八幡宮', '大樹寺', '六所神社'],
+        center: [34.95564, 137.15839], city: '岡崎市', nishio: false,
+        spots: ['岡崎城', '岡崎公園', '八丁味噌の蔵（カクキュー）', '伊賀八幡宮', '大樹寺', '六所神社', '滝山寺', '藤川宿', '東岡崎駅'],
         npcs: 0, shop: false,
       });
       assert(requests.includes('/nishio-go/min/pixel.js'));

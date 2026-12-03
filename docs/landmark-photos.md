@@ -889,3 +889,11 @@ Googleストリートビューの画像は、Google マップの利用規約で�
 ## 光輪寺
 
 - [Korin-ji hondo ac (1).jpg](https://commons.wikimedia.org/wiki/File:Korin-ji_hondo_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+
+## 名所の 絵の コードの 置き場（2026-12-03・設計の 見直し 6番）
+
+- コードで 描いた 名所の 絵（`spotSprites.<名前> = fineCanvas(…)` など 約 2,700行）は `nishio-go/landmark-art.js` に ある。前は `nishio-go/pixel.js` の まん中に あった。
+- `pixel.js` に のこした もの：名所と 絵の 対応（`LANDMARK_ART`）・写真の 絵の 表（`PHOTO_ART`・`PHOTO_BASE`）・絵の 部品（`fineKit`・`tileRoof`・`spanRows` など）。`tools/make-spot-photos.py` が 書きかえるのは 今まで どおり `pixel.js`。
+- 絵を 足す・直す ときは `landmark-art.js` を 変えて、`node tools/strip-nishio.js` で 配る 用の コピー（`nishio-go/min/landmark-art.js`）を 作り直す。
+- 絵の 中で `pixel.js` の 新しい 部品を 使う ときは、`landmark-art.js` の 受けとる 名前と `pixel.js` の 渡す 名前の 両方に 足す（`tests/test_landmark_art_split.py` が そろって いるかを 見る）。
+

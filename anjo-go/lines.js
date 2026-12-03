@@ -20,6 +20,10 @@ window.ANJO_LINES = Object.freeze({
     'きょうも へいわだのん',
     'だれとも きそわんで ええじゃん。のんびり いこまい',
   ]),
+  // おまつり（名前と 時期は anjo-go/matsuri.js の 出典つきの 表から 入る。ここは 言い回し だけ）
+  festival: (name, when) => `${name}は ${when}だでね。たのしみだのん`,
+  festivalNow: name => `今月は ${name}が あるじゃん。にぎやかだのん`,
+  festivalHere: (name, when) => `ここは ${name}の 会場だでね。${when}に やっとるじゃん`,
   howto: Object.freeze([
     'スマホを かたむけるか、いきたい ほうを タップ しりん',
     'キーボードなら 矢印キーで ころがるでね',

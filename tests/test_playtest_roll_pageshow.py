@@ -1,4 +1,4 @@
-"""rollNoDemo（開いて すぐ 傾ける 確かめ）は、pageshow の あとから 傾きを 送る。
+"""rollNoDemo（開いて すぐ 傾ける 確かめ）は、傾きを 少しずつ ふやして 送る。
 
 ゲームは pageshow で 傾きの 基準を 取りなおす（nishio-go/pixel.js の tiltPause）。
 お米が pageshow の 直前に 出ると、「まっすぐ」を 送った 直後に 基準が 消え、
@@ -7,6 +7,7 @@
 import re
 from pathlib import Path
 
+PIXEL = (Path(__file__).resolve().parent.parent / "nishio-go" / "pixel.js").read_text(encoding="utf-8")
 SRC = (Path(__file__).resolve().parent.parent / "tools" / "playtest.js").read_text(encoding="utf-8")
 
 
@@ -16,14 +17,19 @@ def _init():
     return m.group(0)
 
 
-def test_pageshow_is_recorded():
-    assert re.search(r"addEventListener\('pageshow',\s*\(\)\s*=>\s*\{\s*T\.shown = true;", _init())
+def test_tilt_ramps_in_small_steps():
+    """傾きは 0度から 2度ずつ（基準を もどす 幅 4度 より 小さく）ふやす。いきなり 8度を 送らない。"""
+    src = _init()
+    assert "ev(tilt, 40 + tilt)" not in src, "0度→8度 と とばさない"
+    m = re.search(r"k = Math\.min\(tilt, k \+ (\d+)\); ev\(k, 40 \+ k\);", src)
+    assert m, "少しずつ ふやす 形が 見つからない"
+    keep = re.search(r"const TILT_KEEP_DEG = (\d+)", PIXEL)
+    assert keep and int(m.group(1)) < int(keep.group(1))
 
 
-def test_tilt_waits_for_pageshow():
-    m = re.search(r"if \(T\.rice == null && P\.roll\.x !== null([^)]*\)*?)\) \{ T\.rice = now;", _init())
-    assert m, "お米が 出た 時刻を 取る 行が 見つからない"
-    assert "!tilt || T.shown" in m.group(1), "傾ける ときは pageshow を 待つ"
+def test_tilt_starts_with_rice():
+    """お米が 出たら すぐ 傾けはじめる（待って いる 間に 手本が 先に 出ない ように）。"""
+    assert "if (T.rice == null && P.roll.x !== null) { T.rice = now; if (tilt) {" in _init()
 
 
 def test_roll_check_not_loosened():

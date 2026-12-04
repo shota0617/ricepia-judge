@@ -1265,10 +1265,11 @@ async function cycle210Checks(browser, R) {
     await v.page.addInitScript(tilt => {
       if (!sessionStorage.getItem('__c210')) { sessionStorage.setItem('__c210', '1'); for (const k of ['nsg_auto', 'nsg_roll', 'nsg_roll_v2', 'nsg_view', 'nsg_world_on', 'nsg_koro', 'nsg_kome_talk']) localStorage.removeItem(k); }
       const T = window.__c210 = { bad: 0, vmax: 0 }, ev = (g, b) => window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: b, gamma: g }));
+      window.addEventListener('pageshow', () => { T.shown = true; });   // ゲームは pageshow で 傾きの 基準を 取りなおす（pixel.js の tiltPause）。その 前に「まっすぐ」を 送ると、あとの 8度が「まっすぐ」に なって 転がらない
       setInterval(() => { try {   // 開いて からの 時刻（ms）：お米が 出た・道すじが できた・手本が 見えた
         const P = window.nishioPixel; if (!P) return;
         const now = performance.now(), on = P.tapDemo.on, v = P.roll.v || 0;
-        if (T.rice == null && P.roll.x !== null) { T.rice = now; if (tilt) { for (let i = 0; i < 4; i++) ev(0, 40); T.tiv = setInterval(() => ev(tilt, 40 + tilt), 30); } }   // 開いて すぐ 傾ける
+        if (T.rice == null && P.roll.x !== null && (!tilt || T.shown)) { T.rice = now; if (tilt) { for (let i = 0; i < 4; i++) ev(0, 40); T.tiv = setInterval(() => ev(tilt, 40 + tilt), 30); } }   // 開いて すぐ 傾ける（傾ける ときは pageshow の あと から。本物の 端末の 傾きは 数ms で 0度→8度 とは とばない）
         if (T.route == null && P.maze.routePath()) T.route = now;
         if (T.demo == null && on) T.demo = now;
         if (T.rice != null && now - T.rice < 3000) { T.vmax = Math.max(T.vmax, v); if (on && v > 0.2) T.bad++; }

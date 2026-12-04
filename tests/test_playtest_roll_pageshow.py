@@ -1,0 +1,30 @@
+"""rollNoDemo（開いて すぐ 傾ける 確かめ）は、pageshow の あとから 傾きを 送る。
+
+ゲームは pageshow で 傾きの 基準を 取りなおす（nishio-go/pixel.js の tiltPause）。
+お米が pageshow の 直前に 出ると、「まっすぐ」を 送った 直後に 基準が 消え、
+あとの 8度が「まっすぐ」に なって 転がらず、確かめ だけが 落ちて いた。
+"""
+import re
+from pathlib import Path
+
+SRC = (Path(__file__).resolve().parent.parent / "tools" / "playtest.js").read_text(encoding="utf-8")
+
+
+def _init():
+    m = re.search(r"const T = window\.__c210 = \{.*?\}, tilt \|\| 0\);", SRC, re.S)
+    assert m, "__c210 の 初期化が 見つからない"
+    return m.group(0)
+
+
+def test_pageshow_is_recorded():
+    assert re.search(r"addEventListener\('pageshow',\s*\(\)\s*=>\s*\{\s*T\.shown = true;", _init())
+
+
+def test_tilt_waits_for_pageshow():
+    m = re.search(r"if \(T\.rice == null && P\.roll\.x !== null([^)]*\)*?)\) \{ T\.rice = now;", _init())
+    assert m, "お米が 出た 時刻を 取る 行が 見つからない"
+    assert "!tilt || T.shown" in m.group(1), "傾ける ときは pageshow を 待つ"
+
+
+def test_roll_check_not_loosened():
+    assert "ok: t.rice != null && t.vmax >= 1 && t.fresh === false && t.bad === 0" in SRC

@@ -1,5 +1,5 @@
 // にしおさんぽGO の ご当地カード（nishio-go/gotouchi-cards.js）を ブラウザなしで 動かし、
-// カードの一覧と テーマ・モチーフの まとめを JSON で 出す。tests/test_nishio_gotouchi_cards.py が 使う
+// カードの一覧と テーマの まとめを JSON で 出す。tests/test_nishio_gotouchi_cards.py が 使う
 //   node tests/nishio_gotouchi_cards.cjs
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const dir = path.join(__dirname, '..', 'nishio-go');
@@ -22,38 +22,12 @@ const pins = M.matchAll(list, J('spots.json'), J('osm-spots.json'), J('landmarks
 const cards = G.buildCards(list, pins, J('spots.json'));
 const themes = {};
 for (const c of cards) themes[c.theme] = (themes[c.theme] || 0) + 1;
-const motifs = {};
-for (const t of G.THEMES) {
-  const m = G.MOTIFS[t.key];
-  motifs[t.key] = m ? { hatRows: (m.hat || m.frame).length, hatCols: Math.max(...(m.hat || m.frame).map(r => r.length)), belt: !!m.belt, frame: !!m.frame, under: !!m.under, pal: Object.keys(m.pal).length } : null;
-}
-// 変身パーツが 描かれる 大きさ（箱の はば 260 に 対して 塗られた はばの わりあい）と ふちどりの 有無
-const motifPaint = {};
-const motifOutline = {};
-for (const t of G.THEMES) {
-  const rects = [];
-  const stub = { fillStyle: '', fillRect(x, y, w, h) { rects.push([x, y, w, h, this.fillStyle]); } };
-  G.drawMotif(stub, t.key, [0, 0, 260, 240]);
-  if (rects.length) {
-    const px0 = Math.min(...rects.map(r => r[0])), px1 = Math.max(...rects.map(r => r[0] + r[2]));
-    motifPaint[t.key] = { w: (px1 - px0) / 260 };
-  } else motifPaint[t.key] = { w: 0 };
-  motifOutline[t.key] = rects.some(r => r[4] === '#2a2d34');
-}
-// 変身の しゅんかんの はずみ（pop=1.5）で 描いた はば（寺社で 測る）
-const motifPaintPop = {};
-{
-  const rects = [];
-  const stub = { fillStyle: '', fillRect(x, y, w, h) { rects.push([x, y, w, h]); } };
-  G.drawMotif(stub, 'jinja', [0, 0, 260, 240], 1.5);
-  const px0 = Math.min(...rects.map(r => r[0])), px1 = Math.max(...rects.map(r => r[0] + r[2]));
-  motifPaintPop.jinja = { w: (px1 - px0) / 260 };
-}
 const castle = cards.find(c => c.file === 'Nishio-Castle-2_dot.png') || null;
 const placedCards = cards.filter(c => c.placed === true);
 const unplacedCards = cards.filter(c => c.placed !== true);
 process.stdout.write(JSON.stringify({
-  pins: pins.length, cards: cards.length, themes, motifs, motifPaint, motifPaintPop, motifOutline,
+  hasTransform: typeof G.drawMotif === 'function' || !!G.MOTIFS,
+  pins: pins.length, cards: cards.length, themes,
   list: list.length, listFiles: list.map(it => it.file),
   placed: placedCards.length, placedFiles: placedCards.map(c => c.file),
   unplaced: unplacedCards.length,

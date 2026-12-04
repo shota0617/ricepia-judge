@@ -4204,7 +4204,9 @@ function riceFeel(dt, speed) {
     if (speed > 0.6 && roll.h <= 0) {
       if (speed > 1.2 && rollOn && G.demo) { combo.n++; combo.quietT = 0; comboStep(); }   //c82 内側の 記録だけ（音は 変わらない）
       kotoSound(Math.min(1, speed / 5) * g.snd);   // コトンは いつも 同じ
-      roll.sq = Math.max(roll.sq, 0.06 * (KP.kotoSq || 1)); roll.sqx = false;
+      roll.sq = Math.max(roll.sq, ROLL_DYN.kotoSq * (KP.kotoSq || 1)); roll.sqx = false;
+      if (ROLL_DYN.kbMs) { roll.kb = 0.0001; roll.kbA = Math.min(ROLL_DYN.kbMax, speed * ROLL_DYN.kbK); roll.kotoN = (roll.kotoN || 0) + 1; }   // ぽんと はずむ（絵 だけ）
+      if (speed > ROLL_DYN.dustV && roll.last) for (let i = 0; i < ROLL_DYN.dustN && roll.dust.length < 24; i++) roll.dust.push({ x: roll.last.x, y: roll.last.y, t: 0, s: 0.6 + Math.random() * 0.5, vx: (i ? 1 : -1) * (0.5 + Math.random() * 0.6), c: groundBit(g), bit: g.bit && (KOYO || SAKURA) });   // 土ぼこりを ける
       const hopV = KP.hopV || HOP_V;
       if (speed > hopV && (KP.hopEvery === 1 || (n & 1))) { roll.hv = (2.2 + (speed - hopV) * 0.4) * (KP.hopPow || 1); roll.h = 0.001; roll.kind = 'hop'; }   // ぴょん：速いと、2回に1回 とびはねる（転がり方で かわる）
     }
@@ -4221,6 +4223,7 @@ function riceFeel(dt, speed) {
   }
   if (KP.trip && speed > 2 && roll.h <= 0 && Math.random() < KP.trip * dt) { roll.hv = 1.8; roll.h = 0.001; roll.dizzyT = 0.8; kotoSound(0.6, true); }   // すってんころりん：つまずいて ころぶ
   koroTrail(dt, speed);
+  if (roll.kb > 0) { roll.kb += dt; if (roll.kb >= ROLL_DYN.kbMs || speed < 0.3) roll.kb = 0; }   // コトンの はずみ（止まったら すぐ 地面へ）
   squashSpring(roll, dt);   // つぶれの ばね
   if (Math.abs(roll.sq) < 0.002 && Math.abs(roll.sqv) < 0.02) { roll.sq = 0; roll.sqv = 0; }
   roll.shake = Math.max(0, roll.shake - dt * 3);
@@ -5394,6 +5397,14 @@ const TRAFFIC = {   // ok：走れるマス、home：とくに好むマス、spa
   boat: { ok: (x, y) => codeAt(x, y) === C.A, max: 3, speed: 0.8, cars: 1, spawn: openWater },
 };
 const calmMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+// ダイナミックな 転がり（運営者 2026-12-04「米粒の転がり方をダイナミックでインパクトあるように」）：見た目 だけを 大きく する。
+// 速さ・曲がり方・はねる 条件（HOP_V）・当たり判定・時間・音は 変えない。「動きを へらす」設定では 前の おだやかな 見た目の まま。
+//   kotoSq：コトン（半回転）の つぶれ（前は 0.06）　kbMs・kbK・kbMax：コトンの たびに ぽんと はずむ 長さ（秒）・速さ あたりの 高さ・高さの 上限（マス。絵 だけ。roll.h は 変えない）
+//   stV・stK・stMax：進む 向きへの のび（はじまる 速さ・速さ あたり・上限）　dustV・dustN：コトンで 土ぼこりを ける 速さ・数
+const ROLL_DYN = calmMotion ? { kotoSq: 0.06, kbMs: 0, kbK: 0, kbMax: 0, stV: 99, stK: 0, stMax: 0, dustV: 99, dustN: 0 }
+  : { kotoSq: 0.13, kbMs: 0.2, kbK: 0.04, kbMax: 0.16, stV: 1.2, stK: 0.045, stMax: 0.12, dustV: 1.5, dustN: 2 };
+// コトンの はずみ（絵 だけ）：いまの 高さ（マス）。t：コトンから の 秒
+const rollKotoLift = (t, amp) => (t > 0 && t < ROLL_DYN.kbMs ? Math.sin(Math.PI * t / ROLL_DYN.kbMs) * amp : 0);
 let traffic = [], trafficSpawnT = 0;
 function trafficTurn(v, x, y) {   // (x, y) に着いたとき、次に進む向き（進めなければ -1）
   // これまで進んできた向きの平均（heading）に近い向きを選ぶ。ななめの線路や道（マスの階段）でも行ったり来たりしない。
@@ -5960,7 +5971,13 @@ function frame(now) {
       const st = Math.min(0.05 * (KP.stretch || 1), (roll.v - 3.5) * 0.025 * (KP.stretch || 1)), horiz = Math.abs(t1.x - t0.x) >= Math.abs(t1.y - t0.y);
       if (horiz) { sx *= 1 + st; sy *= 1 - st * 0.5; } else { sy *= 1 + st; sx *= 1 - st * 0.5; }
     }
-    const by = sy !== 1 ? ground - low * sy - hop : mid;
+    if (roll.h <= 0 && t0 && t1 && roll.v > ROLL_DYN.stV) {   // ダイナミックな 転がり：進む 向きへ ぐっと のびる（上の ごく わずかな のびに 足す）
+      const st = Math.min(ROLL_DYN.stMax, (roll.v - ROLL_DYN.stV) * ROLL_DYN.stK) * (KP.stretch || 1), horiz = Math.abs(t1.x - t0.x) >= Math.abs(t1.y - t0.y);
+      if (horiz) { sx *= 1 + st; sy *= 1 - st * 0.5; } else { sy *= 1 + st; sx *= 1 - st * 0.5; }
+      roll.dynSt = st;
+    } else roll.dynSt = 0;
+    const kbLift = roll.h <= 0 ? rollKotoLift(roll.kb || 0, roll.kbA || 0) * T : 0;   // コトンの はずみ（絵 だけ。箱 roll.box は 動かさない）
+    const by = (sy !== 1 ? ground - low * sy - hop : mid) - kbLift;
     roll.by = by;   // テスト用（お米の まん中の 高さ。息で かわる）
     const mood = roll.drawn = riceMood(now), asleep = riceAsleep();
     const sy0 = sy / ((1 + br) * (1 + tp)), byB = sy0 !== 1 ? ground - low * sy0 - hop : mid;   // サイクル231b：タップの のびで 箱（名所の 絵の 置き場所・町名の 札）が 動かない ように
@@ -11956,6 +11973,7 @@ window.nishioPixel = { get houseCut() { return houseCut; }, giantWashLayout, dra
   demoHitAt: (cx, cy) => demoWinAt(cx, cy),   // テスト用（サイクル209 の 直し）：画面の この 点の タップで 名所・人・当店の 窓が 開くか
   tileToClient: tileClient, get tapDemo() { return { on: !!tapDemo.el && !tapDemo.el.hidden, world: !!tapDemo.world, worldMs: DEMO_WORLD_MS, n: tapDemo.n, first: !!tapDemo.el && tapDemo.el.classList.contains('first'), side: tapDemo.side, up: tapDemo.up, walked: tapDemo.walked, tapMs: DEMO_TAP_MS, missT: tapDemo.missT || 0, ahead: DEMO_AHEAD, walks: (q, slop = 0) => tapDemoWalks(q, slop), spot: (first = false) => (mzRt.path && mzRt.path.length > 1 ? tapDemoSpot(mzRt.path, first) : null), phone: !!tapDemo.ph && !tapDemo.ph.hidden, idleMs: DEMO_IDLE_MS, fresh: !!tapDemo.fresh, wait: [!active && 'active', rp.x === null && 'rice', !mazeOn() && 'maze', !howtoEl.hidden && 'howto', mapCovered() && 'covered', !!tapS.goal && 'walking', !(mzRt.path && mzRt.path.length > 1) && 'route'].filter(Boolean) }; }, tiltBtnCfg: TILT_BTN, ensureAround(lat, lng) { const q = toTile(lat, lng); ensureChunk(Math.floor(q.x / CHUNK), Math.floor(q.y / CHUNK)); } };
 window.nishioPixel.routeOf = () => (mazeOn() && mzRt.path ? mzRt.gid || '' : '');   // サイクル236b：めいろの 道すじ（route）が どの 行き先の ものか（game.js の 帯の 灯り）
+window.nishioPixel.rollDyn = () => ({ cfg: { ...ROLL_DYN }, calm: !!calmMotion, kb: roll.kb || 0, kbA: roll.kbA || 0, kotoN: roll.kotoN || 0, st: roll.dynSt || 0, sq: roll.sq, dust: roll.dust.length, lift: (t, amp) => rollKotoLift(t, amp) });   // テスト用：ダイナミックな 転がりの いまの 値
 window.nishioPixel.riceTapUp = () => roll.tapUp || 0;   // サイクル231b：テスト用（タップの のびで お米の 上が 上がった 量・canvas の 点）
 { const rollGet = Object.getOwnPropertyDescriptor(window.nishioPixel, 'roll').get; Object.defineProperty(window.nishioPixel, 'roll', { configurable: true, enumerable: true, get() { const r = rollGet(), ra = rp.x === null ? '' : rollAreaAt(rp.x, rp.y), RSg = window.nishioRollSync; return { ...r, area: ra, feel: RSg && RSg.groundFeel ? RSg.groundFeel(ra) : { crr: 1, lin: 1 }, fps: fpsMeter.fps, shadow: RSg && RSg.shadowStretch ? RSg.shadowStretch(r.v) : 1 }; } }); }   // テスト用：いまの 地区と 地面の感じ（係数）を roll に足す
 })();

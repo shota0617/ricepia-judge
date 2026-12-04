@@ -272,19 +272,20 @@
   }
   // 米粒の 描く範囲（pixel.js の roll.box と 同じ [左,上,右,下]）に 合わせて 追加パーツを 重ねる。
   // 米粒の 絵そのものには 触らない。被り物は 頭の 上に、帯は 胴の 下のほうに 置く
-  function drawMotif(ctx, theme, box) {
+  function drawMotif(ctx, theme, box, pop) {
     const m = MOTIFS[theme];
     if (!m || !box) return false;
     const [x0, y0, x1] = box;
     const w = x1 - x0, u = w / 26;   // roll.box は はば 26u
     const cx = (x0 + x1) / 2;
+    const s = pop && pop > 0 ? pop : 1;   // 変身した しゅんかんの はずみ（1 = ふつうの 大きさ）
     const hat = m.hat, cols = Math.max(...hat.map(r => r.length));
-    const p = (w * 1.02) / cols;   // 被り物の はばは 米粒の はばと 同じくらい（2026-12-04 店主指示「大きく変身」）
+    const p = (w * 1.35 * s) / cols;   // 被り物の はばは 米粒より 大きく はみ出す（2026-12-04 店主指示「大きく変身」「もっとインパクトを」）
     const hatW = cols * p, hatH = hat.length * p;
     drawGrid(ctx, hat, m.pal, cx - hatW / 2, y0 + 5 * u - hatH, p);
     if (m.belt) {
       const brows = m.belt, bcols = Math.max(...brows.map(r => r.length));
-      const bp = (w * 1.0) / bcols;
+      const bp = (w * 1.15 * s) / bcols;
       drawGrid(ctx, brows, m.beltPal, cx - (bcols * bp) / 2, y0 + 24.5 * u, bp);
     }
     return true;
@@ -349,6 +350,7 @@
       }
       return imgs.get(file);
     };
+    let motifPopT0 = 0;   // 変身が 変わった しゅんかんの 時刻（パーツの はずみ用・保存は しない）
     function collect(P) {
       const roll = P.roll;
       const hits = [];
@@ -361,7 +363,9 @@
       if (!hits.length) return;
       hits.sort((a, b) => a[0] - b[0]);
       for (const [, c] of hits) gotSet.add(c.file);
-      st.theme = hits[0][1].theme;   // いちばん 近かった カードの 姿に なる
+      const newTheme = hits[0][1].theme;   // いちばん 近かった カードの 姿に なる
+      if (newTheme !== st.theme) motifPopT0 = performance.now();   // 姿が 変わったら パーツを はずませる
+      st.theme = newTheme;
       saveState();
       paintCount();
       if (typeof P.floatText === 'function') { try { P.floatText(hits.length > 1 ? '🎴 +' + hits.length : '🎴 カード GET！'); } catch (e) { /* noop */ } }
@@ -411,7 +415,11 @@
           ctx.fillRect(x0 + pad, y0 + h - pad * 1.7, w - pad * 2, pad * 0.8);
         }
         // 米粒への 追加パーツ：いまの テーマが あれば、米粒の 描く範囲に 合わせて 重ねる（米粒の 絵は pixel.js の まま）
-        if (st.theme && P.riceBox) drawMotif(ctx, st.theme, P.riceBox);
+        if (st.theme && P.riceBox) {
+          const pdt = performance.now() - motifPopT0;
+          const pop = pdt >= 0 && pdt < 480 ? 1 + 0.4 * Math.sin(Math.PI * pdt / 480) : 1;   // 変身の しゅんかんだけ ぽんっと はずむ（流れは 止めない）
+          drawMotif(ctx, st.theme, P.riceBox, pop);
+        }
       } catch (e) { /* 重ね描きで失敗しても ゲームは止めない */ }
     }
     requestAnimationFrame(frame);
@@ -513,7 +521,7 @@
     const P = window.nishioPixel;
     let ok = false;
     if (P && P.drawRice) { try { ok = P.drawRice(x, 72, 96, 0.1, 0, 'smile'); } catch (e) { ok = false; } }
-    if (ok && st.theme) drawMotif(x, st.theme, [72 - 52, 96 - 60, 72 + 52, 96 + 36]);   // 米粒は 本物の 描き方（drawRice）・パーツだけ 重ねる。大きくなった 被り物が 上に はみ出さないよう 米粒を 下げて 描く
+    if (ok && st.theme) drawMotif(x, st.theme, [72 - 52, 96 - 60, 72 + 52, 96 + 36], 0.8);   // 米粒は 本物の 描き方（drawRice）・パーツだけ 重ねる。小さな 枠に 収まるよう プレビューだけ 少し 小さく
     if (t) t.textContent = st.theme ? 'いまの姿：' + THEME_OF[st.theme].label + 'の かっこう' : 'いまの姿：ふつうのお米';
   }
   function paintDex() {

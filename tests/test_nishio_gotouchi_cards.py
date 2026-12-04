@@ -61,12 +61,19 @@ def test_themes_and_motifs_cover_every_card(result):
 
 
 def test_motifs_are_drawn_big(result):
-    # 店主指示 2026-12-04「大きく変身」: 被り物の はばは 米粒の はばと 同じくらいに 描く
+    # 店主指示 2026-12-04「大きく変身」「もっとインパクトを」: 被り物は 米粒より 大きく はみ出して 描く
     for key in result["themeKeys"]:
         w = result["motifPaint"][key]["w"]
         assert w >= 0.40, f"{key} の 変身パーツが 小さい（はば {w:.2f}）"
-    assert result["motifPaint"]["jinja"]["w"] >= 0.95, "寺社（鳥居が 端から 端まで）で 大きさを 確かめる"
+    assert result["motifPaint"]["jinja"]["w"] >= 1.2, "寺社（鳥居が 端から 端まで）で 大きさを 確かめる"
     assert result["motifPaint"]["castle"]["w"] >= 0.95, "城（石垣の 帯が 端から 端まで）で 大きさを 確かめる"
+
+
+def test_motif_pops_when_transforming(result):
+    # 変身の しゅんかんは パーツが はずんで 大きく 描かれる（pop を 渡すと はばが 広がる）
+    base = result["motifPaint"]["jinja"]["w"]
+    popped = result["motifPaintPop"]["jinja"]["w"]
+    assert popped >= base * 1.4, f"はずみが 効いていない（ふつう {base:.2f} → はずみ {popped:.2f}）"
 
 
 def test_castle_card_is_dam_card_style(result):

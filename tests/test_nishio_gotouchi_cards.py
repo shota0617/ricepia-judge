@@ -60,6 +60,15 @@ def test_themes_and_motifs_cover_every_card(result):
     assert result["motifs"]["castle"]["belt"], "城には 石垣の 帯も ある"
 
 
+def test_motifs_are_drawn_big(result):
+    # 店主指示 2026-12-04「大きく変身」: 被り物の はばは 米粒の はばと 同じくらいに 描く
+    for key in result["themeKeys"]:
+        w = result["motifPaint"][key]["w"]
+        assert w >= 0.40, f"{key} の 変身パーツが 小さい（はば {w:.2f}）"
+    assert result["motifPaint"]["jinja"]["w"] >= 0.95, "寺社（鳥居が 端から 端まで）で 大きさを 確かめる"
+    assert result["motifPaint"]["castle"]["w"] >= 0.95, "城（石垣の 帯が 端から 端まで）で 大きさを 確かめる"
+
+
 def test_castle_card_is_dam_card_style(result):
     c = result["castle"]
     assert c is not None, "西尾城本丸丑寅櫓の カードが ある"

@@ -27,11 +27,22 @@ for (const t of G.THEMES) {
   const m = G.MOTIFS[t.key];
   motifs[t.key] = m ? { hatRows: m.hat.length, hatCols: Math.max(...m.hat.map(r => r.length)), belt: !!m.belt, pal: Object.keys(m.pal).length } : null;
 }
+// 変身パーツが 描かれる 大きさ（箱の はば 260 に 対して 塗られた はばの わりあい）
+const motifPaint = {};
+for (const t of G.THEMES) {
+  const rects = [];
+  const stub = { fillStyle: '', fillRect(x, y, w, h) { rects.push([x, y, w, h]); } };
+  G.drawMotif(stub, t.key, [0, 0, 260, 240]);
+  if (rects.length) {
+    const px0 = Math.min(...rects.map(r => r[0])), px1 = Math.max(...rects.map(r => r[0] + r[2]));
+    motifPaint[t.key] = { w: (px1 - px0) / 260 };
+  } else motifPaint[t.key] = { w: 0 };
+}
 const castle = cards.find(c => c.file === 'Nishio-Castle-2_dot.png') || null;
 const placedCards = cards.filter(c => c.placed === true);
 const unplacedCards = cards.filter(c => c.placed !== true);
 process.stdout.write(JSON.stringify({
-  pins: pins.length, cards: cards.length, themes, motifs,
+  pins: pins.length, cards: cards.length, themes, motifs, motifPaint,
   list: list.length, listFiles: list.map(it => it.file),
   placed: placedCards.length, placedFiles: placedCards.map(c => c.file),
   unplaced: unplacedCards.length,

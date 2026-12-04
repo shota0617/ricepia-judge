@@ -28,8 +28,15 @@ for (const t of G.THEMES) {
   motifs[t.key] = m ? { hatRows: m.hat.length, hatCols: Math.max(...m.hat.map(r => r.length)), belt: !!m.belt, pal: Object.keys(m.pal).length } : null;
 }
 const castle = cards.find(c => c.file === 'Nishio-Castle-2_dot.png') || null;
+const placedCards = cards.filter(c => c.placed === true);
+const unplacedCards = cards.filter(c => c.placed !== true);
 process.stdout.write(JSON.stringify({
   pins: pins.length, cards: cards.length, themes, motifs,
+  list: list.length, listFiles: list.map(it => it.file),
+  placed: placedCards.length, placedFiles: placedCards.map(c => c.file),
+  unplaced: unplacedCards.length,
+  unplacedNoPos: unplacedCards.filter(c => c.lat === null && c.lng === null).length,
+  unplacedSample: unplacedCards.length ? { file: unplacedCards[0].file, disp: unplacedCards[0].disp, theme: unplacedCards[0].theme, lat: unplacedCards[0].lat, placed: unplacedCards[0].placed === true } : null,
   themeKeys: G.THEMES.map(t => t.key),
   castle: castle && { no: castle.no, noLabel: castle.noLabel, disp: castle.disp, theme: castle.theme, furi: G.furiganaOf(castle.disp), back: G.cardBackFields(castle) },
   first: cards.length ? { noLabel: cards[0].noLabel, theme: cards[0].theme } : null,

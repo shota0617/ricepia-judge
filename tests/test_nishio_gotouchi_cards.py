@@ -1,6 +1,8 @@
-"""にしおさんぽGO の ご当地カード（ダムカード様式・店主指示 2026-12-03）。
+"""にしおさんぽGO の ご当地カード（ダムカード様式・店主指示 2026-12-03／対象拡大 2026-12-04）。
 
-- 地図に配置された写真ドット（matchAll で置けた分）ぜんぶが カードになる（配置は 減らさない・動かさない）
+- 登録された写真ドット（photodots.json の全件）ぜんぶが カードになる（配置は 減らさない・動かさない）
+- 地図に配置された分は これまで通り 収集できる。まだ配置されていない分は 座標を持たず、
+  アルバムに 未収集として載るだけ（配置されたら そのまま収集の対象になる）
 - カードには テーマ（城・抹茶・海・寺社・駅・店・食・まち）と、米粒への追加パーツ（モチーフ）が ある
 - 米粒そのものの描画（pixel.js）には 触らない。変身は 追加パーツの 重ね描きだけ
 - ふりがなは 読みが確かな 名所だけに 付く
@@ -27,11 +29,25 @@ def result():
     return json.loads(done.stdout)
 
 
-def test_every_placed_photo_becomes_a_card(result):
-    kept = json.loads((ROOT / "tests" / "nishio_photodot_pins.json").read_text(encoding="utf-8"))
-    assert result["cards"] == result["pins"] == len(kept), "配置された写真ドット ぜんぶが カードになる"
-    assert sorted(result["files"]) == sorted(kept), "カードの 顔ぶれが 配置の 控えと 同じ"
+def test_every_registered_photo_becomes_a_card(result):
+    assert result["cards"] == result["list"], "登録された写真ドット ぜんぶが カードになる"
+    assert sorted(result["files"]) == sorted(result["listFiles"]), "カードの 顔ぶれが 登録の 一覧と 同じ"
     assert result["nos"] == list(range(1, result["cards"] + 1)), "番号は No.001 から 連番"
+
+
+def test_placed_cards_match_the_placement_record(result):
+    kept = json.loads((ROOT / "tests" / "nishio_photodot_pins.json").read_text(encoding="utf-8"))
+    assert result["placed"] == result["pins"] == len(kept), "配置された分は これまで通り ぜんぶ カードに 残る"
+    assert sorted(result["placedFiles"]) == sorted(kept), "配置ぶんの 顔ぶれが 配置の 控えと 同じ"
+
+
+def test_unplaced_cards_are_listed_without_a_position(result):
+    assert result["unplaced"] == result["list"] - result["pins"], "未配置ぶんも カードに 載る"
+    assert result["unplaced"] > 0, "未配置の カードが ある前提の テスト"
+    assert result["unplacedNoPos"] == result["unplaced"], "未配置の カードは 座標を持たない（地図で 収集できない）"
+    s = result["unplacedSample"]
+    assert s is not None and s["lat"] is None and s["placed"] is False
+    assert s["theme"] in result["themeKeys"] and s["disp"], "未配置でも テーマと 表示名は 付く"
 
 
 def test_themes_and_motifs_cover_every_card(result):

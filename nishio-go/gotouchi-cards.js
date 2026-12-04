@@ -1,5 +1,7 @@
 // にしおさんぽGO：ご当地カード（ダムカードの様式）
-// ・地図に配置された写真ドット（photodots.js の matchAll で置けた分）ぜんぶを、1枚ずつの「ご当地カード」にする追加モジュール。
+// ・登録された写真ドット（photodots.json の全件）を、1枚ずつの「ご当地カード」にする追加モジュール。
+//   地図に配置された分（photodots.js の matchAll で置けた分）は 近づくと収集できる。まだ配置されていない分も
+//   アルバムには 未収集として載り、配置されたら そのまま収集の対象になる（置く場所は ここでは決めない）
 //   既存の写真ドットの配置・表示には一切触らない（カードは その上に重ねる印と、せっていから開くアルバムだけ）
 // ・米粒が カードの所まで転がると そのカードを収集する（localStorage nsg_gotouchi）。知らせは 流れを止めない小さな浮き文字だけ。
 //   モーダル・ポップ・入力ブロックは出さない。競争・順位も無い
@@ -74,10 +76,14 @@
 
   /* ===== カード一覧を 作る（純粋関数） ===== */
   // list：photodots.json（file ごとの 説明）／pins：matchAll の結果（地図に 置けた分）／spotsJ：spots.json
+  // カードは 登録の 全件ぶん作る。配置できた分は lat/lng と placed=true を持ち、地図で 収集できる。
+  // まだ配置されていない分は lat/lng=null・placed=false で、アルバムに 未収集として載るだけ（収集は されない）
   // 並び：テーマの順 → 名前 → ファイル名。番号は No.001 から
   function buildCards(list, pins, spotsJ) {
     const meta = new Map();
     for (const it of list || []) if (it && it.file) meta.set(it.file, it);
+    const pinByFile = new Map();
+    for (const p of pins || []) if (p && p.file) pinByFile.set(p.file, p);
     const spots = spotsJ && Array.isArray(spotsJ.spots) ? spotsJ.spots : [];
     const spotFor = pin => {
       const pc = coreOf(pin.name);
@@ -95,27 +101,39 @@
       return null;
     };
     const cards = [];
-    for (const pin of pins || []) {
-      if (!pin || !pin.file) continue;
-      const it = meta.get(pin.file) || {};
-      const spot = spotFor(pin);
+    const seen = new Set();
+    const addCard = (file, name, it, pin) => {
+      const spot = spotFor({ name });
       // 表示名：名所の 短い 呼び名（match）が 写真の 名前に 含まれていれば それ。無ければ 括弧を 外した 名前
       let disp = '';
       if (spot && Array.isArray(spot.match)) {
-        const pc = coreOf(pin.name);
+        const pc = coreOf(name);
         const hits = spot.match.map(coreOf).filter(a => a && pc.includes(a)).sort((a, b) => a.length - b.length);
         if (hits.length) disp = hits[0];
       }
-      if (!disp) disp = coreOf(pin.name) || pin.name;
+      if (!disp) disp = coreOf(name) || name;
       if (disp.length > 14) disp = disp.slice(0, 14);
-      const theme = themeOf(pin.name, it.category);
+      const theme = themeOf(name, it.category);
       cards.push({
-        file: pin.file, name: pin.name, disp, lat: pin.lat, lng: pin.lng,
+        file, name, disp,
+        lat: pin ? pin.lat : null, lng: pin ? pin.lng : null, placed: !!pin,
         theme, subject: it.subject || '', caption: it.caption || '', category: it.category || '',
         license: it.license || '', artist: it.artist || '', source: it.source || '',
         desc: spot ? (spot.desc || '') : '', area: spot ? (AREA_LABEL[spot.area] || '') : '',
         url: spot ? (spot.url || '') : '',
       });
+    };
+    // 登録の 全件を カードにする（配置できた分には pin の 座標が つく）
+    for (const it of list || []) {
+      if (!it || !it.file || !it.name || seen.has(it.file)) continue;
+      seen.add(it.file);
+      addCard(it.file, it.name, it, pinByFile.get(it.file) || null);
+    }
+    // 一覧に 無い pin が 万一あっても、従来どおり カードにする
+    for (const pin of pins || []) {
+      if (!pin || !pin.file || seen.has(pin.file)) continue;
+      seen.add(pin.file);
+      addCard(pin.file, pin.name, meta.get(pin.file) || {}, pin);
     }
     const order = new Map(THEMES.map((t, i) => [t.key, i]));
     cards.sort((a, b) => (order.get(a.theme) - order.get(b.theme))
@@ -300,10 +318,10 @@
         if (!Array.isArray(list) || !list.length) return;
         let pins = null;
         try { pins = window.nishioPhotoDotsMap.matchAll(list, spotsJ, osmJ, lmJ, placesJ); } catch (e) { pins = null; }
-        if (!pins || !pins.length) return;
+        if (!pins) pins = [];   // 照合が できなくても、カードの一覧（アルバム）は 登録の 全件で 作る
         // 写真ドットの 重ね描き（photodots.js）と 同じ 並べ方で、カードの 置き場所を 決める
         const day = Math.floor((Date.now() + 9 * 3600 * 1000) / 86400000);
-        const laid = window.nishioPhotoDotsMap.layoutPins(pins, day);
+        const laid = pins.length ? window.nishioPhotoDotsMap.layoutPins(pins, day) : [];
         const byFile = new Map(laid.map(p => [p.file, p]));
         cards = buildCards(list, pins, spotsJ).map(c => {
           const p = byFile.get(c.file);
@@ -364,12 +382,12 @@
         const T = Math.abs(b.x - a.x);
         if (!(T > 2)) return;
         const kx = cv.width / r.width, ky = cv.height / r.height;
-        for (const c of cards) if (!c.tile) c.tile = P.toTile(c.lat, c.lng);
+        for (const c of cards) if (!c.tile && typeof c.lat === 'number' && typeof c.lng === 'number') c.tile = P.toTile(c.lat, c.lng);
         collect(P);
         // カードの印：まだの カードだけ、近い順に 少しだけ。濃紺の 額縁に ドット絵を 入れた 小さな カードを、その場所に 立てる
         const near = [];
         for (const c of cards) {
-          if (gotSet.has(c.file)) continue;
+          if (gotSet.has(c.file) || !c.tile) continue;   // まだ配置されていない カードは 地図に 印を 出さない
           const dx = c.tile.x + c.dx - roll.x, dy = c.tile.y + c.dy - roll.y, d2 = dx * dx + dy * dy;
           if (d2 <= MARK_TILES * MARK_TILES) near.push([d2, c]);
         }

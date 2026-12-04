@@ -1265,13 +1265,19 @@ async function cycle210Checks(browser, R) {
     await v.page.addInitScript(tilt => {
       if (!sessionStorage.getItem('__c210')) { sessionStorage.setItem('__c210', '1'); for (const k of ['nsg_auto', 'nsg_roll', 'nsg_roll_v2', 'nsg_view', 'nsg_world_on', 'nsg_koro', 'nsg_kome_talk']) localStorage.removeItem(k); }
       const T = window.__c210 = { bad: 0, vmax: 0 }, ev = (g, b) => window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: b, gamma: g }));
+      let fr = 0; const count = () => { fr++; requestAnimationFrame(count); }; requestAnimationFrame(count);   // かいた こまの 数
       setInterval(() => { try {   // 開いて からの 時刻（ms）：お米が 出た・道すじが できた・手本が 見えた
         const P = window.nishioPixel; if (!P) return;
         const now = performance.now(), on = P.tapDemo.on, v = P.roll.v || 0;
-        if (T.rice == null && P.roll.x !== null) { T.rice = now; if (tilt) { for (let i = 0; i < 4; i++) ev(0, 40); let k = 0; T.tiv = setInterval(() => { k = Math.min(tilt, k + 2); ev(k, 40 + k); }, 30); } }   // 開いて すぐ 傾ける。2度ずつ ふやす：ゲームは pageshow で 傾きの 基準を 取りなおし、前と 4度 以内の 持ち方なら 前の 基準に もどす（pixel.js の tiltPause）。0度→8度 と とぶと、間に pageshow が 入った とき 8度が「まっすぐ」に なって 転がらない（本物の 端末の 傾きは とばない）
+        if (T.rice == null && P.roll.x !== null) { T.rice = now; T.fr0 = fr; if (tilt) { for (let i = 0; i < 4; i++) ev(0, 40); T.k = 0; T.te = now; } }   // 開いて すぐ 傾ける
+        // 傾きは この 見はりの くり返しから 30ms ごとに、0度から 2度ずつ ふやして 送る：
+        //  ・日づけを 固定した ページ（newPage）では、ここで 新しく 作った setInterval が 2秒ほど おくれて 動き出した（見る 3秒の ほとんどが 傾ける 前に すぎた）
+        //  ・ゲームは pageshow で 傾きの 基準を 取りなおし、前と 4度 以内の 持ち方なら 前の 基準に もどす（pixel.js の tiltPause）。0度→8度 と とぶと、間に pageshow が 入った とき 8度が「まっすぐ」に なって 転がらない（本物の 端末の 傾きは とばない）
+        if (T.k != null && now - T.te >= 30) { T.te = now; T.k = Math.min(tilt, T.k + 2); ev(T.k, 40 + T.k); }
         if (T.route == null && P.maze.routePath()) T.route = now;
         if (T.demo == null && on) T.demo = now;
-        if (T.rice != null && now - T.rice < 3000) { T.vmax = Math.max(T.vmax, v); if (on && v > 0.2) T.bad++; }
+        // 見る 間：お米が 出て 3秒、または 30こま の 長い ほう（この 作業場では 絵が 1秒に 1〜5こま しか 進まない 回が あり、3秒 では 傾きが 効く 前に 終わった。こまが 速い 端末では これまでどおり 3秒）
+        if (T.rice != null && !T.done) { if (now - T.rice < 3000 || fr - T.fr0 < 30) { T.vmax = Math.max(T.vmax, v); if (on && v > 0.2) T.bad++; } else T.done = true; }
       } catch (e) {} }, 10);
     }, tilt || 0);
     await v.page.goto(URL);
@@ -1303,9 +1309,10 @@ async function cycle210Checks(browser, R) {
     try {
       v = await open({ width: 390, height: 844 }, 8);
       await v.page.waitForTimeout(500);
-      await v.page.waitForFunction(() => window.__c210 && window.__c210.rice != null && performance.now() - window.__c210.rice > 3000, null, { timeout: 12000 }).catch(() => {});
+      await v.page.waitForFunction(() => window.__c210 && window.__c210.done === true, null, { timeout: 60000 }).catch(() => {});
       const t = await times(v.page);
-      out.rollNoDemo = { ...t, ok: t.rice != null && t.vmax >= 1 && t.fresh === false && t.bad === 0 };   // かならず 見る：本当に 転がった（速さ 1マス/秒 以上・傾きが 効いた）・はじめての 形（fresh）では なくなった・転がって いる 間に 手本なし（PR #1136 の 指摘：前は 傾きが 効かない・fresh の ない ファイルでも 通った）
+      t.done = await v.page.evaluate(() => window.__c210.done === true);
+      out.rollNoDemo = { ...t, ok: t.done && t.rice != null && t.vmax >= 1 && t.fresh === false && t.bad === 0 };   // かならず 見る：本当に 転がった（速さ 1マス/秒 以上・傾きが 効いた）・はじめての 形（fresh）では なくなった・転がって いる 間に 手本なし（PR #1136 の 指摘：前は 傾きが 効かない・fresh の ない ファイルでも 通った）
     } catch (e) { fail(['rollNoDemo'], e); } finally { if (v) { R.errors.push(...v.errors); await v.ctx.close(); } }
   }
   return out;

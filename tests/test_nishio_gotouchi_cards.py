@@ -69,6 +69,12 @@ def test_motifs_are_drawn_big(result):
     assert result["motifPaint"]["castle"]["w"] >= 0.95, "城（石垣の 帯が 端から 端まで）で 大きさを 確かめる"
 
 
+def test_motifs_have_dark_outline(result):
+    # 店主指示 2026-12-04「わかりやすく」: 全テーマの パーツに 暗い ふちどりが ある（白い 米粒の 上でも 形が はっきりする）
+    for key in result["themeKeys"]:
+        assert result["motifOutline"][key], f"{key} の 変身パーツに ふちどりが 無い"
+
+
 def test_motif_pops_when_transforming(result):
     # 変身の しゅんかんは パーツが はずんで 大きく 描かれる（pop を 渡すと はばが 広がる）
     base = result["motifPaint"]["jinja"]["w"]

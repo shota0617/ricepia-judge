@@ -57,7 +57,14 @@ def test_themes_and_motifs_cover_every_card(result):
     for key in result["themeKeys"]:
         m = result["motifs"][key]
         assert m and m["hatRows"] >= 4 and m["hatCols"] >= 10 and m["pal"] >= 1, f"{key} の 追加パーツが ある"
-    assert result["motifs"]["castle"]["belt"], "城には 石垣の 帯も ある"
+    assert result["motifs"]["castle"]["under"], "城には 石垣の 土台も ある"
+
+
+def test_motifs_are_bold(result):
+    # 店主指示 2026-12-04「もっと大胆に」: 全テーマに 頭の 上だけ でない パーツ（体を 囲む 枠・足もとの 土台）も ある
+    for key in result["themeKeys"]:
+        m = result["motifs"][key]
+        assert m["frame"] or m["under"] or m["belt"], f"{key} の 変身が 頭の 上だけに なっている"
 
 
 def test_motifs_are_drawn_big(result):

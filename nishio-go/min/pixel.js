@@ -4204,7 +4204,9 @@ function riceFeel(dt, speed) {
     if (speed > 0.6 && roll.h <= 0) {
       if (speed > 1.2 && rollOn && G.demo) { combo.n++; combo.quietT = 0; comboStep(); }
       kotoSound(Math.min(1, speed / 5) * g.snd);
-      roll.sq = Math.max(roll.sq, 0.06 * (KP.kotoSq || 1)); roll.sqx = false;
+      roll.sq = Math.max(roll.sq, ROLL_DYN.kotoSq * (KP.kotoSq || 1)); roll.sqx = false;
+      if (ROLL_DYN.kbMs) { roll.kb = 0.0001; roll.kbA = Math.min(ROLL_DYN.kbMax, speed * ROLL_DYN.kbK); roll.kotoN = (roll.kotoN || 0) + 1; }
+      if (speed > ROLL_DYN.dustV && roll.last) for (let i = 0; i < ROLL_DYN.dustN && roll.dust.length < 24; i++) roll.dust.push({ x: roll.last.x, y: roll.last.y, t: 0, s: 0.6 + Math.random() * 0.5, vx: (i ? 1 : -1) * (0.5 + Math.random() * 0.6), c: groundBit(g), bit: g.bit && (KOYO || SAKURA) });
       const hopV = KP.hopV || HOP_V;
       if (speed > hopV && (KP.hopEvery === 1 || (n & 1))) { roll.hv = (2.2 + (speed - hopV) * 0.4) * (KP.hopPow || 1); roll.h = 0.001; roll.kind = 'hop'; }
     }
@@ -4221,6 +4223,7 @@ function riceFeel(dt, speed) {
   }
   if (KP.trip && speed > 2 && roll.h <= 0 && Math.random() < KP.trip * dt) { roll.hv = 1.8; roll.h = 0.001; roll.dizzyT = 0.8; kotoSound(0.6, true); }
   koroTrail(dt, speed);
+  if (roll.kb > 0) { roll.kb += dt; if (roll.kb >= ROLL_DYN.kbMs || speed < 0.3) roll.kb = 0; }
   squashSpring(roll, dt);
   if (Math.abs(roll.sq) < 0.002 && Math.abs(roll.sqv) < 0.02) { roll.sq = 0; roll.sqv = 0; }
   roll.shake = Math.max(0, roll.shake - dt * 3);
@@ -5394,6 +5397,14 @@ const TRAFFIC = {
   boat: { ok: (x, y) => codeAt(x, y) === C.A, max: 3, speed: 0.8, cars: 1, spawn: openWater },
 };
 const calmMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+
+
+
+const ROLL_DYN = calmMotion ? { kotoSq: 0.06, kbMs: 0, kbK: 0, kbMax: 0, stV: 99, stK: 0, stMax: 0, dustV: 99, dustN: 0 }
+  : { kotoSq: 0.13, kbMs: 0.2, kbK: 0.04, kbMax: 0.16, stV: 1.2, stK: 0.045, stMax: 0.12, dustV: 1.5, dustN: 2 };
+
+const rollKotoLift = (t, amp) => (t > 0 && t < ROLL_DYN.kbMs ? Math.sin(Math.PI * t / ROLL_DYN.kbMs) * amp : 0);
 let traffic = [], trafficSpawnT = 0;
 function trafficTurn(v, x, y) {
 
@@ -5960,7 +5971,13 @@ function frame(now) {
       const st = Math.min(0.05 * (KP.stretch || 1), (roll.v - 3.5) * 0.025 * (KP.stretch || 1)), horiz = Math.abs(t1.x - t0.x) >= Math.abs(t1.y - t0.y);
       if (horiz) { sx *= 1 + st; sy *= 1 - st * 0.5; } else { sy *= 1 + st; sx *= 1 - st * 0.5; }
     }
-    const by = sy !== 1 ? ground - low * sy - hop : mid;
+    if (roll.h <= 0 && t0 && t1 && roll.v > ROLL_DYN.stV) {
+      const st = Math.min(ROLL_DYN.stMax, (roll.v - ROLL_DYN.stV) * ROLL_DYN.stK) * (KP.stretch || 1), horiz = Math.abs(t1.x - t0.x) >= Math.abs(t1.y - t0.y);
+      if (horiz) { sx *= 1 + st; sy *= 1 - st * 0.5; } else { sy *= 1 + st; sx *= 1 - st * 0.5; }
+      roll.dynSt = st;
+    } else roll.dynSt = 0;
+    const kbLift = roll.h <= 0 ? rollKotoLift(roll.kb || 0, roll.kbA || 0) * T : 0;
+    const by = (sy !== 1 ? ground - low * sy - hop : mid) - kbLift;
     roll.by = by;
     const mood = roll.drawn = riceMood(now), asleep = riceAsleep();
     const sy0 = sy / ((1 + br) * (1 + tp)), byB = sy0 !== 1 ? ground - low * sy0 - hop : mid;
@@ -11956,6 +11973,7 @@ window.nishioPixel = { get houseCut() { return houseCut; }, giantWashLayout, dra
   demoHitAt: (cx, cy) => demoWinAt(cx, cy),
   tileToClient: tileClient, get tapDemo() { return { on: !!tapDemo.el && !tapDemo.el.hidden, world: !!tapDemo.world, worldMs: DEMO_WORLD_MS, n: tapDemo.n, first: !!tapDemo.el && tapDemo.el.classList.contains('first'), side: tapDemo.side, up: tapDemo.up, walked: tapDemo.walked, tapMs: DEMO_TAP_MS, missT: tapDemo.missT || 0, ahead: DEMO_AHEAD, walks: (q, slop = 0) => tapDemoWalks(q, slop), spot: (first = false) => (mzRt.path && mzRt.path.length > 1 ? tapDemoSpot(mzRt.path, first) : null), phone: !!tapDemo.ph && !tapDemo.ph.hidden, idleMs: DEMO_IDLE_MS, fresh: !!tapDemo.fresh, wait: [!active && 'active', rp.x === null && 'rice', !mazeOn() && 'maze', !howtoEl.hidden && 'howto', mapCovered() && 'covered', !!tapS.goal && 'walking', !(mzRt.path && mzRt.path.length > 1) && 'route'].filter(Boolean) }; }, tiltBtnCfg: TILT_BTN, ensureAround(lat, lng) { const q = toTile(lat, lng); ensureChunk(Math.floor(q.x / CHUNK), Math.floor(q.y / CHUNK)); } };
 window.nishioPixel.routeOf = () => (mazeOn() && mzRt.path ? mzRt.gid || '' : '');
+window.nishioPixel.rollDyn = () => ({ cfg: { ...ROLL_DYN }, calm: !!calmMotion, kb: roll.kb || 0, kbA: roll.kbA || 0, kotoN: roll.kotoN || 0, st: roll.dynSt || 0, sq: roll.sq, dust: roll.dust.length, lift: (t, amp) => rollKotoLift(t, amp) });
 window.nishioPixel.riceTapUp = () => roll.tapUp || 0;
 { const rollGet = Object.getOwnPropertyDescriptor(window.nishioPixel, 'roll').get; Object.defineProperty(window.nishioPixel, 'roll', { configurable: true, enumerable: true, get() { const r = rollGet(), ra = rp.x === null ? '' : rollAreaAt(rp.x, rp.y), RSg = window.nishioRollSync; return { ...r, area: ra, feel: RSg && RSg.groundFeel ? RSg.groundFeel(ra) : { crr: 1, lin: 1 }, fps: fpsMeter.fps, shadow: RSg && RSg.shadowStretch ? RSg.shadowStretch(r.v) : 1 }; } }); }
 })();

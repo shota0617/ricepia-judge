@@ -168,11 +168,14 @@
         '..tttttttttttt..',
       ],
       pal: { g: '#e8b830', t: '#3d4c5e', w: '#f2eee2' },
-      belt: [
-        'aaabbbcccddd',
-        'bbcccdddaaab',
+      under: [
+        'aaabbbcccdddaaab',
+        'bbcccdddaaabbbcc',
+        'cccdddaaabbbcccd',
+        'dddaaabbbcccddda',
       ],
-      beltPal: { a: '#8f979e', b: '#767e85', c: '#a7adb3', d: '#99a0a6' },
+      underPal: { a: '#8f979e', b: '#767e85', c: '#a7adb3', d: '#99a0a6' },
+      underW: 1.3,
     },
     matcha: {
       hat: [
@@ -186,6 +189,17 @@
         'GGGGGGGGGGGGGGGG',
       ],
       pal: { b: '#d8b878', G: '#3d7a33' },
+      under: [
+        'CCCCCCCCCCCCCCCC',
+        'GGGGGGGGGGGGGGGG',
+        '.GGGGGGGGGGGGGG.',
+        '..GGGGGGGGGGGG..',
+        '...GGGGGGGGGG...',
+        '....GGGGGGGG....',
+      ],
+      underPal: { C: '#e8dcc0', G: '#3d7a33' },
+      underW: 1.35,
+      underDy: 4,
     },
     sea: {
       hat: [
@@ -198,14 +212,28 @@
         'BBBBBBBBBBBBBBBB',
       ],
       pal: { F: '#ffffff', B: '#1f6fb4' },
+      under: [
+        'WWWWWWWWWWWWWWWW',
+        'BBBBBBBBBBBBBBBB',
+        '.BBBBBBBBBBBBBB.',
+        '..BBBBBBBBBBBB..',
+      ],
+      underPal: { W: '#ffffff', B: '#1f6fb4' },
+      underW: 1.4,
     },
     jinja: {
-      hat: [
+      frame: [
         '.vvvvvvvvvvvvvv.',
         'vvvvvvvvvvvvvvvv',
         '......vvvv......',
         '..vv...vv...vv..',
         '..vv...vv...vv..',
+        '..vv........vv..',
+        '..vv........vv..',
+        '..vv........vv..',
+        '..vv........vv..',
+        '..vv........vv..',
+        '..vv........vv..',
         '..vv........vv..',
         '..vv........vv..',
       ],
@@ -223,6 +251,20 @@
         '...DD......DD...',
       ],
       pal: { W: '#f8f8f8', D: '#22304a' },
+      frame: [
+        '.DD..........DD.',
+        '.DD..........DD.',
+        '.DD..........DD.',
+        '.DD..........DD.',
+        '.DD..........DD.',
+        '.DD..........DD.',
+        '.DD..........DD.',
+        '.DD..........DD.',
+        '.DD..........DD.',
+        '.DD..........DD.',
+        '.DD..........DD.',
+        '.DD..........DD.',
+      ],
     },
     shop: {
       hat: [
@@ -236,6 +278,13 @@
         'NNN.NNNN.NNNN.NN',
       ],
       pal: { b: '#6b4423', N: '#274690', W: '#ffffff' },
+      under: [
+        'BBBBBBBBBBBBBBBB',
+        'BBBBBBBBBBBBBBBB',
+        'DDDDDDDDDDDDDDDD',
+      ],
+      underPal: { B: '#8a5a2b', D: '#6b4423' },
+      underW: 1.3,
     },
     food: {
       hat: [
@@ -249,6 +298,14 @@
         '....owwwwwwwwo...',
       ],
       pal: { o: '#b89b62', w: '#faf6ea', k: '#2b2b2b' },
+      under: [
+        '....WWWWWWWW....',
+        '..WWWWWWWWWWWW..',
+        'WWWWWWWWWWWWWWWW',
+        '.DDDDDDDDDDDDDD.',
+      ],
+      underPal: { W: '#f4f1e6', D: '#8a8f96' },
+      underW: 1.35,
     },
     machi: {
       hat: [
@@ -263,6 +320,14 @@
         '.....GG..GG.....',
       ],
       pal: { P: '#f28bb4', Y: '#ffd94d', G: '#4e8f3a' },
+      under: [
+        'PP..PP..PP..PP..',
+        'BBBBBBBBBBBBBBBB',
+        'BBBBBBBBBBBBBBBB',
+        '.BBBBBBBBBBBBBB.',
+      ],
+      underPal: { P: '#f28bb4', B: '#8a5a2b' },
+      underW: 1.3,
     },
   };
   // 点の 絵を 描く（x,y は 左上・p は 1点の 大きさ）
@@ -296,9 +361,6 @@
     const w = x1 - x0, u = w / 26;   // roll.box は はば 26u
     const cx = (x0 + x1) / 2;
     const s = pop && pop > 0 ? pop : 1;   // 変身した しゅんかんの はずみ（1 = ふつうの 大きさ）
-    const hat = m.hat, cols = Math.max(...hat.map(r => r.length));
-    const p = (w * 1.35 * s) / cols;   // 被り物の はばは 米粒より 大きく はみ出す（2026-12-04 店主指示「大きく変身」「もっとインパクトを」）
-    const hatW = cols * p, hatH = hat.length * p;
     // ふちどり：暗い色で 少し ずらして 先に 描くと、白い 米粒の 上でも パーツの 形が はっきり 見える（店主指示「わかりやすく」）
     const OUT = '#2a2d34';
     const outlined = (rows, pal, gx, gy, cell) => {
@@ -306,11 +368,28 @@
       for (const [ox, oy] of [[-oo, 0], [oo, 0], [0, -oo], [0, oo]]) drawGridMono(ctx, rows, gx + ox, gy + oy, cell, OUT);
       drawGrid(ctx, rows, pal, gx, gy, cell);
     };
-    outlined(hat, m.pal, cx - hatW / 2, y0 + 5 * u - hatH, p);
+    // 足もとの パーツ（茶碗・波・石垣の土台・皿・カウンター・花壇）: 底を 足もとに 合わせて 描く（店主指示「もっと大胆に」）
+    if (m.under) {
+      const urows = m.under, ucols = Math.max(...urows.map(r => r.length));
+      const up = (w * (m.underW || 1.3) * s) / ucols;
+      outlined(urows, m.underPal || m.pal, cx - (ucols * up) / 2, y0 + (33 + (m.underDy || 0)) * u - urows.length * up, up);
+    }
+    // 体を 囲む 枠（鳥居・駅名標の 柱）: 足もとまで 届く 大きさで 描く
+    if (m.frame) {
+      const frows = m.frame, fcols = Math.max(...frows.map(r => r.length));
+      const fp = (w * 1.5 * s) / fcols;
+      outlined(frows, m.pal, cx - (fcols * fp) / 2, y0 + 34 * u - frows.length * fp, fp);
+    }
     if (m.belt) {
       const brows = m.belt, bcols = Math.max(...brows.map(r => r.length));
       const bp = (w * 1.15 * s) / bcols;
       outlined(brows, m.beltPal, cx - (bcols * bp) / 2, y0 + 24.5 * u, bp);
+    }
+    if (m.hat) {
+      const hat = m.hat, cols = Math.max(...hat.map(r => r.length));
+      const p = (w * 1.5 * s) / cols;   // 被り物の はばは 米粒の 1.5倍（店主指示「もっと大胆に」）
+      const hatW = cols * p, hatH = hat.length * p;
+      outlined(hat, m.pal, cx - hatW / 2, y0 + 5 * u - hatH, p);
     }
     return true;
   }
@@ -545,7 +624,7 @@
     const P = window.nishioPixel;
     let ok = false;
     if (P && P.drawRice) { try { ok = P.drawRice(x, 72, 96, 0.1, 0, 'smile'); } catch (e) { ok = false; } }
-    if (ok && st.theme) drawMotif(x, st.theme, [72 - 52, 96 - 60, 72 + 52, 96 + 36], 0.8);   // 米粒は 本物の 描き方（drawRice）・パーツだけ 重ねる。小さな 枠に 収まるよう プレビューだけ 少し 小さく
+    if (ok && st.theme) drawMotif(x, st.theme, [72 - 40, 96 - 60, 72 + 40, 96 + 36], 0.9);   // 米粒は 本物の 描き方（drawRice）・パーツだけ 重ねる。小さな 枠に 足もとの パーツまで 収まるよう プレビューだけ 箱を 細くする
     if (t) t.textContent = st.theme ? 'いまの姿：' + THEME_OF[st.theme].label + 'の かっこう' : 'いまの姿：ふつうのお米';
   }
   function paintDex() {

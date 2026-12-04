@@ -25,7 +25,7 @@ for (const c of cards) themes[c.theme] = (themes[c.theme] || 0) + 1;
 const motifs = {};
 for (const t of G.THEMES) {
   const m = G.MOTIFS[t.key];
-  motifs[t.key] = m ? { hatRows: m.hat.length, hatCols: Math.max(...m.hat.map(r => r.length)), belt: !!m.belt, pal: Object.keys(m.pal).length } : null;
+  motifs[t.key] = m ? { hatRows: (m.hat || m.frame).length, hatCols: Math.max(...(m.hat || m.frame).map(r => r.length)), belt: !!m.belt, frame: !!m.frame, under: !!m.under, pal: Object.keys(m.pal).length } : null;
 }
 // 変身パーツが 描かれる 大きさ（箱の はば 260 に 対して 塗られた はばの わりあい）と ふちどりの 有無
 const motifPaint = {};

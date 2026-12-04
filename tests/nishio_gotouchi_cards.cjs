@@ -38,11 +38,20 @@ for (const t of G.THEMES) {
     motifPaint[t.key] = { w: (px1 - px0) / 260 };
   } else motifPaint[t.key] = { w: 0 };
 }
+// 変身の しゅんかんの はずみ（pop=1.5）で 描いた はば（寺社で 測る）
+const motifPaintPop = {};
+{
+  const rects = [];
+  const stub = { fillStyle: '', fillRect(x, y, w, h) { rects.push([x, y, w, h]); } };
+  G.drawMotif(stub, 'jinja', [0, 0, 260, 240], 1.5);
+  const px0 = Math.min(...rects.map(r => r[0])), px1 = Math.max(...rects.map(r => r[0] + r[2]));
+  motifPaintPop.jinja = { w: (px1 - px0) / 260 };
+}
 const castle = cards.find(c => c.file === 'Nishio-Castle-2_dot.png') || null;
 const placedCards = cards.filter(c => c.placed === true);
 const unplacedCards = cards.filter(c => c.placed !== true);
 process.stdout.write(JSON.stringify({
-  pins: pins.length, cards: cards.length, themes, motifs, motifPaint,
+  pins: pins.length, cards: cards.length, themes, motifs, motifPaint, motifPaintPop,
   list: list.length, listFiles: list.map(it => it.file),
   placed: placedCards.length, placedFiles: placedCards.map(c => c.file),
   unplaced: unplacedCards.length,

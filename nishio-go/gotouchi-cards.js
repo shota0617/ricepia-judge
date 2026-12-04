@@ -172,31 +172,32 @@
         'aaabbbcccddd',
         'bbcccdddaaab',
       ],
-      beltPal: { a: '#b4b9bf', b: '#9fa6ad', c: '#c0c5ca', d: '#aeb4ba' },
+      beltPal: { a: '#8f979e', b: '#767e85', c: '#a7adb3', d: '#99a0a6' },
     },
     matcha: {
       hat: [
-        '......b.b......',
-        '......bbb......',
-        '......b.b......',
-        '.....bbbbb.....',
-        '....ggggggg....',
-        '..ggggggggggg..',
-        '.ggggggggggggg.',
-        'ggggggggggggggg',
+        '......b.b.......',
+        '......bbb.......',
+        '......b.b.......',
+        '.....bbbbb......',
+        '....bbbbbbb.....',
+        '..GGGGGGGGGGG...',
+        '.GGGGGGGGGGGGG..',
+        'GGGGGGGGGGGGGGGG',
       ],
-      pal: { b: '#d8b878', g: '#5f9440' },
+      pal: { b: '#d8b878', G: '#3d7a33' },
     },
     sea: {
       hat: [
-        '.....wwwwww.....',
-        '...wwwwwwwwww...',
-        '..wwwwwwwwwwww..',
-        '.wwwwwwwwwwwwww.',
-        '.nnnnnnnnnnnnnn.',
-        '..bbbbbbbbbbbb..',
+        '......FFFF......',
+        '....FFBBBBFF....',
+        '...FBBBBBBBBF...',
+        '..FBBBBBBBBBBF..',
+        '..BBFFBBBBBBBB..',
+        '.BBBBBBBBBBBBBB.',
+        'BBBBBBBBBBBBBBBB',
       ],
-      pal: { w: '#f6f4ec', n: '#274a78', b: '#3f7fbf' },
+      pal: { F: '#ffffff', B: '#1f6fb4' },
     },
     jinja: {
       hat: [
@@ -212,24 +213,29 @@
     },
     station: {
       hat: [
-        '.....nnnnnn.....',
-        '...nnnnnnnnnn...',
-        '..nnnnnnnnnnnn..',
-        '.nnnnnwwwwnnnnn.',
-        '.gggggggggggggg.',
-        '..nnnnnnnnnnnn..',
+        '.WWWWWWWWWWWWWW.',
+        'WWWWWWWWWWWWWWWW',
+        'WWDDDDDDDDDDDDWW',
+        'WWWWWWWWWWWWWWWW',
+        '.WWWWWWWWWWWWWW.',
+        '...DD......DD...',
+        '...DD......DD...',
+        '...DD......DD...',
       ],
-      pal: { n: '#2c3550', w: '#f6f4ec', g: '#e8b830' },
+      pal: { W: '#f8f8f8', D: '#22304a' },
     },
     shop: {
       hat: [
-        '..wwwwwwwwwwww..',
-        '.wwwwwwwwwwwwww.',
-        '.wwwwrrrrrrwwww.',
-        '.wwwwwwwwwwwwww.',
-        '..wwwwwwwwwwww..',
+        'bbbbbbbbbbbbbbbb',
+        'NNNNNNNNNNNNNNNN',
+        'NNNNNNNWWNNNNNNN',
+        'NNNNNNWWWWNNNNNN',
+        'NNNNNNNWWNNNNNNN',
+        'NNNNNNNNNNNNNNNN',
+        'NNN.NNNN.NNNN.NN',
+        'NNN.NNNN.NNNN.NN',
       ],
-      pal: { w: '#f6f4ec', r: '#cf3b27' },
+      pal: { b: '#6b4423', N: '#274690', W: '#ffffff' },
     },
     food: {
       hat: [
@@ -242,19 +248,21 @@
         '...owwwkkkkwwwo..',
         '....owwwwwwwwo...',
       ],
-      pal: { o: '#c9b995', w: '#faf6ea', k: '#2b2b2b' },
+      pal: { o: '#b89b62', w: '#faf6ea', k: '#2b2b2b' },
     },
     machi: {
       hat: [
-        '....p...p.......',
-        '...ppp.ppp......',
-        '....ppppp.......',
-        '...ppppppp......',
-        '....ppppp.......',
-        '.....g.g........',
-        '....ggg.........',
+        '...PPP...PPP....',
+        '..PPPPPPPPPPP...',
+        '.PPPPPPPPPPPPP..',
+        '.PPPPPYYYPPPPP..',
+        '..PPPPYYYPPPP...',
+        '..PPPPPPPPPPP...',
+        '...PPPPPPPPP....',
+        '.....G...G......',
+        '....GGG.GGG.....',
       ],
-      pal: { p: '#f2a7c3', g: '#5f9440' },
+      pal: { P: '#f28bb4', Y: '#ffd94d', G: '#4e8f3a' },
     },
   };
   // 点の 絵を 描く（x,y は 左上・p は 1点の 大きさ）
@@ -272,6 +280,15 @@
   }
   // 米粒の 描く範囲（pixel.js の roll.box と 同じ [左,上,右,下]）に 合わせて 追加パーツを 重ねる。
   // 米粒の 絵そのものには 触らない。被り物は 頭の 上に、帯は 胴の 下のほうに 置く
+  // 点の 絵を 1色で 描く（ふちどり用）
+  function drawGridMono(ctx, rows, x, y, p, color) {
+    if (!rows) return;
+    ctx.fillStyle = color;
+    for (let r = 0; r < rows.length; r++) {
+      const row = rows[r];
+      for (let c = 0; c < row.length; c++) if (row[c] !== '.') ctx.fillRect(x + c * p, y + r * p, p + 0.5, p + 0.5);
+    }
+  }
   function drawMotif(ctx, theme, box, pop) {
     const m = MOTIFS[theme];
     if (!m || !box) return false;
@@ -282,11 +299,18 @@
     const hat = m.hat, cols = Math.max(...hat.map(r => r.length));
     const p = (w * 1.35 * s) / cols;   // 被り物の はばは 米粒より 大きく はみ出す（2026-12-04 店主指示「大きく変身」「もっとインパクトを」）
     const hatW = cols * p, hatH = hat.length * p;
-    drawGrid(ctx, hat, m.pal, cx - hatW / 2, y0 + 5 * u - hatH, p);
+    // ふちどり：暗い色で 少し ずらして 先に 描くと、白い 米粒の 上でも パーツの 形が はっきり 見える（店主指示「わかりやすく」）
+    const OUT = '#2a2d34';
+    const outlined = (rows, pal, gx, gy, cell) => {
+      const oo = Math.max(1, cell * 0.22);
+      for (const [ox, oy] of [[-oo, 0], [oo, 0], [0, -oo], [0, oo]]) drawGridMono(ctx, rows, gx + ox, gy + oy, cell, OUT);
+      drawGrid(ctx, rows, pal, gx, gy, cell);
+    };
+    outlined(hat, m.pal, cx - hatW / 2, y0 + 5 * u - hatH, p);
     if (m.belt) {
       const brows = m.belt, bcols = Math.max(...brows.map(r => r.length));
       const bp = (w * 1.15 * s) / bcols;
-      drawGrid(ctx, brows, m.beltPal, cx - (bcols * bp) / 2, y0 + 24.5 * u, bp);
+      outlined(brows, m.beltPal, cx - (bcols * bp) / 2, y0 + 24.5 * u, bp);
     }
     return true;
   }

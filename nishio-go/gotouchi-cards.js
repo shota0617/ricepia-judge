@@ -5,8 +5,7 @@
 //   既存の写真ドットの配置・表示には一切触らない（カードは その上に重ねる印と、せっていから開くアルバムだけ）
 // ・米粒が カードの所まで転がると そのカードを収集する（localStorage nsg_gotouchi）。知らせは 流れを止めない小さな浮き文字だけ。
 //   モーダル・ポップ・入力ブロックは出さない。競争・順位も無い
-// ・収集と同時に、米粒の姿に そのカードのテーマの「追加パーツ」（被り物・帯など）を重ねる。
-//   米粒そのものの絵（pixel.js の drawRiceBall）は一切変えない。パーツだけを 別の canvas に描いて重ねる
+// ・変身（カードを あつめると 米粒の姿が 変わる仕組み）は 店主指示 2026-12-04 で 削除した。米粒は いつも そのまま
 // ・カードの様式は ダムカード：表＝濃紺の額縁・左上に黄色の名所名（上に小さなふりがな）・右上にテーマのコード・写真は額縁いっぱい・
 //   右下にテーマの印・左下に版表記。裏＝濃紺地に CARD-DATA のデータ行・QR・白い情報ボックス2つ（まめちしき／みどころ）
 // ・json が読めない・重ね描きで失敗しても、従来の動きは何も変わらない
@@ -152,261 +151,19 @@
     ];
   }
 
-  /* ===== 米粒への 追加パーツ（モチーフ。米粒そのものは 描かない） ===== */
-  // 各テーマ：hat＝頭の 上に 重ねる 被り物（点の 絵。行ごとに 1文字＝1点）／belt＝胴に 重ねる 帯（城の 石垣だけ）
-  // 文字と 色の 対応は pal。'.' は 塗らない
-  const MOTIFS = {
-    castle: {
-      hat: [
-        '.g............g.',
-        '.gg..........gg.',
-        '..tttttttttttt..',
-        '.tttttttttttttt.',
-        '.....wwwwww.....',
-        '....tttttttt....',
-        '...tttttttttt...',
-        '..tttttttttttt..',
-      ],
-      pal: { g: '#e8b830', t: '#3d4c5e', w: '#f2eee2' },
-      under: [
-        'aaabbbcccdddaaab',
-        'bbcccdddaaabbbcc',
-        'cccdddaaabbbcccd',
-        'dddaaabbbcccddda',
-      ],
-      underPal: { a: '#8f979e', b: '#767e85', c: '#a7adb3', d: '#99a0a6' },
-      underW: 1.3,
-    },
-    matcha: {
-      hat: [
-        '......b.b.......',
-        '......bbb.......',
-        '......b.b.......',
-        '.....bbbbb......',
-        '....bbbbbbb.....',
-        '..GGGGGGGGGGG...',
-        '.GGGGGGGGGGGGG..',
-        'GGGGGGGGGGGGGGGG',
-      ],
-      pal: { b: '#d8b878', G: '#3d7a33' },
-      under: [
-        'CCCCCCCCCCCCCCCC',
-        'GGGGGGGGGGGGGGGG',
-        '.GGGGGGGGGGGGGG.',
-        '..GGGGGGGGGGGG..',
-        '...GGGGGGGGGG...',
-        '....GGGGGGGG....',
-      ],
-      underPal: { C: '#e8dcc0', G: '#3d7a33' },
-      underW: 1.35,
-      underDy: 4,
-    },
-    sea: {
-      hat: [
-        '......FFFF......',
-        '....FFBBBBFF....',
-        '...FBBBBBBBBF...',
-        '..FBBBBBBBBBBF..',
-        '..BBFFBBBBBBBB..',
-        '.BBBBBBBBBBBBBB.',
-        'BBBBBBBBBBBBBBBB',
-      ],
-      pal: { F: '#ffffff', B: '#1f6fb4' },
-      under: [
-        'WWWWWWWWWWWWWWWW',
-        'BBBBBBBBBBBBBBBB',
-        '.BBBBBBBBBBBBBB.',
-        '..BBBBBBBBBBBB..',
-      ],
-      underPal: { W: '#ffffff', B: '#1f6fb4' },
-      underW: 1.4,
-    },
-    jinja: {
-      frame: [
-        '.vvvvvvvvvvvvvv.',
-        'vvvvvvvvvvvvvvvv',
-        '......vvvv......',
-        '..vv...vv...vv..',
-        '..vv...vv...vv..',
-        '..vv........vv..',
-        '..vv........vv..',
-        '..vv........vv..',
-        '..vv........vv..',
-        '..vv........vv..',
-        '..vv........vv..',
-        '..vv........vv..',
-        '..vv........vv..',
-      ],
-      pal: { v: '#cf3b27' },
-    },
-    station: {
-      hat: [
-        '.WWWWWWWWWWWWWW.',
-        'WWWWWWWWWWWWWWWW',
-        'WWDDDDDDDDDDDDWW',
-        'WWWWWWWWWWWWWWWW',
-        '.WWWWWWWWWWWWWW.',
-        '...DD......DD...',
-        '...DD......DD...',
-        '...DD......DD...',
-      ],
-      pal: { W: '#f8f8f8', D: '#22304a' },
-      frame: [
-        '.DD..........DD.',
-        '.DD..........DD.',
-        '.DD..........DD.',
-        '.DD..........DD.',
-        '.DD..........DD.',
-        '.DD..........DD.',
-        '.DD..........DD.',
-        '.DD..........DD.',
-        '.DD..........DD.',
-        '.DD..........DD.',
-        '.DD..........DD.',
-        '.DD..........DD.',
-      ],
-    },
-    shop: {
-      hat: [
-        'bbbbbbbbbbbbbbbb',
-        'NNNNNNNNNNNNNNNN',
-        'NNNNNNNWWNNNNNNN',
-        'NNNNNNWWWWNNNNNN',
-        'NNNNNNNWWNNNNNNN',
-        'NNNNNNNNNNNNNNNN',
-        'NNN.NNNN.NNNN.NN',
-        'NNN.NNNN.NNNN.NN',
-      ],
-      pal: { b: '#6b4423', N: '#274690', W: '#ffffff' },
-      under: [
-        'BBBBBBBBBBBBBBBB',
-        'BBBBBBBBBBBBBBBB',
-        'DDDDDDDDDDDDDDDD',
-      ],
-      underPal: { B: '#8a5a2b', D: '#6b4423' },
-      underW: 1.3,
-    },
-    food: {
-      hat: [
-        '.......oo.......',
-        '......owwo......',
-        '.....owwwwwo....',
-        '....owwwwwwwwo...',
-        '...owwwwwwwwwwo..',
-        '...owwwkkkkwwwo..',
-        '...owwwkkkkwwwo..',
-        '....owwwwwwwwo...',
-      ],
-      pal: { o: '#b89b62', w: '#faf6ea', k: '#2b2b2b' },
-      under: [
-        '....WWWWWWWW....',
-        '..WWWWWWWWWWWW..',
-        'WWWWWWWWWWWWWWWW',
-        '.DDDDDDDDDDDDDD.',
-      ],
-      underPal: { W: '#f4f1e6', D: '#8a8f96' },
-      underW: 1.35,
-    },
-    machi: {
-      hat: [
-        '....PPPPPPPP....',
-        '..PPPPPPPPPPPP..',
-        '.PPPPPPPPPPPPPP.',
-        '.PPPPPYYYYPPPPP.',
-        '..PPPPYYYYPPPP..',
-        '..PPPPPPPPPPPP..',
-        '...PPPP..PPPP...',
-        '......G..G......',
-        '.....GG..GG.....',
-      ],
-      pal: { P: '#f28bb4', Y: '#ffd94d', G: '#4e8f3a' },
-      under: [
-        'PP..PP..PP..PP..',
-        'BBBBBBBBBBBBBBBB',
-        'BBBBBBBBBBBBBBBB',
-        '.BBBBBBBBBBBBBB.',
-      ],
-      underPal: { P: '#f28bb4', B: '#8a5a2b' },
-      underW: 1.3,
-    },
-  };
-  // 点の 絵を 描く（x,y は 左上・p は 1点の 大きさ）
-  function drawGrid(ctx, rows, pal, x, y, p) {
-    if (!rows || !pal) return;
-    for (let r = 0; r < rows.length; r++) {
-      const row = rows[r];
-      for (let c = 0; c < row.length; c++) {
-        const col = pal[row[c]];
-        if (!col) continue;
-        ctx.fillStyle = col;
-        ctx.fillRect(x + c * p, y + r * p, Math.ceil(p), Math.ceil(p));
-      }
-    }
-  }
-  // 米粒の 描く範囲（pixel.js の roll.box と 同じ [左,上,右,下]）に 合わせて 追加パーツを 重ねる。
-  // 米粒の 絵そのものには 触らない。被り物は 頭の 上に、帯は 胴の 下のほうに 置く
-  // 点の 絵を 1色で 描く（ふちどり用）
-  function drawGridMono(ctx, rows, x, y, p, color) {
-    if (!rows) return;
-    ctx.fillStyle = color;
-    for (let r = 0; r < rows.length; r++) {
-      const row = rows[r];
-      for (let c = 0; c < row.length; c++) if (row[c] !== '.') ctx.fillRect(x + c * p, y + r * p, p + 0.5, p + 0.5);
-    }
-  }
-  function drawMotif(ctx, theme, box, pop) {
-    const m = MOTIFS[theme];
-    if (!m || !box) return false;
-    const [x0, y0, x1] = box;
-    const w = x1 - x0, u = w / 26;   // roll.box は はば 26u
-    const cx = (x0 + x1) / 2;
-    const s = pop && pop > 0 ? pop : 1;   // 変身した しゅんかんの はずみ（1 = ふつうの 大きさ）
-    // ふちどり：暗い色で 少し ずらして 先に 描くと、白い 米粒の 上でも パーツの 形が はっきり 見える（店主指示「わかりやすく」）
-    const OUT = '#2a2d34';
-    const outlined = (rows, pal, gx, gy, cell) => {
-      const oo = Math.max(1, cell * 0.22);
-      for (const [ox, oy] of [[-oo, 0], [oo, 0], [0, -oo], [0, oo]]) drawGridMono(ctx, rows, gx + ox, gy + oy, cell, OUT);
-      drawGrid(ctx, rows, pal, gx, gy, cell);
-    };
-    // 足もとの パーツ（茶碗・波・石垣の土台・皿・カウンター・花壇）: 底を 足もとに 合わせて 描く（店主指示「もっと大胆に」）
-    if (m.under) {
-      const urows = m.under, ucols = Math.max(...urows.map(r => r.length));
-      const up = (w * (m.underW || 1.3) * s) / ucols;
-      outlined(urows, m.underPal || m.pal, cx - (ucols * up) / 2, y0 + (33 + (m.underDy || 0)) * u - urows.length * up, up);
-    }
-    // 体を 囲む 枠（鳥居・駅名標の 柱）: 足もとまで 届く 大きさで 描く
-    if (m.frame) {
-      const frows = m.frame, fcols = Math.max(...frows.map(r => r.length));
-      const fp = (w * 1.5 * s) / fcols;
-      outlined(frows, m.pal, cx - (fcols * fp) / 2, y0 + 34 * u - frows.length * fp, fp);
-    }
-    if (m.belt) {
-      const brows = m.belt, bcols = Math.max(...brows.map(r => r.length));
-      const bp = (w * 1.15 * s) / bcols;
-      outlined(brows, m.beltPal, cx - (bcols * bp) / 2, y0 + 24.5 * u, bp);
-    }
-    if (m.hat) {
-      const hat = m.hat, cols = Math.max(...hat.map(r => r.length));
-      const p = (w * 1.5 * s) / cols;   // 被り物の はばは 米粒の 1.5倍（店主指示「もっと大胆に」）
-      const hatW = cols * p, hatH = hat.length * p;
-      outlined(hat, m.pal, cx - hatW / 2, y0 + 5 * u - hatH, p);
-    }
-    return true;
-  }
-
-  window.nishioGotouchiCards = { THEMES, THEME_OF, themeOf, coreOf, furiganaOf, buildCards, cardBackFields, MOTIFS, drawGrid, drawMotif };
+  window.nishioGotouchiCards = { THEMES, THEME_OF, themeOf, coreOf, furiganaOf, buildCards, cardBackFields };
 
   /* ===== 記録（この端末だけ） ===== */
   const KEY = 'nsg_gotouchi';
   const loadState = () => {
     try {
       const v = JSON.parse(localStorage.getItem(KEY) || '{}');
-      return { got: Array.isArray(v.got) ? v.got.filter(f => typeof f === 'string') : [], theme: THEME_OF[v.theme] ? v.theme : null };
-    } catch (e) { return { got: [], theme: null }; }
+      return { got: Array.isArray(v.got) ? v.got.filter(f => typeof f === 'string') : [] };
+    } catch (e) { return { got: [] }; }
   };
   const st = loadState();
   const gotSet = new Set(st.got);
-  const saveState = () => { try { localStorage.setItem(KEY, JSON.stringify({ got: [...gotSet], theme: st.theme })); } catch (e) { /* 保存できない端末 */ } };
+  const saveState = () => { try { localStorage.setItem(KEY, JSON.stringify({ got: [...gotSet] })); } catch (e) { /* 保存できない端末 */ } };
 
   /* ===== 地図への カードの印と、米粒への 追加パーツ（重ね描き） ===== */
   const COLLECT_R2 = 1.7 * 1.7;   // カードの マスから この 距離（マス）まで 来たら 収集
@@ -453,7 +210,6 @@
       }
       return imgs.get(file);
     };
-    let motifPopT0 = 0;   // 変身が 変わった しゅんかんの 時刻（パーツの はずみ用・保存は しない）
     function collect(P) {
       const roll = P.roll;
       const hits = [];
@@ -466,9 +222,6 @@
       if (!hits.length) return;
       hits.sort((a, b) => a[0] - b[0]);
       for (const [, c] of hits) gotSet.add(c.file);
-      const newTheme = hits[0][1].theme;   // いちばん 近かった カードの 姿に なる
-      if (newTheme !== st.theme) motifPopT0 = performance.now();   // 姿が 変わったら パーツを はずませる
-      st.theme = newTheme;
       saveState();
       paintCount();
       if (typeof P.floatText === 'function') { try { P.floatText(hits.length > 1 ? '🎴 +' + hits.length : '🎴 カード GET！'); } catch (e) { /* noop */ } }
@@ -517,12 +270,6 @@
           ctx.fillStyle = '#f5c81e';
           ctx.fillRect(x0 + pad, y0 + h - pad * 1.7, w - pad * 2, pad * 0.8);
         }
-        // 米粒への 追加パーツ：いまの テーマが あれば、米粒の 描く範囲に 合わせて 重ねる（米粒の 絵は pixel.js の まま）
-        if (st.theme && P.riceBox) {
-          const pdt = performance.now() - motifPopT0;
-          const pop = pdt >= 0 && pdt < 480 ? 1 + 0.4 * Math.sin(Math.PI * pdt / 480) : 1;   // 変身の しゅんかんだけ ぽんっと はずむ（流れは 止めない）
-          drawMotif(ctx, st.theme, P.riceBox, pop);
-        }
       } catch (e) { /* 重ね描きで失敗しても ゲームは止めない */ }
     }
     requestAnimationFrame(frame);
@@ -536,8 +283,6 @@
 #gcDex header{padding:14px 16px 8px;border-bottom:1px solid #ddd5ba}
 #gcDex h3{margin:0 0 4px;font-size:1.1rem}
 #gcDex .gd-cnt{font-size:.85rem;color:#6a6250}
-#gcDex .gd-rice{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:.82rem;color:#4a5a40}
-#gcDex .gd-rice canvas{width:72px;height:72px;image-rendering:auto}
 #gcDex .gd-grid{overflow:auto;padding:10px 12px 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
 #gcDex .gd-cell{border:none;background:none;padding:0;font:inherit;cursor:pointer;text-align:left}
 #gcDex .gd-cell .gc-no{font-size:.68rem;color:#6a6250;margin-top:3px;text-align:center}
@@ -593,7 +338,7 @@
     dex.id = 'gcDex'; dex.hidden = true;
     dex.setAttribute('role', 'dialog'); dex.setAttribute('aria-modal', 'true'); dex.setAttribute('aria-label', 'ご当地カード アルバム');
     dex.innerHTML = `<div class="gd"><header><h3>🃏 ご当地カード</h3><div class="gd-cnt"></div>
-      <div class="gd-rice"><canvas width="144" height="144"></canvas><span class="gd-rice-t"></span></div></header>
+      </header>
       <div class="gd-grid"></div><div class="gd-detail" hidden></div>
       <footer><span>名所で カードの所まで 転がると あつまります</span><button type="button" class="gd-btn gd-close">とじる</button></footer></div>`;
     dex.addEventListener('click', e => {
@@ -603,10 +348,6 @@
       if (b.dataset.file) { detailFile = b.dataset.file; detailBack = false; paintDex(); }
       else if (b.classList.contains('gd-back')) { detailFile = null; paintDex(); }
       else if (b.classList.contains('gd-flip')) { detailBack = !detailBack; paintDex(); }
-      else if (b.classList.contains('gd-wear')) {
-        const c = (cards || []).find(x => x.file === detailFile);
-        if (c && gotSet.has(c.file)) { st.theme = c.theme; saveState(); paintDex(); }
-      }
     });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && dex && !dex.hidden) closeDex(); });
     document.body.appendChild(dex);
@@ -615,21 +356,8 @@
     const el = document.getElementById('cardsName');
     if (el) el.textContent = cards ? gotSet.size + ' / ' + cards.length + '枚' : '—';
   }
-  function paintRicePreview() {
-    if (!dex) return;
-    const cv = dex.querySelector('.gd-rice canvas'), t = dex.querySelector('.gd-rice-t');
-    if (!cv) return;
-    const x = cv.getContext('2d');
-    x.clearRect(0, 0, cv.width, cv.height);
-    const P = window.nishioPixel;
-    let ok = false;
-    if (P && P.drawRice) { try { ok = P.drawRice(x, 72, 96, 0.1, 0, 'smile'); } catch (e) { ok = false; } }
-    if (ok && st.theme) drawMotif(x, st.theme, [72 - 40, 96 - 60, 72 + 40, 96 + 36], 0.9);   // 米粒は 本物の 描き方（drawRice）・パーツだけ 重ねる。小さな 枠に 足もとの パーツまで 収まるよう プレビューだけ 箱を 細くする
-    if (t) t.textContent = st.theme ? 'いまの姿：' + THEME_OF[st.theme].label + 'の かっこう' : 'いまの姿：ふつうのお米';
-  }
   function paintDex() {
     if (!dex) return;
-    paintRicePreview();
     const grid = dex.querySelector('.gd-grid'), det = dex.querySelector('.gd-detail');
     dex.querySelector('.gd-cnt').textContent = cards ? `あつめた ${gotSet.size} / ${cards.length}枚` : 'カードを 読みこみ中…';
     const c = detailFile ? (cards || []).find(x => x.file === detailFile) : null;
@@ -639,7 +367,7 @@
       det.innerHTML = `<div style="width:min(300px,86vw)">${has ? (detailBack ? cardBackHTML(c) : cardFrontHTML(c, false)) : cardFrontHTML(c, true)}</div>
         <div class="gd-actions"><button type="button" class="gd-btn gd-back">← もどる</button>
         ${has ? '<button type="button" class="gd-btn gd-flip">' + (detailBack ? '表を 見る' : '裏を 見る') + '</button>' : ''}
-        ${has ? '<button type="button" class="gd-btn gd-wear' + (st.theme === c.theme ? ' on' : '') + '">米粒を この姿にする</button>' : ''}</div>`;
+        </div>`;
     } else {
       det.hidden = true; grid.style.display = '';
       grid.innerHTML = (cards || []).map(c2 => {
@@ -652,7 +380,7 @@
   function closeDex() { if (dex) dex.hidden = true; }
   window.nishioGotouchiCards.open = openDex;
   window.nishioGotouchiCards.close = closeDex;
-  window.nishioGotouchiCards.state = () => ({ got: [...gotSet], theme: st.theme });
+  window.nishioGotouchiCards.state = () => ({ got: [...gotSet] });
   document.addEventListener('DOMContentLoaded', () => {
     const b = document.getElementById('cardsOpen');
     if (b) b.addEventListener('click', openDex);

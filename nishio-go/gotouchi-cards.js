@@ -279,12 +279,12 @@
     const w = x1 - x0, u = w / 26;   // roll.box は はば 26u
     const cx = (x0 + x1) / 2;
     const hat = m.hat, cols = Math.max(...hat.map(r => r.length));
-    const p = (w * 0.62) / cols;   // 被り物の はばは 米粒の はばの 約6割
+    const p = (w * 1.02) / cols;   // 被り物の はばは 米粒の はばと 同じくらい（2026-12-04 店主指示「大きく変身」）
     const hatW = cols * p, hatH = hat.length * p;
     drawGrid(ctx, hat, m.pal, cx - hatW / 2, y0 + 5 * u - hatH, p);
     if (m.belt) {
       const brows = m.belt, bcols = Math.max(...brows.map(r => r.length));
-      const bp = (w * 0.8) / bcols;
+      const bp = (w * 1.0) / bcols;
       drawGrid(ctx, brows, m.beltPal, cx - (bcols * bp) / 2, y0 + 24.5 * u, bp);
     }
     return true;
@@ -512,8 +512,8 @@
     x.clearRect(0, 0, cv.width, cv.height);
     const P = window.nishioPixel;
     let ok = false;
-    if (P && P.drawRice) { try { ok = P.drawRice(x, 72, 82, 0.1, 0, 'smile'); } catch (e) { ok = false; } }
-    if (ok && st.theme) drawMotif(x, st.theme, [72 - 52, 82 - 60, 72 + 52, 82 + 36]);   // 米粒は 本物の 描き方（drawRice）・パーツだけ 重ねる
+    if (P && P.drawRice) { try { ok = P.drawRice(x, 72, 96, 0.1, 0, 'smile'); } catch (e) { ok = false; } }
+    if (ok && st.theme) drawMotif(x, st.theme, [72 - 52, 96 - 60, 72 + 52, 96 + 36]);   // 米粒は 本物の 描き方（drawRice）・パーツだけ 重ねる。大きくなった 被り物が 上に はみ出さないよう 米粒を 下げて 描く
     if (t) t.textContent = st.theme ? 'いまの姿：' + THEME_OF[st.theme].label + 'の かっこう' : 'いまの姿：ふつうのお米';
   }
   function paintDex() {

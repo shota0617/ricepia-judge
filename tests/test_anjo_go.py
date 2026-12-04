@@ -87,20 +87,24 @@ process.stdout.write(JSON.stringify({ hero: L.hero, said: [L.loading, L.goal('�
     assert not re.search(r"textContent = [`'][^`']*[ぁ-ん]", game), "game.js に セリフを じかに 書かない（lines.js に 置く）"
 
 
-def test_photodots_are_registered_with_sources_and_land_on_one_spot():
+def test_photodots_are_credited_and_only_placed_at_identified_spots():
     # 2026-12-02 まで は 空（[]）の わく だけ だった。運営者「写真ドットの作成と配置」で 登録を 始めた ので、空で ある こと では なく 中身を 見る
     photos = json.loads((EDITION / "photodots.json").read_text(encoding="utf-8"))
     spots = json.loads((EDITION / "spots.json").read_text(encoding="utf-8"))["spots"]
-    names = [re.sub(r"（[^）]*）", "", spot["name"]) for spot in spots]
+    names = [{spot["name"], re.sub(r"（[^）]*）", "", spot["name"])} for spot in spots]
+    gallery_only = set(json.loads(Path(__file__).with_name("anjo_photodot_gallery_only.json").read_text(encoding="utf-8")))
     files = [photo["file"] for photo in photos]
+    assert gallery_only.issubset(files)
     assert len(set(files)) == len(files)
     on_disk = {path.name for path in (EDITION / "photodots").iterdir() if path.is_file() and not path.name.startswith(".")} if (EDITION / "photodots").is_dir() else set()
     assert on_disk == set(files), "台帳と 絵の ファイルが そろって いない"
     for photo in photos:
         assert set(photo) == {"file", "name", "subject", "category", "caption", "license", "artist", "source"}
-        assert re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9_.-]*_dot\.png", photo["file"]), photo["file"]   # photodots.js は 英数の 名前 だけ 地図に 出す
-        assert names.count(photo["name"]) == 1, photo["name"]   # 名所 ちょうど 1つに 当たる（当たらない・2つに 当たる 写真は 地図に 出ない）
-        assert photo["source"].startswith("https://") and photo["license"] and photo["artist"] and photo["caption"]
+        filename = photo["file"]
+        assert re.fullmatch(r"[\w-][\w.-]*_dot\.png", filename), filename
+        matches = sum(photo["name"] in aliases for aliases in names)
+        assert matches == (0 if filename in gallery_only else 1), photo["name"]
+        assert photo["source"].startswith("https://") and all(photo.values())
     overlay = (EDITION / "photodots.js").read_text(encoding="utf-8")
     assert "'anjo-go/'" in overlay and "!== 'anjo'" in overlay and "（安城市）" in overlay
     assert "okazaki" not in overlay and "岡崎" not in overlay

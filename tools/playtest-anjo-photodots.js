@@ -72,7 +72,7 @@ async function run() {
     await checkGallery(browser);
     for (const [id, name] of landmarks) {
       const requested = [];
-      const photo = { file: id + '.png', name };
+      const photo = { file: id === 'honshoji' ? '本證寺_安城市_01_dot.png' : id + '.png', name };
       await check(browser, name + 'の位置に描画', { json: [photo] }, async page => {
         // 安城駅は開始位置の近くから、ほかの名所は各地点へ移って画像の画素を確認する。
         if (id !== 'station') await page.evaluate(id => {
@@ -96,7 +96,7 @@ async function run() {
         assert.deepEqual(requested, [photo.file]);
         assert.equal(await page.locator(canvas).evaluate(el => getComputedStyle(el).pointerEvents), 'none');
       }, { setup: page => page.route('**/anjo-go/photodots/*', route => {
-        requested.push(new URL(route.request().url()).pathname.split('/').pop());
+        requested.push(decodeURIComponent(new URL(route.request().url()).pathname.split('/').pop()));
         return route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><path fill="#ff00cc" d="M0 0h8v8H0z"/></svg>' });
       }) });
     }

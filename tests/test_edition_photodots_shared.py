@@ -50,10 +50,12 @@ def test_settings_reach_the_shared_code_only_on_their_own_edition(result):
 
 
 def test_registered_photos_still_land(result):
-    # 安城・碧南は 台帳の ぜんぶが 名所に 当たる（tests/test_anjo_go.py・test_hekinan_go.py）。日を 回せば ぜんぶ 地図に 出る
-    for edition in ("anjo", "hekinan"):
+    # 安城の付近の店や道路標識は、駅・公園と同じ場所として表示しない。
+    anjo_gallery_only = set(json.loads((Path(__file__).with_name("anjo_photodot_gallery_only.json")).read_text(encoding="utf-8")))
+    for edition, expected in (("anjo", anjo_gallery_only), ("hekinan", set())):
         got = result["editions"][edition]
-        assert got["placed"] == got["ledger"] > 0, got
+        assert set(got["galleryOnly"]) == expected
+        assert got["placed"] == got["ledger"] - len(expected) > 0, got
     okazaki = result["editions"]["okazaki"]
     assert okazaki["placed"] >= 173, "岡崎の 置ける 写真が へった"
     for edition in EDITIONS:

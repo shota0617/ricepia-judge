@@ -30,7 +30,9 @@ for (const [id, city] of [['anjo', '安城市'], ['hekinan', '碧南市'], ['oka
   load(id + '-go/photodots.js', { NSG_EDITION: { id }, nsgEditionPhotoDots: { start: c => { config = c; } } });
   let other = 'not called';
   load(id + '-go/photodots.js', { NSG_EDITION: { id: 'nishio' }, nsgEditionPhotoDots: { start: () => { other = 'called'; } } });
-  out.editions[id] = { ledger: list.length, placed: shown.size, maxPerDay: Math.max(...perDay),
+  out.editions[id] = { ledger: list.length, placed: shown.size,
+    galleryOnly: list.filter(photo => !shown.has(photo.file)).map(photo => photo.file),
+    maxPerDay: Math.max(...perDay),
     config: config && { id: config.id, directory: config.directory, suffix: config.citySuffix.source }, other };
 }
 

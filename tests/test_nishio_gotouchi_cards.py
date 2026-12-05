@@ -130,3 +130,18 @@ def test_album_markup_has_tabs_themes_and_no_blocking_extras():
     assert "aria-pressed" in src and "gd-empty" in src
     assert "あつめた ${v.gotN} / ${v.total}枚" in src, "あつめた 数は これまでどおり 出す"
     assert "ランキング" not in src and "順位" not in src.replace("競争・順位も無い", ""), "競争・順位は 入れない"
+
+
+def test_long_names_are_not_cut_in_the_middle_of_a_word(result):
+    """店主 2026-12-05「字が切れている」: 14字を こえる 名前は 区切り（・／）で 切る。切る 前の 名前も のこす。"""
+    n = result["names"]
+    assert n["hasShort"] and n["max"] <= 14 and n["empty"] == 0
+    assert n["samples"] == ["現在の国森町二丁目", "三河湾リゾートリンクスの花柄", "西尾城", "桜町・鶴城小学校と東側の街区", "名鉄西尾線新安城駅", "あいうえおかきくけこさしすせ", ""]
+    assert n["shortest"] >= 2, "短く しすぎない"
+    assert len(n["hardCut"]) <= 40, f"字の とちゅうで 切れた 名前が 多い：{n['hardCut'][:5]}"
+    assert n["hardCutWithBreak"] == 0, "区切りが あるのに 字の とちゅうで 切った カードが ある"
+    assert n["fullKept"] is True, "切る 前の 名前（full）を アルバムの 表の 下で 見せる"
+    assert n["long"] == n["atBreak"] + len(n["hardCut"])
+    src = (EDITION / "gotouchi-cards.js").read_text(encoding="utf-8")
+    assert "esc(c2.full || c2.disp)" in src
+    assert "text-overflow:ellipsis" not in src, "表の 中の 名前を「…」で 切らない"

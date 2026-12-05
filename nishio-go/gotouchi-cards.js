@@ -70,6 +70,24 @@
     '近藤米穀店': 'こんどうべいこくてん',
   };
   const furiganaOf = name => FURIGANA[name] || '';
+  // 長い 名前を max字 までに する（字の とちゅうで 切らない）。max字に おさまる いちばん うしろの 切れ目で 切る：
+  //  ・区切り（・／。、「（※）の 前
+  //  ・助詞（の・と・に・を・で・へ）の 前。ただし 4字 以上 のこり、助詞の 前と 次が ひらがなで なく（「この」「にしお」「されている」の 中では 切らない）、
+  //    かぎかっこ「」の 中で ない 所 だけ
+  //  切れ目が 無い 名前（長い カタカナ・英字の 店名 など）は max字で 切る
+  function shortName(text, max) {
+    const t = String(text == null ? '' : text);
+    if (t.length <= max) return t;
+    const kana = ch => /[ぁ-ん]/.test(ch || '');
+    let cut = -1, quote = 0;
+    for (let i = 0; i <= max && i < t.length; i++) {
+      const ch = t[i];
+      if (i >= 2 && '・／。、「（※'.includes(ch)) cut = i;
+      else if (i >= 4 && !quote && 'のとにをでへ'.includes(ch) && !kana(t[i - 1]) && !kana(t[i + 1])) cut = i;
+      if (ch === '「') quote++; else if (ch === '」' && quote) quote--;
+    }
+    return cut > 0 ? t.slice(0, cut) : t.slice(0, max);
+  }
   // 地区（spots.json の area）の 表示名
   const AREA_LABEL = { isshiki: '一色町', kira: '吉良町', hazu: '幡豆町', terazu: '寺津町', hirasaka: '平坂町', yonezu: '米津町', fukuchi: '福地町', sakae: '栄町' };
 
@@ -111,10 +129,13 @@
         if (hits.length) disp = hits[0];
       }
       if (!disp) disp = coreOf(name) || name;
-      if (disp.length > 14) disp = disp.slice(0, 14);
+      // 14字を こえる 名前は、字の とちゅうで 切らない：「・」「／」の 区切りで 14字に おさまる 所まで（店主 2026-12-05「字が切れている」）。
+      // 区切りが 無い ときだけ 14字で 切る。切る 前の 名前は full に のこし、アルバムの 表の 下と 裏面（名所）で ぜんぶ 見せる
+      const full = disp;
+      if (disp.length > 14) disp = shortName(disp, 14);
       const theme = themeOf(name, it.category);
       cards.push({
-        file, name, disp,
+        file, name, disp, full,
         lat: pin ? pin.lat : null, lng: pin ? pin.lng : null, placed: !!pin,
         theme, subject: it.subject || '', caption: it.caption || '', category: it.category || '',
         license: it.license || '', artist: it.artist || '', source: it.source || '',
@@ -180,7 +201,7 @@
     return { tab, theme, total: list.length, gotN, themes: themes.filter(t => t.total > 0), items, shown: items.slice(0, limit), rest: Math.max(0, items.length - limit) };
   }
 
-  window.nishioGotouchiCards = { THEMES, THEME_OF, themeOf, coreOf, furiganaOf, buildCards, cardBackFields, albumView, ALBUM_PAGE };
+  window.nishioGotouchiCards = { THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE };
 
   /* ===== 記録（この端末だけ） ===== */
   const KEY = 'nsg_gotouchi';
@@ -315,8 +336,8 @@
 #gcDex .gd-grid{overflow:auto;padding:10px 12px 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
 #gcDex .gd-cell{border:none;background:none;padding:0;font:inherit;cursor:pointer;text-align:left}
 #gcDex .gd-cell .gc-ver,#gcDex .gd-cell .gc-furi{display:none}
-#gcDex .gd-cell .gc-name{left:7%;top:5%;right:38%;font-size:.7rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#gcDex .gd-cell .gc-code{right:7%;top:5%;font-size:.62rem}
+#gcDex .gd-cell .gc-name{left:6%;right:6%;top:3%;font-size:.62rem;line-height:1.15;word-break:break-all}
+#gcDex .gd-cell .gc-code{left:7%;right:auto;top:auto;bottom:4%;font-size:.58rem}
 #gcDex .gd-cell .gc-num{right:7%;bottom:4%}
 #gcDex .gd-cell .gc-mark{width:20px;height:20px;font-size:.62rem;bottom:20%}
 #gcDex .gd-bar{height:8px;border-radius:999px;background:#ddd5ba;overflow:hidden;margin-top:6px}
@@ -436,7 +457,7 @@
         + v.themes.map(t => `<button type="button" class="gd-btn${v.theme === t.key ? ' on' : ''}" data-theme="${esc(t.key)}" aria-pressed="${v.theme === t.key ? 'true' : 'false'}">${esc(t.label)} ${t.got}/${t.total}</button>`).join('');
       const cells = v.shown.map(c2 => {
         const has = gotSet.has(c2.file);
-        return `<button type="button" class="gd-cell" data-file="${esc(c2.file)}">${cardFrontHTML(c2, !has)}<div class="gc-no">${esc(c2.noLabel)}${has ? ' ' + esc(c2.disp) : ''}</div></button>`;
+        return `<button type="button" class="gd-cell" data-file="${esc(c2.file)}">${cardFrontHTML(c2, !has)}<div class="gc-no">${esc(c2.noLabel)}${has ? ' ' + esc(c2.full || c2.disp) : ''}</div></button>`;
       }).join('');
       const empty = !cards ? '' : v.items.length ? '' : `<div class="gd-empty">${v.tab === 'got' ? (v.theme ? 'この テーマの カードは まだ 0枚' : 'まだ 0枚') + '<br>地図の 小さな カードの 所まで 転がると ここに ならびます' : 'カードが ありません'}</div>`;
       const more = v.rest ? `<button type="button" class="gd-btn gd-more">もっと 見る（のこり ${v.rest}枚）</button>` : '';

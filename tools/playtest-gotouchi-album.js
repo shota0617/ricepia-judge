@@ -62,6 +62,29 @@ const SIZES = [[320, 568], [390, 844], [568, 320], [844, 390], [820, 1180]];
       assert.equal(first, got[got.length - 1], 'いちばん 新しく あつめた カードが 先頭');
       await page.waitForTimeout(700); await shot('got');
 
+      // ②' 名前の 字が 切れない・絵に かからない（店主 2026-12-05「字が切れている」）：120枚 あつめた 人の 表で ぜんぶ 見る
+      await page.evaluate(g => localStorage.setItem('nsg_gotouchi', JSON.stringify({ got: g })), files.filter((f, i) => i % 19 === 0).slice(0, 120));
+      await page.reload(); await ready();
+      await page.evaluate(() => window.nishioGotouchiCards.open());
+      await page.evaluate(() => document.querySelector('#gcDex .gd-more').click());
+      const cut = await page.evaluate(() => {
+        const bad = [], cells = [...document.querySelectorAll('#gcDex .gd-cell')];
+        for (const c of cells) {
+          const nm = c.querySelector('.gc-name'), ph = c.querySelector('.gc-photo').getBoundingClientRect(), card = c.querySelector('.gc-card').getBoundingClientRect();
+          const r = document.createRange(); r.selectNodeContents(nm); const tr = r.getBoundingClientRect();
+          if (nm.scrollWidth > nm.clientWidth + 1 || tr.right > card.right - 2 || tr.left < card.left + 2 || tr.bottom > ph.top + 0.5 || getComputedStyle(nm).textOverflow === 'ellipsis') bad.push(nm.textContent + ' ' + Math.round(tr.bottom - ph.top));
+          const code = c.querySelector('.gc-code').getBoundingClientRect(), num = c.querySelector('.gc-num').getBoundingClientRect();
+          if (code.right > num.left - 2 || code.top < ph.bottom) bad.push('記号 ' + nm.textContent);
+        }
+        return { n: cells.length, bad, longest: Math.max(...cells.map(c => c.querySelector('.gc-name').textContent.length)) };
+      });
+      assert.equal(cut.n, 120); assert.deepEqual(cut.bad, [], `${width}x${height} 字が 切れる・かかる：${cut.bad.slice(0, 5)}`);
+      await page.evaluate(() => { document.querySelector('#gcDex .gd-grid').scrollTop = 0; });
+      await page.waitForTimeout(600); await shot('names');
+      await page.evaluate(g => localStorage.setItem('nsg_gotouchi', JSON.stringify({ got: g })), got);
+      await page.reload(); await ready();
+      await page.evaluate(() => window.nishioGotouchiCards.open());
+
       // ③ テーマで しぼる → ぜんぶ → もっと 見る
       await tapSel('#gcDex .gd-themes button:nth-child(2)');
       const th = await look();
@@ -99,7 +122,7 @@ const SIZES = [[320, 568], [390, 844], [568, 320], [844, 390], [820, 1180]];
       await tapSel('#gcDex .gd-close');
       assert.ok(await page.evaluate(() => document.getElementById('gcDex').hidden));
       assert.deepEqual(errors, [], `ページの エラー ${errors}`);
-      console.log(`OK ${width}x${height} あつめた 12枚 が 開いて すぐ・ぜんぶ は 60枚ずつ・テーマ ${v.themes}こ・カードの 見える 高さ ${seen}px`);
+      console.log(`OK ${width}x${height} あつめた 12枚 が 開いて すぐ・ぜんぶ は 60枚ずつ・テーマ ${v.themes}こ・名前 120枚（いちばん 長い ${cut.longest}字）切れない・カードの 見える 高さ ${seen}px`);
       n++;
       await ctx.close();
     }

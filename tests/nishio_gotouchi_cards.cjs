@@ -47,7 +47,18 @@ const album = (() => {
   };
 });
 const nosBefore = cards.map(c => c.no).join();
+const longCards = cards.filter(c => c.full && c.full.length > 14);
+const names = {
+  hasShort: typeof G.shortName === 'function', long: longCards.length, max: Math.max(...cards.map(c => c.disp.length)),
+  atBreak: longCards.filter(c => c.disp.length <= 14 && '・／。、「（※のとにをでへ'.includes(c.full[c.disp.length])).length,
+  hardCut: longCards.filter(c => !'・／。、「（※のとにをでへ'.includes(c.full[c.disp.length])).map(c => c.full),
+  hardCutWithBreak: longCards.filter(c => !'・／。、「（※のとにをでへ'.includes(c.full[c.disp.length]) && /[・／。、「（※]/.test(c.full.slice(2, 15))).length,
+  shortest: Math.min(...longCards.map(c => c.disp.length)),
+  fullKept: cards.every(c => typeof c.full === 'string' && c.full.startsWith(c.disp)), empty: cards.filter(c => !c.disp).length,
+  samples: typeof G.shortName === 'function' ? [G.shortName('現在の国森町二丁目・並んだ長屋', 14), G.shortName('三河湾リゾートリンクスの花柄の皿', 14), G.shortName('西尾城', 14), G.shortName('桜町・鶴城小学校と東側の街区を上空から', 14), G.shortName('名鉄西尾線新安城駅の起点0キロポスト', 14), G.shortName('あいうえおかきくけこさしすせそた', 14), G.shortName(null, 14)] : [],
+};
 process.stdout.write(JSON.stringify({
+  names,
   album: album(),
   hasTransform: typeof G.drawMotif === 'function' || !!G.MOTIFS,
   pins: pins.length, cards: cards.length, themes,

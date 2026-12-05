@@ -103,15 +103,23 @@ const SIZES = [[320, 568], [390, 844], [568, 320], [844, 390], [820, 1180]];
       // ④ カードを ひらく：表 → 裏 → もどる（まだの カードは「？」の まま）
       await tapSel('#gcDex .gd-tab[data-tab="got"]');
       await tapSel('#gcDex .gd-cell');
-      let d = await page.evaluate(() => ({ front: !!document.querySelector('#gcDex .gd-detail .gc-card:not(.gc-back):not(.gc-locked)'), flip: !!document.querySelector('#gcDex .gd-flip'), themesHidden: document.querySelector('#gcDex .gd-themes').hidden }));
+      let d = await page.evaluate(() => ({ front: !!document.querySelector('#gcDex .gd-detail .gc-card:not(.gc-back):not(.gc-locked)'), flip: !!document.querySelector('#gcDex .gd-btn.gd-flip'), themesHidden: document.querySelector('#gcDex .gd-themes').hidden }));
       assert.ok(d.front && d.flip && d.themesHidden);
       await page.waitForTimeout(400); await shot('front');
       const seen = await page.evaluate(() => { const c = document.querySelector('#gcDex .gd-detail .gc-card').getBoundingClientRect(), d = document.querySelector('#gcDex .gd-detail').getBoundingClientRect(); return Math.round(Math.min(c.bottom, d.bottom) - Math.max(c.top, d.top)); });
       assert.ok(seen >= 150, `${width}x${height} カードの 見える 高さ ${seen}px`);
-      const vis = await page.evaluate(() => { const r = document.querySelector('#gcDex .gd-flip').getBoundingClientRect(), f = document.querySelector('#gcDex footer').getBoundingClientRect(); return r.top >= 0 && r.bottom <= f.top + 0.5; });
+      const vis = await page.evaluate(() => { const r = document.querySelector('#gcDex .gd-btn.gd-flip').getBoundingClientRect(), f = document.querySelector('#gcDex footer').getBoundingClientRect(); return r.top >= 0 && r.bottom <= f.top + 0.5; });
       assert.ok(vis, '「裏を 見る」が スクロール なしで 見える');
-      await tapSel('#gcDex .gd-flip');
+      await tapSel('#gcDex .gd-btn.gd-flip');
       assert.ok(await page.evaluate(() => !!document.querySelector('#gcDex .gd-detail .gc-back')));
+      // カード そのものを 押しても 裏がえる（もっと カードっぽく。店主 2026-12-05）
+      const faceTap = async () => { const b = await page.locator('#gcDex .gd-face').boundingBox(), d = await page.locator('#gcDex .gd-detail').boundingBox(); await page.touchscreen.tap(b.x + b.width / 2, Math.max(b.y, d.y) + 30); await page.waitForTimeout(380); };
+      await faceTap();
+      assert.ok(await page.evaluate(() => !document.querySelector('#gcDex .gd-detail .gc-back')), 'カードを 押すと 表に もどる');
+      await faceTap();
+      assert.ok(await page.evaluate(() => !!document.querySelector('#gcDex .gd-detail .gc-back')), 'もう 一度 押すと 裏');
+      const look2 = await page.evaluate(() => { const c = getComputedStyle(document.querySelector('#gcDex .gd-detail .gc-card')); return { border: c.borderTopWidth, moving: c.transform }; });
+      assert.equal(look2.border, '3px'); assert.ok(look2.moving === 'none' || /matrix\(1, 0, 0, 1, 0, 0\)/.test(look2.moving), `裏がえしの 動きが 終わって いない ${look2.moving}`);
       await shot('back');
       const fit = await page.evaluate(() => { const a = document.querySelector('#gcDex .gd-actions').getBoundingClientRect(), b = document.querySelector('#gcDex .gd').getBoundingClientRect(); return { reach: document.querySelector('#gcDex .gd-detail').scrollHeight, out: b.bottom > innerHeight + 0.5 || b.top < -0.5, a: Math.round(a.bottom) }; });
       assert.ok(!fit.out, `${width}x${height} ④ はみ出し ${JSON.stringify(fit)}`);

@@ -25,7 +25,30 @@ for (const c of cards) themes[c.theme] = (themes[c.theme] || 0) + 1;
 const castle = cards.find(c => c.file === 'Nishio-Castle-2_dot.png') || null;
 const placedCards = cards.filter(c => c.placed === true);
 const unplacedCards = cards.filter(c => c.placed !== true);
+// アルバムの 見せ方（albumView）：あつめた 順・テーマ・少しずつ 出す
+const album = (() => {
+  if (typeof G.albumView !== 'function') return null;
+  const pick = [cards[40], cards[3], cards[cards.length - 1], cards[700]].map(c => c.file);   // あつめた 順
+  const files = v => v.shown.map(c => c.file);
+  const none = G.albumView(cards, [], {}), some = G.albumView(cards, pick, {}), all = G.albumView(cards, pick, { tab: 'all' });
+  const t0 = cards[3].theme, themed = G.albumView(cards, pick, { tab: 'got', theme: t0 }), more = G.albumView(cards, pick, { tab: 'all', limit: G.ALBUM_PAGE * 2 });
+  const lone = G.albumView(cards, pick, { tab: 'got', theme: G.THEMES.map(t => t.key).find(k => !pick.some(f => cards.find(c => c.file === f).theme === k) && cards.some(c => c.theme === k)) });
+  return {
+    page: G.ALBUM_PAGE, pick,
+    none: { tab: none.tab, gotN: none.gotN, shown: none.shown.length, rest: none.rest, total: none.total },
+    some: { tab: some.tab, gotN: some.gotN, files: files(some), rest: some.rest },
+    all: { tab: all.tab, shown: all.shown.length, rest: all.rest, firstNos: all.shown.slice(0, 5).map(c => c.no), items: all.items.length },
+    themed: { theme: themed.theme, files: files(themed), want: pick.filter(f => cards.find(c => c.file === f).theme === t0).reverse() },
+    more: { shown: more.shown.length, rest: more.rest },
+    lone: { items: lone.items.length, gotN: lone.gotN },
+    themes: some.themes, bad: G.albumView(null, null, { tab: 'x', theme: 'x', limit: -5 }),
+    dup: G.albumView(cards, [pick[0], pick[0], 'no-such-file.png'], {}).gotN,
+    untouched: cards.map(c => c.no).join() === nosBefore,
+  };
+});
+const nosBefore = cards.map(c => c.no).join();
 process.stdout.write(JSON.stringify({
+  album: album(),
   hasTransform: typeof G.drawMotif === 'function' || !!G.MOTIFS,
   pins: pins.length, cards: cards.length, themes,
   list: list.length, listFiles: list.map(it => it.file),

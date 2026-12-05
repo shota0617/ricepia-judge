@@ -151,7 +151,36 @@
     ];
   }
 
-  window.nishioGotouchiCards = { THEMES, THEME_OF, themeOf, coreOf, furiganaOf, buildCards, cardBackFields };
+  /* ===== アルバムの 見せ方（純粋関数。店主指示 2026-12-05「アルバムにして ゲットした カードを 収集できる ように」） ===== */
+  // 前は 登録の 全件（2千枚 以上）を 番号順に 1つの 表で 出して いて、あつめた カードが「？」の 中に うもれて いた。
+  // ・tab 'got'：あつめた カード だけ。新しく あつめた 順（got は あつめた 順の ファイル名）
+  // ・tab 'all'：ぜんぶ（まだの カードは「？」）。番号順
+  // ・theme：テーマ（城・抹茶…）で しぼる。'' は しぼらない
+  // ・1度に 出す のは limit 枚 まで（のこりは「もっと 見る」）。カードは 減らさない・番号も 変えない
+  const ALBUM_PAGE = 60;
+  function albumView(cards, got, opts) {
+    const o = opts || {};
+    const list = Array.isArray(cards) ? cards : [];
+    const order = new Map();
+    (Array.isArray(got) ? got : []).forEach((f, i) => { if (!order.has(f)) order.set(f, i); });
+    const has = c => order.has(c.file);
+    const themes = THEMES.map(t => ({ key: t.key, label: t.label, got: 0, total: 0 }));
+    const tIdx = new Map(themes.map((t, i) => [t.key, i]));
+    let gotN = 0;
+    for (const c of list) {
+      const t = themes[tIdx.get(c.theme)];
+      if (t) { t.total++; if (has(c)) t.got++; }
+      if (has(c)) gotN++;
+    }
+    const theme = tIdx.has(o.theme) ? o.theme : '';
+    const tab = o.tab === 'all' || o.tab === 'got' ? o.tab : (gotN > 0 ? 'got' : 'all');
+    let items = list.filter(c => (!theme || c.theme === theme) && (tab === 'all' || has(c)));
+    if (tab === 'got') items = items.slice().sort((a, b) => order.get(b.file) - order.get(a.file));
+    const limit = Math.max(ALBUM_PAGE, Math.floor(o.limit) || 0);
+    return { tab, theme, total: list.length, gotN, themes: themes.filter(t => t.total > 0), items, shown: items.slice(0, limit), rest: Math.max(0, items.length - limit) };
+  }
+
+  window.nishioGotouchiCards = { THEMES, THEME_OF, themeOf, coreOf, furiganaOf, buildCards, cardBackFields, albumView, ALBUM_PAGE };
 
   /* ===== 記録（この端末だけ） ===== */
   const KEY = 'nsg_gotouchi';
@@ -285,11 +314,27 @@
 #gcDex .gd-cnt{font-size:.85rem;color:#6a6250}
 #gcDex .gd-grid{overflow:auto;padding:10px 12px 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
 #gcDex .gd-cell{border:none;background:none;padding:0;font:inherit;cursor:pointer;text-align:left}
+#gcDex .gd-cell .gc-ver,#gcDex .gd-cell .gc-furi{display:none}
+#gcDex .gd-cell .gc-name{left:7%;top:5%;right:38%;font-size:.7rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gcDex .gd-cell .gc-code{right:7%;top:5%;font-size:.62rem}
+#gcDex .gd-cell .gc-num{right:7%;bottom:4%}
+#gcDex .gd-cell .gc-mark{width:20px;height:20px;font-size:.62rem;bottom:20%}
+#gcDex .gd-bar{height:8px;border-radius:999px;background:#ddd5ba;overflow:hidden;margin-top:6px}
+#gcDex .gd-bar i{display:block;height:100%;background:#f5c81e;border-right:2px solid #0d2b5c;box-sizing:border-box}
+#gcDex .gd-tabs{display:flex;gap:8px;margin-top:10px}
+#gcDex .gd-tabs .gd-btn{flex:1;min-height:40px}
+#gcDex header,#gcDex footer,#gcDex .gd-themes{flex:none}
+#gcDex .gd-grid,#gcDex .gd-detail{flex:1 1 auto;min-height:0}
+#gcDex .gd-themes{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 4px;-webkit-overflow-scrolling:touch}
+#gcDex .gd-themes[hidden]{display:none}
+#gcDex .gd-themes .gd-btn{flex:none;padding:5px 10px;font-size:.78rem;min-height:36px;border-width:1px;white-space:nowrap}
+#gcDex .gd-empty{grid-column:1/-1;text-align:center;color:#6a6250;font-size:.9rem;line-height:1.8;padding:28px 8px}
+#gcDex .gd-more{grid-column:1/-1;justify-self:center;margin-top:4px;min-height:44px}
 #gcDex .gd-cell .gc-no{font-size:.68rem;color:#6a6250;margin-top:3px;text-align:center}
 #gcDex .gd-detail{overflow:auto;padding:10px 16px 18px;display:flex;flex-direction:column;align-items:center;gap:10px}
 #gcDex .gd-detail[hidden]{display:none}
-#gcDex .gd-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-#gcDex button.gd-btn{border:2px solid #0d2b5c;background:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-size:.85rem;cursor:pointer}
+#gcDex .gd-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;position:sticky;bottom:-18px;width:100%;padding:8px 0 18px;margin-bottom:-18px;background:#f4f1e6}
+#gcDex button.gd-btn{border:2px solid #0d2b5c;background:#fff;color:#0d2b5c;border-radius:999px;padding:6px 14px;font:inherit;font-size:.85rem;cursor:pointer;min-height:40px}
 #gcDex button.gd-btn.on{background:#0d2b5c;color:#fff}
 #gcDex footer{padding:8px 16px 14px;border-top:1px solid #ddd5ba;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.8rem;color:#6a6250}
 .gc-card{position:relative;width:100%;aspect-ratio:5/7;border-radius:10px;background:#0d2b5c;color:#fff;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.3);font-family:inherit}
@@ -314,9 +359,10 @@
 .gc-card.gc-locked{background:#232a38}
 .gc-card.gc-locked .gc-photo{background:#39415a;border-color:#59637e}
 .gc-card.gc-locked .gc-photo .q{height:100%;display:flex;align-items:center;justify-content:center;font-size:2rem;color:#8b96b5}
-.gc-card.gc-locked .gc-name{color:#8b96b5}`;
+.gc-card.gc-locked .gc-name{color:#8b96b5}
+@media (max-height:440px){#gcDex .gd{max-height:96vh}#gcDex header{padding:8px 14px 6px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}#gcDex h3{margin:0;font-size:1rem}#gcDex .gd-bar{display:none}#gcDex .gd-tabs{margin-top:0;flex:1 1 220px}#gcDex .gd-themes{padding-top:6px}#gcDex footer{padding:6px 14px 8px}#gcDex footer span{font-size:.72rem}#gcDex.gd-in-detail .gd-tabs,#gcDex.gd-in-detail footer span{display:none}#gcDex.gd-in-detail footer{justify-content:flex-end}#gcDex .gd-detail{flex-direction:row;justify-content:center;align-items:flex-start;gap:14px}#gcDex .gd-actions{flex-direction:column;width:auto;top:0;bottom:auto;margin:0;padding:0}}`;
   document.head.appendChild(css);
-  let dex = null, detailFile = null, detailBack = false;
+  let dex = null, detailFile = null, detailBack = false, dexTab = '', dexTheme = '', dexLimit = ALBUM_PAGE;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function cardFrontHTML(c, locked) {
     if (locked) return `<div class="gc-card gc-locked"><div class="gc-name">？？？</div><div class="gc-code">${esc(THEME_OF[c.theme].code)}</div>
@@ -337,8 +383,11 @@
     dex = document.createElement('div');
     dex.id = 'gcDex'; dex.hidden = true;
     dex.setAttribute('role', 'dialog'); dex.setAttribute('aria-modal', 'true'); dex.setAttribute('aria-label', 'ご当地カード アルバム');
-    dex.innerHTML = `<div class="gd"><header><h3>🃏 ご当地カード</h3><div class="gd-cnt"></div>
+    dex.innerHTML = `<div class="gd"><header><h3>🃏 ご当地カード アルバム</h3><div class="gd-cnt"></div>
+      <div class="gd-bar" aria-hidden="true"><i></i></div>
+      <div class="gd-tabs"><button type="button" class="gd-btn gd-tab" data-tab="got"></button><button type="button" class="gd-btn gd-tab" data-tab="all"></button></div>
       </header>
+      <div class="gd-themes"></div>
       <div class="gd-grid"></div><div class="gd-detail" hidden></div>
       <footer><span>名所で カードの所まで 転がると あつまります</span><button type="button" class="gd-btn gd-close">とじる</button></footer></div>`;
     dex.addEventListener('click', e => {
@@ -346,6 +395,9 @@
       if (e.target === dex || (b && b.classList.contains('gd-close'))) { closeDex(); return; }
       if (!b) return;
       if (b.dataset.file) { detailFile = b.dataset.file; detailBack = false; paintDex(); }
+      else if (b.dataset.tab) { dexTab = b.dataset.tab; dexLimit = ALBUM_PAGE; paintDex(true); }
+      else if (b.dataset.theme != null) { dexTheme = b.dataset.theme; dexLimit = ALBUM_PAGE; paintDex(true); }
+      else if (b.classList.contains('gd-more')) { dexLimit += ALBUM_PAGE; paintDex(); }
       else if (b.classList.contains('gd-back')) { detailFile = null; paintDex(); }
       else if (b.classList.contains('gd-flip')) { detailBack = !detailBack; paintDex(); }
     });
@@ -356,31 +408,47 @@
     const el = document.getElementById('cardsName');
     if (el) el.textContent = cards ? gotSet.size + ' / ' + cards.length + '枚' : '—';
   }
-  function paintDex() {
+  function paintDex(toTop) {
     if (!dex) return;
-    const grid = dex.querySelector('.gd-grid'), det = dex.querySelector('.gd-detail');
-    dex.querySelector('.gd-cnt').textContent = cards ? `あつめた ${gotSet.size} / ${cards.length}枚` : 'カードを 読みこみ中…';
+    const grid = dex.querySelector('.gd-grid'), det = dex.querySelector('.gd-detail'), themesEl = dex.querySelector('.gd-themes');
+    const v = albumView(cards || [], [...gotSet], { tab: dexTab, theme: dexTheme, limit: dexLimit });
+    dexTab = v.tab; dexTheme = v.theme;
+    dex.querySelector('.gd-cnt').textContent = cards ? `あつめた ${v.gotN} / ${v.total}枚` : 'カードを 読みこみ中…';
+    dex.querySelector('.gd-bar i').style.width = (v.total ? Math.max(v.gotN ? 2 : 0, v.gotN / v.total * 100) : 0) + '%';
+    for (const t of dex.querySelectorAll('.gd-tab')) {
+      const on = t.dataset.tab === v.tab;
+      t.classList.toggle('on', on); t.setAttribute('aria-pressed', on ? 'true' : 'false');
+      t.textContent = t.dataset.tab === 'got' ? `あつめた ${v.gotN}枚` : `ぜんぶ ${v.total}枚`;
+    }
     const c = detailFile ? (cards || []).find(x => x.file === detailFile) : null;
     if (c) {
-      grid.style.display = 'none'; det.hidden = false;
+      grid.style.display = 'none'; themesEl.hidden = true; det.hidden = false;
+      dex.classList.add('gd-in-detail');
       const has = gotSet.has(c.file);
       det.innerHTML = `<div style="width:min(300px,86vw)">${has ? (detailBack ? cardBackHTML(c) : cardFrontHTML(c, false)) : cardFrontHTML(c, true)}</div>
         <div class="gd-actions"><button type="button" class="gd-btn gd-back">← もどる</button>
         ${has ? '<button type="button" class="gd-btn gd-flip">' + (detailBack ? '表を 見る' : '裏を 見る') + '</button>' : ''}
         </div>`;
     } else {
-      det.hidden = true; grid.style.display = '';
-      grid.innerHTML = (cards || []).map(c2 => {
+      det.hidden = true; grid.style.display = ''; themesEl.hidden = !cards;
+      dex.classList.remove('gd-in-detail');
+      themesEl.innerHTML = `<button type="button" class="gd-btn${v.theme ? '' : ' on'}" data-theme="" aria-pressed="${v.theme ? 'false' : 'true'}">すべて</button>`
+        + v.themes.map(t => `<button type="button" class="gd-btn${v.theme === t.key ? ' on' : ''}" data-theme="${esc(t.key)}" aria-pressed="${v.theme === t.key ? 'true' : 'false'}">${esc(t.label)} ${t.got}/${t.total}</button>`).join('');
+      const cells = v.shown.map(c2 => {
         const has = gotSet.has(c2.file);
         return `<button type="button" class="gd-cell" data-file="${esc(c2.file)}">${cardFrontHTML(c2, !has)}<div class="gc-no">${esc(c2.noLabel)}${has ? ' ' + esc(c2.disp) : ''}</div></button>`;
       }).join('');
+      const empty = !cards ? '' : v.items.length ? '' : `<div class="gd-empty">${v.tab === 'got' ? (v.theme ? 'この テーマの カードは まだ 0枚' : 'まだ 0枚') + '<br>地図の 小さな カードの 所まで 転がると ここに ならびます' : 'カードが ありません'}</div>`;
+      const more = v.rest ? `<button type="button" class="gd-btn gd-more">もっと 見る（のこり ${v.rest}枚）</button>` : '';
+      grid.innerHTML = cells + empty + more;
+      if (toTop) grid.scrollTop = 0;
     }
   }
-  function openDex() { if (!dex) buildDex(); dex.hidden = false; detailFile = null; paintDex(); const b = dex.querySelector('.gd-close'); if (b) b.focus(); }
+  function openDex() { if (!dex) buildDex(); dex.hidden = false; detailFile = null; dexTab = ''; dexTheme = ''; dexLimit = ALBUM_PAGE; paintDex(true); const b = dex.querySelector('.gd-close'); if (b) b.focus(); }
   function closeDex() { if (dex) dex.hidden = true; }
   window.nishioGotouchiCards.open = openDex;
   window.nishioGotouchiCards.close = closeDex;
-  window.nishioGotouchiCards.state = () => ({ got: [...gotSet] });
+  window.nishioGotouchiCards.state = () => ({ got: [...gotSet], tab: dexTab, theme: dexTheme, limit: dexLimit });
   document.addEventListener('DOMContentLoaded', () => {
     const b = document.getElementById('cardsOpen');
     if (b) b.addEventListener('click', openDex);

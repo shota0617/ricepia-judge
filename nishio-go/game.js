@@ -1893,9 +1893,26 @@ const fixOk = () => !!me && !driving && (demo || me.acc <= CFG.maxAccuracy);   /
 const mazeNow = () => !!(demo && window.nishioPixel && nishioPixel.maze && nishioPixel.maze.playing && nishioPixel.maze.playing());   // 地図の めいろで 遊んでいる（ドット絵の 地図を 出している 間だけ。ふつうの 地図に 切りかえたら 偽）
 function decideGuide(from) {   // めいろは まず 近く（5分）、なければ いつもの 広さ
   const near = demo && mazeNow(), g = decideGuide0(from, false);
-  if (g) return near ? { ...g, near: true } : g;   // near：5分の 近さで えらんだ しるし（遠く なったら えらびなおす）
+  if (g) return near ? { ...(typeof secondGoal === 'function' ? secondGoal(g, from) : g), near: true } : g;   // near：5分の 近さで えらんだ しるし（遠く なったら えらびなおす）。typeof：decideGuide だけを 取りだす テストでも 止まらない
   if (near && store.get('nsg_mzgoals', 0) < 1) { const f = decideGuide0(from, false, true); if (f) return { ...f, near: true }; }   // はじめてのゴール：200m の 帯に 何も なければ、近すぎる 所を 60m まで 許して もう 1回（それも なければ 広い 範囲へ）
   return near ? decideGuide0(from, true) || decideGuide0(from, true, true) : null;   // 広い範囲でも まず 近すぎる 所は のぞき、なければ 近い所も 許す
+}
+// 2つめの ゴールも 近く（運営者 2026-12-05「2つ目のゴールもちかく」）：はじめての ゴール（120〜200m）の つぎが まっすぐ 350〜900m（道のり 1km 以上）で、
+// 1分すぎ から 4分 ほど 何も 起きなかった。2つめ だけ、まっすぐ SECOND_MIN〜SECOND_MAX の 名所が あれば そちらに する（3つめ から は「基本 5分」の まま）。
+// 人の すすめ（refer）は そのまま。近くに 無ければ g の まま。もとの 行き先は ほかの 候補（札から 選べる）に のこす
+const SECOND_MIN = 150, SECOND_MAX = 300;
+function secondGoal(g, from) {
+  if (!g || !me || g.refer || store.get('nsg_mzgoals', 0) !== 1 || dist(me, g) <= SECOND_MAX) return g;
+  const recent = new Set([...(S.guideDone || []), ...mzNoPathIds()]);
+  const ok = s => { const d = dist(me, s); return d >= SECOND_MIN && d <= SECOND_MAX && d > guideRadius({ kind: 'spot', id: s.id }) * 1.5 && !s.shop && !S.visits[s.id] && !recent.has(s.id) && !ISLAND_SPOTS.has(s.id.slice(2)); };
+  // 注目スポット → 神社・お寺・史跡・駅 など → 公園 の 順。同じ 中では 近い 順
+  const rank = s => (s.featured ? 0 : s.cat !== 'park' ? 1 : 2);
+  const s = spots.filter(ok).sort((a, b) => rank(a) - rank(b) || dist(me, a) - dist(me, b))[0];
+  if (!s) return g;
+  const cat = (CATS[s.cat] || {}).n || '名所', keep = x => ({ kind: x.kind, id: x.id, name: x.name, lat: x.lat, lng: x.lng, why: x.why, by: x.by || g.by, refer: x.refer, weather: x.weather });
+  return { kind: 'spot', id: s.id, name: s.name, lat: s.lat, lng: s.lng, by: g.by,
+    why: from ? `この先に${cat}の「${s.name}」があるで、寄ってみりん。` : `${cat}の「${s.name}」が近くにあるらしい。寄ってみよう。`,
+    alts: [keep(g), ...(g.alts || []).filter(a => a.id !== s.id)].slice(0, 2) };
 }
 function decideGuide0(from, wide, tooNearOk) {
   if (!me) return null;

@@ -201,19 +201,94 @@
     return { tab, theme, total: list.length, gotN, themes: themes.filter(t => t.total > 0), items, shown: items.slice(0, limit), rest: Math.max(0, items.length - limit) };
   }
 
-  window.nishioGotouchiCards = { THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE };
+  /* ===== きょうの 3枚（純粋関数。店主指示 2026-12-05「今日の三枚作る」「毎日 少し でも 遊んで 欲しい」） ===== */
+  // カードは 2千枚 以上 あり、ぜんぶ あつめる 目当ては 遠い。その日の はじめに、お米の 近くの まだの カードを 3枚 えらび、
+  // 「きょうは この 3枚」と いう 小さな 目当てに する。えらぶ だけで、カードの 置き場所・あつめ方・番号は 変えない
+  // ・from：お米の いる マス。近い 順に、名所が ちがう カードを n枚（同じ 名所の 写真は いっしょに あつまる ので 1枚に 数える）
+  // ・TODAY_MIN マス より 近い カードは えらばない（えらんだ とたんに あつまって しまう）
+  const TODAY_N = 3, TODAY_MIN = 3, TODAY_GAP = 4, TODAY_TILE_M = 8;   // 1マス = 8m（pixel.js の TILE_M）
+  const cardPos = c => ({ x: c.tile.x + (c.dx || 0), y: c.tile.y + (c.dy || 0) });
+  const okPos = p => !!p && typeof p.x === 'number' && typeof p.y === 'number' && isFinite(p.x) && isFinite(p.y);
+  function todayPick(cards, got, from, n) {
+    if (!okPos(from)) return [];
+    const has = new Set(Array.isArray(got) ? got : []), want = n > 0 ? Math.floor(n) : TODAY_N, cand = [];
+    for (const c of Array.isArray(cards) ? cards : []) {
+      if (!c || !c.file || !okPos(c.tile) || has.has(c.file)) continue;
+      const q = cardPos(c), d = Math.hypot(q.x - from.x, q.y - from.y);
+      if (d >= TODAY_MIN) cand.push([d, c]);
+    }
+    cand.sort((a, b) => a[0] - b[0] || (a[1].file < b[1].file ? -1 : 1));
+    const out = [], names = new Set(), at = [];
+    for (const [, c] of cand) {
+      const k = coreOf(c.name) || c.file, q = cardPos(c);
+      // 同じ 名所・すぐ となり（TODAY_GAP マス 以内。いっしょに あつまる）の カードは 2枚め に えらばない
+      if (names.has(k) || at.some(a => Math.hypot(a.x - q.x, a.y - q.y) < TODAY_GAP)) continue;
+      names.add(k); at.push(q); out.push(c.file);
+      if (out.length >= want) break;
+    }
+    return out;
+  }
+  // 方角（マスの 横は 東、たては 南が プラス）
+  function dirLabel(dx, dy) {
+    if (!dx && !dy) return '';
+    return ['東', '南東', '南', '南西', '西', '北西', '北', '北東'][((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8];
+  }
+  // today＝{ day, files }。日が 変わって いたら 空（えらび直す）。from が あれば まだの カードに「北へ やく 80m」を つける
+  function todayView(cards, got, today, day, from) {
+    const none = { items: [], n: 0, gotN: 0, done: false };
+    if (!today || today.day !== day || !Array.isArray(today.files)) return none;
+    const by = new Map();
+    for (const c of Array.isArray(cards) ? cards : []) if (c && c.file) by.set(c.file, c);
+    const has = new Set(Array.isArray(got) ? got : []);
+    const items = [];
+    for (const f of today.files) {
+      const c = by.get(f);
+      if (!c || items.length >= TODAY_N || items.some(it => it.file === f)) continue;
+      const g = has.has(f);
+      let where = '';
+      if (!g && okPos(from) && okPos(c.tile)) {
+        const q = cardPos(c), dx = q.x - from.x, dy = q.y - from.y;
+        const m = Math.max(10, Math.round(Math.hypot(dx, dy) * TODAY_TILE_M / 10) * 10);
+        where = dirLabel(dx, dy) + 'へ やく ' + m + 'm';
+      }
+      items.push({ file: f, name: c.disp || c.full || c.name, got: g, where });   // 名前は カードの 表と 同じ 短い 呼び名（14字 まで）
+    }
+    const gotN = items.filter(it => it.got).length;
+    return { items, n: items.length, gotN, done: items.length > 0 && gotN === items.length };
+  }
+
+  window.nishioGotouchiCards = { THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, todayPick, todayView, dirLabel, TODAY_N, TODAY_MIN, TODAY_GAP };
 
   /* ===== 記録（この端末だけ） ===== */
   const KEY = 'nsg_gotouchi';
   const loadState = () => {
     try {
       const v = JSON.parse(localStorage.getItem(KEY) || '{}');
-      return { got: Array.isArray(v.got) ? v.got.filter(f => typeof f === 'string') : [] };
-    } catch (e) { return { got: [] }; }
+      const t = v.today;
+      const today = t && typeof t.day === 'number' && Array.isArray(t.files) ? { day: t.day, files: t.files.filter(f => typeof f === 'string').slice(0, TODAY_N) } : null;
+      return { got: Array.isArray(v.got) ? v.got.filter(f => typeof f === 'string') : [], today };
+    } catch (e) { return { got: [], today: null }; }
   };
   const st = loadState();
   const gotSet = new Set(st.got);
-  const saveState = () => { try { localStorage.setItem(KEY, JSON.stringify({ got: [...gotSet] })); } catch (e) { /* 保存できない端末 */ } };
+  let today = st.today;   // きょうの 3枚 { day, files }。保存 できない 端末では 開いて いる 間 だけ
+  const saveState = () => { try { localStorage.setItem(KEY, JSON.stringify(today ? { got: [...gotSet], today } : { got: [...gotSet] })); } catch (e) { /* 保存できない端末 */ } };
+  const jstDay = () => Math.floor((Date.now() + 9 * 3600 * 1000) / 86400000);
+  const rollPos = () => { const P = window.nishioPixel, r = P && !P.worldMode ? P.roll : null; return r && r.x != null && r.y != null ? { x: r.x, y: r.y } : null; };
+  const todayNow = () => todayView(cards || [], [...gotSet], today, jstDay(), rollPos());
+  let todayTry = -1e9;
+  // その日の はじめて お米が 出た とき（日が 変わった ときも）に 3枚 えらぶ。えらべない ときは 2秒 おきに ためす
+  function ensureToday(roll) {
+    const day = jstDay();
+    if (today && today.day === day && today.files.length) return;
+    const now = performance.now();
+    if (now - todayTry < 2000) return;
+    todayTry = now;
+    const files = todayPick(cards, [...gotSet], roll, TODAY_N);
+    if (!files.length) return;
+    today = { day, files };
+    saveState(); paintCount();
+  }
 
   /* ===== 地図への カードの印と、米粒への 追加パーツ（重ね描き） ===== */
   const COLLECT_R2 = 1.7 * 1.7;   // カードの マスから この 距離（マス）まで 来たら 収集
@@ -274,7 +349,11 @@
       for (const [, c] of hits) gotSet.add(c.file);
       saveState();
       paintCount();
-      if (typeof P.floatText === 'function') { try { P.floatText(hits.length > 1 ? '🎴 +' + hits.length : '🎴 カード GET！'); } catch (e) { /* noop */ } }
+      // きょうの 3枚に 入って いた ときは、何枚めかを 知らせる（流れは 止めない 浮き文字 だけ）
+      const tv = today && hits.some(([, c]) => today.files.includes(c.file)) ? todayNow() : null;
+      const text = tv && tv.n ? (tv.done ? '🎉 きょうの ' + tv.n + '枚 そろった！' : '⭐ きょうの カード ' + tv.gotN + '/' + tv.n) : (hits.length > 1 ? '🎴 +' + hits.length : '🎴 カード GET！');
+      if (typeof P.floatText === 'function') { try { P.floatText(text); } catch (e) { /* noop */ } }
+      if (tv && tv.n && window.nsgTrack) { try { window.nsgTrack('gotouchi_today', { n: tv.gotN, of: tv.n, done: tv.done ? 1 : 0 }); } catch (e) { /* noop */ } }
       if (window.nsgTrack) { try { window.nsgTrack('gotouchi_get', { n: hits.length, total: gotSet.size }); } catch (e) { /* noop */ } }
     }
     function frame() {
@@ -294,25 +373,31 @@
         const kx = cv.width / r.width, ky = cv.height / r.height;
         for (const c of cards) if (!c.tile && typeof c.lat === 'number' && typeof c.lng === 'number') c.tile = P.toTile(c.lat, c.lng);
         collect(P);
+        ensureToday(roll);
+        const todaySet = today && today.day === jstDay() ? new Set(today.files) : null;
         // カードの印：まだの カードだけ、近い順に 少しだけ。濃紺の 額縁に ドット絵を 入れた 小さな カードを、その場所に 立てる
         const near = [];
         for (const c of cards) {
           if (gotSet.has(c.file) || !c.tile) continue;   // まだ配置されていない カードは 地図に 印を 出さない
           const dx = c.tile.x + c.dx - roll.x, dy = c.tile.y + c.dy - roll.y, d2 = dx * dx + dy * dy;
-          if (d2 <= MARK_TILES * MARK_TILES) near.push([d2, c]);
+          const star = !!todaySet && todaySet.has(c.file);   // きょうの 3枚は 遠くても 印を 出す（画面の 外なら 描かれない）
+          if (star || d2 <= MARK_TILES * MARK_TILES) near.push([d2, c, star]);
         }
         near.sort((x, y) => x[0] - y[0]);
         ctx.imageSmoothingEnabled = false;
-        for (const [, c] of near.slice(0, MARK_MAX)) {
+        // きょうの 3枚は 枚数の 上限に 数えず、ほかの 印の 上に、少し 大きく 金の ふちで 描く
+        const marks = near.filter(m => !m[2]).slice(0, MARK_MAX).concat(near.filter(m => m[2]));
+        for (const [, c, star] of marks) {
           const im = imgFor(c.file);
           if (!im.complete || !im.naturalWidth) continue;
           const q = P.tileToClient(c.tile.x + c.dx - 0.5, c.tile.y + c.dy - 0.5);
           const cx = (q.x - r.left) * kx, cy = (q.y - r.top) * ky;
-          const w = T * 1.5 * kx, h = w * 1.32;
+          const w = T * (star ? 1.9 : 1.5) * kx, h = w * 1.32;
           if (cx < -w || cx > cv.width + w || cy < -h || cy > cv.height + h) continue;
           const x0 = cx - w / 2, y0 = cy - h;
           ctx.fillStyle = 'rgba(0,0,0,0.25)';
           ctx.fillRect(x0 + w * 0.05, y0 + h * 0.05, w, h);
+          if (star) { const b = Math.max(2, w * 0.1); ctx.fillStyle = '#f5c81e'; ctx.fillRect(x0 - b, y0 - b, w + b * 2, h + b * 2); }
           ctx.fillStyle = '#0d2b5c';
           ctx.fillRect(x0, y0, w, h);
           const pad = w * 0.09;
@@ -351,6 +436,13 @@
 #gcDex .gd-themes .gd-btn{flex:none;padding:5px 10px;font-size:.78rem;min-height:36px;border-width:1px;white-space:nowrap}
 #gcDex .gd-empty{grid-column:1/-1;text-align:center;color:#6a6250;font-size:.9rem;line-height:1.8;padding:28px 8px}
 #gcDex .gd-more{grid-column:1/-1;justify-self:center;margin-top:4px;min-height:44px}
+#gcDex .gd-today{flex:none;padding:8px 12px;background:#fff6cf;border-bottom:1px solid #e6d58a}
+#gcDex .gd-today[hidden]{display:none}
+#gcDex .gd-today b{display:block;font-size:.85rem;color:#0d2b5c;margin-bottom:6px}
+#gcDex .gd-today .gd-trow{display:flex;gap:6px}
+#gcDex .gd-today button.gd-tcard{flex:1 1 0;min-width:0;min-height:48px;border-radius:12px;border-color:#c79a00;padding:4px 8px;font-size:.74rem;line-height:1.25;text-align:left;overflow-wrap:anywhere}
+#gcDex .gd-today button.gd-tcard.on{background:#f5c81e;color:#0d2b5c}
+#gcDex .gd-tcard small{display:block;font-size:.66rem;color:#6a6250}
 #gcDex .gd-cell .gc-no{font-size:.68rem;color:#6a6250;margin-top:3px;text-align:center}
 #gcDex .gd-detail{overflow:auto;padding:10px 16px 18px;display:flex;flex-direction:column;align-items:center;gap:10px}
 #gcDex .gd-detail[hidden]{display:none}
@@ -406,7 +498,7 @@
 #gcDex .gd-face[disabled]{cursor:default}
 @keyframes gcTurn{from{transform:rotateY(80deg)}to{transform:rotateY(0)}}
 @media (prefers-reduced-motion:reduce){#gcDex .gd-face .gc-card{animation:none}#gcDex .gd-cell .gc-card{transition:none}}
-@media (max-height:440px){#gcDex .gd{max-height:96vh}#gcDex header{padding:8px 14px 6px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}#gcDex h3{margin:0;font-size:1rem}#gcDex .gd-bar{display:none}#gcDex .gd-tabs{margin-top:0;flex:1 1 220px}#gcDex .gd-themes{padding-top:6px}#gcDex footer{padding:6px 14px 8px}#gcDex footer span{font-size:.72rem}#gcDex.gd-in-detail .gd-tabs,#gcDex.gd-in-detail footer span{display:none}#gcDex.gd-in-detail footer{justify-content:flex-end}#gcDex .gd-detail{flex-direction:row;justify-content:center;align-items:flex-start;gap:14px}#gcDex .gd-actions{flex-direction:column;width:auto;top:0;bottom:auto;margin:0;padding:0}}`;
+@media (max-height:440px){#gcDex .gd{max-height:96vh}#gcDex header{padding:8px 14px 6px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}#gcDex h3{margin:0;font-size:1rem}#gcDex .gd-bar{display:none}#gcDex .gd-tabs{margin-top:0;flex:1 1 220px}#gcDex .gd-themes{padding-top:6px}#gcDex footer{padding:6px 14px 8px}#gcDex footer span{font-size:.72rem}#gcDex .gd-today{display:flex;align-items:center;gap:8px;padding:3px 12px}#gcDex .gd-today b{flex:none;margin:0;font-size:.72rem;max-width:6em}#gcDex .gd-today .gd-trow{flex:1;min-width:0}#gcDex .gd-today button.gd-tcard{min-height:36px;padding:2px 8px;font-size:.68rem;line-height:1.2}#gcDex .gd-tcard small{font-size:.62rem}#gcDex.gd-in-detail .gd-tabs,#gcDex.gd-in-detail footer span{display:none}#gcDex.gd-in-detail footer{justify-content:flex-end}#gcDex .gd-detail{flex-direction:row;justify-content:center;align-items:flex-start;gap:14px}#gcDex .gd-actions{flex-direction:column;width:auto;top:0;bottom:auto;margin:0;padding:0}}`;
   document.head.appendChild(css);
   let dex = null, detailFile = null, detailBack = false, dexTab = '', dexTheme = '', dexLimit = ALBUM_PAGE;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -433,6 +525,7 @@
       <div class="gd-bar" aria-hidden="true"><i></i></div>
       <div class="gd-tabs"><button type="button" class="gd-btn gd-tab" data-tab="got"></button><button type="button" class="gd-btn gd-tab" data-tab="all"></button></div>
       </header>
+      <div class="gd-today" hidden></div>
       <div class="gd-themes"></div>
       <div class="gd-grid"></div><div class="gd-detail" hidden></div>
       <footer><span>名所で カードの所まで 転がると あつまります</span><button type="button" class="gd-btn gd-close">とじる</button></footer></div>`;
@@ -452,7 +545,8 @@
   }
   function paintCount() {
     const el = document.getElementById('cardsName');
-    if (el) el.textContent = cards ? gotSet.size + ' / ' + cards.length + '枚' : '—';
+    const tv = cards ? todayNow() : null;
+    if (el) el.textContent = cards ? gotSet.size + ' / ' + cards.length + '枚' + (tv && tv.n ? '・きょう ' + tv.gotN + '/' + tv.n : '') : '—';
   }
   function paintDex(toTop) {
     if (!dex) return;
@@ -467,6 +561,10 @@
       t.textContent = t.dataset.tab === 'got' ? `あつめた ${v.gotN}枚` : `ぜんぶ ${v.total}枚`;
     }
     const c = detailFile ? (cards || []).find(x => x.file === detailFile) : null;
+    const todayEl = dex.querySelector('.gd-today'), tv = todayNow();
+    todayEl.hidden = !tv.n || !!c;
+    todayEl.innerHTML = tv.n ? `<b>⭐ きょうの ${tv.n}枚　${tv.gotN}/${tv.n}${tv.done ? '　そろった！ あしたは べつの ' + TODAY_N + '枚' : ''}</b><div class="gd-trow">`
+      + tv.items.map(it => `<button type="button" class="gd-btn gd-tcard${it.got ? ' on' : ''}" data-file="${esc(it.file)}">${it.got ? '✓ ' : ''}${esc(it.name)}${it.where ? '<small>' + esc(it.where) + '</small>' : ''}</button>`).join('') + '</div>' : '';
     if (c) {
       grid.style.display = 'none'; themesEl.hidden = true; det.hidden = false;
       dex.classList.add('gd-in-detail');
@@ -494,7 +592,7 @@
   function closeDex() { if (dex) dex.hidden = true; }
   window.nishioGotouchiCards.open = openDex;
   window.nishioGotouchiCards.close = closeDex;
-  window.nishioGotouchiCards.state = () => ({ got: [...gotSet], tab: dexTab, theme: dexTheme, limit: dexLimit });
+  window.nishioGotouchiCards.state = () => ({ got: [...gotSet], tab: dexTab, theme: dexTheme, limit: dexLimit, today: today ? { day: today.day, files: today.files.slice() } : null, todayView: todayNow() });
   document.addEventListener('DOMContentLoaded', () => {
     const b = document.getElementById('cardsOpen');
     if (b) b.addEventListener('click', openDex);

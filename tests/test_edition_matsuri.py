@@ -163,3 +163,48 @@ def test_held_festivals_are_placed_after_the_operator_said_so():
             assert "/1602" in urls
     text = (ROOT / "hekinan-go/matsuri.js").read_text(encoding="utf-8")
     assert "保留" in text and "秋の まつり" in text
+
+
+def test_beat_does_not_drop_when_the_page_is_slow():
+    """絵が 重くて 見まわり（0.1秒ごと）が 0.8秒 おくれても、刻みは ぬけない・ずれない。
+
+    本番の 確かめ（820×1180）で、2秒に 7 きざみ の 所が 4 きざみ に なった（先読みが 0.3秒 だった）。
+    """
+    out = node(r"""
+const res = {};
+for (const ed of ['anjo', 'hekinan', 'okazaki']) {
+  const { data, M } = load(ed);
+  const len = M.stepSeconds(data.tune);
+  // 見まわりの 時刻：ふつうは 0.1秒ごと。とちゅうで 0.8秒・0.6秒 おくれる
+  const ticks = []; let t = 0;
+  while (t < 12) { ticks.push(t); t += (Math.abs(t - 3) < 0.05 ? 0.8 : Math.abs(t - 7) < 0.05 ? 0.6 : 0.1); }
+  let nextAt = 0; const at = []; let late = 0;
+  for (const now of ticks) {
+    const plan = M.planSteps(nextAt, now, len);
+    for (const a of plan.at) { if (a < now) late++; at.push(a); }
+    nextAt = plan.nextAt;
+  }
+  let worst = 0;
+  for (let i = 1; i < at.length; i++) worst = Math.max(worst, Math.abs(at[i] - at[i - 1] - len));
+  res[ed] = { len, n: at.length, worst, late, ahead: M.AHEAD, expect: Math.floor(12 / len) };
+}
+console.log(JSON.stringify(res));
+""")
+    for ed in EDITIONS:
+        r = out[ed]
+        assert 0.9 <= r["ahead"] <= 1.5, "先読みは 1秒 前後（長すぎると 🔇 の あとに 音が のこる 心配）"
+        assert r["late"] == 0, "すぎた 時刻には ならべない"
+        assert r["worst"] < 1e-9, f"{ed}：刻みの 間が ずれた {r['worst']}"
+        assert r["n"] >= r["expect"], f"{ed}：刻みが ぬけた {r['n']} < {r['expect']}"
+
+
+def test_beat_recovers_after_a_very_long_stall():
+    """先読み より 長く 止まった あと（2秒）は、すぐ 先から 続ける（すぎた 時刻に まとめて 鳴らさない）。"""
+    out = node(r"""
+const { data, M } = load('anjo');
+const len = M.stepSeconds(data.tune);
+let p = M.planSteps(0, 0, len);
+const q = M.planSteps(p.nextAt, 3, len);
+console.log(JSON.stringify({ first: q.at[0], n: q.at.length, max: Math.ceil(M.AHEAD / len) + 1, bad: M.planSteps(0, 0, 0).at.length }));
+""")
+    assert abs(out["first"] - 3.05) < 1e-9 and out["n"] <= out["max"] and out["bad"] == 0

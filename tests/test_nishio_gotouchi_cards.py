@@ -223,7 +223,7 @@ def test_reduced_motion_keeps_the_time_and_only_fades(result):
 
 def test_shown_card_never_blocks_play():
     src = (ROOT / "nishio-go" / "gotouchi-cards.js").read_text(encoding="utf-8")
-    assert "drawShows(P, T, kx)" in src and "shows.push({ c, t0: at })" in src
+    assert "drawShows(P, T, kx, ky, r)" in src and "shows.push({ c, t0: at })" in src
     assert "pointer-events:none" in src.split("cv.id = 'gotouchiCardsMap'")[1][:400], "重ね描きは さわれない"
     body = src.split("function drawShows")[1].split("function collect")[0]
     assert "fillText" not in body and "addEventListener" not in body and "createElement" not in body, "字・押す 所・窓を 足さない"

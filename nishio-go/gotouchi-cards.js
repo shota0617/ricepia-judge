@@ -201,19 +201,108 @@
     return { tab, theme, total: list.length, gotN, themes: themes.filter(t => t.total > 0), items, shown: items.slice(0, limit), rest: Math.max(0, items.length - limit) };
   }
 
-  window.nishioGotouchiCards = { THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE };
+  /* ===== きょうの 3枚（純粋関数。店主指示 2026-12-05「今日の三枚作る」「毎日 少し でも 遊んで 欲しい」） ===== */
+  // カードは 2千枚 以上 あり、ぜんぶ あつめる 目当ては 遠い。その日の はじめに、お米の 近くの まだの カードを 3枚 えらび、
+  // 「きょうは この 3枚」と いう 小さな 目当てに する。えらぶ だけで、カードの 置き場所・あつめ方・番号は 変えない
+  // ・from：お米の いる マス。近い 順に、名所が ちがう カードを n枚（同じ 名所の 写真は いっしょに あつまる ので 1枚に 数える）
+  // ・TODAY_MIN マス より 近い カードは えらばない（えらんだ とたんに あつまって しまう）
+  const TODAY_N = 3, TODAY_MIN = 3, TODAY_GAP = 4, TODAY_TILE_M = 8;   // 1マス = 8m（pixel.js の TILE_M）
+  const cardPos = c => ({ x: c.tile.x + (c.dx || 0), y: c.tile.y + (c.dy || 0) });
+  const okPos = p => !!p && typeof p.x === 'number' && typeof p.y === 'number' && isFinite(p.x) && isFinite(p.y);
+  function todayPick(cards, got, from, n) {
+    if (!okPos(from)) return [];
+    const has = new Set(Array.isArray(got) ? got : []), want = n > 0 ? Math.floor(n) : TODAY_N, cand = [];
+    for (const c of Array.isArray(cards) ? cards : []) {
+      if (!c || !c.file || !okPos(c.tile) || has.has(c.file)) continue;
+      const q = cardPos(c), d = Math.hypot(q.x - from.x, q.y - from.y);
+      if (d >= TODAY_MIN) cand.push([d, c]);
+    }
+    cand.sort((a, b) => a[0] - b[0] || (a[1].file < b[1].file ? -1 : 1));
+    const out = [], names = new Set(), at = [];
+    for (const [, c] of cand) {
+      const k = coreOf(c.name) || c.file, q = cardPos(c);
+      // 同じ 名所・すぐ となり（TODAY_GAP マス 以内。いっしょに あつまる）の カードは 2枚め に えらばない
+      if (names.has(k) || at.some(a => Math.hypot(a.x - q.x, a.y - q.y) < TODAY_GAP)) continue;
+      names.add(k); at.push(q); out.push(c.file);
+      if (out.length >= want) break;
+    }
+    return out;
+  }
+  // 方角（マスの 横は 東、たては 南が プラス）
+  function dirLabel(dx, dy) {
+    if (!dx && !dy) return '';
+    return ['東', '南東', '南', '南西', '西', '北西', '北', '北東'][((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8];
+  }
+  // today＝{ day, files }。日が 変わって いたら 空（えらび直す）。from が あれば まだの カードに「北へ やく 80m」を つける
+  function todayView(cards, got, today, day, from) {
+    const none = { items: [], n: 0, gotN: 0, done: false };
+    if (!today || today.day !== day || !Array.isArray(today.files)) return none;
+    const by = new Map();
+    for (const c of Array.isArray(cards) ? cards : []) if (c && c.file) by.set(c.file, c);
+    const has = new Set(Array.isArray(got) ? got : []);
+    const items = [];
+    for (const f of today.files) {
+      const c = by.get(f);
+      if (!c || items.length >= TODAY_N || items.some(it => it.file === f)) continue;
+      const g = has.has(f);
+      let where = '';
+      if (!g && okPos(from) && okPos(c.tile)) {
+        const q = cardPos(c), dx = q.x - from.x, dy = q.y - from.y;
+        const m = Math.max(10, Math.round(Math.hypot(dx, dy) * TODAY_TILE_M / 10) * 10);
+        where = dirLabel(dx, dy) + 'へ やく ' + m + 'm';
+      }
+      items.push({ file: f, name: c.disp || c.full || c.name, got: g, where });   // 名前は カードの 表と 同じ 短い 呼び名（14字 まで）
+    }
+    const gotN = items.filter(it => it.got).length;
+    return { items, n: items.length, gotN, done: items.length > 0 && gotN === items.length };
+  }
+
+  /* ===== 取った カードを その場で 見せる（純粋関数。店主 2026-12-05「ご当地カードを 集めたく なる 工夫」→「はい」） ===== */
+  // 前は 取った とき「🎴 カード GET！」の 文字 だけで、どの 絵の カードを 取ったかは せってい → アルバム まで 見えなかった。
+  // 取った カードの 絵を お米の そばに 小さく SHOW_MS の 間 出す（さわれない 重ね描き。流れ・時間・音は 変えない）
+  // age：取って からの ms。返す のは こさ（0〜1）・うき上がり（0〜1）・大きさ（倍）。おわったら null
+  // 「動きを へらす」設定（calm）：うき上がり と 大きさの 変化を やめ、こさ だけ。出て いる 長さは 同じ
+  const SHOW_MS = 2000, SHOW_IN = 160, SHOW_OUT = 400, SHOW_MAX = 3;
+  function showAt(age, calm) {
+    if (!(age >= 0) || age >= SHOW_MS) return null;
+    const alpha = age < SHOW_IN ? age / SHOW_IN : age > SHOW_MS - SHOW_OUT ? (SHOW_MS - age) / SHOW_OUT : 1;
+    if (calm) return { alpha, rise: 0, scale: 1 };
+    const k = Math.min(1, age / SHOW_IN);
+    return { alpha, rise: Math.min(1, age / SHOW_MS), scale: 0.6 + 0.4 * k * (2 - k) };
+  }
+
+  window.nishioGotouchiCards = { showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, todayPick, todayView, dirLabel, TODAY_N, TODAY_MIN, TODAY_GAP };
 
   /* ===== 記録（この端末だけ） ===== */
   const KEY = 'nsg_gotouchi';
   const loadState = () => {
     try {
       const v = JSON.parse(localStorage.getItem(KEY) || '{}');
-      return { got: Array.isArray(v.got) ? v.got.filter(f => typeof f === 'string') : [] };
-    } catch (e) { return { got: [] }; }
+      const t = v.today;
+      const today = t && typeof t.day === 'number' && Array.isArray(t.files) ? { day: t.day, files: t.files.filter(f => typeof f === 'string').slice(0, TODAY_N) } : null;
+      return { got: Array.isArray(v.got) ? v.got.filter(f => typeof f === 'string') : [], today };
+    } catch (e) { return { got: [], today: null }; }
   };
   const st = loadState();
   const gotSet = new Set(st.got);
-  const saveState = () => { try { localStorage.setItem(KEY, JSON.stringify({ got: [...gotSet] })); } catch (e) { /* 保存できない端末 */ } };
+  let today = st.today;   // きょうの 3枚 { day, files }。保存 できない 端末では 開いて いる 間 だけ
+  const saveState = () => { try { localStorage.setItem(KEY, JSON.stringify(today ? { got: [...gotSet], today } : { got: [...gotSet] })); } catch (e) { /* 保存できない端末 */ } };
+  const jstDay = () => Math.floor((Date.now() + 9 * 3600 * 1000) / 86400000);
+  const rollPos = () => { const P = window.nishioPixel, r = P && !P.worldMode ? P.roll : null; return r && r.x != null && r.y != null ? { x: r.x, y: r.y } : null; };
+  const todayNow = () => todayView(cards || [], [...gotSet], today, jstDay(), rollPos());
+  let todayTry = -1e9;
+  // その日の はじめて お米が 出た とき（日が 変わった ときも）に 3枚 えらぶ。えらべない ときは 2秒 おきに ためす
+  function ensureToday(roll) {
+    const day = jstDay();
+    if (today && today.day === day && today.files.length) return;
+    const now = performance.now();
+    if (now - todayTry < 2000) return;
+    todayTry = now;
+    const files = todayPick(cards, [...gotSet], roll, TODAY_N);
+    if (!files.length) return;
+    today = { day, files };
+    saveState(); paintCount();
+  }
 
   /* ===== 地図への カードの印と、米粒への 追加パーツ（重ね描き） ===== */
   const COLLECT_R2 = 1.7 * 1.7;   // カードの マスから この 距離（マス）まで 来たら 収集
@@ -260,6 +349,60 @@
       }
       return imgs.get(file);
     };
+    const shows = [];   // いま 見せて いる 取った カード { c, t0 }
+    const calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    window.nishioGotouchiCards.shows = () => shows.map(s => ({ file: s.c.file, age: performance.now() - s.t0, box: s.box || null, mode: s.mode || '' }));
+    // 取った カードを お米の 上に ならべて 描く（額縁・金の 線・絵。字は 入れない）
+    function drawShows(P, T, kx, ky, r) {
+      const now = performance.now();
+      for (let i = shows.length - 1; i >= 0; i--) if (!showAt(now - shows[i].t0, calm)) shows.splice(i, 1);
+      if (!shows.length) return;
+      // 取った カードが、いま 大きく 出て いる 写真（photodots.js：お米に いちばん 近い 1枚）と 同じ なら、
+      // 同じ 絵を もう 1つ ならべず、その 写真に カードの ふち（紺と 金）を つける（「この 写真が カードに なった」）
+      const roll = P.roll, M = window.nishioPhotoDotsMap;
+      const big = M.nearestPin ? M.nearestPin(cards, roll.x, roll.y) : null;
+      const framed = big ? shows.find(s => s.c.file === big.file) : null;
+      if (framed && M.photoPx) {
+        const a = showAt(now - framed.t0, calm), { w, h } = M.photoPx(T, kx, ky, cv.width, cv.height);
+        const q = P.tileToClient(big.tile.x + big.dx - 0.5, big.tile.y + big.dy - 0.5);
+        const cx = (q.x - r.left) * kx, cy = (q.y - r.top) * ky, pad = w * 0.05, b = Math.max(3, w * 0.035) * (calm ? 1 : 2 - a.scale);
+        const ring = (x, y, ww, hh, t, col) => { ctx.fillStyle = col; ctx.fillRect(x - t, y - t, ww + t * 2, t); ctx.fillRect(x - t, y + hh, ww + t * 2, t); ctx.fillRect(x - t, y, t, hh); ctx.fillRect(x + ww, y, t, hh); };
+        const x = cx - w / 2 - pad, y = cy - h - pad, ww = w + pad * 2, hh = h + pad * 2;
+        ctx.globalAlpha = a.alpha;
+        ring(x - b, y - b, ww + b * 2, hh + b * 2, b, '#0d2b5c');
+        ring(x, y, ww, hh, b, '#f5c81e');
+        ctx.globalAlpha = 1;
+        framed.box = [x - b * 2, y - b * 2, x + ww + b * 2, y + hh + b * 2]; framed.mode = 'frame';
+      }
+      const small = shows.filter(s => s !== framed);
+      const rb = P.riceBox;
+      if (!small.length || !rb) return;
+      // 大きさ：はば 26%（96px まで）。低い 画面（よこ向き）では 高さの 30% まで に ちぢめる
+      const w0 = Math.min(Math.max(T * 3.2 * kx, Math.min(cv.width * 0.26, 96 * kx)), cv.height * 0.3 / 1.32), gap = w0 * 0.12, n = small.length;
+      const h0 = w0 * 1.32, m = w0 * 0.1, mid = (rb[0] + rb[2]) / 2, total = n * w0 + (n - 1) * gap;
+      // 置き場所：お米の 下。上には、近くの 名所の 大きな 写真（photodots.js。お米の いる マスの 上に 立つ）が 出て いる ので かくれる。
+      // 下に 入らない ときは お米の 横（右。入らなければ 左）
+      const under = rb[3] + w0 * 0.55 + h0 <= cv.height - m;
+      const sideL = rb[2] + w0 * 0.3 + total <= cv.width - m ? rb[2] + w0 * 0.3 : rb[0] - w0 * 0.3 - total;
+      const left = under ? Math.max(m, Math.min(cv.width - total - m, mid - total / 2)) : Math.max(m, Math.min(cv.width - total - m, sideL));
+      const top = under ? rb[3] + w0 * 0.25 : Math.max(m, Math.min(cv.height - h0 - m, (rb[1] + rb[3]) / 2 - h0 / 2));
+      small.forEach((s, i) => {
+        const a = showAt(now - s.t0, calm), im = imgFor(s.c.file);
+        if (!a) return;
+        const w = w0 * a.scale, h = w * 1.32, cx = left + i * (w0 + gap) + w0 / 2;
+        const y0 = top + (under ? (1 - a.rise) * w0 * 0.3 : 0) + (h0 - h) / 2;
+        const x0 = cx - w / 2, b = Math.max(2, w * 0.045), pad = w * 0.09;
+        s.box = [x0 - b, y0 - b, x0 + w + b, y0 + h + b]; s.mode = 'card';
+        ctx.globalAlpha = a.alpha;
+        ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(x0 + w * 0.04, y0 + h * 0.04, w + b, h + b);
+        ctx.fillStyle = '#fbf6e6'; ctx.fillRect(x0 - b, y0 - b, w + b * 2, h + b * 2);
+        ctx.fillStyle = '#0d2b5c'; ctx.fillRect(x0, y0, w, h);
+        ctx.fillStyle = '#f5c81e'; ctx.fillRect(x0 + pad - b * 0.5, y0 + pad - b * 0.5, w - pad * 2 + b, w - pad * 2 + b);
+        if (im.complete && im.naturalWidth) ctx.drawImage(im, x0 + pad, y0 + pad, w - pad * 2, w - pad * 2);
+        ctx.fillStyle = '#f5c81e'; ctx.fillRect(x0 + pad, y0 + h - pad * 1.7, w - pad * 2, pad * 0.8);
+        ctx.globalAlpha = 1;
+      });
+    }
     function collect(P) {
       const roll = P.roll;
       const hits = [];
@@ -272,9 +415,16 @@
       if (!hits.length) return;
       hits.sort((a, b) => a[0] - b[0]);
       for (const [, c] of hits) gotSet.add(c.file);
+      const at = performance.now();
+      for (const [, c] of hits.slice(0, SHOW_MAX)) { imgFor(c.file); shows.push({ c, t0: at }); }   // 近い 順に SHOW_MAX 枚 まで 見せる
+      if (shows.length > SHOW_MAX) shows.splice(0, shows.length - SHOW_MAX);
       saveState();
       paintCount();
-      if (typeof P.floatText === 'function') { try { P.floatText(hits.length > 1 ? '🎴 +' + hits.length : '🎴 カード GET！'); } catch (e) { /* noop */ } }
+      // きょうの 3枚に 入って いた ときは、何枚めかを 知らせる（流れは 止めない 浮き文字 だけ）
+      const tv = today && hits.some(([, c]) => today.files.includes(c.file)) ? todayNow() : null;
+      const text = tv && tv.n ? (tv.done ? '🎉 きょうの ' + tv.n + '枚 そろった！' : '⭐ きょうの カード ' + tv.gotN + '/' + tv.n) : (hits.length > 1 ? '🎴 +' + hits.length : '🎴 カード GET！');
+      if (typeof P.floatText === 'function') { try { P.floatText(text); } catch (e) { /* noop */ } }
+      if (tv && tv.n && window.nsgTrack) { try { window.nsgTrack('gotouchi_today', { n: tv.gotN, of: tv.n, done: tv.done ? 1 : 0 }); } catch (e) { /* noop */ } }
       if (window.nsgTrack) { try { window.nsgTrack('gotouchi_get', { n: hits.length, total: gotSet.size }); } catch (e) { /* noop */ } }
     }
     function frame() {
@@ -294,25 +444,31 @@
         const kx = cv.width / r.width, ky = cv.height / r.height;
         for (const c of cards) if (!c.tile && typeof c.lat === 'number' && typeof c.lng === 'number') c.tile = P.toTile(c.lat, c.lng);
         collect(P);
+        ensureToday(roll);
+        const todaySet = today && today.day === jstDay() ? new Set(today.files) : null;
         // カードの印：まだの カードだけ、近い順に 少しだけ。濃紺の 額縁に ドット絵を 入れた 小さな カードを、その場所に 立てる
         const near = [];
         for (const c of cards) {
           if (gotSet.has(c.file) || !c.tile) continue;   // まだ配置されていない カードは 地図に 印を 出さない
           const dx = c.tile.x + c.dx - roll.x, dy = c.tile.y + c.dy - roll.y, d2 = dx * dx + dy * dy;
-          if (d2 <= MARK_TILES * MARK_TILES) near.push([d2, c]);
+          const star = !!todaySet && todaySet.has(c.file);   // きょうの 3枚は 遠くても 印を 出す（画面の 外なら 描かれない）
+          if (star || d2 <= MARK_TILES * MARK_TILES) near.push([d2, c, star]);
         }
         near.sort((x, y) => x[0] - y[0]);
         ctx.imageSmoothingEnabled = false;
-        for (const [, c] of near.slice(0, MARK_MAX)) {
+        // きょうの 3枚は 枚数の 上限に 数えず、ほかの 印の 上に、少し 大きく 金の ふちで 描く
+        const marks = near.filter(m => !m[2]).slice(0, MARK_MAX).concat(near.filter(m => m[2]));
+        for (const [, c, star] of marks) {
           const im = imgFor(c.file);
           if (!im.complete || !im.naturalWidth) continue;
           const q = P.tileToClient(c.tile.x + c.dx - 0.5, c.tile.y + c.dy - 0.5);
           const cx = (q.x - r.left) * kx, cy = (q.y - r.top) * ky;
-          const w = T * 1.5 * kx, h = w * 1.32;
+          const w = T * (star ? 1.9 : 1.5) * kx, h = w * 1.32;
           if (cx < -w || cx > cv.width + w || cy < -h || cy > cv.height + h) continue;
           const x0 = cx - w / 2, y0 = cy - h;
           ctx.fillStyle = 'rgba(0,0,0,0.25)';
           ctx.fillRect(x0 + w * 0.05, y0 + h * 0.05, w, h);
+          if (star) { const b = Math.max(2, w * 0.1); ctx.fillStyle = '#f5c81e'; ctx.fillRect(x0 - b, y0 - b, w + b * 2, h + b * 2); }
           ctx.fillStyle = '#0d2b5c';
           ctx.fillRect(x0, y0, w, h);
           const pad = w * 0.09;
@@ -320,7 +476,8 @@
           ctx.fillStyle = '#f5c81e';
           ctx.fillRect(x0 + pad, y0 + h - pad * 1.7, w - pad * 2, pad * 0.8);
         }
-      } catch (e) { /* 重ね描きで失敗しても ゲームは止めない */ }
+        drawShows(P, T, kx, ky, r);
+      } catch (e) { ctx.globalAlpha = 1; /* 重ね描きで失敗しても ゲームは止めない */ }
     }
     requestAnimationFrame(frame);
   }
@@ -351,6 +508,13 @@
 #gcDex .gd-themes .gd-btn{flex:none;padding:5px 10px;font-size:.78rem;min-height:36px;border-width:1px;white-space:nowrap}
 #gcDex .gd-empty{grid-column:1/-1;text-align:center;color:#6a6250;font-size:.9rem;line-height:1.8;padding:28px 8px}
 #gcDex .gd-more{grid-column:1/-1;justify-self:center;margin-top:4px;min-height:44px}
+#gcDex .gd-today{flex:none;padding:8px 12px;background:#fff6cf;border-bottom:1px solid #e6d58a}
+#gcDex .gd-today[hidden]{display:none}
+#gcDex .gd-today b{display:block;font-size:.85rem;color:#0d2b5c;margin-bottom:6px}
+#gcDex .gd-today .gd-trow{display:flex;gap:6px}
+#gcDex .gd-today button.gd-tcard{flex:1 1 0;min-width:0;min-height:48px;border-radius:12px;border-color:#c79a00;padding:4px 8px;font-size:.74rem;line-height:1.25;text-align:left;overflow-wrap:anywhere}
+#gcDex .gd-today button.gd-tcard.on{background:#f5c81e;color:#0d2b5c}
+#gcDex .gd-tcard small{display:block;font-size:.66rem;color:#6a6250}
 #gcDex .gd-cell .gc-no{font-size:.68rem;color:#6a6250;margin-top:3px;text-align:center}
 #gcDex .gd-detail{overflow:auto;padding:10px 16px 18px;display:flex;flex-direction:column;align-items:center;gap:10px}
 #gcDex .gd-detail[hidden]{display:none}
@@ -406,7 +570,7 @@
 #gcDex .gd-face[disabled]{cursor:default}
 @keyframes gcTurn{from{transform:rotateY(80deg)}to{transform:rotateY(0)}}
 @media (prefers-reduced-motion:reduce){#gcDex .gd-face .gc-card{animation:none}#gcDex .gd-cell .gc-card{transition:none}}
-@media (max-height:440px){#gcDex .gd{max-height:96vh}#gcDex header{padding:8px 14px 6px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}#gcDex h3{margin:0;font-size:1rem}#gcDex .gd-bar{display:none}#gcDex .gd-tabs{margin-top:0;flex:1 1 220px}#gcDex .gd-themes{padding-top:6px}#gcDex footer{padding:6px 14px 8px}#gcDex footer span{font-size:.72rem}#gcDex.gd-in-detail .gd-tabs,#gcDex.gd-in-detail footer span{display:none}#gcDex.gd-in-detail footer{justify-content:flex-end}#gcDex .gd-detail{flex-direction:row;justify-content:center;align-items:flex-start;gap:14px}#gcDex .gd-actions{flex-direction:column;width:auto;top:0;bottom:auto;margin:0;padding:0}}`;
+@media (max-height:440px){#gcDex .gd{max-height:96vh}#gcDex header{padding:8px 14px 6px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}#gcDex h3{margin:0;font-size:1rem}#gcDex .gd-bar{display:none}#gcDex .gd-tabs{margin-top:0;flex:1 1 220px}#gcDex .gd-themes{padding-top:6px}#gcDex footer{padding:6px 14px 8px}#gcDex footer span{font-size:.72rem}#gcDex .gd-today{display:flex;align-items:center;gap:8px;padding:3px 12px}#gcDex .gd-today b{flex:none;margin:0;font-size:.72rem;max-width:6em}#gcDex .gd-today .gd-trow{flex:1;min-width:0}#gcDex .gd-today button.gd-tcard{min-height:36px;padding:2px 8px;font-size:.68rem;line-height:1.2}#gcDex .gd-tcard small{font-size:.62rem}#gcDex.gd-in-detail .gd-tabs,#gcDex.gd-in-detail footer span{display:none}#gcDex.gd-in-detail footer{justify-content:flex-end}#gcDex .gd-detail{flex-direction:row;justify-content:center;align-items:flex-start;gap:14px}#gcDex .gd-actions{flex-direction:column;width:auto;top:0;bottom:auto;margin:0;padding:0}}`;
   document.head.appendChild(css);
   let dex = null, detailFile = null, detailBack = false, dexTab = '', dexTheme = '', dexLimit = ALBUM_PAGE;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -433,6 +597,7 @@
       <div class="gd-bar" aria-hidden="true"><i></i></div>
       <div class="gd-tabs"><button type="button" class="gd-btn gd-tab" data-tab="got"></button><button type="button" class="gd-btn gd-tab" data-tab="all"></button></div>
       </header>
+      <div class="gd-today" hidden></div>
       <div class="gd-themes"></div>
       <div class="gd-grid"></div><div class="gd-detail" hidden></div>
       <footer><span>名所で カードの所まで 転がると あつまります</span><button type="button" class="gd-btn gd-close">とじる</button></footer></div>`;
@@ -452,7 +617,8 @@
   }
   function paintCount() {
     const el = document.getElementById('cardsName');
-    if (el) el.textContent = cards ? gotSet.size + ' / ' + cards.length + '枚' : '—';
+    const tv = cards ? todayNow() : null;
+    if (el) el.textContent = cards ? gotSet.size + ' / ' + cards.length + '枚' + (tv && tv.n ? '・きょう ' + tv.gotN + '/' + tv.n : '') : '—';
   }
   function paintDex(toTop) {
     if (!dex) return;
@@ -467,6 +633,10 @@
       t.textContent = t.dataset.tab === 'got' ? `あつめた ${v.gotN}枚` : `ぜんぶ ${v.total}枚`;
     }
     const c = detailFile ? (cards || []).find(x => x.file === detailFile) : null;
+    const todayEl = dex.querySelector('.gd-today'), tv = todayNow();
+    todayEl.hidden = !tv.n || !!c;
+    todayEl.innerHTML = tv.n ? `<b>⭐ きょうの ${tv.n}枚　${tv.gotN}/${tv.n}${tv.done ? '　そろった！ あしたは べつの ' + TODAY_N + '枚' : ''}</b><div class="gd-trow">`
+      + tv.items.map(it => `<button type="button" class="gd-btn gd-tcard${it.got ? ' on' : ''}" data-file="${esc(it.file)}">${it.got ? '✓ ' : ''}${esc(it.name)}${it.where ? '<small>' + esc(it.where) + '</small>' : ''}</button>`).join('') + '</div>' : '';
     if (c) {
       grid.style.display = 'none'; themesEl.hidden = true; det.hidden = false;
       dex.classList.add('gd-in-detail');
@@ -494,7 +664,7 @@
   function closeDex() { if (dex) dex.hidden = true; }
   window.nishioGotouchiCards.open = openDex;
   window.nishioGotouchiCards.close = closeDex;
-  window.nishioGotouchiCards.state = () => ({ got: [...gotSet], tab: dexTab, theme: dexTheme, limit: dexLimit });
+  window.nishioGotouchiCards.state = () => ({ got: [...gotSet], tab: dexTab, theme: dexTheme, limit: dexLimit, today: today ? { day: today.day, files: today.files.slice() } : null, todayView: todayNow() });
   document.addEventListener('DOMContentLoaded', () => {
     const b = document.getElementById('cardsOpen');
     if (b) b.addEventListener('click', openDex);

@@ -57,7 +57,45 @@ const names = {
   fullKept: cards.every(c => typeof c.full === 'string' && c.full.startsWith(c.disp)), empty: cards.filter(c => !c.disp).length,
   samples: typeof G.shortName === 'function' ? [G.shortName('現在の国森町二丁目・並んだ長屋', 14), G.shortName('三河湾リゾートリンクスの花柄の皿', 14), G.shortName('西尾城', 14), G.shortName('桜町・鶴城小学校と東側の街区を上空から', 14), G.shortName('名鉄西尾線新安城駅の起点0キロポスト', 14), G.shortName('あいうえおかきくけこさしすせそた', 14), G.shortName(null, 14)] : [],
 };
+// きょうの 3枚（todayPick・todayView）：近い 順・名所が ちがう・まだの カード だけ・日が 変わると 空
+const today = (() => {
+  if (typeof G.todayPick !== 'function' || typeof G.todayView !== 'function') return null;
+  const tiled = cards.map(c => Object.assign({}, c, { dx: 0, dy: 0, tile: c.placed ? { x: (c.lng - 137) * 11000, y: (35 - c.lat) * 13800 } : null }));
+  const start = tiled.find(c => c.file === 'Nishio-Castle-2_dot.png') || tiled.find(c => c.tile);
+  const from = { x: start.tile.x + 0.5, y: start.tile.y + 0.5 };
+  const dist = f => { const c = tiled.find(x => x.file === f); return Math.hypot(c.tile.x - from.x, c.tile.y - from.y); };
+  const name = f => G.coreOf(tiled.find(x => x.file === f).name);
+  const pick = G.todayPick(tiled, [], from, 3);
+  const tileOf = f => tiled.find(x => x.file === f).tile;
+  const others = tiled.filter(c => c.tile && !pick.includes(c.file) && !pick.some(f => name(f) === G.coreOf(c.name) || Math.hypot(tileOf(f).x - c.tile.x, tileOf(f).y - c.tile.y) < G.TODAY_GAP));
+  const nearestOther = Math.min(...others.map(c => dist(c.file)).filter(d => d >= G.TODAY_MIN));
+  const pick2 = G.todayPick(tiled, [pick[0]], from, 3);
+  const v0 = G.todayView(tiled, [], { day: 7, files: pick }, 7, from);
+  const v1 = G.todayView(tiled, [pick[1]], { day: 7, files: pick }, 7, from);
+  const v3 = G.todayView(tiled, pick, { day: 7, files: pick }, 7, from);
+  return {
+    n: G.TODAY_N, min: G.TODAY_MIN, pick, dists: pick.map(dist), names: pick.map(name), nearestOther,
+    gap: G.TODAY_GAP, apart: Math.min(...pick.flatMap((f, i) => pick.slice(i + 1).map(g => { const p = tiled.find(x => x.file === f).tile, q = tiled.find(x => x.file === g).tile; return Math.hypot(p.x - q.x, p.y - q.y); }))),
+    again: G.todayPick(tiled, [], from, 3), pick2,
+    noFrom: G.todayPick(tiled, [], null, 3), noCards: G.todayPick(null, null, from, 3), unplacedOnly: G.todayPick(tiled.filter(c => !c.tile), [], from, 3),
+    allGot: G.todayPick(tiled, tiled.map(c => c.file), from, 3),
+    v0: { n: v0.n, gotN: v0.gotN, done: v0.done, where: v0.items.map(it => it.where), names: v0.items.map(it => it.name) },
+    v1: { gotN: v1.gotN, done: v1.done, got: v1.items.map(it => it.got), where: v1.items.map(it => it.where) },
+    v3: { gotN: v3.gotN, done: v3.done },
+    stale: G.todayView(tiled, [], { day: 6, files: pick }, 7, from), bad: G.todayView(tiled, [], { day: 7, files: 'x' }, 7, from), none: G.todayView(null, null, null, 7, null),
+    unknown: G.todayView(tiled, [], { day: 7, files: ['no-such.png', pick[0], pick[0]] }, 7, null),
+    dirs: [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1], [0, 0]].map(d => G.dirLabel(d[0], d[1])),
+    untouched: cards.every(c => !('tile' in c)),
+  };
+})();
+const show = typeof G.showAt !== 'function' ? null : {
+  ms: G.SHOW_MS, max: G.SHOW_MAX,
+  at: [0, 80, 160, 1000, 1599, 1800, 1999, 2000, -1, NaN].map(t => G.showAt(t, false)),
+  calm: [0, 80, 160, 1000, 1800, 1999, 2000].map(t => G.showAt(t, true)),
+};
 process.stdout.write(JSON.stringify({
+  show,
+  today,
   names,
   album: album(),
   hasTransform: typeof G.drawMotif === 'function' || !!G.MOTIFS,

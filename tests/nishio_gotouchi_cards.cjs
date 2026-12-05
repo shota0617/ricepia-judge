@@ -88,7 +88,13 @@ const today = (() => {
     untouched: cards.every(c => !('tile' in c)),
   };
 })();
+const show = typeof G.showAt !== 'function' ? null : {
+  ms: G.SHOW_MS, max: G.SHOW_MAX,
+  at: [0, 80, 160, 1000, 1599, 1800, 1999, 2000, -1, NaN].map(t => G.showAt(t, false)),
+  calm: [0, 80, 160, 1000, 1800, 1999, 2000].map(t => G.showAt(t, true)),
+};
 process.stdout.write(JSON.stringify({
+  show,
   today,
   names,
   album: album(),

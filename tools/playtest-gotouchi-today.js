@@ -66,11 +66,22 @@ const SIZES = (process.env.SIZES ? process.env.SIZES.split(',').map(x => x.split
       const goTo = async f => { const p = await posOf(f); await page.evaluate(q => window.nishioPixel.rollPut(q.x, q.y), p); };
       await goTo(files0[0]);
       await page.waitForFunction(() => window.nishioGotouchiCards.state().todayView.gotN >= 1, null, { timeout: 30000 });
+      // ③' 取った カードの 絵が お米の そばに 出る（画面の 中・2秒で 消える・さわれない）
+      await page.waitForFunction(() => window.nishioGotouchiCards.shows().some(x => x.box), null, { timeout: 10000 });
+      const sh = await page.evaluate(() => { const cv = document.getElementById('gotouchiCardsMap'); return { list: window.nishioGotouchiCards.shows(), w: cv.width, h: cv.height, pe: getComputedStyle(cv).pointerEvents, rice: window.nishioPixel.riceBox }; });
+      assert.ok(sh.list.length >= 1 && sh.list.length <= 3 && sh.pe === 'none', tag + ' 絵：' + JSON.stringify(sh));
+      assert.ok(sh.list.some(x => x.mode === 'frame') || sh.list.every(x => x.mode === 'card'), tag + ' 出し方：' + JSON.stringify(sh.list));
+      for (const x of sh.list.filter(x => x.box && x.mode === 'card')) {
+        assert.ok(x.box[0] >= 0 && x.box[1] >= 0 && x.box[2] <= sh.w && x.box[3] <= sh.h, tag + ' 絵が 画面の 外：' + JSON.stringify(sh));
+        assert.ok(x.box[3] <= sh.rice[1] || x.box[1] >= sh.rice[3] || x.box[0] >= sh.rice[2] || x.box[2] <= sh.rice[0], tag + ' 絵が お米に かぶる：' + JSON.stringify(sh));
+      }
+      await shot('show');
+      await page.waitForFunction(() => window.nishioGotouchiCards.shows().length === 0, null, { timeout: 15000 });
       s = await state();
       const floats1 = await page.evaluate(() => window.__ft.slice());
       assert.ok(floats1.some(t => /きょうの (カード \d\/3|3枚 そろった)/.test(t)), tag + ' 浮き文字：' + JSON.stringify(floats1));
       assert.deepEqual(s.today.files, files0, 'あつめても きょうの 3枚は 変わらない');
-      await page.waitForTimeout(800); await shot('one');
+      await shot('one');
 
       // ④ アルバムの 上の 段：3つ・あつめた ものに ✓・はみ出さない・押せる 大きさ
       await page.evaluate(() => window.nishioGotouchiCards.open());

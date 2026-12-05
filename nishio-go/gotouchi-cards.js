@@ -257,7 +257,21 @@
     return { items, n: items.length, gotN, done: items.length > 0 && gotN === items.length };
   }
 
-  window.nishioGotouchiCards = { THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, todayPick, todayView, dirLabel, TODAY_N, TODAY_MIN, TODAY_GAP };
+  /* ===== 取った カードを その場で 見せる（純粋関数。店主 2026-12-05「ご当地カードを 集めたく なる 工夫」→「はい」） ===== */
+  // 前は 取った とき「🎴 カード GET！」の 文字 だけで、どの 絵の カードを 取ったかは せってい → アルバム まで 見えなかった。
+  // 取った カードの 絵を お米の そばに 小さく SHOW_MS の 間 出す（さわれない 重ね描き。流れ・時間・音は 変えない）
+  // age：取って からの ms。返す のは こさ（0〜1）・うき上がり（0〜1）・大きさ（倍）。おわったら null
+  // 「動きを へらす」設定（calm）：うき上がり と 大きさの 変化を やめ、こさ だけ。出て いる 長さは 同じ
+  const SHOW_MS = 2000, SHOW_IN = 160, SHOW_OUT = 400, SHOW_MAX = 3;
+  function showAt(age, calm) {
+    if (!(age >= 0) || age >= SHOW_MS) return null;
+    const alpha = age < SHOW_IN ? age / SHOW_IN : age > SHOW_MS - SHOW_OUT ? (SHOW_MS - age) / SHOW_OUT : 1;
+    if (calm) return { alpha, rise: 0, scale: 1 };
+    const k = Math.min(1, age / SHOW_IN);
+    return { alpha, rise: Math.min(1, age / SHOW_MS), scale: 0.6 + 0.4 * k * (2 - k) };
+  }
+
+  window.nishioGotouchiCards = { showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, todayPick, todayView, dirLabel, TODAY_N, TODAY_MIN, TODAY_GAP };
 
   /* ===== 記録（この端末だけ） ===== */
   const KEY = 'nsg_gotouchi';
@@ -335,6 +349,60 @@
       }
       return imgs.get(file);
     };
+    const shows = [];   // いま 見せて いる 取った カード { c, t0 }
+    const calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    window.nishioGotouchiCards.shows = () => shows.map(s => ({ file: s.c.file, age: performance.now() - s.t0, box: s.box || null, mode: s.mode || '' }));
+    // 取った カードを お米の 上に ならべて 描く（額縁・金の 線・絵。字は 入れない）
+    function drawShows(P, T, kx, ky, r) {
+      const now = performance.now();
+      for (let i = shows.length - 1; i >= 0; i--) if (!showAt(now - shows[i].t0, calm)) shows.splice(i, 1);
+      if (!shows.length) return;
+      // 取った カードが、いま 大きく 出て いる 写真（photodots.js：お米に いちばん 近い 1枚）と 同じ なら、
+      // 同じ 絵を もう 1つ ならべず、その 写真に カードの ふち（紺と 金）を つける（「この 写真が カードに なった」）
+      const roll = P.roll, M = window.nishioPhotoDotsMap;
+      const big = M.nearestPin ? M.nearestPin(cards, roll.x, roll.y) : null;
+      const framed = big ? shows.find(s => s.c.file === big.file) : null;
+      if (framed && M.photoPx) {
+        const a = showAt(now - framed.t0, calm), { w, h } = M.photoPx(T, kx, ky, cv.width, cv.height);
+        const q = P.tileToClient(big.tile.x + big.dx - 0.5, big.tile.y + big.dy - 0.5);
+        const cx = (q.x - r.left) * kx, cy = (q.y - r.top) * ky, pad = w * 0.05, b = Math.max(3, w * 0.035) * (calm ? 1 : 2 - a.scale);
+        const ring = (x, y, ww, hh, t, col) => { ctx.fillStyle = col; ctx.fillRect(x - t, y - t, ww + t * 2, t); ctx.fillRect(x - t, y + hh, ww + t * 2, t); ctx.fillRect(x - t, y, t, hh); ctx.fillRect(x + ww, y, t, hh); };
+        const x = cx - w / 2 - pad, y = cy - h - pad, ww = w + pad * 2, hh = h + pad * 2;
+        ctx.globalAlpha = a.alpha;
+        ring(x - b, y - b, ww + b * 2, hh + b * 2, b, '#0d2b5c');
+        ring(x, y, ww, hh, b, '#f5c81e');
+        ctx.globalAlpha = 1;
+        framed.box = [x - b * 2, y - b * 2, x + ww + b * 2, y + hh + b * 2]; framed.mode = 'frame';
+      }
+      const small = shows.filter(s => s !== framed);
+      const rb = P.riceBox;
+      if (!small.length || !rb) return;
+      // 大きさ：はば 26%（96px まで）。低い 画面（よこ向き）では 高さの 30% まで に ちぢめる
+      const w0 = Math.min(Math.max(T * 3.2 * kx, Math.min(cv.width * 0.26, 96 * kx)), cv.height * 0.3 / 1.32), gap = w0 * 0.12, n = small.length;
+      const h0 = w0 * 1.32, m = w0 * 0.1, mid = (rb[0] + rb[2]) / 2, total = n * w0 + (n - 1) * gap;
+      // 置き場所：お米の 下。上には、近くの 名所の 大きな 写真（photodots.js。お米の いる マスの 上に 立つ）が 出て いる ので かくれる。
+      // 下に 入らない ときは お米の 横（右。入らなければ 左）
+      const under = rb[3] + w0 * 0.55 + h0 <= cv.height - m;
+      const sideL = rb[2] + w0 * 0.3 + total <= cv.width - m ? rb[2] + w0 * 0.3 : rb[0] - w0 * 0.3 - total;
+      const left = under ? Math.max(m, Math.min(cv.width - total - m, mid - total / 2)) : Math.max(m, Math.min(cv.width - total - m, sideL));
+      const top = under ? rb[3] + w0 * 0.25 : Math.max(m, Math.min(cv.height - h0 - m, (rb[1] + rb[3]) / 2 - h0 / 2));
+      small.forEach((s, i) => {
+        const a = showAt(now - s.t0, calm), im = imgFor(s.c.file);
+        if (!a) return;
+        const w = w0 * a.scale, h = w * 1.32, cx = left + i * (w0 + gap) + w0 / 2;
+        const y0 = top + (under ? (1 - a.rise) * w0 * 0.3 : 0) + (h0 - h) / 2;
+        const x0 = cx - w / 2, b = Math.max(2, w * 0.045), pad = w * 0.09;
+        s.box = [x0 - b, y0 - b, x0 + w + b, y0 + h + b]; s.mode = 'card';
+        ctx.globalAlpha = a.alpha;
+        ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(x0 + w * 0.04, y0 + h * 0.04, w + b, h + b);
+        ctx.fillStyle = '#fbf6e6'; ctx.fillRect(x0 - b, y0 - b, w + b * 2, h + b * 2);
+        ctx.fillStyle = '#0d2b5c'; ctx.fillRect(x0, y0, w, h);
+        ctx.fillStyle = '#f5c81e'; ctx.fillRect(x0 + pad - b * 0.5, y0 + pad - b * 0.5, w - pad * 2 + b, w - pad * 2 + b);
+        if (im.complete && im.naturalWidth) ctx.drawImage(im, x0 + pad, y0 + pad, w - pad * 2, w - pad * 2);
+        ctx.fillStyle = '#f5c81e'; ctx.fillRect(x0 + pad, y0 + h - pad * 1.7, w - pad * 2, pad * 0.8);
+        ctx.globalAlpha = 1;
+      });
+    }
     function collect(P) {
       const roll = P.roll;
       const hits = [];
@@ -347,6 +415,9 @@
       if (!hits.length) return;
       hits.sort((a, b) => a[0] - b[0]);
       for (const [, c] of hits) gotSet.add(c.file);
+      const at = performance.now();
+      for (const [, c] of hits.slice(0, SHOW_MAX)) { imgFor(c.file); shows.push({ c, t0: at }); }   // 近い 順に SHOW_MAX 枚 まで 見せる
+      if (shows.length > SHOW_MAX) shows.splice(0, shows.length - SHOW_MAX);
       saveState();
       paintCount();
       // きょうの 3枚に 入って いた ときは、何枚めかを 知らせる（流れは 止めない 浮き文字 だけ）
@@ -405,7 +476,8 @@
           ctx.fillStyle = '#f5c81e';
           ctx.fillRect(x0 + pad, y0 + h - pad * 1.7, w - pad * 2, pad * 0.8);
         }
-      } catch (e) { /* 重ね描きで失敗しても ゲームは止めない */ }
+        drawShows(P, T, kx, ky, r);
+      } catch (e) { ctx.globalAlpha = 1; /* 重ね描きで失敗しても ゲームは止めない */ }
     }
     requestAnimationFrame(frame);
   }

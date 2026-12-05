@@ -197,3 +197,33 @@ def test_today_is_quiet_and_does_not_block_play():
     assert "AudioContext" not in src and "setInterval" not in src
     # 保存が こわれて いても 止まらない：today は 形を 確かめてから 使う
     assert "typeof t.day === 'number' && Array.isArray(t.files)" in src
+
+
+# ----- 取った カードを その場で 見せる（店主 2026-12-05「ご当地カードを 集めたく なる 工夫」→「はい」） -----
+
+def test_collected_card_is_shown_for_two_seconds_then_gone(result):
+    sh = result["show"]
+    assert sh, "showAt が 無い"
+    assert sh["ms"] >= 2000, "読む 時間は 2秒 以上"
+    assert sh["max"] == 3
+    a = sh["at"]
+    assert a[0]["alpha"] == 0 and 0 < a[1]["alpha"] < 1 and a[2]["alpha"] == 1 and a[3]["alpha"] == 1 and a[4]["alpha"] == 1
+    assert 0 < a[6]["alpha"] < a[5]["alpha"] < 1, "おわりは うすく なって 消える"
+    assert a[7] is None and a[8] is None and a[9] is None
+    assert a[0]["scale"] < a[1]["scale"] < a[2]["scale"] == 1 and a[3]["scale"] == 1
+    assert a[0]["rise"] == 0 and a[3]["rise"] == 0.5
+
+
+def test_reduced_motion_keeps_the_time_and_only_fades(result):
+    c = result["show"]["calm"]
+    assert all(x["scale"] == 1 and x["rise"] == 0 for x in c[:6]), "大きさ・位置は 動かさない"
+    assert c[3]["alpha"] == 1 and c[5] is not None and c[6] is None, "出て いる 長さは ふつう と 同じ"
+    assert [x["alpha"] for x in c[:6]] == [x["alpha"] for x in [result["show"]["at"][i] for i in (0, 1, 2, 3, 5, 6)]]
+
+
+def test_shown_card_never_blocks_play():
+    src = (ROOT / "nishio-go" / "gotouchi-cards.js").read_text(encoding="utf-8")
+    assert "drawShows(P, T, kx, ky, r)" in src and "shows.push({ c, t0: at })" in src
+    assert "pointer-events:none" in src.split("cv.id = 'gotouchiCardsMap'")[1][:400], "重ね描きは さわれない"
+    body = src.split("function drawShows")[1].split("function collect")[0]
+    assert "fillText" not in body and "addEventListener" not in body and "createElement" not in body, "字・押す 所・窓を 足さない"

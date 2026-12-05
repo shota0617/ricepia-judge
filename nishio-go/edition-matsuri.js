@@ -7,6 +7,17 @@
   'use strict';
 
   const NEAR = 80, FAR = 260;   // 会場から 80m までは いちばん にぎやか。260m より 遠いと ふだんの 曲 だけ
+  // 音を 先に ならべて おく 長さ（秒）。前は 0.3秒：絵が 重い 画面（820×1180）で 0.1秒ごとの 見まわりが おくれると、刻みが ぬけた
+  //（本番の 確かめで 2秒に 7 → 4 きざみ）。1秒ぶん 先に ならべて おけば、見まわりが 0.9秒 おくれても ぬけない。曲の 速さ・音の 中身は 変えない
+  const AHEAD = 1;
+  // いまの 時刻（now）から 先読みの 長さ ぶん、鳴らす 時刻を ならべる。おくれすぎて 時刻が すぎて いたら、すぐ 先（0.05秒後）から 続ける
+  function planSteps(nextAt, now, len) {
+    const at = [];
+    if (!(len > 0)) return { at, nextAt };
+    if (nextAt < now) nextAt = now + 0.05;
+    while (nextAt < now + AHEAD) { at.push(nextAt); nextAt += len; }
+    return { at, nextAt };
+  }
   const STEPS = 32;             // 1まわり 32きざみ（8分音符 × 4小節）
   const ART_TILES = 2.6;        // 絵の 大きさ（マス）
   const ART_DX = -2.2, ART_DY = 2.2;   // 置き場：名所の 左下（写真ドットは 名所の 上に 出るので 重ならない）
@@ -236,12 +247,12 @@
     function schedule() {
       if (!ctx || ctx.state !== 'running') return;
       const len = stepSeconds(tune);
-      if (nextAt < ctx.currentTime) nextAt = ctx.currentTime + 0.05;
-      while (nextAt < ctx.currentTime + 0.3) {
-        for (const event of stepEvents(tune, state.steps)) play(event, nextAt, len);
+      const plan = planSteps(nextAt, ctx.currentTime, len);
+      for (const at of plan.at) {
+        for (const event of stepEvents(tune, state.steps)) play(event, at, len);
         state.steps++;
-        nextAt += len;
       }
+      nextAt = plan.nextAt;
       // にぎやかさ：会場までの 近さで、重なる 音の 大きさ だけ ゆっくり 変える
       const game = window.nishioGo;
       let level = 0, nearest = '';
@@ -342,7 +353,7 @@
   }
 
   window.nsgEditionMatsuri = {
-    NEAR, FAR, STEPS, ART, PAL, excitement, thisMonth, atSpot, validTune, stepEvents, stepSeconds, drawArt,
+    NEAR, FAR, AHEAD, STEPS, ART, PAL, excitement, planSteps, thisMonth, atSpot, validTune, stepEvents, stepSeconds, drawArt,
     get state() { return { ...state, art: state.art.map(a => ({ ...a })) }; },
     start: config => start(config).catch(() => { /* おまつりが 出せなくても、地図は そのまま 使える */ }),
   };

@@ -145,3 +145,55 @@ def test_long_names_are_not_cut_in_the_middle_of_a_word(result):
     src = (EDITION / "gotouchi-cards.js").read_text(encoding="utf-8")
     assert "esc(c2.full || c2.disp)" in src
     assert "text-overflow:ellipsis" not in src, "表の 中の 名前を「…」で 切らない"
+
+
+# ----- きょうの 3枚（店主指示 2026-12-05「今日の三枚作る」「毎日 少し でも 遊んで 欲しい」） -----
+
+def test_today_picks_three_nearest_uncollected_cards_of_different_places(result):
+    t = result["today"]
+    assert t, "todayPick / todayView が 無い"
+    assert t["n"] == 3 and len(t["pick"]) == 3 and len(set(t["pick"])) == 3
+    assert t["dists"] == sorted(t["dists"]), "近い 順に えらぶ"
+    assert all(d >= t["min"] for d in t["dists"]), "えらんだ とたんに あつまる 近さの カードは えらばない"
+    assert len(set(t["names"])) == 3, "同じ 名所の 写真は 1枚に 数える"
+    assert t["apart"] >= t["gap"], "すぐ となりの カードは いっしょに あつまる ので、3枚は はなれた 所から えらぶ"
+    assert t["nearestOther"] >= t["dists"][-1], "えらばれなかった 名所の カードが、えらんだ 3枚 より 近い"
+    assert t["again"] == t["pick"], "同じ 場所・同じ 記録 なら 同じ 3枚"
+    assert set(t["pick"]) <= set(result["placedFiles"]), "地図に 置かれて いない カードは えらばない"
+
+
+def test_today_skips_collected_cards_and_survives_missing_input(result):
+    t = result["today"]
+    assert t["pick"][0] not in t["pick2"] and len(t["pick2"]) == 3
+    assert t["noFrom"] == [] and t["noCards"] == [] and t["unplacedOnly"] == [] and t["allGot"] == []
+    assert t["untouched"], "カードの 一覧を 書きかえない"
+
+
+def test_today_view_counts_and_points_the_way(result):
+    t = result["today"]
+    assert t["v0"] == {"n": 3, "gotN": 0, "done": False, "where": t["v0"]["where"], "names": t["v0"]["names"]}
+    assert all(re.fullmatch(r"(北|南|東|西|北東|北西|南東|南西)へ やく \d+0m", w) for w in t["v0"]["where"]), t["v0"]["where"]
+    assert all(t["v0"]["names"])
+    assert t["v1"]["gotN"] == 1 and t["v1"]["got"] == [False, True, False] and t["v1"]["done"] is False
+    assert t["v1"]["where"][1] == "", "あつめた カードに 道案内は 出さない"
+    assert t["v3"] == {"gotN": 3, "done": True}
+    assert t["dirs"] == ["東", "南東", "南", "南西", "西", "北西", "北", "北東", ""]
+
+
+def test_today_view_is_empty_on_another_day_or_broken_record(result):
+    t = result["today"]
+    empty = {"items": [], "n": 0, "gotN": 0, "done": False}
+    assert t["stale"] == empty, "日が 変わったら えらび直す"
+    assert t["bad"] == empty and t["none"] == empty
+    assert t["unknown"]["n"] == 1 and t["unknown"]["items"][0]["where"] == ""
+
+
+def test_today_is_quiet_and_does_not_block_play():
+    src = (ROOT / "nishio-go" / "gotouchi-cards.js").read_text(encoding="utf-8")
+    assert 'class="gd-today" hidden' in src and "gotouchi_today" in src
+    assert "today: t.files" not in src
+    # 知らせは 浮き文字 だけ（alert・confirm・音・タイマーを 足さない）
+    assert not re.search(r"\b(alert|confirm|prompt)\(", src)
+    assert "AudioContext" not in src and "setInterval" not in src
+    # 保存が こわれて いても 止まらない：today は 形を 確かめてから 使う
+    assert "typeof t.day === 'number' && Array.isArray(t.files)" in src

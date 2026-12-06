@@ -237,3 +237,15 @@ process.stdout.write(JSON.stringify(win.nishioPhotoDotsMap.matchAll(list, J('spo
     assert pins.get("coord_only_dot.png") == [34.85, 137.05]
     assert "outside_dot.png" not in pins
     assert pins.get("named_dot.png") == [34.841389, 137.013889]   # 名前で決まった座標のまま（座標の一覧の値では動かない）
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node が 無い")
+def test_photo_with_unknown_location_is_held_not_placed():
+    # 店主 2026-12-06「はい」：「和食さと（所在地は不明。名古屋市西区周辺の可能性あり）」が、同じ 名前の 市外の 店
+    # （34.99, 137.16）に 置かれて いた。迷う 配置は 保留（置かない）。登録（カード）は のこす
+    done = subprocess.run(["node", str(ROOT / "tests" / "nishio_photodot_match.cjs")], capture_output=True, text=True, check=True)
+    now = json.loads(done.stdout)
+    rows = json.loads((EDITION / "photodots.json").read_text(encoding="utf-8"))
+    unknown = [r["file"] for r in rows if "所在地は不明" in r["name"]]
+    assert "Nishi_20200802-10_dot.png" in unknown, "登録は のこす"
+    assert not [f for f in unknown if f in now], "所在地が 不明の 写真は 置かない"

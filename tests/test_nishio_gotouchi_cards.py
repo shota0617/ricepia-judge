@@ -248,6 +248,8 @@ def test_album_has_a_meisho_tab_and_counts_places(result):
     assert v["meishoGot"] == 2 and v["gotN"] == 3 and v["placeN"] == result["meisho"]["places"]
     assert 1 <= v["placeGot"] <= 2
     assert result["meisho"]["plainTab"] == "got", "開いた ときの 段は これまでどおり"
+    assert v["themeSum"] == v["meishoN"] and v["themeGot"] == 2, "名所の 段 では 分類の 数も 名所カード だけ"
+    assert v["plainThemeSum"] == result["cards"], "ほかの 段の 分類の 数は これまでどおり ぜんぶ"
     assert result["meisho"]["noMeisho"] == "all", "名所が 無ければ 名所の 段は 出さない"
 
 

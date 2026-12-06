@@ -193,8 +193,6 @@
     let gotN = 0, meishoN = 0, meishoGot = 0;
     const places = new Map();   // 名所の 場所 → 1枚 でも あつめたか
     for (const c of list) {
-      const t = themes[tIdx.get(c.theme)];
-      if (t) { t.total++; if (has(c)) t.got++; }
       if (has(c)) gotN++;
       if (c.meisho) { meishoN++; if (has(c)) meishoGot++; if (c.place) places.set(c.place, places.get(c.place) || has(c)); }
     }
@@ -202,6 +200,12 @@
     for (const v of places.values()) if (v) placeGot++;
     const theme = tIdx.has(o.theme) ? o.theme : '';
     const tab = o.tab === 'all' || o.tab === 'got' || (o.tab === 'meisho' && meishoN > 0) ? o.tab : (gotN > 0 ? 'got' : 'all');
+    // 分類の 数：名所の 切りかえ では 名所カード だけを 数える（押した 先の 枚数と そろえる）
+    for (const c of list) {
+      if (tab === 'meisho' && !c.meisho) continue;
+      const t = themes[tIdx.get(c.theme)];
+      if (t) { t.total++; if (has(c)) t.got++; }
+    }
     // tab 'meisho'：名所カード だけ（まだの カードは「？」）。番号順
     let items = list.filter(c => (!theme || c.theme === theme) && (tab === 'all' || (tab === 'meisho' ? c.meisho : has(c))));
     if (tab === 'got') items = items.slice().sort((a, b) => order.get(b.file) - order.get(a.file));
@@ -513,6 +517,7 @@
 #gcDex .gd-tabs{display:flex;gap:8px;margin-top:10px}
 #gcDex .gd-tabs .gd-btn{flex:1 1 0;min-width:0;min-height:40px;padding:6px 4px;font-size:.8rem;white-space:nowrap}
 #gcDex .gd-tabs .gd-btn[hidden]{display:none}
+@media (max-width:360px){#gcDex .gd-tabs{gap:5px}#gcDex .gd-tabs .gd-btn{padding:6px 2px;font-size:.7rem;letter-spacing:-.02em}}
 #gcDex header,#gcDex footer,#gcDex .gd-themes{flex:none}
 #gcDex .gd-grid,#gcDex .gd-detail{flex:1 1 auto;min-height:0}
 #gcDex .gd-themes{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 4px;-webkit-overflow-scrolling:touch}
@@ -680,6 +685,7 @@
   function closeDex() { if (dex) dex.hidden = true; }
   window.nishioGotouchiCards.open = openDex;
   window.nishioGotouchiCards.close = closeDex;
+  window.nishioGotouchiCards.meishoOf = files => (files || []).filter(f => (cards || []).some(c => c.file === f && c.meisho));   // 確かめ用：名所カード だけ のこす
   window.nishioGotouchiCards.state = () => ({ got: [...gotSet], tab: dexTab, theme: dexTheme, limit: dexLimit, today: today ? { day: today.day, files: today.files.slice() } : null, todayView: todayNow() });
   document.addEventListener('DOMContentLoaded', () => {
     const b = document.getElementById('cardsOpen');

@@ -111,7 +111,7 @@ const meisho = (() => {
     aerialMeisho: ms.filter(c => c.aerial).length, noPlace: ms.filter(c => !c.place).length,
     aerialOk: cards.filter(c => c.aerial).every(c => metaOf.get(c.file).artist === '国土地理院' || /cyberjapandata/.test(metaOf.get(c.file).source || '')),
     castle: cards.find(c => c.file === 'Nishio-Castle-2_dot.png').meisho,
-    view: { tab: v.tab, items: v.items.length, allMeisho: v.items.every(c => c.meisho), nos: v.items.slice(0, 4).map(c => c.no), meishoN: v.meishoN, meishoGot: v.meishoGot, placeN: v.placeN, placeGot: v.placeGot, total: v.total, gotN: v.gotN },
+    view: { tab: v.tab, items: v.items.length, allMeisho: v.items.every(c => c.meisho), nos: v.items.slice(0, 4).map(c => c.no), meishoN: v.meishoN, meishoGot: v.meishoGot, placeN: v.placeN, placeGot: v.placeGot, total: v.total, gotN: v.gotN, themeSum: v.themes.reduce((n, t) => n + t.total, 0), themeGot: v.themes.reduce((n, t) => n + t.got, 0), plainThemeSum: plain.themes.reduce((n, t) => n + t.total, 0) },
     plainTab: plain.tab, noMeisho: G.albumView(cards.map(c => Object.assign({}, c, { meisho: false, place: '' })), [], { tab: 'meisho' }).tab,
     pickP, pickPMeisho: pickP.map(f => tiled.find(c => c.file === f).meisho), pickPDist: pickP.map(f => Math.hypot(tiled.find(c => c.file === f).tile.x - fromC.x, tiled.find(c => c.file === f).tile.y - fromC.y)),
     pick0, same: JSON.stringify(none) === JSON.stringify(plainFar), tinySame: JSON.stringify(tiny) === JSON.stringify(pick0), far: G.TODAY_MEISHO_FAR,

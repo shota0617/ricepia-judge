@@ -1901,14 +1901,18 @@ function decideGuide(from) {   // めいろは まず 近く（5分）、なけ�
 // 1分すぎ から 4分 ほど 何も 起きなかった。2つめ だけ、まっすぐ SECOND_MIN〜SECOND_MAX の 名所が あれば そちらに する（3つめ から は「基本 5分」の まま）。
 // 近くに 無ければ g の まま。もとの 行き先は ほかの 候補（札から 選べる）に のこす
 const SECOND_MIN = 150, SECOND_MAX = 300;
+const SECOND_FAR = 500;
 function secondGoal(g, from) {
   // 人の すすめ（refer）でも、SECOND_MAX より 遠ければ 近い 名所に する（店主 2026-12-06「はい」：駅に 着いた すぐ あと、すすめられた 先が 2.4km と 出た）。近い すすめ は そのまま
   if (!g || !me || store.get('nsg_mzgoals', 0) !== 1 || dist(me, g) <= SECOND_MAX) return g;
   const recent = new Set([...(S.guideDone || []), ...mzNoPathIds()]);
-  const ok = s => { const d = dist(me, s); return d >= SECOND_MIN && d <= SECOND_MAX && d > guideRadius({ kind: 'spot', id: s.id }) * 1.5 && !s.shop && !S.visits[s.id] && !recent.has(s.id) && !ISLAND_SPOTS.has(s.id.slice(2)); };
+  const ok = (s, hi) => { const d = dist(me, s); return d >= SECOND_MIN && d <= hi && d > guideRadius({ kind: 'spot', id: s.id }) * 1.5 && !s.shop && !S.visits[s.id] && !recent.has(s.id) && !ISLAND_SPOTS.has(s.id.slice(2)); };
   // 注目スポット → 神社・お寺・史跡・駅 など → 公園 の 順。同じ 中では 近い 順
   const rank = s => (s.featured ? 0 : s.cat !== 'park' ? 1 : 2);
-  const s = spots.filter(ok).sort((a, b) => rank(a) - rank(b) || dist(me, a) - dist(me, b))[0];
+  // 帯（SECOND_MIN〜SECOND_MAX）に 無ければ SECOND_FAR まで 広げる（自分で 遊んで 分かった 2026-12-06：西尾駅の まわり は 150〜300m に 名所が 無く、
+  // いちばん 近い のが 公園 343m・市役所 460m。それで 2つめを 近く する 仕組みが 効いて いなかった）。もとの 行き先より 近い とき だけ
+  const pick = hi => spots.filter(x => ok(x, hi)).sort((a, b) => rank(a) - rank(b) || dist(me, a) - dist(me, b))[0];
+  const s = pick(SECOND_MAX) || (dist(me, g) > SECOND_FAR ? pick(SECOND_FAR) : null);
   if (!s) return g;
   const cat = (CATS[s.cat] || {}).n || '名所', keep = x => ({ kind: x.kind, id: x.id, name: x.name, lat: x.lat, lng: x.lng, why: x.why, by: x.by || g.by, refer: x.refer, weather: x.weather });
   return { kind: 'spot', id: s.id, name: s.name, lat: s.lat, lng: s.lng, by: g.by,

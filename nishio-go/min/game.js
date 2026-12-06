@@ -1901,14 +1901,18 @@ function decideGuide(from) {
 
 
 const SECOND_MIN = 150, SECOND_MAX = 300;
+const SECOND_FAR = 500;
 function secondGoal(g, from) {
 
   if (!g || !me || store.get('nsg_mzgoals', 0) !== 1 || dist(me, g) <= SECOND_MAX) return g;
   const recent = new Set([...(S.guideDone || []), ...mzNoPathIds()]);
-  const ok = s => { const d = dist(me, s); return d >= SECOND_MIN && d <= SECOND_MAX && d > guideRadius({ kind: 'spot', id: s.id }) * 1.5 && !s.shop && !S.visits[s.id] && !recent.has(s.id) && !ISLAND_SPOTS.has(s.id.slice(2)); };
+  const ok = (s, hi) => { const d = dist(me, s); return d >= SECOND_MIN && d <= hi && d > guideRadius({ kind: 'spot', id: s.id }) * 1.5 && !s.shop && !S.visits[s.id] && !recent.has(s.id) && !ISLAND_SPOTS.has(s.id.slice(2)); };
 
   const rank = s => (s.featured ? 0 : s.cat !== 'park' ? 1 : 2);
-  const s = spots.filter(ok).sort((a, b) => rank(a) - rank(b) || dist(me, a) - dist(me, b))[0];
+
+
+  const pick = hi => spots.filter(x => ok(x, hi)).sort((a, b) => rank(a) - rank(b) || dist(me, a) - dist(me, b))[0];
+  const s = pick(SECOND_MAX) || (dist(me, g) > SECOND_FAR ? pick(SECOND_FAR) : null);
   if (!s) return g;
   const cat = (CATS[s.cat] || {}).n || '名所', keep = x => ({ kind: x.kind, id: x.id, name: x.name, lat: x.lat, lng: x.lng, why: x.why, by: x.by || g.by, refer: x.refer, weather: x.weather });
   return { kind: 'spot', id: s.id, name: s.name, lat: s.lat, lng: s.lng, by: g.by,

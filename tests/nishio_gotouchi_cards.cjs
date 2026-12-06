@@ -93,7 +93,33 @@ const show = typeof G.showAt !== 'function' ? null : {
   at: [0, 80, 160, 1000, 1599, 1800, 1999, 2000, -1, NaN].map(t => G.showAt(t, false)),
   calm: [0, 80, 160, 1000, 1800, 1999, 2000].map(t => G.showAt(t, true)),
 };
+// 名所カード（店主 2026-12-06「名所カードを分けて」）
+const meisho = (() => {
+  if (!cards.some(c => 'meisho' in c)) return null;
+  const ms = cards.filter(c => c.meisho), metaOf = new Map(list.map(x => [x.file, x]));
+  const got = [ms[0].file, ms[5].file, cards.find(c => !c.meisho).file];
+  const v = G.albumView(cards, got, { tab: 'meisho' }), plain = G.albumView(cards, got, {});
+  const tiled = cards.map(c => Object.assign({}, c, { dx: 0, dy: 0, tile: c.placed ? { x: (c.lng - 137) * 11000, y: (35 - c.lat) * 13800 } : null }));
+  const far = tiled.filter(c => c.tile).sort((a, b) => a.tile.y - b.tile.y)[0], from = { x: far.tile.x + 0.5, y: far.tile.y + 0.5 };
+  const dist = f => { const c = tiled.find(x => x.file === f); return Math.hypot(c.tile.x - from.x, c.tile.y - from.y); };
+  const st = tiled.find(c => c.file === 'Nishio-Castle-2_dot.png'), fromC = { x: st.tile.x + 0.5, y: st.tile.y + 0.5 };
+  const pickP = G.todayPick(tiled, [], fromC, 3, { prefer: c => c.meisho, far: G.TODAY_MEISHO_FAR }), pick0 = G.todayPick(tiled, [], fromC, 3);
+  const none = G.todayPick(tiled, [], from, 3, { prefer: () => false, far: 75 }), plainFar = G.todayPick(tiled, [], from, 3);
+  const tiny = G.todayPick(tiled, [], fromC, 3, { prefer: c => c.meisho, far: 0.5 });
+  return {
+    n: ms.length, places: new Set(ms.map(c => c.place)).size, aerial: cards.filter(c => c.aerial).length,
+    aerialMeisho: ms.filter(c => c.aerial).length, noPlace: ms.filter(c => !c.place).length,
+    aerialOk: cards.filter(c => c.aerial).every(c => metaOf.get(c.file).artist === '国土地理院' || /cyberjapandata/.test(metaOf.get(c.file).source || '')),
+    castle: cards.find(c => c.file === 'Nishio-Castle-2_dot.png').meisho,
+    view: { tab: v.tab, items: v.items.length, allMeisho: v.items.every(c => c.meisho), nos: v.items.slice(0, 4).map(c => c.no), meishoN: v.meishoN, meishoGot: v.meishoGot, placeN: v.placeN, placeGot: v.placeGot, total: v.total, gotN: v.gotN, themeSum: v.themes.reduce((n, t) => n + t.total, 0), themeGot: v.themes.reduce((n, t) => n + t.got, 0), plainThemeSum: plain.themes.reduce((n, t) => n + t.total, 0) },
+    plainTab: plain.tab, noMeisho: G.albumView(cards.map(c => Object.assign({}, c, { meisho: false, place: '' })), [], { tab: 'meisho' }).tab,
+    pickP, pickPMeisho: pickP.map(f => tiled.find(c => c.file === f).meisho), pickPDist: pickP.map(f => Math.hypot(tiled.find(c => c.file === f).tile.x - fromC.x, tiled.find(c => c.file === f).tile.y - fromC.y)),
+    pick0, same: JSON.stringify(none) === JSON.stringify(plainFar), tinySame: JSON.stringify(tiny) === JSON.stringify(pick0), far: G.TODAY_MEISHO_FAR,
+    nosSame: cards.map(c => c.no).join() === nosBefore,
+  };
+})();
 process.stdout.write(JSON.stringify({
+  meisho,
   show,
   today,
   names,

@@ -60,7 +60,8 @@ const SIZES = (process.env.SIZES ? process.env.SIZES.split(',').map(x => x.split
         const [list, spots, osm, lm, places] = await Promise.all(['photodots.json', 'spots.json', 'osm-spots.json', 'landmarks.json', 'photodot-places.json'].map(u => fetch('nishio-go/' + u).then(x => x.json()).catch(() => null)));
         const pins = window.nishioPhotoDotsMap.matchAll(list, spots, osm, lm, places);
         const day = Math.floor((Date.now() + 9 * 3600 * 1000) / 86400000);
-        const p = window.nishioPhotoDotsMap.layoutPins(pins, day).find(x => x.file === file), t = P.toTile(p.lat, p.lng); void G;
+        // 同じ 場所に 写真が 多い 名所 では、その日 ならべない 写真の カードは 場所の まん中に ある（gotouchi-cards.js と 同じ）
+        const p = window.nishioPhotoDotsMap.layoutPins(pins, day).find(x => x.file === file) || Object.assign({ dx: 0, dy: 0 }, pins.find(x => x.file === file)), t = P.toTile(p.lat, p.lng); void G;
         return { x: t.x + p.dx, y: t.y + p.dy };
       }, f);
       const goTo = async f => { const p = await posOf(f); await page.evaluate(q => window.nishioPixel.rollPut(q.x, q.y), p); };

@@ -134,8 +134,11 @@
       const full = disp;
       if (disp.length > 14) disp = shortName(disp, 14);
       const theme = themeOf(name, it.category);
+      // 名所カード（店主 2026-12-06「名所カードを分けて」）：名所の 一覧（spots.json）に 名前が ある 場所の、上空写真で ない カード。
+      // 地元の 人が「見たこと ある」と 思える 場所。ほかの カード（風景・上空写真 など）は 消さない・番号も 変えない
+      const aerial = it.artist === '国土地理院' || /cyberjapandata/.test(it.source || '');
       cards.push({
-        file, name, disp, full,
+        file, name, disp, full, aerial, meisho: !!spot && !aerial, place: spot && !aerial ? spot.name : '',
         lat: pin ? pin.lat : null, lng: pin ? pin.lng : null, placed: !!pin,
         theme, subject: it.subject || '', caption: it.caption || '', category: it.category || '',
         license: it.license || '', artist: it.artist || '', source: it.source || '',
@@ -187,18 +190,27 @@
     const has = c => order.has(c.file);
     const themes = THEMES.map(t => ({ key: t.key, label: t.label, got: 0, total: 0 }));
     const tIdx = new Map(themes.map((t, i) => [t.key, i]));
-    let gotN = 0;
+    let gotN = 0, meishoN = 0, meishoGot = 0;
+    const places = new Map();   // 名所の 場所 → 1枚 でも あつめたか
     for (const c of list) {
+      if (has(c)) gotN++;
+      if (c.meisho) { meishoN++; if (has(c)) meishoGot++; if (c.place) places.set(c.place, places.get(c.place) || has(c)); }
+    }
+    let placeGot = 0;
+    for (const v of places.values()) if (v) placeGot++;
+    const theme = tIdx.has(o.theme) ? o.theme : '';
+    const tab = o.tab === 'all' || o.tab === 'got' || (o.tab === 'meisho' && meishoN > 0) ? o.tab : (gotN > 0 ? 'got' : 'all');
+    // 分類の 数：名所の 切りかえ では 名所カード だけを 数える（押した 先の 枚数と そろえる）
+    for (const c of list) {
+      if (tab === 'meisho' && !c.meisho) continue;
       const t = themes[tIdx.get(c.theme)];
       if (t) { t.total++; if (has(c)) t.got++; }
-      if (has(c)) gotN++;
     }
-    const theme = tIdx.has(o.theme) ? o.theme : '';
-    const tab = o.tab === 'all' || o.tab === 'got' ? o.tab : (gotN > 0 ? 'got' : 'all');
-    let items = list.filter(c => (!theme || c.theme === theme) && (tab === 'all' || has(c)));
+    // tab 'meisho'：名所カード だけ（まだの カードは「？」）。番号順
+    let items = list.filter(c => (!theme || c.theme === theme) && (tab === 'all' || (tab === 'meisho' ? c.meisho : has(c))));
     if (tab === 'got') items = items.slice().sort((a, b) => order.get(b.file) - order.get(a.file));
     const limit = Math.max(ALBUM_PAGE, Math.floor(o.limit) || 0);
-    return { tab, theme, total: list.length, gotN, themes: themes.filter(t => t.total > 0), items, shown: items.slice(0, limit), rest: Math.max(0, items.length - limit) };
+    return { meishoN, meishoGot, placeN: places.size, placeGot, tab, theme, total: list.length, gotN, themes: themes.filter(t => t.total > 0), items, shown: items.slice(0, limit), rest: Math.max(0, items.length - limit) };
   }
 
   /* ===== きょうの 3枚（純粋関数。店主指示 2026-12-05「今日の三枚作る」「毎日 少し でも 遊んで 欲しい」） ===== */
@@ -206,18 +218,21 @@
   // 「きょうは この 3枚」と いう 小さな 目当てに する。えらぶ だけで、カードの 置き場所・あつめ方・番号は 変えない
   // ・from：お米の いる マス。近い 順に、名所が ちがう カードを n枚（同じ 名所の 写真は いっしょに あつまる ので 1枚に 数える）
   // ・TODAY_MIN マス より 近い カードは えらばない（えらんだ とたんに あつまって しまう）
-  const TODAY_N = 3, TODAY_MIN = 3, TODAY_GAP = 4, TODAY_TILE_M = 8;   // 1マス = 8m（pixel.js の TILE_M）
+  const TODAY_N = 3, TODAY_MIN = 3, TODAY_GAP = 4, TODAY_TILE_M = 8, TODAY_MEISHO_FAR = 75;   // 名所カードを 先に えらぶ のは 75マス（600m）以内   // 1マス = 8m（pixel.js の TILE_M）
   const cardPos = c => ({ x: c.tile.x + (c.dx || 0), y: c.tile.y + (c.dy || 0) });
   const okPos = p => !!p && typeof p.x === 'number' && typeof p.y === 'number' && isFinite(p.x) && isFinite(p.y);
-  function todayPick(cards, got, from, n) {
+  // opt.prefer(card) が 真の カード（名所カード）で、opt.far マス 以内の ものを 先に えらぶ（その 中では 近い 順）。無ければ これまでどおり 近い 順
+  function todayPick(cards, got, from, n, opt) {
     if (!okPos(from)) return [];
+    const prefer = opt && typeof opt.prefer === 'function' ? opt.prefer : null, far = opt && opt.far > 0 ? opt.far : Infinity;
     const has = new Set(Array.isArray(got) ? got : []), want = n > 0 ? Math.floor(n) : TODAY_N, cand = [];
     for (const c of Array.isArray(cards) ? cards : []) {
       if (!c || !c.file || !okPos(c.tile) || has.has(c.file)) continue;
       const q = cardPos(c), d = Math.hypot(q.x - from.x, q.y - from.y);
       if (d >= TODAY_MIN) cand.push([d, c]);
     }
-    cand.sort((a, b) => a[0] - b[0] || (a[1].file < b[1].file ? -1 : 1));
+    const first = x => (prefer && x[0] <= far && prefer(x[1]) ? 0 : 1);
+    cand.sort((a, b) => first(a) - first(b) || a[0] - b[0] || (a[1].file < b[1].file ? -1 : 1));
     const out = [], names = new Set(), at = [];
     for (const [, c] of cand) {
       const k = coreOf(c.name) || c.file, q = cardPos(c);
@@ -271,7 +286,7 @@
     return { alpha, rise: Math.min(1, age / SHOW_MS), scale: 0.6 + 0.4 * k * (2 - k) };
   }
 
-  window.nishioGotouchiCards = { showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, todayPick, todayView, dirLabel, TODAY_N, TODAY_MIN, TODAY_GAP };
+  window.nishioGotouchiCards = { showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, todayPick, todayView, dirLabel, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
 
   /* ===== 記録（この端末だけ） ===== */
   const KEY = 'nsg_gotouchi';
@@ -298,7 +313,7 @@
     const now = performance.now();
     if (now - todayTry < 2000) return;
     todayTry = now;
-    const files = todayPick(cards, [...gotSet], roll, TODAY_N);
+    const files = todayPick(cards, [...gotSet], roll, TODAY_N, { prefer: c => c.meisho, far: TODAY_MEISHO_FAR });
     if (!files.length) return;
     today = { day, files };
     saveState(); paintCount();
@@ -425,7 +440,7 @@
       const text = tv && tv.n ? (tv.done ? '🎉 きょうの ' + tv.n + '枚 そろった！' : '⭐ きょうの カード ' + tv.gotN + '/' + tv.n) : (hits.length > 1 ? '🎴 +' + hits.length : '🎴 カード GET！');
       if (typeof P.floatText === 'function') { try { P.floatText(text); } catch (e) { /* noop */ } }
       if (tv && tv.n && window.nsgTrack) { try { window.nsgTrack('gotouchi_today', { n: tv.gotN, of: tv.n, done: tv.done ? 1 : 0 }); } catch (e) { /* noop */ } }
-      if (window.nsgTrack) { try { window.nsgTrack('gotouchi_get', { n: hits.length, total: gotSet.size }); } catch (e) { /* noop */ } }
+      if (window.nsgTrack) { try { window.nsgTrack('gotouchi_get', { n: hits.length, total: gotSet.size, meisho: hits.filter(([, c]) => c.meisho).length }); } catch (e) { /* noop */ } }
     }
     function frame() {
       requestAnimationFrame(frame);
@@ -500,7 +515,9 @@
 #gcDex .gd-bar{height:8px;border-radius:999px;background:#ddd5ba;overflow:hidden;margin-top:6px}
 #gcDex .gd-bar i{display:block;height:100%;background:#f5c81e;border-right:2px solid #0d2b5c;box-sizing:border-box}
 #gcDex .gd-tabs{display:flex;gap:8px;margin-top:10px}
-#gcDex .gd-tabs .gd-btn{flex:1;min-height:40px}
+#gcDex .gd-tabs .gd-btn{flex:1 1 0;min-width:0;min-height:40px;padding:6px 4px;font-size:.8rem;white-space:nowrap}
+#gcDex .gd-tabs .gd-btn[hidden]{display:none}
+@media (max-width:360px){#gcDex .gd-tabs{gap:5px}#gcDex .gd-tabs .gd-btn{padding:6px 2px;font-size:.7rem;letter-spacing:-.02em}}
 #gcDex header,#gcDex footer,#gcDex .gd-themes{flex:none}
 #gcDex .gd-grid,#gcDex .gd-detail{flex:1 1 auto;min-height:0}
 #gcDex .gd-themes{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 4px;-webkit-overflow-scrolling:touch}
@@ -595,7 +612,7 @@
     dex.setAttribute('role', 'dialog'); dex.setAttribute('aria-modal', 'true'); dex.setAttribute('aria-label', 'ご当地カード アルバム');
     dex.innerHTML = `<div class="gd"><header><h3>🃏 ご当地カード アルバム</h3><div class="gd-cnt"></div>
       <div class="gd-bar" aria-hidden="true"><i></i></div>
-      <div class="gd-tabs"><button type="button" class="gd-btn gd-tab" data-tab="got"></button><button type="button" class="gd-btn gd-tab" data-tab="all"></button></div>
+      <div class="gd-tabs"><button type="button" class="gd-btn gd-tab" data-tab="got"></button><button type="button" class="gd-btn gd-tab" data-tab="meisho"></button><button type="button" class="gd-btn gd-tab" data-tab="all"></button></div>
       </header>
       <div class="gd-today" hidden></div>
       <div class="gd-themes"></div>
@@ -618,19 +635,23 @@
   function paintCount() {
     const el = document.getElementById('cardsName');
     const tv = cards ? todayNow() : null;
-    if (el) el.textContent = cards ? gotSet.size + ' / ' + cards.length + '枚' + (tv && tv.n ? '・きょう ' + tv.gotN + '/' + tv.n : '') : '—';
+    const av = cards ? albumView(cards, [...gotSet], {}) : null;
+    if (el) el.textContent = cards ? gotSet.size + ' / ' + cards.length + '枚' + (av.placeN ? '・名所 ' + av.placeGot + '/' + av.placeN : '') + (tv && tv.n ? '・きょう ' + tv.gotN + '/' + tv.n : '') : '—';
   }
   function paintDex(toTop) {
     if (!dex) return;
     const grid = dex.querySelector('.gd-grid'), det = dex.querySelector('.gd-detail'), themesEl = dex.querySelector('.gd-themes');
     const v = albumView(cards || [], [...gotSet], { tab: dexTab, theme: dexTheme, limit: dexLimit });
     dexTab = v.tab; dexTheme = v.theme;
-    dex.querySelector('.gd-cnt').textContent = cards ? `あつめた ${v.gotN} / ${v.total}枚` : 'カードを 読みこみ中…';
-    dex.querySelector('.gd-bar i').style.width = (v.total ? Math.max(v.gotN ? 2 : 0, v.gotN / v.total * 100) : 0) + '%';
+    // 数え方：名所（場所の 数）を 先に。棒も 名所の 割合（2千枚の 中の 数枚 では 棒が 動かない）。名所が 無ければ これまでどおり
+    dex.querySelector('.gd-cnt').textContent = cards ? (v.placeN ? `名所 ${v.placeGot} / ${v.placeN}か所　` : '') + `あつめた ${v.gotN} / ${v.total}枚` : 'カードを 読みこみ中…';
+    const part = v.placeN ? v.placeGot / v.placeN : v.total ? v.gotN / v.total : 0;
+    dex.querySelector('.gd-bar i').style.width = Math.max(v.gotN ? 2 : 0, part * 100) + '%';
     for (const t of dex.querySelectorAll('.gd-tab')) {
       const on = t.dataset.tab === v.tab;
       t.classList.toggle('on', on); t.setAttribute('aria-pressed', on ? 'true' : 'false');
-      t.textContent = t.dataset.tab === 'got' ? `あつめた ${v.gotN}枚` : `ぜんぶ ${v.total}枚`;
+      t.textContent = t.dataset.tab === 'got' ? `あつめた ${v.gotN}枚` : t.dataset.tab === 'meisho' ? `名所 ${v.meishoN}枚` : `ぜんぶ ${v.total}枚`;
+      if (t.dataset.tab === 'meisho') t.hidden = !v.meishoN;
     }
     const c = detailFile ? (cards || []).find(x => x.file === detailFile) : null;
     const todayEl = dex.querySelector('.gd-today'), tv = todayNow();
@@ -664,6 +685,7 @@
   function closeDex() { if (dex) dex.hidden = true; }
   window.nishioGotouchiCards.open = openDex;
   window.nishioGotouchiCards.close = closeDex;
+  window.nishioGotouchiCards.meishoOf = files => (files || []).filter(f => (cards || []).some(c => c.file === f && c.meisho));   // 確かめ用：名所カード だけ のこす
   window.nishioGotouchiCards.state = () => ({ got: [...gotSet], tab: dexTab, theme: dexTheme, limit: dexLimit, today: today ? { day: today.day, files: today.files.slice() } : null, todayView: todayNow() });
   document.addEventListener('DOMContentLoaded', () => {
     const b = document.getElementById('cardsOpen');

@@ -1,6 +1,7 @@
 # 2つめの ゴールも 近く（運営者 2026-12-05「2つ目のゴールもちかく」）
 # game.js の 実コード（secondGoal・decideGuide・decideGuide0）を 切り出して Node で 動かす
 import json
+import re
 import subprocess
 import unittest
 from pathlib import Path
@@ -16,7 +17,7 @@ def cut(head):
 
 def run(goals, spots, refer=False, visits=None, done=None):
     sg = cut('function secondGoal(') if 'function secondGoal(' in GAME else ''
-    consts = 'const SECOND_MIN = 150, SECOND_MAX = 300;' if sg else ''
+    consts = ('const SECOND_MIN = 150, SECOND_MAX = 300;' + (re.search(r'const SECOND_FAR = \d+;', GAME).group(0) if 'SECOND_FAR' in GAME else '')) if sg else ''
     code = """
 const FIRST_MIN = 120, FIRST_MAX = 200, MAZE_NEAR_MIN = 350, MAZE_NEAR = 900, GUIDE_RANGE = { walk: 2000, play: 3000 };
 %s
@@ -62,9 +63,25 @@ class SecondGoalNear(unittest.TestCase):
         self.assertEqual(run(1, [[500, 'f'], [200, 's']], visits={'s1': 1})['id'], 's0')
         self.assertEqual(run(1, [[500, 'f'], [200, 's']], done=['s1'])['id'], 's0')
 
-    def test_a_person_s_recommendation_is_kept(self):
+    def test_a_far_recommendation_also_becomes_near_on_the_second_goal(self):
+        # 店主 2026-12-06「はい」：1つめに 着いた すぐ あと だけ、人の すすめ（600m 先）でも 近い 名所に する。
+        # もとの すすめ は ほかの 候補に のこす。3つめ から は 人の すすめ の まま（前は 2つめ も そのまま だった）
         r = run(1, [[500, 'f'], [220, 's']], refer=True)
-        self.assertEqual(r['id'], 'p1', '人の すすめは そのまま')
+        self.assertEqual(r['id'], 's1', '遠い すすめ は 近い 名所に')
+        self.assertEqual(r['alts'][0], 'p1', 'もとの すすめ は ほかの 候補に のこす')
+        self.assertEqual(run(2, [[500, 'f'], [220, 's']], refer=True)['id'], 'p1', '3つめ から は 人の すすめ の まま')
+        self.assertEqual(run(1, [[900, 'f']], refer=True)['id'], 'p1', '近くに 名所が 無ければ すすめ の まま')
+
+    def test_widens_to_500m_when_the_band_is_empty(self):
+        # 自分で 遊んで 分かった 2026-12-06：西尾駅の まわり は 150〜300m に 名所が 無い（公園 343m・市役所 460m）。
+        # 駅で すすめられた 先（まっすぐ 651m。ここ では 600m）が そのまま に なって いた
+        r = run(1, [[700, 'f'], [460, 'f'], [343, 'p']], refer=True)
+        self.assertEqual(r['id'], 's1', '帯に 無ければ 500m まで（注目スポットを 先に）')
+        self.assertEqual(r['alts'][0], 'p1', 'もとの すすめ は ほかの 候補に のこす')
+        self.assertEqual(run(1, [[700, 'f'], [460, 'f'], [220, 'p']], refer=True)['id'], 's2', '帯に あれば 帯の 中 から')
+        self.assertEqual(run(1, [[700, 'f'], [560, 's']], refer=True)['id'], 'p1', '500m より 先 へは 広げない')
+        self.assertEqual(run(2, [[700, 'f'], [460, 'f']], refer=True)['id'], 'p1', '3つめ から は そのまま')
+        self.assertIn('const SECOND_FAR = 500;', GAME)
 
     def test_old_constants_are_untouched(self):
         self.assertIn('const MAZE_NEAR_MIN = 350, MAZE_NEAR = 900;', GAME)

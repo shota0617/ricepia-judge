@@ -63,7 +63,7 @@ class TestFirstMinuteRuler(unittest.TestCase):
         self.assertRegex(HTML, r'<div class="pts" hidden')
         g = fn(GAME, "renderGuide")
         self.assertNotIn("🌀${fmtM", g)
-        self.assertIn("const far = fmtM(mr ? mr.m : dist(me, g));", g)
+        self.assertIn("const far = fmtM(dist(me, g));", g)   # 店主 2026-12-06：数字は まっすぐの 距離に（前は めいろの 道のり）。数字 だけ・🌀 なし は そのまま
 
     def test_item6_no_auto_modal(self):
         # dialog は全部 hidden で始まる（開きっぱなしで始まらない）

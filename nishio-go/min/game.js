@@ -1901,13 +1901,18 @@ function decideGuide(from) {
 
 
 const SECOND_MIN = 150, SECOND_MAX = 300;
+const SECOND_FAR = 500;
 function secondGoal(g, from) {
-  if (!g || !me || g.refer || store.get('nsg_mzgoals', 0) !== 1 || dist(me, g) <= SECOND_MAX) return g;
+
+  if (!g || !me || store.get('nsg_mzgoals', 0) !== 1 || dist(me, g) <= SECOND_MAX) return g;
   const recent = new Set([...(S.guideDone || []), ...mzNoPathIds()]);
-  const ok = s => { const d = dist(me, s); return d >= SECOND_MIN && d <= SECOND_MAX && d > guideRadius({ kind: 'spot', id: s.id }) * 1.5 && !s.shop && !S.visits[s.id] && !recent.has(s.id) && !ISLAND_SPOTS.has(s.id.slice(2)); };
+  const ok = (s, hi) => { const d = dist(me, s); return d >= SECOND_MIN && d <= hi && d > guideRadius({ kind: 'spot', id: s.id }) * 1.5 && !s.shop && !S.visits[s.id] && !recent.has(s.id) && !ISLAND_SPOTS.has(s.id.slice(2)); };
 
   const rank = s => (s.featured ? 0 : s.cat !== 'park' ? 1 : 2);
-  const s = spots.filter(ok).sort((a, b) => rank(a) - rank(b) || dist(me, a) - dist(me, b))[0];
+
+
+  const pick = hi => spots.filter(x => ok(x, hi)).sort((a, b) => rank(a) - rank(b) || dist(me, a) - dist(me, b))[0];
+  const s = pick(SECOND_MAX) || (dist(me, g) > SECOND_FAR ? pick(SECOND_FAR) : null);
   if (!s) return g;
   const cat = (CATS[s.cat] || {}).n || '名所', keep = x => ({ kind: x.kind, id: x.id, name: x.name, lat: x.lat, lng: x.lng, why: x.why, by: x.by || g.by, refer: x.refer, weather: x.weather });
   return { kind: 'spot', id: s.id, name: s.name, lat: s.lat, lng: s.lng, by: g.by,
@@ -2573,7 +2578,8 @@ function renderGuide() {
 
   const alts = ((S.guide && S.guide.alts) || []).map((a, i) => ({ a, i })).filter(x => guidePlace(x.a) !== guidePlace(g));
   const mr = demo && window.nishioPixel && nishioPixel.maze && nishioPixel.maze.route ? nishioPixel.maze.route() : null;
-  const far = fmtM(mr ? mr.m : dist(me, g));
+
+  const far = fmtM(dist(me, g));
   const gname = `<em class="gn">${mr ? '🏁 ' : ''}${esc(guideDispName(g))}</em>`;
   const head = simple() && window.NSG_ICONS ? `${NSG_ICONS.arrow(bearing(me, g))}${guideThumb(g)}${g.byId ? PIA('scroll', 'イベント') : ''} ${gname}<span>　${far}</span>` : `${g.byId ? '📜' : '🧭'} ${gname}<span>　${far}</span>`;
   el.innerHTML = `<b>${head}</b>${guideLamps(g, mr)}`

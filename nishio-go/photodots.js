@@ -183,8 +183,8 @@
     for (const it of list) {
       if (!it || !it.file || !it.name) continue;
       const name = it.name;
-      if (name.includes('直方')) continue;
-      if (/所在地は\s*不明/.test(name)) { blocked.add(it.file); continue; }   // 名前に「所在地は不明」と ある 写真は 置かない（保留）。同じ 名前の 店が 市外に あると そこへ 置かれて しまう（和食さと。店主 2026-12-06）   // 直方市（福岡）の西尾郵便局など、西尾ではない同名を避ける
+      if (name.includes('直方')) continue;   // 直方市（福岡）の西尾郵便局など、西尾ではない同名を避ける
+      if (/所在地は\s*不明/.test(name)) { blocked.add(it.file); continue; }   // 名前に「所在地は不明」と ある 写真は 置かない（保留）。同じ 名前の 店が 市外に あると そこへ 置かれて しまう（和食さと。店主 2026-12-06）
       let done = false, specificAmbiguous = false;
       for (const k of pdKeys(name)) {
         if (GENERIC.has(k)) continue;

@@ -41,7 +41,7 @@ class TestF4(unittest.TestCase):
     def test_guide_number_only(self):
         g = fn(GAME, "renderGuide")
         self.assertNotIn("🌀${fmtM", g)
-        self.assertIn("const far = fmtM(mr ? mr.m : dist(me, g));", g)
+        self.assertIn("const far = fmtM(dist(me, g));", g)   # 店主 2026-12-06：数字は まっすぐの 距離に（前は めいろの 道のり）。数字 だけ・🌀 なし は そのまま
         self.assertIn("${mr ? '🏁 ' : ''}", g)
 
     def test_forbidden_words_not_added(self):

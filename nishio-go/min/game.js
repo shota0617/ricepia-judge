@@ -2578,7 +2578,8 @@ function renderGuide() {
 
   const alts = ((S.guide && S.guide.alts) || []).map((a, i) => ({ a, i })).filter(x => guidePlace(x.a) !== guidePlace(g));
   const mr = demo && window.nishioPixel && nishioPixel.maze && nishioPixel.maze.route ? nishioPixel.maze.route() : null;
-  const far = fmtM(mr ? mr.m : dist(me, g));
+
+  const far = fmtM(dist(me, g));
   const gname = `<em class="gn">${mr ? '🏁 ' : ''}${esc(guideDispName(g))}</em>`;
   const head = simple() && window.NSG_ICONS ? `${NSG_ICONS.arrow(bearing(me, g))}${guideThumb(g)}${g.byId ? PIA('scroll', 'イベント') : ''} ${gname}<span>　${far}</span>` : `${g.byId ? '📜' : '🧭'} ${gname}<span>　${far}</span>`;
   el.innerHTML = `<b>${head}</b>${guideLamps(g, mr)}`

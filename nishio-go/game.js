@@ -2578,7 +2578,8 @@ function renderGuide() {
   // 2行に収める（1行目：行き先と方角・距離、2行目：だれの話か。長い話は「…」。タップで全文）
   const alts = ((S.guide && S.guide.alts) || []).map((a, i) => ({ a, i })).filter(x => guidePlace(x.a) !== guidePlace(g));   // サイクル233：前に 決めて のこって いる 行き先（記録）でも、同じ 名所は 出さない（番号 i は pickAlt の まま）
   const mr = demo && window.nishioPixel && nishioPixel.maze && nishioPixel.maze.route ? nishioPixel.maze.route() : null;   // 地図の めいろ：まっすぐ ではなく めいろの 道のり
-  const far = fmtM(mr ? mr.m : dist(me, g));   // 道のりは 数字だけ（めいろの ときは めいろの 道のり。しるしは 名前の 🏁 に まかせる）
+  // 数字は まっすぐの 距離（店主 2026-12-06「はい」：めいろの 道のりは 460m 先の 市役所が 1.6km と 出て、近づいても ふえる ことが あった）。しるしは 名前の 🏁 に まかせる
+  const far = fmtM(dist(me, g));
   const gname = `<em class="gn">${mr ? '🏁 ' : ''}${esc(guideDispName(g))}</em>`;   // めいろの ときは 行き先が ゴール（地図の 🏁 と おなじ しるし）。長い 名前は こちらを「…」に して 道のりは のこす
   const head = simple() && window.NSG_ICONS ? `${NSG_ICONS.arrow(bearing(me, g))}${guideThumb(g)}${g.byId ? PIA('scroll', 'イベント') : ''} ${gname}<span>　${far}</span>` : `${g.byId ? '📜' : '🧭'} ${gname}<span>　${far}</span>`;   // 1行だけ：目的地の名前と 距離（運営者の声 2026-11-03「文字が多すぎる」）
   el.innerHTML = `<b>${head}</b>${guideLamps(g, mr)}`

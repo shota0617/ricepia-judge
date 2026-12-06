@@ -1902,7 +1902,8 @@ function decideGuide(from) {
 
 const SECOND_MIN = 150, SECOND_MAX = 300;
 function secondGoal(g, from) {
-  if (!g || !me || g.refer || store.get('nsg_mzgoals', 0) !== 1 || dist(me, g) <= SECOND_MAX) return g;
+
+  if (!g || !me || store.get('nsg_mzgoals', 0) !== 1 || dist(me, g) <= SECOND_MAX) return g;
   const recent = new Set([...(S.guideDone || []), ...mzNoPathIds()]);
   const ok = s => { const d = dist(me, s); return d >= SECOND_MIN && d <= SECOND_MAX && d > guideRadius({ kind: 'spot', id: s.id }) * 1.5 && !s.shop && !S.visits[s.id] && !recent.has(s.id) && !ISLAND_SPOTS.has(s.id.slice(2)); };
 

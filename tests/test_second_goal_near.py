@@ -62,9 +62,14 @@ class SecondGoalNear(unittest.TestCase):
         self.assertEqual(run(1, [[500, 'f'], [200, 's']], visits={'s1': 1})['id'], 's0')
         self.assertEqual(run(1, [[500, 'f'], [200, 's']], done=['s1'])['id'], 's0')
 
-    def test_a_person_s_recommendation_is_kept(self):
+    def test_a_far_recommendation_also_becomes_near_on_the_second_goal(self):
+        # 店主 2026-12-06「はい」：1つめに 着いた すぐ あと だけ、人の すすめ（600m 先）でも 近い 名所に する。
+        # もとの すすめ は ほかの 候補に のこす。3つめ から は 人の すすめ の まま（前は 2つめ も そのまま だった）
         r = run(1, [[500, 'f'], [220, 's']], refer=True)
-        self.assertEqual(r['id'], 'p1', '人の すすめは そのまま')
+        self.assertEqual(r['id'], 's1', '遠い すすめ は 近い 名所に')
+        self.assertEqual(r['alts'][0], 'p1', 'もとの すすめ は ほかの 候補に のこす')
+        self.assertEqual(run(2, [[500, 'f'], [220, 's']], refer=True)['id'], 'p1', '3つめ から は 人の すすめ の まま')
+        self.assertEqual(run(1, [[500, 'f']], refer=True)['id'], 'p1', '近くに 名所が 無ければ すすめ の まま')
 
     def test_old_constants_are_untouched(self):
         self.assertIn('const MAZE_NEAR_MIN = 350, MAZE_NEAR = 900;', GAME)

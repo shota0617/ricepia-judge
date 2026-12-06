@@ -1899,10 +1899,11 @@ function decideGuide(from) {   // めいろは まず 近く（5分）、なけ�
 }
 // 2つめの ゴールも 近く（運営者 2026-12-05「2つ目のゴールもちかく」）：はじめての ゴール（120〜200m）の つぎが まっすぐ 350〜900m（道のり 1km 以上）で、
 // 1分すぎ から 4分 ほど 何も 起きなかった。2つめ だけ、まっすぐ SECOND_MIN〜SECOND_MAX の 名所が あれば そちらに する（3つめ から は「基本 5分」の まま）。
-// 人の すすめ（refer）は そのまま。近くに 無ければ g の まま。もとの 行き先は ほかの 候補（札から 選べる）に のこす
+// 近くに 無ければ g の まま。もとの 行き先は ほかの 候補（札から 選べる）に のこす
 const SECOND_MIN = 150, SECOND_MAX = 300;
 function secondGoal(g, from) {
-  if (!g || !me || g.refer || store.get('nsg_mzgoals', 0) !== 1 || dist(me, g) <= SECOND_MAX) return g;
+  // 人の すすめ（refer）でも、SECOND_MAX より 遠ければ 近い 名所に する（店主 2026-12-06「はい」：駅に 着いた すぐ あと、すすめられた 先が 2.4km と 出た）。近い すすめ は そのまま
+  if (!g || !me || store.get('nsg_mzgoals', 0) !== 1 || dist(me, g) <= SECOND_MAX) return g;
   const recent = new Set([...(S.guideDone || []), ...mzNoPathIds()]);
   const ok = s => { const d = dist(me, s); return d >= SECOND_MIN && d <= SECOND_MAX && d > guideRadius({ kind: 'spot', id: s.id }) * 1.5 && !s.shop && !S.visits[s.id] && !recent.has(s.id) && !ISLAND_SPOTS.has(s.id.slice(2)); };
   // 注目スポット → 神社・お寺・史跡・駅 など → 公園 の 順。同じ 中では 近い 順

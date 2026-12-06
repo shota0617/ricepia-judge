@@ -3,7 +3,7 @@
  "replies": {},
  "log": [],
  "counts": {},
- "updated": "2026-11-13",
+ "updated": "2026-12-07",
  "reactions": {
   "n4581974121": {
    "love": 1
@@ -23,7 +23,8 @@
    "love": 1
   },
   "f-ibun-jinja": {
-   "hard": 1
+   "hard": 1,
+   "calm": 1
   },
   "f-nishio-shiryokan": {
    "calm": 1
@@ -45,6 +46,7 @@
   6,
   8,
   12,
-  14
+  14,
+  20
  ]
 }

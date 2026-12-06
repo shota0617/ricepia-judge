@@ -120,6 +120,10 @@ const meisho = (() => {
 })();
 process.stdout.write(JSON.stringify({
   meisho,
+  place: typeof G.placeOfHits !== 'function' ? null : (() => {
+    const ms = cards.find(c => c.meisho), non = cards.find(c => !c.meisho && !c.aerial);
+    return { meisho: G.placeOfHits([non, ms]), meishoWant: ms.place, non: G.placeOfHits([non]), nonWant: G.coreOf(non.name), empty: G.placeOfHits([]), bad: G.placeOfHits(null), long: G.placeOfHits([{ name: 'あ'.repeat(90) }]).length };
+  })(),
   show,
   today,
   names,

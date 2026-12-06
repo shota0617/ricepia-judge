@@ -227,3 +227,39 @@ def test_shown_card_never_blocks_play():
     assert "pointer-events:none" in src.split("cv.id = 'gotouchiCardsMap'")[1][:400], "重ね描きは さわれない"
     body = src.split("function drawShows")[1].split("function collect")[0]
     assert "fillText" not in body and "addEventListener" not in body and "createElement" not in body, "字・押す 所・窓を 足さない"
+
+
+# ----- 名所カードを 分ける（店主 2026-12-06「名所カードを分けて」） -----
+
+def test_meisho_cards_are_named_places_and_never_aerial_photos(result):
+    m = result["meisho"]
+    assert m, "名所カードの しるし（meisho）が 無い"
+    assert 300 <= m["n"] < result["cards"] / 2, m["n"]
+    assert 50 <= m["places"] <= 250, m["places"]
+    assert m["aerial"] >= 600 and m["aerialOk"] and m["aerialMeisho"] == 0, "上空写真は 名所カードに 入れない"
+    assert m["noPlace"] == 0 and m["castle"] is True
+    assert m["nosSame"] and result["cards"] == result["list"], "カードは 減らさない・番号も 変えない"
+
+
+def test_album_has_a_meisho_tab_and_counts_places(result):
+    v = result["meisho"]["view"]
+    assert v["tab"] == "meisho" and v["items"] == v["meishoN"] == result["meisho"]["n"] and v["allMeisho"]
+    assert v["nos"] == sorted(v["nos"]), "番号順"
+    assert v["meishoGot"] == 2 and v["gotN"] == 3 and v["placeN"] == result["meisho"]["places"]
+    assert 1 <= v["placeGot"] <= 2
+    assert result["meisho"]["plainTab"] == "got", "開いた ときの 段は これまでどおり"
+    assert result["meisho"]["noMeisho"] == "all", "名所が 無ければ 名所の 段は 出さない"
+
+
+def test_today_prefers_meisho_cards_nearby(result):
+    m = result["meisho"]
+    assert len(m["pickP"]) == 3 and all(m["pickPMeisho"]), "西尾城の そば では 3枚 とも 名所カード"
+    assert all(d <= m["far"] for d in m["pickPDist"]) and m["pickPDist"] == sorted(m["pickPDist"])
+    assert m["same"], "名所が 無い 所 では これまでどおり 近い 順"
+    assert m["tinySame"], "名所が 遠い ときは 近い カードを えらぶ"
+
+
+def test_meisho_markup_and_measurement():
+    src = (ROOT / "nishio-go" / "gotouchi-cards.js").read_text(encoding="utf-8")
+    assert 'data-tab="meisho"' in src and "prefer: c => c.meisho" in src
+    assert "meisho: hits.filter(([, c]) => c.meisho).length" in src, "取った カードが 名所か を 数える（どの カードが きくか を 数字で 見る）"

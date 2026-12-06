@@ -213,6 +213,16 @@
     return { meishoN, meishoGot, placeN: places.size, placeGot, tab, theme, total: list.length, gotN, themes: themes.filter(t => t.total > 0), items, shown: items.slice(0, limit), rest: Math.max(0, items.length - limit) };
   }
 
+  /* ===== 取った 場所の 名前（純粋関数。店主指示 2026-12-06「どの カードが 効果的か わからない」→ 場所ごとに 数える） ===== */
+  // いっしょに 取った カードの 場所を 1つ 返す：名所カードが あれば その 名所の 名前、無ければ 1枚めの 名前の もと（coreOf）。
+  // 計測に 送る だけ（見た目・遊び方は 変えない）。遊ぶ 人の 情報は 入らない（写真の 場所の 名前 だけ）。40字 まで
+  function placeOfHits(cs) {
+    const list = (Array.isArray(cs) ? cs : []).filter(Boolean);
+    const m = list.find(c => c.meisho && c.place), c = m || list[0];
+    if (!c) return '';
+    return String(m ? m.place : coreOf(c.name || '') || c.name || '').slice(0, 40);
+  }
+
   /* ===== きょうの 3枚（純粋関数。店主指示 2026-12-05「今日の三枚作る」「毎日 少し でも 遊んで 欲しい」） ===== */
   // カードは 2千枚 以上 あり、ぜんぶ あつめる 目当ては 遠い。その日の はじめに、お米の 近くの まだの カードを 3枚 えらび、
   // 「きょうは この 3枚」と いう 小さな 目当てに する。えらぶ だけで、カードの 置き場所・あつめ方・番号は 変えない
@@ -286,7 +296,7 @@
     return { alpha, rise: Math.min(1, age / SHOW_MS), scale: 0.6 + 0.4 * k * (2 - k) };
   }
 
-  window.nishioGotouchiCards = { showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, todayPick, todayView, dirLabel, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
+  window.nishioGotouchiCards = { showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, todayPick, todayView, dirLabel, placeOfHits, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
 
   /* ===== 記録（この端末だけ） ===== */
   const KEY = 'nsg_gotouchi';
@@ -440,7 +450,7 @@
       const text = tv && tv.n ? (tv.done ? '🎉 きょうの ' + tv.n + '枚 そろった！' : '⭐ きょうの カード ' + tv.gotN + '/' + tv.n) : (hits.length > 1 ? '🎴 +' + hits.length : '🎴 カード GET！');
       if (typeof P.floatText === 'function') { try { P.floatText(text); } catch (e) { /* noop */ } }
       if (tv && tv.n && window.nsgTrack) { try { window.nsgTrack('gotouchi_today', { n: tv.gotN, of: tv.n, done: tv.done ? 1 : 0 }); } catch (e) { /* noop */ } }
-      if (window.nsgTrack) { try { window.nsgTrack('gotouchi_get', { n: hits.length, total: gotSet.size, meisho: hits.filter(([, c]) => c.meisho).length }); } catch (e) { /* noop */ } }
+      if (window.nsgTrack) { try { window.nsgTrack('gotouchi_get', { n: hits.length, total: gotSet.size, meisho: hits.filter(([, c]) => c.meisho).length, place: placeOfHits(hits.map(([, c]) => c)) }); } catch (e) { /* noop */ } }
     }
     function frame() {
       requestAnimationFrame(frame);

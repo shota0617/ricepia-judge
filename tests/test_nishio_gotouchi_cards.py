@@ -265,3 +265,14 @@ def test_meisho_markup_and_measurement():
     src = (ROOT / "nishio-go" / "gotouchi-cards.js").read_text(encoding="utf-8")
     assert 'data-tab="meisho"' in src and "prefer: c => c.meisho" in src
     assert "meisho: hits.filter(([, c]) => c.meisho).length" in src, "取った カードが 名所か を 数える（どの カードが きくか を 数字で 見る）"
+
+
+def test_get_event_carries_the_place_name(result):
+    # 店主 2026-12-06「どの カードが 効果的か わからない」：取った 場所の 名前を 数える
+    p = result["place"]
+    assert p, "placeOfHits が 無い"
+    assert p["meisho"] == p["meishoWant"] and p["meisho"], "名所カードが あれば 名所の 名前"
+    assert p["non"] == p["nonWant"] and p["non"], "名所で なければ 名前の もと"
+    assert p["empty"] == "" and p["bad"] == "" and p["long"] <= 40
+    src = (ROOT / "nishio-go" / "gotouchi-cards.js").read_text(encoding="utf-8")
+    assert "place: placeOfHits(hits.map(([, c]) => c))" in src

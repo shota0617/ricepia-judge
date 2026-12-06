@@ -4131,7 +4131,9 @@ const GROW_TH = [15, 40, 80, 140, 210, 300, 420, 570, 760, 1000, 1300, 1700, 220
 const grow = { stage: 0, popT: 0 };
 function growStageFor(d) { let s = 0; for (let i = 0; i < GROW_TH.length; i++) if (d >= GROW_TH[i]) s = i + 1; return s; }
 function growStep(hx, by, u, now) {
-  const st = grow.stage, pt = grow.popT ? (now - grow.popT) / 800 : 1;
+  // pt は 0 より 小さく しない：now は こまの 始まりの 時刻、popT は 同じ こまの 中で あとから 取った performance.now()。重い こま では now < popT に なり、
+  // 金の 輪の 半径（13 + 11 * pt）が マイナス → arc が エラーを 投げて その こまの 絵が とちゅうで 止まって いた（通しの 確かめ startTilt が 落ちる わけ。運営者 2026-12-06「直して」）
+  const st = grow.stage, pt = grow.popT ? Math.max(0, (now - grow.popT) / 800) : 1;
   if (!st && pt >= 1) return;
   const q = Math.max(1, Math.round(u)), sway = Math.round(Math.sin(now / 420) * Math.min(1, roll.v / 2) * q), lift = pt < 1 ? Math.round(Math.sin(pt * Math.PI) * 2 * q) : 0;
   const x0 = Math.round(hx) + sway, y0 = Math.round(by - 15 * u) - lift, ga = ctx.globalAlpha;

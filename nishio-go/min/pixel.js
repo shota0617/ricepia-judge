@@ -4131,7 +4131,9 @@ const GROW_TH = [15, 40, 80, 140, 210, 300, 420, 570, 760, 1000, 1300, 1700, 220
 const grow = { stage: 0, popT: 0 };
 function growStageFor(d) { let s = 0; for (let i = 0; i < GROW_TH.length; i++) if (d >= GROW_TH[i]) s = i + 1; return s; }
 function growStep(hx, by, u, now) {
-  const st = grow.stage, pt = grow.popT ? (now - grow.popT) / 800 : 1;
+
+
+  const st = grow.stage, pt = grow.popT ? Math.max(0, (now - grow.popT) / 800) : 1;
   if (!st && pt >= 1) return;
   const q = Math.max(1, Math.round(u)), sway = Math.round(Math.sin(now / 420) * Math.min(1, roll.v / 2) * q), lift = pt < 1 ? Math.round(Math.sin(pt * Math.PI) * 2 * q) : 0;
   const x0 = Math.round(hx) + sway, y0 = Math.round(by - 15 * u) - lift, ga = ctx.globalAlpha;

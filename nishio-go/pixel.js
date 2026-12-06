@@ -11040,6 +11040,8 @@ function rollStep(dt) {
   let fx = Math.max(-1, Math.min(1, ax)) * acc + sl.x * up, fy = Math.max(-1, Math.min(1, ay)) * acc + sl.y * up;   // 押す力（傾き・坂）
   const idl = idleRollForce(dt);   // 眺めるコロコロ：無操作が 続いたら 名所へ ゆっくり（手動入力が あれば idleTouch で due にならない）
   if (idl) { fx += idl.fx; fy += idl.fy; }
+  const hr = typeof holdRollForce === 'function' ? holdRollForce() : null;   // 押して いる 間 ころがる（下の holdRoll。傾き・矢印キーと 同じ 力の 入り方）
+  if (hr && (hr.x || hr.y)) { fx += hr.x * acc; fy += hr.y * acc; G.notePlayInput(); idleTouch(); }
   const fp = Math.hypot(fx, fy);
   let sp = Math.hypot(rp.vx, rp.vy);
   if (sp < (window.nishioRollSync && window.nishioRollSync.STOP_V || 0.05)) {   // 止まっている：押す力が ころがり抵抗より弱ければ 動かない（ゆるい坂では 止まっていられる）
@@ -11595,15 +11597,58 @@ function restSync() {
   clearTimeout(restS.timer);
   restS.timer = soon < Infinity ? setTimeout(restSync, soon + 5) : null;
 }
+// ===== 押して いる 間 ころがる（店主 2026-12-06「はい」）=====
+// 自分で 遊んで 分かった（390×844）：地図を 押しっぱなしに しても、指を はなす まで お米は 1マスも 動かなかった（2秒 押せば 2秒 何も 起きない）。
+// お米の すぐ 横の タップは、生け垣の むこう だと 反対の 向きへ 200m ほど 遠回りの 道を 歩きだした（4回の うち 2回）。
+// 直し：地図の 上で 指を 動かさずに HOLD_ROLL_MS 押して いたら、お米から 指の ある 向きへ 転がす 力を 入れつづける（傾き・矢印キーと 同じ 入り方。壁に 当たれば 止まる）。
+// 指を はなす と 力を 止める（いきおいは これまでどおり そっと 止まる）。その 指の click では 歩かない・名所の 窓も 開かない。
+// 短い タップ（押した 所へ 歩く）・なぞり・傾き・2本指・せかいちず・窓が 出て いる 間 は これまでどおり。傾きの 許可（click で 聞く）には さわらない
+const HOLD_ROLL_MS = 300;   // これより 長く 押したら 転がす（ふつうの タップは 0.1〜0.2秒）
+const HOLD_ROLL_DEAD = 18, HOLD_ROLL_FULL = 70;   // お米から 指まで（px）：DEAD より 近いと 力なし・FULL で いっぱい
+const holdS = { on: false, id: null, timer: null };
+function holdRollVec(dx, dy) {   // お米から 指への 向きの 力（−1〜1。純関数）。小さな 傾きと 同じく 0.65 から 始めて、はなれる ほど 強く
+  const d = Math.hypot(dx, dy);
+  if (!(d > HOLD_ROLL_DEAD)) return { x: 0, y: 0 };
+  const k = Math.min(1, 0.65 + 0.35 * (d - HOLD_ROLL_DEAD) / (HOLD_ROLL_FULL - HOLD_ROLL_DEAD));
+  return { x: dx / d * k, y: dy / d * k };
+}
+function holdRollBlocked() { return worldMode || !G.demo || (typeof driving !== 'undefined' && driving) || (typeof howtoEl !== 'undefined' && !howtoEl.hidden) || mapCovered(false, true); }   // typeof：指の 関数 だけを 取りだす テストでも 止まらない
+function holdRollArm(second) {   // 指が ついた：待ちを 始める（あとから ついた 指＝2本め では 始めない）
+  holdRollEnd();
+  if (!second) holdS.timer = setTimeout(holdRollStart, HOLD_ROLL_MS);
+}
+function holdRollStart() {
+  holdS.timer = null;
+  const d = swipeS.down;
+  if (!d || d.key || d.second || holdRollBlocked() || Math.hypot(d.ex - d.x, d.ey - d.y) >= SWIPE_MIN) return;   // なぞった 指・もう 歩きだした 指 は これまでどおり
+  holdS.on = true; holdS.id = d.id;
+  if (typeof tapS === 'object' && tapS.goal) tapWalkStop();   // 歩いて いる とちゅう なら 止めて、指の 向きへ（歩いて いなければ 何も しない）
+  if (typeof tapRing === 'object') tapRing.t0 = 0;
+}
+function holdRollEnd() {   // やめる（はなした・とりけし・2本指）。転がして いた なら true
+  clearTimeout(holdS.timer); holdS.timer = null;
+  const was = holdS.on;
+  holdS.on = false; holdS.id = null;
+  return was;
+}
+function holdRollForce() {   // rollStep が 毎こま 呼ぶ：いまの 力（無ければ null）
+  if (!holdS.on) return null;
+  const d = swipeS.down;
+  if (!d || d.id !== holdS.id || holdRollBlocked() || rp.x === null) { holdRollEnd(); return null; }
+  const c = tileClient(rp.x - 0.5, rp.y - 0.5);
+  return holdRollVec(d.ex - c.x, d.ey - c.y);
+}
 function swipeBegin(e, second) {   // 受ける（ここだけ）：この 指の 動きを おぼえはじめる。second：ほかの 指が ぜんぶ 置いた まま の ときに あとから ついた 指
   clearTimeout(swipeS.timer);
   if (typeof tapRingStart === 'function') tapRingStart(e);   // typeof：指の 関数 だけを 取りだす テストでも 止まらない
   swipeS.down = { id: e.pointerId, x: e.clientX, y: e.clientY, ax: e.clientX, ay: e.clientY, ex: e.clientX, ey: e.clientY, hx: 0, hy: 0, wx: 0, wy: 0, key: '', goal: null, second };
+  if (typeof holdRollArm === 'function') holdRollArm(second);   // typeof：指の 関数 だけを 取りだす テストでも 止まらない
 }
 function swipeCancel() {   // とりけし（ここだけ）：待ちを やめて おぼえを 消す。あとから ついた 指が 始めた 歩きは 止める（2本指の 動きに なったら 歩かない）。1本指の 歩きは これまでどおり つづける
   const d = swipeS.down;
   clearTimeout(swipeS.timer);
   swipeS.down = null;
+  if (typeof holdRollEnd === 'function') holdRollEnd();   // 2本指・とりけし・画面が かくれた：押して ころがす のも やめる
   if (typeof tapRing === 'object') tapRing.t0 = 0;   // サイクル229：2本指・とりけし では 輪を 出さない
   if (d && d.second && d.goal && tapS.goal === d.goal) tapWalkStop();
 }
@@ -11653,7 +11698,8 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) swipe
 window.addEventListener('blur', swipeReset);
 cv.addEventListener('pointerdown', e => { swipeS.at = -Infinity; }, { passive: true });   // 新しい 指の 動きの click は 捨てない（捨てるのは なぞりに ついて くる click だけ）。受ける・とりけす は 上の fingerDown
 cv.addEventListener('pointercancel', () => swipeCancel(), { passive: true });
-cv.addEventListener('pointerleave', e => { const d = swipeS.down; if (!d || e.pointerId === d.id) clearTimeout(swipeS.timer); }, { passive: true });   // 地図の 外へ 出た 指・マウスは 待たない（外で はなしても、のこった タイマーで 歩きださない）。押した まま もどれば、次の 動きから また はかる
+cv.addEventListener('pointerleave', e => { const d = swipeS.down; if (!d || e.pointerId === d.id) clearTimeout(swipeS.timer); }, { passive: true });
+cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && typeof holdS === 'object' && holdS.on && e.pointerId === holdS.id && holdRollEnd()) swipeS.at = performance.now(); }, { passive: true });   // 押して ころがして いる マウスが 地図の 外へ 出た：止める（外で はなしても 転がり つづけない）   // 地図の 外へ 出た 指・マウスは 待たない（外で はなしても、のこった タイマーで 歩きださない）。押した まま もどれば、次の 動きから また はかる
 function swipeAt(cx, cy) {   // 画面の 点（clientX・clientY）の 地図の 上の 場所（マス。小数つき）と、画面の 1px が 何マスか（k）
   const r = cv.getBoundingClientRect(), dpr = cv.width / r.width, T = fieldT(Math.min(window.devicePixelRatio || 1, 3)), c = camTile();
   const x = (cx - r.left) * dpr, y = (cy - r.top) * dpr;
@@ -11700,6 +11746,7 @@ cv.addEventListener('pointermove', e => {
   if (e.pointerType === 'mouse' && !e.buttons) { swipeCancel(); return; }   // 地図の 外で ボタンを はなした マウス：押して いない 動きでは 歩きださない
   d.ex = e.clientX; d.ey = e.clientY;
   if (typeof tapRing === 'object' && tapRing.t0 && tapRing.id === e.pointerId && Math.hypot(d.ex - d.x, d.ey - d.y) >= TAP_RING_MOVE) tapRing.t0 = 0;   // サイクル229：なぞった（ドラッグ）ら 輪は 消す
+  if (typeof holdS === 'object' && holdS.on) return;   // 押して ころがして いる 間：指の 向き だけ 見る（なぞりの 歩き は 始めない）
   if (!swipeOn(d, d.ex, d.ey)) { clearTimeout(swipeS.timer); return; }   // 歩きだした あと、止めた 所の そばに いる（もどって きた）間は 待たない
   if (Math.hypot(d.ex - d.ax, d.ey - d.ay) <= SWIPE_HOLD_PX) return;
   d.ax = d.ex; d.ay = d.ey;   // 動いた：止まった 時間を はかりなおす
@@ -11710,6 +11757,7 @@ cv.addEventListener('pointerup', e => {
   if (!d || e.pointerId !== d.id) return;   // ほかの 指が はなれた（置いた まま の 指 など）：受けて いる 指は そのまま
   clearTimeout(swipeS.timer);
   swipeS.down = null;
+  if (typeof holdRollEnd === 'function' && holdRollEnd()) { swipeS.at = performance.now(); return; }   // 押して ころがして いた 指を はなした：止める。この あとの click では 歩かない・窓も 開かない
   if (worldMode || !G.demo || !howtoEl.hidden || mapCovered(false, true)) return;
   if (!d.key && Math.hypot(e.clientX - d.x, e.clientY - d.y) < SWIPE_MIN) {   // 止めた 所へ もう 歩きだした 指は、はじめの 所へ もどして はなしても タップに しない
     if (d.second) { cv.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY })); swipeS.at = performance.now(); }   // あとから ついた 指の タップ：ブラウザは click を 出さないので、同じ 所の click を ここで 出す（下の click と 同じ 道）

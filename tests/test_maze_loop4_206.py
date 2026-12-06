@@ -297,8 +297,9 @@ console.log(JSON.stringify(out));""")
         self.assertEqual([r["still"], r["stillUp"]], [1, 1])   # 動かさない 指：地図が 流れても 追わない・はなしても 歩きなおさない
         self.assertEqual(r["near"], 1)   # 17px ずらして 止めて はなす：かえない
         self.assertEqual([r["backHold"], r["back"], r["backAt"], r["clicks"]], [1, 1, True, 0])   # はじめの 所へ もどして 止めても・はなしても かえない。あとの click は 使わない
-        self.assertEqual([r["press"], r["pressUp"]], [0, 0])   # 動かさない 長押しは click に まかせる
-        self.assertIsNone(r["pressAt"])   # -Infinity（JSON では null）：あとの click を 捨てない
+        self.assertEqual([r["press"], r["pressUp"]], [0, 0])   # 動かさない 長押し：なぞりの 歩き は 始めない
+        # 店主 2026-12-06「はい」（押して いる 間 ころがる）：0.3秒 より 長い 長押しは 転がす。はなした あとの click では 歩かない（前は click に まかせて 歩いて いた）
+        self.assertIsNotNone(r["pressAt"])
         self.assertEqual(r["mouse"], 0)
         self.assertIsNone(r["mouseDown"])
         self.assertEqual(r["leave"], 0)   # 地図の 外へ 出たら 待たない
@@ -416,7 +417,9 @@ MATRIX = [
     ("1本：止めて 歩きだす → とりけし（歩きは つづく）", [['d', 'S', 195, 352], ['m', 'S', 243, 352], ['w', 310], ['x', 'S']], dict(walks=W103, stops=0, down=False, goal=True)),
     ("1本：止めて 歩きだす → 画面が かくれる（歩きは つづく）", [['d', 'S', 195, 352], ['m', 'S', 243, 352], ['w', 310], ['hide']], dict(walks=W103, stops=0, down=False, goal=True)),
     ("1本：止めて 歩きだす → 前面で なくなる（歩きは つづく）", [['d', 'S', 195, 352], ['m', 'S', 243, 352], ['w', 310], ['blur']], dict(walks=W103, stops=0, down=False, goal=True)),
-    ("1本：動かさない 長押し → click", [['d', 'S', 243, 352], ['w', 900], ['u', 'S'], ['c', 'S']], dict(walks=[], taps=['real'], asks=1)),
+    # 店主 2026-12-06「はい」（押して いる 間 ころがる）：長押しは 転がす。はなした あとの click では 歩かない・傾きの 許可は これまでどおり その click で 聞く（前は taps=['real']）
+    ("1本：動かさない 長押し → 転がす（click では 歩かない）", [['d', 'S', 243, 352], ['w', 900], ['u', 'S'], ['c', 'S']], dict(walks=[], taps=[], asks=1)),
+    ("1本：0.25秒の 押し（長押しに 満たない）→ click", [['d', 'S', 243, 352], ['w', 250], ['u', 'S'], ['c', 'S']], dict(walks=[], taps=['real'], asks=1)),
     ("1本：なぞって 地図の 外へ → 待っても 歩かない", [['d', 'S', 195, 352], ['m', 'S', 243, 352], ['l', 'S'], ['w', 400]], dict(walks=[])),
     ("1本：なぞりの とちゅうで とりけし → はなしても 歩かない", [['d', 'S', 195, 352], ['m', 'S', 243, 352], ['x', 'S'], ['u', 'S']], dict(walks=[], taps=[])),
     ("1本：タップ 2回（許可は 1回だけ）", [['d', 'S', 243, 352], ['u', 'S'], ['c', 'S'], ['w', 1000], ['d', 'S', 243, 352], ['u', 'S'], ['c', 'S']], dict(taps=['real', 'real'], asks=1)),

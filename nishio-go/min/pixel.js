@@ -11040,6 +11040,8 @@ function rollStep(dt) {
   let fx = Math.max(-1, Math.min(1, ax)) * acc + sl.x * up, fy = Math.max(-1, Math.min(1, ay)) * acc + sl.y * up;
   const idl = idleRollForce(dt);
   if (idl) { fx += idl.fx; fy += idl.fy; }
+  const hr = typeof holdRollForce === 'function' ? holdRollForce() : null;
+  if (hr && (hr.x || hr.y)) { fx += hr.x * acc; fy += hr.y * acc; G.notePlayInput(); idleTouch(); }
   const fp = Math.hypot(fx, fy);
   let sp = Math.hypot(rp.vx, rp.vy);
   if (sp < (window.nishioRollSync && window.nishioRollSync.STOP_V || 0.05)) {
@@ -11595,15 +11597,58 @@ function restSync() {
   clearTimeout(restS.timer);
   restS.timer = soon < Infinity ? setTimeout(restSync, soon + 5) : null;
 }
+
+
+
+
+
+
+const HOLD_ROLL_MS = 300;
+const HOLD_ROLL_DEAD = 18, HOLD_ROLL_FULL = 70;
+const holdS = { on: false, id: null, timer: null };
+function holdRollVec(dx, dy) {
+  const d = Math.hypot(dx, dy);
+  if (!(d > HOLD_ROLL_DEAD)) return { x: 0, y: 0 };
+  const k = Math.min(1, 0.65 + 0.35 * (d - HOLD_ROLL_DEAD) / (HOLD_ROLL_FULL - HOLD_ROLL_DEAD));
+  return { x: dx / d * k, y: dy / d * k };
+}
+function holdRollBlocked() { return worldMode || !G.demo || (typeof driving !== 'undefined' && driving) || (typeof howtoEl !== 'undefined' && !howtoEl.hidden) || mapCovered(false, true); }
+function holdRollArm(second) {
+  holdRollEnd();
+  if (!second) holdS.timer = setTimeout(holdRollStart, HOLD_ROLL_MS);
+}
+function holdRollStart() {
+  holdS.timer = null;
+  const d = swipeS.down;
+  if (!d || d.key || d.second || holdRollBlocked() || Math.hypot(d.ex - d.x, d.ey - d.y) >= SWIPE_MIN) return;
+  holdS.on = true; holdS.id = d.id;
+  if (typeof tapS === 'object' && tapS.goal) tapWalkStop();
+  if (typeof tapRing === 'object') tapRing.t0 = 0;
+}
+function holdRollEnd() {
+  clearTimeout(holdS.timer); holdS.timer = null;
+  const was = holdS.on;
+  holdS.on = false; holdS.id = null;
+  return was;
+}
+function holdRollForce() {
+  if (!holdS.on) return null;
+  const d = swipeS.down;
+  if (!d || d.id !== holdS.id || holdRollBlocked() || rp.x === null) { holdRollEnd(); return null; }
+  const c = tileClient(rp.x - 0.5, rp.y - 0.5);
+  return holdRollVec(d.ex - c.x, d.ey - c.y);
+}
 function swipeBegin(e, second) {
   clearTimeout(swipeS.timer);
   if (typeof tapRingStart === 'function') tapRingStart(e);
   swipeS.down = { id: e.pointerId, x: e.clientX, y: e.clientY, ax: e.clientX, ay: e.clientY, ex: e.clientX, ey: e.clientY, hx: 0, hy: 0, wx: 0, wy: 0, key: '', goal: null, second };
+  if (typeof holdRollArm === 'function') holdRollArm(second);
 }
 function swipeCancel() {
   const d = swipeS.down;
   clearTimeout(swipeS.timer);
   swipeS.down = null;
+  if (typeof holdRollEnd === 'function') holdRollEnd();
   if (typeof tapRing === 'object') tapRing.t0 = 0;
   if (d && d.second && d.goal && tapS.goal === d.goal) tapWalkStop();
 }
@@ -11654,6 +11699,7 @@ window.addEventListener('blur', swipeReset);
 cv.addEventListener('pointerdown', e => { swipeS.at = -Infinity; }, { passive: true });
 cv.addEventListener('pointercancel', () => swipeCancel(), { passive: true });
 cv.addEventListener('pointerleave', e => { const d = swipeS.down; if (!d || e.pointerId === d.id) clearTimeout(swipeS.timer); }, { passive: true });
+cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && typeof holdS === 'object' && holdS.on && e.pointerId === holdS.id && holdRollEnd()) swipeS.at = performance.now(); }, { passive: true });
 function swipeAt(cx, cy) {
   const r = cv.getBoundingClientRect(), dpr = cv.width / r.width, T = fieldT(Math.min(window.devicePixelRatio || 1, 3)), c = camTile();
   const x = (cx - r.left) * dpr, y = (cy - r.top) * dpr;
@@ -11700,6 +11746,7 @@ cv.addEventListener('pointermove', e => {
   if (e.pointerType === 'mouse' && !e.buttons) { swipeCancel(); return; }
   d.ex = e.clientX; d.ey = e.clientY;
   if (typeof tapRing === 'object' && tapRing.t0 && tapRing.id === e.pointerId && Math.hypot(d.ex - d.x, d.ey - d.y) >= TAP_RING_MOVE) tapRing.t0 = 0;
+  if (typeof holdS === 'object' && holdS.on) return;
   if (!swipeOn(d, d.ex, d.ey)) { clearTimeout(swipeS.timer); return; }
   if (Math.hypot(d.ex - d.ax, d.ey - d.ay) <= SWIPE_HOLD_PX) return;
   d.ax = d.ex; d.ay = d.ey;
@@ -11710,6 +11757,7 @@ cv.addEventListener('pointerup', e => {
   if (!d || e.pointerId !== d.id) return;
   clearTimeout(swipeS.timer);
   swipeS.down = null;
+  if (typeof holdRollEnd === 'function' && holdRollEnd()) { swipeS.at = performance.now(); return; }
   if (worldMode || !G.demo || !howtoEl.hidden || mapCovered(false, true)) return;
   if (!d.key && Math.hypot(e.clientX - d.x, e.clientY - d.y) < SWIPE_MIN) {
     if (d.second) { cv.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY })); swipeS.at = performance.now(); }

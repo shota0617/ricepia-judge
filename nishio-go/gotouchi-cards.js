@@ -139,7 +139,8 @@
       const aerial = it.artist === '国土地理院' || /cyberjapandata/.test(it.source || '');
       cards.push({
         file, name, disp, full, aerial, meisho: !!spot && !aerial, place: spot && !aerial ? spot.name : '',
-        major: isMajor({ name, subject: it.subject || '', category: it.category || '', aerial, license: it.license || '', place: spot && !aerial ? spot.name : '' }),
+        air: aerial || fromAir(it),
+        major: isMajor({ name, subject: it.subject || '', caption: it.caption || '', category: it.category || '', aerial, license: it.license || '', place: spot && !aerial ? spot.name : '' }),
         lat: pin ? pin.lat : null, lng: pin ? pin.lng : null, placed: !!pin,
         theme, subject: it.subject || '', caption: it.caption || '', category: it.category || '',
         license: it.license || '', artist: it.artist || '', source: it.source || '',
@@ -213,8 +214,12 @@
   const MAJOR_TEMPLES = ['華蔵寺', '金蓮寺', '実相寺', '紅樹院', '妙善寺', '常福寺', '伊文神社', '三ヶ根観音', '幡頭神社'];
   const MAJOR_NAMES = ['憩の農園', 'さかな広場', 'こどもの国', '岡ノ山', '抹茶ミュージアム', 'ガラス美術館', 'みそぱーく'];
   const RELIGIOUS = /寺|院|神社|八幡|宮$|宮（|社$|社（|堂|観音|不動|天満|古墳/;
+  // 空から 撮った 写真（市の フォトギャラリーの「航空写真」など）：国土地理院の 航空写真（aerial）と 同じく、きょうの 3枚に えらばない。
+  // 店主 2026-12-07「航空写真は 除外」。ブラウザの 確かめで、きょうの 3枚に 市役所の 航空写真が 入って いた（21枚が すり抜けて いた）。
+  // えらばない だけ（地図の 置き場・名所の 数え方・枚数は 変えない）
+  const fromAir = c => /空から|航空写真|空撮|上空/.test(String((c && c.name) || '') + String((c && c.subject) || '') + String((c && c.caption) || ''));
   function isMajor(c) {
-    if (!c || c.aerial || !c.license) return false;
+    if (!c || c.aerial || !c.license || fromAir(c)) return false;
     const name = String(c.name || ''), place = String(c.place || ''), text = name + String(c.subject || '');
     if (MAJOR_NAMES.some(k => name.includes(k) || place.includes(k))) return true;
     if (/名鉄/.test(text) && /電車|系/.test(text) && c.category === '乗り物') return true;
@@ -320,7 +325,7 @@
       if (d >= TODAY_MIN) cand.push([d, c]);
     }
     const avoid = opt && typeof opt.avoid === 'function' ? opt.avoid : null;   // opt.avoid(card) が 真の カードは いちばん あと（ほかに 無い とき だけ）
-    const first = x => (prefer && x[0] <= far && prefer(x[1]) ? 0 : avoid && avoid(x[1]) ? 2 : 1);
+    const first = x => (prefer && x[0] <= far && prefer(x[1]) ? 0 : (avoid && avoid(x[1])) || x[1].air ? 2 : 1);   // air：空から 撮った 写真（市の 航空写真 など）も 後ろへ
     cand.sort((a, b) => first(a) - first(b) || a[0] - b[0] || (a[1].file < b[1].file ? -1 : 1));
     const out = [], names = new Set(), at = [];
     for (const [, c] of cand) {
@@ -387,7 +392,7 @@
     return { alpha, rise: Math.min(1, age / SHOW_MS), scale: 0.6 + 0.4 * k * (2 - k) };
   }
 
-  window.nishioGotouchiCards = { showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
+  window.nishioGotouchiCards = { showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, fromAir, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
 
   /* ===== 記録（この端末だけ） ===== */
   const KEY = 'nsg_gotouchi';
@@ -729,16 +734,24 @@
 #gcDex .gd-face .gc-card{animation:gcTurn .28s ease-out;box-shadow:0 0 0 1px #b9a978,0 10px 24px rgba(0,0,0,.4)}
 #gcDex .gd-face[disabled]{cursor:default}
 @keyframes gcTurn{from{transform:rotateY(80deg)}to{transform:rotateY(0)}}
-@media (prefers-reduced-motion:reduce){#gcDex .gd-face .gc-card{animation:none}#gcDex .gd-cell .gc-card{transition:none}}
+.gc-card.gc-kira{box-shadow:0 0 0 2px #f5c81e,0 3px 9px rgba(0,0,0,.35)}
+.gc-card.gc-kira::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.5) 45%,rgba(255,236,150,.32) 51%,transparent 63%);background-size:250% 100%;background-position:120% 0;animation:gcKira 3.2s ease-in-out infinite}
+@keyframes gcKira{0%,55%{background-position:120% 0}100%{background-position:-60% 0}}
+#gcDex .gd-cell .gc-kira::after{animation:none;background-position:38% 0}
+@media (prefers-reduced-motion:reduce){#gcDex .gd-face .gc-card{animation:none}#gcDex .gd-cell .gc-card{transition:none}.gc-card.gc-kira::after{animation:none;background-position:38% 0}}
 @media (max-height:440px){#gcDex .gd{max-height:96vh}#gcDex header{padding:8px 14px 6px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}#gcDex h3{margin:0;font-size:1rem}#gcDex .gd-bar{display:none}#gcDex .gd-tabs{margin-top:0;flex:1 1 220px}#gcDex .gd-themes{padding-top:6px}#gcDex footer{padding:6px 14px 8px}#gcDex footer span{font-size:.72rem}#gcDex .gd-today{display:flex;align-items:center;gap:8px;padding:3px 12px}#gcDex .gd-today b{flex:none;margin:0;font-size:.72rem;max-width:6em}#gcDex .gd-today .gd-trow{flex:1;min-width:0}#gcDex .gd-today button.gd-tcard{min-height:36px;padding:2px 8px;font-size:.68rem;line-height:1.2}#gcDex .gd-tcard small{font-size:.62rem}#gcDex.gd-in-detail .gd-tabs,#gcDex.gd-in-detail footer span{display:none}#gcDex.gd-in-detail footer{justify-content:flex-end}#gcDex .gd-detail{flex-direction:row;justify-content:center;align-items:flex-start;gap:14px}#gcDex .gd-actions{flex-direction:column;width:auto;top:0;bottom:auto;margin:0;padding:0}}`;
   document.head.appendChild(css);
   let dex = null, detailFile = null, detailBack = false, dexTab = '', dexTheme = '', dexLimit = ALBUM_PAGE;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // キラ（店主 2026-12-07「それで進めて」：認定証 → キラ。3D には しない）：メジャーな 場所の カード（isMajor）を 取ったら、金の ふちと 光の すじ。
+  // 絵・字・大きさ・押す 所は 変えない（上に かさねる だけ・さわれない）。まだの カード（？？？）には 付けない
+  const kiraClass = c => (c && c.major ? ' gc-kira' : '');
+  window.nishioGotouchiCards.kiraClass = kiraClass;
   function cardFrontHTML(c, locked) {
     if (locked) return `<div class="gc-card gc-locked"><div class="gc-name">？？？</div><div class="gc-code">${esc(THEME_OF[c.theme].code)}</div>
       <div class="gc-photo"><div class="q">？</div></div><div class="gc-ver">Ver1.0(2026.12)</div><div class="gc-num">${esc(c.noLabel)}</div></div>`;
     const furi = furiganaOf(c.disp);
-    return `<div class="gc-card"><div class="gc-furi">${esc(furi)}</div><div class="gc-name">${esc(c.disp)}</div><div class="gc-code">${esc(THEME_OF[c.theme].code)}</div>
+    return `<div class="gc-card${kiraClass(c)}"><div class="gc-furi">${esc(furi)}</div><div class="gc-name">${esc(c.disp)}</div><div class="gc-code">${esc(THEME_OF[c.theme].code)}</div>
       <div class="gc-photo"><img alt="" src="nishio-go/photodots-s/${esc(c.file.replace(/\.[^.]+$/, ''))}.webp" onerror="this.onerror=null;this.src='nishio-go/photodots/${esc(c.file)}'"/></div>
       <div class="gc-mark">${esc(THEME_OF[c.theme].label)}</div><div class="gc-ver">Ver1.0(2026.12)</div><div class="gc-num">${esc(c.noLabel)}</div></div>`;
   }

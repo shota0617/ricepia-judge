@@ -186,8 +186,9 @@
   }
 
   /* ===== 認定証（純粋関数。店主 2026-12-07「それで進めて」：認定証 → キラ の 順） ===== */
-  // 集めた 枚数が 10・30・50・100枚に とどいたら、小さな 札で 知らせる（窓では ない・お米は 動かせる・その 段は 1回 だけ）。LINE で 送れる
-  const CERT_STEPS = [10, 30, 50, 100];
+  // カードを 取った 名所の 数（か所）が 5・10・30・50 に とどいたら、小さな 札で 知らせる（窓では ない・お米は 動かせる・その 段は 1回 だけ）。LINE で 送れる。
+  // 枚数では 数えない：駅の ように 写真が 多い 場所では 1回で 28枚 取れて、「10枚 認定」が 最初の 30秒で 出た（ブラウザの 確かめ 2026-12-07）
+  const CERT_STEPS = [5, 10, 30, 50];
   function certOf(n) {
     const k = Math.max(0, Math.floor(Number(n) || 0));
     const step = CERT_STEPS.filter(x => k >= x).pop() || 0, next = CERT_STEPS.find(x => x > k) || 0;
@@ -198,8 +199,8 @@
   function certView(step, files, names, url) {
     if (!CERT_STEPS.includes(step)) return null;
     const c = certOf(step), u = url || DONE_URL;
-    const text = 'にしおさんぽGO で ご当地カードを ' + step + '枚 あつめたよ🏅';
-    return { title: '🏅 ご当地カード ' + step + '枚 認定', sub: c.next ? 'つぎは ' + c.next + '枚' : 'すごい！ いちばん 上の 認定', files: (files || []).slice(0, 3), names: (names || []).slice(0, 3), text, ev: 'gotouchi_cert',
+    const text = 'にしおさんぽGO で 西尾の 名所 ' + step + 'か所の カードを あつめたよ🏅';
+    return { title: '🏅 名所 ' + step + 'か所 認定', sub: c.next ? 'つぎは ' + c.next + 'か所' : 'すごい！ いちばん 上の 認定', files: (files || []).slice(0, 3), names: (names || []).slice(0, 3), text, ev: 'gotouchi_cert',
       line: 'https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent(u) + '&text=' + encodeURIComponent(text) };
   }
 
@@ -404,7 +405,9 @@
   const gotSet = new Set(st.got);
   let today = st.today;   // きょうの 3枚 { day, files }。保存 できない 端末では 開いて いる 間 だけ
   const when = st.when;   // 取った 日（カードの 裏の「あつめた日」）。この 仕組みの 前に 取った カードには 無い
-  let cert = Math.max(st.cert, certOf(gotSet.size).step);   // もう 知らせた 認定の 段。前から 集めて いた 人に、開いた とたん 札を 出さない
+  let cert = st.cert;   // もう 知らせた 認定の 段
+  let certReady = false;   // カードを 読みこんだ あと、前から 集めて いた 分を 数え終えた（開いた とたん 札を 出さない）
+  const placeGotNow = () => (cards ? albumView(cards, [...gotSet], {}).placeGot : 0);
   const saveState = () => { try { localStorage.setItem(KEY, JSON.stringify(Object.assign({ got: [...gotSet], when, cert }, today ? { today } : {}))); } catch (e) { /* 保存できない端末 */ } };
   const jstDay = () => Math.floor((Date.now() + 9 * 3600 * 1000) / 86400000);
   const rollPos = () => { const P = window.nishioPixel, r = P && !P.worldMode ? P.roll : null; return r && r.x != null && r.y != null ? { x: r.x, y: r.y } : null; };
@@ -533,9 +536,10 @@
       }
       if (!hits.length) return;
       hits.sort((a, b) => a[0] - b[0]);
-      const n0 = gotSet.size, dayNow = jstDay();
+      if (!certReady) { certReady = true; cert = Math.max(cert, certOf(placeGotNow()).step); }
+      const n0 = placeGotNow(), dayNow = jstDay();
       for (const [, c] of hits) { gotSet.add(c.file); when[c.file] = dayNow; }
-      const stepUp = certCrossed(n0, gotSet.size);
+      const stepUp = certCrossed(n0, placeGotNow());
       if (stepUp > cert) { cert = stepUp; setTimeout(() => certShow(stepUp), DONE_DELAY + 80); }   // きょうの おさんぽ おわり の 札（DONE_DELAY）と 重なる ときは、その 札が 閉じて から
       const at = performance.now();
       for (const [, c] of hits.slice(0, SHOW_MAX)) { imgFor(c.file); shows.push({ c, t0: at }); }   // 近い 順に SHOW_MAX 枚 まで 見せる
@@ -788,7 +792,7 @@
     const v = albumView(cards || [], [...gotSet], { tab: dexTab, theme: dexTheme, limit: dexLimit });
     dexTab = v.tab; dexTheme = v.theme;
     // 数え方：名所（場所の 数）を 先に。棒も 名所の 割合（2千枚の 中の 数枚 では 棒が 動かない）。名所が 無ければ これまでどおり
-    dex.querySelector('.gd-cnt').textContent = cards ? (v.placeN ? `名所 ${v.placeGot} / ${v.placeN}か所　` : '') + `あつめた ${v.gotN} / ${v.total}枚` + (certOf(v.gotN).step ? `　🏅${certOf(v.gotN).step}枚 認定` : '') : 'カードを 読みこみ中…';
+    dex.querySelector('.gd-cnt').textContent = cards ? (v.placeN ? `名所 ${v.placeGot} / ${v.placeN}か所　` : '') + `あつめた ${v.gotN} / ${v.total}枚` + (certOf(v.placeGot).step ? `　🏅${certOf(v.placeGot).step}か所 認定` : '') : 'カードを 読みこみ中…';
     const part = v.placeN ? v.placeGot / v.placeN : v.total ? v.gotN / v.total : 0;
     dex.querySelector('.gd-bar i').style.width = Math.max(v.gotN ? 2 : 0, part * 100) + '%';
     for (const t of dex.querySelectorAll('.gd-tab')) {
@@ -878,7 +882,7 @@
   window.nishioGotouchiCards.open = openDex;
   window.nishioGotouchiCards.close = closeDex;
   window.nishioGotouchiCards.meishoOf = files => (files || []).filter(f => (cards || []).some(c => c.file === f && c.meisho));   // 確かめ用：名所カード だけ のこす
-  window.nishioGotouchiCards.state = () => ({ cert, when: Object.assign({}, when), got: [...gotSet], tab: dexTab, theme: dexTheme, limit: dexLimit, today: today ? { day: today.day, files: today.files.slice(), shown: !!today.shown } : null, todayView: todayNow() });
+  window.nishioGotouchiCards.state = () => ({ cert: certReady || !cards ? cert : Math.max(cert, certOf(placeGotNow()).step), places: placeGotNow(), when: Object.assign({}, when), got: [...gotSet], tab: dexTab, theme: dexTheme, limit: dexLimit, today: today ? { day: today.day, files: today.files.slice(), shown: !!today.shown } : null, todayView: todayNow() });
   document.addEventListener('DOMContentLoaded', () => {
     const b = document.getElementById('cardsOpen');
     if (b) b.addEventListener('click', openDex);

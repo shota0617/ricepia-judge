@@ -1893,7 +1893,7 @@ const fixOk = () => !!me && !driving && (demo || me.acc <= CFG.maxAccuracy);   /
 const mazeNow = () => !!(demo && window.nishioPixel && nishioPixel.maze && nishioPixel.maze.playing && nishioPixel.maze.playing());   // 地図の めいろで 遊んでいる（ドット絵の 地図を 出している 間だけ。ふつうの 地図に 切りかえたら 偽）
 function decideGuide(from) {   // めいろは まず 近く（5分）、なければ いつもの 広さ
   const near = demo && mazeNow(), g = decideGuide0(from, false);
-  if (g) return near ? { ...(typeof secondGoal === 'function' ? secondGoal(g, from) : g), near: true } : g;   // near：5分の 近さで えらんだ しるし（遠く なったら えらびなおす）。typeof：decideGuide だけを 取りだす テストでも 止まらない
+  if (g) return near ? { ...(typeof todayGoal === 'function' ? todayGoal : x => x)(typeof secondGoal === 'function' ? secondGoal(g, from) : g, from), near: true } : g;   // near：5分の 近さで えらんだ しるし（遠く なったら えらびなおす）。typeof：decideGuide だけを 取りだす テストでも 止まらない
   if (near && store.get('nsg_mzgoals', 0) < 1) { const f = decideGuide0(from, false, true); if (f) return { ...f, near: true }; }   // はじめてのゴール：200m の 帯に 何も なければ、近すぎる 所を 60m まで 許して もう 1回（それも なければ 広い 範囲へ）
   return near ? decideGuide0(from, true) || decideGuide0(from, true, true) : null;   // 広い範囲でも まず 近すぎる 所は のぞき、なければ 近い所も 許す
 }
@@ -1917,6 +1917,31 @@ function secondGoal(g, from) {
   const cat = (CATS[s.cat] || {}).n || '名所', keep = x => ({ kind: x.kind, id: x.id, name: x.name, lat: x.lat, lng: x.lng, why: x.why, by: x.by || g.by, refer: x.refer, weather: x.weather });
   return { kind: 'spot', id: s.id, name: s.name, lat: s.lat, lng: s.lng, by: g.by,
     why: from ? `この先に${cat}の「${s.name}」があるで、寄ってみりん。` : `${cat}の「${s.name}」が近くにあるらしい。寄ってみよう。`,
+    alts: [keep(g), ...(g.alts || []).filter(a => a.id !== s.id)].slice(0, 2) };
+}
+// きょうの 3枚を 行き先に する（店主 2026-12-07「カード形式で ゲームに 配置する」）：自分で 5分 遊んで、きょうの 3枚が 0/3 の まま だった
+// （矢印が 別の 名所・人へ 向かい、きょうの カードは 100m 先に のこった）。はじめての ゴールの あと は、まだの きょうの カードの うち いちばん 近い ものを 行き先に する。
+// 行き先の id は カードの そばの 名所（TODAY_GOAL_SPOT m まで）、場所は カード。着いたら カードが 取れる（checkGuide）。もとの 行き先は ほかの 候補に のこす。
+// 2つめの ゴールは「近く」の 決まり（SECOND_FAR まで）を 守る。3枚 そろったら いつもの 行き先に もどる
+const TODAY_GOAL_MIN = 30, TODAY_GOAL_MAX = 1500, TODAY_GOAL_SPOT = 150;
+const todayTried = new Set();   // 着いた のに 取れなかった カード（この 回は もう 行き先に しない）
+function todayGoal(g, from) {
+  const GC = typeof window !== 'undefined' && window.nishioGotouchiCards, n = store.get('nsg_mzgoals', 0);
+  if (!g || !me || n < 1 || !GC || typeof GC.todayTargets !== 'function') return g;
+  const noPath = new Set(mzNoPathIds()), hi = n === 1 ? SECOND_FAR : TODAY_GOAL_MAX;
+  let best = null;
+  let list = [];
+  try { list = GC.todayTargets() || []; } catch (e) { /* カードの 部品で 失敗しても 行き先は 決める */ }
+  for (const t of list) {
+    const d = dist(me, t), same = x => (t.place && (x.name.includes(t.place) || t.place.includes(x.name)) ? 1 : 0);
+    if (todayTried.has(t.file) || d < TODAY_GOAL_MIN || d > hi || (best && d >= best.d)) continue;
+    const s = spots.filter(x => !noPath.has(x.id) && !ISLAND_SPOTS.has(x.id.slice(2)) && dist(t, x) <= TODAY_GOAL_SPOT).sort((a, b) => same(b) - same(a) || dist(t, a) - dist(t, b))[0];   // 名前が カードの 場所と 同じ 名所を 先に（西尾駅の カード → 「名鉄 西尾駅」。駅前広場 では なく）
+    if (s) best = { d, t, s };
+  }
+  if (!best) return g;
+  const { t, s } = best, keep = x => ({ kind: x.kind, id: x.id, name: x.name, lat: x.lat, lng: x.lng, why: x.why, by: x.by || g.by, refer: x.refer, weather: x.weather });
+  return { kind: 'spot', id: s.id, name: s.name, lat: t.lat, lng: t.lng, by: g.by, card: t.file,
+    why: from ? `「${s.name}」に きょうの カードが あるで、取りに 行ってみりん。` : `きょうの カード「${t.name}」が「${s.name}」に ある。取りに 行こう。`,
     alts: [keep(g), ...(g.alts || []).filter(a => a.id !== s.id)].slice(0, 2) };
 }
 function decideGuide0(from, wide, tooNearOk) {
@@ -2398,7 +2423,7 @@ const guideTarget = () => {
   if (g.kind === 'npc') { const n = placeNpcs().find(x => x.id === g.id); if (!n) return null; const p = npcSpot(n); return { ...g, lat: p.lat, lng: p.lng }; }
   // 名所は、いま読み込んでいるスポットの位置で（スポットを読み直すと、OpenStreetMap で位置が補正されることがある）
   const s = spots.find(x => x.id === g.id);
-  return s ? { ...g, lat: s.lat, lng: s.lng } : g;
+  return s && !g.card ? { ...g, lat: s.lat, lng: s.lng } : g;   // card：きょうの カードが 行き先（場所は カード。名所の 位置に 書きかえない）
 };
 // 行き先に着いたときの記録とごほうび（1日5回まで）。戻り値：もらったポイント
 function guideReward(g) {
@@ -2432,6 +2457,7 @@ function checkGuide() {
   const g0 = guideTarget();
   if (!(g0 && g0.kind !== 'npc' && dist(me, g0) <= guideRadius(g0) && fixOk())) weatherGuide();
   const g = guideTarget();
+  if (window.nishioGotouchiCards) window.nishioGotouchiCards.goal = (g && g.card) || '';   // 向かって いる きょうの カード（地図の 印を 大きく する）
   if (!g) {   // 行き先がないときは、まわりのようすで決める（決まらなければ少し待ってから、もう一度）
     // 決めるのは、その場にいると認めてよい位置のときだけ（GPS の精度が悪い位置や乗り物で移動中の位置から決めない）
     if (spots.length && !S.guide && fixOk() && Date.now() - (checkGuide.t || 0) > 5000) { checkGuide.t = Date.now(); setGuide(decideGuide(null)); }
@@ -2447,6 +2473,7 @@ function checkGuide() {
   if (dist(me, g) > guideRadius(g) || !fixOk()) return;
   guideArrived.id = g.id; guideArrived.at = performance.now();
   const pts = guideReward(g);
+  if (g.card) { todayTried.add(g.card); try { window.nishioGotouchiCards.take(g.card); } catch (e) { /* カードの 部品が 無い */ } }   // きょうの カードが 行き先：着いたら 取れる
   const next = decideGuide(null);
   setGuide(next);
   // 着いたときの 一言は 3つを かわりばんこ（三河弁の「じゃん」は ときどき）

@@ -309,6 +309,18 @@
     if (!dx && !dy) return '';
     return ['東', '南東', '南', '南西', '西', '北西', '北', '北東'][((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8];
   }
+  // きょうの 3枚の うち まだの カードの 場所（行き先に する。toLatLng：マス → 緯度経度）。置かれて いない・もう 取った・日が 変わった ものは 出さない
+  function todayTargetsOf(cards, got, today, day, toLatLng) {
+    if (!today || today.day !== day || !Array.isArray(today.files) || typeof toLatLng !== 'function') return [];
+    const have = new Set(got || []), out = [];
+    for (const f of today.files) {
+      const c = (cards || []).find(x => x.file === f);
+      if (!c || !c.tile || have.has(f)) continue;
+      const ll = toLatLng(c.tile.x + (c.dx || 0), c.tile.y + (c.dy || 0));
+      if (ll && isFinite(ll.lat) && isFinite(ll.lng)) out.push({ file: f, place: c.place || '', name: c.disp || c.place || '', lat: ll.lat, lng: ll.lng });
+    }
+    return out;
+  }
   // today＝{ day, files }。日が 変わって いたら 空（えらび直す）。from が あれば まだの カードに「北へ やく 80m」を つける
   function todayView(cards, got, today, day, from) {
     const none = { items: [], n: 0, gotN: 0, done: false };
@@ -347,7 +359,7 @@
     return { alpha, rise: Math.min(1, age / SHOW_MS), scale: 0.6 + 0.4 * k * (2 - k) };
   }
 
-  window.nishioGotouchiCards = { showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
+  window.nishioGotouchiCards = { showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
 
   /* ===== 記録（この端末だけ） ===== */
   const KEY = 'nsg_gotouchi';
@@ -479,14 +491,14 @@
         ctx.globalAlpha = 1;
       });
     }
-    function collect(P) {
+    function collect(P, take) {   // take：行き先に 着いた とき に 取る カード（お米が 円の 中に 入って いなくても 取る）
       const roll = P.roll;
       const hits = [];
       for (const c of cards) {
         if (gotSet.has(c.file) || !c.tile) continue;
         const dx = c.tile.x + c.dx - roll.x, dy = c.tile.y + c.dy - roll.y;
         const d2 = dx * dx + dy * dy;
-        if (d2 <= COLLECT_R2) hits.push([d2, c]);
+        if (d2 <= COLLECT_R2 || c.file === take) hits.push([d2, c]);
       }
       if (!hits.length) return;
       hits.sort((a, b) => a[0] - b[0]);
@@ -504,6 +516,19 @@
       if (tv && tv.done && today && !today.shown) { today.shown = true; saveState(); setTimeout(doneShow, DONE_DELAY); }   // きょうの おさんぽ おわり：その日 1回 だけ
       if (window.nsgTrack) { try { window.nsgTrack('gotouchi_get', { n: hits.length, total: gotSet.size, meisho: hits.filter(([, c]) => c.meisho).length, place: placeOfHits(hits.map(([, c]) => c)) }); } catch (e) { /* noop */ } }
     }
+    // きょうの 3枚を 行き先に する（店主 2026-12-07「カード形式で ゲームに 配置する」）：まだの カードの 場所を 本体（game.js の todayGoal）へ 渡す。
+    // 着いたら take で 取る（行き先の 着いた 範囲は カードを 取る 円より 広い ので、着いた のに 取れない ことが 無い ように）
+    window.nishioGotouchiCards.todayTargets = () => {
+      const P = window.nishioPixel;
+      return P && typeof P.toLatLng === 'function' ? todayTargetsOf(cards, [...gotSet], today, jstDay(), (x, y) => P.toLatLng(x, y)) : [];
+    };
+    window.nishioGotouchiCards.take = file => {
+      const P = window.nishioPixel, c = (cards || []).find(x => x.file === file);
+      if (!P || !P.roll || !c || !c.tile || gotSet.has(file)) return false;
+      collect(P, file);
+      return gotSet.has(file);
+    };
+    const goalFile = () => window.nishioGotouchiCards.goal || '';   // 本体（game.js の checkGuide）が 書く：いま 向かって いる きょうの カード
     function frame() {
       requestAnimationFrame(frame);
       try {
@@ -540,7 +565,8 @@
           if (!im.complete || !im.naturalWidth) continue;
           const q = P.tileToClient(c.tile.x + c.dx - 0.5, c.tile.y + c.dy - 0.5);
           const cx = (q.x - r.left) * kx, cy = (q.y - r.top) * ky;
-          const w = T * (star ? 1.9 : 1.5) * kx, h = w * 1.32;
+          const goal = star && c.file === goalFile();   // いま 向かって いる きょうの カードは さらに 大きく
+          const w = T * (goal ? 2.6 : star ? 1.9 : 1.5) * kx, h = w * 1.32;
           if (cx < -w || cx > cv.width + w || cy < -h || cy > cv.height + h) continue;
           const x0 = cx - w / 2, y0 = cy - h;
           ctx.fillStyle = 'rgba(0,0,0,0.25)';

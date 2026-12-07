@@ -132,6 +132,19 @@ process.stdout.write(JSON.stringify({
       notDone: G.todayDoneView({ items, n: 3, gotN: 2, done: false }), none: G.todayDoneView(null), empty: G.todayDoneView({ items: [], n: 0, gotN: 0, done: true }),
       delay: G.DONE_DELAY, ms: G.DONE_MS, showMs: G.SHOW_MS };
   })(),
+  credit: typeof G.creditOf !== 'function' ? null : (() => {
+    const by = k => cards.find(c => c.license === k), all = cards.map(c => G.creditOf(c));
+    const evil = G.creditOf({ license: 'CC BY 4.0', artist: '<img src=x onerror=alert(1)>\u0000"\n', source: 'javascript:alert(1)' });
+    return {
+      sa: G.creditOf(by('CC BY-SA 4.0')), cc0: G.creditOf(by('CC0')), gsi: G.creditOf(cards.find(c => c.artist === '国土地理院')),
+      okN: all.filter(k => k.ok).length, noLic: cards.filter(c => !c.license).length, linkN: all.filter(k => k.href).length, needN: cards.filter(c => /^CC BY/.test(c.license)).length,
+      needShown: cards.filter(c => /^CC BY/.test(c.license)).every(c => { const k = G.creditOf(c); return k.ok && k.text.includes(c.license) && (k.href || c.artist); }),
+      noArtist: cards.filter(c => c.license && !c.artist).map(c => G.creditOf(c).text),
+      evil, none: G.creditOf(null), nolic: G.creditOf({ artist: 'x', source: 'https://commons.wikimedia.org/wiki/File:a.jpg' }),
+      src: ['https://commons.wikimedia.org/wiki/File:a.jpg', 'http://commons.wikimedia.org/wiki/File:a.jpg', 'https://evil.example/x', 'https://commons.wikimedia.org.evil.example/x', 'javascript:alert(1)', 'https://commons.wikimedia.org/"onmouseover="x', 'https://commons.wikimedia.org/a b', '//commons.wikimedia.org/x', 'https://user@commons.wikimedia.org/x', 7, null].map(u => G.safeSource(u)),
+      page: G.CREDIT_PAGE,
+    };
+  })(),
   show,
   today,
   names,

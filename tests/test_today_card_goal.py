@@ -49,6 +49,7 @@ class TodayCardGoal(unittest.TestCase):
         # 名所：500m（いつもの 行き先）・810m・1210m。きょうの カード：1200m と 800m（それぞれ 名所の 10m 先）
         r = run(2, [[500, 'f'], [810, 's'], [1210, 's']], [[1200], [800]])
         self.assertEqual((r['card'], r['id'], r['d'], r['near']), ('c1.png', 's1', 800, True), '近い ほうの カード。場所は カード・id は そばの 名所')
+        self.assertEqual(r['name'], 'カード1', 'そばの 名所が 別の 場所 なら、行き先の 名前は カードの 名前')
         self.assertEqual(r['alts'][0], 's0', 'もとの 行き先は ほかの 候補に のこす')
         self.assertIn('カード', r['why'])
 

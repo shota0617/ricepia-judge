@@ -1936,7 +1936,7 @@ function todayGoal(g, from) {
     const d = dist(me, t), same = x => (t.place && (x.name.includes(t.place) || t.place.includes(x.name)) ? 1 : 0);
     if (todayTried.has(t.file) || d < TODAY_GOAL_MIN || d > hi || (best && d >= best.d)) continue;
     const s = spots.filter(x => !noPath.has(x.id) && !ISLAND_SPOTS.has(x.id.slice(2)) && dist(t, x) <= TODAY_GOAL_SPOT).sort((a, b) => same(b) - same(a) || dist(t, a) - dist(t, b))[0];   // 名前が カードの 場所と 同じ 名所を 先に（西尾駅の カード → 「名鉄 西尾駅」。駅前広場 では なく）
-    if (s) best = { d, t, s };
+    if (s) best = { d, t, s, nm: same(s) ? s.name : t.name };   // nm：行き先の 名前。そばの 名所が 別の 場所 なら カードの 名前（ヴェルサウォークの カード なのに「西尾駅東駅前広場」と 出た）
   }
   if (!best) {
     // きょうの 3枚が そろった あと（店主 2026-12-07「その順で進めて」③）：知らない 人の 名前の 行き先に もどって、そこで やめたく なった。
@@ -1947,9 +1947,9 @@ function todayGoal(g, from) {
     if (!sp) return g;
     return { ...sp, by: g.by, alts: [{ kind: g.kind, id: g.id, name: g.name, lat: g.lat, lng: g.lng, why: g.why, by: g.by }, ...(g.alts || []).filter(a => a !== sp)].slice(0, 2) };
   }
-  const { t, s } = best, keep = x => ({ kind: x.kind, id: x.id, name: x.name, lat: x.lat, lng: x.lng, why: x.why, by: x.by || g.by, refer: x.refer, weather: x.weather });
-  return { kind: 'spot', id: s.id, name: s.name, lat: t.lat, lng: t.lng, by: g.by, card: t.file,
-    why: from ? `「${s.name}」に きょうの カードが あるで、取りに 行ってみりん。` : `きょうの カード「${t.name}」が「${s.name}」に ある。取りに 行こう。`,
+  const { t, s, nm } = best, keep = x => ({ kind: x.kind, id: x.id, name: x.name, lat: x.lat, lng: x.lng, why: x.why, by: x.by || g.by, refer: x.refer, weather: x.weather });
+  return { kind: 'spot', id: s.id, name: nm, lat: t.lat, lng: t.lng, by: g.by, card: t.file,
+    why: from ? `「${nm}」に きょうの カードが あるで、取りに 行ってみりん。` : nm === s.name ? `きょうの カード「${t.name}」が「${s.name}」に ある。取りに 行こう。` : `きょうの カード「${t.name}」が この先に ある。取りに 行こう。`,
     alts: [keep(g), ...(g.alts || []).filter(a => a.id !== s.id)].slice(0, 2) };
 }
 function decideGuide0(from, wide, tooNearOk) {

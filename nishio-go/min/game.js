@@ -1938,7 +1938,15 @@ function todayGoal(g, from) {
     const s = spots.filter(x => !noPath.has(x.id) && !ISLAND_SPOTS.has(x.id.slice(2)) && dist(t, x) <= TODAY_GOAL_SPOT).sort((a, b) => same(b) - same(a) || dist(t, a) - dist(t, b))[0];
     if (s) best = { d, t, s };
   }
-  if (!best) return g;
+  if (!best) {
+
+
+    let done = false;
+    try { done = !list.length && typeof GC.todayDone === 'function' && !!GC.todayDone(); } catch (e) {  }
+    const sp = done && g.kind === 'npc' && !g.refer ? (g.alts || []).find(a => a.kind === 'spot') : null;
+    if (!sp) return g;
+    return { ...sp, by: g.by, alts: [{ kind: g.kind, id: g.id, name: g.name, lat: g.lat, lng: g.lng, why: g.why, by: g.by }, ...(g.alts || []).filter(a => a !== sp)].slice(0, 2) };
+  }
   const { t, s } = best, keep = x => ({ kind: x.kind, id: x.id, name: x.name, lat: x.lat, lng: x.lng, why: x.why, by: x.by || g.by, refer: x.refer, weather: x.weather });
   return { kind: 'spot', id: s.id, name: s.name, lat: t.lat, lng: t.lng, by: g.by, card: t.file,
     why: from ? `「${s.name}」に きょうの カードが あるで、取りに 行ってみりん。` : `きょうの カード「${t.name}」が「${s.name}」に ある。取りに 行こう。`,

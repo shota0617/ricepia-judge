@@ -52,6 +52,33 @@ class TodayCardGoal(unittest.TestCase):
         self.assertEqual(r['alts'][0], 's0', 'もとの 行き先は ほかの 候補に のこす')
         self.assertIn('カード', r['why'])
 
+    def test_after_done_prefers_a_place_over_a_person(self):
+        i = GAME.index('function todayGoal(')
+        body = GAME[i:GAME.index('\n}\n', i) + 2]
+        m = re.search(r'const TODAY_GOAL_MIN = [^\n]+', GAME).group(0)
+        code = """
+%s
+const SECOND_FAR = 500, todayTried = new Set(), ISLAND_SPOTS = new Set(), spots = [], mzNoPathIds = () => [], me = { lat: 0, lng: 0 }, dist = () => 100;
+const store = { get: () => 3 };
+let done = true, targets = [];
+const window = { nishioGotouchiCards: { todayTargets: () => targets, todayDone: () => done } };
+%s
+const npc = { kind: 'npc', id: 'p1', name: 'お茶好きのお姉さん（旧近衛邸）', lat: 1, lng: 1, by: 'env', alts: [{ kind: 'npc', id: 'p2', name: 'x' }, { kind: 'spot', id: 's9', name: '西尾城', lat: 2, lng: 2, why: 'w' }] };
+const out = [];
+out.push(todayGoal(npc, null));
+done = false; out.push(todayGoal(npc, null));
+done = true; out.push(todayGoal({ ...npc, refer: true }, null));
+out.push(todayGoal({ ...npc, alts: [] }, null));
+out.push(todayGoal({ kind: 'spot', id: 's1', name: 'n', alts: npc.alts }, null));
+console.log(JSON.stringify(out.map(g => ({ kind: g.kind, id: g.id, alts: (g.alts || []).map(a => a.id) }))));
+""" % (m, body)
+        r = json.loads(subprocess.run(['node', '-e', code], capture_output=True, text=True, check=True).stdout)
+        self.assertEqual(r[0], {'kind': 'spot', 'id': 's9', 'alts': ['p1', 'p2']}, 'そろった あと：名所を 行き先に、人は ほかの 候補に')
+        self.assertEqual(r[1]['id'], 'p1', 'そろう 前は そのまま')
+        self.assertEqual(r[2]['id'], 'p1', '人に すすめられた 先は そのまま')
+        self.assertEqual(r[3]['id'], 'p1', '名所の 候補が 無ければ そのまま')
+        self.assertEqual(r[4]['id'], 's1')
+
     def test_same_name_spot_first(self):
         i = GAME.index('function todayGoal(')
         body = GAME[i:GAME.index('\n}\n', i)]

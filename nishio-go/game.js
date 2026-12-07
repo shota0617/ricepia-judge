@@ -1938,7 +1938,15 @@ function todayGoal(g, from) {
     const s = spots.filter(x => !noPath.has(x.id) && !ISLAND_SPOTS.has(x.id.slice(2)) && dist(t, x) <= TODAY_GOAL_SPOT).sort((a, b) => same(b) - same(a) || dist(t, a) - dist(t, b))[0];   // 名前が カードの 場所と 同じ 名所を 先に（西尾駅の カード → 「名鉄 西尾駅」。駅前広場 では なく）
     if (s) best = { d, t, s };
   }
-  if (!best) return g;
+  if (!best) {
+    // きょうの 3枚が そろった あと（店主 2026-12-07「その順で進めて」③）：知らない 人の 名前の 行き先に もどって、そこで やめたく なった。
+    // ほかの 候補に 名所が あれば そちらを 行き先に する（人は ほかの 候補に のこす。人に すすめられた 先は そのまま）
+    let done = false;
+    try { done = !list.length && typeof GC.todayDone === 'function' && !!GC.todayDone(); } catch (e) { /* noop */ }
+    const sp = done && g.kind === 'npc' && !g.refer ? (g.alts || []).find(a => a.kind === 'spot') : null;
+    if (!sp) return g;
+    return { ...sp, by: g.by, alts: [{ kind: g.kind, id: g.id, name: g.name, lat: g.lat, lng: g.lng, why: g.why, by: g.by }, ...(g.alts || []).filter(a => a !== sp)].slice(0, 2) };
+  }
   const { t, s } = best, keep = x => ({ kind: x.kind, id: x.id, name: x.name, lat: x.lat, lng: x.lng, why: x.why, by: x.by || g.by, refer: x.refer, weather: x.weather });
   return { kind: 'spot', id: s.id, name: s.name, lat: t.lat, lng: t.lng, by: g.by, card: t.file,
     why: from ? `「${s.name}」に きょうの カードが あるで、取りに 行ってみりん。` : `きょうの カード「${t.name}」が「${s.name}」に ある。取りに 行こう。`,

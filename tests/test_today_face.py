@@ -22,7 +22,7 @@ console.log(JSON.stringify({ n: cards.length, skip: skip.length, unknown: skip.f
 ''' % json.dumps(str(ROOT / 'nishio-go' / 'photodots.json'))
         r = json.loads(subprocess.run(['node', '-e', code], capture_output=True, text=True, check=True).stdout)
         self.assertEqual(r['n'], 2478, 'カードの 枚数は 変えない')
-        self.assertEqual(r['skip'], 91)
+        self.assertEqual(r['skip'], 93, '91枚 ＋ ヴェルサウォーク西尾の 2枚（字が ちがう 絵・料理）')
         self.assertEqual(r['unknown'], [], '一覧の 名前は ぜんぶ 登録に ある')
         self.assertEqual((r['major'], r['air'], r['kira']), (0, 0, 0), 'えらばない・後ろへ 回す・キラに しない')
         self.assertGreater(r['left'], 50, 'メジャーな カードは 十分 のこる（置き場 なしで 数えた 数。置き場つき では 296枚）')

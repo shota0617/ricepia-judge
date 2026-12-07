@@ -212,7 +212,7 @@
   // ・市の 資料・案内サイトで 人が 多い と された 場所（MAJOR_NAMES。調べ：docs/gotouchi-major.md）
   // ・名鉄の 電車（店主「名鉄電車などは 馴染みが ある」）
   const MAJOR_TEMPLES = ['華蔵寺', '金蓮寺', '実相寺', '紅樹院', '妙善寺', '常福寺', '伊文神社', '三ヶ根観音', '幡頭神社'];
-  const MAJOR_NAMES = ['憩の農園', 'さかな広場', 'こどもの国', '岡ノ山', '抹茶ミュージアム', 'ガラス美術館', 'みそぱーく'];
+  const MAJOR_NAMES = ['憩の農園', 'さかな広場', 'こどもの国', '岡ノ山', '抹茶ミュージアム', 'ガラス美術館', 'みそぱーく', 'ヴェルサウォーク'];   // ヴェルサウォーク：西尾駅の すぐ 前の 商業施設（店主 2026-12-07「その順で進めて」②：駅の 近くに メジャーな カードが 駅 しか 無く、3枚めが 900m 先に なった）
   const RELIGIOUS = /寺|院|神社|八幡|宮$|宮（|社$|社（|堂|観音|不動|天満|古墳/;
   // 空から 撮った 写真（市の フォトギャラリーの「航空写真」など）：国土地理院の 航空写真（aerial）と 同じく、きょうの 3枚に えらばない。
   // 店主 2026-12-07「航空写真は 除外」。ブラウザの 確かめで、きょうの 3枚に 市役所の 航空写真が 入って いた（21枚が すり抜けて いた）。
@@ -222,6 +222,9 @@
   // メジャーな カード 387枚を 1枚ずつ 目で 見て、名前の 場所が 絵から 分からない もの を ここに 書いた（docs/gotouchi-face.md）。
   // きょうの 3枚に えらばない・キラに しない だけ（地図の 置き場・枚数・アルバムは 変えない）
   const TODAY_SKIP = new Set([
+    // ヴェルサウォーク西尾：看板の 字が ちがう 絵・料理の アップ（2枚）
+    'Aichi_Nishio_c20260505_1535_dot.png',
+    '19027479984_e775533116_o_dot.png',
     // ものの アップ・空・海・草 だけ（場所が 分からない）（44枚）
     '13914565108_8ec1055a2f_o_dot.png',
     '15502134630_00843850db_o_dot.png',
@@ -447,6 +450,17 @@
     return ['東', '南東', '南', '南西', '西', '北西', '北', '北東'][((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8];
   }
   // きょうの 3枚の うち まだの カードの 場所（行き先に する。toLatLng：マス → 緯度経度）。置かれて いない・もう 取った・日が 変わった ものは 出さない
+  // 1回に 取る のは COLLECT_MAX 枚 まで（店主 2026-12-07「その順で進めて」①：駅に さわる だけで 28枚 まとめて 取れて、1枚 取った うれしさ が うすかった）。
+  // のこりは 地図に のこる。お米が COLLECT_LEAVE マス はなれて もどれば、また COLLECT_MAX 枚 取れる
+  const COLLECT_MAX = 3, COLLECT_LEAVE = 4;
+  // 取る カードを えらぶ（純粋関数）。hits＝[[距離の2乗, カード]…]。first（きょうの カード・行き先の カード）は ぜんぶ、
+  // のこりは メジャーな 場所の カード → 近い 順 で、合わせて max 枚 まで。返す 順は 近い 順（見せる 順）
+  function collectPick(hits, max, first) {
+    const isFirst = typeof first === 'function' ? first : () => false;
+    const list = (Array.isArray(hits) ? hits : []).slice().sort((a, b) => a[0] - b[0]);
+    const top = list.filter(h => isFirst(h[1].file)), rest = list.filter(h => !isFirst(h[1].file)).sort((a, b) => (b[1].major ? 1 : 0) - (a[1].major ? 1 : 0) || a[0] - b[0]);
+    return top.concat(rest.slice(0, Math.max(0, max - top.length))).sort((a, b) => a[0] - b[0]);
+  }
   function todayTargetsOf(cards, got, today, day, toLatLng) {
     if (!today || today.day !== day || !Array.isArray(today.files) || typeof toLatLng !== 'function') return [];
     const have = new Set(got || []), out = [];
@@ -496,7 +510,7 @@
     return { alpha, rise: Math.min(1, age / SHOW_MS), scale: 0.6 + 0.4 * k * (2 - k) };
   }
 
-  window.nishioGotouchiCards = { showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
+  window.nishioGotouchiCards = { showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
 
   /* ===== 記録（この端末だけ） ===== */
   const KEY = 'nsg_gotouchi';
@@ -634,17 +648,26 @@
         ctx.globalAlpha = 1;
       });
     }
+    let held = null;   // 1回で 取りきれず のこした カード { x, y, files }（お米が COLLECT_LEAVE マス はなれる まで）
     function collect(P, take) {   // take：行き先に 着いた とき に 取る カード（お米が 円の 中に 入って いなくても 取る）
       const roll = P.roll;
-      const hits = [];
+      const first = f => f === take || !!(today && today.files.includes(f));   // きょうの カード・行き先の カードは いつも 取れる
+      if (held && Math.hypot(roll.x - held.x, roll.y - held.y) > COLLECT_LEAVE) held = null;   // はなれたら、のこした カードも また 取れる
+      let hits = [];
       for (const c of cards) {
         if (gotSet.has(c.file) || !c.tile) continue;
+        if (held && held.files.has(c.file) && !first(c.file)) continue;
         const dx = c.tile.x + c.dx - roll.x, dy = c.tile.y + c.dy - roll.y;
         const d2 = dx * dx + dy * dy;
         if (d2 <= COLLECT_R2 || c.file === take) hits.push([d2, c]);
       }
       if (!hits.length) return;
-      hits.sort((a, b) => a[0] - b[0]);
+      const all = hits;
+      hits = collectPick(all, COLLECT_MAX, first);
+      if (hits.length < all.length) {   // のこした カード：お米が いちど はなれる まで 取らない（その場に いる だけで つぎつぎ 取れない）
+        const keep = new Set(hits.map(h => h[1].file));
+        held = { x: roll.x, y: roll.y, files: new Set([...(held ? held.files : []), ...all.filter(h => !keep.has(h[1].file)).map(h => h[1].file)]) };
+      }
       if (!certReady) { certReady = true; cert = Math.max(cert, certOf(placeGotNow()).step); }
       const n0 = placeGotNow(), dayNow = jstDay();
       for (const [, c] of hits) { gotSet.add(c.file); when[c.file] = dayNow; }
@@ -669,6 +692,7 @@
       const P = window.nishioPixel;
       return P && typeof P.toLatLng === 'function' ? todayTargetsOf(cards, [...gotSet], today, jstDay(), (x, y) => P.toLatLng(x, y)) : [];
     };
+    window.nishioGotouchiCards.todayDone = () => { const tv = todayNow(); return !!(tv && tv.n && tv.done); };   // きょうの 3枚が そろった（本体の todayGoal が 読む）
     window.nishioGotouchiCards.take = file => {
       const P = window.nishioPixel, c = (cards || []).find(x => x.file === file);
       if (!P || !P.roll || !c || !c.tile || gotSet.has(file)) return false;

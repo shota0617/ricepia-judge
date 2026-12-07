@@ -194,7 +194,10 @@ def test_today_is_quiet_and_does_not_block_play():
     assert "today: t.files" not in src
     # 知らせは 浮き文字 だけ（alert・confirm・音・タイマーを 足さない）
     assert not re.search(r"\b(alert|confirm|prompt)\(", src)
-    assert "AudioContext" not in src and "setInterval" not in src
+    # 音：店主 2026-12-07「とった時の音もついか」で、カードを 取った ときの 音 だけ 足した（前は「音を 足さない」。決めごとが 変わった ので 書きかえた）。
+    # 音の 設定が オフ・画面が かくれて いる ときは 鳴らさない。くり返しの タイマーは 足さない
+    assert src.count("AudioContext") == 2 and "if (localStorage.getItem('nsg_bgm') === 'false' || document.hidden) return;" in src.split("function getSound")[1][:200]
+    assert "setInterval" not in src
     # 保存が こわれて いても 止まらない：today は 形を 確かめてから 使う
     assert "typeof t.day === 'number' && Array.isArray(t.files)" in src
 

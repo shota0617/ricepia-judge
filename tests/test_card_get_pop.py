@@ -47,10 +47,21 @@ class CardGetPop(unittest.TestCase):
         j = ADDON.index('    function collect(P, take) {')
         self.assertIn('popCards(P, hits.slice(0, SHOW_MAX).map(h => h[1]));', ADDON[j:ADDON.index('saveState();', j)])
 
-    def test_reduced_motion_keeps_time_and_no_sound_added(self):
-        self.assertNotIn('AudioContext', ADDON, '音は 足さない（前の 決めごと の まま）')
+    def test_reduced_motion_keeps_time_and_sound_respects_mute(self):
+        i = ADDON.index('    function getSound(n) {')
+        self.assertIn("if (localStorage.getItem('nsg_bgm') === 'false' || document.hidden) return;", ADDON[i:i + 200], '🔇 では 鳴らさない')
+        self.assertIn('getSound(list0.length);', ADDON)
         self.assertIn('#gcGet.calm.on{animation:ggFade calc(var(--ms) + 420ms) linear both}', ADDON, '動きを へらす：こさ だけ・長さは 同じ')
         self.assertIn('@keyframes ggFade{0%{opacity:0}8%,83%{opacity:1}100%{opacity:0}}', ADDON)
+
+    def test_card_on_the_map_is_a_card_until_taken(self):
+        i = ADDON.index('    function drawSpot(P, T, kx, ky, r) {')
+        body = ADDON[i:ADDON.index('    window.nishioGotouchiCards.spot', i)]
+        self.assertIn('const c = big && !gotSet.has(big.file) ? cards.find(x => x.file === big.file) : null;', body, 'まだの カード だけ')
+        self.assertIn('spot.innerHTML = cardFrontHTML(c);', body)
+        self.assertNotIn('addEventListener', body)
+        self.assertIn('#gcSpot{position:absolute;left:0;top:0;width:132px;transform-origin:0 0;pointer-events:none}', ADDON, 'さわれない')
+        self.assertIn('        drawSpot(P, T, kx, ky, r);\n        drawShows(P, T, kx, ky, r);', ADDON)
 
 if __name__ == '__main__':
     unittest.main()

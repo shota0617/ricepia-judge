@@ -617,9 +617,47 @@
     // 取った カードを 見せる（店主 2026-12-07「カードを 取った 感が ない」「絵柄が カードに なって ない」）：
     // 前は 写真に 金の ふち、または 字の 無い 小さな 札 だけ で、カードに 見えなかった。
     // 今は アルバムと 同じ カード（名前・絵・番号）を お米の そばに ぽんと 出し、光を つけ、おわりに「せってい」（アルバムの ある 所）へ 飛ばす。
-    // さわれない（pointer-events:none）・流れ・時間・音は 変えない。「動きを へらす」設定 では こさ だけ（出て いる 長さは 同じ）
+    // さわれない（pointer-events:none）・流れ・時間は 変えない。「動きを へらす」設定 では こさ だけ（出て いる 長さは 同じ）
+    // 地図に 置いて ある カードを カードの 形で 見せる（店主 2026-12-07「カード形式で配置する」）：
+    // お米に いちばん 近い 写真（photodots.js が 大きく 出す 1枚）が まだの カード なら、その 写真の 上に アルバムと 同じ カード（名前・絵・番号）を かさねる。
+    // 取った あとは 写真に もどる。さわれない（地図の 層の 中・pointer-events:none）。場所・取れる 条件・時間は 変えない
+    let spot = null, spotFile = '';
+    function drawSpot(P, T, kx, ky, r) {
+      const M = window.nishioPhotoDotsMap, roll = P.roll;
+      const big = M && M.nearestPin && M.photoPx ? M.nearestPin(cards, roll.x, roll.y) : null;
+      const c = big && !gotSet.has(big.file) ? cards.find(x => x.file === big.file) : null;
+      if (!c || !big.tile) { if (spot && !spot.hidden) { spot.hidden = true; } return; }
+      if (!spot) { spot = document.createElement('div'); spot.id = 'gcSpot'; spot.setAttribute('aria-hidden', 'true'); const pd = document.getElementById('photoDotsMap'); (pd && (cv.compareDocumentPosition(pd) & 4) ? pd : cv).after(spot); }   // 写真の 層（photodots.js）より 上
+      if (spotFile !== c.file) { spotFile = c.file; spot.innerHTML = cardFrontHTML(c); }
+      const { w, h } = M.photoPx(T, kx, ky, cv.width, cv.height), q = P.tileToClient(big.tile.x + big.dx - 0.5, big.tile.y + big.dy - 0.5);
+      const cx = (q.x - r.left) * kx, cy = (q.y - r.top) * ky;
+      if (cx < -w || cx > cv.width + w || cy < -h || cy > cv.height + h) { if (!spot.hidden) spot.hidden = true; return; }   // 写真が 画面の 外（はしに 小さく 出る とき）は 出さない
+      // 写真（白い ふち こみ：はば w + pad×2・下の はし cy + pad）を ちょうど おおう はば。カードは たて長 なので 上へ のびる
+      const pad = w * 0.05, wc = (w + pad * 2) / kx, k = wc / 132;
+      spot.hidden = false;
+      spot.style.transform = `translate(${(q.x - r.left - wc / 2).toFixed(1)}px,${(q.y - r.top + pad / ky - wc * 1.4).toFixed(1)}px) scale(${k.toFixed(3)})`;
+    }
+    window.nishioGotouchiCards.spot = () => (spot && !spot.hidden ? { file: spotFile, box: (b => [b.left, b.top, b.right, b.bottom])(spot.getBoundingClientRect()) } : null);
     let pop = null;
     let popTimer = 0;
+    // 取った ときの 音（店主 2026-12-07「とった時の音もついか」）：上がる 3音（2枚 以上は 4音）。その場で 作る。音の 設定が オフ・画面が かくれて いる ときは 鳴らさない。時間・動きは 変えない
+    let popAc = null;
+    function getSound(n) {
+      try {
+        if (localStorage.getItem('nsg_bgm') === 'false' || document.hidden) return;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        popAc = popAc || new AC();
+        if (popAc.state === 'suspended') popAc.resume();
+        const t = popAc.currentTime;
+        [784, 988, 1319].concat(n > 1 ? [1568] : []).forEach((f, i) => {
+          const o = popAc.createOscillator(), g = popAc.createGain(), d = i * 0.075;
+          o.type = 'triangle'; o.frequency.setValueAtTime(f, t + d);
+          g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.07, t + d + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.3);
+          o.connect(g); g.connect(popAc.destination); o.start(t + d); o.stop(t + d + 0.32);
+        });
+      } catch (e) { /* 音が 出せない 端末 */ }
+    }
     let popList = [], popAt = -1e9;
     function popCards(P, list0) {
       try {
@@ -643,6 +681,7 @@
         pop.innerHTML = '<div class="gg-ray"></div><div class="gg-fan">' + list.map((c, i) => `<div class="gg-c gg-${n}-${i}${fresh.has(c.file) ? '' : ' gg-old'}">${cardFrontHTML(c)}</div>`).reverse().join('') + '</div><div class="gg-rib">カード GET！' + (n > 1 ? ' ×' + n : '') + '</div>';
         void pop.offsetWidth; pop.classList.add('on');
         popTimer = setTimeout(() => { pop.classList.remove('on'); pop.innerHTML = ''; }, SHOW_MS + POP_OUT);
+        getSound(list0.length);
       } catch (e) { /* 出せなくても 取る ことは 止めない */ }
     }
     window.nishioGotouchiCards.pop = () => (pop && pop.classList.contains('on') ? pop.getBoundingClientRect() : null);
@@ -758,6 +797,7 @@
           ctx.fillStyle = '#f5c81e';
           ctx.fillRect(x0 + pad, y0 + h - pad * 1.7, w - pad * 2, pad * 0.8);
         }
+        drawSpot(P, T, kx, ky, r);
         drawShows(P, T, kx, ky, r);
       } catch (e) { ctx.globalAlpha = 1; /* 重ね描きで失敗しても ゲームは止めない */ }
     }
@@ -871,6 +911,7 @@
 #gcDex .gd-face[disabled]{cursor:default}
 @keyframes gcTurn{from{transform:rotateY(80deg)}to{transform:rotateY(0)}}
 .gc-card.gc-kira{box-shadow:0 0 0 2px #f5c81e,0 3px 9px rgba(0,0,0,.35)}
+#gcSpot{position:absolute;left:0;top:0;width:132px;transform-origin:0 0;pointer-events:none}#gcSpot[hidden]{display:none}#gcSpot .gc-card{box-shadow:0 0 0 1px #b9a978,0 4px 10px rgba(0,0,0,.4)}
 #gcGet{position:fixed;z-index:1400;pointer-events:none;opacity:0}
 #gcGet.on{opacity:1;animation:ggAll calc(var(--ms) + 420ms) linear both}
 #gcGet .gg-fan{position:absolute;left:0;top:30px;right:0;bottom:0}

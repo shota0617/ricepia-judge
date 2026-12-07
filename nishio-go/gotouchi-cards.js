@@ -139,8 +139,8 @@
       const aerial = it.artist === '国土地理院' || /cyberjapandata/.test(it.source || '');
       cards.push({
         file, name, disp, full, aerial, meisho: !!spot && !aerial, place: spot && !aerial ? spot.name : '',
-        air: aerial || fromAir(it),
-        major: isMajor({ name, subject: it.subject || '', caption: it.caption || '', category: it.category || '', aerial, license: it.license || '', place: spot && !aerial ? spot.name : '' }),
+        air: aerial || fromAir(it) || TODAY_SKIP.has(file),
+        major: isMajor({ file, name, subject: it.subject || '', caption: it.caption || '', category: it.category || '', aerial, license: it.license || '', place: spot && !aerial ? spot.name : '' }),
         lat: pin ? pin.lat : null, lng: pin ? pin.lng : null, placed: !!pin,
         theme, subject: it.subject || '', caption: it.caption || '', category: it.category || '',
         license: it.license || '', artist: it.artist || '', source: it.source || '',
@@ -212,14 +212,121 @@
   // ・市の 資料・案内サイトで 人が 多い と された 場所（MAJOR_NAMES。調べ：docs/gotouchi-major.md）
   // ・名鉄の 電車（店主「名鉄電車などは 馴染みが ある」）
   const MAJOR_TEMPLES = ['華蔵寺', '金蓮寺', '実相寺', '紅樹院', '妙善寺', '常福寺', '伊文神社', '三ヶ根観音', '幡頭神社'];
-  const MAJOR_NAMES = ['憩の農園', 'さかな広場', 'こどもの国', '岡ノ山', '抹茶ミュージアム', 'ガラス美術館', 'みそぱーく'];
+  const MAJOR_NAMES = ['憩の農園', 'さかな広場', 'こどもの国', '岡ノ山', '抹茶ミュージアム', 'ガラス美術館', 'みそぱーく', 'ヴェルサウォーク'];   // ヴェルサウォーク：西尾駅の すぐ 前の 商業施設（店主 2026-12-07「その順で進めて」②：駅の 近くに メジャーな カードが 駅 しか 無く、3枚めが 900m 先に なった）
   const RELIGIOUS = /寺|院|神社|八幡|宮$|宮（|社$|社（|堂|観音|不動|天満|古墳/;
   // 空から 撮った 写真（市の フォトギャラリーの「航空写真」など）：国土地理院の 航空写真（aerial）と 同じく、きょうの 3枚に えらばない。
   // 店主 2026-12-07「航空写真は 除外」。ブラウザの 確かめで、きょうの 3枚に 市役所の 航空写真が 入って いた（21枚が すり抜けて いた）。
   // えらばない だけ（地図の 置き場・名所の 数え方・枚数は 変えない）
   const fromAir = c => /空から|航空写真|空撮|上空/.test(String((c && c.name) || '') + String((c && c.subject) || '') + String((c && c.caption) || ''));
+  // 名前と 絵が 合わない カード（店主 2026-12-07「西尾市役所の 画像が おかしい。他にも 名前と 合って いない 写真 が ないか 確認して」）：
+  // メジャーな カード 387枚を 1枚ずつ 目で 見て、名前の 場所が 絵から 分からない もの を ここに 書いた（docs/gotouchi-face.md）。
+  // きょうの 3枚に えらばない・キラに しない だけ（地図の 置き場・枚数・アルバムは 変えない）
+  const TODAY_SKIP = new Set([
+    // ヴェルサウォーク西尾：看板の 字が ちがう 絵・料理の アップ（2枚）
+    'Aichi_Nishio_c20260505_1535_dot.png',
+    '19027479984_e775533116_o_dot.png',
+    // ものの アップ・空・海・草 だけ（場所が 分からない）（44枚）
+    '13914565108_8ec1055a2f_o_dot.png',
+    '15502134630_00843850db_o_dot.png',
+    '20170222_p7_obj150_dot.png',
+    '20413056995_f2fe1d8599_o_dot.png',
+    '20798061909_b369e6b2b3_o_dot.png',
+    '20798065489_d6b8be427e_o_dot.png',
+    '20992342811_ea9ef97e71_o_dot.png',
+    '2168134677_f79fa08599_o_dot.png',
+    '2168925750_3ed4833c6e_o_dot.png',
+    '31856260901_65783062a7_o_dot.png',
+    '3280031147_429cb671d8_o_dot.png',
+    '3280045447_941c906c49_o_dot.png',
+    '3280049267_a880d99ece_o_dot.png',
+    '3280853154_73e1dda843_o_dot.png',
+    '3280868996_90062f305b_o_dot.png',
+    '35umi4siryou_p18_obj162_dot.png',
+    '35umi4siryou_p23_obj406_dot.png',
+    '35umi4siryou_p7_obj26_dot.png',
+    '3914298885_0670865a75_o_dot.png',
+    '3914300331_bbdbc9402f_o_dot.png',
+    '3914315707_7c54f9dec3_o_dot.png',
+    '3914341629_e049b48a4c_o_dot.png',
+    '3914342279_93f9328a52_o_dot.png',
+    '3914351925_7eed307405_o_dot.png',
+    '3915089306_7de23f7820_o_dot.png',
+    '3915090888_db0025cdeb_o_dot.png',
+    '3915097636_fdb49feb3a_o_dot.png',
+    '3915101500_7c8040d7cb_o_dot.png',
+    '3915112914_d8f5ec85f3_o_dot.png',
+    '3915117402_66af55ea51_o_dot.png',
+    '3915120352_ae1246c003_o_dot.png',
+    '3915128306_8622848cd3_o_dot.png',
+    '3915137666_5e55e19259_o_dot.png',
+    '4941080315_6ec76e2361_o_dot.png',
+    '4941684174_b48970a7bb_o_dot.png',
+    '5siryo-3zentai_p19_obj115_dot.png',
+    '7683425934_712bc12310_o_dot.png',
+    'NL21umi2_p1_obj76_dot.png',
+    'NL28yamaumi_p1_obj66_dot.png',
+    'NL35umi_p1_obj70_dot.png',
+    'NL47umi_p1_obj687_dot.png',
+    'Nishio_20221103145930_52653164376__dot.png',
+    'hokoku30_p11_obj90_dot.png',
+    'hokoku30_p11_obj91_dot.png',
+    // 標識・機械 だけ（9枚）
+    'Aichi_Nishio_c20260505_1556a_dot.png',
+    'Aichi_Nishio_c20260709_1457a_dot.png',
+    'Aichi_Nishio_c20260709_1457b_dot.png',
+    'MSN-GN10.svg_dot.png',
+    'MSN-GN10_dot.png',
+    'MT-Kodomonokuni-station-ticket-vending-machine_dot.png',
+    '愛知県西尾市_20250215_1325-3_dot.png',
+    '愛知県西尾市_20250215_1331-1_dot.png',
+    '愛知県西尾市_20250215_1420-1_dot.png',
+    // きっぷ（5枚）
+    'MT-Horiuchikoen-station-ticket_dot.png',
+    'MT-Kira-Yoshida-platform-ticket_dot.png',
+    'MT-Kira-Yoshida-ticket_dot.png',
+    'MT-Kodomonokuni-station-ticket_dot.png',
+    'MT-Nishio-ticket_dot.png',
+    // 白黒・うすい・絵が ほかと ちがう（10枚）
+    '4037032910_b20390d0e5_o_dot.png',
+    '54271293508_92a4fa5726_o_dot.png',
+    '741_p34_photo17_dot.png',
+    'AD-Nishio_Station_1931_dot.png',
+    'AIYA-Museum-WakuWaku-Nishio-001_dot.png',
+    'Daisan_Sachikaze_in_Isshiki_Port_ac_dot.png',
+    'Mikawakougei-glass-art-museum_dot.png',
+    'NDL978694_R0000011_top_dot.png',
+    'NDL978694_R0000013_top_dot.png',
+    'Nishio City Iwase Bunko in 1908 (2)_dot.png',
+    // 地図・紋・人物の 絵（5枚）
+    'Aichi_nishio_it_dot.png',
+    'Flag_of_Nishio_Aichi_dot.png',
+    'Matsudaira_Noriyasu_dot.png',
+    'Nishio_City_Museum_kawara_ac_3__dot.png',
+    'Nishio_kamon_dot.png',
+    // 空から（2枚）
+    'okazaki_stock_p12_obj194_dot.png',
+    'okazaki_stock_p12_x197_dot.png',
+    // 遊具の アップ（6枚）
+    'IrWuUMrVA28aoNcsLmwMI3jBVFvxNiUs06k7tDQm_dot.png',
+    'Jv0PaBElbLVX4tN2g7qt5549ScO9RGLdpzLlFvNw_dot.png',
+    'UnczZj0g1JmFKqu47wqjMhMlYr1khYwMI8BiDtBj_dot.png',
+    'gF674SJ7wxl4jCpvPhZwzDqzawmQvTfOEnwjqmQw_dot.png',
+    'mbNOXcbVYSahlDhNZqd5nA0zWXKbe5BZCDowhEtC_dot.png',
+    'yXT69HLbWIImClcMiz9I1DHqnvoQuGPdIRcBxuz2_dot.png',
+    // 安城市の 駅（西尾の 場所では ない）（10枚）
+    'MT-Kita-anjo-station-name-board-002_dot.png',
+    'MT-Kita-anjo-station-platform_dot.png',
+    'MT-Kita_Anjō_Station-Building_dot.png',
+    'MT-Minami_Anjō_Station-Running_in_board_Construction__dot.png',
+    'MT-Minami_Anjō_Station-Running_in_board_dot.png',
+    'MT-Minami_Anjō_Station_2019_dot.png',
+    'MT-Shin-anjo-0-sign_dot.png',
+    'MT-Shin-anjo-station-name-board-Ver2_dot.png',
+    'MT-Shin-anjo-station-name-board_dot.png',
+    '愛知県安城市_新安城駅_西尾線0キロポスト_20250105_1517_dot.png',
+  ]);
   function isMajor(c) {
-    if (!c || c.aerial || !c.license || fromAir(c)) return false;
+    if (!c || c.aerial || !c.license || fromAir(c) || TODAY_SKIP.has(c.file)) return false;
     const name = String(c.name || ''), place = String(c.place || ''), text = name + String(c.subject || '');
     if (MAJOR_NAMES.some(k => name.includes(k) || place.includes(k))) return true;
     if (/名鉄/.test(text) && /電車|系/.test(text) && c.category === '乗り物') return true;
@@ -343,6 +450,17 @@
     return ['東', '南東', '南', '南西', '西', '北西', '北', '北東'][((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8];
   }
   // きょうの 3枚の うち まだの カードの 場所（行き先に する。toLatLng：マス → 緯度経度）。置かれて いない・もう 取った・日が 変わった ものは 出さない
+  // 1回に 取る のは COLLECT_MAX 枚 まで（店主 2026-12-07「その順で進めて」①：駅に さわる だけで 28枚 まとめて 取れて、1枚 取った うれしさ が うすかった）。
+  // のこりは 地図に のこる。お米が COLLECT_LEAVE マス はなれて もどれば、また COLLECT_MAX 枚 取れる
+  const COLLECT_MAX = 3, COLLECT_LEAVE = 4;
+  // 取る カードを えらぶ（純粋関数）。hits＝[[距離の2乗, カード]…]。first（きょうの カード・行き先の カード）は ぜんぶ、
+  // のこりは メジャーな 場所の カード → 近い 順 で、合わせて max 枚 まで。返す 順は 近い 順（見せる 順）
+  function collectPick(hits, max, first) {
+    const isFirst = typeof first === 'function' ? first : () => false;
+    const list = (Array.isArray(hits) ? hits : []).slice().sort((a, b) => a[0] - b[0]);
+    const top = list.filter(h => isFirst(h[1].file)), rest = list.filter(h => !isFirst(h[1].file)).sort((a, b) => (b[1].major ? 1 : 0) - (a[1].major ? 1 : 0) || a[0] - b[0]);
+    return top.concat(rest.slice(0, Math.max(0, max - top.length))).sort((a, b) => a[0] - b[0]);
+  }
   function todayTargetsOf(cards, got, today, day, toLatLng) {
     if (!today || today.day !== day || !Array.isArray(today.files) || typeof toLatLng !== 'function') return [];
     const have = new Set(got || []), out = [];
@@ -392,7 +510,7 @@
     return { alpha, rise: Math.min(1, age / SHOW_MS), scale: 0.6 + 0.4 * k * (2 - k) };
   }
 
-  window.nishioGotouchiCards = { showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, fromAir, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
+  window.nishioGotouchiCards = { showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
 
   /* ===== 記録（この端末だけ） ===== */
   const KEY = 'nsg_gotouchi';
@@ -530,17 +648,26 @@
         ctx.globalAlpha = 1;
       });
     }
+    let held = null;   // 1回で 取りきれず のこした カード { x, y, files }（お米が COLLECT_LEAVE マス はなれる まで）
     function collect(P, take) {   // take：行き先に 着いた とき に 取る カード（お米が 円の 中に 入って いなくても 取る）
       const roll = P.roll;
-      const hits = [];
+      const first = f => f === take || !!(today && today.files.includes(f));   // きょうの カード・行き先の カードは いつも 取れる
+      if (held && Math.hypot(roll.x - held.x, roll.y - held.y) > COLLECT_LEAVE) held = null;   // はなれたら、のこした カードも また 取れる
+      let hits = [];
       for (const c of cards) {
         if (gotSet.has(c.file) || !c.tile) continue;
+        if (held && held.files.has(c.file) && !first(c.file)) continue;
         const dx = c.tile.x + c.dx - roll.x, dy = c.tile.y + c.dy - roll.y;
         const d2 = dx * dx + dy * dy;
         if (d2 <= COLLECT_R2 || c.file === take) hits.push([d2, c]);
       }
       if (!hits.length) return;
-      hits.sort((a, b) => a[0] - b[0]);
+      const all = hits;
+      hits = collectPick(all, COLLECT_MAX, first);
+      if (hits.length < all.length) {   // のこした カード：お米が いちど はなれる まで 取らない（その場に いる だけで つぎつぎ 取れない）
+        const keep = new Set(hits.map(h => h[1].file));
+        held = { x: roll.x, y: roll.y, files: new Set([...(held ? held.files : []), ...all.filter(h => !keep.has(h[1].file)).map(h => h[1].file)]) };
+      }
       if (!certReady) { certReady = true; cert = Math.max(cert, certOf(placeGotNow()).step); }
       const n0 = placeGotNow(), dayNow = jstDay();
       for (const [, c] of hits) { gotSet.add(c.file); when[c.file] = dayNow; }
@@ -565,6 +692,7 @@
       const P = window.nishioPixel;
       return P && typeof P.toLatLng === 'function' ? todayTargetsOf(cards, [...gotSet], today, jstDay(), (x, y) => P.toLatLng(x, y)) : [];
     };
+    window.nishioGotouchiCards.todayDone = () => { const tv = todayNow(); return !!(tv && tv.n && tv.done); };   // きょうの 3枚が そろった（本体の todayGoal が 読む）
     window.nishioGotouchiCards.take = file => {
       const P = window.nishioPixel, c = (cards || []).find(x => x.file === file);
       if (!P || !P.roll || !c || !c.tile || gotSet.has(file)) return false;

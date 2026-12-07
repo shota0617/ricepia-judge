@@ -346,7 +346,8 @@ def test_today_picks_only_major_places(result):
     # 店主 2026-12-07「メジャーな 写真 のみ に 絞った 方が いい」「お寺は 有名な 建物 で ない 限り 除外」「メジャーな 場所で 決めて」
     m = result["major"]
     assert m, "isMajor が 無い"
-    assert 300 <= m["n"] <= 600 and m["aerial"] == 0 and m["noLic"] == 0, "空から 見た 写真・ライセンスの 無い 写真は 入れない"
+    # 250：店主 2026-12-07「名前と 合って いない 写真 が ないか 確認して」で、絵から 場所が 分からない 91枚を 外した（387 → 296。docs/gotouchi-face.md）。前は 300
+    assert 250 <= m["n"] <= 600 and m["aerial"] == 0 and m["noLic"] == 0, "空から 見た 写真・ライセンスの 無い 写真は 入れない"
     assert m["temples"] and all(any(k in t for k in ["華蔵寺", "金蓮寺", "実相寺", "紅樹院", "妙善寺", "常福寺", "伊文神社", "三ヶ根観音", "幡頭神社"]) for t in m["temples"]), m["temples"]
     assert m["jokenji"] is False and m["castle"] is True
     assert m["train"] >= 20, "名鉄の 電車は メジャー"

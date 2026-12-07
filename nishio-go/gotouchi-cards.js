@@ -139,7 +139,8 @@
       const aerial = it.artist === '国土地理院' || /cyberjapandata/.test(it.source || '');
       cards.push({
         file, name, disp, full, aerial, meisho: !!spot && !aerial, place: spot && !aerial ? spot.name : '',
-        major: isMajor({ name, subject: it.subject || '', category: it.category || '', aerial, license: it.license || '', place: spot && !aerial ? spot.name : '' }),
+        air: aerial || fromAir(it),
+        major: isMajor({ name, subject: it.subject || '', caption: it.caption || '', category: it.category || '', aerial, license: it.license || '', place: spot && !aerial ? spot.name : '' }),
         lat: pin ? pin.lat : null, lng: pin ? pin.lng : null, placed: !!pin,
         theme, subject: it.subject || '', caption: it.caption || '', category: it.category || '',
         license: it.license || '', artist: it.artist || '', source: it.source || '',
@@ -213,8 +214,12 @@
   const MAJOR_TEMPLES = ['華蔵寺', '金蓮寺', '実相寺', '紅樹院', '妙善寺', '常福寺', '伊文神社', '三ヶ根観音', '幡頭神社'];
   const MAJOR_NAMES = ['憩の農園', 'さかな広場', 'こどもの国', '岡ノ山', '抹茶ミュージアム', 'ガラス美術館', 'みそぱーく'];
   const RELIGIOUS = /寺|院|神社|八幡|宮$|宮（|社$|社（|堂|観音|不動|天満|古墳/;
+  // 空から 撮った 写真（市の フォトギャラリーの「航空写真」など）：国土地理院の 航空写真（aerial）と 同じく、きょうの 3枚に えらばない。
+  // 店主 2026-12-07「航空写真は 除外」。ブラウザの 確かめで、きょうの 3枚に 市役所の 航空写真が 入って いた（21枚が すり抜けて いた）。
+  // えらばない だけ（地図の 置き場・名所の 数え方・枚数は 変えない）
+  const fromAir = c => /空から|航空写真|空撮|上空/.test(String((c && c.name) || '') + String((c && c.subject) || '') + String((c && c.caption) || ''));
   function isMajor(c) {
-    if (!c || c.aerial || !c.license) return false;
+    if (!c || c.aerial || !c.license || fromAir(c)) return false;
     const name = String(c.name || ''), place = String(c.place || ''), text = name + String(c.subject || '');
     if (MAJOR_NAMES.some(k => name.includes(k) || place.includes(k))) return true;
     if (/名鉄/.test(text) && /電車|系/.test(text) && c.category === '乗り物') return true;
@@ -320,7 +325,7 @@
       if (d >= TODAY_MIN) cand.push([d, c]);
     }
     const avoid = opt && typeof opt.avoid === 'function' ? opt.avoid : null;   // opt.avoid(card) が 真の カードは いちばん あと（ほかに 無い とき だけ）
-    const first = x => (prefer && x[0] <= far && prefer(x[1]) ? 0 : avoid && avoid(x[1]) ? 2 : 1);
+    const first = x => (prefer && x[0] <= far && prefer(x[1]) ? 0 : (avoid && avoid(x[1])) || x[1].air ? 2 : 1);   // air：空から 撮った 写真（市の 航空写真 など）も 後ろへ
     cand.sort((a, b) => first(a) - first(b) || a[0] - b[0] || (a[1].file < b[1].file ? -1 : 1));
     const out = [], names = new Set(), at = [];
     for (const [, c] of cand) {
@@ -387,7 +392,7 @@
     return { alpha, rise: Math.min(1, age / SHOW_MS), scale: 0.6 + 0.4 * k * (2 - k) };
   }
 
-  window.nishioGotouchiCards = { showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
+  window.nishioGotouchiCards = { showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, fromAir, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
 
   /* ===== 記録（この端末だけ） ===== */
   const KEY = 'nsg_gotouchi';

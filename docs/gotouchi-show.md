@@ -18,3 +18,6 @@
 - `tests/test_nishio_gotouchi_cards.py`（`showAt`：長さ・こさ・動きを へらす。3つ 足した）。
 - ブラウザ：`node tools/playtest-gotouchi-today.js`。
 - 実機では 未確認。
+
+## 2026-12-07 に 変えた
+- 店主「カードを 取った 感が ない」「絵柄が カードに なって ない」に より、写真の ふち と 字の 無い 札 を やめ、アルバムと 同じ カードを 出す（docs/gotouchi-get-pop.md）。

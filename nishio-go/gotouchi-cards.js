@@ -510,7 +510,23 @@
     return { alpha, rise: Math.min(1, age / SHOW_MS), scale: 0.6 + 0.4 * k * (2 - k) };
   }
 
-  window.nishioGotouchiCards = { showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
+  // 取った カードを 出す 場所（純粋関数）：お米の 上 → 下 → 横 の 順で、地図の 中（top〜bottom。下の 案内は bottom の 外）に 入る 所。お米に かぶせない
+  const POP_OUT = 420, POP_RIB = 30, POP_GAP = 44;
+  function getPopPlace(vw, top, bottom, rice, n) {
+    const ratio = 1 + 0.42 * (Math.max(1, Math.min(3, n)) - 1), cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const w0 = Math.min(132, vw * 0.34, (bottom - top - POP_RIB) * 5 / 7);
+    const up = rice.y - POP_GAP - top, dn = bottom - rice.y - POP_GAP, rt = vw - 8 - (rice.x + POP_GAP + 16), lf = rice.x - POP_GAP - 16 - 8;
+    // 上か 下（広い ほう。同じ 大きさ なら 上）と、横（広い ほう）で、カードが 大きく 出せる ほう。入らない ときは 入る 大きさ まで ちぢめる
+    const wV = Math.min(w0, (Math.max(up, dn) - POP_RIB) * 5 / 7), wS = Math.min(w0, Math.max(rt, lf) / ratio);
+    const vert = wV >= wS, w = Math.max(1, Math.floor(vert ? wV : wS)), h = Math.round(w * 7 / 5) + POP_RIB, fanW = Math.round(w * ratio);
+    if (vert) {
+      const side = up - POP_RIB >= w * 7 / 5 || up >= dn ? 'up' : 'down';
+      return { w, h, fanW, side, left: cl(rice.x - fanW / 2, 8, Math.max(8, vw - fanW - 8)), top: side === 'up' ? rice.y - POP_GAP - h : rice.y + POP_GAP };
+    }
+    const right = rt >= fanW || rt >= lf;
+    return { w, h, fanW, side: right ? 'right' : 'left', left: right ? rice.x + POP_GAP + 16 : rice.x - POP_GAP - 16 - fanW, top: cl(rice.y - h / 2, top, Math.max(top, bottom - h)) };
+  }
+  window.nishioGotouchiCards = { getPopPlace, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
 
   /* ===== 記録（この端末だけ） ===== */
   const KEY = 'nsg_gotouchi';
@@ -597,56 +613,38 @@
     const shows = [];   // いま 見せて いる 取った カード { c, t0 }
     const calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     window.nishioGotouchiCards.shows = () => shows.map(s => ({ file: s.c.file, age: performance.now() - s.t0, box: s.box || null, mode: s.mode || '' }));
-    // 取った カードを お米の 上に ならべて 描く（額縁・金の 線・絵。字は 入れない）
+    // 取った カードを 見せる（店主 2026-12-07「カードを 取った 感が ない」「絵柄が カードに なって ない」）：
+    // 前は 写真に 金の ふち、または 字の 無い 小さな 札 だけ で、カードに 見えなかった。
+    // 今は アルバムと 同じ カード（名前・絵・番号）を お米の そばに ぽんと 出し、光を つけ、おわりに「せってい」（アルバムの ある 所）へ 飛ばす。
+    // さわれない（pointer-events:none）・流れ・時間・音は 変えない。「動きを へらす」設定 では こさ だけ（出て いる 長さは 同じ）
+    let pop = null;
+    let popTimer = 0;
+    function popCards(P, list) {
+      try {
+        if (!pop) { pop = document.createElement('div'); pop.id = 'gcGet'; pop.setAttribute('aria-hidden', 'true'); document.body.appendChild(pop); }
+        clearTimeout(popTimer);
+        const vw = window.innerWidth, vh = window.innerHeight, n = list.length;
+        const mr = cv.getBoundingClientRect();
+        const place = getPopPlace(vw, mr.top + 4, mr.bottom - 64, P.tileToClient(P.roll.x - 0.5, P.roll.y - 0.5), n);
+        const tab = document.querySelector('[data-tab="settings"]'), tr = tab && tab.getBoundingClientRect();
+        const to = tr && tr.width ? [tr.left + tr.width / 2 - (place.left + place.fanW / 2), tr.top + tr.height / 2 - (place.top + place.h / 2)] : [0, vh * 0.3];
+        pop.className = calm ? 'calm' : '';
+        pop.style.cssText = `left:${place.left}px;top:${place.top}px;width:${place.fanW}px;height:${place.h}px;--w:${place.w}px;--tx:${to[0]}px;--ty:${to[1]}px;--ms:${SHOW_MS}ms`;
+        // 近い 1枚（list[0]）を まん中の いちばん 上に。字は cardFrontHTML（ぜんぶ esc）
+        pop.innerHTML = '<div class="gg-ray"></div><div class="gg-fan">' + list.map((c, i) => `<div class="gg-c gg-${n}-${i}">${cardFrontHTML(c)}</div>`).reverse().join('') + '</div><div class="gg-rib">カード GET！' + (n > 1 ? ' ×' + n : '') + '</div>';
+        void pop.offsetWidth; pop.classList.add('on');
+        popTimer = setTimeout(() => { pop.classList.remove('on'); pop.innerHTML = ''; }, SHOW_MS + POP_OUT);
+      } catch (e) { /* 出せなくても 取る ことは 止めない */ }
+    }
+    window.nishioGotouchiCards.pop = () => (pop && pop.classList.contains('on') ? pop.getBoundingClientRect() : null);
+    // 見せて いる 間の 場所（カンバスの 点）を おぼえる（描く のは popCards の カード。ここ では 字・押す 所・窓を 足さない）
     function drawShows(P, T, kx, ky, r) {
       const now = performance.now();
       for (let i = shows.length - 1; i >= 0; i--) if (!showAt(now - shows[i].t0, calm)) shows.splice(i, 1);
-      if (!shows.length) return;
-      // 取った カードが、いま 大きく 出て いる 写真（photodots.js：お米に いちばん 近い 1枚）と 同じ なら、
-      // 同じ 絵を もう 1つ ならべず、その 写真に カードの ふち（紺と 金）を つける（「この 写真が カードに なった」）
-      const roll = P.roll, M = window.nishioPhotoDotsMap;
-      const big = M.nearestPin ? M.nearestPin(cards, roll.x, roll.y) : null;
-      const framed = big ? shows.find(s => s.c.file === big.file) : null;
-      if (framed && M.photoPx) {
-        const a = showAt(now - framed.t0, calm), { w, h } = M.photoPx(T, kx, ky, cv.width, cv.height);
-        const q = P.tileToClient(big.tile.x + big.dx - 0.5, big.tile.y + big.dy - 0.5);
-        const cx = (q.x - r.left) * kx, cy = (q.y - r.top) * ky, pad = w * 0.05, b = Math.max(3, w * 0.035) * (calm ? 1 : 2 - a.scale);
-        const ring = (x, y, ww, hh, t, col) => { ctx.fillStyle = col; ctx.fillRect(x - t, y - t, ww + t * 2, t); ctx.fillRect(x - t, y + hh, ww + t * 2, t); ctx.fillRect(x - t, y, t, hh); ctx.fillRect(x + ww, y, t, hh); };
-        const x = cx - w / 2 - pad, y = cy - h - pad, ww = w + pad * 2, hh = h + pad * 2;
-        ctx.globalAlpha = a.alpha;
-        ring(x - b, y - b, ww + b * 2, hh + b * 2, b, '#0d2b5c');
-        ring(x, y, ww, hh, b, '#f5c81e');
-        ctx.globalAlpha = 1;
-        framed.box = [x - b * 2, y - b * 2, x + ww + b * 2, y + hh + b * 2]; framed.mode = 'frame';
-      }
-      const small = shows.filter(s => s !== framed);
-      const rb = P.riceBox;
-      if (!small.length || !rb) return;
-      // 大きさ：はば 26%（96px まで）。低い 画面（よこ向き）では 高さの 30% まで に ちぢめる
-      const w0 = Math.min(Math.max(T * 3.2 * kx, Math.min(cv.width * 0.26, 96 * kx)), cv.height * 0.3 / 1.32), gap = w0 * 0.12, n = small.length;
-      const h0 = w0 * 1.32, m = w0 * 0.1, mid = (rb[0] + rb[2]) / 2, total = n * w0 + (n - 1) * gap;
-      // 置き場所：お米の 下。上には、近くの 名所の 大きな 写真（photodots.js。お米の いる マスの 上に 立つ）が 出て いる ので かくれる。
-      // 下に 入らない ときは お米の 横（右。入らなければ 左）
-      const under = rb[3] + w0 * 0.55 + h0 <= cv.height - m;
-      const sideL = rb[2] + w0 * 0.3 + total <= cv.width - m ? rb[2] + w0 * 0.3 : rb[0] - w0 * 0.3 - total;
-      const left = under ? Math.max(m, Math.min(cv.width - total - m, mid - total / 2)) : Math.max(m, Math.min(cv.width - total - m, sideL));
-      const top = under ? rb[3] + w0 * 0.25 : Math.max(m, Math.min(cv.height - h0 - m, (rb[1] + rb[3]) / 2 - h0 / 2));
-      small.forEach((s, i) => {
-        const a = showAt(now - s.t0, calm), im = imgFor(s.c.file);
-        if (!a) return;
-        const w = w0 * a.scale, h = w * 1.32, cx = left + i * (w0 + gap) + w0 / 2;
-        const y0 = top + (under ? (1 - a.rise) * w0 * 0.3 : 0) + (h0 - h) / 2;
-        const x0 = cx - w / 2, b = Math.max(2, w * 0.045), pad = w * 0.09;
-        s.box = [x0 - b, y0 - b, x0 + w + b, y0 + h + b]; s.mode = 'card';
-        ctx.globalAlpha = a.alpha;
-        ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(x0 + w * 0.04, y0 + h * 0.04, w + b, h + b);
-        ctx.fillStyle = '#fbf6e6'; ctx.fillRect(x0 - b, y0 - b, w + b * 2, h + b * 2);
-        ctx.fillStyle = '#0d2b5c'; ctx.fillRect(x0, y0, w, h);
-        ctx.fillStyle = '#f5c81e'; ctx.fillRect(x0 + pad - b * 0.5, y0 + pad - b * 0.5, w - pad * 2 + b, w - pad * 2 + b);
-        if (im.complete && im.naturalWidth) ctx.drawImage(im, x0 + pad, y0 + pad, w - pad * 2, w - pad * 2);
-        ctx.fillStyle = '#f5c81e'; ctx.fillRect(x0 + pad, y0 + h - pad * 1.7, w - pad * 2, pad * 0.8);
-        ctx.globalAlpha = 1;
-      });
+      if (!shows.length || !pop) return;
+      const q = pop.getBoundingClientRect();
+      if (!q.width) return;
+      for (const s of shows) { s.box = [(q.left - r.left) * kx, (q.top - r.top) * ky, (q.right - r.left) * kx, (q.bottom - r.top) * ky]; s.mode = 'card'; }
     }
     let held = null;   // 1回で 取りきれず のこした カード { x, y, files }（お米が COLLECT_LEAVE マス はなれる まで）
     function collect(P, take) {   // take：行き先に 着いた とき に 取る カード（お米が 円の 中に 入って いなくても 取る）
@@ -676,6 +674,7 @@
       const at = performance.now();
       for (const [, c] of hits.slice(0, SHOW_MAX)) { imgFor(c.file); shows.push({ c, t0: at }); }   // 近い 順に SHOW_MAX 枚 まで 見せる
       if (shows.length > SHOW_MAX) shows.splice(0, shows.length - SHOW_MAX);
+      popCards(P, hits.slice(0, SHOW_MAX).map(h => h[1]));
       saveState();
       paintCount();
       // きょうの 3枚に 入って いた ときは、何枚めかを 知らせる（流れは 止めない 浮き文字 だけ）
@@ -863,6 +862,25 @@
 #gcDex .gd-face[disabled]{cursor:default}
 @keyframes gcTurn{from{transform:rotateY(80deg)}to{transform:rotateY(0)}}
 .gc-card.gc-kira{box-shadow:0 0 0 2px #f5c81e,0 3px 9px rgba(0,0,0,.35)}
+#gcGet{position:fixed;z-index:1400;pointer-events:none;opacity:0}
+#gcGet.on{opacity:1;animation:ggAll calc(var(--ms) + 420ms) linear both}
+#gcGet .gg-fan{position:absolute;left:0;top:30px;right:0;bottom:0}
+#gcGet .gg-c{position:absolute;left:50%;top:0;width:var(--w);margin-left:calc(var(--w) / -2);transform-origin:50% 90%}
+#gcGet .gg-c .gc-card{box-shadow:0 0 0 1px #b9a978,0 8px 20px rgba(0,0,0,.45)}
+#gcGet.on .gg-c{animation:ggIn .42s cubic-bezier(.2,1.5,.4,1) both}
+#gcGet .gg-2-0{left:calc(50% - var(--w) * .21);rotate:-5deg}#gcGet .gg-2-1{left:calc(50% + var(--w) * .21);rotate:7deg}
+#gcGet .gg-3-0{rotate:0deg}#gcGet .gg-3-1{left:calc(50% - var(--w) * .42);rotate:-9deg}#gcGet .gg-3-2{left:calc(50% + var(--w) * .42);rotate:9deg}
+#gcGet .gg-c:nth-last-child(2){animation-delay:.07s}#gcGet .gg-c:nth-last-child(3){animation-delay:.14s}
+#gcGet .gg-rib{position:absolute;left:50%;top:0;transform:translateX(-50%);white-space:nowrap;background:#f5c81e;color:#0d2b5c;font-weight:800;font-size:.86rem;line-height:1;padding:6px 12px;border-radius:999px;border:2px solid #0d2b5c;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+#gcGet.on .gg-rib{animation:ggRib .5s cubic-bezier(.2,1.6,.4,1) both}
+#gcGet .gg-ray{position:absolute;left:50%;top:55%;width:calc(var(--w) * 2.6);height:calc(var(--w) * 2.6);margin:calc(var(--w) * -1.3) 0 0 calc(var(--w) * -1.3);border-radius:50%;background:repeating-conic-gradient(rgba(255,240,170,.55) 0 9deg,transparent 9deg 24deg);-webkit-mask:radial-gradient(circle,#000 25%,transparent 68%);mask:radial-gradient(circle,#000 25%,transparent 68%)}
+#gcGet.on .gg-ray{animation:ggRay calc(var(--ms) + 420ms) linear both}
+@keyframes ggIn{0%{transform:translateY(40px) scale(.25) rotateY(90deg);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes ggRib{0%{transform:translateX(-50%) scale(.3);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}
+@keyframes ggRay{0%{transform:scale(.3) rotate(0);opacity:0}12%{transform:scale(1) rotate(20deg);opacity:1}70%{opacity:.8}83%,100%{transform:scale(1.05) rotate(150deg);opacity:0}}
+@keyframes ggAll{0%,83%{transform:none;opacity:1}100%{transform:translate(var(--tx),var(--ty)) scale(.12);opacity:.2}}
+#gcGet.calm.on{animation:ggFade calc(var(--ms) + 420ms) linear both}#gcGet.calm.on .gg-c,#gcGet.calm.on .gg-rib{animation:none}#gcGet.calm .gg-ray{display:none}
+@keyframes ggFade{0%{opacity:0}8%,83%{opacity:1}100%{opacity:0}}
 .gc-card.gc-kira::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.5) 45%,rgba(255,236,150,.32) 51%,transparent 63%);background-size:250% 100%;background-position:120% 0;animation:gcKira 3.2s ease-in-out infinite}
 @keyframes gcKira{0%,55%{background-position:120% 0}100%{background-position:-60% 0}}
 #gcDex .gd-cell .gc-kira::after{animation:none;background-position:38% 0}

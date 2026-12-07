@@ -213,6 +213,19 @@
     return { meishoN, meishoGot, placeN: places.size, placeGot, tab, theme, total: list.length, gotN, themes: themes.filter(t => t.total > 0), items, shown: items.slice(0, limit), rest: Math.max(0, items.length - limit) };
   }
 
+  /* ===== きょうの おさんぽ おわり（純粋関数。店主指示 2026-12-06「主婦とか 女の人も やる ように」→ 提案に「はい」） ===== */
+  // ゲームを ふだん しない 人 でも 3分 ほど で 区切りが つく ように、きょうの 3枚を そろえた とき に 1回 だけ、
+  // そろえた 3枚 と「また あした」を 小さな 札で 見せる（流れは 止めない：窓（dialog）に しない・お米は 動かせる）。LINE で 送る ボタンを 1つ
+  const DONE_URL = 'https://go.ricepia.jp/nishio-go.html';
+  const DONE_DELAY = 2300, DONE_MS = 30000;   // 取った カードの 見せ方（SHOW_MS）が 終わって から 出す・さわらなければ 30秒で 消える（動きを へらす 設定 でも 同じ 長さ）
+  function todayDoneView(tv, url) {
+    if (!tv || !tv.done || !tv.n || !Array.isArray(tv.items) || !tv.items.length) return null;
+    const names = tv.items.map(i => i.name), u = url || DONE_URL;
+    const text = 'にしおさんぽGO で きょうの ' + tv.n + '枚（' + names.join('・') + '）を あつめたよ🎴';
+    return { title: '🎉 きょうの おさんぽ おわり', sub: 'また あした、べつの ' + TODAY_N + '枚', files: tv.items.map(i => i.file), names, text,
+      line: 'https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent(u) + '&text=' + encodeURIComponent(text) };
+  }
+
   /* ===== 取った 場所の 名前（純粋関数。店主指示 2026-12-06「どの カードが 効果的か わからない」→ 場所ごとに 数える） ===== */
   // いっしょに 取った カードの 場所を 1つ 返す：名所カードが あれば その 名所の 名前、無ければ 1枚めの 名前の もと（coreOf）。
   // 計測に 送る だけ（見た目・遊び方は 変えない）。遊ぶ 人の 情報は 入らない（写真の 場所の 名前 だけ）。40字 まで
@@ -296,7 +309,7 @@
     return { alpha, rise: Math.min(1, age / SHOW_MS), scale: 0.6 + 0.4 * k * (2 - k) };
   }
 
-  window.nishioGotouchiCards = { showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, todayPick, todayView, dirLabel, placeOfHits, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
+  window.nishioGotouchiCards = { showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, todayPick, todayView, dirLabel, placeOfHits, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
 
   /* ===== 記録（この端末だけ） ===== */
   const KEY = 'nsg_gotouchi';
@@ -304,7 +317,7 @@
     try {
       const v = JSON.parse(localStorage.getItem(KEY) || '{}');
       const t = v.today;
-      const today = t && typeof t.day === 'number' && Array.isArray(t.files) ? { day: t.day, files: t.files.filter(f => typeof f === 'string').slice(0, TODAY_N) } : null;
+      const today = t && typeof t.day === 'number' && Array.isArray(t.files) ? { day: t.day, files: t.files.filter(f => typeof f === 'string').slice(0, TODAY_N), shown: !!t.shown } : null;
       return { got: Array.isArray(v.got) ? v.got.filter(f => typeof f === 'string') : [], today };
     } catch (e) { return { got: [], today: null }; }
   };
@@ -450,6 +463,7 @@
       const text = tv && tv.n ? (tv.done ? '🎉 きょうの ' + tv.n + '枚 そろった！' : '⭐ きょうの カード ' + tv.gotN + '/' + tv.n) : (hits.length > 1 ? '🎴 +' + hits.length : '🎴 カード GET！');
       if (typeof P.floatText === 'function') { try { P.floatText(text); } catch (e) { /* noop */ } }
       if (tv && tv.n && window.nsgTrack) { try { window.nsgTrack('gotouchi_today', { n: tv.gotN, of: tv.n, done: tv.done ? 1 : 0 }); } catch (e) { /* noop */ } }
+      if (tv && tv.done && today && !today.shown) { today.shown = true; saveState(); setTimeout(doneShow, DONE_DELAY); }   // きょうの おさんぽ おわり：その日 1回 だけ
       if (window.nsgTrack) { try { window.nsgTrack('gotouchi_get', { n: hits.length, total: gotSet.size, meisho: hits.filter(([, c]) => c.meisho).length, place: placeOfHits(hits.map(([, c]) => c)) }); } catch (e) { /* noop */ } }
     }
     function frame() {
@@ -509,7 +523,21 @@
 
   /* ===== アルバム（せっていの 🃏 ご当地カード から開く。任意に開く画面） ===== */
   const css = document.createElement('style');
-  css.textContent = `#gcDex{position:fixed;inset:0;z-index:2000;background:rgba(8,16,40,.55);display:flex;align-items:flex-end;justify-content:center}
+  css.textContent = `#gcDone{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 60px);transform:translateX(-50%);z-index:1500;width:min(92vw,400px);box-sizing:border-box;background:#f4f1e4;color:#1d2a1d;border:3px solid #0d2b5c;border-radius:16px;box-shadow:0 0 0 2px #f5c81e,0 8px 22px rgba(0,0,0,.35);padding:10px 12px 12px;font-family:inherit}
+#gcDone[hidden]{display:none}
+#gcDone b{display:block;font-size:1.05rem;line-height:1.3;text-align:center}
+#gcDone .gn-sub{font-size:.82rem;color:#5a5340;text-align:center;margin-top:2px}
+#gcDone .gn-row{display:flex;gap:8px;justify-content:center;margin:8px 0}
+#gcDone .gn-c{flex:1 1 0;min-width:0;max-width:96px;text-align:center;font-size:.68rem;line-height:1.2}
+#gcDone .gn-c img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;border:2px solid #c99a06;background:#ddd5ba;image-rendering:pixelated}
+#gcDone .gn-c span{display:block;margin-top:3px;overflow:hidden;max-height:2.4em;word-break:break-all}
+#gcDone .gn-btns{display:flex;gap:8px}
+#gcDone .gn-btns>*{flex:1 1 0;min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:999px;font:inherit;font-weight:700;font-size:.9rem;text-decoration:none;box-sizing:border-box;cursor:pointer;white-space:nowrap}
+#gcDone .gn-line{background:#06c755;color:#fff;border:2px solid #049a41}
+#gcDone .gn-close{background:#fff;color:#0d2b5c;border:2px solid #0d2b5c}
+@media (max-height:600px){#gcDone .gn-c{max-width:64px}#gcDone .gn-row{margin:6px 0}#gcDone{padding:8px 12px 10px}}
+@media (max-height:440px){#gcDone{top:calc(env(safe-area-inset-top,0px) + 56px);padding:5px 8px;width:min(97vw,640px);display:flex;align-items:center;gap:8px}#gcDone .gn-head{order:2;flex:1 1 auto;min-width:0}#gcDone b{font-size:.84rem;white-space:nowrap}#gcDone .gn-sub{display:none}#gcDone .gn-row{order:1;margin:0;gap:4px;flex:0 0 auto}#gcDone .gn-c{flex:0 0 36px;max-width:36px}#gcDone .gn-c span{display:none}#gcDone .gn-btns{order:3;flex:0 0 auto;gap:6px}#gcDone .gn-btns>*{flex:0 0 auto;min-height:40px;padding:0 12px;font-size:.8rem}}
+#gcDex{position:fixed;inset:0;z-index:2000;background:rgba(8,16,40,.55);display:flex;align-items:flex-end;justify-content:center}
 #gcDex[hidden]{display:none}
 #gcDex .gd{background:#f4f1e6;width:min(100%,560px);max-height:88vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;box-shadow:0 -6px 24px rgba(0,0,0,.25)}
 #gcDex header{padding:14px 16px 8px;border-bottom:1px solid #ddd5ba}
@@ -691,12 +719,37 @@
       if (toTop) grid.scrollTop = 0;
     }
   }
+  let doneEl = null, doneTimer = null;
+  function doneHide() { clearTimeout(doneTimer); doneTimer = null; if (doneEl) doneEl.hidden = true; }
+  function doneShow() {   // きょうの 3枚が そろった：小さな 札（窓では ない。お米は 動かせる・時計も 止めない）
+    const v = todayDoneView(todayNow(), DONE_URL);
+    if (!v) return false;
+    if (!doneEl) {
+      doneEl = document.createElement('div'); doneEl.id = 'gcDone'; doneEl.setAttribute('aria-live', 'polite'); doneEl.hidden = true;
+      doneEl.addEventListener('click', e => {
+        const t = e.target.closest ? e.target.closest('.gn-close,.gn-line') : null;
+        if (!t) return;
+        if (t.classList.contains('gn-line') && window.nsgTrack) { try { window.nsgTrack('gotouchi_done_share', { to: 'line' }); } catch (er) { /* noop */ } }
+        doneHide();
+      });
+      document.body.appendChild(doneEl);
+    }
+    doneEl.innerHTML = `<div class="gn-head"><b>${esc(v.title)}</b><span class="gn-sub">${esc(v.sub)}</span></div>
+      <div class="gn-row">${v.files.map((f, i) => `<div class="gn-c"><img alt="" src="nishio-go/photodots-s/${esc(f.replace(/\.[^.]+$/, ''))}.webp" onerror="this.onerror=null;this.src='nishio-go/photodots/${esc(f)}'"/><span>${esc(v.names[i])}</span></div>`).join('')}</div>
+      <div class="gn-btns"><a class="gn-line" href="${esc(v.line)}" target="_blank" rel="noopener">LINE で おくる</a><button type="button" class="gn-close">とじる</button></div>`;
+    doneEl.hidden = false;
+    clearTimeout(doneTimer); doneTimer = setTimeout(doneHide, DONE_MS);
+    if (window.nsgTrack) { try { window.nsgTrack('gotouchi_done_show', { n: v.files.length }); } catch (e) { /* noop */ } }
+    return true;
+  }
+  window.nishioGotouchiCards.doneShow = doneShow;
+  window.nishioGotouchiCards.doneHide = doneHide;
   function openDex() { if (!dex) buildDex(); dex.hidden = false; detailFile = null; dexTab = ''; dexTheme = ''; dexLimit = ALBUM_PAGE; paintDex(true); const b = dex.querySelector('.gd-close'); if (b) b.focus(); }
   function closeDex() { if (dex) dex.hidden = true; }
   window.nishioGotouchiCards.open = openDex;
   window.nishioGotouchiCards.close = closeDex;
   window.nishioGotouchiCards.meishoOf = files => (files || []).filter(f => (cards || []).some(c => c.file === f && c.meisho));   // 確かめ用：名所カード だけ のこす
-  window.nishioGotouchiCards.state = () => ({ got: [...gotSet], tab: dexTab, theme: dexTheme, limit: dexLimit, today: today ? { day: today.day, files: today.files.slice() } : null, todayView: todayNow() });
+  window.nishioGotouchiCards.state = () => ({ got: [...gotSet], tab: dexTab, theme: dexTheme, limit: dexLimit, today: today ? { day: today.day, files: today.files.slice(), shown: !!today.shown } : null, todayView: todayNow() });
   document.addEventListener('DOMContentLoaded', () => {
     const b = document.getElementById('cardsOpen');
     if (b) b.addEventListener('click', openDex);

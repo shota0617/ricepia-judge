@@ -124,6 +124,14 @@ process.stdout.write(JSON.stringify({
     const ms = cards.find(c => c.meisho), non = cards.find(c => !c.meisho && !c.aerial);
     return { meisho: G.placeOfHits([non, ms]), meishoWant: ms.place, non: G.placeOfHits([non]), nonWant: G.coreOf(non.name), empty: G.placeOfHits([]), bad: G.placeOfHits(null), long: G.placeOfHits([{ name: 'あ'.repeat(90) }]).length };
   })(),
+  done: typeof G.todayDoneView !== 'function' ? null : (() => {
+    const items = [{ file: 'a_dot.png', name: '西尾城' }, { file: 'b_dot.png', name: '西尾駅 & 広場' }, { file: 'c_dot.png', name: '一色さかな村' }];
+    const v = G.todayDoneView({ items, n: 3, gotN: 3, done: true });
+    const u = new URL(v.line);
+    return { v, host: u.origin + u.pathname, url: u.searchParams.get('url'), text: u.searchParams.get('text'),
+      notDone: G.todayDoneView({ items, n: 3, gotN: 2, done: false }), none: G.todayDoneView(null), empty: G.todayDoneView({ items: [], n: 0, gotN: 0, done: true }),
+      delay: G.DONE_DELAY, ms: G.DONE_MS, showMs: G.SHOW_MS };
+  })(),
   show,
   today,
   names,

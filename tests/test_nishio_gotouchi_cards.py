@@ -276,3 +276,31 @@ def test_get_event_carries_the_place_name(result):
     assert p["empty"] == "" and p["bad"] == "" and p["long"] <= 40
     src = (ROOT / "nishio-go" / "gotouchi-cards.js").read_text(encoding="utf-8")
     assert "place: placeOfHits(hits.map(([, c]) => c))" in src
+
+
+def test_today_done_sheet_shows_three_cards_and_a_line_button(result):
+    # 店主 2026-12-06「主婦とか 女の人も やる ように」→「きょうの おさんぽ おわり」の 札（提案に「はい」）
+    d = result["done"]
+    assert d, "todayDoneView が 無い"
+    v = d["v"]
+    assert v["title"] == "🎉 きょうの おさんぽ おわり" and "また あした" in v["sub"]
+    assert v["files"] == ["a_dot.png", "b_dot.png", "c_dot.png"] and len(v["names"]) == 3
+    assert d["host"] == "https://social-plugins.line.me/lineit/share"
+    assert d["url"] == "https://go.ricepia.jp/nishio-go.html"
+    assert "西尾城" in d["text"] and "西尾駅 & 広場" in d["text"] and "3枚" in d["text"]
+    assert d["notDone"] is None and d["none"] is None and d["empty"] is None, "そろう 前・空では 出さない"
+    assert d["delay"] >= d["showMs"], "取った カードの 絵が 消えて から 出す"
+    assert d["ms"] >= 20000, "読む 時間を 縮めない"
+    for w in ("割引", "クーポン", "特典", "円"):
+        assert w not in v["title"] + v["sub"] + d["text"], "お店の 特典は 付けない"
+
+
+def test_today_done_sheet_never_stops_the_rice_and_shows_once_a_day():
+    src = (ROOT / "nishio-go" / "gotouchi-cards.js").read_text(encoding="utf-8")
+    i = src.index("function doneShow()")
+    body = src[i:src.index("window.nishioGotouchiCards.doneShow")]
+    assert "role=" not in body and "'role'" not in body, "窓（dialog）に しない：お米は 動かせる"
+    assert "tm.pause" not in body and "hold(" not in body
+    assert "if (tv && tv.done && today && !today.shown) { today.shown = true; saveState(); setTimeout(doneShow, DONE_DELAY); }" in src
+    assert "shown: !!t.shown" in src, "開き直しても その日は もう 出さない"
+    assert 'target="_blank" rel="noopener"' in body

@@ -107,6 +107,32 @@ const SIZES = (process.env.SIZES ? process.env.SIZES.split(',').map(x => x.split
       const floats3 = await page.evaluate(() => window.__ft.slice());
       assert.ok(floats3.some(t => /きょうの 3枚 そろった/.test(t)), tag + ' そろった：' + JSON.stringify(floats3));
       assert.ok(/きょう 3\/3/.test(await page.evaluate(() => document.getElementById('cardsName').textContent)));
+      // ⑤' 「きょうの おさんぽ おわり」の 札：1回 出る・画面の 中・3枚の 絵・LINE と とじる が 押せる 大きさ・お米は 動かせる（窓では ない）・とじると 消える
+      await page.waitForFunction(() => { const e = document.getElementById('gcDone'); return e && !e.hidden; }, null, { timeout: 10000 });
+      await page.waitForTimeout(600);
+      const dn = await page.evaluate(() => {
+        const e = document.getElementById('gcDone'), r = e.getBoundingClientRect(), bx = q => { const b = e.querySelector(q).getBoundingClientRect(); return { w: b.width, h: b.height, l: b.left, r: b.right, t: b.top, b: b.bottom }; };
+                return { box: [r.left, r.top, r.right, r.bottom], vw: innerWidth, vh: innerHeight, title: e.querySelector('b').textContent, imgs: [...e.querySelectorAll('img')].map(i => i.complete && i.naturalWidth > 0 && i.getBoundingClientRect().width >= 32),
+          line: bx('.gn-line'), close: bx('.gn-close'), href: e.querySelector('.gn-line').href, role: e.getAttribute('role'), wide: document.documentElement.scrollWidth > innerWidth + 1,
+          clip: e.scrollHeight > e.clientHeight + 1, rice: (() => { const P = window.nishioPixel, a = P.tileToClient(P.roll.x - 0.5, P.roll.y - 0.5), b = P.tileToClient(P.roll.x + 0.5, P.roll.y + 0.5); return [a.x, a.y, b.x, b.y]; })(), dialogs: document.querySelectorAll('[role="dialog"]:not([hidden])').length };
+      });
+      assert.ok(/きょうの おさんぽ おわり/.test(dn.title), tag + ' 題：' + dn.title);
+      assert.ok(dn.box[0] >= -0.5 && dn.box[1] >= -0.5 && dn.box[2] <= dn.vw + 0.5 && dn.box[3] <= dn.vh + 0.5 && !dn.wide && !dn.clip, tag + ' 札が はみ出す：' + JSON.stringify(dn));
+      assert.deepEqual(dn.imgs, [true, true, true], tag + ' 3枚の 絵');
+      for (const b of [dn.line, dn.close]) assert.ok(b.h >= 40 && b.w >= 64 && b.l >= dn.box[0] && b.r <= dn.box[2] && b.b <= dn.box[3], tag + ' 押す 所：' + JSON.stringify(dn));
+      assert.ok(dn.href.startsWith('https://social-plugins.line.me/lineit/share?url=https%3A%2F%2Fgo.ricepia.jp%2Fnishio-go.html&text='), dn.href);
+      assert.ok(dn.rice && (dn.box[3] <= dn.rice[1] || dn.box[1] >= dn.rice[3] || dn.box[0] >= dn.rice[2] || dn.box[2] <= dn.rice[0]), tag + ' 札が お米に かぶる：' + JSON.stringify(dn));
+      assert.equal(dn.role, null); assert.equal(dn.dialogs, 0, 'お米を 止める 窓を 出さない');
+      await shot('sheet');
+      const r0 = await page.evaluate(() => { const P = window.nishioPixel; return { x: P.roll.x, y: P.roll.y }; });
+      await page.keyboard.down('ArrowRight'); await page.waitForTimeout(700); await page.keyboard.up('ArrowRight');
+      await page.keyboard.down('ArrowDown'); await page.waitForTimeout(700); await page.keyboard.up('ArrowDown');
+      const r1 = await page.evaluate(() => { const P = window.nishioPixel; return { x: P.roll.x, y: P.roll.y }; });
+      assert.ok(Math.hypot(r1.x - r0.x, r1.y - r0.y) > 0.05, tag + ' 札が 出て いても お米は 動く：' + JSON.stringify([r0, r1]));
+      await tapSel('#gcDone .gn-close');
+      assert.equal(await page.evaluate(() => document.getElementById('gcDone').hidden), true, 'とじる で 消える');
+      assert.equal((await state()).today.shown, true);
+
       await page.evaluate(() => window.nishioGotouchiCards.open());
       assert.ok(/そろった/.test(await page.evaluate(() => document.querySelector('#gcDex .gd-today b').textContent)));
       await page.waitForTimeout(500); await shot('done');
@@ -115,6 +141,7 @@ const SIZES = (process.env.SIZES ? process.env.SIZES.split(',').map(x => x.split
       await page.reload(); await picked(); await page.waitForTimeout(2500);
       s = await state();
       assert.deepEqual(s.today.files, files0, '開き直しても 同じ 3枚'); assert.equal(s.todayView.done, true);
+      assert.ok(await page.evaluate(() => { const e = document.getElementById('gcDone'); return !e || e.hidden; }), '開き直した あと は もう 出さない');
 
       // ⑦ きのうの 記録 → えらび直す（あつめた カードは えらばない）
       await page.evaluate(() => { const v = JSON.parse(localStorage.getItem('nsg_gotouchi')); v.today.day -= 1; localStorage.setItem('nsg_gotouchi', JSON.stringify(v)); });

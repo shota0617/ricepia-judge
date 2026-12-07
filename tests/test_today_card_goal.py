@@ -52,6 +52,11 @@ class TodayCardGoal(unittest.TestCase):
         self.assertEqual(r['alts'][0], 's0', 'もとの 行き先は ほかの 候補に のこす')
         self.assertIn('カード', r['why'])
 
+    def test_same_name_spot_first(self):
+        i = GAME.index('function todayGoal(')
+        body = GAME[i:GAME.index('\n}\n', i)]
+        self.assertIn('same(b) - same(a) || dist(t, a) - dist(t, b)', body, '名前が カードの 場所と 同じ 名所を 先に')
+
     def test_first_goal_is_unchanged(self):
         r = run(0, [[150, 'f'], [810, 's']], [[800]])
         self.assertEqual((r['id'], r['card']), ('s0', ''), 'はじめての ゴールは 120〜200m の 名所の まま')
@@ -81,8 +86,24 @@ class TodayCardGoal(unittest.TestCase):
     def test_addon_gives_targets_and_takes(self):
         self.assertIn('window.nishioGotouchiCards.todayTargets = () => {', ADDON)
         self.assertIn('window.nishioGotouchiCards.take = file => {', ADDON)
+        self.assertIn("const goalFile = () => window.nishioGotouchiCards.goal || '';", ADDON, '印の 大きさで 読む 名前が ある（無いと 重ね描きが 止まる）')
+        self.assertIn("window.nishioGotouchiCards.goal = (g && g.card) || '';", GAME)
         self.assertIn('if (d2 <= COLLECT_R2 || c.file === take) hits.push([d2, c]);', ADDON)
-        self.assertIn('if (!c || !c.tile || gotSet.has(f)) continue;', ADDON, 'もう 取った カードは 行き先に 出さない')
+
+    def test_addon_targets_run(self):
+        # 部品の 実コードを 動かす（前は 中で 無い 名前を 読んで 止まり、行き先が 決まらなく なった）
+        code = '''
+const window = { addEventListener() {}, matchMedia: () => ({ matches: false }) }, document = { readyState: 'loading', addEventListener() {}, createElement: () => ({ style: {}, classList: { add() {} }, setAttribute() {}, appendChild() {} }), head: { appendChild() {} }, body: { appendChild() {} }, getElementById: () => null, querySelector: () => null };
+const localStorage = { getItem: () => null, setItem() {} }, requestAnimationFrame = () => 0, fetch = () => new Promise(() => {});
+%s
+const f = window.nishioGotouchiCards.todayTargetsOf, ll = (x, y) => ({ lat: y, lng: x });
+const cards = [{ file: 'a', place: 'A', disp: 'エー', tile: { x: 1, y: 2 }, dx: 0.5, dy: 0 }, { file: 'b', place: 'B', disp: 'ビー' }, { file: 'c', place: 'C', disp: 'シー', tile: { x: 5, y: 6 }, dx: 0, dy: 0 }];
+console.log(JSON.stringify([f(cards, ['c'], { day: 7, files: ['a', 'b', 'c'] }, 7, ll), f(cards, [], { day: 6, files: ['a'] }, 7, ll), f(cards, [], null, 7, ll), f(cards, [], { day: 7, files: ['a'] }, 7, null)]));
+''' % ADDON
+        r = json.loads(subprocess.run(['node', '-e', code], capture_output=True, text=True, check=True).stdout)
+        self.assertEqual(r[0], [{'file': 'a', 'place': 'A', 'name': 'エー', 'lat': 2, 'lng': 1.5}], '置かれて いない b・もう 取った c は 出さない')
+        self.assertEqual(r[1:], [[], [], []], '日が 変わった・きょうの 3枚が 無い・地図が まだ')
+        self.assertIn('try { list = GC.todayTargets() || []; } catch (e) {', GAME, '部品で 失敗しても 行き先は 決める')
 
 
 if __name__ == '__main__':

@@ -309,6 +309,18 @@
     if (!dx && !dy) return '';
     return ['東', '南東', '南', '南西', '西', '北西', '北', '北東'][((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8];
   }
+  // きょうの 3枚の うち まだの カードの 場所（行き先に する。toLatLng：マス → 緯度経度）。置かれて いない・もう 取った・日が 変わった ものは 出さない
+  function todayTargetsOf(cards, got, today, day, toLatLng) {
+    if (!today || today.day !== day || !Array.isArray(today.files) || typeof toLatLng !== 'function') return [];
+    const have = new Set(got || []), out = [];
+    for (const f of today.files) {
+      const c = (cards || []).find(x => x.file === f);
+      if (!c || !c.tile || have.has(f)) continue;
+      const ll = toLatLng(c.tile.x + (c.dx || 0), c.tile.y + (c.dy || 0));
+      if (ll && isFinite(ll.lat) && isFinite(ll.lng)) out.push({ file: f, place: c.place || '', name: c.disp || c.place || '', lat: ll.lat, lng: ll.lng });
+    }
+    return out;
+  }
   // today＝{ day, files }。日が 変わって いたら 空（えらび直す）。from が あれば まだの カードに「北へ やく 80m」を つける
   function todayView(cards, got, today, day, from) {
     const none = { items: [], n: 0, gotN: 0, done: false };
@@ -347,7 +359,7 @@
     return { alpha, rise: Math.min(1, age / SHOW_MS), scale: 0.6 + 0.4 * k * (2 - k) };
   }
 
-  window.nishioGotouchiCards = { showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
+  window.nishioGotouchiCards = { showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
 
   /* ===== 記録（この端末だけ） ===== */
   const KEY = 'nsg_gotouchi';
@@ -508,18 +520,10 @@
     // 着いたら take で 取る（行き先の 着いた 範囲は カードを 取る 円より 広い ので、着いた のに 取れない ことが 無い ように）
     window.nishioGotouchiCards.todayTargets = () => {
       const P = window.nishioPixel;
-      if (!today || !P || typeof P.toLatLng !== 'function') return [];
-      const out = [];
-      for (const f of today.files) {
-        const c = byFile.get(f);
-        if (!c || !c.tile || gotSet.has(f)) continue;
-        const ll = P.toLatLng(c.tile.x + c.dx, c.tile.y + c.dy);
-        if (ll && isFinite(ll.lat) && isFinite(ll.lng)) out.push({ file: f, place: c.place || '', name: c.disp, lat: ll.lat, lng: ll.lng });
-      }
-      return out;
+      return P && typeof P.toLatLng === 'function' ? todayTargetsOf(cards, [...gotSet], today, jstDay(), (x, y) => P.toLatLng(x, y)) : [];
     };
     window.nishioGotouchiCards.take = file => {
-      const P = window.nishioPixel, c = byFile.get(file);
+      const P = window.nishioPixel, c = (cards || []).find(x => x.file === file);
       if (!P || !P.roll || !c || !c.tile || gotSet.has(file)) return false;
       collect(P, file);
       return gotSet.has(file);

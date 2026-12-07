@@ -1930,10 +1930,12 @@ function todayGoal(g, from) {
   if (!g || !me || n < 1 || !GC || typeof GC.todayTargets !== 'function') return g;
   const noPath = new Set(mzNoPathIds()), hi = n === 1 ? SECOND_FAR : TODAY_GOAL_MAX;
   let best = null;
-  for (const t of GC.todayTargets()) {
-    const d = dist(me, t);
+  let list = [];
+  try { list = GC.todayTargets() || []; } catch (e) { /* カードの 部品で 失敗しても 行き先は 決める */ }
+  for (const t of list) {
+    const d = dist(me, t), same = x => (t.place && (x.name.includes(t.place) || t.place.includes(x.name)) ? 1 : 0);
     if (todayTried.has(t.file) || d < TODAY_GOAL_MIN || d > hi || (best && d >= best.d)) continue;
-    const s = spots.filter(x => !noPath.has(x.id) && !ISLAND_SPOTS.has(x.id.slice(2)) && dist(t, x) <= TODAY_GOAL_SPOT).sort((a, b) => dist(t, a) - dist(t, b))[0];
+    const s = spots.filter(x => !noPath.has(x.id) && !ISLAND_SPOTS.has(x.id.slice(2)) && dist(t, x) <= TODAY_GOAL_SPOT).sort((a, b) => same(b) - same(a) || dist(t, a) - dist(t, b))[0];   // 名前が カードの 場所と 同じ 名所を 先に（西尾駅の カード → 「名鉄 西尾駅」。駅前広場 では なく）
     if (s) best = { d, t, s };
   }
   if (!best) return g;

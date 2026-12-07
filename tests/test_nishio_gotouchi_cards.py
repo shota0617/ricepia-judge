@@ -304,3 +304,39 @@ def test_today_done_sheet_never_stops_the_rice_and_shows_once_a_day():
     assert "if (tv && tv.done && today && !today.shown) { today.shown = true; saveState(); setTimeout(doneShow, DONE_DELAY); }" in src
     assert "shown: !!t.shown" in src, "開き直しても その日は もう 出さない"
     assert 'target="_blank" rel="noopener"' in body
+
+
+def test_card_photo_credit_is_shown_and_safe(result):
+    # 店主 2026-12-07「写真の 著作権関係を チェックして」「セキュリティにも 気を つけて」
+    k = result["credit"]
+    assert k, "creditOf が 無い"
+    assert k["sa"]["ok"] and "CC BY-SA 4.0" in k["sa"]["text"] and k["sa"]["sa"] is True and k["sa"]["href"].startswith("https://")
+    assert k["cc0"]["ok"] and k["cc0"]["sa"] is False
+    assert "国土地理院" in k["gsi"]["text"]
+    assert k["needShown"] is True, "CC BY 系は 作者（または もとの ページ）と ライセンスを 出す"
+    assert k["noLic"] == 2 and k["okN"] >= 2470 and k["linkN"] >= 2470
+    assert all("もとの ページに 記載" in t for t in k["noArtist"]), k["noArtist"]
+    # 台帳の 文字が 悪くても：リンクに しない・制御文字を 落とす（< > は 出す 側で esc）
+    assert k["evil"]["href"] == "" and "\u0000" not in k["evil"]["text"] and "\n" not in k["evil"]["text"]
+    assert k["none"]["ok"] is False and k["nolic"]["ok"] is False and k["nolic"]["text"] == "", "ライセンスが 無い 写真は 出す 文が 無い"
+    assert k["src"] == ["https://commons.wikimedia.org/wiki/File:a.jpg"] + [""] * 10, k["src"]
+    src = (ROOT / "nishio-go" / "gotouchi-cards.js").read_text(encoding="utf-8")
+    i = src.index("function creditHTML(c)")
+    body = src[i:src.index("function cardBackHTML(c)")]
+    assert "${esc(k.text)}" in body and 'href="${esc(k.href)}"' in body and 'rel="noopener noreferrer"' in body
+    assert "${k.text}" not in body and "${c." not in body, "台帳の 文字を esc なしで 入れない"
+    assert "${has ? creditHTML(c) : ''}" in src, "あつめた カード（絵が 見える とき）に 出す"
+
+
+def test_photodot_credits_page_lists_every_licensed_photo():
+    import json, subprocess, sys
+    items = json.loads((ROOT / "nishio-go" / "photodots.json").read_text(encoding="utf-8"))
+    page = (ROOT / "nishio-go" / "photodot-credits.html").read_text(encoding="utf-8")
+    licensed = [it for it in items if it.get("license")]
+    assert page.count("<li>") == len(licensed), "ライセンスの ある 写真は ぜんぶ 載せる"
+    assert subprocess.run([sys.executable, str(ROOT / "tools" / "make-photodot-credits.py"), "--check"], capture_output=True).returncode == 0, "台帳を 変えたら ページも 作りなおす"
+    assert "<script" not in page.lower() and "javascript:" not in page.lower() and not __import__("re").search(r"<[^>]*\son\w+\s*=", page), "動く ものを 入れない"
+    hrefs = set(__import__("re").findall(r'href="([^"]+)"', page))
+    assert all(h.startswith("https://") or h == "../nishio-go.html" for h in hrefs)
+    html = (ROOT / "nishio-go.html").read_text(encoding="utf-8")
+    assert 'href="nishio-go/photodot-credits.html"' in html, "せっていの 出典から 行ける"

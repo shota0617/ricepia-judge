@@ -7423,6 +7423,9 @@ function tapDemoTick() {
     return;
   }
   tapDemo.world = false;
+
+
+  if (ok && typeof holdS === 'object' && holdS.on) { tapDemo.at = now; tapDemoHide(); return; }
   if (!ok) { tapDemoHide(); return; }
   mkEls();
   const sp = tapDemoSpot(path, first);

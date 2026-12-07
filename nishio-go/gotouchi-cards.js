@@ -562,6 +562,7 @@
   /* ===== アルバム（せっていの 🃏 ご当地カード から開く。任意に開く画面） ===== */
   const css = document.createElement('style');
   css.textContent = `#gcDone{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 60px);transform:translateX(-50%);z-index:1500;width:min(92vw,400px);box-sizing:border-box;background:#f4f1e4;color:#1d2a1d;border:3px solid #0d2b5c;border-radius:16px;box-shadow:0 0 0 2px #f5c81e,0 8px 22px rgba(0,0,0,.35);padding:10px 12px 12px;font-family:inherit}
+#gcDone.gn-low{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 76px)}
 #gcDone[hidden]{display:none}
 #gcDone b{display:block;font-size:1.05rem;line-height:1.3;text-align:center}
 #gcDone .gn-sub{font-size:.82rem;color:#5a5340;text-align:center;margin-top:2px}
@@ -573,7 +574,7 @@
 #gcDone .gn-btns>*{flex:1 1 0;min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:999px;font:inherit;font-weight:700;font-size:.9rem;text-decoration:none;box-sizing:border-box;cursor:pointer;white-space:nowrap}
 #gcDone .gn-line{background:#06c755;color:#fff;border:2px solid #049a41}
 #gcDone .gn-close{background:#fff;color:#0d2b5c;border:2px solid #0d2b5c}
-@media (max-height:600px){#gcDone .gn-c{max-width:64px}#gcDone .gn-row{margin:6px 0}#gcDone{padding:8px 12px 10px}}
+@media (max-height:600px){#gcDone{padding:6px 10px 8px}#gcDone b{font-size:.95rem}#gcDone .gn-sub{display:none}#gcDone .gn-row{margin:4px 0 6px;gap:6px}#gcDone .gn-c{flex:0 0 44px;max-width:44px}#gcDone .gn-c span{display:none}}
 @media (max-height:440px){#gcDone{top:calc(env(safe-area-inset-top,0px) + 56px);padding:5px 8px;width:min(97vw,640px);display:flex;align-items:center;gap:8px}#gcDone .gn-head{order:2;flex:1 1 auto;min-width:0}#gcDone b{font-size:.84rem;white-space:nowrap}#gcDone .gn-sub{display:none}#gcDone .gn-row{order:1;margin:0;gap:4px;flex:0 0 auto}#gcDone .gn-c{flex:0 0 36px;max-width:36px}#gcDone .gn-c span{display:none}#gcDone .gn-btns{order:3;flex:0 0 auto;gap:6px}#gcDone .gn-btns>*{flex:0 0 auto;min-height:40px;padding:0 12px;font-size:.8rem}}
 #gcDex{position:fixed;inset:0;z-index:2000;background:rgba(8,16,40,.55);display:flex;align-items:flex-end;justify-content:center}
 #gcDex[hidden]{display:none}
@@ -782,7 +783,15 @@
     doneEl.innerHTML = `<div class="gn-head"><b>${esc(v.title)}</b><span class="gn-sub">${esc(v.sub)}</span></div>
       <div class="gn-row">${v.files.map((f, i) => `<div class="gn-c"><img alt="" src="nishio-go/photodots-s/${esc(f.replace(/\.[^.]+$/, ''))}.webp" onerror="this.onerror=null;this.src='nishio-go/photodots/${esc(f)}'"/><span>${esc(v.names[i])}</span></div>`).join('')}</div>
       <div class="gn-btns"><a class="gn-line" href="${esc(v.line)}" target="_blank" rel="noopener">LINE で おくる</a><button type="button" class="gn-close">とじる</button></div>`;
+    doneEl.classList.remove('gn-low');
     doneEl.hidden = false;
+    try {   // お米に かぶる ときは 下へ（お米が 画面の 上寄りに いる とき・よこ向き）
+      const P = window.nishioPixel, r = P && P.roll, b = doneEl.getBoundingClientRect();
+      if (r && r.x != null && P.tileToClient) {
+        const a0 = P.tileToClient(r.x - 1, r.y - 1), a1 = P.tileToClient(r.x + 1, r.y + 1);
+        if (!(b.bottom <= a0.y || b.top >= a1.y || b.right <= a0.x || b.left >= a1.x)) doneEl.classList.add('gn-low');
+      }
+    } catch (e) { /* 置き場が 決められなくても 出す */ }
     clearTimeout(doneTimer); doneTimer = setTimeout(doneHide, DONE_MS);
     if (window.nsgTrack) { try { window.nsgTrack('gotouchi_done_show', { n: v.files.length }); } catch (e) { /* noop */ } }
     return true;

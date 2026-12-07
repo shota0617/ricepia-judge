@@ -479,14 +479,14 @@
         ctx.globalAlpha = 1;
       });
     }
-    function collect(P) {
+    function collect(P, take) {   // take：行き先に 着いた とき に 取る カード（お米が 円の 中に 入って いなくても 取る）
       const roll = P.roll;
       const hits = [];
       for (const c of cards) {
         if (gotSet.has(c.file) || !c.tile) continue;
         const dx = c.tile.x + c.dx - roll.x, dy = c.tile.y + c.dy - roll.y;
         const d2 = dx * dx + dy * dy;
-        if (d2 <= COLLECT_R2) hits.push([d2, c]);
+        if (d2 <= COLLECT_R2 || c.file === take) hits.push([d2, c]);
       }
       if (!hits.length) return;
       hits.sort((a, b) => a[0] - b[0]);
@@ -504,6 +504,27 @@
       if (tv && tv.done && today && !today.shown) { today.shown = true; saveState(); setTimeout(doneShow, DONE_DELAY); }   // きょうの おさんぽ おわり：その日 1回 だけ
       if (window.nsgTrack) { try { window.nsgTrack('gotouchi_get', { n: hits.length, total: gotSet.size, meisho: hits.filter(([, c]) => c.meisho).length, place: placeOfHits(hits.map(([, c]) => c)) }); } catch (e) { /* noop */ } }
     }
+    // きょうの 3枚を 行き先に する（店主 2026-12-07「カード形式で ゲームに 配置する」）：まだの カードの 場所を 本体（game.js の todayGoal）へ 渡す。
+    // 着いたら take で 取る（行き先の 着いた 範囲は カードを 取る 円より 広い ので、着いた のに 取れない ことが 無い ように）
+    window.nishioGotouchiCards.todayTargets = () => {
+      const P = window.nishioPixel;
+      if (!today || !P || typeof P.toLatLng !== 'function') return [];
+      const out = [];
+      for (const f of today.files) {
+        const c = byFile.get(f);
+        if (!c || !c.tile || gotSet.has(f)) continue;
+        const ll = P.toLatLng(c.tile.x + c.dx, c.tile.y + c.dy);
+        if (ll && isFinite(ll.lat) && isFinite(ll.lng)) out.push({ file: f, place: c.place || '', name: c.disp, lat: ll.lat, lng: ll.lng });
+      }
+      return out;
+    };
+    window.nishioGotouchiCards.take = file => {
+      const P = window.nishioPixel, c = byFile.get(file);
+      if (!P || !P.roll || !c || !c.tile || gotSet.has(file)) return false;
+      collect(P, file);
+      return gotSet.has(file);
+    };
+    const goalFile = () => window.nishioGotouchiCards.goal || '';   // 本体（game.js の checkGuide）が 書く：いま 向かって いる きょうの カード
     function frame() {
       requestAnimationFrame(frame);
       try {
@@ -540,7 +561,8 @@
           if (!im.complete || !im.naturalWidth) continue;
           const q = P.tileToClient(c.tile.x + c.dx - 0.5, c.tile.y + c.dy - 0.5);
           const cx = (q.x - r.left) * kx, cy = (q.y - r.top) * ky;
-          const w = T * (star ? 1.9 : 1.5) * kx, h = w * 1.32;
+          const goal = star && c.file === goalFile();   // いま 向かって いる きょうの カードは さらに 大きく
+          const w = T * (goal ? 2.6 : star ? 1.9 : 1.5) * kx, h = w * 1.32;
           if (cx < -w || cx > cv.width + w || cy < -h || cy > cv.height + h) continue;
           const x0 = cx - w / 2, y0 = cy - h;
           ctx.fillStyle = 'rgba(0,0,0,0.25)';

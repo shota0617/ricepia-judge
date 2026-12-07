@@ -175,6 +175,24 @@
     ];
   }
 
+  /* ===== 写真の 作者・ライセンス（純粋関数。店主指示 2026-12-07「写真の 著作権関係を チェックして」「セキュリティにも 気を つけて」） ===== */
+  // CC BY 系の 写真は、作者と ライセンスを 見える 所に 出す のが 使う 条件（CC BY-SA は 加工した ドット絵も 同じ ライセンス）。国の データは 出典を 出す。
+  // 台帳の 文字は そのまま 画面に 流しこまない：文字は esc して 出す・リンクは https で、決まった サイトの とき だけ（ほかは リンクに しない）
+  const CREDIT_HOSTS = ['commons.wikimedia.org', 'cyberjapandata.gsi.go.jp', 'openphoto.app', 'www.flickr.com', 'www.cbr.mlit.go.jp', 'dl.ndl.go.jp', 'www.mikawa.pa.cbr.mlit.go.jp',
+    'www.inaturalist.org', 'panoramax.osm.tw', 'chubu.env.go.jp', 'www.kaiho.mlit.go.jp', 'nlftp.mlit.go.jp', 'www.mlit.go.jp'];
+  const CREDIT_PAGE = 'nishio-go/photodot-credits.html';
+  function safeSource(u) {
+    if (typeof u !== 'string' || u.length > 600 || /[\s<>"'`\\]/.test(u)) return '';
+    const m = /^https:\/\/([a-z0-9.-]+)\/[^\s]*$/.exec(u);
+    return m && CREDIT_HOSTS.includes(m[1]) ? u : '';
+  }
+  function creditOf(card) {
+    const c = card || {}, clean = v => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f\u00a0]+/g, ' ').replace(/\s+/g, ' ').trim();
+    const lic = clean(c.license).slice(0, 40), href = safeSource(c.source), who = clean(c.artist).slice(0, 60) || (href ? 'もとの ページに 記載' : '');
+    if (!lic) return { text: '', href: '', sa: false, ok: false };   // ライセンスが 分からない 写真：出す 文が 無い（絵も 出さない 側で 止める）
+    return { text: '写真：' + (who || '作者 不明') + '（' + lic + '）', href, sa: /^CC BY-SA/.test(lic), ok: true };
+  }
+
   /* ===== アルバムの 見せ方（純粋関数。店主指示 2026-12-05「アルバムにして ゲットした カードを 収集できる ように」） ===== */
   // 前は 登録の 全件（2千枚 以上）を 番号順に 1つの 表で 出して いて、あつめた カードが「？」の 中に うもれて いた。
   // ・tab 'got'：あつめた カード だけ。新しく あつめた 順（got は あつめた 順の ファイル名）
@@ -309,7 +327,7 @@
     return { alpha, rise: Math.min(1, age / SHOW_MS), scale: 0.6 + 0.4 * k * (2 - k) };
   }
 
-  window.nishioGotouchiCards = { showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, todayPick, todayView, dirLabel, placeOfHits, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
+  window.nishioGotouchiCards = { showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, todayPick, todayView, dirLabel, placeOfHits, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
 
   /* ===== 記録（この端末だけ） ===== */
   const KEY = 'nsg_gotouchi';
@@ -573,6 +591,8 @@
 #gcDex .gd-cell .gc-no{font-size:.68rem;color:#6a6250;margin-top:3px;text-align:center}
 #gcDex .gd-detail{overflow:auto;padding:10px 16px 18px;display:flex;flex-direction:column;align-items:center;gap:10px}
 #gcDex .gd-detail[hidden]{display:none}
+#gcDex .gd-credit{flex:1 0 100%;margin:0;font-size:.68rem;line-height:1.5;color:#5a5340;text-align:center;overflow-wrap:anywhere;max-width:100%}
+#gcDex .gd-credit a{color:#1d5fb8}
 #gcDex .gd-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;position:sticky;bottom:-18px;width:100%;padding:8px 0 18px;margin-bottom:-18px;background:#f4f1e6}
 #gcDex button.gd-btn{border:2px solid #0d2b5c;background:#fff;color:#0d2b5c;border-radius:999px;padding:6px 14px;font:inherit;font-size:.85rem;cursor:pointer;min-height:40px}
 #gcDex button.gd-btn.on{background:#0d2b5c;color:#fff}
@@ -636,6 +656,11 @@
     return `<div class="gc-card"><div class="gc-furi">${esc(furi)}</div><div class="gc-name">${esc(c.disp)}</div><div class="gc-code">${esc(THEME_OF[c.theme].code)}</div>
       <div class="gc-photo"><img alt="" src="nishio-go/photodots-s/${esc(c.file.replace(/\.[^.]+$/, ''))}.webp" onerror="this.onerror=null;this.src='nishio-go/photodots/${esc(c.file)}'"/></div>
       <div class="gc-mark">${esc(THEME_OF[c.theme].label)}</div><div class="gc-ver">Ver1.0(2026.12)</div><div class="gc-num">${esc(c.noLabel)}</div></div>`;
+  }
+  function creditHTML(c) {   // カードの 下に 1行：写真の 作者（ライセンス）・もとの 写真・一覧。文字は ぜんぶ esc・リンクは safeSource を 通った もの だけ
+    const k = creditOf(c);
+    if (!k.ok) return '';
+    return `<p class="gd-credit">${esc(k.text)}${k.href ? ` <a href="${esc(k.href)}" target="_blank" rel="noopener noreferrer">もとの 写真</a>` : ''}<br/>ドット絵に 加工${k.sa ? '（ドット絵も 同じ ライセンス）' : ''}・<a href="${esc(CREDIT_PAGE)}" target="_blank" rel="noopener">写真の 一覧</a></p>`;
   }
   function cardBackHTML(c) {
     const rows = cardBackFields(c).map(([k, v]) => `<div><span class="k">${esc(k)}</span>${esc(v)}</div>`).join('');
@@ -703,7 +728,7 @@
       det.innerHTML = `<button type="button" class="gd-face gd-flip"${has ? ' aria-label="カードを 裏がえす"' : ' disabled aria-label="まだ あつめて いない カード"'}>${has ? (detailBack ? cardBackHTML(c) : cardFrontHTML(c, false)) : cardFrontHTML(c, true)}</button>
         <div class="gd-actions"><button type="button" class="gd-btn gd-back">← もどる</button>
         ${has ? '<button type="button" class="gd-btn gd-flip">' + (detailBack ? '表を 見る' : '裏を 見る') + '</button>' : ''}
-        </div>`;
+        ${has ? creditHTML(c) : ''}</div>`;
     } else {
       det.hidden = true; grid.style.display = ''; themesEl.hidden = !cards;
       dex.classList.remove('gd-in-detail');

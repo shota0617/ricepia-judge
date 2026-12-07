@@ -511,8 +511,9 @@
   }
 
   // 取った カードを 出す 場所（純粋関数）：お米の 上 → 下 → 横 の 順で、地図の 中（top〜bottom。下の 案内は bottom の 外）に 入る 所。お米に かぶせない
-  const POP_OUT = 420, POP_RIB = 30, POP_GAP = 44;
-  function getPopPlace(vw, top, bottom, rice, n) {
+  const POP_OUT = 420, POP_RIB = 30, POP_GAP0 = 44;
+  function getPopPlace(vw, top, bottom, rice, n, gap) {
+    const POP_GAP = Math.max(POP_GAP0, gap || 0);   // お米の まん中から カードの ふち まで（大きな 画面では お米も 大きい）
     const ratio = 1 + 0.42 * (Math.max(1, Math.min(3, n)) - 1), cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
     const w0 = Math.min(132, vw * 0.34, (bottom - top - POP_RIB) * 5 / 7);
     const up = rice.y - POP_GAP - top, dn = bottom - rice.y - POP_GAP, rt = vw - 8 - (rice.x + POP_GAP + 16), lf = rice.x - POP_GAP - 16 - 8;
@@ -619,19 +620,27 @@
     // さわれない（pointer-events:none）・流れ・時間・音は 変えない。「動きを へらす」設定 では こさ だけ（出て いる 長さは 同じ）
     let pop = null;
     let popTimer = 0;
-    function popCards(P, list) {
+    let popList = [], popAt = -1e9;
+    function popCards(P, list0) {
       try {
+        // つづけて 取った とき（前の カードが まだ 出て いる 間）は、前の カードも のこして ならべる（新しい のが 上。3枚 まで）
+        const nowT = performance.now(), fresh = new Set(list0.map(c => c.file));
+        const list = [...list0, ...(nowT - popAt < SHOW_MS ? popList.filter(c => !fresh.has(c.file)) : [])].slice(0, SHOW_MAX);
+        popList = list; popAt = nowT;
         if (!pop) { pop = document.createElement('div'); pop.id = 'gcGet'; pop.setAttribute('aria-hidden', 'true'); document.body.appendChild(pop); }
         clearTimeout(popTimer);
         const vw = window.innerWidth, vh = window.innerHeight, n = list.length;
         const mr = cv.getBoundingClientRect();
-        const place = getPopPlace(vw, mr.top + 4, mr.bottom - 64, P.tileToClient(P.roll.x - 0.5, P.roll.y - 0.5), n);
+        const rb = P.riceBox, k = cv.width / (mr.width || 1);
+        const rice = rb ? { x: mr.left + (rb[0] + rb[2]) / 2 / k, y: mr.top + (rb[1] + rb[3]) / 2 / k } : P.tileToClient(P.roll.x - 0.5, P.roll.y - 0.5);
+        const ge = document.getElementById('guide'), gr = ge && !ge.hidden ? ge.getBoundingClientRect() : null;   // 下の 案内（出て いる とき は その 上 まで）
+        const place = getPopPlace(vw, mr.top + 4, Math.min(mr.bottom - 64, gr && gr.height ? gr.top - 20 : Infinity), rice, n, rb ? Math.max(rb[2] - rb[0], rb[3] - rb[1]) / 2 / k + 14 : 0);
         const tab = document.querySelector('[data-tab="settings"]'), tr = tab && tab.getBoundingClientRect();
         const to = tr && tr.width ? [tr.left + tr.width / 2 - (place.left + place.fanW / 2), tr.top + tr.height / 2 - (place.top + place.h / 2)] : [0, vh * 0.3];
         pop.className = calm ? 'calm' : '';
-        pop.style.cssText = `left:${place.left}px;top:${place.top}px;width:${place.fanW}px;height:${place.h}px;--w:${place.w}px;--tx:${to[0]}px;--ty:${to[1]}px;--ms:${SHOW_MS}ms`;
+        pop.style.cssText = `left:${place.left}px;top:${place.top}px;width:${place.fanW}px;height:${place.h}px;--w:${place.w}px;--k:${(place.w / 132).toFixed(3)};--tx:${to[0]}px;--ty:${to[1]}px;--ms:${SHOW_MS}ms`;
         // 近い 1枚（list[0]）を まん中の いちばん 上に。字は cardFrontHTML（ぜんぶ esc）
-        pop.innerHTML = '<div class="gg-ray"></div><div class="gg-fan">' + list.map((c, i) => `<div class="gg-c gg-${n}-${i}">${cardFrontHTML(c)}</div>`).reverse().join('') + '</div><div class="gg-rib">カード GET！' + (n > 1 ? ' ×' + n : '') + '</div>';
+        pop.innerHTML = '<div class="gg-ray"></div><div class="gg-fan">' + list.map((c, i) => `<div class="gg-c gg-${n}-${i}${fresh.has(c.file) ? '' : ' gg-old'}">${cardFrontHTML(c)}</div>`).reverse().join('') + '</div><div class="gg-rib">カード GET！' + (n > 1 ? ' ×' + n : '') + '</div>';
         void pop.offsetWidth; pop.classList.add('on');
         popTimer = setTimeout(() => { pop.classList.remove('on'); pop.innerHTML = ''; }, SHOW_MS + POP_OUT);
       } catch (e) { /* 出せなくても 取る ことは 止めない */ }
@@ -866,11 +875,12 @@
 #gcGet.on{opacity:1;animation:ggAll calc(var(--ms) + 420ms) linear both}
 #gcGet .gg-fan{position:absolute;left:0;top:30px;right:0;bottom:0}
 #gcGet .gg-c{position:absolute;left:50%;top:0;width:var(--w);margin-left:calc(var(--w) / -2);transform-origin:50% 90%}
-#gcGet .gg-c .gc-card{box-shadow:0 0 0 1px #b9a978,0 8px 20px rgba(0,0,0,.45)}
+#gcGet .gg-c .gc-card{width:132px;zoom:var(--k);box-shadow:0 0 0 1px #b9a978,0 8px 20px rgba(0,0,0,.45)}
 #gcGet.on .gg-c{animation:ggIn .42s cubic-bezier(.2,1.5,.4,1) both}
 #gcGet .gg-2-0{left:calc(50% - var(--w) * .21);rotate:-5deg}#gcGet .gg-2-1{left:calc(50% + var(--w) * .21);rotate:7deg}
 #gcGet .gg-3-0{rotate:0deg}#gcGet .gg-3-1{left:calc(50% - var(--w) * .42);rotate:-9deg}#gcGet .gg-3-2{left:calc(50% + var(--w) * .42);rotate:9deg}
 #gcGet .gg-c:nth-last-child(2){animation-delay:.07s}#gcGet .gg-c:nth-last-child(3){animation-delay:.14s}
+#gcGet.on .gg-c.gg-old{animation:none}
 #gcGet .gg-rib{position:absolute;left:50%;top:0;transform:translateX(-50%);white-space:nowrap;background:#f5c81e;color:#0d2b5c;font-weight:800;font-size:.86rem;line-height:1;padding:6px 12px;border-radius:999px;border:2px solid #0d2b5c;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 #gcGet.on .gg-rib{animation:ggRib .5s cubic-bezier(.2,1.6,.4,1) both}
 #gcGet .gg-ray{position:absolute;left:50%;top:55%;width:calc(var(--w) * 2.6);height:calc(var(--w) * 2.6);margin:calc(var(--w) * -1.3) 0 0 calc(var(--w) * -1.3);border-radius:50%;background:repeating-conic-gradient(rgba(255,240,170,.55) 0 9deg,transparent 9deg 24deg);-webkit-mask:radial-gradient(circle,#000 25%,transparent 68%);mask:radial-gradient(circle,#000 25%,transparent 68%)}

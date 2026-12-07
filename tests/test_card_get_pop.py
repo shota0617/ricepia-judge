@@ -31,13 +31,17 @@ class CardGetPop(unittest.TestCase):
                 self.assertTrue(p['top'] >= top and p['top'] + p['h'] <= bottom, tag)
                 clear = p['top'] + p['h'] <= ry - 24 or p['top'] >= ry + 24 or p['left'] >= rx + 24 or p['left'] + p['fanW'] <= rx - 24
                 self.assertTrue(clear, 'お米に かぶる ' + tag)
+        # 大きな 画面：お米も 大きい（半分 47px）。その ぶん はなす
+        p = run('G.getPopPlace(820, 56, 1050, { x: 410, y: 455 }, 3, 61)')
+        self.assertTrue(p['top'] + p['h'] <= 455 - 61 or p['top'] >= 455 + 61, p)
 
     def test_real_card_face_with_name_never_blocks_play(self):
-        i = ADDON.index('    function popCards(P, list) {')
+        i = ADDON.index('    function popCards(P, list0) {')
         body = ADDON[i:ADDON.index('    function drawShows', i)]
         self.assertIn('cardFrontHTML(c)', body, 'アルバムと 同じ カード（名前・絵・番号）')
         self.assertIn("pop.setAttribute('aria-hidden', 'true')", body)
         self.assertNotIn('addEventListener', body)
+        self.assertIn('nowT - popAt < SHOW_MS ? popList.filter(c => !fresh.has(c.file)) : []', body, 'つづけて 取っても 前の カードを 消さない')
         self.assertIn('#gcGet{position:fixed;z-index:1400;pointer-events:none', ADDON, 'さわれない')
         self.assertIn('popTimer = setTimeout(() => { pop.classList.remove(\'on\'); pop.innerHTML = \'\'; }, SHOW_MS + POP_OUT);', body, '2秒 見せて から 消える')
         j = ADDON.index('    function collect(P, take) {')

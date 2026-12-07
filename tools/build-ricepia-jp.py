@@ -32,6 +32,13 @@ for must in ('<img src="games_nishio_play.webp"', 'href="https://go.ricepia.jp/?
         sys.exit('にしおさんぽGO のカードの形が変わっています。見直してください')
 html = html.replace(block, block[:a] + nishio + block[b:])
 html = html.replace(END, cards + '\n' + END)
+# 商品紹介欄（ricepia-jp/products-section.html）を、のし餅の欄のすぐ下（「夢しずくとあきたこまち」欄のすぐ上）に入れる
+PRODUCTS_ANCHOR = '<section id="rice-outline-compare"'
+products = open(os.path.join(ROOT, 'products-section.html'), encoding='utf-8').read().strip()
+html = re.sub(r'<!-- products:start -->.*?<!-- products:end -->\n?', '', html, flags=re.S)
+if html.count(PRODUCTS_ANCHOR) != 1:
+    sys.exit(f'「{PRODUCTS_ANCHOR}」が {html.count(PRODUCTS_ANCHOR)} か所あります（1か所のはず）。ページの作りが変わったので、入れる場所を見直してください')
+html = html.replace(PRODUCTS_ANCHOR, products + '\n' + PRODUCTS_ANCHOR)
 with open(out, 'w', encoding='utf-8', newline='') as f:
     f.write(html)
 print(f'{out}: {len(html.encode())} bytes')

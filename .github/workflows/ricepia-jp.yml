@@ -85,6 +85,8 @@ jobs:
           python3 tools/build-ricepia-jp.py current/index.html current/new-index.html
           stamp=$(TZ=Asia/Tokyo date +%Y%m%d-%H%M%S)
           . .github/ricepia-ftp.sh
+          # 商品写真を先に上げる（新しい index.html がまだ無い画像を参照する状態にならないように）
+          ftp "mkdir -f -p www/images/products; mput ricepia-jp/products/*.jpg -O www/images/products"
           # 先に別名でアップロードしてから入れ替える（途中で失敗しても、トップページが消えたままにならないように）
           ftp "put current/new-index.html -o www/index.html.new"
           if ! ftp "mv www/index.html www/index.html.bak-$stamp; mv www/index.html.new www/index.html"; then

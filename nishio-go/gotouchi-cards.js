@@ -139,6 +139,7 @@
       const aerial = it.artist === '国土地理院' || /cyberjapandata/.test(it.source || '');
       cards.push({
         file, name, disp, full, aerial, meisho: !!spot && !aerial, place: spot && !aerial ? spot.name : '',
+        major: isMajor({ name, subject: it.subject || '', category: it.category || '', aerial, license: it.license || '', place: spot && !aerial ? spot.name : '' }),
         lat: pin ? pin.lat : null, lng: pin ? pin.lng : null, placed: !!pin,
         theme, subject: it.subject || '', caption: it.caption || '', category: it.category || '',
         license: it.license || '', artist: it.artist || '', source: it.source || '',
@@ -173,6 +174,24 @@
       ['テーマ', THEME_OF[card.theme].label],
       ['ひとこと', card.caption || card.subject || ''],
     ];
+  }
+
+  /* ===== メジャーな 場所の カード（純粋関数。店主指示 2026-12-07「メジャーな 写真 のみ に 絞った 方が いい」「メジャーな 場所で 決めて」） ===== */
+  // きょうの 3枚は、見て すぐ 分かる 場所の カード だけ から えらぶ。空から 見た 写真・有名で ない お寺や 神社・一覧に 無い 店や 風景は えらばない
+  // （えらばない だけ。地図には 置いた まま で、取れる。数も 場所も 変えない）
+  // ・名所の 一覧に ある 場所（お寺・神社は、名の 通った MAJOR_TEMPLES だけ）
+  // ・市の 資料・案内サイトで 人が 多い と された 場所（MAJOR_NAMES。調べ：docs/gotouchi-major.md）
+  // ・名鉄の 電車（店主「名鉄電車などは 馴染みが ある」）
+  const MAJOR_TEMPLES = ['華蔵寺', '金蓮寺', '実相寺', '紅樹院', '妙善寺', '常福寺', '伊文神社', '三ヶ根観音', '幡頭神社'];
+  const MAJOR_NAMES = ['憩の農園', 'さかな広場', 'こどもの国', '岡ノ山', '抹茶ミュージアム', 'ガラス美術館', 'みそぱーく'];
+  const RELIGIOUS = /寺|院|神社|八幡|宮$|宮（|社$|社（|堂|観音|不動|天満|古墳/;
+  function isMajor(c) {
+    if (!c || c.aerial || !c.license) return false;
+    const name = String(c.name || ''), place = String(c.place || ''), text = name + String(c.subject || '');
+    if (MAJOR_NAMES.some(k => name.includes(k) || place.includes(k))) return true;
+    if (/名鉄/.test(text) && /電車|系/.test(text) && c.category === '乗り物') return true;
+    if (!place) return false;
+    return !RELIGIOUS.test(place) || MAJOR_TEMPLES.some(k => place.includes(k));
   }
 
   /* ===== 写真の 作者・ライセンス（純粋関数。店主指示 2026-12-07「写真の 著作権関係を チェックして」「セキュリティにも 気を つけて」） ===== */
@@ -259,7 +278,7 @@
   // 「きょうは この 3枚」と いう 小さな 目当てに する。えらぶ だけで、カードの 置き場所・あつめ方・番号は 変えない
   // ・from：お米の いる マス。近い 順に、名所が ちがう カードを n枚（同じ 名所の 写真は いっしょに あつまる ので 1枚に 数える）
   // ・TODAY_MIN マス より 近い カードは えらばない（えらんだ とたんに あつまって しまう）
-  const TODAY_N = 3, TODAY_MIN = 3, TODAY_GAP = 4, TODAY_TILE_M = 8, TODAY_MEISHO_FAR = 75;   // 名所カードを 先に えらぶ のは 75マス（600m）以内   // 1マス = 8m（pixel.js の TILE_M）
+  const TODAY_N = 3, TODAY_MIN = 3, TODAY_GAP = 4, TODAY_TILE_M = 8, TODAY_MEISHO_FAR = 75, TODAY_MAJOR_FAR = 250;   // 名所カードを 先に えらぶ のは 75マス（600m）以内   // 1マス = 8m（pixel.js の TILE_M）
   const cardPos = c => ({ x: c.tile.x + (c.dx || 0), y: c.tile.y + (c.dy || 0) });
   const okPos = p => !!p && typeof p.x === 'number' && typeof p.y === 'number' && isFinite(p.x) && isFinite(p.y);
   // opt.prefer(card) が 真の カード（名所カード）で、opt.far マス 以内の ものを 先に えらぶ（その 中では 近い 順）。無ければ これまでどおり 近い 順
@@ -272,7 +291,8 @@
       const q = cardPos(c), d = Math.hypot(q.x - from.x, q.y - from.y);
       if (d >= TODAY_MIN) cand.push([d, c]);
     }
-    const first = x => (prefer && x[0] <= far && prefer(x[1]) ? 0 : 1);
+    const avoid = opt && typeof opt.avoid === 'function' ? opt.avoid : null;   // opt.avoid(card) が 真の カードは いちばん あと（ほかに 無い とき だけ）
+    const first = x => (prefer && x[0] <= far && prefer(x[1]) ? 0 : avoid && avoid(x[1]) ? 2 : 1);
     cand.sort((a, b) => first(a) - first(b) || a[0] - b[0] || (a[1].file < b[1].file ? -1 : 1));
     const out = [], names = new Set(), at = [];
     for (const [, c] of cand) {
@@ -327,7 +347,7 @@
     return { alpha, rise: Math.min(1, age / SHOW_MS), scale: 0.6 + 0.4 * k * (2 - k) };
   }
 
-  window.nishioGotouchiCards = { showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, todayPick, todayView, dirLabel, placeOfHits, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
+  window.nishioGotouchiCards = { showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
 
   /* ===== 記録（この端末だけ） ===== */
   const KEY = 'nsg_gotouchi';
@@ -354,7 +374,7 @@
     const now = performance.now();
     if (now - todayTry < 2000) return;
     todayTry = now;
-    const files = todayPick(cards, [...gotSet], roll, TODAY_N, { prefer: c => c.meisho, far: TODAY_MEISHO_FAR });
+    const files = todayPick(cards, [...gotSet], roll, TODAY_N, { prefer: c => c.major, far: TODAY_MAJOR_FAR, avoid: c => c.aerial });   // メジャーな 場所の カード（2km 以内）を 先に（近い 順）。3枚に 足りない とき だけ ほかの カード（空から 見た 写真は いちばん あと）
     if (!files.length) return;
     today = { day, files };
     saveState(); paintCount();

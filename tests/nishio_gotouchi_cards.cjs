@@ -145,6 +145,21 @@ process.stdout.write(JSON.stringify({
       page: G.CREDIT_PAGE,
     };
   })(),
+  major: typeof G.isMajor !== 'function' ? null : (() => {
+    const tiled = cards.map(c => Object.assign({}, c, { dx: 0, dy: 0, tile: c.placed ? { x: (c.lng - 137) * 11000, y: (35 - c.lat) * 13800 } : null }));
+    const mj = cards.filter(c => c.major), by = f => tiled.find(c => c.file === f);
+    const pickAt = (lat, lng, opt) => { const from = { x: (lng - 137) * 11000 + 0.5, y: (35 - lat) * 13800 + 0.5 }; return G.todayPick(tiled, [], from, 3, opt).map(f => { const c = by(f); return { name: c.disp, major: c.major, aerial: c.aerial, d: Math.hypot(c.tile.x - from.x, c.tile.y - from.y) }; }); };
+    const opt = { prefer: c => c.major, far: G.TODAY_MAJOR_FAR, avoid: c => c.aerial };
+    return {
+      n: mj.length, aerial: mj.filter(c => c.aerial).length, noLic: mj.filter(c => !c.license).length,
+      temples: [...new Set(mj.filter(c => /寺|院|神社|観音/.test(c.place) && !/憩の農園|さかな広場|こどもの国|岡ノ山/.test(c.name)).map(c => c.place))],
+      train: mj.filter(c => /名鉄/.test(c.name + c.subject) && c.category === '乗り物').length,
+      jokenji: cards.filter(c => c.place === '浄賢寺').some(c => c.major), castle: cards.find(c => c.file === 'Nishio-Castle-2_dot.png').major,
+      station: pickAt(34.863889, 137.057778, opt), town: pickAt(34.8672, 137.05, opt), yonezu: pickAt(34.892935, 137.061038, opt),
+      farK: G.TODAY_MAJOR_FAR,
+      is: [G.isMajor(null), G.isMajor({ name: '憩の農園', license: 'CC0' }), G.isMajor({ name: '憩の農園', license: '' }), G.isMajor({ name: 'x', place: '浄賢寺', license: 'CC0' }), G.isMajor({ name: 'x', place: '華蔵寺（吉良）', license: 'CC0' }), G.isMajor({ name: 'x', place: '西尾市岩瀬文庫', license: 'CC0', aerial: true }), G.isMajor({ name: '名鉄西尾線', subject: '赤い電車', category: '乗り物', license: 'CC0' }), G.isMajor({ name: 'どこかの 店', license: 'CC0' })],
+    };
+  })(),
   show,
   today,
   names,

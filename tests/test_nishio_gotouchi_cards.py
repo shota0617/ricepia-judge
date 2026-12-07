@@ -263,7 +263,7 @@ def test_today_prefers_meisho_cards_nearby(result):
 
 def test_meisho_markup_and_measurement():
     src = (ROOT / "nishio-go" / "gotouchi-cards.js").read_text(encoding="utf-8")
-    assert 'data-tab="meisho"' in src and "prefer: c => c.meisho" in src
+    assert 'data-tab="meisho"' in src and "prefer: c => c.major" in src   # 2026-12-07 店主「メジャーな 写真 のみ」：名所カード → メジャーな 場所の カード
     assert "meisho: hits.filter(([, c]) => c.meisho).length" in src, "取った カードが 名所か を 数える（どの カードが きくか を 数字で 見る）"
 
 
@@ -340,3 +340,21 @@ def test_photodot_credits_page_lists_every_licensed_photo():
     assert all(h.startswith("https://") or h == "../nishio-go.html" for h in hrefs)
     html = (ROOT / "nishio-go.html").read_text(encoding="utf-8")
     assert 'href="nishio-go/photodot-credits.html"' in html, "せっていの 出典から 行ける"
+
+
+def test_today_picks_only_major_places(result):
+    # 店主 2026-12-07「メジャーな 写真 のみ に 絞った 方が いい」「お寺は 有名な 建物 で ない 限り 除外」「メジャーな 場所で 決めて」
+    m = result["major"]
+    assert m, "isMajor が 無い"
+    assert 300 <= m["n"] <= 600 and m["aerial"] == 0 and m["noLic"] == 0, "空から 見た 写真・ライセンスの 無い 写真は 入れない"
+    assert m["temples"] and all(any(k in t for k in ["華蔵寺", "金蓮寺", "実相寺", "紅樹院", "妙善寺", "常福寺", "伊文神社", "三ヶ根観音", "幡頭神社"]) for t in m["temples"]), m["temples"]
+    assert m["jokenji"] is False and m["castle"] is True
+    assert m["train"] >= 20, "名鉄の 電車は メジャー"
+    assert m["is"] == [False, True, False, False, True, False, True, False]
+    for key in ("station", "town"):
+        assert len(m[key]) == 3 and all(p["major"] and not p["aerial"] for p in m[key]), f"{key}：3枚 とも メジャーな 場所"
+        assert all(p["d"] <= m["farK"] for p in m[key])
+    assert len(m["yonezu"]) == 3 and not any(p["aerial"] for p in m["yonezu"]), "メジャーな 場所が 遠い 所 でも 3枚 そろう・空から 見た 写真は えらばない"
+    assert m["yonezu"][0]["major"] and all(p["d"] <= m["farK"] for p in m["yonezu"] if p["major"]), "メジャーな 場所（2km 以内）を 先に"
+    src = (ROOT / "nishio-go" / "gotouchi-cards.js").read_text(encoding="utf-8")
+    assert "{ prefer: c => c.major, far: TODAY_MAJOR_FAR, avoid: c => c.aerial }" in src

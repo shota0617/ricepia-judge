@@ -7423,6 +7423,9 @@ function tapDemoTick() {
     return;
   }
   tapDemo.world = false;
+  // 押して ころがして いる 間 は 手本を 出さない（自分で 遊んで 分かった 2026-12-07：傾きの 許可を まだ 聞いて いない 端末では、押しっぱなしで 転がして いる 間も「タップ！」が 指の そばに 出つづけた。
+  // もう 動かせて いる 人に「タップ！」は いらない）。指を はなして 止まれば これまでどおり 出る（許可を 聞く 前の 手本は そのまま）。typeof：tapDemoTick だけを 取りだす テストでも 止まらない
+  if (ok && typeof holdS === 'object' && holdS.on) { tapDemo.at = now; tapDemoHide(); return; }
   if (!ok) { tapDemoHide(); return; }
   mkEls();
   const sp = tapDemoSpot(path, first);   // 道しるべの 3マス先（ゴールが 近ければ ゴールの マス。窓が 開く 所・地図に 収まらない 所は よける）

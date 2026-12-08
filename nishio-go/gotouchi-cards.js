@@ -580,6 +580,13 @@
     return hit ? hit[1] : HENSHIN.includes(c.theme) ? c.theme : '';
   }
   // かぶりもの の 四角（カンバスの 点）：はばは お米の 1.2倍・下の はしは お米の 上から 3わり 下（頭に のる）。up：タップで お米が のびた 分
+  // 米粒を カードの 上に うつす とき の 切りとる 四角（お米の 箱 より 少し 広く・タップの のび ぶん 上へ）
+  function riceTopBox(rb, up, W, H) {
+    if (!rb || !(rb[2] > rb[0]) || !(rb[3] > rb[1])) return null;
+    const g = (rb[2] - rb[0]) * 0.08;
+    const x = Math.max(0, Math.floor(rb[0] - g)), y = Math.max(0, Math.floor(rb[1] - g - (up || 0))), x1 = Math.min(W, Math.ceil(rb[2] + g)), y1 = Math.min(H, Math.ceil(rb[3] + g));
+    return x1 > x && y1 > y ? [x, y, x1 - x, y1 - y] : null;
+  }
   function henshinBox(rb, up) {
     if (!rb || !(rb[2] > rb[0]) || !(rb[3] > rb[1])) return null;
     const rw = rb[2] - rb[0], rh = rb[3] - rb[1], w = rw * 1.2, h = w * HENSHIN_H / HENSHIN_W;
@@ -612,7 +619,7 @@
     const scale = d < 1 ? 2.6 - 1.6 * d * d : 1 + 0.22 * Math.exp(-6 * (t - 0.45)) * Math.cos((t - 0.45) * 26);
     return { scale, drop: (1 - d) * (1 - d), flash: Math.max(0, 1 - t / 0.35), ring: t, ring2: Math.max(0, (t - 0.2) / 0.8), rays: t < 0.75 ? 1 - t / 0.75 : 0, alpha: 1 - t };
   }
-  window.nishioGotouchiCards = { giftPick, GIFT_MOVE, editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
+  window.nishioGotouchiCards = { riceTopBox, giftPick, GIFT_MOVE, editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
 
   /* ===== 記録（この端末だけ） ===== */
   const KEY = ED.key;
@@ -729,6 +736,19 @@
     // 取った あとは その 写真は 地図から 消える（window.nsgCardGot）。さわれない（地図の 層の 中・pointer-events:none）。場所・取れる 条件・時間は 変えない
     const henshinImg = new Image(); henshinImg.src = 'nishio-go/rice-henshin.png';
     const henshinCity = ED.id ? new Image() : null; if (henshinCity) henshinCity.src = 'nishio-go/rice-henshin-city.png';
+    // 米粒は カードの 上を 通る（運営者 2026-12-08「米粒が上でいい」）：カードの 印を かいた あと、下の 画面（お米を かいて いる 画面）の
+    // お米の 所 だけ を、だ円に 切って 上に うつす。見た目 だけ（当たり・動き・時間は 変えない）
+    function drawRiceTop(P) {
+      // 写真ドットの 重ね描き より 上に 置く（あとから 足された 画面が 下に 入る ので、ならべ直す）
+      const nx = cv.nextElementSibling;
+      if (nx && nx.tagName === 'CANVAS' && /PhotoDots(Map)?$/i.test(nx.id || '')) nx.after(cv);
+      const b = riceTopBox(P.riceBox, P.riceTapUp ? P.riceTapUp() : 0, cv.width, cv.height);
+      if (!b) return;
+      ctx.save();
+      ctx.beginPath(); ctx.ellipse(b[0] + b[2] / 2, b[1] + b[3] / 2, b[2] / 2, b[3] / 2, 0, 0, Math.PI * 2); ctx.clip();
+      ctx.drawImage(base, b[0], b[1], b[2], b[3], b[0], b[1], b[2], b[3]);
+      ctx.restore();
+    }
     function drawHenshin(P) {
       const ci = HENSHIN_CITY.indexOf(form), i = ci >= 0 ? ci : HENSHIN.indexOf(form), im = ci >= 0 ? henshinCity : henshinImg;
       const b = i < 0 || !im ? null : henshinBox(P.riceBox, P.riceTapUp ? P.riceTapUp() : 0);
@@ -1019,6 +1039,7 @@
           ctx.fillStyle = '#f5c81e';
           ctx.fillRect(x0 + pad, y0 + h - pad * 1.7, w - pad * 2, pad * 0.8);
         }
+        drawRiceTop(P);
         drawShatter(P, T, kx, ky, r);
         drawHenshin(P);
         drawSpot(P, T, kx, ky, r);
@@ -1199,7 +1220,8 @@
   const PREMIUM_ED = {
     okazaki: { 'Keep_tower_of_Okazaki_Castle_dot.png': 1 },
     anjo: { 'Den_park3_dot.png': 1 },
-    hekinan: {},
+    // 碧南：なじみの 名所を ふやす（運営者 2026-12-08「もっと有名なところをリッチカードを追加」）
+    hekinan: { 'Hekinan_Seaside_Aquarium_250729_dot.png': 1, 'Kokonoe_Mirin_Head_Office_dot.png': 1, 'Hekinan_City_Akashi_Park_dot.png': 1, 'Hekinan-Rinkai-park-004_dot.png': 1 },
   };
   const premiumOf = c => !!(c && (ED.id ? PREMIUM_ED[ED.id] || {} : PREMIUM)[c.file]);
   const premiumSrc = c => ED.dir + 'premium/' + c.file.replace(/\.[^.]+$/, '').replace(/[^A-Za-z0-9]+/g, '_') + '.jpg';

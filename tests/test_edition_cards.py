@@ -88,6 +88,15 @@ console.log(JSON.stringify([G.HENSHIN_CITY, f('八丁味噌の蔵（カクキュ
     assert "out.push({ voice: tune.iro.kind, fest: false })" in m
 
 
+def test_got_card_dot_art_leaves_the_map():
+    """店主 2026-12-08「カードをゲットしたら、ドット絵は消える」：取った ファイルは 写真を かく 側が とばす（西尾・まちの 版）。"""
+    root = Path(__file__).resolve().parents[1]
+    assert "window.nsgCardGot = file => gotSet.has(file);" in (root / "nishio-go/gotouchi-cards.js").read_text()
+    for f, line in [("nishio-go/photodots.js", "if (window.nsgCardGot && window.nsgCardGot(p.file)) continue;"), ("nishio-go/edition-photodots.js", "if (window.nsgCardGot && window.nsgCardGot(pin.file)) continue;")]:
+        src = (root / f).read_text()
+        assert line in src and src.index(line) < src.index("nearestPin(ready"), f
+
+
 def test_edition_premium_pictures_exist_and_fall_back():
     """店主 2026-12-08「岡崎、安城、碧南にもプレミアムの絵を追加して」：表に ある 絵は ファイルが あり、読めない ときは ドット絵に もどる。"""
     import re

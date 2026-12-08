@@ -419,6 +419,7 @@
         // 近くの写真の読み込みだけ 先に すすめる（出すのは その中の 1枚）
         const ready = [];
         for (const p of pins) {
+          if (window.nsgCardGot && window.nsgCardGot(p.file)) continue;   // 取った カードの ドット絵は 出さない（店主 2026-12-08）
           if (!p.tile) p.tile = P.toTile(p.lat, p.lng);
           const ddx = p.tile.x + p.dx - roll.x, ddy = p.tile.y + p.dy - roll.y;
           if (ddx * ddx + ddy * ddy > 80 * 80) continue;   // 遠い写真は まだ読み込まない

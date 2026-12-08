@@ -57,6 +57,8 @@ def test_themes_cover_every_card(result):
 
 
 def test_no_transformation(result):
+    # 2026-12-08：店主「ご当地カードを ゲットすると 米粒が 変身する」「基本的な 形は 変えないが 追加して 変身を 加える」で、変身は 別の 形（かぶりもの を 上に 重ねる。
+    # tests/test_rice_henshin.py）で 入れ直した。ここは 12-04 に 消した 古い 仕組み（drawMotif・着せ替えボタン）が もどって いない ことを 見る（中身は 変えて いない）
     # 店主指示 2026-12-04「変身は削除」: カードを あつめても 米粒の 姿は 変わらない（追加パーツの 仕組み自体が 無い）
     assert result["hasTransform"] is False, "変身（追加パーツ）の 仕組みが 残っている"
     src = (EDITION / "gotouchi-cards.js").read_text(encoding="utf-8")

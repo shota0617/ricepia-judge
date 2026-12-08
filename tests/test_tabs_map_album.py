@@ -47,3 +47,9 @@ def test_hidden_tabs_open_from_the_album():
 
 def test_card_flies_to_the_album_tab():
     assert """const tab = document.querySelector('.tabs [data-tab="album"]') || document.querySelector('[data-tab="settings"]') || document.getElementById('cardsOpen')""" in JS
+
+
+def test_album_buttons_are_wired_even_when_loaded_after_domcontentloaded():
+    # にしおさんぽGO は この 部品を load の あとに 読む。DOMContentLoaded を 待つ だけ だと ボタンが つながらない
+    assert "if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();" in JS
+    assert "if (at && at.classList.contains('on')) openDex();" in JS

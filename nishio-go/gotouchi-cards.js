@@ -1347,7 +1347,8 @@
   window.nishioGotouchiCards.close = closeDex;
   window.nishioGotouchiCards.meishoOf = files => (files || []).filter(f => (cards || []).some(c => c.file === f && c.meisho));   // 確かめ用：名所カード だけ のこす
   window.nishioGotouchiCards.state = () => ({ form, cert: certReady || !cards ? cert : Math.max(cert, certOf(placeGotNow()).step), places: placeGotNow(), when: Object.assign({}, when), got: [...gotSet], tab: dexTab, theme: dexTheme, limit: dexLimit, today: today ? { day: today.day, files: today.files.slice(), shown: !!today.shown } : null, todayView: todayNow() });
-  document.addEventListener('DOMContentLoaded', () => {
+  // にしおさんぽGO では この 部品は load の あとに 読まれる（DOMContentLoaded は もう 過ぎて いる）ので、その ときは すぐ つなぐ
+  const wire = () => {
     // 版には「せってい」が 無い ので、上の 帯に アルバムを ひらく ボタン（🃏 と 枚数）を 足す
     if (ED.id && !document.getElementById('cardsOpen')) {
       const bar = document.querySelector('header.bar'), nb = document.createElement('button');
@@ -1360,6 +1361,8 @@
     const at = document.querySelector('.tabs [data-tab="album"]');
     if (at) at.addEventListener('click', openDex);
     paintCount();
-  });
+    if (at && at.classList.contains('on')) openDex();   // 読みこみ より 先に「アルバム」を 押して いた 人：届いたら ひらく
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
   initCards();
 })();

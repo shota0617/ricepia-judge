@@ -41,16 +41,21 @@ class RiceHenshin(unittest.TestCase):
 
     def test_change_effect_ends_and_reduced_motion_has_none(self):
         r = run('[G.HENSHIN_MS, G.henshinFx(0, false), G.henshinFx(350, false), G.henshinFx(700, false), G.henshinFx(100, true), G.henshinFx(-1, false)]')
-        self.assertEqual(r[0], 700)
-        self.assertEqual(r[1]['scale'], 1.6); self.assertTrue(1 < r[2]['scale'] < 1.6 and 0 < r[2]['alpha'] < 1)
+        # 店主 2026-12-08「米粒の変身をインパクトあるものに」で 書きかえた（前は 0.7秒・1.6倍）：1.2秒・2.6倍から 落ちて はずむ・光の 玉・すじ・輪 2つ
+        r[3] = run('G.henshinFx(1200, false)')
+        self.assertEqual(r[0], 1200)
+        self.assertEqual(r[1]['scale'], 2.6); self.assertEqual(r[1]['drop'], 1); self.assertEqual(r[1]['flash'], 1)
+        self.assertTrue(1 < r[2]['scale'] < 2.6 and 0 < r[2]['alpha'] < 1 and 0 < r[2]['drop'] < 1)
+        late = run('G.henshinFx(1000, false)')
+        self.assertTrue(abs(late['scale'] - 1) < 0.05 and late['drop'] == 0 and late['flash'] == 0 and late['rays'] == 0, '終わり ぎわ は ふつうの 大きさ')
         self.assertEqual(r[3:], [None, None, None])
 
     def test_wiring_overlay_only_and_saved(self):
         i = ADDON.index('    function collect(P, take) {')
         body = ADDON[i:ADDON.index('saveState();', i)]
         self.assertIn('const nf = henshinOf(hits[0][1]);', body)
-        self.assertIn('if (nf && nf !== form) { form = nf; formAt = at; }', body)
-        self.assertIn("form: HENSHIN.includes(v.form) ? v.form : ''", ADDON, '保存が こわれて いても 止まらない')
+        self.assertIn('if (nf && nf !== form) { form = nf; formAt = at; henshinSound(); }', body)
+        self.assertIn("form: FORMS.includes(v.form) ? v.form : ''", ADDON, '保存が こわれて いても 止まらない')
         self.assertIn("form ? { form } : {}", ADDON)
         j = ADDON.index('    function drawHenshin(P) {')
         d = ADDON[j:ADDON.index('    let spot = null', j)]

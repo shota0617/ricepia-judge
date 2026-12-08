@@ -49,8 +49,13 @@ class CardGetPop(unittest.TestCase):
 
     def test_reduced_motion_keeps_time_and_sound_respects_mute(self):
         i = ADDON.index('    function getSound(n) {')
-        self.assertIn("if (localStorage.getItem('nsg_bgm') === 'false' || document.hidden) return;", ADDON[i:i + 200], '🔇 では 鳴らさない')
+        self.assertIn("if (muted() || document.hidden) return;", ADDON[i:i + 200], '🔇 では 鳴らさない')
         self.assertIn('getSound(list0.length);', ADDON)
+        # 店主 2026-12-08「カードをゲットした時のアクションもインパクトあるものに」：光・紙ふぶき・カードの きらり。動きを へらす 設定 では 出さない・さわれない
+        for k in ['gg-flash', 'gg-burst', 'ggShine', 'ggBit']:
+            self.assertIn(k, ADDON)
+        self.assertIn('#gcGet.calm .gg-ray,#gcGet.calm .gg-flash,#gcGet.calm .gg-burst{display:none}', ADDON)
+        self.assertIn('if (!calm && !muted() && navigator.vibrate) navigator.vibrate(30);', ADDON)
         self.assertIn('#gcGet.calm.on{animation:ggFade calc(var(--ms) + 420ms) linear both}', ADDON, '動きを へらす：こさ だけ・長さは 同じ')
         self.assertIn('@keyframes ggFade{0%{opacity:0}8%,83%{opacity:1}100%{opacity:0}}', ADDON)
 

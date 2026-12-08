@@ -147,10 +147,14 @@
   }
 
   // 曲の 形が 正しいか（音の 高さは MIDI の 番号。0 は 休み）
+  // まちの 音（店主 2026-12-08「ゆかりのあるBGM」）：曲の 上に、その まちに ゆかりの ある 物の 音を 少し だけ 重ねる（ふだんから 鳴る・小さい）。
+  // hoshi：七夕の 星・かざりの すず の ような 高い 音（安城）／nami：海の 波の 音（碧南）／hanabi：遠くの 花火（岡崎）。ほかの 曲の 写しは 入れない。
+  const IRO = ['hoshi', 'nami', 'hanabi'];
   function validTune(tune) {
     const ok = a => Array.isArray(a) && a.length === STEPS && a.every(n => n === 0 || (Number.isInteger(n) && n >= 36 && n <= 96));
     return !!tune && Number.isFinite(tune.bpm) && tune.bpm >= 60 && tune.bpm <= 140 && ok(tune.lead) && ok(tune.bass)
-      && ['triangle', 'sine', 'square'].includes(tune.wave);
+      && ['triangle', 'sine', 'square'].includes(tune.wave)
+      && (tune.iro === undefined || (IRO.includes(tune.iro.kind) && Array.isArray(tune.iro.at) && tune.iro.at.length <= 8 && tune.iro.at.every(n => Number.isInteger(n) && n >= 0 && n < STEPS)));
   }
   // 1きざみで 鳴らす 音の 表（にぎやかさ 0 でも 1 でも、きざみの 長さは 同じ）。
   // にぎやかな 重なり（fest: true）：たいこ（ドン・カッ）・かね（チャン チキ）・ふえ（しらべの 1オクターブ 上）
@@ -159,6 +163,7 @@
     const i = ((step % STEPS) + STEPS) % STEPS, out = [];
     if (tune.lead[i]) out.push({ voice: 'lead', note: tune.lead[i], fest: false });
     if (tune.bass[i]) out.push({ voice: 'bass', note: tune.bass[i], fest: false });
+    if (tune.iro && tune.iro.at.includes(i)) out.push({ voice: tune.iro.kind, fest: false });
     if (tune.lead[i]) out.push({ voice: 'fue', note: tune.lead[i] + 12, fest: true });
     if (DON[i % 8]) out.push({ voice: 'don', fest: true });
     if (KA[i % 8]) out.push({ voice: 'ka', fest: true });
@@ -243,6 +248,9 @@
       else if (event.voice === 'don') tone(fest, 'sine', 120, at, 0.22, 0.9, 48);
       else if (event.voice === 'ka') click(fest, at, 0.05, 0.35, 1800);
       else if (event.voice === 'kane') tone(fest, 'square', 2093, at, 0.07, 0.07);
+      else if (event.voice === 'hoshi') { tone(base, 'sine', 2637, at, 0.5, 0.16); tone(base, 'sine', 3136, at + len * 0.5, 0.6, 0.12); }
+      else if (event.voice === 'nami') click(base, at, len * 5, 0.22, 700);
+      else if (event.voice === 'hanabi') { tone(base, 'sine', 95, at, 0.5, 0.5, 40); click(base, at + 0.12, 0.5, 0.1, 3200); }
     }
     function schedule() {
       if (!ctx || ctx.state !== 'running') return;

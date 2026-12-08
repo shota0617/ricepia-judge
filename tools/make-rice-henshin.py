@@ -74,6 +74,55 @@ def machi(d):   # さんぽの ぼうし：黄色・つば・白い 線
 
 DRAW = dict(castle=castle, matcha=matcha, sea=sea, jinja=jinja, station=station, shop=shop, food=food, machi=machi)
 
+# まちの 版（安城・碧南・岡崎）だけの かぶりもの。絵は nishio-go/rice-henshin-city.png。字・紋・ロゴは かかない。
+CITY = ['miso', 'kasa', 'tanabata', 'fusha', 'sakana', 'mirin']
+
+
+def miso(d):   # 岡崎：みその 木おけに 石を 山に つむ
+    d.polygon([(8, 23), (23, 23), (22, 14), (9, 14)], fill=(150, 98, 52, 255))
+    d.line([8, 17, 23, 17], fill=(70, 48, 30, 255)); d.line([8, 21, 23, 21], fill=(70, 48, 30, 255))
+    for x, y in [(9, 11), (13, 11), (17, 11), (21, 11), (11, 8), (15, 8), (19, 8), (13, 5), (17, 5), (15, 2)]:
+        d.ellipse([x - 2, y - 1, x + 2, y + 2], fill=(150, 150, 156, 255)); d.point((x - 1, y), fill=(206, 206, 212, 255))
+
+
+def kasa(d):   # 岡崎（藤川宿）：東海道の たびの かさ
+    d.polygon([(15, 6), (16, 6), (27, 20), (4, 20)], fill=(214, 178, 96, 255))
+    d.line([15, 6, 9, 20], fill=(168, 130, 60, 255)); d.line([16, 6, 22, 20], fill=(168, 130, 60, 255)); d.line([15, 6, 15, 20], fill=(168, 130, 60, 255))
+    d.rectangle([4, 20, 27, 21], fill=(150, 112, 50, 255)); d.rectangle([14, 4, 17, 6], fill=(178, 44, 44, 255))
+
+
+def tanabata(d):   # 安城：七夕の ささと たんざく（字は かかない）
+    d.line([15, 23, 17, 2], fill=(60, 130, 60, 255), width=2)
+    for x0, y0, x1, y1 in [(16, 6, 24, 3), (16, 10, 26, 9), (16, 7, 8, 4), (15, 12, 5, 10), (16, 15, 24, 15)]:
+        d.line([x0, y0, x1, y1], fill=(86, 160, 70, 255))
+    for x, y, c in [(23, 5, (232, 80, 96)), (25, 11, (245, 200, 30)), (8, 6, (70, 140, 220)), (5, 12, (240, 240, 240)), (22, 17, (190, 110, 210))]:
+        d.rectangle([x, y, x + 2, y + 5], fill=c + (255,))
+    d.point([(11, 2), (27, 6)], fill=(245, 200, 30, 255))
+
+
+def fusha(d):   # 安城（デンパーク）：風車の ぼうし
+    d.polygon([(11, 23), (20, 23), (18, 11), (13, 11)], fill=(236, 228, 208, 255)); d.rectangle([12, 9, 19, 11], fill=(150, 70, 50, 255))
+    d.rectangle([14, 17, 17, 21], fill=(110, 80, 60, 255))
+    for x, y in [(6, 1), (25, 1), (6, 19), (25, 19)]:
+        d.line([15, 10, x, y], fill=(110, 80, 60, 255), width=2)
+    d.rectangle([14, 9, 17, 12], fill=(245, 200, 30, 255))
+
+
+def sakana(d):   # 碧南（海浜水族館）：魚の ぼうし
+    d.ellipse([5, 9, 23, 22], fill=(70, 150, 220, 255)); d.polygon([(22, 15), (29, 9), (29, 22)], fill=(40, 110, 190, 255))
+    d.polygon([(11, 9), (17, 4), (19, 9)], fill=(40, 110, 190, 255)); d.ellipse([6, 16, 21, 22], fill=(226, 240, 250, 255))
+    d.rectangle([8, 12, 10, 14], fill=(255, 255, 255, 255)); d.point((9, 13), fill=K)
+    d.line([14, 12, 14, 19], fill=(40, 110, 190, 255))
+
+
+def mirin(d):   # 碧南（みりん）：とっくり
+    d.ellipse([9, 11, 22, 25], fill=(206, 150, 60, 255)); d.rectangle([9, 23, 22, 25], fill=(0, 0, 0, 0)); d.rectangle([10, 21, 21, 23], fill=(176, 120, 44, 255))
+    d.rectangle([13, 5, 18, 11], fill=(206, 150, 60, 255)); d.rectangle([12, 3, 19, 5], fill=(236, 228, 208, 255))
+    d.rectangle([12, 15, 14, 19], fill=(240, 206, 130, 255))
+
+
+DRAW.update(miso=miso, kasa=kasa, tanabata=tanabata, fusha=fusha, sakana=sakana, mirin=mirin)
+
 
 def main():
     root = Path(__file__).resolve().parents[1]
@@ -85,6 +134,13 @@ def main():
     out = root / 'nishio-go' / 'rice-henshin.png'
     sheet.save(out, optimize=True)
     print(out, sheet.size)
+    city = Image.new('RGBA', (W * len(CITY), H), (0, 0, 0, 0))
+    for i, k in enumerate(CITY):
+        im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im); d.fontmode = '1'
+        DRAW[k](d)
+        city.paste(outline(im), (i * W, 0))
+    city.save(root / 'nishio-go' / 'rice-henshin-city.png', optimize=True)
+    both = Image.new('RGBA', (max(sheet.width, city.width), H * 2), (0, 0, 0, 0)); both.paste(sheet, (0, 0)); both.paste(city, (0, H)); sheet = both
     if len(sys.argv) > 1:
         big = Image.new('RGBA', (sheet.width * 8, sheet.height * 8), (120, 150, 110, 255))
         big.alpha_composite(sheet.resize(big.size, Image.NEAREST)); big.save(sys.argv[1])

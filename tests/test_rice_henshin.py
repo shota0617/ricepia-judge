@@ -54,7 +54,13 @@ class RiceHenshin(unittest.TestCase):
         i = ADDON.index('    function collect(P, take) {')
         body = ADDON[i:ADDON.index('saveState();', i)]
         self.assertIn('const nf = henshinOf(hits[0][1]);', body)
-        self.assertIn('if (nf && nf !== form) { form = nf; formAt = at; henshinSound(); }', body)
+        # 店主 2026-12-08「変身はカードをゲットするたびに変わる」で 書きかえた（前は 区分が 変わった とき だけ）
+        self.assertIn('form = henshinNext(nf, form); formAt = at; henshinSound();', body)
+        r = run("[G.henshinNext('sea', 'castle'), G.henshinNext('castle', 'castle'), G.henshinNext('', 'machi'), G.henshinNext('miso', 'miso'), G.henshinNext('', '')]")
+        self.assertEqual(r, ['sea', 'matcha', 'castle', 'castle', 'castle'])
+        for cur in ['castle', 'matcha', 'sea', 'jinja', 'station', 'shop', 'food', 'machi', 'miso', '']:
+            for nf in ['castle', 'machi', 'miso', '']:
+                self.assertNotEqual(run("G.henshinNext('%s', '%s')" % (nf, cur)), cur, 'かならず 変わる')
         self.assertIn("form: FORMS.includes(v.form) ? v.form : ''", ADDON, '保存が こわれて いても 止まらない')
         self.assertIn("form ? { form } : {}", ADDON)
         j = ADDON.index('    function drawHenshin(P) {')

@@ -567,6 +567,13 @@
     return [(rb[0] + rb[2]) / 2 - w / 2, rb[1] + rh * 0.3 - h - (up || 0), w, h];
   }
   // 変わった しゅんかん の 出かた（age：ms）：大きく 出て ちぢむ・星が ひろがる。おわったら null。「動きを へらす」設定 では 出さない（すぐ かぶる）
+  // 取る たびに 姿が 変わる（店主 2026-12-08「変身はカードをゲットするたびに変わる」）：カードの 姿が いまと ちがえば それに。
+  // 同じ（または 姿の 無い カード）なら、区分の かぶりものを 順に 1つ 先へ 回す（いまと 同じ 姿には しない）
+  function henshinNext(nf, cur) {
+    if (nf && nf !== cur) return nf;
+    const i = HENSHIN.indexOf(cur);
+    return HENSHIN[(i + 1) % HENSHIN.length];
+  }
   // 変身の しゅんかん（店主 2026-12-08「インパクトあるものに」）：1.2秒。光の 玉が ふくらむ → かぶりものが 上から 大きく 落ちて はずむ → 光の すじ・輪 2つ・星 12こ。
   // 遊びは 止めない（絵 だけ）。動きを へらす 設定 では 出さない（かぶりもの だけ 変わる）。
   function henshinFx(age, calm) {
@@ -575,7 +582,7 @@
     const scale = d < 1 ? 2.6 - 1.6 * d * d : 1 + 0.22 * Math.exp(-6 * (t - 0.45)) * Math.cos((t - 0.45) * 26);
     return { scale, drop: (1 - d) * (1 - d), flash: Math.max(0, 1 - t / 0.35), ring: t, ring2: Math.max(0, (t - 0.2) / 0.8), rays: t < 0.75 ? 1 - t / 0.75 : 0, alpha: 1 - t };
   }
-  window.nishioGotouchiCards = { editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
+  window.nishioGotouchiCards = { editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
 
   /* ===== 記録（この端末だけ） ===== */
   const KEY = ED.key;
@@ -592,6 +599,9 @@
   };
   const st = loadState();
   const gotSet = new Set(st.got);
+  // 取った カードの ドット絵は 地図から 消す（店主 2026-12-08「カードをゲットしたら、ドット絵は消える」）：写真を かく 側（photodots.js・edition-photodots.js）が これを 見る。
+  // カードは アルバムに のこる。場所の 記録（photodots.json）は 変えない
+  window.nsgCardGot = file => gotSet.has(file);
   let today = st.today;   // きょうの 3枚 { day, files }。保存 できない 端末では 開いて いる 間 だけ
   const when = st.when;   // 取った 日（カードの 裏の「あつめた日」）。この 仕組みの 前に 取った カードには 無い
   let form = st.form, formAt = -1e9;   // お米の いまの すがた（区分の 名前。'' は そのまま）・変わった とき
@@ -686,7 +696,7 @@
     // さわれない（pointer-events:none）・流れ・時間は 変えない。「動きを へらす」設定 では こさ だけ（出て いる 長さは 同じ）
     // 地図に 置いて ある カードを カードの 形で 見せる（店主 2026-12-07「カード形式で配置する」）：
     // お米に いちばん 近い 写真（photodots.js が 大きく 出す 1枚）が まだの カード なら、その 写真の 上に アルバムと 同じ カード（名前・絵・番号）を かさねる。
-    // 取った あとは 写真に もどる。さわれない（地図の 層の 中・pointer-events:none）。場所・取れる 条件・時間は 変えない
+    // 取った あとは その 写真は 地図から 消える（window.nsgCardGot）。さわれない（地図の 層の 中・pointer-events:none）。場所・取れる 条件・時間は 変えない
     const henshinImg = new Image(); henshinImg.src = 'nishio-go/rice-henshin.png';
     const henshinCity = ED.id ? new Image() : null; if (henshinCity) henshinCity.src = 'nishio-go/rice-henshin-city.png';
     function drawHenshin(P) {
@@ -845,7 +855,7 @@
       if (stepUp > cert) { cert = stepUp; setTimeout(() => certShow(stepUp), DONE_DELAY + 80); }   // きょうの おさんぽ おわり の 札（DONE_DELAY）と 重なる ときは、その 札が 閉じて から
       const at = performance.now();
       const nf = henshinOf(hits[0][1]);   // いちばん 上に 見せる カード（近い 1枚）の 区分に 変身
-      if (nf && nf !== form) { form = nf; formAt = at; henshinSound(); }
+      form = henshinNext(nf, form); formAt = at; henshinSound();   // 取る たびに かならず 変わる（店主 2026-12-08「変身はカードをゲットするたびに変わる」）
       for (const [, c] of hits.slice(0, SHOW_MAX)) { imgFor(c.file); shows.push({ c, t0: at }); }   // 近い 順に SHOW_MAX 枚 まで 見せる
       if (shows.length > SHOW_MAX) shows.splice(0, shows.length - SHOW_MAX);
       popCards(P, hits.slice(0, SHOW_MAX).map(h => h[1]));

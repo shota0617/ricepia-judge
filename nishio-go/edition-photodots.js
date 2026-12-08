@@ -148,6 +148,7 @@
       // 近くの 写真の 読みこみ だけ 先に すすめる（出すのは その 中の 1枚）
       const ready = [];
       for (const pin of pins) {
+        if (window.nsgCardGot && window.nsgCardGot(pin.file)) continue;   // 取った カードの ドット絵は 出さない（店主 2026-12-08）
         pin.tile ??= pixel.toTile(pin.lat, pin.lng);
         if ((pin.tile.x + pin.dx - roll.x) ** 2 + (pin.tile.y + pin.dy - roll.y) ** 2 > 80 ** 2) continue;
         if (!pin.image) {

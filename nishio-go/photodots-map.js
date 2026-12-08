@@ -52,6 +52,10 @@
       if (!groups.has(key)) groups.set(key, {lat,lng,name,photos:[],index:0});
       groups.get(key).photos.push(lookup.get(file));
     }
+    // プレミアム（実写を 整えた 大きな 絵。ゲームの カードと 同じ 決め方・同じ 置き場 nishio-go/premium/）。店主 2026-12-08「プレミアムの絵もマップに出して」
+    const premium = p => !!(G && G.premiumOf && city === 'nishio' && G.premiumOf(p));
+    const premiumURL = p => 'premium/' + p.file.replace(/\.[^.]+$/, '').replace(/[^A-Za-z0-9]+/g, '_') + '.jpg';
+    for (const g of groups.values()) g.index = Math.max(0, g.photos.findIndex(premium));   // プレミアムが ある 地点は それを 先に 見せる
     const sites = [...groups.values()].sort((a,b) => a.name.localeCompare(b.name,'ja'));
     if (!sites.length) { el('status').textContent = '地図に配置された写真はまだありません。'; return; }
     const map = L.map('map', {scrollWheelZoom:false, maxZoom:19});
@@ -97,7 +101,7 @@
         tile.append(count);
       }
       const size = active ? 54 : 30, tall = Math.round(size * 1.4);
-      return L.divIcon({html:tile, className:'tile-photo' + (active ? ' chosen' : ''), iconSize:[size,tall], iconAnchor:[size/2,tall/2]});
+      return L.divIcon({html:tile, className:'tile-photo' + (active ? ' chosen' : '') + (site.photos.some(premium) ? ' prem' : ''), iconSize:[size,tall], iconAnchor:[size/2,tall/2]});
     }
     function show(site,zoom) {
       if (selected && selected !== site) selected.marker.setIcon(icon(selected,false));
@@ -114,7 +118,10 @@
       el('code').textContent = theme ? theme.code : '';
       el('mark').textContent = theme ? theme.label : ''; el('mark').hidden = !theme;
       el('num').textContent = card ? card.noLabel : '';
-      el('photo').src = photoURL(photo); el('photo').alt = photo.subject || photo.name;
+      const prem = premium(photo);
+      el('photo').onerror = prem ? () => { el('photo').onerror = null; el('photo').src = photoURL(photo); } : null;   // 読めない ときは ドット絵に もどす
+      el('photo').src = prem ? premiumURL(photo) : photoURL(photo); el('photo').alt = photo.subject || photo.name;
+      el('photo').parentNode.className = 'gc-photo' + (prem ? ' gc-prem' : ''); el('premTag').hidden = !prem;
       el('title').textContent = photo.name; el('caption').textContent = photo.caption;
       el('credit').textContent = [photo.artist,photo.license].filter(Boolean).join(' · ') + ' ';
       if (/^https?:\/\//i.test(photo.source)) {

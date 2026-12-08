@@ -7,15 +7,15 @@ ROOT = Path(__file__).resolve().parent.parent
 JS = (ROOT / 'nishio-go' / 'gotouchi-cards.js').read_text(encoding='utf-8')
 
 
-def _pick(cards, x, y, skip):
+def _pick(cards, x, y, skip, prem=None):
     code = """
 global.window = { localStorage: { getItem() { return null; }, setItem() {} }, addEventListener() {} };
 global.document = { addEventListener() {}, readyState: 'loading', querySelector() { return null; }, getElementById() { return null; } };
 try { require(process.argv[1]); } catch (e) { /* 画面の 部分は 動かさない */ }
 const G = window.nishioGotouchiCards, a = JSON.parse(process.argv[2]);
-console.log(JSON.stringify({ f: G.giftPick(a[0], a[1], a[2], a[3]), move: G.GIFT_MOVE }));
+console.log(JSON.stringify({ f: G.giftPick(a[0], a[1], a[2], a[3], a[4] ? c => a[4].includes(c.file) : null), move: G.GIFT_MOVE }));
 """
-    out = subprocess.run(['node', '-e', code, str(ROOT / 'nishio-go' / 'gotouchi-cards.js'), json.dumps([cards, x, y, skip])],
+    out = subprocess.run(['node', '-e', code, str(ROOT / 'nishio-go' / 'gotouchi-cards.js'), json.dumps([cards, x, y, skip, prem])],
                          capture_output=True, text=True, timeout=60)
     assert out.returncode == 0, out.stderr[-400:]
     return json.loads(out.stdout.strip().splitlines()[-1])
@@ -40,10 +40,10 @@ def test_no_card_with_a_place_gives_nothing():
 
 def test_only_for_people_with_no_card_and_after_they_moved():
     i = JS.index('if (!gotSet.size) {   // はじめての 1枚')
-    block = JS[i:i + 520]
+    block = JS[i:i + 1200]
     assert 'giftTouch || Math.hypot(roll.x - gift0.x, roll.y - gift0.y) > GIFT_MOVE' in block   # さわった だけ でも（運営者 2026-12-08「スタートすぐに」）
     assert "collect(P, f, true)" in block
-    assert "gift ? '🎁 はじめての カード GET！'" in JS
+    assert "'🎁 はじめての カード GET！'" in JS
 
 
 def test_touching_the_map_is_enough_and_only_watches():
@@ -52,3 +52,13 @@ def test_touching_the_map_is_enough_and_only_watches():
     assert "{ capture: true, passive: true }" in block          # 見る だけ。タップの 流れ（傾きの 許可 など）は 変えない
     assert 'preventDefault' not in block and 'stopPropagation' not in block
     assert "t.closest('button,a,select,input,label,header,nav,[role=\"dialog\"]')" in block
+
+
+def test_rich_card_comes_first_even_if_far():
+    # 運営者 2026-12-08「ゲーム最初にリッチカードがゲットできるように」
+    assert _pick(CARDS, 0, 0, [], ['d'])['f'] == 'd'
+    assert _pick(CARDS, 0, 0, [], ['b', 'd'])['f'] == 'b'          # リッチカードが 2枚 なら 近い ほう
+    assert _pick(CARDS, 0, 0, ['d'], ['d'])['f'] == 'a'            # きょうの 3枚に 入って いる リッチカードは えらばない
+    assert _pick(CARDS, 0, 0, [], ['c'])['f'] == 'a'               # 場所の 無い リッチカードは えらべない
+    assert "giftPick(cards, roll.x, roll.y, today ? today.files : [], premiumOf)" in JS
+    assert "premiumOf(hits[0][1]) ? '🎁 リッチカード GET！'" in JS

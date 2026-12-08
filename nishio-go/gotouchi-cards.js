@@ -941,6 +941,16 @@
       if (tv && tv.done && today && !today.shown) { today.shown = true; saveState(); setTimeout(doneShow, DONE_DELAY); }   // きょうの おさんぽ おわり：その日 1回 だけ
       if (window.nsgTrack) { try { window.nsgTrack('gotouchi_get', { n: hits.length, total: gotSet.size, meisho: hits.filter(([, c]) => c.meisho).length, place: placeOfHits(hits.map(([, c]) => c)) }); } catch (e) { /* noop */ } }
     }
+    // 地図に さわった だけ でも わたす（運営者 2026-12-08「スタートすぐにカードがゲットできるように」）：
+    // タップした 所が 壁 などで お米が 動かなくても、さわった 手ごたえ として 1枚 もらえる。見る だけ（passive）で、タップの 流れは 変えない
+    let giftTouch = false;
+    document.addEventListener('pointerdown', e => {
+      if (giftTouch || gotSet.size) return;
+      const r = base.getBoundingClientRect(), t = e.target;
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;   // 地図の 外
+      if (t && t.closest && t.closest('button,a,select,input,label,header,nav,[role="dialog"]')) return;   // ボタン・帯・札は 数えない
+      giftTouch = true;
+    }, { capture: true, passive: true });
     // きょうの 3枚を 行き先に する（店主 2026-12-07「カード形式で ゲームに 配置する」）：まだの カードの 場所を 本体（game.js の todayGoal）へ 渡す。
     // 着いたら take で 取る（行き先の 着いた 範囲は カードを 取る 円より 広い ので、着いた のに 取れない ことが 無い ように）
     window.nishioGotouchiCards.todayTargets = () => {
@@ -974,7 +984,7 @@
         collect(P);
         if (!gotSet.size) {   // はじめての 1枚：まだ 1枚も 無い 人が 動いたら、近い 1枚を わたす
           if (!gift0) gift0 = { x: roll.x, y: roll.y };
-          else if (Math.hypot(roll.x - gift0.x, roll.y - gift0.y) > GIFT_MOVE) { const f = giftPick(cards, roll.x, roll.y, today ? today.files : []); if (f) collect(P, f, true); else gift0 = null; }
+          else if (giftTouch || Math.hypot(roll.x - gift0.x, roll.y - gift0.y) > GIFT_MOVE) { const f = giftPick(cards, roll.x, roll.y, today ? today.files : []); if (f) collect(P, f, true); else gift0 = null; }
         }
         ensureToday(roll);
         const todaySet = today && today.day === jstDay() ? new Set(today.files) : null;

@@ -39,6 +39,13 @@ html = re.sub(r'<!-- products:start -->.*?<!-- products:end -->\n?', '', html, f
 if html.count(PRODUCTS_ANCHOR) != 1:
     sys.exit(f'「{PRODUCTS_ANCHOR}」が {html.count(PRODUCTS_ANCHOR)} か所あります（1か所のはず）。ページの作りが変わったので、入れる場所を見直してください')
 html = html.replace(PRODUCTS_ANCHOR, products + '\n' + PRODUCTS_ANCHOR)
+
+# 売り出しチラシ（ricepia-jp/flyer-section.html）を、ページの一番上（<body> のすぐ下）に入れる
+flyer = open(os.path.join(ROOT, 'flyer-section.html'), encoding='utf-8').read().strip()
+html = re.sub(r'<!-- flyer:start -->.*?<!-- flyer:end -->\n?', '', html, flags=re.S)
+if html.count('<body>') != 1:
+    sys.exit('「<body>」が 1 か所ではありません。ページの作りが変わったので、入れる場所を見直してください')
+html = html.replace('<body>', '<body>\n' + flyer, 1)
 with open(out, 'w', encoding='utf-8', newline='') as f:
     f.write(html)
 print(f'{out}: {len(html.encode())} bytes')

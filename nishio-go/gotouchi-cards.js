@@ -861,7 +861,7 @@
         const ge = document.getElementById('guide'), gr = ge && !ge.hidden ? ge.getBoundingClientRect() : null;   // 下の 案内（出て いる とき は その 上 まで）
         const te = document.getElementById('toast'), tb = te ? te.getBoundingClientRect() : null;
         const place = getPopPlace(vw, popTopFor(mr.top, tb ? tb.top : -1, tb ? tb.height : 0, vh), Math.min(mr.bottom - 64, gr && gr.height ? gr.top - 20 : Infinity), rice, n, rb ? Math.max(rb[2] - rb[0], rb[3] - rb[1]) / 2 / k + 14 : 0);
-        const tab = document.querySelector('[data-tab="settings"]') || document.getElementById('cardsOpen'), tr = tab && tab.getBoundingClientRect();
+        const tab = document.querySelector('.tabs [data-tab="album"]') || document.querySelector('[data-tab="settings"]') || document.getElementById('cardsOpen'), tr = tab && tab.getBoundingClientRect();
         const to = tr && tr.width ? [tr.left + tr.width / 2 - (place.left + place.fanW / 2), tr.top + tr.height / 2 - (place.top + place.h / 2)] : [0, vh * 0.3];
         pop.className = calm ? 'calm' : '';
         pop.style.cssText = `left:${place.left}px;top:${place.top}px;width:${place.fanW}px;height:${place.h}px;--w:${place.w}px;--k:${(place.w / 132).toFixed(3)};--tx:${to[0]}px;--ty:${to[1]}px;--ms:${SHOW_MS}ms`;
@@ -1018,6 +1018,7 @@
 @media (max-height:600px){#gcDone{padding:6px 10px 8px}#gcDone b{font-size:.95rem}#gcDone .gn-sub{display:none}#gcDone .gn-row{margin:4px 0 6px;gap:6px}#gcDone .gn-c{flex:0 0 44px;max-width:44px}#gcDone .gn-c span{display:none}}
 @media (max-height:440px){#gcDone{top:calc(env(safe-area-inset-top,0px) + 56px);padding:5px 8px;width:min(97vw,640px);display:flex;align-items:center;gap:8px}#gcDone .gn-head{order:2;flex:1 1 auto;min-width:0}#gcDone b{font-size:.84rem;white-space:nowrap}#gcDone .gn-sub{display:none}#gcDone .gn-row{order:1;margin:0;gap:4px;flex:0 0 auto}#gcDone .gn-c{flex:0 0 36px;max-width:36px}#gcDone .gn-c span{display:none}#gcDone .gn-btns{order:3;flex:0 0 auto;gap:6px}#gcDone .gn-btns>*{flex:0 0 auto;min-height:40px;padding:0 12px;font-size:.8rem}}
 #gcDex{position:fixed;inset:0;z-index:2000;background:rgba(8,16,40,.55);display:flex;align-items:flex-end;justify-content:center}
+#gcDex .gd-go{display:flex;gap:8px;justify-content:center;padding:6px 12px 0}#gcDex .gd-go .gd-goto{flex:1;min-height:40px;font-size:13px}
 #gcDex[hidden]{display:none}
 #gcDex .gd{background:#f4f1e6;width:min(100%,560px);max-height:88vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;box-shadow:0 -6px 24px rgba(0,0,0,.25)}
 #gcDex header{padding:14px 16px 8px;border-bottom:1px solid #ddd5ba}
@@ -1213,10 +1214,20 @@
       <div class="gd-themes"></div>
       <div class="gd-grid"></div><div class="gd-detail" hidden></div>
       <footer><span>名所で カードの所まで 転がると あつまります</span><button type="button" class="gd-btn gd-close">とじる</button></footer></div>`;
+    // 下の 帯は マップ・アルバム・とくてん だけ（運営者 2026-12-08）。帯に 出さない きろく・こえ・せってい は ここ から ひらく
+    if (document.querySelector('.tabs .tab-off')) {
+      const go = document.createElement('div'); go.className = 'gd-go';
+      [['log', 'きろく'], ['voice', 'こえ'], ['settings', 'せってい']].forEach(([t, name]) => {
+        if (!document.querySelector('.tabs [data-tab="' + t + '"]')) return;
+        const x = document.createElement('button'); x.type = 'button'; x.className = 'gd-btn gd-goto'; x.dataset.go = t; x.textContent = name; go.appendChild(x);
+      });
+      dex.querySelector('footer').before(go);
+    }
     dex.addEventListener('click', e => {
       const b = e.target.closest('button');
       if (e.target === dex || (b && b.classList.contains('gd-close'))) { closeDex(); return; }
       if (!b) return;
+      if (b.dataset.go) { const t = document.querySelector('.tabs [data-tab="' + b.dataset.go + '"]'); closeDex(true); if (t) t.click(); return; }
       if (b.dataset.file) { detailFile = b.dataset.file; detailBack = false; paintDex(); }
       else if (b.dataset.tab) { dexTab = b.dataset.tab; dexLimit = ALBUM_PAGE; paintDex(true); }
       else if (b.dataset.theme != null) { dexTheme = b.dataset.theme; dexLimit = ALBUM_PAGE; paintDex(true); }
@@ -1326,12 +1337,18 @@
   window.nishioGotouchiCards.doneShow = doneShow;
   window.nishioGotouchiCards.doneHide = doneHide;
   function openDex() { if (!dex) buildDex(); dex.hidden = false; detailFile = null; dexTab = ''; dexTheme = ''; dexLimit = ALBUM_PAGE; paintDex(true); const b = dex.querySelector('.gd-close'); if (b) b.focus(); }
-  function closeDex() { if (dex) dex.hidden = true; }
+  // 下の 帯の「アルバム」から ひらいた ときは、とじたら マップへ もどす（帯の しるしが アルバムの まま のこらない）
+  function closeDex(stay) {
+    if (dex) dex.hidden = true;
+    const at = document.querySelector('.tabs [data-tab="album"].on'), m = document.querySelector('.tabs [data-tab="map"]');
+    if (stay !== true && at && m) m.click();
+  }
   window.nishioGotouchiCards.open = openDex;
   window.nishioGotouchiCards.close = closeDex;
   window.nishioGotouchiCards.meishoOf = files => (files || []).filter(f => (cards || []).some(c => c.file === f && c.meisho));   // 確かめ用：名所カード だけ のこす
   window.nishioGotouchiCards.state = () => ({ form, cert: certReady || !cards ? cert : Math.max(cert, certOf(placeGotNow()).step), places: placeGotNow(), when: Object.assign({}, when), got: [...gotSet], tab: dexTab, theme: dexTheme, limit: dexLimit, today: today ? { day: today.day, files: today.files.slice(), shown: !!today.shown } : null, todayView: todayNow() });
-  document.addEventListener('DOMContentLoaded', () => {
+  // にしおさんぽGO では この 部品は load の あとに 読まれる（DOMContentLoaded は もう 過ぎて いる）ので、その ときは すぐ つなぐ
+  const wire = () => {
     // 版には「せってい」が 無い ので、上の 帯に アルバムを ひらく ボタン（🃏 と 枚数）を 足す
     if (ED.id && !document.getElementById('cardsOpen')) {
       const bar = document.querySelector('header.bar'), nb = document.createElement('button');
@@ -1341,7 +1358,11 @@
     }
     const b = document.getElementById('cardsOpen');
     if (b) b.addEventListener('click', openDex);
+    const at = document.querySelector('.tabs [data-tab="album"]');
+    if (at) at.addEventListener('click', openDex);
     paintCount();
-  });
+    if (at && at.classList.contains('on')) openDex();   // 読みこみ より 先に「アルバム」を 押して いた 人：届いたら ひらく
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
   initCards();
 })();

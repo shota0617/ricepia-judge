@@ -51,12 +51,12 @@ def test_premium_pictures_show_on_the_map():
     """店主 2026-12-08「プレミアムの絵もマップに出して」：ゲームと 同じ カードに 同じ 絵。読めない ときは ドット絵に もどす。"""
     import re
     cards = (ROOT / "nishio-go/gotouchi-cards.js").read_text()
-    block = cards[cards.index("const PREMIUM = {"):cards.index("const premiumOf")]
+    block = cards[cards.index("const PREMIUM = {"):cards.index("};", cards.index("const PREMIUM = {"))]   # 西尾の 表 だけ（まちの 版の 表は tests/test_edition_cards.py）
     files = re.findall(r"'([^']+)': 1", block)
     assert files
     for f in files:
         name = re.sub(r"[^A-Za-z0-9]+", "_", re.sub(r"\.[^.]+$", "", f)) + ".jpg"
         assert (ROOT / "nishio-go/premium" / name).exists(), name
-    assert "G.premiumOf(p)" in JS and "'premium/' + p.file.replace(/\\.[^.]+$/, '').replace(/[^A-Za-z0-9]+/g, '_') + '.jpg'" in JS
+    assert "G.premiumOf(p)" in JS and "directory + 'premium/' + p.file.replace(/\\.[^.]+$/, '').replace(/[^A-Za-z0-9]+/g, '_') + '.jpg'" in JS
     assert "el('photo').onerror = null; el('photo').src = photoURL(photo);" in JS
     assert '<span class="gc-prem-tag" id="premTag" hidden>PREMIUM</span>' in HTML

@@ -53,8 +53,8 @@
       groups.get(key).photos.push(lookup.get(file));
     }
     // プレミアム（実写を 整えた 大きな 絵。ゲームの カードと 同じ 決め方・同じ 置き場 nishio-go/premium/）。店主 2026-12-08「プレミアムの絵もマップに出して」
-    const premium = p => !!(G && G.premiumOf && city === 'nishio' && G.premiumOf(p));
-    const premiumURL = p => 'premium/' + p.file.replace(/\.[^.]+$/, '').replace(/[^A-Za-z0-9]+/g, '_') + '.jpg';
+    const premium = p => !!(G && G.premiumOf && G.premiumOf(p));
+    const premiumURL = p => directory + 'premium/' + p.file.replace(/\.[^.]+$/, '').replace(/[^A-Za-z0-9]+/g, '_') + '.jpg';
     for (const g of groups.values()) g.index = Math.max(0, g.photos.findIndex(premium));   // プレミアムが ある 地点は それを 先に 見せる
     const sites = [...groups.values()].sort((a,b) => a.name.localeCompare(b.name,'ja'));
     if (!sites.length) { el('status').textContent = '地図に配置された写真はまだありません。'; return; }

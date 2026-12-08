@@ -44,7 +44,7 @@ class CardGetPop(unittest.TestCase):
         self.assertIn('nowT - popAt < SHOW_MS ? popList.filter(c => !fresh.has(c.file)) : []', body, 'つづけて 取っても 前の カードを 消さない')
         self.assertIn('#gcGet{position:fixed;z-index:1400;pointer-events:none', ADDON, 'さわれない')
         self.assertIn('popTimer = setTimeout(() => { pop.classList.remove(\'on\'); pop.innerHTML = \'\'; }, SHOW_MS + POP_OUT);', body, '2秒 見せて から 消える')
-        j = ADDON.index('    function collect(P, take) {')
+        j = ADDON.index('    function collect(P, take, gift) {')   # はじめての 1枚（運営者 2026-12-08）で 引数が 1つ ふえた。たしかめる 中身は 同じ
         self.assertIn('popCards(P, hits.slice(0, SHOW_MAX).map(h => h[1]));', ADDON[j:ADDON.index('saveState();', j)])
 
     def test_ribbon_keeps_clear_of_the_top_notice_and_album_door_reacts(self):

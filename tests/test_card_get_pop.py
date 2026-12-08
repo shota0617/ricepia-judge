@@ -47,6 +47,25 @@ class CardGetPop(unittest.TestCase):
         j = ADDON.index('    function collect(P, take) {')
         self.assertIn('popCards(P, hits.slice(0, SHOW_MAX).map(h => h[1]));', ADDON[j:ADDON.index('saveState();', j)])
 
+    def test_ribbon_keeps_clear_of_the_top_notice_and_album_door_reacts(self):
+        """2026-12-08：「◯◯に ついたよ」の 知らせが「カード GET！」の 札に かぶって いた。カードは 知らせの 帯の 下から 出す。着いたら 入口が はずむ。"""
+        import json, subprocess
+        js = """
+const window = { addEventListener() {}, matchMedia: () => ({ matches: false }) }, document = { readyState: 'loading', addEventListener() {}, createElement: () => ({ style: {}, classList: { add() {} }, setAttribute() {}, appendChild() {} }), head: { appendChild() {} }, body: { appendChild() {} }, getElementById: () => null, querySelector: () => null };
+const localStorage = { getItem: () => null, setItem() {} }, requestAnimationFrame = () => 0, fetch = () => new Promise(() => {});
+""" + ADDON + """
+const G = window.nishioGotouchiCards;
+console.log(JSON.stringify([G.popTopFor(100, 112, 40, 844), G.popTopFor(100, 112, 0, 844), G.popTopFor(100, -1, 0, 844), G.popTopFor(100, 700, 40, 844), G.popTopFor(300, 112, 40, 844), G.popTopFor(100, 112, 64, 844)]));
+"""
+        r = json.loads(subprocess.run(['node', '-e', js], capture_output=True, text=True, check=True).stdout)
+        self.assertEqual(r, [178, 104, 104, 104, 304, 202])
+        self.assertIn("popTopFor(mr.top, tb ? tb.top : -1, tb ? tb.height : 0, vh)", ADDON)
+        k = ADDON.index('    function popLand(tab, n) {'); body = ADDON[k:ADDON.index('    function popCards(P, list0) {', k)]
+        self.assertIn('if (calm || !tab || !tab.animate) return;', body, '動きを へらす 設定 では 出さない')
+        self.assertIn('pointer-events:none', body); self.assertIn("plus.textContent = '+' + n;", body)
+        self.assertNotIn('innerHTML', body); self.assertNotIn('addEventListener', body)
+        self.assertIn('landTimer = setTimeout(() => { popLand(tab, landN); landN = 0; }, SHOW_MS + POP_OUT);', ADDON)
+
     def test_reduced_motion_keeps_time_and_sound_respects_mute(self):
         i = ADDON.index('    function getSound(n) {')
         self.assertIn("if (muted() || document.hidden) return;", ADDON[i:i + 200], '🔇 では 鳴らさない')

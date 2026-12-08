@@ -527,7 +527,24 @@
     const right = rt >= fanW || rt >= lf;
     return { w, h, fanW, side: right ? 'right' : 'left', left: right ? rice.x + POP_GAP + 16 : rice.x - POP_GAP - 16 - fanW, top: cl(rice.y - h / 2, top, Math.max(top, bottom - h)) };
   }
-  window.nishioGotouchiCards = { getPopPlace, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
+  /* ===== お米の 変身（店主 2026-12-08「ご当地カードを ゲットすると、それに 応じて 米粒が 変身する」） ===== */
+  // 取った カードの 区分（城・抹茶・海・寺社・駅・店・食・まち）の かぶりもの を お米に かぶせる。絵は nishio-go/rice-henshin.png（32×24 点 × 8。tools/make-rice-henshin.py が 作る）。
+  // 重ね描き だけ（さわれない・お米の 動き と 当たり・時間・点は 変えない）。つぎの カードを 取る まで その すがた。この 端末に おぼえる
+  const HENSHIN = ['castle', 'matcha', 'sea', 'jinja', 'station', 'shop', 'food', 'machi'], HENSHIN_W = 32, HENSHIN_H = 24, HENSHIN_MS = 700;
+  const henshinOf = c => (c && HENSHIN.includes(c.theme) ? c.theme : '');
+  // かぶりもの の 四角（カンバスの 点）：はばは お米の 1.2倍・下の はしは お米の 上から 3わり 下（頭に のる）。up：タップで お米が のびた 分
+  function henshinBox(rb, up) {
+    if (!rb || !(rb[2] > rb[0]) || !(rb[3] > rb[1])) return null;
+    const rw = rb[2] - rb[0], rh = rb[3] - rb[1], w = rw * 1.2, h = w * HENSHIN_H / HENSHIN_W;
+    return [(rb[0] + rb[2]) / 2 - w / 2, rb[1] + rh * 0.3 - h - (up || 0), w, h];
+  }
+  // 変わった しゅんかん の 出かた（age：ms）：大きく 出て ちぢむ・星が ひろがる。おわったら null。「動きを へらす」設定 では 出さない（すぐ かぶる）
+  function henshinFx(age, calm) {
+    if (calm || !(age >= 0) || age >= HENSHIN_MS) return null;
+    const t = age / HENSHIN_MS;
+    return { scale: 1 + 0.6 * Math.pow(1 - t, 2), ring: t, alpha: 1 - t };
+  }
+  window.nishioGotouchiCards = { HENSHIN, henshinOf, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
 
   /* ===== 記録（この端末だけ） ===== */
   const KEY = 'nsg_gotouchi';
@@ -538,17 +555,18 @@
       const today = t && typeof t.day === 'number' && Array.isArray(t.files) ? { day: t.day, files: t.files.filter(f => typeof f === 'string').slice(0, TODAY_N), shown: !!t.shown } : null;
       const when = {};
       if (v.when && typeof v.when === 'object') for (const k of Object.keys(v.when)) if (typeof v.when[k] === 'number' && isFinite(v.when[k])) when[k] = v.when[k];
-      return { got: Array.isArray(v.got) ? v.got.filter(f => typeof f === 'string') : [], today, when, cert: CERT_STEPS.includes(v.cert) ? v.cert : 0 };
-    } catch (e) { return { got: [], today: null, when: {}, cert: 0 }; }
+      return { got: Array.isArray(v.got) ? v.got.filter(f => typeof f === 'string') : [], today, when, cert: CERT_STEPS.includes(v.cert) ? v.cert : 0, form: HENSHIN.includes(v.form) ? v.form : '' };
+    } catch (e) { return { got: [], today: null, when: {}, cert: 0, form: '' }; }
   };
   const st = loadState();
   const gotSet = new Set(st.got);
   let today = st.today;   // きょうの 3枚 { day, files }。保存 できない 端末では 開いて いる 間 だけ
   const when = st.when;   // 取った 日（カードの 裏の「あつめた日」）。この 仕組みの 前に 取った カードには 無い
+  let form = st.form, formAt = -1e9;   // お米の いまの すがた（区分の 名前。'' は そのまま）・変わった とき
   let cert = st.cert;   // もう 知らせた 認定の 段
   let certReady = false;   // カードを 読みこんだ あと、前から 集めて いた 分を 数え終えた（開いた とたん 札を 出さない）
   const placeGotNow = () => (cards ? albumView(cards, [...gotSet], {}).placeGot : 0);
-  const saveState = () => { try { localStorage.setItem(KEY, JSON.stringify(Object.assign({ got: [...gotSet], when, cert }, today ? { today } : {}))); } catch (e) { /* 保存できない端末 */ } };
+  const saveState = () => { try { localStorage.setItem(KEY, JSON.stringify(Object.assign({ got: [...gotSet], when, cert }, form ? { form } : {}, today ? { today } : {}))); } catch (e) { /* 保存できない端末 */ } };
   const jstDay = () => Math.floor((Date.now() + 9 * 3600 * 1000) / 86400000);
   const rollPos = () => { const P = window.nishioPixel, r = P && !P.worldMode ? P.roll : null; return r && r.x != null && r.y != null ? { x: r.x, y: r.y } : null; };
   const todayNow = () => todayView(cards || [], [...gotSet], today, jstDay(), rollPos());
@@ -621,6 +639,20 @@
     // 地図に 置いて ある カードを カードの 形で 見せる（店主 2026-12-07「カード形式で配置する」）：
     // お米に いちばん 近い 写真（photodots.js が 大きく 出す 1枚）が まだの カード なら、その 写真の 上に アルバムと 同じ カード（名前・絵・番号）を かさねる。
     // 取った あとは 写真に もどる。さわれない（地図の 層の 中・pointer-events:none）。場所・取れる 条件・時間は 変えない
+    const henshinImg = new Image(); henshinImg.src = 'nishio-go/rice-henshin.png';
+    function drawHenshin(P) {
+      const i = HENSHIN.indexOf(form), b = i < 0 ? null : henshinBox(P.riceBox, P.riceTapUp ? P.riceTapUp() : 0);
+      if (!b || !henshinImg.complete || !henshinImg.naturalWidth) return;
+      const fx = henshinFx(performance.now() - formAt, calm), k = fx ? fx.scale : 1, w = b[2] * k, h = b[3] * k, x = b[0] + b[2] / 2 - w / 2, y = b[1] + b[3] - h;
+      if (fx) {   // 星が ひろがる（8つ・字なし）
+        const cx = b[0] + b[2] / 2, cy = b[1] + b[3], rr = b[2] * (0.5 + fx.ring), q = Math.max(2, b[2] * 0.07);
+        ctx.globalAlpha = fx.alpha; ctx.fillStyle = '#f5c81e';
+        for (let n = 0; n < 8; n++) { const a = n * Math.PI / 4 + fx.ring; ctx.fillRect(cx + Math.cos(a) * rr - q / 2, cy + Math.sin(a) * rr * 0.8 - q / 2, q, q); }
+        ctx.globalAlpha = 1;
+      }
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(henshinImg, i * HENSHIN_W, 0, HENSHIN_W, HENSHIN_H, x, y, w, h);
+    }
     let spot = null, spotFile = '';
     function drawSpot(P, T, kx, ky, r) {
       const M = window.nishioPhotoDotsMap, roll = P.roll;
@@ -720,6 +752,8 @@
       const stepUp = certCrossed(n0, placeGotNow());
       if (stepUp > cert) { cert = stepUp; setTimeout(() => certShow(stepUp), DONE_DELAY + 80); }   // きょうの おさんぽ おわり の 札（DONE_DELAY）と 重なる ときは、その 札が 閉じて から
       const at = performance.now();
+      const nf = henshinOf(hits[0][1]);   // いちばん 上に 見せる カード（近い 1枚）の 区分に 変身
+      if (nf && nf !== form) { form = nf; formAt = at; }
       for (const [, c] of hits.slice(0, SHOW_MAX)) { imgFor(c.file); shows.push({ c, t0: at }); }   // 近い 順に SHOW_MAX 枚 まで 見せる
       if (shows.length > SHOW_MAX) shows.splice(0, shows.length - SHOW_MAX);
       popCards(P, hits.slice(0, SHOW_MAX).map(h => h[1]));
@@ -797,6 +831,7 @@
           ctx.fillStyle = '#f5c81e';
           ctx.fillRect(x0 + pad, y0 + h - pad * 1.7, w - pad * 2, pad * 0.8);
         }
+        drawHenshin(P);
         drawSpot(P, T, kx, ky, r);
         drawShows(P, T, kx, ky, r);
       } catch (e) { ctx.globalAlpha = 1; /* 重ね描きで失敗しても ゲームは止めない */ }
@@ -1114,7 +1149,7 @@
   window.nishioGotouchiCards.open = openDex;
   window.nishioGotouchiCards.close = closeDex;
   window.nishioGotouchiCards.meishoOf = files => (files || []).filter(f => (cards || []).some(c => c.file === f && c.meisho));   // 確かめ用：名所カード だけ のこす
-  window.nishioGotouchiCards.state = () => ({ cert: certReady || !cards ? cert : Math.max(cert, certOf(placeGotNow()).step), places: placeGotNow(), when: Object.assign({}, when), got: [...gotSet], tab: dexTab, theme: dexTheme, limit: dexLimit, today: today ? { day: today.day, files: today.files.slice(), shown: !!today.shown } : null, todayView: todayNow() });
+  window.nishioGotouchiCards.state = () => ({ form, cert: certReady || !cards ? cert : Math.max(cert, certOf(placeGotNow()).step), places: placeGotNow(), when: Object.assign({}, when), got: [...gotSet], tab: dexTab, theme: dexTheme, limit: dexLimit, today: today ? { day: today.day, files: today.files.slice(), shown: !!today.shown } : null, todayView: todayNow() });
   document.addEventListener('DOMContentLoaded', () => {
     const b = document.getElementById('cardsOpen');
     if (b) b.addEventListener('click', openDex);

@@ -31,3 +31,17 @@ def test_thumbnails_cover_every_photo_in_each_city():
         assert (d / "photodots-map.webp").stat().st_size > 1000
     for city in ("anjo", "hekinan", "okazaki"):
         assert f'../nishio-go/photodots-map.html?city={city}">写真ドット配置マップを開く' in (ROOT / f"{city}-go/photodots.html").read_text()
+
+
+def test_map_shows_gotouchi_card_shape():
+    """店主 2026-12-08「リッチカードの形式にすべて修正」：右の 絵も 地図の 印も ご当地カードの 形。字は textContent で 入れる（HTML に しない）。"""
+    assert '<div id="card" class="gc-card" hidden>' in HTML and '<div class="gc-photo"><img id="photo" alt=""></div>' in HTML
+    order = [HTML.index(f'<script src="{n}"></script>') for n in ("photodots-map-city.js", "edition-photodots.js", "gotouchi-cards.js", "photodots-map.js")]
+    assert order == sorted(order), "版を 知らせて から カードの 部品を 読む"
+    assert "G.buildCards(photos, pins, spots)" in JS
+    for k in ("el('cname').textContent", "el('furi').textContent", "el('code').textContent", "el('num').textContent"):
+        assert k in JS
+    assert "innerHTML" not in JS
+    assert "iconSize:[size,tall]" in JS
+    city = (ROOT / "nishio-go/photodots-map-city.js").read_text()
+    assert "asked === 'okazaki' || asked === 'anjo' || asked === 'hekinan'" in city

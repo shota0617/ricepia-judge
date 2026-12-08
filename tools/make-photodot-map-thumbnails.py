@@ -27,5 +27,5 @@ def build(directory):
 
 
 if __name__ == "__main__":
-    for city in ("nishio-go", "okazaki-go"):
+    for city in ("nishio-go", "okazaki-go", "anjo-go", "hekinan-go"):
         build(ROOT / city)

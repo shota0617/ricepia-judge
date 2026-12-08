@@ -2,7 +2,10 @@
 (async () => {
   'use strict';
   const el = id => document.getElementById(id);
-  const city = new URLSearchParams(location.search).get('city') === 'okazaki' ? 'okazaki' : 'nishio';
+  // 2026-12-08 店主「カード配置マップを更新。西尾、岡崎、安城、碧南」：安城・碧南を 足し、まちの 版は ゲームの カードと 同じ 決め方（nishio-go/edition-photodots.js の matchPhotos）で 置く
+  const CITIES = { nishio: ['nishio-city', '#345f46', ''], okazaki: ['okazaki', '#5a4083', '岡崎市'], anjo: ['anjo', '#a87a12', '安城市'], hekinan: ['hekinan', '#1d5f8f', '碧南市'] };
+  const asked = new URLSearchParams(location.search).get('city');
+  const city = Object.prototype.hasOwnProperty.call(CITIES, asked) ? asked : 'nishio';
   const directory = '../' + city + '-go/';
   document.body.classList.add(city);
   el(city).setAttribute('aria-current', 'page');
@@ -24,35 +27,20 @@
     return inside;
   }
 
-  // 岡崎版の9名所。正式名か括弧を外した別名が一意で、市域内にある場合だけ採用する。
-  function okazakiPins(photos, spots, region) {
-    const normalize = s => s.replace(/[\s　]+/g, '').replace(/ヶ/g,'ケ').replace(/ヵ/g,'カ');
-    const places = new Map();
-    for (const spot of spots) {
-      for (const key of new Set([normalize(spot.name), normalize(spot.name.replace(/（[^）]*）|\([^)]*\)/g,''))])) {
-        if (!places.has(key)) places.set(key, []);
-        places.get(key).push(spot);
-      }
-    }
-    const pins = [], seen = new Set();
-    for (const photo of photos) {
-      const sites = places.get(normalize(photo.name).replace(/(?:（岡崎市）|\(岡崎市\))$/,''));
-      if (sites?.length !== 1 || seen.has(photo.file) || !/^[a-z0-9_-][a-z0-9_.-]*\.(png|webp|jpe?g|gif)$/i.test(photo.file)) continue;
-      const {lat,lng,name} = sites[0];
-      if (!region.rings.some(r => insideRing(lat,lng,r))) continue;
-      seen.add(photo.file);
-      pins.push({file:photo.file,name,lat,lng});
-    }
-    return pins;
+  // まちの 版（岡崎・安城・碧南）：ゲームと 同じ 2段（名前が 名所 1つに ぴったり → 座標の 表）。市の 中に ある もの だけ。部分一致は しない
+  function editionPins(photos, spots, region, places, cityName) {
+    const inCity = (lat, lng) => region.rings.some(r => insideRing(lat, lng, r));
+    const citySuffix = new RegExp('(?:（' + cityName + '）|\\(' + cityName + '\\))$');
+    return window.nsgEditionPhotoDots.matchPhotos(photos, spots, inCity, 0, { citySuffix, places, all: true });
   }
 
   try {
-    const region = NISHIO_REGION.cities.find(r => r.id === (city === 'nishio' ? 'nishio-city' : 'okazaki'));
+    const region = NISHIO_REGION.cities.find(r => r.id === CITIES[city][0]);
     const [photos, spots, atlas, extra] = await Promise.all([
       read('photodots'), read('spots'), read('photodots-map-thumbnails').catch(() => null),
-      city === 'nishio' ? Promise.all([read('osm-spots'),read('landmarks'),read('photodot-places').catch(() => null)]) : Promise.resolve([])
+      city === 'nishio' ? Promise.all([read('osm-spots'),read('landmarks'),read('photodot-places').catch(() => null)]) : read('photodot-places').catch(() => null)
     ]);
-    const pins = city === 'nishio' ? nishioPhotoDotsMap.matchAll(photos,spots,...extra) : okazakiPins(photos,spots.spots,region);
+    const pins = city === 'nishio' ? nishioPhotoDotsMap.matchAll(photos,spots,...extra) : editionPins(photos,spots.spots,region,extra,CITIES[city][2]);
     const lookup = new Map(photos.map(p => [p.file,p]));
     const groups = new Map();
     for (const {lat,lng,name,file} of pins) {
@@ -67,7 +55,7 @@
       maxZoom:19, maxNativeZoom:18, attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>'
     }).addTo(map);
     L.polygon(region.rings.map(r => [r]), {
-      color:city === 'nishio' ? '#345f46' : '#5a4083', weight:1.5, fillOpacity:0.055, interactive:false,
+      color:CITIES[city][1], weight:1.5, fillOpacity:0.055, interactive:false,
       attribution:'市界：国土数値情報（行政区域）を加工'
     }).addTo(map);
     const bounds = L.latLngBounds(sites.map(s => [s.lat,s.lng]));

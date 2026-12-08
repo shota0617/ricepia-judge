@@ -526,6 +526,12 @@
 
   // 取った カードを 出す 場所（純粋関数）：お米の 上 → 下 → 横 の 順で、地図の 中（top〜bottom。下の 案内は bottom の 外）に 入る 所。お米に かぶせない
   const POP_OUT = 420, POP_RIB = 30, POP_GAP0 = 44;
+  // カードの 上の はし：上の 知らせ（「◯◯に ついたよ」など。.toast）が 出る 帯の 下から。知らせが「カード GET！」の 札に かぶって 読めなかった（2026-12-08 画面で 2回）。
+  // 知らせは 出る とき 20px 下がる・1行で 40px ほど。画面の 上 4わり より 下に ある 知らせ（下へ よけた もの）は 気に しない
+  function popTopFor(mapTop, toastTop, toastH, vh) {
+    if (!(toastH > 0) || !(toastTop >= 0) || toastTop > vh * 0.4) return mapTop + 4;
+    return Math.max(mapTop + 4, toastTop + 20 + Math.max(toastH, 40) + 6);
+  }
   function getPopPlace(vw, top, bottom, rice, n, gap) {
     const POP_GAP = Math.max(POP_GAP0, gap || 0);   // お米の まん中から カードの ふち まで（大きな 画面では お米も 大きい）
     const ratio = 1 + 0.42 * (Math.max(1, Math.min(3, n)) - 1), cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -593,7 +599,7 @@
     const scale = d < 1 ? 2.6 - 1.6 * d * d : 1 + 0.22 * Math.exp(-6 * (t - 0.45)) * Math.cos((t - 0.45) * 26);
     return { scale, drop: (1 - d) * (1 - d), flash: Math.max(0, 1 - t / 0.35), ring: t, ring2: Math.max(0, (t - 0.2) / 0.8), rays: t < 0.75 ? 1 - t / 0.75 : 0, alpha: 1 - t };
   }
-  window.nishioGotouchiCards = { editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
+  window.nishioGotouchiCards = { editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
 
   /* ===== 記録（この端末だけ） ===== */
   const KEY = ED.key;
@@ -821,6 +827,25 @@
     let popList = [], popAt = -1e9;
     // とびちる 紙ふぶき（18こ・向き・とぶ 長さ・色。決まった ならび＝毎回 同じ）
     const POP_BITS = [...Array(18)].map((_, i) => [i * 20 + (i % 3) * 7, (0.9 + (i % 4) * 0.22).toFixed(2), ['#f5c81e', '#fff', '#e85060', '#46a0dc', '#7ac85a'][i % 5]]);
+    // カードが アルバムの 入口（🃏／せってい）に 着いた しゅんかん：入口が はずんで 光り、「+1」が 上へ のぼる（「自分の 物に なった」手ごたえ）。
+    // さわれない・0.6秒。動きを へらす 設定 では 出さない。字は textContent
+    let landTimer = 0, landN = 0, landAt = -1e9;
+    function popLand(tab, n) {
+      try {
+        if (calm || !tab || !tab.animate) return;
+        const r = tab.getBoundingClientRect();
+        if (!r.width) return;
+        tab.animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(1.35)', filter: 'brightness(1.7)', offset: 0.35 }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 450, easing: 'ease-out' });
+        const plus = document.createElement('div');
+        plus.setAttribute('aria-hidden', 'true'); plus.textContent = '+' + n;
+        const below = r.top < 90;   // 入口が 上の 帯に ある（版）：下へ。下の 帯（西尾）：上へ
+        plus.style.cssText = `position:fixed;z-index:1401;pointer-events:none;left:${(r.left + r.width / 2).toFixed(0)}px;top:${(below ? r.bottom + 2 : r.top - 26).toFixed(0)}px;transform:translateX(-50%);font-weight:800;font-size:1.1rem;color:#f5c81e;text-shadow:0 0 3px #0d2b5c,0 1px 0 #0d2b5c,1px 0 0 #0d2b5c,-1px 0 0 #0d2b5c`;
+        document.body.appendChild(plus);
+        const a = plus.animate([{ opacity: 0, transform: 'translate(-50%,0) scale(.6)' }, { opacity: 1, transform: `translate(-50%,${below ? 6 : -6}px) scale(1.2)`, offset: 0.3 }, { opacity: 0, transform: `translate(-50%,${below ? 22 : -22}px) scale(1)` }], { duration: 650, easing: 'ease-out' });
+        const drop = () => plus.remove();
+        a.onfinish = drop; setTimeout(drop, 800);
+      } catch (e) { /* 出せなくても 遊びは 止めない */ }
+    }
     function popCards(P, list0) {
       try {
         // つづけて 取った とき（前の カードが まだ 出て いる 間）は、前の カードも のこして ならべる（新しい のが 上。3枚 まで）
@@ -834,7 +859,8 @@
         const rb = P.riceBox, k = cv.width / (mr.width || 1);
         const rice = rb ? { x: mr.left + (rb[0] + rb[2]) / 2 / k, y: mr.top + (rb[1] + rb[3]) / 2 / k } : P.tileToClient(P.roll.x - 0.5, P.roll.y - 0.5);
         const ge = document.getElementById('guide'), gr = ge && !ge.hidden ? ge.getBoundingClientRect() : null;   // 下の 案内（出て いる とき は その 上 まで）
-        const place = getPopPlace(vw, mr.top + 4, Math.min(mr.bottom - 64, gr && gr.height ? gr.top - 20 : Infinity), rice, n, rb ? Math.max(rb[2] - rb[0], rb[3] - rb[1]) / 2 / k + 14 : 0);
+        const te = document.getElementById('toast'), tb = te ? te.getBoundingClientRect() : null;
+        const place = getPopPlace(vw, popTopFor(mr.top, tb ? tb.top : -1, tb ? tb.height : 0, vh), Math.min(mr.bottom - 64, gr && gr.height ? gr.top - 20 : Infinity), rice, n, rb ? Math.max(rb[2] - rb[0], rb[3] - rb[1]) / 2 / k + 14 : 0);
         const tab = document.querySelector('.tabs [data-tab="album"]') || document.querySelector('[data-tab="settings"]') || document.getElementById('cardsOpen'), tr = tab && tab.getBoundingClientRect();
         const to = tr && tr.width ? [tr.left + tr.width / 2 - (place.left + place.fanW / 2), tr.top + tr.height / 2 - (place.top + place.h / 2)] : [0, vh * 0.3];
         pop.className = calm ? 'calm' : '';
@@ -843,6 +869,8 @@
         pop.innerHTML = '<div class="gg-flash"></div><div class="gg-ray"></div><div class="gg-burst">' + POP_BITS.map((b, i) => `<i style="--a:${b[0]}deg;--d:${b[1]};--c:${b[2]};animation-delay:${(i % 4) * 0.03}s"></i>`).join('') + '</div><div class="gg-fan">' + list.map((c, i) => `<div class="gg-c gg-${n}-${i}${fresh.has(c.file) ? '' : ' gg-old'}">${cardFrontHTML(c)}</div>`).reverse().join('') + '</div><div class="gg-rib">★ カード GET！' + (n > 1 ? ' ×' + n : '') + ' ★</div>';
         void pop.offsetWidth; pop.classList.add('on');
         popTimer = setTimeout(() => { pop.classList.remove('on'); pop.innerHTML = ''; }, SHOW_MS + POP_OUT);
+        clearTimeout(landTimer); landN = (nowT - landAt < SHOW_MS + POP_OUT ? landN : 0) + list0.length; landAt = nowT;
+        landTimer = setTimeout(() => { popLand(tab, landN); landN = 0; }, SHOW_MS + POP_OUT);   // 着いた しゅんかん（つづけて 取った 分は まとめて）
         getSound(list0.length);
         try { if (!calm && !muted() && navigator.vibrate) navigator.vibrate(30); } catch (e) { /* ふるえなくて よい */ }
       } catch (e) { /* 出せなくても 取る ことは 止めない */ }

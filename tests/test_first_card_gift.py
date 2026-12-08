@@ -41,6 +41,14 @@ def test_no_card_with_a_place_gives_nothing():
 def test_only_for_people_with_no_card_and_after_they_moved():
     i = JS.index('if (!gotSet.size) {   // はじめての 1枚')
     block = JS[i:i + 520]
-    assert 'Math.hypot(roll.x - gift0.x, roll.y - gift0.y) > GIFT_MOVE' in block
+    assert 'giftTouch || Math.hypot(roll.x - gift0.x, roll.y - gift0.y) > GIFT_MOVE' in block   # さわった だけ でも（運営者 2026-12-08「スタートすぐに」）
     assert "collect(P, f, true)" in block
     assert "gift ? '🎁 はじめての カード GET！'" in JS
+
+
+def test_touching_the_map_is_enough_and_only_watches():
+    i = JS.index("document.addEventListener('pointerdown', e => {\n      if (giftTouch || gotSet.size) return;")
+    block = JS[i:i + 700]
+    assert "{ capture: true, passive: true }" in block          # 見る だけ。タップの 流れ（傾きの 許可 など）は 変えない
+    assert 'preventDefault' not in block and 'stopPropagation' not in block
+    assert "t.closest('button,a,select,input,label,header,nav,[role=\"dialog\"]')" in block

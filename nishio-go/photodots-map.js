@@ -145,6 +145,46 @@
     }
     el('prev').addEventListener('click', () => turn(-1));
     el('next').addEventListener('click', () => turn(1));
+    // ゲットした カードの アルバム（店主 2026-12-08「獲得したカードの一覧のアルバムも実装」）：この 端末の ゲームの 記録（localStorage）を 読む だけ。書きかえない。
+    // 新しく 取った 順。押すと 地図の その 場所を 選ぶ。字は textContent で 入れる
+    (() => {
+      let got = [];
+      try {
+        const v = JSON.parse(window.localStorage.getItem(city === 'nishio' ? 'nsg_gotouchi' : city + '-go:nsg_gotouchi') || '{}');
+        if (v && Array.isArray(v.got)) got = v.got.filter(f => typeof f === 'string' && lookup.has(f));
+      } catch (error) { got = []; }   // 保存が 無い・こわれて いる ときは 0枚
+      const list = [...new Set(got)].reverse(), total = cardOf.size || photos.length;
+      el('albumCount').textContent = list.length.toLocaleString('ja-JP') + ' / ' + total.toLocaleString('ja-JP') + '枚';
+      el('albumNote').textContent = list.length ? '新しく 取った 順。カードを 押すと、地図の その 場所を 選びます。' : 'まだ カードは ありません。ゲームで 名所へ ころがると カードが もらえます。';
+      const siteOf = new Map();
+      for (const site of sites) site.photos.forEach((p, i) => siteOf.set(p.file, [site, i]));
+      const add = (tag, cls, text, parent) => { const node = document.createElement(tag); if (cls) node.className = cls; if (text) node.textContent = text; parent.append(node); return node; };
+      let shown = 0;
+      function more() {
+        for (const file of list.slice(shown, shown + 60)) {
+          const photo = lookup.get(file), card = cardOf.get(file), theme = card && G.THEME_OF[card.theme];
+          const button = add('button', '', '', el('albumGrid')); button.type = 'button'; button.setAttribute('aria-label', card ? card.disp : photo.name);
+          const face = add('div', 'gc-card' + (card && G.kiraClass ? G.kiraClass(card) : ''), '', button);
+          add('div', 'gc-furi', card ? G.furiganaOf(card.disp) : '', face); add('div', 'gc-name', card ? card.disp : photo.name, face); add('div', 'gc-code', theme ? theme.code : '', face);
+          const prem = premium(photo), frame = add('div', 'gc-photo' + (prem ? ' gc-prem' : ''), '', face), img = add('img', '', '', frame);
+          img.alt = ''; img.loading = 'lazy';
+          if (prem) img.onerror = () => { img.onerror = null; img.src = photoURL(photo); };
+          img.src = prem ? premiumURL(photo) : photoURL(photo);
+          if (prem) add('span', 'gc-prem-tag', 'PREMIUM', frame);
+          if (theme) add('div', 'gc-mark', theme.label, face);
+          add('div', 'gc-ver', 'Ver1.0(2026.12)', face); add('div', 'gc-num', card ? card.noLabel : '', face);
+          button.addEventListener('click', () => {
+            const at = siteOf.get(file);
+            if (!at) return;
+            at[0].index = at[1]; show(at[0], true); el('map').scrollIntoView({ block: 'nearest' });
+          });
+        }
+        shown = Math.min(list.length, shown + 60);
+        el('albumMore').hidden = shown >= list.length;
+      }
+      el('albumMore').addEventListener('click', more);
+      more();
+    })();
     const start = sites.find(s => s.photos.some(p => p.file === photos.at(-1)?.file)) || sites[0];
     show(start,false);
     el('status').textContent = '地図に配置した カード ' + pins.length.toLocaleString('ja-JP') + '枚・' + sites.length + '地点。地点を選ぶと、その場所の写真を順に見られます。';

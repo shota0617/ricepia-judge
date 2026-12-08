@@ -60,3 +60,12 @@ def test_premium_pictures_show_on_the_map():
     assert "G.premiumOf(p)" in JS and "directory + 'premium/' + p.file.replace(/\\.[^.]+$/, '').replace(/[^A-Za-z0-9]+/g, '_') + '.jpg'" in JS
     assert "el('photo').onerror = null; el('photo').src = photoURL(photo);" in JS
     assert '<span class="gc-prem-tag" id="premTag" hidden>PREMIUM</span>' in HTML
+
+
+def test_got_cards_album_reads_the_save_only():
+    """店主 2026-12-08「獲得したカードの一覧のアルバムも実装」：この 端末の 記録を 読む だけ。こわれて いても 止まらない。字は textContent。"""
+    assert '<section id="album" aria-label="ゲットした カード">' in HTML and 'id="albumGrid"' in HTML
+    assert "window.localStorage.getItem(city === 'nishio' ? 'nsg_gotouchi' : city + '-go:nsg_gotouchi')" in JS
+    assert "setItem" not in JS and "innerHTML" not in JS
+    assert "catch (error) { got = []; }" in JS
+    assert "まだ カードは ありません。" in JS

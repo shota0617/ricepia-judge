@@ -1099,6 +1099,7 @@
 #gcDex .gd-tabs{display:flex;gap:8px;margin-top:10px}
 #gcDex .gd-tabs .gd-btn{flex:1 1 0;min-width:0;min-height:40px;padding:6px 4px;font-size:.8rem;white-space:nowrap}
 #gcDex .gd-tabs .gd-btn[hidden]{display:none}
+@media (max-width:520px){#gcDex .gd-tabs{flex-wrap:wrap}#gcDex .gd-tabs .gd-btn{flex:1 1 40%}}
 @media (max-width:360px){#gcDex .gd-tabs{gap:5px}#gcDex .gd-tabs .gd-btn{padding:6px 2px;font-size:.7rem;letter-spacing:-.02em}}
 #gcDex header,#gcDex footer,#gcDex .gd-themes{flex:none}
 #gcDex .gd-grid,#gcDex .gd-detail{flex:1 1 auto;min-height:0}
@@ -1326,7 +1327,7 @@
     }
     const c = detailFile ? (cards || []).find(x => x.file === detailFile) : null;
     const todayEl = dex.querySelector('.gd-today'), tv = todayNow();
-    todayEl.hidden = !tv.n || !!c;
+    todayEl.hidden = !tv.n || !!c || v.tab === 'book';   // めぐり帳 では ますを 広く 見せる（小さい 画面で ますが かくれない ように）
     todayEl.innerHTML = tv.n ? `<b>⭐ きょうの ${tv.n}枚　${tv.gotN}/${tv.n}${tv.done ? '　そろった！ あしたは べつの ' + TODAY_N + '枚' : ''}</b><div class="gd-trow">`
       + tv.items.map(it => `<button type="button" class="gd-btn gd-tcard${it.got ? ' on' : ''}" data-file="${esc(it.file)}">${it.got ? '✓ ' : ''}${esc(it.name)}${it.where ? '<small>' + esc(it.where) + '</small>' : ''}</button>`).join('') + '</div>' : '';
     if (c) {

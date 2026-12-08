@@ -567,6 +567,17 @@
     return [(rb[0] + rb[2]) / 2 - w / 2, rb[1] + rh * 0.3 - h - (up || 0), w, h];
   }
   // 変わった しゅんかん の 出かた（age：ms）：大きく 出て ちぢむ・星が ひろがる。おわったら null。「動きを へらす」設定 では 出さない（すぐ かぶる）
+  // 取った しゅんかん、ドット絵が くだけて 消える（店主 2026-12-08「カードをゲットしたら、ドット絵は消える」「動画を…ゲームの参考に取り入れて」）。
+  // 参考：GDC の 講演「Juice it or Lose it」（M. Jonasson・P. Purho）の 実演の 設定（juicy-breakout の Settings.as）に ある
+  // 「こわれた ブロックが くだける・落ちる・回る・小さく なる」（EFFECT_BLOCK_SHATTER・GRAVITY・ROTATE・SCALE）を、取った ドット絵に 当てた。
+  // 絵を 4×4 の かけらに 分け、外へ とんで 落ちながら うすく なる（0.7秒）。遊びは 止めない（講演の「一時停止」は 入れない）。動きを へらす 設定 では 出さない。
+  const SHATTER_N = 4, SHATTER_MS = 700;
+  function shatterPiece(i, age, calm) {
+    if (calm || !(age >= 0) || age >= SHATTER_MS || !(i >= 0 && i < SHATTER_N * SHATTER_N)) return null;
+    const t = age / SHATTER_MS, col = i % SHATTER_N, row = Math.floor(i / SHATTER_N), mid = (SHATTER_N - 1) / 2;
+    const vx = (col - mid) / mid, vy = (row - mid) / mid;   // まん中から 外へ（-1〜1）
+    return { col, row, dx: vx * 0.55 * t, dy: vy * 0.35 * t - 0.25 * t + 0.9 * t * t, rot: (vx + (row % 2 ? 0.4 : -0.4)) * 1.6 * t, scale: 1 - 0.55 * t, alpha: 1 - t * t };
+  }
   // 取る たびに 姿が 変わる（店主 2026-12-08「変身はカードをゲットするたびに変わる」）：カードの 姿が いまと ちがえば それに。
   // 同じ（または 姿の 無い カード）なら、区分の かぶりものを 順に 1つ 先へ 回す（いまと 同じ 姿には しない）
   function henshinNext(nf, cur) {
@@ -582,7 +593,7 @@
     const scale = d < 1 ? 2.6 - 1.6 * d * d : 1 + 0.22 * Math.exp(-6 * (t - 0.45)) * Math.cos((t - 0.45) * 26);
     return { scale, drop: (1 - d) * (1 - d), flash: Math.max(0, 1 - t / 0.35), ring: t, ring2: Math.max(0, (t - 0.2) / 0.8), rays: t < 0.75 ? 1 - t / 0.75 : 0, alpha: 1 - t };
   }
-  window.nishioGotouchiCards = { editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
+  window.nishioGotouchiCards = { editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
 
   /* ===== 記録（この端末だけ） ===== */
   const KEY = ED.key;
@@ -730,6 +741,24 @@
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(im, i * HENSHIN_W, 0, HENSHIN_W, HENSHIN_H, x, y, w, h);
     }
+    let shatter = null;
+    function drawShatter(P, T, kx, ky, r) {
+      const c = shatter && shatter.c, age = shatter ? performance.now() - shatter.t0 : -1;
+      if (!c || !c.tile || !M0 || !M0.photoPx || !shatterPiece(0, age, calm)) { shatter = null; return; }
+      const im = imgFor(c.file);
+      if (!im.complete || !im.naturalWidth) return;
+      const { w, h } = M0.photoPx(T, kx, ky, cv.width, cv.height), q = P.tileToClient(c.tile.x + (c.dx || 0) - 0.5, c.tile.y + (c.dy || 0) - 0.5);
+      const left = (q.x - r.left) * kx - w / 2, top = (q.y - r.top) * ky - h, pw = w / SHATTER_N, ph = h / SHATTER_N;
+      const sw = im.naturalWidth / SHATTER_N, sh = im.naturalHeight / SHATTER_N;
+      ctx.imageSmoothingEnabled = false;
+      for (let i = 0; i < SHATTER_N * SHATTER_N; i++) {
+        const f = shatterPiece(i, age, calm);
+        ctx.save(); ctx.globalAlpha = f.alpha;
+        ctx.translate(left + (f.col + 0.5) * pw + f.dx * w, top + (f.row + 0.5) * ph + f.dy * h); ctx.rotate(f.rot); ctx.scale(f.scale, f.scale);
+        ctx.drawImage(im, f.col * sw, f.row * sh, sw, sh, -pw / 2, -ph / 2, pw, ph);
+        ctx.restore();
+      }
+    }
     let spot = null, spotFile = '';
     function drawSpot(P, T, kx, ky, r) {
       const M = M0, roll = P.roll;
@@ -855,7 +884,8 @@
       if (stepUp > cert) { cert = stepUp; setTimeout(() => certShow(stepUp), DONE_DELAY + 80); }   // きょうの おさんぽ おわり の 札（DONE_DELAY）と 重なる ときは、その 札が 閉じて から
       const at = performance.now();
       const nf = henshinOf(hits[0][1]);   // いちばん 上に 見せる カード（近い 1枚）の 区分に 変身
-      form = henshinNext(nf, form); formAt = at; henshinSound();   // 取る たびに かならず 変わる（店主 2026-12-08「変身はカードをゲットするたびに変わる」）
+      form = henshinNext(nf, form); formAt = at; henshinSound();
+      shatter = { c: hits[0][1], t0: at };   // 取った ドット絵が くだけて 消える   // 取る たびに かならず 変わる（店主 2026-12-08「変身はカードをゲットするたびに変わる」）
       for (const [, c] of hits.slice(0, SHOW_MAX)) { imgFor(c.file); shows.push({ c, t0: at }); }   // 近い 順に SHOW_MAX 枚 まで 見せる
       if (shows.length > SHOW_MAX) shows.splice(0, shows.length - SHOW_MAX);
       popCards(P, hits.slice(0, SHOW_MAX).map(h => h[1]));
@@ -933,6 +963,7 @@
           ctx.fillStyle = '#f5c81e';
           ctx.fillRect(x0 + pad, y0 + h - pad * 1.7, w - pad * 2, pad * 0.8);
         }
+        drawShatter(P, T, kx, ky, r);
         drawHenshin(P);
         drawSpot(P, T, kx, ky, r);
         drawShows(P, T, kx, ky, r);

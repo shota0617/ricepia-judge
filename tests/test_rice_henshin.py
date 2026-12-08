@@ -67,6 +67,12 @@ class RiceHenshin(unittest.TestCase):
         d = ADDON[j:ADDON.index('    let spot = null', j)]
         self.assertNotIn('fillText', d); self.assertNotIn('addEventListener', d); self.assertNotIn('createElement', d)
         self.assertIn('        drawHenshin(P);\n        drawSpot(P, T, kx, ky, r);', ADDON)
+        # 取った ドット絵が くだけて 消える（店主 2026-12-08）：0.7秒・16 かけら・動きを へらす 設定 では 出さない・遊びを 止めない（絵 だけ）
+        r = run('[G.SHATTER_N, G.SHATTER_MS, G.shatterPiece(0, 0, false), G.shatterPiece(15, 350, false), G.shatterPiece(0, 700, false), G.shatterPiece(0, 100, true), G.shatterPiece(16, 100, false)]')
+        self.assertEqual(r[:2], [4, 700]); self.assertEqual(r[2]['alpha'], 1); self.assertEqual([r[2]['dx'], r[2]['dy']], [0, 0])
+        self.assertTrue(r[3]['dx'] > 0 and 0 < r[3]['alpha'] < 1 and r[3]['scale'] < 1); self.assertEqual(r[4:], [None, None, None])
+        k = ADDON.index('    function drawShatter(P, T, kx, ky, r) {'); sd = ADDON[k:ADDON.index('    let spot = null', k)]
+        self.assertNotIn('addEventListener', sd); self.assertNotIn('createElement', sd)
 
     def test_picture_is_reproducible(self):
         before = (ROOT / 'nishio-go' / 'rice-henshin.png').read_bytes()

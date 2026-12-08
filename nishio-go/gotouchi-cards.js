@@ -373,6 +373,20 @@
   // ・theme：テーマ（城・抹茶…）で しぼる。'' は しぼらない
   // ・1度に 出す のは limit 枚 まで（のこりは「もっと 見る」）。カードは 減らさない・番号も 変えない
   const ALBUM_PAGE = 60;
+  /* ===== 名所めぐり帳（運営者 2026-12-08「一番おすすめで進めて」：名所 ごと に 1ます。行った 名所に 印が つき、まだの 名所は 名前 だけ 見える） =====
+     参考に した 仕組み：位置ゲームの「名所へ 行くと その 土地の 品が 図鑑に のる・地方 ごと に そろえる」（名前・絵・音は 使わない。字と 絵は ぜんぶ 自前） */
+  // cards・got → [{ place, total, got, done, file }]（file：その 名所の 顔に する カード。あつめた 中の プレミアム → あつめた 1枚め → 名所の 1枚め）
+  function placeBook(cards, got, isPrem) {
+    const has = new Set(Array.isArray(got) ? got : []), rows = new Map();
+    for (const c of Array.isArray(cards) ? cards : []) {
+      if (!c || !c.meisho || !c.place) continue;
+      let r = rows.get(c.place);
+      if (!r) { r = { place: c.place, total: 0, got: 0, done: false, file: c.file, _g: '', _p: '' }; rows.set(c.place, r); }
+      r.total++;
+      if (has.has(c.file)) { r.got++; if (!r._g) r._g = c.file; if (!r._p && isPrem && isPrem(c)) r._p = c.file; }
+    }
+    return [...rows.values()].map(r => ({ place: r.place, total: r.total, got: r.got, done: r.got >= r.total, file: r._p || r._g || r.file }));
+  }
   function albumView(cards, got, opts) {
     const o = opts || {};
     const list = Array.isArray(cards) ? cards : [];
@@ -390,7 +404,7 @@
     let placeGot = 0;
     for (const v of places.values()) if (v) placeGot++;
     const theme = tIdx.has(o.theme) ? o.theme : '';
-    const tab = o.tab === 'all' || o.tab === 'got' || (o.tab === 'meisho' && meishoN > 0) ? o.tab : (gotN > 0 ? 'got' : 'all');
+    const tab = o.tab === 'all' || o.tab === 'got' || ((o.tab === 'meisho' || o.tab === 'book') && meishoN > 0) ? o.tab : (gotN > 0 ? 'got' : 'all');
     // 分類の 数：名所の 切りかえ では 名所カード だけを 数える（押した 先の 枚数と そろえる）
     for (const c of list) {
       if (tab === 'meisho' && !c.meisho) continue;
@@ -619,7 +633,7 @@
     const scale = d < 1 ? 2.6 - 1.6 * d * d : 1 + 0.22 * Math.exp(-6 * (t - 0.45)) * Math.cos((t - 0.45) * 26);
     return { scale, drop: (1 - d) * (1 - d), flash: Math.max(0, 1 - t / 0.35), ring: t, ring2: Math.max(0, (t - 0.2) / 0.8), rays: t < 0.75 ? 1 - t / 0.75 : 0, alpha: 1 - t };
   }
-  window.nishioGotouchiCards = { riceTopBox, giftPick, GIFT_MOVE, editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
+  window.nishioGotouchiCards = { placeBook, riceTopBox, giftPick, GIFT_MOVE, editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
 
   /* ===== 記録（この端末だけ） ===== */
   const KEY = ED.key;
@@ -955,7 +969,7 @@
       paintCount();
       // きょうの 3枚に 入って いた ときは、何枚めかを 知らせる（流れは 止めない 浮き文字 だけ）
       const tv = today && hits.some(([, c]) => today.files.includes(c.file)) ? todayNow() : null;
-      const text = tv && tv.n ? (tv.done ? '🎉 きょうの ' + tv.n + '枚 そろった！' : '⭐ きょうの カード ' + tv.gotN + '/' + tv.n) : (gift ? '🎁 はじめての カード GET！' : hits.length > 1 ? '🎴 +' + hits.length : '🎴 カード GET！');
+      const text = tv && tv.n ? (tv.done ? '🎉 きょうの ' + tv.n + '枚 そろった！' : '⭐ きょうの カード ' + tv.gotN + '/' + tv.n) : (gift ? '🎁 はじめての カード GET！' : placeGotNow() > n0 ? '📍 名所 ' + placeGotNow() + 'か所め！' : hits.length > 1 ? '🎴 +' + hits.length : '🎴 カード GET！');
       if (typeof P.floatText === 'function') { try { P.floatText(text); } catch (e) { /* noop */ } }
       if (tv && tv.n && window.nsgTrack) { try { window.nsgTrack('gotouchi_today', { n: tv.gotN, of: tv.n, done: tv.done ? 1 : 0 }); } catch (e) { /* noop */ } }
       if (tv && tv.done && today && !today.shown) { today.shown = true; saveState(); setTimeout(doneShow, DONE_DELAY); }   // きょうの おさんぽ おわり：その日 1回 だけ
@@ -1258,7 +1272,7 @@
     dex.setAttribute('role', 'dialog'); dex.setAttribute('aria-modal', 'true'); dex.setAttribute('aria-label', 'ご当地カード アルバム');
     dex.innerHTML = `<div class="gd"><header><h3>🃏 ご当地カード アルバム</h3><div class="gd-cnt"></div>
       <div class="gd-bar" aria-hidden="true"><i></i></div>
-      <div class="gd-tabs"><button type="button" class="gd-btn gd-tab" data-tab="got"></button><button type="button" class="gd-btn gd-tab" data-tab="meisho"></button><button type="button" class="gd-btn gd-tab" data-tab="all"></button></div>
+      <div class="gd-tabs"><button type="button" class="gd-btn gd-tab" data-tab="got"></button><button type="button" class="gd-btn gd-tab" data-tab="meisho"></button><button type="button" class="gd-btn gd-tab" data-tab="book"></button><button type="button" class="gd-btn gd-tab" data-tab="all"></button></div>
       </header>
       <div class="gd-today" hidden></div>
       <div class="gd-themes"></div>
@@ -1307,8 +1321,8 @@
     for (const t of dex.querySelectorAll('.gd-tab')) {
       const on = t.dataset.tab === v.tab;
       t.classList.toggle('on', on); t.setAttribute('aria-pressed', on ? 'true' : 'false');
-      t.textContent = t.dataset.tab === 'got' ? `あつめた ${v.gotN}枚` : t.dataset.tab === 'meisho' ? `名所 ${v.meishoN}枚` : `ぜんぶ ${v.total}枚`;
-      if (t.dataset.tab === 'meisho') t.hidden = !v.meishoN;
+      t.textContent = t.dataset.tab === 'got' ? `あつめた ${v.gotN}枚` : t.dataset.tab === 'meisho' ? `名所 ${v.meishoN}枚` : t.dataset.tab === 'book' ? `めぐり帳 ${v.placeGot}/${v.placeN}` : `ぜんぶ ${v.total}枚`;
+      if (t.dataset.tab === 'meisho' || t.dataset.tab === 'book') t.hidden = !v.meishoN;
     }
     const c = detailFile ? (cards || []).find(x => x.file === detailFile) : null;
     const todayEl = dex.querySelector('.gd-today'), tv = todayNow();
@@ -1324,10 +1338,19 @@
         ${has ? '<button type="button" class="gd-btn gd-flip">' + (detailBack ? '表を 見る' : '裏を 見る') + '</button>' : ''}
         ${has ? creditHTML(c) : ''}</div>`;
     } else {
-      det.hidden = true; grid.style.display = ''; themesEl.hidden = !cards;
+      det.hidden = true; grid.style.display = ''; themesEl.hidden = !cards || v.tab === 'book';
       dex.classList.remove('gd-in-detail');
       themesEl.innerHTML = `<button type="button" class="gd-btn${v.theme ? '' : ' on'}" data-theme="" aria-pressed="${v.theme ? 'false' : 'true'}">すべて</button>`
         + v.themes.map(t => `<button type="button" class="gd-btn${v.theme === t.key ? ' on' : ''}" data-theme="${esc(t.key)}" aria-pressed="${v.theme === t.key ? 'true' : 'false'}">${esc(t.label)} ${t.got}/${t.total}</button>`).join('');
+      if (v.tab === 'book') {   // 名所めぐり帳：名所 ごと に 1ます。押すと その 名所の 顔の カードが ひらく
+        const byFile = new Map((cards || []).map(x => [x.file, x]));
+        grid.innerHTML = placeBook(cards || [], [...gotSet], premiumOf).map(r => {
+          const fc = byFile.get(r.file);
+          return `<button type="button" class="gd-cell gd-place${r.got ? ' on' : ''}${r.done ? ' done' : ''}" data-file="${esc(r.file)}">${fc ? cardFrontHTML(fc, !r.got) : ''}<div class="gc-no">${r.got ? (r.done ? '🏅 ' : '✓ ') : ''}${esc(r.place)}<br>${r.got}/${r.total}枚</div></button>`;
+        }).join('');
+        if (toTop) grid.scrollTop = 0;
+        return;
+      }
       const cells = v.shown.map(c2 => {
         const has = gotSet.has(c2.file);
         return `<button type="button" class="gd-cell" data-file="${esc(c2.file)}">${cardFrontHTML(c2, !has)}<div class="gc-no">${esc(c2.noLabel)}${has ? ' ' + esc(c2.full || c2.disp) : ''}</div></button>`;

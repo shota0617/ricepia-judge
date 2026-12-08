@@ -489,15 +489,16 @@
   const GIFT_MOVE = 0.6;   // マス。これ より 動いたら わたす（さわった 手ごたえ として）
   // 運営者 2026-12-08「ゲーム最初にリッチカードがゲットできるように」：リッチカード（プレミアムの 絵）が あれば、遠くても それを 先に わたす
   function giftPick(list, x, y, skip, isPrem) {
-    let best = null, bd = Infinity, alt = null, ad = Infinity, rich = null, rd = Infinity;
+    // えらぶ 順：リッチカード（きょうの 3枚 で ない）→ リッチカード（きょうの 3枚）→ 近い カード（きょうの 3枚 で ない）→ きょうの 3枚
+    // まちに リッチカードが 1枚 だけ で、それが きょうの 3枚に 入って いる 日 でも、はじめての 人は リッチカードを もらえる
+    const best = [null, null, null, null], dist = [Infinity, Infinity, Infinity, Infinity];
     for (const c of list || []) {
       if (!c || !c.tile) continue;
       const dx = c.tile.x + (c.dx || 0) - x, dy = c.tile.y + (c.dy || 0) - y, d = dx * dx + dy * dy;
-      if ((skip || []).includes(c.file)) { if (d < ad) { ad = d; alt = c; } continue; }
-      if (d < bd) { bd = d; best = c; }
-      if (isPrem && isPrem(c) && d < rd) { rd = d; rich = c; }
+      const k = (isPrem && isPrem(c) ? 0 : 2) + ((skip || []).includes(c.file) ? 1 : 0);
+      if (d < dist[k]) { dist[k] = d; best[k] = c; }
     }
-    return (rich || best || alt || {}).file || '';
+    return (best[0] || best[1] || best[2] || best[3] || {}).file || '';
   }
   function collectPick(hits, max, first) {
     const isFirst = typeof first === 'function' ? first : () => false;
@@ -972,7 +973,7 @@
       paintCount();
       // きょうの 3枚に 入って いた ときは、何枚めかを 知らせる（流れは 止めない 浮き文字 だけ）
       const tv = today && hits.some(([, c]) => today.files.includes(c.file)) ? todayNow() : null;
-      const text = tv && tv.n ? (tv.done ? '🎉 きょうの ' + tv.n + '枚 そろった！' : '⭐ きょうの カード ' + tv.gotN + '/' + tv.n) : (gift ? (premiumOf(hits[0][1]) ? '🎁 リッチカード GET！' : '🎁 はじめての カード GET！') : placeGotNow() > n0 ? '📍 名所 ' + placeGotNow() + 'か所め！' : hits.length > 1 ? '🎴 +' + hits.length : '🎴 カード GET！');
+      const text = gift && premiumOf(hits[0][1]) ? '🎁 リッチカード GET！' : tv && tv.n ? (tv.done ? '🎉 きょうの ' + tv.n + '枚 そろった！' : '⭐ きょうの カード ' + tv.gotN + '/' + tv.n) : (gift ? (premiumOf(hits[0][1]) ? '🎁 リッチカード GET！' : '🎁 はじめての カード GET！') : placeGotNow() > n0 ? '📍 名所 ' + placeGotNow() + 'か所め！' : hits.length > 1 ? '🎴 +' + hits.length : '🎴 カード GET！');
       if (typeof P.floatText === 'function') { try { P.floatText(text); } catch (e) { /* noop */ } }
       if (tv && tv.n && window.nsgTrack) { try { window.nsgTrack('gotouchi_today', { n: tv.gotN, of: tv.n, done: tv.done ? 1 : 0 }); } catch (e) { /* noop */ } }
       if (tv && tv.done && today && !today.shown) { today.shown = true; saveState(); setTimeout(doneShow, DONE_DELAY); }   // きょうの おさんぽ おわり：その日 1回 だけ

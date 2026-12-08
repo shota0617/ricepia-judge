@@ -58,7 +58,8 @@ def test_rich_card_comes_first_even_if_far():
     # 運営者 2026-12-08「ゲーム最初にリッチカードがゲットできるように」
     assert _pick(CARDS, 0, 0, [], ['d'])['f'] == 'd'
     assert _pick(CARDS, 0, 0, [], ['b', 'd'])['f'] == 'b'          # リッチカードが 2枚 なら 近い ほう
-    assert _pick(CARDS, 0, 0, ['d'], ['d'])['f'] == 'a'            # きょうの 3枚に 入って いる リッチカードは えらばない
+    assert _pick(CARDS, 0, 0, ['d'], ['b', 'd'])['f'] == 'b'       # きょうの 3枚 で ない リッチカードが 先
+    assert _pick(CARDS, 0, 0, ['d'], ['d'])['f'] == 'd'            # リッチカードが それ だけ なら、きょうの 3枚 でも わたす（岡崎で 起きた）
     assert _pick(CARDS, 0, 0, [], ['c'])['f'] == 'a'               # 場所の 無い リッチカードは えらべない
     assert "giftPick(cards, roll.x, roll.y, today ? today.files : [], premiumOf)" in JS
-    assert "premiumOf(hits[0][1]) ? '🎁 リッチカード GET！'" in JS
+    assert "const text = gift && premiumOf(hits[0][1]) ? '🎁 リッチカード GET！' : tv && tv.n ? (" in JS

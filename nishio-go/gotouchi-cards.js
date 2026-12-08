@@ -933,6 +933,9 @@
 #gcGet.calm.on{animation:ggFade calc(var(--ms) + 420ms) linear both}#gcGet.calm.on .gg-c,#gcGet.calm.on .gg-rib{animation:none}#gcGet.calm .gg-ray{display:none}
 @keyframes ggFade{0%{opacity:0}8%,83%{opacity:1}100%{opacity:0}}
 .gc-card.gc-kira::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.5) 45%,rgba(255,236,150,.32) 51%,transparent 63%);background-size:250% 100%;background-position:120% 0;animation:gcKira 3.2s ease-in-out infinite}
+.gc-card .gc-photo.gc-prem{border-color:#d4af37;box-shadow:0 0 0 2px #7a5c00,0 0 12px rgba(212,175,55,.65)}
+.gc-card .gc-photo.gc-prem img{image-rendering:auto}
+.gc-card .gc-photo .gc-prem-tag{position:absolute;left:6px;top:6px;background:linear-gradient(180deg,#ffe98a,#d4af37);color:#3a2a00;font-size:.56rem;font-weight:800;letter-spacing:.08em;padding:2px 7px;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.4);pointer-events:none}
 @keyframes gcKira{0%,55%{background-position:120% 0}100%{background-position:-60% 0}}
 #gcDex .gd-cell .gc-kira::after{animation:none;background-position:38% 0}
 @media (prefers-reduced-motion:reduce){#gcDex .gd-face .gc-card{animation:none}#gcDex .gd-cell .gc-card{transition:none}.gc-card.gc-kira::after{animation:none;background-position:38% 0}}
@@ -944,12 +947,31 @@
   // 絵・字・大きさ・押す 所は 変えない（上に かさねる だけ・さわれない）。まだの カード（？？？）には 付けない
   const kiraClass = c => (c && c.major ? ' gc-kira' : '');
   window.nishioGotouchiCards.kiraClass = kiraClass;
+  // プレミアム（店主 2026-12-08「カードこの感じで作成配置」）：一部の 名所は 実写を 整えた 大きな 絵で 見せる。
+  // 絵だけ 差しかえ、字・大きさ・押す 所は 変えない。まだの カード（？？？）には 付けない。絵が 読めない ときは いままでの ドット絵に もどる
+  const PREMIUM = {
+    'Nishio-Castle-1_dot.png': 1,
+    'Mikawakougei-glass-art-museum_dot.png': 1,
+    'Iwase Bunko Library exterior ac (1)_dot.png': 1,
+    '8706634021_d6424cc609_o_dot.png': 1,
+    'Daisan_Sachikaze_in_Sakushima_East_Port_ac_dot.png': 1,
+    'KiraWaikikiBeach01_dot.png': 1,
+    'Aoi-Seicha-1_dot.png': 1,
+  };
+  const premiumOf = c => !!(c && PREMIUM[c.file]);
+  const premiumSrc = c => 'nishio-go/premium/' + c.file.replace(/\.[^.]+$/, '').replace(/[^A-Za-z0-9]+/g, '_') + '.jpg';
+  window.nishioGotouchiCards.premiumOf = premiumOf;
+  function photoHTML(c) {
+    const base = c.file.replace(/\.[^.]+$/, '');
+    if (!premiumOf(c)) return `<div class="gc-photo"><img alt="" src="nishio-go/photodots-s/${esc(base)}.webp" onerror="this.onerror=null;this.src='nishio-go/photodots/${esc(c.file)}'"/></div>`;
+    return `<div class="gc-photo gc-prem"><img alt="" src="${esc(premiumSrc(c))}" onerror="this.onerror=function(){this.onerror=null;this.src='nishio-go/photodots/${esc(c.file)}'};this.src='nishio-go/photodots-s/${esc(base)}.webp'"/><span class="gc-prem-tag">PREMIUM</span></div>`;
+  }
   function cardFrontHTML(c, locked) {
     if (locked) return `<div class="gc-card gc-locked"><div class="gc-name">？？？</div><div class="gc-code">${esc(THEME_OF[c.theme].code)}</div>
       <div class="gc-photo"><div class="q">？</div></div><div class="gc-ver">Ver1.0(2026.12)</div><div class="gc-num">${esc(c.noLabel)}</div></div>`;
     const furi = furiganaOf(c.disp);
     return `<div class="gc-card${kiraClass(c)}"><div class="gc-furi">${esc(furi)}</div><div class="gc-name">${esc(c.disp)}</div><div class="gc-code">${esc(THEME_OF[c.theme].code)}</div>
-      <div class="gc-photo"><img alt="" src="nishio-go/photodots-s/${esc(c.file.replace(/\.[^.]+$/, ''))}.webp" onerror="this.onerror=null;this.src='nishio-go/photodots/${esc(c.file)}'"/></div>
+      ${photoHTML(c)}
       <div class="gc-mark">${esc(THEME_OF[c.theme].label)}</div><div class="gc-ver">Ver1.0(2026.12)</div><div class="gc-num">${esc(c.noLabel)}</div></div>`;
   }
   function creditHTML(c) {   // カードの 下に 1行：写真の 作者（ライセンス）・もとの 写真・一覧。文字は ぜんぶ esc・リンクは safeSource を 通った もの だけ

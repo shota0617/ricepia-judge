@@ -469,6 +469,19 @@
   const COLLECT_MAX = 3, COLLECT_LEAVE = 4;
   // 取る カードを えらぶ（純粋関数）。hits＝[[距離の2乗, カード]…]。first（きょうの カード・行き先の カード）は ぜんぶ、
   // のこりは メジャーな 場所の カード → 近い 順 で、合わせて max 枚 まで。返す 順は 近い 順（見せる 順）
+  // はじめての 1枚（運営者 2026-12-08「初めての人がスタート時に、まず一枚カードをゲットしてアルバムに追加できるように」）：
+  // まだ 1枚も 持って いない 人が はじめて 動いた とき、いちばん 近い カードを 1枚 わたす。
+  // きょうの 3枚（行き先に なる カード）は えらばない（行き先が 着く 前に 消えない ように）。ほかに 無い とき だけ えらぶ
+  const GIFT_MOVE = 0.6;   // マス。これ より 動いたら わたす（さわった 手ごたえ として）
+  function giftPick(list, x, y, skip) {
+    let best = null, bd = Infinity, alt = null, ad = Infinity;
+    for (const c of list || []) {
+      if (!c || !c.tile) continue;
+      const dx = c.tile.x + (c.dx || 0) - x, dy = c.tile.y + (c.dy || 0) - y, d = dx * dx + dy * dy;
+      if ((skip || []).includes(c.file)) { if (d < ad) { ad = d; alt = c; } } else if (d < bd) { bd = d; best = c; }
+    }
+    return (best || alt || {}).file || '';
+  }
   function collectPick(hits, max, first) {
     const isFirst = typeof first === 'function' ? first : () => false;
     const list = (Array.isArray(hits) ? hits : []).slice().sort((a, b) => a[0] - b[0]);
@@ -526,6 +539,12 @@
 
   // 取った カードを 出す 場所（純粋関数）：お米の 上 → 下 → 横 の 順で、地図の 中（top〜bottom。下の 案内は bottom の 外）に 入る 所。お米に かぶせない
   const POP_OUT = 420, POP_RIB = 30, POP_GAP0 = 44;
+  // カードの 上の はし：上の 知らせ（「◯◯に ついたよ」など。.toast）が 出る 帯の 下から。知らせが「カード GET！」の 札に かぶって 読めなかった（2026-12-08 画面で 2回）。
+  // 知らせは 出る とき 20px 下がる・1行で 40px ほど。画面の 上 4わり より 下に ある 知らせ（下へ よけた もの）は 気に しない
+  function popTopFor(mapTop, toastTop, toastH, vh) {
+    if (!(toastH > 0) || !(toastTop >= 0) || toastTop > vh * 0.4) return mapTop + 4;
+    return Math.max(mapTop + 4, toastTop + 20 + Math.max(toastH, 40) + 6);
+  }
   function getPopPlace(vw, top, bottom, rice, n, gap) {
     const POP_GAP = Math.max(POP_GAP0, gap || 0);   // お米の まん中から カードの ふち まで（大きな 画面では お米も 大きい）
     const ratio = 1 + 0.42 * (Math.max(1, Math.min(3, n)) - 1), cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -567,6 +586,24 @@
     return [(rb[0] + rb[2]) / 2 - w / 2, rb[1] + rh * 0.3 - h - (up || 0), w, h];
   }
   // 変わった しゅんかん の 出かた（age：ms）：大きく 出て ちぢむ・星が ひろがる。おわったら null。「動きを へらす」設定 では 出さない（すぐ かぶる）
+  // 取った しゅんかん、ドット絵が くだけて 消える（店主 2026-12-08「カードをゲットしたら、ドット絵は消える」「動画を…ゲームの参考に取り入れて」）。
+  // 参考：GDC の 講演「Juice it or Lose it」（M. Jonasson・P. Purho）の 実演の 設定（juicy-breakout の Settings.as）に ある
+  // 「こわれた ブロックが くだける・落ちる・回る・小さく なる」（EFFECT_BLOCK_SHATTER・GRAVITY・ROTATE・SCALE）を、取った ドット絵に 当てた。
+  // 絵を 4×4 の かけらに 分け、外へ とんで 落ちながら うすく なる（0.7秒）。遊びは 止めない（講演の「一時停止」は 入れない）。動きを へらす 設定 では 出さない。
+  const SHATTER_N = 4, SHATTER_MS = 700;
+  function shatterPiece(i, age, calm) {
+    if (calm || !(age >= 0) || age >= SHATTER_MS || !(i >= 0 && i < SHATTER_N * SHATTER_N)) return null;
+    const t = age / SHATTER_MS, col = i % SHATTER_N, row = Math.floor(i / SHATTER_N), mid = (SHATTER_N - 1) / 2;
+    const vx = (col - mid) / mid, vy = (row - mid) / mid;   // まん中から 外へ（-1〜1）
+    return { col, row, dx: vx * 0.55 * t, dy: vy * 0.35 * t - 0.25 * t + 0.9 * t * t, rot: (vx + (row % 2 ? 0.4 : -0.4)) * 1.6 * t, scale: 1 - 0.55 * t, alpha: 1 - t * t };
+  }
+  // 取る たびに 姿が 変わる（店主 2026-12-08「変身はカードをゲットするたびに変わる」）：カードの 姿が いまと ちがえば それに。
+  // 同じ（または 姿の 無い カード）なら、区分の かぶりものを 順に 1つ 先へ 回す（いまと 同じ 姿には しない）
+  function henshinNext(nf, cur) {
+    if (nf && nf !== cur) return nf;
+    const i = HENSHIN.indexOf(cur);
+    return HENSHIN[(i + 1) % HENSHIN.length];
+  }
   // 変身の しゅんかん（店主 2026-12-08「インパクトあるものに」）：1.2秒。光の 玉が ふくらむ → かぶりものが 上から 大きく 落ちて はずむ → 光の すじ・輪 2つ・星 12こ。
   // 遊びは 止めない（絵 だけ）。動きを へらす 設定 では 出さない（かぶりもの だけ 変わる）。
   function henshinFx(age, calm) {
@@ -575,7 +612,7 @@
     const scale = d < 1 ? 2.6 - 1.6 * d * d : 1 + 0.22 * Math.exp(-6 * (t - 0.45)) * Math.cos((t - 0.45) * 26);
     return { scale, drop: (1 - d) * (1 - d), flash: Math.max(0, 1 - t / 0.35), ring: t, ring2: Math.max(0, (t - 0.2) / 0.8), rays: t < 0.75 ? 1 - t / 0.75 : 0, alpha: 1 - t };
   }
-  window.nishioGotouchiCards = { editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
+  window.nishioGotouchiCards = { giftPick, GIFT_MOVE, editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
 
   /* ===== 記録（この端末だけ） ===== */
   const KEY = ED.key;
@@ -592,6 +629,9 @@
   };
   const st = loadState();
   const gotSet = new Set(st.got);
+  // 取った カードの ドット絵は 地図から 消す（店主 2026-12-08「カードをゲットしたら、ドット絵は消える」）：写真を かく 側（photodots.js・edition-photodots.js）が これを 見る。
+  // カードは アルバムに のこる。場所の 記録（photodots.json）は 変えない
+  window.nsgCardGot = file => gotSet.has(file);
   let today = st.today;   // きょうの 3枚 { day, files }。保存 できない 端末では 開いて いる 間 だけ
   const when = st.when;   // 取った 日（カードの 裏の「あつめた日」）。この 仕組みの 前に 取った カードには 無い
   let form = st.form, formAt = -1e9;   // お米の いまの すがた（区分の 名前。'' は そのまま）・変わった とき
@@ -686,7 +726,7 @@
     // さわれない（pointer-events:none）・流れ・時間は 変えない。「動きを へらす」設定 では こさ だけ（出て いる 長さは 同じ）
     // 地図に 置いて ある カードを カードの 形で 見せる（店主 2026-12-07「カード形式で配置する」）：
     // お米に いちばん 近い 写真（photodots.js が 大きく 出す 1枚）が まだの カード なら、その 写真の 上に アルバムと 同じ カード（名前・絵・番号）を かさねる。
-    // 取った あとは 写真に もどる。さわれない（地図の 層の 中・pointer-events:none）。場所・取れる 条件・時間は 変えない
+    // 取った あとは その 写真は 地図から 消える（window.nsgCardGot）。さわれない（地図の 層の 中・pointer-events:none）。場所・取れる 条件・時間は 変えない
     const henshinImg = new Image(); henshinImg.src = 'nishio-go/rice-henshin.png';
     const henshinCity = ED.id ? new Image() : null; if (henshinCity) henshinCity.src = 'nishio-go/rice-henshin-city.png';
     function drawHenshin(P) {
@@ -719,6 +759,24 @@
       }
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(im, i * HENSHIN_W, 0, HENSHIN_W, HENSHIN_H, x, y, w, h);
+    }
+    let shatter = null;
+    function drawShatter(P, T, kx, ky, r) {
+      const c = shatter && shatter.c, age = shatter ? performance.now() - shatter.t0 : -1;
+      if (!c || !c.tile || !M0 || !M0.photoPx || !shatterPiece(0, age, calm)) { shatter = null; return; }
+      const im = imgFor(c.file);
+      if (!im.complete || !im.naturalWidth) return;
+      const { w, h } = M0.photoPx(T, kx, ky, cv.width, cv.height), q = P.tileToClient(c.tile.x + (c.dx || 0) - 0.5, c.tile.y + (c.dy || 0) - 0.5);
+      const left = (q.x - r.left) * kx - w / 2, top = (q.y - r.top) * ky - h, pw = w / SHATTER_N, ph = h / SHATTER_N;
+      const sw = im.naturalWidth / SHATTER_N, sh = im.naturalHeight / SHATTER_N;
+      ctx.imageSmoothingEnabled = false;
+      for (let i = 0; i < SHATTER_N * SHATTER_N; i++) {
+        const f = shatterPiece(i, age, calm);
+        ctx.save(); ctx.globalAlpha = f.alpha;
+        ctx.translate(left + (f.col + 0.5) * pw + f.dx * w, top + (f.row + 0.5) * ph + f.dy * h); ctx.rotate(f.rot); ctx.scale(f.scale, f.scale);
+        ctx.drawImage(im, f.col * sw, f.row * sh, sw, sh, -pw / 2, -ph / 2, pw, ph);
+        ctx.restore();
+      }
     }
     let spot = null, spotFile = '';
     function drawSpot(P, T, kx, ky, r) {
@@ -782,6 +840,25 @@
     let popList = [], popAt = -1e9;
     // とびちる 紙ふぶき（18こ・向き・とぶ 長さ・色。決まった ならび＝毎回 同じ）
     const POP_BITS = [...Array(18)].map((_, i) => [i * 20 + (i % 3) * 7, (0.9 + (i % 4) * 0.22).toFixed(2), ['#f5c81e', '#fff', '#e85060', '#46a0dc', '#7ac85a'][i % 5]]);
+    // カードが アルバムの 入口（🃏／せってい）に 着いた しゅんかん：入口が はずんで 光り、「+1」が 上へ のぼる（「自分の 物に なった」手ごたえ）。
+    // さわれない・0.6秒。動きを へらす 設定 では 出さない。字は textContent
+    let landTimer = 0, landN = 0, landAt = -1e9;
+    function popLand(tab, n) {
+      try {
+        if (calm || !tab || !tab.animate) return;
+        const r = tab.getBoundingClientRect();
+        if (!r.width) return;
+        tab.animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(1.35)', filter: 'brightness(1.7)', offset: 0.35 }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 450, easing: 'ease-out' });
+        const plus = document.createElement('div');
+        plus.setAttribute('aria-hidden', 'true'); plus.textContent = '+' + n;
+        const below = r.top < 90;   // 入口が 上の 帯に ある（版）：下へ。下の 帯（西尾）：上へ
+        plus.style.cssText = `position:fixed;z-index:1401;pointer-events:none;left:${(r.left + r.width / 2).toFixed(0)}px;top:${(below ? r.bottom + 2 : r.top - 26).toFixed(0)}px;transform:translateX(-50%);font-weight:800;font-size:1.1rem;color:#f5c81e;text-shadow:0 0 3px #0d2b5c,0 1px 0 #0d2b5c,1px 0 0 #0d2b5c,-1px 0 0 #0d2b5c`;
+        document.body.appendChild(plus);
+        const a = plus.animate([{ opacity: 0, transform: 'translate(-50%,0) scale(.6)' }, { opacity: 1, transform: `translate(-50%,${below ? 6 : -6}px) scale(1.2)`, offset: 0.3 }, { opacity: 0, transform: `translate(-50%,${below ? 22 : -22}px) scale(1)` }], { duration: 650, easing: 'ease-out' });
+        const drop = () => plus.remove();
+        a.onfinish = drop; setTimeout(drop, 800);
+      } catch (e) { /* 出せなくても 遊びは 止めない */ }
+    }
     function popCards(P, list0) {
       try {
         // つづけて 取った とき（前の カードが まだ 出て いる 間）は、前の カードも のこして ならべる（新しい のが 上。3枚 まで）
@@ -795,8 +872,9 @@
         const rb = P.riceBox, k = cv.width / (mr.width || 1);
         const rice = rb ? { x: mr.left + (rb[0] + rb[2]) / 2 / k, y: mr.top + (rb[1] + rb[3]) / 2 / k } : P.tileToClient(P.roll.x - 0.5, P.roll.y - 0.5);
         const ge = document.getElementById('guide'), gr = ge && !ge.hidden ? ge.getBoundingClientRect() : null;   // 下の 案内（出て いる とき は その 上 まで）
-        const place = getPopPlace(vw, mr.top + 4, Math.min(mr.bottom - 64, gr && gr.height ? gr.top - 20 : Infinity), rice, n, rb ? Math.max(rb[2] - rb[0], rb[3] - rb[1]) / 2 / k + 14 : 0);
-        const tab = document.querySelector('[data-tab="settings"]') || document.getElementById('cardsOpen'), tr = tab && tab.getBoundingClientRect();
+        const te = document.getElementById('toast'), tb = te ? te.getBoundingClientRect() : null;
+        const place = getPopPlace(vw, popTopFor(mr.top, tb ? tb.top : -1, tb ? tb.height : 0, vh), Math.min(mr.bottom - 64, gr && gr.height ? gr.top - 20 : Infinity), rice, n, rb ? Math.max(rb[2] - rb[0], rb[3] - rb[1]) / 2 / k + 14 : 0);
+        const tab = document.querySelector('.tabs [data-tab="album"]') || document.querySelector('[data-tab="settings"]') || document.getElementById('cardsOpen'), tr = tab && tab.getBoundingClientRect();
         const to = tr && tr.width ? [tr.left + tr.width / 2 - (place.left + place.fanW / 2), tr.top + tr.height / 2 - (place.top + place.h / 2)] : [0, vh * 0.3];
         pop.className = calm ? 'calm' : '';
         pop.style.cssText = `left:${place.left}px;top:${place.top}px;width:${place.fanW}px;height:${place.h}px;--w:${place.w}px;--k:${(place.w / 132).toFixed(3)};--tx:${to[0]}px;--ty:${to[1]}px;--ms:${SHOW_MS}ms`;
@@ -804,6 +882,8 @@
         pop.innerHTML = '<div class="gg-flash"></div><div class="gg-ray"></div><div class="gg-burst">' + POP_BITS.map((b, i) => `<i style="--a:${b[0]}deg;--d:${b[1]};--c:${b[2]};animation-delay:${(i % 4) * 0.03}s"></i>`).join('') + '</div><div class="gg-fan">' + list.map((c, i) => `<div class="gg-c gg-${n}-${i}${fresh.has(c.file) ? '' : ' gg-old'}">${cardFrontHTML(c)}</div>`).reverse().join('') + '</div><div class="gg-rib">★ カード GET！' + (n > 1 ? ' ×' + n : '') + ' ★</div>';
         void pop.offsetWidth; pop.classList.add('on');
         popTimer = setTimeout(() => { pop.classList.remove('on'); pop.innerHTML = ''; }, SHOW_MS + POP_OUT);
+        clearTimeout(landTimer); landN = (nowT - landAt < SHOW_MS + POP_OUT ? landN : 0) + list0.length; landAt = nowT;
+        landTimer = setTimeout(() => { popLand(tab, landN); landN = 0; }, SHOW_MS + POP_OUT);   // 着いた しゅんかん（つづけて 取った 分は まとめて）
         getSound(list0.length);
         try { if (!calm && !muted() && navigator.vibrate) navigator.vibrate(30); } catch (e) { /* ふるえなくて よい */ }
       } catch (e) { /* 出せなくても 取る ことは 止めない */ }
@@ -819,7 +899,8 @@
       for (const s of shows) { s.box = [(q.left - r.left) * kx, (q.top - r.top) * ky, (q.right - r.left) * kx, (q.bottom - r.top) * ky]; s.mode = 'card'; }
     }
     let held = null;   // 1回で 取りきれず のこした カード { x, y, files }（お米が COLLECT_LEAVE マス はなれる まで）
-    function collect(P, take) {   // take：行き先に 着いた とき に 取る カード（お米が 円の 中に 入って いなくても 取る）
+    let gift0 = null;   // はじめての 1枚：カードが 読めた ときの お米の 場所
+    function collect(P, take, gift) {   // take：行き先に 着いた とき に 取る カード（お米が 円の 中に 入って いなくても 取る）
       const roll = P.roll;
       const first = f => f === take || !!(today && today.files.includes(f));   // きょうの カード・行き先の カードは いつも 取れる
       if (held && Math.hypot(roll.x - held.x, roll.y - held.y) > COLLECT_LEAVE) held = null;   // はなれたら、のこした カードも また 取れる
@@ -845,7 +926,8 @@
       if (stepUp > cert) { cert = stepUp; setTimeout(() => certShow(stepUp), DONE_DELAY + 80); }   // きょうの おさんぽ おわり の 札（DONE_DELAY）と 重なる ときは、その 札が 閉じて から
       const at = performance.now();
       const nf = henshinOf(hits[0][1]);   // いちばん 上に 見せる カード（近い 1枚）の 区分に 変身
-      if (nf && nf !== form) { form = nf; formAt = at; henshinSound(); }
+      form = henshinNext(nf, form); formAt = at; henshinSound();
+      shatter = { c: hits[0][1], t0: at };   // 取った ドット絵が くだけて 消える   // 取る たびに かならず 変わる（店主 2026-12-08「変身はカードをゲットするたびに変わる」）
       for (const [, c] of hits.slice(0, SHOW_MAX)) { imgFor(c.file); shows.push({ c, t0: at }); }   // 近い 順に SHOW_MAX 枚 まで 見せる
       if (shows.length > SHOW_MAX) shows.splice(0, shows.length - SHOW_MAX);
       popCards(P, hits.slice(0, SHOW_MAX).map(h => h[1]));
@@ -853,7 +935,7 @@
       paintCount();
       // きょうの 3枚に 入って いた ときは、何枚めかを 知らせる（流れは 止めない 浮き文字 だけ）
       const tv = today && hits.some(([, c]) => today.files.includes(c.file)) ? todayNow() : null;
-      const text = tv && tv.n ? (tv.done ? '🎉 きょうの ' + tv.n + '枚 そろった！' : '⭐ きょうの カード ' + tv.gotN + '/' + tv.n) : (hits.length > 1 ? '🎴 +' + hits.length : '🎴 カード GET！');
+      const text = tv && tv.n ? (tv.done ? '🎉 きょうの ' + tv.n + '枚 そろった！' : '⭐ きょうの カード ' + tv.gotN + '/' + tv.n) : (gift ? '🎁 はじめての カード GET！' : hits.length > 1 ? '🎴 +' + hits.length : '🎴 カード GET！');
       if (typeof P.floatText === 'function') { try { P.floatText(text); } catch (e) { /* noop */ } }
       if (tv && tv.n && window.nsgTrack) { try { window.nsgTrack('gotouchi_today', { n: tv.gotN, of: tv.n, done: tv.done ? 1 : 0 }); } catch (e) { /* noop */ } }
       if (tv && tv.done && today && !today.shown) { today.shown = true; saveState(); setTimeout(doneShow, DONE_DELAY); }   // きょうの おさんぽ おわり：その日 1回 だけ
@@ -890,6 +972,10 @@
         const kx = cv.width / r.width, ky = cv.height / r.height;
         for (const c of cards) if (!c.tile && typeof c.lat === 'number' && typeof c.lng === 'number') c.tile = P.toTile(c.lat, c.lng);
         collect(P);
+        if (!gotSet.size) {   // はじめての 1枚：まだ 1枚も 無い 人が 動いたら、近い 1枚を わたす
+          if (!gift0) gift0 = { x: roll.x, y: roll.y };
+          else if (Math.hypot(roll.x - gift0.x, roll.y - gift0.y) > GIFT_MOVE) { const f = giftPick(cards, roll.x, roll.y, today ? today.files : []); if (f) collect(P, f, true); else gift0 = null; }
+        }
         ensureToday(roll);
         const todaySet = today && today.day === jstDay() ? new Set(today.files) : null;
         // カードの印：まだの カードだけ、近い順に 少しだけ。濃紺の 額縁に ドット絵を 入れた 小さな カードを、その場所に 立てる
@@ -923,6 +1009,7 @@
           ctx.fillStyle = '#f5c81e';
           ctx.fillRect(x0 + pad, y0 + h - pad * 1.7, w - pad * 2, pad * 0.8);
         }
+        drawShatter(P, T, kx, ky, r);
         drawHenshin(P);
         drawSpot(P, T, kx, ky, r);
         drawShows(P, T, kx, ky, r);
@@ -949,6 +1036,7 @@
 @media (max-height:600px){#gcDone{padding:6px 10px 8px}#gcDone b{font-size:.95rem}#gcDone .gn-sub{display:none}#gcDone .gn-row{margin:4px 0 6px;gap:6px}#gcDone .gn-c{flex:0 0 44px;max-width:44px}#gcDone .gn-c span{display:none}}
 @media (max-height:440px){#gcDone{top:calc(env(safe-area-inset-top,0px) + 56px);padding:5px 8px;width:min(97vw,640px);display:flex;align-items:center;gap:8px}#gcDone .gn-head{order:2;flex:1 1 auto;min-width:0}#gcDone b{font-size:.84rem;white-space:nowrap}#gcDone .gn-sub{display:none}#gcDone .gn-row{order:1;margin:0;gap:4px;flex:0 0 auto}#gcDone .gn-c{flex:0 0 36px;max-width:36px}#gcDone .gn-c span{display:none}#gcDone .gn-btns{order:3;flex:0 0 auto;gap:6px}#gcDone .gn-btns>*{flex:0 0 auto;min-height:40px;padding:0 12px;font-size:.8rem}}
 #gcDex{position:fixed;inset:0;z-index:2000;background:rgba(8,16,40,.55);display:flex;align-items:flex-end;justify-content:center}
+#gcDex .gd-go{display:flex;gap:8px;justify-content:center;padding:6px 12px 0}#gcDex .gd-go .gd-goto{flex:1;min-height:40px;font-size:13px}
 #gcDex[hidden]{display:none}
 #gcDex .gd{background:#f4f1e6;width:min(100%,560px);max-height:88vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;box-shadow:0 -6px 24px rgba(0,0,0,.25)}
 #gcDex header{padding:14px 16px 8px;border-bottom:1px solid #ddd5ba}
@@ -1144,10 +1232,20 @@
       <div class="gd-themes"></div>
       <div class="gd-grid"></div><div class="gd-detail" hidden></div>
       <footer><span>名所で カードの所まで 転がると あつまります</span><button type="button" class="gd-btn gd-close">とじる</button></footer></div>`;
+    // 下の 帯は マップ・アルバム・とくてん だけ（運営者 2026-12-08）。帯に 出さない きろく・こえ・せってい は ここ から ひらく
+    if (document.querySelector('.tabs .tab-off')) {
+      const go = document.createElement('div'); go.className = 'gd-go';
+      [['log', 'きろく'], ['voice', 'こえ'], ['settings', 'せってい']].forEach(([t, name]) => {
+        if (!document.querySelector('.tabs [data-tab="' + t + '"]')) return;
+        const x = document.createElement('button'); x.type = 'button'; x.className = 'gd-btn gd-goto'; x.dataset.go = t; x.textContent = name; go.appendChild(x);
+      });
+      dex.querySelector('footer').before(go);
+    }
     dex.addEventListener('click', e => {
       const b = e.target.closest('button');
       if (e.target === dex || (b && b.classList.contains('gd-close'))) { closeDex(); return; }
       if (!b) return;
+      if (b.dataset.go) { const t = document.querySelector('.tabs [data-tab="' + b.dataset.go + '"]'); closeDex(true); if (t) t.click(); return; }
       if (b.dataset.file) { detailFile = b.dataset.file; detailBack = false; paintDex(); }
       else if (b.dataset.tab) { dexTab = b.dataset.tab; dexLimit = ALBUM_PAGE; paintDex(true); }
       else if (b.dataset.theme != null) { dexTheme = b.dataset.theme; dexLimit = ALBUM_PAGE; paintDex(true); }
@@ -1257,12 +1355,18 @@
   window.nishioGotouchiCards.doneShow = doneShow;
   window.nishioGotouchiCards.doneHide = doneHide;
   function openDex() { if (!dex) buildDex(); dex.hidden = false; detailFile = null; dexTab = ''; dexTheme = ''; dexLimit = ALBUM_PAGE; paintDex(true); const b = dex.querySelector('.gd-close'); if (b) b.focus(); }
-  function closeDex() { if (dex) dex.hidden = true; }
+  // 下の 帯の「アルバム」から ひらいた ときは、とじたら マップへ もどす（帯の しるしが アルバムの まま のこらない）
+  function closeDex(stay) {
+    if (dex) dex.hidden = true;
+    const at = document.querySelector('.tabs [data-tab="album"].on'), m = document.querySelector('.tabs [data-tab="map"]');
+    if (stay !== true && at && m) m.click();
+  }
   window.nishioGotouchiCards.open = openDex;
   window.nishioGotouchiCards.close = closeDex;
   window.nishioGotouchiCards.meishoOf = files => (files || []).filter(f => (cards || []).some(c => c.file === f && c.meisho));   // 確かめ用：名所カード だけ のこす
   window.nishioGotouchiCards.state = () => ({ form, cert: certReady || !cards ? cert : Math.max(cert, certOf(placeGotNow()).step), places: placeGotNow(), when: Object.assign({}, when), got: [...gotSet], tab: dexTab, theme: dexTheme, limit: dexLimit, today: today ? { day: today.day, files: today.files.slice(), shown: !!today.shown } : null, todayView: todayNow() });
-  document.addEventListener('DOMContentLoaded', () => {
+  // にしおさんぽGO では この 部品は load の あとに 読まれる（DOMContentLoaded は もう 過ぎて いる）ので、その ときは すぐ つなぐ
+  const wire = () => {
     // 版には「せってい」が 無い ので、上の 帯に アルバムを ひらく ボタン（🃏 と 枚数）を 足す
     if (ED.id && !document.getElementById('cardsOpen')) {
       const bar = document.querySelector('header.bar'), nb = document.createElement('button');
@@ -1272,7 +1376,11 @@
     }
     const b = document.getElementById('cardsOpen');
     if (b) b.addEventListener('click', openDex);
+    const at = document.querySelector('.tabs [data-tab="album"]');
+    if (at) at.addEventListener('click', openDex);
     paintCount();
-  });
+    if (at && at.classList.contains('on')) openDex();   // 読みこみ より 先に「アルバム」を 押して いた 人：届いたら ひらく
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
   initCards();
 })();

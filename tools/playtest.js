@@ -1535,7 +1535,8 @@ function crashFailures(R, fail) {   // 安全網（guardEvaluate）に かかっ
     const back = await page.evaluate(() => { const a = nishioPixel.toTile(nishioGo.me.lat, nishioGo.me.lng); return nishioPixel.tileToClient(Math.floor(a.x) - 3, Math.floor(a.y)); });
     await page.mouse.click(back.x, back.y);
     const started = await page.evaluate(() => !!nishioPixel.tapGoal);   // 歩きはじめていたか
-    await page.click('[data-tab=log]');
+    // 下の 帯は マップ・アルバム・とくてん だけ に なった（運営者 2026-12-08）。きろく・せってい の タブは 帯に 出ない ので、指の クリックで なく プログラムから ひらく
+    await page.evaluate(() => document.querySelector('.tabs [data-tab=log]').click());
     const at = await page.evaluate(() => [nishioGo.me.lat, nishioGo.me.lng]);
     await page.waitForTimeout(1200);
     R.checks.tapWalkStopsOnPanel = started && await page.evaluate(at => !nishioPixel.tapGoal && nishioGo.me.lat === at[0] && nishioGo.me.lng === at[1], at);
@@ -1889,7 +1890,7 @@ function crashFailures(R, fail) {   // 安全網（guardEvaluate）に かかっ
   R.checks.worldBgm = await page.evaluate(() => window.__played.includes('world.mp3'));
   await shot(page, '05-world-map');
   await page.click('#pxWorld'); await page.waitForTimeout(300);
-  await page.click('[data-tab=log]'); await page.waitForTimeout(400); await shot(page, '06-log');
+  await page.evaluate(() => document.querySelector('.tabs [data-tab=log]').click()); await page.waitForTimeout(400); await shot(page, '06-log');
   R.checks.reactOffTab = await page.evaluate(() => document.getElementById('reactBar').hidden);   // 「どうだった？」は 地図のタブだけ（きろく の下を ふさがない）
   R.checks.quests = await page.evaluate(() => [...document.querySelectorAll('#questList li')].map(li => (li.classList.contains('done') && !li.innerText.startsWith('✅') ? '✅ ' : '') + li.innerText.replace(/\s+/g, ' ')));   // 文字を少なく（ふだん）では ✅ のかわりに星の絵なので、達成は class で見る
   R.checks.facts = await page.evaluate(() => document.getElementById('factCount').textContent);
@@ -3675,19 +3676,19 @@ function crashFailures(R, fail) {   // 安全網（guardEvaluate）に かかっ
   await page.evaluate(() => { window.__keepMovie = false; });
   R.checks.operateFinal = await state(page);
   // せってい の「文字を多めに出す」で、文字が出る（もどすと また少なく）
-  await page.click('[data-tab=settings]'); await page.click('#textToggle'); await page.waitForTimeout(200);
+  await page.evaluate(() => document.querySelector('.tabs [data-tab=settings]').click()); await page.click('#textToggle'); await page.waitForTimeout(200);
   R.checks.textMore = await page.evaluate(() => !document.body.classList.contains('simple') && getComputedStyle(document.querySelector('.brand .tx')).display !== 'none' && document.querySelector('.brand .tx').getBoundingClientRect().width > 0);   // 上の バーに 文字が 出る（こよみの 札は ドット絵の 地図では 出さなく なった ので、札では 見ない。運営者の声 2026-11-03・game.js の renderKoyomi）
   await page.click('#textToggle'); await page.click('[data-tab=map]'); await page.waitForTimeout(200);
   R.checks.textLessAgain = await page.evaluate(() => document.body.classList.contains('simple'));
 
   // 2) 同じ画面のまま、あるいて移動に切り替える（位置情報で現在地が出るか、記録が操作モードと別か、戻すと操作モードの記録が残っているか）
-  await page.click('[data-tab=settings]'); await page.evaluate(() => document.querySelector('.mode-sw [data-mode=real]').click()); await page.click('[data-tab=map]'); await page.waitForTimeout(3500);   // 移動のしかたは せってい で切り替える
+  await page.evaluate(() => document.querySelector('.tabs [data-tab=settings]').click()); await page.evaluate(() => document.querySelector('.mode-sw [data-mode=real]').click()); await page.click('[data-tab=map]'); await page.waitForTimeout(3500);   // 移動のしかたは せってい で切り替える
   R.checks.walkMode = await page.evaluate(([la, lo]) => !nishioGo.demo && !!nishioGo.me && Math.abs(nishioGo.me.lat - la) < 1e-4 && Math.abs(nishioGo.me.lng - lo) < 1e-4 && document.getElementById('pxPad').hidden, STATION);
   R.checks.walkModePoints = await page.evaluate(() => nishioGo.state.points);
   R.checks.walkWelcome = await page.evaluate(() => !!nishioGo.state.welcomed && nishioGo.state.log.some(l => l.type === 'welcome'));
   R.checks.walkChests = await page.evaluate(() => nishioGo.liveChests().map(c => c.at || ''));   // あるいて移動ではスポットの上にだけ
   await shot(page, '08-walk-mode');
-  await page.click('[data-tab=settings]'); await page.evaluate(() => document.querySelector('.mode-sw [data-mode=demo]').click()); await page.click('[data-tab=map]'); await page.waitForTimeout(1000);
+  await page.evaluate(() => document.querySelector('.tabs [data-tab=settings]').click()); await page.evaluate(() => document.querySelector('.mode-sw [data-mode=demo]').click()); await page.click('[data-tab=map]'); await page.waitForTimeout(1000);
   R.checks.operatePointsKept = await page.evaluate(() => nishioGo.state.points);
   // ガイドさんの記録：西尾城跡のガイドさんの話に「📒 記録しといたよ。つぎの レベル○まで あと○pt。しるしは ○/5 …」（2ページ目から読むので、行き先などは変わらない）
   R.checks.guideRecord = await page.evaluate(async () => {

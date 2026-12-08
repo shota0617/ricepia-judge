@@ -34,7 +34,13 @@
 店主 2026-12-08「岡崎、安城、碧南にもプレミアムの絵を追加して」。絵は `<id>-go/premium/`（880×880）。もとの 写真（Wikimedia Commons）を 四角に 切り、色を 少し 整えた。表は `gotouchi-cards.js` の `PREMIUM_ED`。配置マップにも 出る。
 - 岡崎：岡崎城（Keep_tower_of_Okazaki_Castle.jpg・長岡外史・CC BY-SA 3.0）
 - 安城：デンパーク（Den_park3.jpg・Bariston・CC BY-SA 4.0）
-- 碧南：まだ 無い。もとの 写真を 取りに 行くと Wikimedia に「ロボットの きまり」で ことわられた（429。連絡先を 名のる 必要が ある）。岡崎・安城の のこりの 候補（八丁味噌の 蔵・大樹寺・本證寺・丈山苑）も 同じ わけで まだ。
+- 碧南（運営者 2026-12-08「もっと有名なところをリッチカードを追加」。4枚）：
+  - 碧南海浜水族館（Hekinan_Seaside_Aquarium_250729.jpg・Totti・CC BY-SA 4.0）
+  - 九重味淋（Kokonoe_Mirin_Head_Office.JPG・Abasaa・Public domain）
+  - 明石公園の 観覧車（Hekinan_City_Akashi_Park.jpg・愛知の暇人・CC0）
+  - 臨海公園の クジラ（Hekinan-Rinkai-park-004.jpg・HQA02330・CC BY-SA 4.0）
+- 写真の 取り方：Wikimedia Commons は 名のらない 機械を ことわる（429）。運営者の 許し（2026-12-08）で、サイト名（go.ricepia.jp）だけ を 名のって、きまった 大きさ（1280px）の 絵を 間を あけて 取る。`thumb.wikimedia.org` は 作業場の 網で 止まる ので `upload.wikimedia.org` の 同じ 道を 使う。
+- まだ：碧南の 藤井達吉現代美術館・あおいパーク（取りすぎ の 制限で 取れなかった）。岡崎・安城の のこりの 候補（八丁味噌の 蔵・大樹寺・本證寺・丈山苑）。
 
 ## まだ
 - 実機では 未確認。よこ画面では カードが「タップ！」の 札に かかる ことが ある（岡崎の 絵で 見えた）。

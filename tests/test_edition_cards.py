@@ -106,6 +106,8 @@ def test_edition_premium_pictures_exist_and_fall_back():
     found = 0
     for ed in ("okazaki", "anjo", "hekinan"):
         row = re.search(ed + r": \{([^}]*)\}", block).group(1)
+        if ed == "hekinan":   # 運営者 2026-12-08「もっと有名なところをリッチカードを追加」
+            assert len(re.findall(r"'([^']+)': 1", row)) >= 4
         names = {p["file"] for p in __import__("json").loads((root / f"{ed}-go/photodots.json").read_text())}
         for f in re.findall(r"'([^']+)': 1", row):
             found += 1

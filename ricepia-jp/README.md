@@ -17,7 +17,7 @@ ricepia.jp（さくらのレンタルサーバ）の `www/index.html` に、に�
 
 3枚とも、名前は各版のタイトルロゴ、カードの右がわ（名前・説明・「あそぶ」）は各版のメインカラーで ぬる（西尾＝緑 #2f5d3a、安城＝稲穂のこがね色 #e6ad2e、碧南＝海のあお #1d5f8f。2026-12-01 店主「西尾散歩もタイトルロゴを。それぞれメインカラーを」「メインカラーはっきりつける」）。にしおさんぽGO のカード（欄の 1枚め）は、道具が `games-nishio.html` に まるごと 置きかえる（絵と「あそぶ」の行き先は 変えない）。
 
-カードの絵は go.ricepia.jp の `anjo-go/shots/play.webp`・`hekinan-go/shots/play.webp`。カードだけ消すときは、`<!-- games-city:start` から `<!-- games-city:end -->` までを消す。
+カードの絵は go.ricepia.jp の `anjo-go/shots/play.webp`・`hekinan-go/shots/play.webp`。にしおさんぽGO の絵も go.ricepia.jp の `nishio-go/shots/play.webp`（2026-12-08 店主「西尾版の絵も変更して」。前は サーバーの `games_nishio_play.webp`）。カードだけ消すときは、`<!-- games-city:start` から `<!-- games-city:end -->` までを消す。
 
 ## GitHub Actions でアップロードする
 

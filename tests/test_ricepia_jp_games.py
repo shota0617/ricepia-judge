@@ -65,7 +65,9 @@ def test_each_card_has_its_title_logo_and_main_color(tmp_path):
         assert html.count(f'border:2px solid {color}') == 1
     assert len(set(colors)) == 4
     # にしおさんぽGO の カードは、絵と 行き先を 変えない
-    assert html.count('<img src="games_nishio_play.webp"') == 1
+    # 店主 2026-12-08「西尾版の絵も変更して」で 書きかえた：絵は go.ricepia.jp の カードGET の 画面（前は games_nishio_play.webp）
+    assert html.count('<img src="games_nishio_play.webp"') == 0
+    assert html.count('<img src="https://go.ricepia.jp/nishio-go/shots/play.webp"') == 1
     assert html.count('href="https://go.ricepia.jp/?utm_source=ricepia.jp&amp;utm_medium=referral&amp;utm_campaign=homepage"') == 1
 
 

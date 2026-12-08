@@ -193,12 +193,14 @@
   </button>
 </section>
 
+<!-- 下の 帯は マップ・アルバム・とくてん だけ（運営者 2026-12-08「マップとアルバムのみ」「特典も入れる」）。きろく・こえ・せってい は 帯に 出さず、アルバムの 下の ボタン から ひらく -->
 <nav class="tabs" aria-label="メニュー">
   <button type="button" class="on" data-tab="map" aria-label="マップ"><i data-pi="map" data-art="tab-map"></i><span>マップ</span></button>
-  <button type="button" data-tab="log" aria-label="きろく"><i data-pi="note" data-art="tab-note"></i><span>きろく</span></button>
-  <button type="button" data-tab="voice" aria-label="こえ"><i data-pi="talk" data-art="talk"></i><span>こえ</span><b class="tab-dot" id="voiceDot" hidden></b></button>
+  <button type="button" data-tab="album" id="albumTab" aria-label="アルバム"><i data-pi="card" data-art="card"></i><span>アルバム</span></button>
+  <button type="button" class="tab-off" data-tab="log" aria-label="きろく"><i data-pi="note" data-art="tab-note"></i><span>きろく</span></button>
+  <button type="button" class="tab-off" data-tab="voice" aria-label="こえ"><i data-pi="talk" data-art="talk"></i><span>こえ</span><b class="tab-dot" id="voiceDot" hidden></b></button>
   <button type="button" data-tab="rewards" id="rewardsTab" hidden aria-label="とくてん"><i data-pi="gift" data-art="tab-gift"></i><span>とくてん</span></button>
-  <button type="button" data-tab="settings" aria-label="せってい"><i data-pi="gear" data-art="tab-gear"></i><span>せってい</span></button>
+  <button type="button" class="tab-off" data-tab="settings" aria-label="せってい"><i data-pi="gear" data-art="tab-gear"></i><span>せってい</span></button>
 </nav>
 
 <!-- 記録 -->

@@ -117,7 +117,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await G(() => nishioPixel.setWorld(false)); await sleep(800);
 
   // 4) バッジ（きろく）
-  await closeAll(); await page.click('[data-tab="log"]'); await sleep(800);
+  await closeAll(); await page.evaluate(() => document.querySelector('.tabs [data-tab="log"]').click()); await sleep(800);
   await G(() => document.getElementById('badgeHead').scrollIntoView({ block: 'start' })); await sleep(600); await noToast();
   await shot('badges');
   await browser.close(); srv.close();

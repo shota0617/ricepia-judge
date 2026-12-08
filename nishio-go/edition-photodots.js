@@ -60,8 +60,10 @@
       seen.add(photo.file);
       const key = lat + ',' + lng;
       if (!groups.has(key)) groups.set(key, []);
-      groups.get(key).push({ file: photo.file, lat, lng });
+      groups.get(key).push({ file: photo.file, lat, lng, name: photo.name });
     }
+    // ご当地カード（gotouchi-cards.js）用：all が 立って いれば、置けた 写真を ぜんぶ（かさねの ずれ なし・名前 つき）返す。地図に 出す 写真（下）は 変えない
+    if (options.all === true) return [...groups.values()].flat().map(g => ({ file: g.file, lat: g.lat, lng: g.lng, name: g.name, dx: 0, dy: 0 }));
     const pins = [];
     for (const group of groups.values()) {
       const total = group.length;
@@ -178,6 +180,7 @@
   async function start(config) {
     const { id, directory, citySuffix } = config || {};
     if (typeof id !== 'string' || !/^[a-z]+$/.test(id) || directory !== id + '-go/') return;
+    window.nsgEditionPhotoDots.config = { id, directory, citySuffix };   // ご当地カード（gotouchi-cards.js）が 同じ 決め方で 置く ため
     const base = document.getElementById('pxCanvas');
     const game = window.nishioGo;
     if (!base || window.NSG_EDITION?.id !== id || !game?.inPlay) return;

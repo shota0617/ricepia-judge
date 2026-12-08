@@ -57,6 +57,8 @@ def test_themes_cover_every_card(result):
 
 
 def test_no_transformation(result):
+    # 2026-12-08：店主「ご当地カードを ゲットすると 米粒が 変身する」「基本的な 形は 変えないが 追加して 変身を 加える」で、変身は 別の 形（かぶりもの を 上に 重ねる。
+    # tests/test_rice_henshin.py）で 入れ直した。ここは 12-04 に 消した 古い 仕組み（drawMotif・着せ替えボタン）が もどって いない ことを 見る（中身は 変えて いない）
     # 店主指示 2026-12-04「変身は削除」: カードを あつめても 米粒の 姿は 変わらない（追加パーツの 仕組み自体が 無い）
     assert result["hasTransform"] is False, "変身（追加パーツ）の 仕組みが 残っている"
     src = (EDITION / "gotouchi-cards.js").read_text(encoding="utf-8")
@@ -196,7 +198,10 @@ def test_today_is_quiet_and_does_not_block_play():
     assert not re.search(r"\b(alert|confirm|prompt)\(", src)
     # 音：店主 2026-12-07「とった時の音もついか」で、カードを 取った ときの 音 だけ 足した（前は「音を 足さない」。決めごとが 変わった ので 書きかえた）。
     # 音の 設定が オフ・画面が かくれて いる ときは 鳴らさない。くり返しの タイマーは 足さない
-    assert src.count("AudioContext") == 2 and "if (localStorage.getItem('nsg_bgm') === 'false' || document.hidden) return;" in src.split("function getSound")[1][:200]
+    # 店主 2026-12-08「変身をインパクトあるものに」で 変身の 音が 増えた（2 → 4）。どちらも 🔇（muted()）と かくれた 画面では 鳴らさない
+    assert src.count("AudioContext") == 4 and "if (muted() || document.hidden) return;" in src.split("function getSound")[1][:200]
+    assert "if (muted() || document.hidden) return;" in src.split("function henshinSound")[1][:200]
+    assert "LS.getItem('nsg_bgm') === 'false'" in src and "LS.getItem(ED.id + '-go:bgm') === '0'" in src
     assert "setInterval" not in src
     # 保存が こわれて いても 止まらない：today は 形を 確かめてから 使う
     assert "typeof t.day === 'number' && Array.isArray(t.files)" in src

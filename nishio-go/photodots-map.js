@@ -42,6 +42,10 @@
     ]);
     const pins = city === 'nishio' ? nishioPhotoDotsMap.matchAll(photos,spots,...extra) : editionPins(photos,spots.spots,region,extra,CITIES[city][2]);
     const lookup = new Map(photos.map(p => [p.file,p]));
+    // ご当地カードの 形で 見せる（店主 2026-12-08「リッチカードの形式にすべて修正」）：名前・区分・番号は ゲームの カード（gotouchi-cards.js の buildCards）と 同じ
+    const G = window.nishioGotouchiCards;
+    let cardOf = new Map();
+    try { if (G) cardOf = new Map(G.buildCards(photos, pins, spots).map(c => [c.file, c])); } catch (error) { console.error(error); }
     const groups = new Map();
     for (const {lat,lng,name,file} of pins) {
       const key = lat + ',' + lng;
@@ -76,8 +80,8 @@
     let selected;
     function icon(site,active) {
       const photo = site.photos[site.index], index = thumbIndex.get(photo.file);
-      const tile = document.createElement('div');
-      tile.style.cssText = 'position:absolute;inset:0;border-radius:2px;background-position:center;background-size:cover';
+      const tile = document.createElement('div');   // カードの 形（たて長）の 中の 絵
+      tile.style.cssText = 'position:absolute;left:2px;right:2px;top:2px;aspect-ratio:1;border:1px solid #f5c81e;box-sizing:border-box;background-position:center;background-size:cover';
       if (index !== undefined) {
         tile.style.backgroundImage = 'url("' + directory + 'photodots-map.webp?v=' + atlas.version + '")';
         tile.style.backgroundSize = (atlas.columns * 100) + '% ' + (atlas.rows * 100) + '%';
@@ -92,8 +96,8 @@
         count.textContent = site.photos.length;
         tile.append(count);
       }
-      const size = active ? 54 : 30;
-      return L.divIcon({html:tile, className:'tile-photo' + (active ? ' chosen' : ''), iconSize:[size,size], iconAnchor:[size/2,size/2]});
+      const size = active ? 54 : 30, tall = Math.round(size * 1.4);
+      return L.divIcon({html:tile, className:'tile-photo' + (active ? ' chosen' : ''), iconSize:[size,tall], iconAnchor:[size/2,tall/2]});
     }
     function show(site,zoom) {
       if (selected && selected !== site) selected.marker.setIcon(icon(selected,false));
@@ -102,7 +106,14 @@
       if (zoom) map.setView([site.lat,site.lng], Math.max(map.getZoom(),15));
       el('sites').selectedIndex = sites.indexOf(site);
       const photo = site.photos[site.index];
-      el('photo').hidden = false;
+      const card = cardOf.get(photo.file), theme = card && G.THEME_OF[card.theme];
+      el('card').hidden = false;
+      el('card').className = 'gc-card' + (card && G.kiraClass ? G.kiraClass(card) : '');
+      el('cname').textContent = card ? card.disp : photo.name;
+      el('furi').textContent = card ? G.furiganaOf(card.disp) : '';
+      el('code').textContent = theme ? theme.code : '';
+      el('mark').textContent = theme ? theme.label : ''; el('mark').hidden = !theme;
+      el('num').textContent = card ? card.noLabel : '';
       el('photo').src = photoURL(photo); el('photo').alt = photo.subject || photo.name;
       el('title').textContent = photo.name; el('caption').textContent = photo.caption;
       el('credit').textContent = [photo.artist,photo.license].filter(Boolean).join(' · ') + ' ';
@@ -129,7 +140,7 @@
     el('next').addEventListener('click', () => turn(1));
     const start = sites.find(s => s.photos.some(p => p.file === photos.at(-1)?.file)) || sites[0];
     show(start,false);
-    el('status').textContent = '地図に配置 ' + pins.length.toLocaleString('ja-JP') + '枚・' + sites.length + '地点。地点を選ぶと、その場所の写真を順に見られます。';
+    el('status').textContent = '地図に配置した カード ' + pins.length.toLocaleString('ja-JP') + '枚・' + sites.length + '地点。地点を選ぶと、その場所の写真を順に見られます。';
   } catch (error) {
     el('status').textContent = '配置マップを読み込めませんでした。写真ドット一覧からもご覧いただけます。';
     console.error(error);

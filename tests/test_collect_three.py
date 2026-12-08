@@ -33,7 +33,7 @@ class CollectThree(unittest.TestCase):
         self.assertEqual(r[6:], [['b', 'a'], [], []])
 
     def test_wiring(self):
-        i = ADDON.index('    function collect(P, take) {')
+        i = ADDON.index('    function collect(P, take, gift) {')
         body = ADDON[i:ADDON.index('saveState();', i)]
         self.assertIn('hits = collectPick(all, COLLECT_MAX, first);', body)
         self.assertIn('if (held && Math.hypot(roll.x - held.x, roll.y - held.y) > COLLECT_LEAVE) held = null;', body, 'はなれたら また 取れる')

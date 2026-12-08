@@ -51,7 +51,7 @@ class RiceHenshin(unittest.TestCase):
         self.assertEqual(r[3:], [None, None, None])
 
     def test_wiring_overlay_only_and_saved(self):
-        i = ADDON.index('    function collect(P, take) {')
+        i = ADDON.index('    function collect(P, take, gift) {')   # はじめての 1枚（運営者 2026-12-08）で 引数が 1つ ふえた。たしかめる 中身は 同じ
         body = ADDON[i:ADDON.index('saveState();', i)]
         self.assertIn('const nf = henshinOf(hits[0][1]);', body)
         # 店主 2026-12-08「変身はカードをゲットするたびに変わる」で 書きかえた（前は 区分が 変わった とき だけ）

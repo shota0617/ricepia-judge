@@ -95,3 +95,23 @@ def test_got_card_dot_art_leaves_the_map():
     for f, line in [("nishio-go/photodots.js", "if (window.nsgCardGot && window.nsgCardGot(p.file)) continue;"), ("nishio-go/edition-photodots.js", "if (window.nsgCardGot && window.nsgCardGot(pin.file)) continue;")]:
         src = (root / f).read_text()
         assert line in src and src.index(line) < src.index("nearestPin(ready"), f
+
+
+def test_edition_premium_pictures_exist_and_fall_back():
+    """店主 2026-12-08「岡崎、安城、碧南にもプレミアムの絵を追加して」：表に ある 絵は ファイルが あり、読めない ときは ドット絵に もどる。"""
+    import re
+    root = Path(__file__).resolve().parents[1]
+    src = (root / "nishio-go/gotouchi-cards.js").read_text()
+    block = src[src.index("const PREMIUM_ED = {"):src.index("const premiumOf")]
+    found = 0
+    for ed in ("okazaki", "anjo", "hekinan"):
+        row = re.search(ed + r": \{([^}]*)\}", block).group(1)
+        names = {p["file"] for p in __import__("json").loads((root / f"{ed}-go/photodots.json").read_text())}
+        for f in re.findall(r"'([^']+)': 1", row):
+            found += 1
+            assert f in names, f
+            jpg = root / f"{ed}-go/premium" / (re.sub(r"[^A-Za-z0-9]+", "_", re.sub(r"\.[^.]+$", "", f)) + ".jpg")
+            assert jpg.is_file() and jpg.stat().st_size < 400_000, jpg
+    assert found >= 2
+    assert "const premiumOf = c => !!(c && (ED.id ? PREMIUM_ED[ED.id] || {} : PREMIUM)[c.file]);" in src
+    assert "onerror=\"this.onerror=null;this.src='${esc(ED.dir)}photodots/${esc(encodeURIComponent(c.file))}'\"" in src

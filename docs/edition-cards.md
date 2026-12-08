@@ -39,6 +39,7 @@
   - 九重味淋（Kokonoe_Mirin_Head_Office.JPG・Abasaa・Public domain）
   - 明石公園の 観覧車（Hekinan_City_Akashi_Park.jpg・愛知の暇人・CC0）
   - 臨海公園の クジラ（Hekinan-Rinkai-park-004.jpg・HQA02330・CC BY-SA 4.0）
+- 作り方（運営者 2026-12-08「このリッチカードを作成するスクリプト言語を一から作成」）：台本 `tools/rich-cards.txt`（まち・カード・写真・切る・色・明暗）を `python3 tools/make-rich-cards.py` が 読んで 絵を 作る。`--check` は 網を 使わず、台本・絵・ゲームの 表が そろって いるか を 見る。写真は その カードの 出典と 同じ もの で ないと 止まる。ゲームの 表（`PREMIUM_ED`）は 手で 足す（`--check` が 足し忘れを 知らせる）。
 - 写真の 取り方：Wikimedia Commons は 名のらない 機械を ことわる（429）。運営者の 許し（2026-12-08）で、サイト名（go.ricepia.jp）だけ を 名のって、きまった 大きさ（1280px）の 絵を 間を あけて 取る。`thumb.wikimedia.org` は 作業場の 網で 止まる ので `upload.wikimedia.org` の 同じ 道を 使う。
 - まだ：碧南の 藤井達吉現代美術館・あおいパーク（取りすぎ の 制限で 取れなかった）。岡崎・安城の のこりの 候補（八丁味噌の 蔵・大樹寺・本證寺・丈山苑）。
 

@@ -1,0 +1,30 @@
+# リッチカード（プレミアムの 絵）の 台本
+#
+# 書き方（1行に 1つ。# から 右は メモ）：
+#   まち <西尾|岡崎|安城|碧南>
+#   カード <ドット絵の ファイル名>          … <まち>-go/photodots.json に ある 名前
+#     写真 <Wikimedia Commons の ファイル名>  … その カードの 出典と 同じ 写真 で ないと 止まる
+#     切る 左 <数> 上 <数> 幅 <数>           … 幅 1280 に した 写真 から 四角に 切る
+#     色 <数>                                … 無ければ 1.08（あざやかさ）
+#     明暗 <数>                              … 無ければ 1.04
+#
+# 作る：python3 tools/make-rich-cards.py            （写真を 取って 絵を 作る）
+# 見る：python3 tools/make-rich-cards.py --check    （網は 使わない。台本・絵・表が そろって いるか）
+
+まち 碧南
+
+カード Hekinan_Seaside_Aquarium_250729_dot.png     # 碧南海浜水族館
+  写真 Hekinan_Seaside_Aquarium_250729.jpg
+  切る 左 0 上 0 幅 784
+
+カード Kokonoe_Mirin_Head_Office_dot.png           # 九重味淋
+  写真 Kokonoe_Mirin_Head_Office.JPG
+  切る 左 200 上 0 幅 960
+
+カード Hekinan_City_Akashi_Park_dot.png            # 明石公園の 観覧車
+  写真 Hekinan_City_Akashi_Park.jpg
+  切る 左 0 上 0 幅 960
+
+カード Hekinan-Rinkai-park-004_dot.png             # 臨海公園の クジラ
+  写真 Hekinan-Rinkai-park-004.jpg
+  切る 左 320 上 0 幅 960

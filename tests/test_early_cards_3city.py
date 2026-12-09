@@ -17,7 +17,7 @@ def test_new_cards_match_a_spot_and_have_a_dot_picture_and_a_source():
         spots = {s['name'] for s in json.loads((ROOT / f'{city}-go' / 'spots.json').read_text(encoding='utf-8'))['spots']}
         spots |= {n.split('（')[0] for n in spots}
         for name, count in want.items():
-            mine = [r for r in rows if r['name'] == name]
+            mine = [r for r in rows if r['name'] == name and r['category'] != '3DCG']   # 3DCG カードは tests/test_cg_cards.py
             assert len(mine) == count, (city, name, len(mine))
             assert name in spots, (city, name)        # 名前が 名所と 同じ で ない と 置かれない
             for r in mine:

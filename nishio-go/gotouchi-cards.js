@@ -553,6 +553,20 @@
     }
     return n;
   }
+  // さわったら すぐ 取る（店主 2026-12-09「カードに触れたらすぐにゲットするように修正。」実機の 画面つき）：
+  // 地図に 大きく 出して いる カード（drawSpot。はば は 写真＋白い ふち、高さ は その 1.4倍。下の はし が 置き場）に お米が かさなったら、その カードを 取る。
+  // 前は カードの 下の まん中 から 1.7マス 以内 まで 行かないと 取れず、カードの 上に 乗って いても 取れなかった。
+  // ・ax, ay：カードの 置き場（マス）。wt：写真の はば（マス）。TOUCH_RICE：お米の 大きさの ぶん 広げる
+  // ・つづけて 取る のは お米が TOUCH_STEP マス 動いて から（立った まま つぎつぎ 取れない）
+  const TOUCH_RICE = 0.6, TOUCH_STEP = 2;
+  function touchBox(ax, ay, wt) {
+    if (![ax, ay, wt].every(v => typeof v === 'number' && isFinite(v)) || !(wt > 0)) return null;
+    const full = wt * 1.1, bottom = ay - 0.5 + wt * 0.05;
+    return [ax - 0.5 - full / 2 - TOUCH_RICE, bottom - full * 1.4 - TOUCH_RICE, ax - 0.5 + full / 2 + TOUCH_RICE, bottom + TOUCH_RICE];
+  }
+  // 小さな 印（はば wt マス・高さ は その 1.32倍。下の まん中 が 置き場）
+  const markBox = (ax, ay, wt) => [ax - 0.5 - wt / 2 - TOUCH_RICE, ay - 0.5 - wt * 1.32 - TOUCH_RICE, ax - 0.5 + wt / 2 + TOUCH_RICE, ay - 0.5 + TOUCH_RICE];
+  const touching = (box, x, y) => !!box && x >= box[0] && x <= box[2] && y >= box[1] && y <= box[3];
   function collectPick(hits, max, first) {
     const isFirst = typeof first === 'function' ? first : () => false;
     const list = (Array.isArray(hits) ? hits : []).slice().sort((a, b) => a[0] - b[0]);
@@ -690,7 +704,7 @@
     const scale = d < 1 ? 2.6 - 1.6 * d * d : 1 + 0.22 * Math.exp(-6 * (t - 0.45)) * Math.cos((t - 0.45) * 26);
     return { scale, drop: (1 - d) * (1 - d), flash: Math.max(0, 1 - t / 0.35), ring: t, ring2: Math.max(0, (t - 0.2) / 0.8), rays: t < 0.75 ? 1 - t / 0.75 : 0, alpha: 1 - t };
   }
-  window.nishioGotouchiCards = { placeBook, riceTopBox, giftPick, GIFT_MOVE, editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, spreadPiles, SPREAD_NEAR, SPREAD_FAR, SPREAD_START, SPREAD_W, SPREAD_H, NISHIO_START, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
+  window.nishioGotouchiCards = { placeBook, riceTopBox, giftPick, GIFT_MOVE, editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, touchBox, markBox, touching, TOUCH_STEP, spreadPiles, SPREAD_NEAR, SPREAD_FAR, SPREAD_START, SPREAD_W, SPREAD_H, NISHIO_START, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
 
   /* ===== 記録（この端末だけ） ===== */
   const KEY = ED.key;
@@ -871,11 +885,12 @@
         ctx.restore();
       }
     }
-    let spot = null, spotFile = '';
+    let spot = null, spotFile = '', spotBox = null, touchAt = null;
     function drawSpot(P, T, kx, ky, r) {
       const M = M0, roll = P.roll;
       const big = M && M.nearestPin && M.photoPx ? M.nearestPin(cards, roll.x, roll.y) : null;
       const c = big && !gotSet.has(big.file) ? cards.find(x => x.file === big.file) : null;
+      spotBox = null;
       if (!c || !big.tile) { if (spot && !spot.hidden) { spot.hidden = true; } return; }
       if (!spot) { spot = document.createElement('div'); spot.id = 'gcSpot'; spot.setAttribute('aria-hidden', 'true'); const pd = document.getElementById(ED.id ? ED.id + 'PhotoDots' : 'photoDotsMap'); (pd && (cv.compareDocumentPosition(pd) & 4) ? pd : cv).after(spot); }   // 写真の 層（photodots.js）より 上
       if (spotFile !== c.file) { spotFile = c.file; spot.innerHTML = cardFrontHTML(c); }
@@ -885,6 +900,7 @@
       // 写真（白い ふち こみ：はば w + pad×2・下の はし cy + pad）を ちょうど おおう はば。カードは たて長 なので 上へ のびる
       const pad = w * 0.05, wc = (w + pad * 2) / kx, k = wc / 132;
       spot.hidden = false;
+      spotBox = touchBox(big.tile.x + big.dx, big.tile.y + big.dy, w / (T * kx));
       spot.style.transform = `translate(${(q.x - r.left - wc / 2).toFixed(1)}px,${(q.y - r.top + pad / ky - wc * 1.4).toFixed(1)}px) scale(${k.toFixed(3)})`;
     }
     window.nishioGotouchiCards.spot = () => (spot && !spot.hidden ? { file: spotFile, box: (b => [b.left, b.top, b.right, b.bottom])(spot.getBoundingClientRect()) } : null);
@@ -1101,6 +1117,7 @@
         ctx.imageSmoothingEnabled = false;
         // きょうの 3枚は 枚数の 上限に 数えず、ほかの 印の 上に、少し 大きく 金の ふちで 描く
         const marks = near.filter(m => !m[2]).slice(0, MARK_MAX).concat(near.filter(m => m[2]));
+        let touchHit = '';
         for (const [, c, star] of marks) {
           const im = imgFor(c.file);
           if (!im.complete || !im.naturalWidth) continue;
@@ -1108,6 +1125,7 @@
           const cx = (q.x - r.left) * kx, cy = (q.y - r.top) * ky;
           const goal = star && c.file === goalFile();   // いま 向かって いる きょうの カードは さらに 大きく
           const w = T * (goal ? 2.6 : star ? 1.9 : 1.5) * kx, h = w * 1.32;
+          if (!touchHit && touching(markBox(c.tile.x + c.dx, c.tile.y + c.dy, goal ? 2.6 : star ? 1.9 : 1.5), roll.x, roll.y)) touchHit = c.file;   // 印に お米が かさなった
           if (cx < -w || cx > cv.width + w || cy < -h || cy > cv.height + h) continue;
           const x0 = cx - w / 2, y0 = cy - h;
           ctx.fillStyle = 'rgba(0,0,0,0.25)';
@@ -1124,6 +1142,9 @@
         drawShatter(P, T, kx, ky, r);
         drawHenshin(P);
         drawSpot(P, T, kx, ky, r);
+        // さわったら すぐ 取る：大きく 出て いる カード、または 小さな 印に お米が かさなった とき
+        const touchFile = spotBox && spot && !spot.hidden && spotFile && !gotSet.has(spotFile) && touching(spotBox, roll.x, roll.y) ? spotFile : touchHit;
+        if (touchFile && (!touchAt || Math.hypot(roll.x - touchAt.x, roll.y - touchAt.y) >= TOUCH_STEP)) { touchAt = { x: roll.x, y: roll.y }; collect(P, touchFile); }
         drawShows(P, T, kx, ky, r);
       } catch (e) { ctx.globalAlpha = 1; /* 重ね描きで失敗しても ゲームは止めない */ }
     }

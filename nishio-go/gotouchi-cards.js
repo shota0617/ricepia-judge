@@ -365,6 +365,7 @@
   function creditOf(card) {
     const c = card || {}, clean = v => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f\u00a0]+/g, ' ').replace(/\s+/g, ' ').trim();
     const lic = clean(c.license).slice(0, 40), href = safeSource(c.source), who = clean(c.artist).slice(0, 60) || (href ? 'もとの ページに 記載' : '');
+    if (c.category === '3DCG') return { text: '絵：らいすぴあ（3DCG で 自作）', href: '', sa: false, ok: true };   // 3DCG カード：写真では ない（もとの 絵は 自分で 作った 立体の 絵）
     if (!lic) return { text: '', href: '', sa: false, ok: false };   // ライセンスが 分からない 写真：出す 文が 無い（絵も 出さない 側で 止める）
     return { text: '写真：' + (who || '作者 不明') + '（' + lic + '）', href, sa: /^CC BY-SA/.test(lic), ok: true };
   }

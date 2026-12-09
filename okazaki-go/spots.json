@@ -80,6 +80,87 @@
       "icon": "🚉",
       "cat": "station",
       "src": "https://www.openstreetmap.org/node/8108665365"
+    },
+    {
+      "id": "okazaki-tatsuki-jinja",
+      "name": "龍城神社",
+      "lat": 34.95618,
+      "lng": 137.159082,
+      "icon": "⛩️",
+      "cat": "shrine",
+      "src": "https://okazaki-kanko.jp/point/6"
+    },
+    {
+      "id": "okazaki-ieyasukan",
+      "name": "三河武士のやかた家康館",
+      "lat": 34.957784,
+      "lng": 137.158953,
+      "icon": "🏛️",
+      "cat": "museum",
+      "src": "https://okazaki-kanko.jp/point/3"
+    },
+    {
+      "id": "okazaki-sugo-jinja",
+      "name": "菅生神社",
+      "lat": 34.9562,
+      "lng": 137.162761,
+      "icon": "⛩️",
+      "cat": "shrine",
+      "src": "https://okazaki-kanko.jp/point/496"
+    },
+    {
+      "id": "okazaki-maruya",
+      "name": "まるや八丁味噌",
+      "lat": 34.956826,
+      "lng": 137.15157,
+      "icon": "🫘",
+      "cat": "sight",
+      "src": "https://okazaki-kanko.jp/point/34"
+    },
+    {
+      "id": "okazaki-ryukaiin",
+      "name": "龍海院",
+      "lat": 34.95224,
+      "lng": 137.164897,
+      "icon": "🛕",
+      "cat": "temple",
+      "src": "https://okazaki-kanko.jp/point/505"
+    },
+    {
+      "id": "okazaki-sakuranoshiro-bashi",
+      "name": "桜城橋",
+      "lat": 34.954937,
+      "lng": 137.166009,
+      "icon": "📍",
+      "cat": "sight",
+      "src": "https://okazaki-kanko.jp/point/3741"
+    },
+    {
+      "id": "okazaki-kagoda-park",
+      "name": "籠田公園",
+      "lat": 34.959164,
+      "lng": 137.167385,
+      "icon": "🌳",
+      "cat": "park",
+      "src": "https://okazaki-kanko.jp/point/3497"
+    },
+    {
+      "id": "okazaki-ieyasu-statue",
+      "name": "徳川家康公像",
+      "lat": 34.952599,
+      "lng": 137.168055,
+      "icon": "📍",
+      "cat": "sight",
+      "src": "https://okazaki-kanko.jp/point/3605"
+    },
+    {
+      "id": "okazaki-shooji",
+      "name": "松應寺",
+      "lat": 34.964249,
+      "lng": 137.161624,
+      "icon": "🛕",
+      "cat": "temple",
+      "src": "https://okazaki-kanko.jp/point/479"
     }
   ]
 }

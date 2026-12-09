@@ -81,6 +81,15 @@
   写真 Inariyama_Tea_Garden_Park_ac_(1).jpg
   切る 左 0 上 0 幅 851
 
+# 店主 2026-12-09「西尾の リッチカードを ふやして。」
+カード Isshiki-Sakana-Hiroba-003_dot.png           # 一色さかな広場
+  写真 Isshiki-Sakana-Hiroba-003.jpg
+  切る 左 300 上 0 幅 960
+
+カード C11-296-Aichi-Kodomo-no-kuni-001_dot.png    # 愛知こどもの国の 蒸気機関車 C11 296
+  写真 C11-296-Aichi-Kodomo-no-kuni-001.jpg
+  切る 左 320 上 0 幅 960
+
 # ---- 序盤の 名所（店主 2026-12-09「これだと何だかわからないので、リッチカードに変更。」3DCG カードを やめて、写真の リッチカードに する）----
 
 まち 岡崎

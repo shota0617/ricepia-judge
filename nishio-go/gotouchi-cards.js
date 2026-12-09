@@ -1246,6 +1246,9 @@
     // なじみの 場所（運営者 2026-12-09「4地域の、おなじみの場所をリッチカードで追加」。tools/rich-cards.txt で 作る）
     'Meitetsu_3609_at_Nishio_Station_dot.png': 1,
     'Inariyama_Tea_Garden_Park_ac_1__dot.png': 1,
+    // 店主 2026-12-09「西尾の リッチカードを ふやして。」
+    'Isshiki-Sakana-Hiroba-003_dot.png': 1,
+    'C11-296-Aichi-Kodomo-no-kuni-001_dot.png': 1,
   };
   // まちの 版の プレミアム（店主 2026-12-08「岡崎、安城、碧南にもプレミアムの絵を追加して」）。絵は <版>-go/premium/。
   // もとの 写真（Wikimedia Commons）を 四角に 切って 整えた もの。碧南は もとの 写真を まだ 取れて いない（docs/edition-cards.md）

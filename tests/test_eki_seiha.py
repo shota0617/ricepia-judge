@@ -56,8 +56,8 @@ def test_done_only_when_all_cards_around_the_station_are_collected():
     assert r['none'] is None and 'ぜんぶ 制覇' in r['all']['sub']
 
 
-def test_only_nishio_and_album_has_the_station_tab():
-    assert _run('G.EKI.length', edition='anjo') == 0                          # まちの 版には まだ 入れない
+def test_album_has_the_station_tab():
+    # 前は「まちの 版には まだ 入れない」（EKI が 空）。店主 2026-12-09「3市にも 駅 ごとの 制覇を 入れて。」で 入れた（下の テスト）
     assert 'data-tab="eki" hidden' in JS and "t.textContent = ev ? `駅 ${ev.doneN}/${ev.n}` : ''" in JS
     r = _run("""(() => { const cs = [{ file: '1', eki: 'a' }, { file: '2', eki: 'a' }, { file: '3', eki: '' }];
       return { on: G.albumView(cs, ['1'], { tab: 'eki', ekiOn: true, eki: 'a' }), list: G.albumView(cs, ['1'], { tab: 'eki', ekiOn: true, eki: '' }), off: G.albumView(cs, ['1'], { tab: 'eki' }) }; })()""")
@@ -72,3 +72,64 @@ def test_collect_tells_only_newly_finished_stations_and_changes_nothing_else():
     assert 'for (const id of ekiCrossed(ek0, ek1)) setTimeout(() => ekiShow(id), DONE_DELAY + 160)' in body
     j = JS.index('function ekiShow(id) {')
     assert 'if (doneEl && !doneEl.hidden) { if (!ekiWait.includes(id)) ekiWait.push(id); return false; }' in JS[j:j + 400]   # ほかの 札に かぶせない
+
+
+# ---- まちの 版（店主 2026-12-09「3市にも 駅 ごとの 制覇を 入れて。」） ----
+import re
+import tempfile
+
+CITY = {'okazaki': '岡崎市', 'anjo': '安城市', 'hekinan': '碧南市'}
+_norm = lambda t: re.sub(r'[\s\u3000]+', '', t).replace('ヶ', 'ケ').replace('ヵ', 'カ')
+_paren = re.compile(r'（[^）]*）|\([^)]*\)')
+
+
+def _city_cards(cid):
+    """版の カードの 置き場（nishio-go/edition-photodots.js の matchPhotos と 同じ 決め方：名前が 名所 1つに ぴったり → 座標の 表）。"""
+    spots = json.loads((ROOT / f'{cid}-go' / 'spots.json').read_text(encoding='utf-8'))['spots']
+    photos = json.loads((ROOT / f'{cid}-go' / 'photodots.json').read_text(encoding='utf-8'))
+    tp = ROOT / f'{cid}-go' / 'photodot-places.json'
+    table = json.loads(tp.read_text(encoding='utf-8')) if tp.is_file() else {}
+    places = {}
+    for sp in spots:
+        for k in {_norm(sp['name']), _norm(_paren.sub('', sp['name']))}:
+            places.setdefault(k, []).append(sp)
+    suffix = re.compile('(?:（' + CITY[cid] + '）|\\(' + CITY[cid] + '\\))$')
+    out = []
+    for ph in photos:
+        hit = places.get(suffix.sub('', _norm(ph['name'])))
+        if hit and len(hit) == 1:
+            out.append({'file': ph['file'], 'lat': hit[0]['lat'], 'lng': hit[0]['lng']})
+        elif ph['file'] in table:
+            out.append({'file': ph['file'], 'lat': table[ph['file']][0], 'lng': table[ph['file']][1]})
+    return spots, out
+
+
+def _city_view(cid):
+    spots, cards = _city_cards(cid)
+    with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False, encoding='utf-8') as fh:
+        json.dump(cards, fh)
+    try:
+        return spots, _run('(() => { const cs = require(%s); return { eki: G.EKI, v: G.ekiView(cs, []), all: G.ekiView(cs, cs.map(c => c.file)) }; })()' % json.dumps(fh.name), edition=cid)
+    finally:
+        Path(fh.name).unlink()
+
+
+def test_city_stations_are_the_stations_of_the_city_spot_list():
+    for cid in CITY:
+        spots, r = _city_view(cid)
+        at = {(s['lat'], s['lng']): s['name'] for s in spots if '駅' in s['name'] and '道の駅' not in s['name']}
+        assert len(r['eki']) == len(at) >= 1, cid                        # 名所の 一覧に ある 駅 ぜんぶ（新しい 場所を 作らない）
+        for e in r['eki']:
+            assert (e['lat'], e['lng']) in at and e['name'] in at[(e['lat'], e['lng'])], (cid, e)
+
+
+def test_city_station_counts_and_stations_without_cards_are_not_listed():
+    want = {'okazaki': {'東岡崎': 23}, 'anjo': {'新安城': 2, '三河安城': 49, '安城': 68, '堀内公園': 9}, 'hekinan': {'碧南': 63}}
+    for cid, w in want.items():
+        _, r = _city_view(cid)
+        assert {x['name']: x['total'] for x in r['v']['list']} == w, (cid, r['v']['list'])   # カードが 無い 駅は 出さない（0枚で「制覇」に しない）
+        assert r['v']['doneN'] == 0 and r['all']['doneN'] == r['all']['n'] == len(w)
+
+
+def test_nishio_table_is_unchanged_by_the_city_tables():
+    assert len(_run('G.EKI')) == 11 and set(_run('Object.keys(G.EKI_ALL)')) == {'', 'okazaki', 'anjo', 'hekinan'}

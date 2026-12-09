@@ -394,14 +394,28 @@
   // 2千枚を ぜんぶ あつめる 目当ては 遠い。駅の まわり（EKI_M メートル 以内。いちばん 近い 駅 1つ）の カードを ぜんぶ あつめたら、その 駅を「制覇」と する。
   // 小さな 完成が 11回 来る。カードの 置き場・取り方・番号は 変えない（数える だけ）。駅は 西尾市内の 名鉄 西尾線・蒲郡線の 11駅（北から 順）。
   // 場所は 前から 駅の カードを 置いて いる 座標と 同じ（tests/test_train_cards_at_stations.py・spots.json・OpenStreetMap）
-  const EKI = ED.id ? [] : [
-    { id: 'yonezu', name: '米津', lat: 34.892935, lng: 137.061038 }, { id: 'sakuramachimae', name: '桜町前', lat: 34.880164, lng: 137.06243 },
-    { id: 'nishioguchi', name: '西尾口', lat: 34.870564, lng: 137.06253 }, { id: 'nishio', name: '西尾', lat: 34.863889, lng: 137.057778 },
-    { id: 'fukuchi', name: '福地', lat: 34.844321, lng: 137.048563 }, { id: 'kamiyokosuka', name: '上横須賀', lat: 34.830189, lng: 137.072133 },
-    { id: 'kirayoshida', name: '吉良吉田', lat: 34.79438, lng: 137.071011 }, { id: 'mikawatoba', name: '三河鳥羽', lat: 34.793347, lng: 137.105182 },
-    { id: 'nishihazu', name: '西幡豆', lat: 34.79247, lng: 137.12128 }, { id: 'higashihazu', name: '東幡豆', lat: 34.789552, lng: 137.145686 },
-    { id: 'kodomonokuni', name: 'こどもの国', lat: 34.788786, lng: 137.163192 },
-  ];
+  // まちの 版（店主 2026-12-09「3市にも 駅 ごとの 制覇を 入れて。」）：版の 名所の 一覧（<版>-go/spots.json）に ある 駅と 同じ 座標。
+  // まわりに カードが 1枚も 無い 駅は 一覧に 出さない（ekiView）。カードを 足せば ひとりでに 出る
+  const EKI_ALL = {
+    '': [
+      { id: 'yonezu', name: '米津', lat: 34.892935, lng: 137.061038 }, { id: 'sakuramachimae', name: '桜町前', lat: 34.880164, lng: 137.06243 },
+      { id: 'nishioguchi', name: '西尾口', lat: 34.870564, lng: 137.06253 }, { id: 'nishio', name: '西尾', lat: 34.863889, lng: 137.057778 },
+      { id: 'fukuchi', name: '福地', lat: 34.844321, lng: 137.048563 }, { id: 'kamiyokosuka', name: '上横須賀', lat: 34.830189, lng: 137.072133 },
+      { id: 'kirayoshida', name: '吉良吉田', lat: 34.79438, lng: 137.071011 }, { id: 'mikawatoba', name: '三河鳥羽', lat: 34.793347, lng: 137.105182 },
+      { id: 'nishihazu', name: '西幡豆', lat: 34.79247, lng: 137.12128 }, { id: 'higashihazu', name: '東幡豆', lat: 34.789552, lng: 137.145686 },
+      { id: 'kodomonokuni', name: 'こどもの国', lat: 34.788786, lng: 137.163192 },
+    ],
+    okazaki: [{ id: 'higashiokazaki', name: '東岡崎', lat: 34.951908, lng: 137.167451 }],
+    anjo: [
+      { id: 'shinanjo', name: '新安城', lat: 34.987088, lng: 137.08528 }, { id: 'mikawaanjo', name: '三河安城', lat: 34.968627, lng: 137.060677 },
+      { id: 'kitaanjo', name: '北安城', lat: 34.964771, lng: 137.092057 }, { id: 'anjo', name: '安城', lat: 34.960197, lng: 137.087192 },
+      { id: 'minamianjo', name: '南安城', lat: 34.951959, lng: 137.092513 }, { id: 'hekikaifurui', name: '碧海古井', lat: 34.937025, lng: 137.090756 },
+      { id: 'horiuchikoen', name: '堀内公園', lat: 34.92745, lng: 137.089634 }, { id: 'sakurai', name: '桜井', lat: 34.918034, lng: 137.088267 },
+      { id: 'minamisakurai', name: '南桜井', lat: 34.906199, lng: 137.077107 },
+    ],
+    hekinan: [{ id: 'kitashinkawa', name: '北新川', lat: 34.90605, lng: 136.99254 }, { id: 'hekinanchuo', name: '碧南中央', lat: 34.8871, lng: 136.98964 }, { id: 'hekinan', name: '碧南', lat: 34.873525, lng: 136.985377 }],
+  };
+  const EKI = EKI_ALL[ED.id || ''] || [];
   const EKI_M = 300;
   function ekiOf(lat, lng, list) {
     if (typeof lat !== 'number' || typeof lng !== 'number' || !isFinite(lat) || !isFinite(lng)) return '';
@@ -750,7 +764,7 @@
     const scale = d < 1 ? 2.6 - 1.6 * d * d : 1 + 0.22 * Math.exp(-6 * (t - 0.45)) * Math.cos((t - 0.45) * 26);
     return { scale, drop: (1 - d) * (1 - d), flash: Math.max(0, 1 - t / 0.35), ring: t, ring2: Math.max(0, (t - 0.2) / 0.8), rays: t < 0.75 ? 1 - t / 0.75 : 0, alpha: 1 - t };
   }
-  window.nishioGotouchiCards = { placeBook, riceTopBox, giftPick, GIFT_MOVE, editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, EKI, EKI_M, ekiOf, ekiView, ekiCrossed, ekiCertView, touchBox, markBox, touching, TOUCH_STEP, spreadPiles, SPREAD_NEAR, SPREAD_FAR, SPREAD_START, SPREAD_W, SPREAD_H, NISHIO_START, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
+  window.nishioGotouchiCards = { placeBook, riceTopBox, giftPick, GIFT_MOVE, editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, EKI, EKI_ALL, EKI_M, ekiOf, ekiView, ekiCrossed, ekiCertView, touchBox, markBox, touching, TOUCH_STEP, spreadPiles, SPREAD_NEAR, SPREAD_FAR, SPREAD_START, SPREAD_W, SPREAD_H, NISHIO_START, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
 
   /* ===== 記録（この端末だけ） ===== */
   const KEY = ED.key;
@@ -1464,7 +1478,7 @@
   function paintDex(toTop) {
     if (!dex) return;
     const grid = dex.querySelector('.gd-grid'), det = dex.querySelector('.gd-detail'), themesEl = dex.querySelector('.gd-themes');
-    const ev = EKI.length && cards ? ekiView(cards, [...gotSet]) : null;   // 駅 ごとの 制覇（西尾 だけ）
+    const ev = EKI.length && cards ? ekiView(cards, [...gotSet]) : null;   // 駅 ごとの 制覇
     if (!ev || !ev.list.some(x => x.id === dexEki)) dexEki = '';
     const v = albumView(cards || [], [...gotSet], { tab: dexTab, theme: dexTab === 'eki' ? '' : dexTheme, limit: dexLimit, ekiOn: !!(ev && ev.n), eki: dexEki });
     dexTab = v.tab; dexTheme = v.theme;

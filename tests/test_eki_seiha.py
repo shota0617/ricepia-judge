@@ -56,8 +56,8 @@ def test_done_only_when_all_cards_around_the_station_are_collected():
     assert r['none'] is None and 'ぜんぶ 制覇' in r['all']['sub']
 
 
-def test_only_nishio_and_album_has_the_station_tab():
-    assert _run('G.EKI.length', edition='anjo') == 0                          # まちの 版には まだ 入れない
+def test_album_has_the_station_tab():
+    # 前は「まちの 版には まだ 入れない」（EKI が 空）。店主 2026-12-09「3市にも 駅 ごとの 制覇を 入れて。」で 入れた（下の テスト）
     assert 'data-tab="eki" hidden' in JS and "t.textContent = ev ? `駅 ${ev.doneN}/${ev.n}` : ''" in JS
     r = _run("""(() => { const cs = [{ file: '1', eki: 'a' }, { file: '2', eki: 'a' }, { file: '3', eki: '' }];
       return { on: G.albumView(cs, ['1'], { tab: 'eki', ekiOn: true, eki: 'a' }), list: G.albumView(cs, ['1'], { tab: 'eki', ekiOn: true, eki: '' }), off: G.albumView(cs, ['1'], { tab: 'eki' }) }; })()""")
@@ -72,3 +72,70 @@ def test_collect_tells_only_newly_finished_stations_and_changes_nothing_else():
     assert 'for (const id of ekiCrossed(ek0, ek1)) setTimeout(() => ekiShow(id), DONE_DELAY + 160)' in body
     j = JS.index('function ekiShow(id) {')
     assert 'if (doneEl && !doneEl.hidden) { if (!ekiWait.includes(id)) ekiWait.push(id); return false; }' in JS[j:j + 400]   # ほかの 札に かぶせない
+
+
+# ---- まちの 版（店主 2026-12-09「3市にも 駅 ごとの 制覇を 入れて。」） ----
+import re
+import tempfile
+
+CITY = {'okazaki': '岡崎市', 'anjo': '安城市', 'hekinan': '碧南市'}
+_norm = lambda t: re.sub(r'[\s\u3000]+', '', t).replace('ヶ', 'ケ').replace('ヵ', 'カ')
+_paren = re.compile(r'（[^）]*）|\([^)]*\)')
+
+
+def _city_cards(cid):
+    """版の カードの 置き場（nishio-go/edition-photodots.js の matchPhotos と 同じ 決め方：名前が 名所 1つに ぴったり → 座標の 表）。"""
+    spots = json.loads((ROOT / f'{cid}-go' / 'spots.json').read_text(encoding='utf-8'))['spots']
+    photos = json.loads((ROOT / f'{cid}-go' / 'photodots.json').read_text(encoding='utf-8'))
+    tp = ROOT / f'{cid}-go' / 'photodot-places.json'
+    table = json.loads(tp.read_text(encoding='utf-8')) if tp.is_file() else {}
+    places = {}
+    for sp in spots:
+        for k in {_norm(sp['name']), _norm(_paren.sub('', sp['name']))}:
+            places.setdefault(k, []).append(sp)
+    suffix = re.compile('(?:（' + CITY[cid] + '）|\\(' + CITY[cid] + '\\))$')
+    out = []
+    for ph in photos:
+        hit = places.get(suffix.sub('', _norm(ph['name'])))
+        if hit and len(hit) == 1:
+            out.append({'file': ph['file'], 'lat': hit[0]['lat'], 'lng': hit[0]['lng']})
+        elif ph['file'] in table:
+            out.append({'file': ph['file'], 'lat': table[ph['file']][0], 'lng': table[ph['file']][1]})
+    return spots, out
+
+
+def _city_view(cid):
+    spots, cards = _city_cards(cid)
+    with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False, encoding='utf-8') as fh:
+        json.dump(cards, fh)
+    try:
+        return spots, _run('(() => { const cs = require(%s); return { eki: G.EKI, v: G.ekiView(cs, []), all: G.ekiView(cs, cs.map(c => c.file)) }; })()' % json.dumps(fh.name), edition=cid)
+    finally:
+        Path(fh.name).unlink()
+
+
+def test_city_stations_are_the_stations_of_the_city_spot_list():
+    for cid in CITY:
+        spots, r = _city_view(cid)
+        at = {(s['lat'], s['lng']): s['name'] for s in spots if '駅' in s['name'] and '道の駅' not in s['name']}
+        # 名所の 一覧に ある 駅 ぜんぶ。岡崎は 運営者 2026-12-09「岡崎にも 駅の カードを ふやして」に より、
+        # 市内の ほかの 駅（nishio-go/osm-spots.json の station・OpenStreetMap）も 足した。場所は 自分で 作らない。
+        osm = {(i[3], i[4]): i[1] for i in json.loads((ROOT / 'nishio-go' / 'osm-spots.json').read_text(encoding='utf-8'))['items'] if i[2] == 'station'}
+        got = {(e['lat'], e['lng']) for e in r['eki']}
+        assert set(at) <= got and len(got) == len(r['eki']) >= 1, cid
+        assert len(r['eki']) == (16 if cid == 'okazaki' else len(at)), cid
+        for e in r['eki']:
+            k = (e['lat'], e['lng'])
+            assert (k in at and e['name'] in at[k]) or (cid == 'okazaki' and osm.get(k) == e['name'] + '駅'), (cid, e)
+
+
+def test_city_station_counts_and_stations_without_cards_are_not_listed():
+    want = {'okazaki': {'東岡崎': 23, '中岡崎': 27, '藤川': 4}, 'anjo': {'新安城': 2, '三河安城': 49, '安城': 68, '堀内公園': 9, '北安城': 2, '南安城': 1, '碧海古井': 1, '桜井': 1, '南桜井': 1}, 'hekinan': {'碧南': 63, '碧南中央': 1}}
+    for cid, w in want.items():
+        _, r = _city_view(cid)
+        assert {x['name']: x['total'] for x in r['v']['list']} == w, (cid, r['v']['list'])   # カードが 無い 駅は 出さない（0枚で「制覇」に しない）
+        assert r['v']['doneN'] == 0 and r['all']['doneN'] == r['all']['n'] == len(w)
+
+
+def test_nishio_table_is_unchanged_by_the_city_tables():
+    assert len(_run('G.EKI')) == 11 and set(_run('Object.keys(G.EKI_ALL)')) == {'', 'okazaki', 'anjo', 'hekinan'}

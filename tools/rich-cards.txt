@@ -28,3 +28,55 @@
 カード Hekinan-Rinkai-park-004_dot.png             # 臨海公園の クジラ
   写真 Hekinan-Rinkai-park-004.jpg
   切る 左 320 上 0 幅 960
+
+カード Hekinan_City_Tatsukichi_Fujii_Museum_of_Contemporary_Art_01_dot.png   # 藤井達吉現代美術館
+  写真 Hekinan_City_Tatsukichi_Fujii_Museum_of_Contemporary_Art_01.JPG
+  切る 左 160 上 0 幅 960
+
+カード MT-Hekinan_Station-Building_7-1_dot.png     # 碧南駅の 駅舎
+  写真 MT-Hekinan_Station-Building_7-1.jpg
+  切る 左 60 上 0 幅 960
+
+カード Aoipark1_dot.png                            # あおいパーク
+  写真 Aoipark1.JPG
+  切る 左 0 上 0 幅 853
+
+# ---- なじみの 場所（運営者 2026-12-09「4地域の、おなじみの場所をリッチカードで追加」）----
+
+まち 岡崎
+
+カード okazaki-fca8ceb98b8cffadafb7.webp           # 八丁味噌の蔵（カクキュー）
+  写真 Hatcho-Miso-Kakukyu-1.jpg
+  切る 左 160 上 0 幅 960
+
+カード okazaki-bdab2f31996f565efb72.webp           # 岡崎公園の 大手門
+  写真 Okazaki-Park-Otemon-1.jpg
+  切る 左 240 上 0 幅 960
+
+カード okazaki-f73ba8e40f644c0c7f61.webp           # 大樹寺の 山門
+  写真 Daiju-ji_Temple_Sammon_01,_Kamoda-cho_Okazaki_2019.jpg
+  切る 左 213 上 0 幅 853
+
+カード commons-59353439_dot.webp                   # 東岡崎駅
+  写真 Higashi-Okazaki-Station-1.jpg
+  切る 左 0 上 0 幅 912
+
+まち 安城
+
+カード Mikawa-Anjo_Station_dot.png                 # 三河安城駅（時計塔）
+  写真 Mikawa-Anjō_Station.jpg
+  切る 左 250 上 0 幅 914
+
+カード Anjo-Jozanen-2_dot.png                      # 丈山苑
+  写真 Anjo-Jozanen-2.jpg
+  切る 左 320 上 0 幅 960
+
+まち 西尾
+
+カード Meitetsu_3609_at_Nishio_Station_dot.png     # 名鉄 西尾駅の 赤い 電車
+  写真 Meitetsu_3609_at_Nishio_Station.jpg
+  切る 左 0 上 0 幅 960
+
+カード Inariyama_Tea_Garden_Park_ac_1__dot.png     # 稲荷山茶園公園
+  写真 Inariyama_Tea_Garden_Park_ac_(1).jpg
+  切る 左 0 上 0 幅 851

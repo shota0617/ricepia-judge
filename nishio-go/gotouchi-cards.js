@@ -1238,14 +1238,19 @@
     'Daisan_Sachikaze_in_Sakushima_East_Port_ac_dot.png': 1,
     'KiraWaikikiBeach01_dot.png': 1,
     'Aoi-Seicha-1_dot.png': 1,
+    // なじみの 場所（運営者 2026-12-09「4地域の、おなじみの場所をリッチカードで追加」。tools/rich-cards.txt で 作る）
+    'Meitetsu_3609_at_Nishio_Station_dot.png': 1,
+    'Inariyama_Tea_Garden_Park_ac_1__dot.png': 1,
   };
   // まちの 版の プレミアム（店主 2026-12-08「岡崎、安城、碧南にもプレミアムの絵を追加して」）。絵は <版>-go/premium/。
   // もとの 写真（Wikimedia Commons）を 四角に 切って 整えた もの。碧南は もとの 写真を まだ 取れて いない（docs/edition-cards.md）
   const PREMIUM_ED = {
-    okazaki: { 'Keep_tower_of_Okazaki_Castle_dot.png': 1 },
-    anjo: { 'Den_park3_dot.png': 1 },
+    okazaki: { 'Keep_tower_of_Okazaki_Castle_dot.png': 1, 'okazaki-fca8ceb98b8cffadafb7.webp': 1, 'okazaki-bdab2f31996f565efb72.webp': 1, 'okazaki-f73ba8e40f644c0c7f61.webp': 1,
+      'commons-59353439_dot.webp': 1 },
+    anjo: { 'Den_park3_dot.png': 1, 'Mikawa-Anjo_Station_dot.png': 1, 'Anjo-Jozanen-2_dot.png': 1 },
     // 碧南：なじみの 名所を ふやす（運営者 2026-12-08「もっと有名なところをリッチカードを追加」）
-    hekinan: { 'Hekinan_Seaside_Aquarium_250729_dot.png': 1, 'Kokonoe_Mirin_Head_Office_dot.png': 1, 'Hekinan_City_Akashi_Park_dot.png': 1, 'Hekinan-Rinkai-park-004_dot.png': 1 },
+    hekinan: { 'Hekinan_Seaside_Aquarium_250729_dot.png': 1, 'Kokonoe_Mirin_Head_Office_dot.png': 1, 'Hekinan_City_Akashi_Park_dot.png': 1, 'Hekinan-Rinkai-park-004_dot.png': 1, 'Hekinan_City_Tatsukichi_Fujii_Museum_of_Contemporary_Art_01_dot.png': 1,
+      'MT-Hekinan_Station-Building_7-1_dot.png': 1, 'Aoipark1_dot.png': 1 },
   };
   const premiumOf = c => !!(c && (ED.id ? PREMIUM_ED[ED.id] || {} : PREMIUM)[c.file]);
   const premiumSrc = c => ED.dir + 'premium/' + c.file.replace(/\.[^.]+$/, '').replace(/[^A-Za-z0-9]+/g, '_') + '.jpg';

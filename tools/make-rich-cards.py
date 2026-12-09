@@ -28,7 +28,9 @@ SIZE = 880            # できあがりの 大きさ
 WIDTH = 1280          # 取る 写真の 幅（Wikimedia が すすめる 大きさ の 1つ）
 WAIT = 6              # 1枚 ごと の 間（秒）
 AGENT = 'RicepiaCardTool/1.0 (https://go.ricepia.jp/)'   # サイト名 だけ。人の 名前・メールは 入れない
-NAME = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._()\-]*\.(?:jpe?g|png)$', re.I)
+NAME = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._()\-]*\.(?:jpe?g|png|webp)$', re.I)   # カード（岡崎は .webp）
+# 写真：Commons の 名前は「,」や「ō」も 使う。道（/ \\）・「..」・URL の 記号は 通さない
+PHOTO = re.compile(r'^(?!.*\.\.)[^\W_][\w.,()\-]*\.(?:jpe?g|png)$', re.I)
 
 
 class ScriptError(Exception):
@@ -79,7 +81,7 @@ def parse(text):
         elif cur is None:
             raise ScriptError(f'{no}行め：「{head}」の 前に カード を 書く')
         elif head == '写真':
-            if len(rest) != 1 or not NAME.match(rest[0]):
+            if len(rest) != 1 or not PHOTO.match(rest[0]):
                 raise ScriptError(f'{no}行め：写真 は Wikimedia Commons の ファイル名 を 1つ')
             cur['photo'] = rest[0]
         elif head == '切る':

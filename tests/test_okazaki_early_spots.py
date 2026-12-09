@@ -42,5 +42,5 @@ def test_registered_cards_are_now_placed():
     out = json.loads(r.stdout)
     assert out['n'].get('龍城神社') == 5 and out['n'].get('まるや八丁味噌') == 7 and out['n'].get('龍海院（岡崎市）') == 15
     assert out['n'].get('籠田公園') == 1 and out['n'].get('松應寺') == 1 and out['n'].get('菅生神社') == 1   # 2026-12-09 に 足した 3枚
-        assert out['total'] == 203          # 前は 173（299枚の うち）→ 名所を 足して 200 → カードを 3枚 足して 203
+    assert out['total'] == 203          # 前は 173（299枚の うち）→ 名所を 足して 200 → カードを 3枚 足して 203
     assert out['n']['岡崎城'] == 98     # もとの 配置は へらさない・動かさない

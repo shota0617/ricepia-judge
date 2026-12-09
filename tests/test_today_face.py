@@ -21,7 +21,7 @@ console.log(JSON.stringify({ n: cards.length, skip: skip.length, unknown: skip.f
   air: cards.filter(c => G.TODAY_SKIP.has(c.file) && !c.air).length, kira: cards.filter(c => G.TODAY_SKIP.has(c.file) && G.kiraClass(c)).length, left: cards.filter(c => c.major).length }));
 ''' % json.dumps(str(ROOT / 'nishio-go' / 'photodots.json'))
         r = json.loads(subprocess.run(['node', '-e', code], capture_output=True, text=True, check=True).stdout)
-        self.assertEqual(r['n'], 2478, 'カードの 枚数は 変えない')
+        self.assertEqual(r['n'], 2557, 'カードの 枚数は 変えない')   # 2478 ＋ 3DCG カード 79枚（店主 2026-12-09「西尾にも 3DCG カードを 入れて。」。顔の きまりは 変えて いない）
         self.assertEqual(r['skip'], 93, '91枚 ＋ ヴェルサウォーク西尾の 2枚（字が ちがう 絵・料理）')
         self.assertEqual(r['unknown'], [], '一覧の 名前は ぜんぶ 登録に ある')
         self.assertEqual((r['major'], r['air'], r['kira']), (0, 0, 0), 'えらばない・後ろへ 回す・キラに しない')

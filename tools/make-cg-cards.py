@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""3DCG カード：Blender で 作った 名所の 立体の 絵（nishio-go/art/giant/<id>.png・96×96）を、版（岡崎・安城・碧南）の カードに する。
+"""3DCG カード：Blender で 作った 名所の 立体の 絵（nishio-go/art/giant/<id>.png・96×96）を、西尾と 版（岡崎・安城・碧南）の カードに する。
 
   python3 tools/make-cg-cards.py          … 絵（<版>-go/photodots/cg-<id>_dot.png・960×960）と 台帳の 行を 作る（ある ものは 作り直す だけ・行は 足さない）
   python3 tools/make-cg-cards.py --check  … 書かずに、絵と 台帳が 表と 合って いるか だけ 見る
@@ -28,6 +28,43 @@ CARDS = {
                 ('大浜熊野大神社', 'hekinan-kumano'), ('碧南市農業活性化センター あおいパーク', 'hekinan-aoi-park'), ('西方寺', 'hekinan-saihoji'), ('哲学たいけん村 無我苑', 'hekinan-mugaen'),
                 ('応仁寺', 'hekinan-oninji'), ('碧南中央駅', 'hekinan-chuo-station'), ('碧南市役所', 'hekinan-cityhall')],
 }
+
+
+# 西尾：名所の 表（nishio-go/spots.json）の うち、西尾市の 地区に あって 立体の 絵が ある 名所 ぜんぶ（当店は 入れない）。
+# 西尾の カードは 名前では なく 場所の 表（photodot-places.json）で 置く（名所の 緯度・経度を そのまま 書く）
+NISHIO_AREAS = ('nishio', 'isshiki', 'sakushima', 'kira', 'hazu')
+
+
+def nishio_cards():
+    spots = json.loads((ROOT / 'nishio-go' / 'spots.json').read_text(encoding='utf-8'))['spots']
+    return [(s['name'], s['id'], [s['lat'], s['lng']]) for s in spots
+            if s.get('area') in NISHIO_AREAS and not s.get('shop') and (GIANT / f"{s['id']}.png").is_file()]
+
+
+def nishio(check):
+    """西尾の 台帳・絵・場所の 表。もどり値：合って いない ファイル名"""
+    ledger, table = ROOT / 'nishio-go' / 'photodots.json', ROOT / 'nishio-go' / 'photodot-places.json'
+    text = ledger.read_text(encoding='utf-8')
+    rows, places = json.loads(text), json.loads(table.read_text(encoding='utf-8'))
+    if json.dumps(rows, ensure_ascii=False, indent=1) + '\n' != text:
+        raise SystemExit('nishio-go/photodots.json の 書き方が 変わった（字下げ 1 の 形で ない）')
+    cards, bad, added = nishio_cards(), [], []
+    for name, gid, at in cards:
+        row, path = row_of('nishio', name, gid), ROOT / 'nishio-go' / 'photodots' / file_of(gid)
+        have = next((r for r in rows if r['file'] == row['file']), None)
+        if check:
+            if have != row or places.get(row['file']) != at or not path.is_file() or Image.open(path).convert('RGB').tobytes() != picture(gid).convert('RGB').tobytes():
+                bad.append('nishio/' + row['file'])
+            continue
+        picture(gid).save(path, optimize=True)
+        places[row['file']] = at
+        if not have:
+            added.append(row)
+    if not check:
+        ledger.write_text(json.dumps(rows + added, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+        table.write_text(json.dumps(places, ensure_ascii=False, indent=1), encoding='utf-8')   # この 表は おわりに 改行が 無い
+        print(f'nishio：{len(cards)}枚（足した 行 {len(added)}）')
+    return bad, len(cards)
 
 
 def file_of(gid):
@@ -83,10 +120,12 @@ def main(argv):
             json.loads(ledger.read_text(encoding='utf-8'))
         if not check:
             print(f'{city}：{len(cards)}枚（足した 行 {len(added)}）')
+    more, n_nishio = nishio(check)
+    bad += more
     if bad:
         raise SystemExit('表と 合って いない：' + '、'.join(bad))
     if check:
-        print('3DCG カードは 表と 合って います（' + '・'.join(f'{c} {len(v)}' for c, v in CARDS.items()) + '）')
+        print('3DCG カードは 表と 合って います（' + '・'.join(f'{c} {len(v)}' for c, v in CARDS.items()) + f'・nishio {n_nishio}）')
 
 
 if __name__ == '__main__':

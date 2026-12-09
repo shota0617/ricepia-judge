@@ -40,3 +40,16 @@ def test_card_credit_says_it_is_not_a_photo():
 def test_list_page_does_not_call_it_a_photo():
     for city in WANT:
         assert "photo.category === '3DCG' ? 'もとの 絵' : '元写真'" in (ROOT / f'{city}-go' / 'photodots.html').read_text(encoding='utf-8')
+
+
+def test_nishio_cards_sit_on_their_spot():
+    """西尾（店主 2026-12-09「西尾にも 3DCG カードを 入れて。」）：西尾市の 名所 79か所。名所の 緯度・経度に そのまま 置く。当店は 入れない"""
+    rows = [x for x in json.loads((ROOT / 'nishio-go' / 'photodots.json').read_text(encoding='utf-8')) if x.get('category') == '3DCG']
+    spots = {s['name']: s for s in json.loads((ROOT / 'nishio-go' / 'spots.json').read_text(encoding='utf-8'))['spots']}
+    places = json.loads((ROOT / 'nishio-go' / 'photodot-places.json').read_text(encoding='utf-8'))
+    assert len(rows) == 79
+    for x in rows:
+        s = spots[x['name']]
+        assert not s.get('shop') and s['area'] in ('nishio', 'isshiki', 'sakushima', 'kira', 'hazu')
+        assert x['file'] == 'cg-' + s['id'] + '_dot.png' and places[x['file']] == [s['lat'], s['lng']]
+        assert (ROOT / 'nishio-go' / 'photodots-s' / (x['file'][:-4] + '.webp')).is_file()

@@ -39,7 +39,7 @@ def render(photos):
         credit = ""
         source = p.get("source", "")
         if source.startswith(("https://", "http://")):
-            parts = [f'<a href="{e(source)}">原写真</a>']
+            parts = [f'<a href="{e(source)}">{"もとの 絵" if p.get("category") == "3DCG" else "原写真"}</a>']
             if p.get("artist"):
                 parts.append(e(p["artist"]))
             license_name = p.get("license", "")

@@ -24772,5 +24772,795 @@
   "license": "CC BY-SA 4.0",
   "artist": "円周率３パーセント",
   "source": "https://commons.wikimedia.org/wiki/File:Aichi_Nishio_s20260610_145654.jpg"
+ },
+ {
+  "file": "cg-nishio-castle_dot.png",
+  "name": "西尾市歴史公園（西尾城跡）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "西尾市歴史公園（西尾城跡）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/nishio-castle.png"
+ },
+ {
+  "file": "cg-konoe-tei_dot.png",
+  "name": "旧近衛邸",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "旧近衛邸を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/konoe-tei.png"
+ },
+ {
+  "file": "cg-shokoso_dot.png",
+  "name": "尚古荘",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "尚古荘を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/shokoso.png"
+ },
+ {
+  "file": "cg-nishio-shiryokan_dot.png",
+  "name": "西尾市資料館",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "西尾市資料館を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/nishio-shiryokan.png"
+ },
+ {
+  "file": "cg-iwase-bunko_dot.png",
+  "name": "西尾市岩瀬文庫",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "西尾市岩瀬文庫を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/iwase-bunko.png"
+ },
+ {
+  "file": "cg-ibun-jinja_dot.png",
+  "name": "伊文神社",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "伊文神社を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/ibun-jinja.png"
+ },
+ {
+  "file": "cg-kozenji_dot.png",
+  "name": "康全寺",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "康全寺を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/kozenji.png"
+ },
+ {
+  "file": "cg-seiganji_dot.png",
+  "name": "盛巌寺",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "盛巌寺を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/seiganji.png"
+ },
+ {
+  "file": "cg-kumaku-jinja_dot.png",
+  "name": "久麻久神社",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "久麻久神社を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/kumaku-jinja.png"
+ },
+ {
+  "file": "cg-yatsuomote_dot.png",
+  "name": "八ツ面山",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "八ツ面山を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/yatsuomote.png"
+ },
+ {
+  "file": "cg-wakuwaku_dot.png",
+  "name": "抹茶ミュージアム 西条園 和く和く",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "抹茶ミュージアム 西条園 和く和くを 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/wakuwaku.png"
+ },
+ {
+  "file": "cg-jissoji_dot.png",
+  "name": "実相寺",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "実相寺を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/jissoji.png"
+ },
+ {
+  "file": "cg-choenji_dot.png",
+  "name": "長圓寺",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "長圓寺を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/choenji.png"
+ },
+ {
+  "file": "cg-glass-museum_dot.png",
+  "name": "三河工芸ガラス美術館",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "三河工芸ガラス美術館を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/glass-museum.png"
+ },
+ {
+  "file": "cg-yojuji_dot.png",
+  "name": "養寿寺",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "養寿寺を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/yojuji.png"
+ },
+ {
+  "file": "cg-terazu-hachiman_dot.png",
+  "name": "寺津八幡社",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "寺津八幡社を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/terazu-hachiman.png"
+ },
+ {
+  "file": "cg-michinoeki-okanoyama_dot.png",
+  "name": "道の駅にしお岡ノ山",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "道の駅にしお岡ノ山を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/michinoeki-okanoyama.png"
+ },
+ {
+  "file": "cg-nishio-station_dot.png",
+  "name": "名鉄 西尾駅",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "名鉄 西尾駅を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/nishio-station.png"
+ },
+ {
+  "file": "cg-nishio-cityhall_dot.png",
+  "name": "西尾市役所",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "西尾市役所を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/nishio-cityhall.png"
+ },
+ {
+  "file": "cg-ikimono-sato_dot.png",
+  "name": "西尾いきものふれあいの里",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "西尾いきものふれあいの里を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/ikimono-sato.png"
+ },
+ {
+  "file": "cg-hirabara-taki_dot.png",
+  "name": "平原の滝",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "平原の滝を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/hirabara-taki.png"
+ },
+ {
+  "file": "cg-kojuin_dot.png",
+  "name": "紅樹院（茶祖の寺）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "紅樹院（茶祖の寺）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/kojuin.png"
+ },
+ {
+  "file": "cg-atsuike-hachiman_dot.png",
+  "name": "熱池八幡社（てんてこ祭）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "熱池八幡社（てんてこ祭）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/atsuike-hachiman.png"
+ },
+ {
+  "file": "cg-isshiki-sakana_dot.png",
+  "name": "一色さかな広場",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "一色さかな広場を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/isshiki-sakana.png"
+ },
+ {
+  "file": "cg-isshiki-port_dot.png",
+  "name": "一色港（佐久島行き船のりば）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "一色港（佐久島行き船のりば）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/isshiki-port.png"
+ },
+ {
+  "file": "cg-isshiki-suwa_dot.png",
+  "name": "三河一色諏訪神社",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "三河一色諏訪神社を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/isshiki-suwa.png"
+ },
+ {
+  "file": "cg-ankyuji_dot.png",
+  "name": "安休寺（一色氏発祥之地）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "安休寺（一色氏発祥之地）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/ankyuji.png"
+ },
+ {
+  "file": "cg-isshiki-manabi_dot.png",
+  "name": "一色学びの館",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "一色学びの館を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/isshiki-manabi.png"
+ },
+ {
+  "file": "cg-koromozaki_dot.png",
+  "name": "衣崎海岸（一色干潟）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "衣崎海岸（一色干潟）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/koromozaki.png"
+ },
+ {
+  "file": "cg-sakushima-nishi_dot.png",
+  "name": "佐久島 西港",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "佐久島 西港を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/sakushima-nishi.png"
+ },
+ {
+  "file": "cg-sakushima-higashi_dot.png",
+  "name": "佐久島 東港",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "佐久島 東港を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/sakushima-higashi.png"
+ },
+ {
+  "file": "cg-benten-salon_dot.png",
+  "name": "佐久島弁天サロン",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "佐久島弁天サロンを 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/benten-salon.png"
+ },
+ {
+  "file": "cg-suunji_dot.png",
+  "name": "崇運寺（佐久島）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "崇運寺（佐久島）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/suunji.png"
+ },
+ {
+  "file": "cg-kamome-parking_dot.png",
+  "name": "カモメの駐車場（佐久島）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "カモメの駐車場（佐久島）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/kamome-parking.png"
+ },
+ {
+  "file": "cg-oura-beach_dot.png",
+  "name": "大浦海水浴場（佐久島）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "大浦海水浴場（佐久島）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/oura-beach.png"
+ },
+ {
+  "file": "cg-yatsurugi_dot.png",
+  "name": "八劔神社・神明社（佐久島）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "八劔神社を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/yatsurugi.png"
+ },
+ {
+  "file": "cg-kurokabe_dot.png",
+  "name": "黒壁集落（佐久島）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "黒壁集落（佐久島）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/kurokabe.png"
+ },
+ {
+  "file": "cg-kezoji_dot.png",
+  "name": "華蔵寺（吉良）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "華蔵寺（吉良）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/kezoji.png"
+ },
+ {
+  "file": "cg-kogane-zutsumi_dot.png",
+  "name": "黄金堤（吉良）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "黄金堤（吉良）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/kogane-zutsumi.png"
+ },
+ {
+  "file": "cg-tojo-jo_dot.png",
+  "name": "東条城跡（吉良）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "東条城跡（吉良）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/tojo-jo.png"
+ },
+ {
+  "file": "cg-gentokuji_dot.png",
+  "name": "源徳寺（吉良）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "源徳寺（吉良）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/gentokuji.png"
+ },
+ {
+  "file": "cg-konrenji_dot.png",
+  "name": "金蓮寺（吉良）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "金蓮寺（吉良）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/konrenji.png"
+ },
+ {
+  "file": "cg-ozaki-shiro_dot.png",
+  "name": "尾﨑士郎記念館（吉良）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "尾﨑士郎記念館（吉良）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/ozaki-shiro.png"
+ },
+ {
+  "file": "cg-kira-yoshida_dot.png",
+  "name": "名鉄 吉良吉田駅",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "名鉄 吉良吉田駅を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/kira-yoshida.png"
+ },
+ {
+  "file": "cg-shohoji-kofun_dot.png",
+  "name": "正法寺古墳（吉良）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "正法寺古墳（吉良）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/shohoji-kofun.png"
+ },
+ {
+  "file": "cg-shio-no-sato_dot.png",
+  "name": "吉良饗庭塩の里",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "吉良饗庭塩の里を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/shio-no-sato.png"
+ },
+ {
+  "file": "cg-kira-onsen_dot.png",
+  "name": "吉良温泉",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "吉良温泉を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/kira-onsen.png"
+ },
+ {
+  "file": "cg-kira-waikiki_dot.png",
+  "name": "吉良ワイキキビーチ（宮崎海水浴場）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "吉良ワイキキビーチ（宮崎海水浴場）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/kira-waikiki.png"
+ },
+ {
+  "file": "cg-hazu-jinja_dot.png",
+  "name": "幡頭神社（吉良）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "幡頭神社（吉良）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/hazu-jinja.png"
+ },
+ {
+  "file": "cg-nishi-hazu_dot.png",
+  "name": "名鉄 西幡豆駅",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "名鉄 西幡豆駅を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/nishi-hazu.png"
+ },
+ {
+  "file": "cg-terabe-jo_dot.png",
+  "name": "寺部城址（幡豆）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "寺部城址（幡豆）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/terabe-jo.png"
+ },
+ {
+  "file": "cg-higashi-hazu_dot.png",
+  "name": "名鉄 東幡豆駅",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "名鉄 東幡豆駅を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/higashi-hazu.png"
+ },
+ {
+  "file": "cg-myozenji_dot.png",
+  "name": "妙善寺（かぼちゃ寺）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "妙善寺（かぼちゃ寺）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/myozenji.png"
+ },
+ {
+  "file": "cg-tombolo_dot.png",
+  "name": "トンボロ干潟（前島）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "トンボロ干潟（前島）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/tombolo.png"
+ },
+ {
+  "file": "cg-kodomonokuni-st_dot.png",
+  "name": "名鉄 こどもの国駅",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "名鉄 こどもの国駅を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/kodomonokuni-st.png"
+ },
+ {
+  "file": "cg-aichi-kodomo_dot.png",
+  "name": "愛知こどもの国",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "愛知こどもの国を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/aichi-kodomo.png"
+ },
+ {
+  "file": "cg-sangane-kannon_dot.png",
+  "name": "三ヶ根観音",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "三ヶ根観音を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/sangane-kannon.png"
+ },
+ {
+  "file": "cg-toba-shinmei_dot.png",
+  "name": "鳥羽神明社（鳥羽の火祭り）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "鳥羽神明社（鳥羽の火祭り）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/toba-shinmei.png"
+ },
+ {
+  "file": "cg-antaiji_dot.png",
+  "name": "安泰寺（家康公鎧掛けの松）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "安泰寺（家康公鎧掛けの松）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/antaiji.png"
+ },
+ {
+  "file": "cg-fukusenji_dot.png",
+  "name": "福泉寺（吉良）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "福泉寺（吉良）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/fukusenji.png"
+ },
+ {
+  "file": "cg-genkuin_dot.png",
+  "name": "源空院",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "源空院を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/genkuin.png"
+ },
+ {
+  "file": "cg-jomyoji_dot.png",
+  "name": "浄名寺（円空仏）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "浄名寺（円空仏）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/jomyoji.png"
+ },
+ {
+  "file": "cg-kasuya-tei_dot.png",
+  "name": "旧糟谷邸（吉良）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "旧糟谷邸（吉良）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/kasuya-tei.png"
+ },
+ {
+  "file": "cg-anakobo_dot.png",
+  "name": "見影山穴弘法",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "見影山穴弘法を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/anakobo.png"
+ },
+ {
+  "file": "cg-munosato_dot.png",
+  "name": "無の里休憩所（合掌造り）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "無の里休憩所（合掌造り）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/munosato.png"
+ },
+ {
+  "file": "cg-nakahata-hachiman_dot.png",
+  "name": "中畑八幡社（おまんと祭）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "中畑八幡社（おまんと祭）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/nakahata-hachiman.png"
+ },
+ {
+  "file": "cg-kaminagara-shinmei_dot.png",
+  "name": "上永良神明社（神明社の大シイ）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "上永良神明社（神明社の大シイ）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/kaminagara-shinmei.png"
+ },
+ {
+  "file": "cg-shozanji_dot.png",
+  "name": "勝山寺（節分会）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "勝山寺（節分会）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/shozanji.png"
+ },
+ {
+  "file": "cg-sairinji_dot.png",
+  "name": "西林寺（白瀬南極探検隊長墓碑）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "西林寺（白瀬南極探検隊長墓碑）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/sairinji.png"
+ },
+ {
+  "file": "cg-takakura-jinja_dot.png",
+  "name": "高倉神社（天狗祭）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "高倉神社（天狗祭）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/takakura-jinja.png"
+ },
+ {
+  "file": "cg-toteiyama_dot.png",
+  "name": "とうてい山古墳",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "とうてい山古墳を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/toteiyama.png"
+ },
+ {
+  "file": "cg-tenjiku-jinja_dot.png",
+  "name": "天竹神社（棉祖祭）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "天竹神社（棉祖祭）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/tenjiku-jinja.png"
+ },
+ {
+  "file": "cg-semon-jinja_dot.png",
+  "name": "瀬門神社（馬駈神事）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "瀬門神社（馬駈神事）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/semon-jinja.png"
+ },
+ {
+  "file": "cg-kagakuji_dot.png",
+  "name": "花岳寺（吉良）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "花岳寺（吉良）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/kagakuji.png"
+ },
+ {
+  "file": "cg-ennyuji_dot.png",
+  "name": "円融寺（清水一学の墓）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "円融寺（清水一学の墓）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/ennyuji.png"
+ },
+ {
+  "file": "cg-saifukuji_dot.png",
+  "name": "西福寺鐘楼（吉良）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "西福寺鐘楼（吉良）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/saifukuji.png"
+ },
+ {
+  "file": "cg-shorakuji_dot.png",
+  "name": "勝楽寺（小山田地蔵尊）",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "勝楽寺（小山田地蔵尊）を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/shorakuji.png"
+ },
+ {
+  "file": "cg-ebisu-beach_dot.png",
+  "name": "恵比寿海水浴場",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "恵比寿海水浴場を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/ebisu-beach.png"
+ },
+ {
+  "file": "cg-terabe-beach_dot.png",
+  "name": "寺部海水浴場",
+  "subject": "3DCG で 作った 立体の 絵",
+  "category": "3DCG",
+  "caption": "寺部海水浴場を 3DCG（Blender）で 形から 作り、ドット絵に した もの。らいすぴあの 自作。",
+  "license": "自作",
+  "artist": "らいすぴあ",
+  "source": "https://go.ricepia.jp/nishio-go/art/giant/terabe-beach.png"
  }
 ]

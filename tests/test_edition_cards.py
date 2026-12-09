@@ -14,9 +14,19 @@ const localStorage = { getItem: () => null, setItem() {} }, requestAnimationFram
 IDS = ['anjo', 'hekinan', 'okazaki']
 
 
+def node_run(code):
+    # gotouchi-cards.js が 大きく なり、node -e の 引数の 上限（128KB）に 当たる ことが ある ので、ファイルに 書いて 読ませる（中身と 確かめる ことは 同じ）
+    import os, tempfile
+    fd, tmp = tempfile.mkstemp(suffix='.js')
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8') as fh:
+            fh.write(code)
+        return subprocess.run(['node', tmp], capture_output=True, text=True, check=True)
+    finally:
+        os.unlink(tmp)
 def run(expr, ed='undefined'):
     code = (STUB % ed) + ADDON + '\nconst G = window.nishioGotouchiCards;\nconsole.log(JSON.stringify(%s));' % expr
-    return json.loads(subprocess.run(['node', '-e', code], capture_output=True, text=True, check=True).stdout)
+    return json.loads(node_run(code).stdout)
 
 
 class EditionCards(unittest.TestCase):
@@ -75,7 +85,15 @@ const G = window.nishioGotouchiCards, f = (n, t, e) => G.henshinOf({ name: n, th
 console.log(JSON.stringify([G.HENSHIN_CITY, f('八丁味噌の蔵（カクキュー）', 'food', 'okazaki'), f('藤川宿', 'machi', 'okazaki'), f('安城駅', 'station', 'anjo'), f('三河安城駅', 'station', 'anjo'),
   f('デンパーク', 'machi', 'anjo'), f('碧南海浜水族館・碧南市青少年海の科学館', 'sea', 'hekinan'), f('九重味淋', 'shop', 'hekinan'), f('八丁味噌の蔵', 'food', ''), f('岡崎城', 'castle', 'okazaki'), G.FORMS.length]));
 """
-    r = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+    # gotouchi-cards.js が 大きく なり、node -e の 引数の 上限（128KB）に 当たる ように なった ので、ファイルに 書いて 読ませる（中身と 確かめる ことは 同じ）
+    import tempfile, os
+    fd, tmp = tempfile.mkstemp(suffix=".js")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(js)
+        r = json.loads(subprocess.run(["node", tmp], capture_output=True, text=True, check=True).stdout)
+    finally:
+        os.unlink(tmp)
     assert r == [["miso", "kasa", "tanabata", "fusha", "sakana", "mirin"], "miso", "kasa", "tanabata", "station", "fusha", "sakana", "mirin", "food", "castle", 14]
     im = Image.open(root / "nishio-go/rice-henshin-city.png").convert("RGBA")
     assert im.size == (32 * 6, 24)

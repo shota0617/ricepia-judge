@@ -503,6 +503,56 @@
     }
     return (best[0] || best[1] || best[2] || best[3] || {}).file || '';
   }
+  // 山を ほぐす（店主 2026-12-09「スタート位置に特に重点的にカードを配置して、他はまんべんなく」→ えらんだ 形「山を ほぐして 広げる」）：
+  // 同じ 1点に 何十枚も かさなって いた カード（その日 写真として ならべる 分は のぞく）を、その 名所の まわりに うずまきの 形で 広げる。
+  // ・写真の 名所は 変えない（取れる 場所 だけ 近くに ちらす）。順番は ファイル名で 決め、日が 変わっても 同じ 場所
+  // ・スタート（SPREAD_START マス 以内の 名所）は 間を つめて 密に（SPREAD_NEAR）、ほかは 間を あけて 広く（SPREAD_FAR）
+  // ・広げた 先が 歩けない マス でも 取れなく ならない よう、もとの 1点 でも これまで どおり 取れる（collect の c.sp）
+  const SPREAD_NEAR = 2.0, SPREAD_FAR = 3.0, SPREAD_START = 40, SPREAD_SKIP = 4, SPREAD_W = 1.7, SPREAD_H = 2.2, SPREAD_TRY = 600, SPREAD_TURN = 2.399963229728653, NISHIO_START = [34.86253, 137.05725];   // NISHIO_START：game.js の CFG.center と 同じ
+  function spreadPiles(list, start) {
+    // かさならない（店主 2026-12-09「厳密な位置にこだわる必要はないので、カードは重ならないように」）：
+    // 地図の 印（はば 1.5マス・高さ 2マス）どうしが かぶらない よう、はば SPREAD_W・高さ SPREAD_H の 四角が あいて いる 所 だけ に 置く。
+    // ふさがって いたら、うずまきの 次の 場所へ（SPREAD_TRY 回 まで）。先に 置く のは その日 写真として ならべる カード（動かさない）
+    const cell = new Map(), key = (x, y) => Math.floor(x / SPREAD_W) + ',' + Math.floor(y / SPREAD_H);
+    const free = (x, y) => {
+      const a = Math.floor(x / SPREAD_W), b = Math.floor(y / SPREAD_H);
+      for (let u = a - 1; u <= a + 1; u++) for (let v = b - 1; v <= b + 1; v++) for (const q of cell.get(u + ',' + v) || []) if (Math.abs(q[0] - x) < SPREAD_W && Math.abs(q[1] - y) < SPREAD_H) return false;
+      return true;
+    };
+    const put = (x, y) => { const k = key(x, y); if (!cell.has(k)) cell.set(k, []); cell.get(k).push([x, y]); };
+    const groups = new Map();
+    for (const c of list || []) {
+      if (!c || !c.tile || !okPos(c.tile)) continue;
+      const k = c.tile.x + ',' + c.tile.y;
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(c);
+    }
+    const order = [...groups.values()];
+    for (const g of order) g.sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0));
+    order.sort((a, b) => (a[0].file < b[0].file ? -1 : a[0].file > b[0].file ? 1 : 0));
+    const fixed = c => !!(c.laid || c.dx || c.dy);
+    // ならべる カードどうしが かぶる とき（となりの 名所が 近い）は、あとの 1枚を ほかの カードと 同じ ように 広げる
+    for (const g of order) for (const c of g) if (fixed(c)) { const x = c.tile.x + (c.dx || 0), y = c.tile.y + (c.dy || 0); if (free(x, y)) put(x, y); else { c.dx = 0; c.dy = 0; c.laid = false; } }
+    let n = 0;
+    for (const g of order) {
+      const o = g[0].tile, near = okPos(start) && Math.hypot(o.x - start.x, o.y - start.y) <= SPREAD_START, step = near ? SPREAD_NEAR : SPREAD_FAR;
+      const skip = g.length > 1 ? SPREAD_SKIP : 0;   // 1枚 だけ の 名所は、あいて いれば その 場所の まま
+      let k = 0;
+      for (const c of g) {
+        if (fixed(c)) { k++; continue; }
+        let dx = 0, dy = 0, ok = false;
+        for (let t = 0; t < SPREAD_TRY && !ok; t++, k++) {
+          const r = step * Math.sqrt(k + skip), a = k * SPREAD_TURN;
+          dx = k + skip ? Math.round(r * Math.cos(a) * 10) / 10 : 0; dy = k + skip ? Math.round(r * Math.sin(a) * 10) / 10 : 0;
+          ok = free(o.x + dx, o.y + dy);
+        }
+        if (!ok) continue;   // あいた 所が 見つからない（ふつうは 起きない）：もとの まま
+        put(o.x + dx, o.y + dy);
+        if (dx || dy) { c.dx = dx; c.dy = dy; c.sp = true; n++; }
+      }
+    }
+    return n;
+  }
   function collectPick(hits, max, first) {
     const isFirst = typeof first === 'function' ? first : () => false;
     const list = (Array.isArray(hits) ? hits : []).slice().sort((a, b) => a[0] - b[0]);
@@ -640,7 +690,7 @@
     const scale = d < 1 ? 2.6 - 1.6 * d * d : 1 + 0.22 * Math.exp(-6 * (t - 0.45)) * Math.cos((t - 0.45) * 26);
     return { scale, drop: (1 - d) * (1 - d), flash: Math.max(0, 1 - t / 0.35), ring: t, ring2: Math.max(0, (t - 0.2) / 0.8), rays: t < 0.75 ? 1 - t / 0.75 : 0, alpha: 1 - t };
   }
-  window.nishioGotouchiCards = { placeBook, riceTopBox, giftPick, GIFT_MOVE, editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
+  window.nishioGotouchiCards = { placeBook, riceTopBox, giftPick, GIFT_MOVE, editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, spreadPiles, SPREAD_NEAR, SPREAD_FAR, SPREAD_START, SPREAD_W, SPREAD_H, NISHIO_START, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
 
   /* ===== 記録（この端末だけ） ===== */
   const KEY = ED.key;
@@ -723,7 +773,7 @@
         const byFile = new Map(laid.map(p => [p.file, p]));
         cards = buildCards(list, pins, spotsJ).map(c => {
           const p = byFile.get(c.file);
-          return Object.assign(c, { dx: p ? p.dx : 0, dy: p ? p.dy : 0, tile: null });
+          return Object.assign(c, { dx: p ? p.dx : 0, dy: p ? p.dy : 0, laid: !!p, tile: null });
         });
         paintCount();
         startCardOverlay(base);
@@ -941,6 +991,7 @@
       if (!q.width) return;
       for (const s of shows) { s.box = [(q.left - r.left) * kx, (q.top - r.top) * ky, (q.right - r.left) * kx, (q.bottom - r.top) * ky]; s.mode = 'card'; }
     }
+    let spreadDone = false;
     let held = null;   // 1回で 取りきれず のこした カード { x, y, files }（お米が COLLECT_LEAVE マス はなれる まで）
     let gift0 = null;   // はじめての 1枚：カードが 読めた ときの お米の 場所
     function collect(P, take, gift) {   // take：行き先に 着いた とき に 取る カード（お米が 円の 中に 入って いなくても 取る）
@@ -952,7 +1003,8 @@
         if (gotSet.has(c.file) || !c.tile) continue;
         if (held && held.files.has(c.file) && !first(c.file)) continue;
         const dx = c.tile.x + c.dx - roll.x, dy = c.tile.y + c.dy - roll.y;
-        const d2 = dx * dx + dy * dy;
+        let d2 = dx * dx + dy * dy;
+        if (c.sp) d2 = Math.min(d2, (c.tile.x - roll.x) ** 2 + (c.tile.y - roll.y) ** 2);   // 広げた カードは、もとの 1点 でも 取れる
         if (d2 <= COLLECT_R2 || c.file === take) hits.push([d2, c]);
       }
       if (!hits.length) return;
@@ -1024,6 +1076,7 @@
         if (!(T > 2)) return;
         const kx = cv.width / r.width, ky = cv.height / r.height;
         for (const c of cards) if (!c.tile && typeof c.lat === 'number' && typeof c.lng === 'number') c.tile = P.toTile(c.lat, c.lng);
+        if (!spreadDone) { spreadDone = true; const st = ED.id && window.NSG_EDITION && Array.isArray(window.NSG_EDITION.center) ? window.NSG_EDITION.center : NISHIO_START; spreadPiles(cards, P.toTile(st[0], st[1])); }   // 山を ほぐす（1回 だけ）
         collect(P);
         if (!gotSet.size) {   // はじめての 1枚：まだ 1枚も 無い 人が 動いたら、近い 1枚を わたす
           if (!gift0) {
@@ -1439,6 +1492,7 @@
   }
   window.nishioGotouchiCards.open = openDex;
   window.nishioGotouchiCards.close = closeDex;
+  window.nishioGotouchiCards.layout = () => (cards || []).filter(c => c.tile).map(c => ({ file: c.file, x: c.tile.x + c.dx, y: c.tile.y + c.dy, ox: c.tile.x, oy: c.tile.y, sp: !!c.sp }));   // 確かめ用：カードの 取れる 場所（マス）
   window.nishioGotouchiCards.meishoOf = files => (files || []).filter(f => (cards || []).some(c => c.file === f && c.meisho));   // 確かめ用：名所カード だけ のこす
   window.nishioGotouchiCards.state = () => ({ form, cert: certReady || !cards ? cert : Math.max(cert, certOf(placeGotNow()).step), places: placeGotNow(), when: Object.assign({}, when), got: [...gotSet], tab: dexTab, theme: dexTheme, limit: dexLimit, today: today ? { day: today.day, files: today.files.slice(), shown: !!today.shown } : null, todayView: todayNow() });
   // にしおさんぽGO では この 部品は load の あとに 読まれる（DOMContentLoaded は もう 過ぎて いる）ので、その ときは すぐ つなぐ

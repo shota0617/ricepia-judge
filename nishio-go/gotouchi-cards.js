@@ -557,8 +557,8 @@
   // 地図に 大きく 出して いる カード（drawSpot。はば は 写真＋白い ふち、高さ は その 1.4倍。下の はし が 置き場）に お米が かさなったら、その カードを 取る。
   // 前は カードの 下の まん中 から 1.7マス 以内 まで 行かないと 取れず、カードの 上に 乗って いても 取れなかった。
   // ・ax, ay：カードの 置き場（マス）。wt：写真の はば（マス）。TOUCH_RICE：お米の 大きさの ぶん 広げる
-  // ・つづけて 取る のは お米が TOUCH_STEP マス 動いて から（立った まま つぎつぎ 取れない）
-  const TOUCH_RICE = 0.6, TOUCH_STEP = 2;
+  // ・つづけて 取る のは お米が TOUCH_STEP マス（1マス＝8m）動いて から（立った まま つぎつぎ 取れない。少し でも 動けば 取れる）
+  const TOUCH_RICE = 0.6, TOUCH_STEP = 1;
   function touchBox(ax, ay, wt) {
     if (![ax, ay, wt].every(v => typeof v === 'number' && isFinite(v)) || !(wt > 0)) return null;
     const full = wt * 1.1, bottom = ay - 0.5 + wt * 0.05;

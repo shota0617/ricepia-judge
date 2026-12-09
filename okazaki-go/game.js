@@ -39,6 +39,8 @@
   }
 
   const reach = 40;
+  // 道すじは「ゴールに 近い マス」で おわる。マスは 24m 四方 なので、マスの 中の お米は 40m より 少し 遠い ことが ある（岡崎城で 44m の まま 着かなかった）。着いたかの 判定 だけ マス 1つ ぶん（対角 34m）ゆるめる
+  const ARRIVE_SLACK = 34;
   window.nishioGo = {
     CFG: {
       center, nishioBounds: region.bbox, home: { lat, lng, r: 0 },
@@ -62,6 +64,7 @@
     guideKept: () => true,
     cooldownLeft: () => 0,
     liveChests: () => [],
+    meetCritter: () => null,   // 生きもの 手帳は 無い（pixel.js が 歩く たびに 呼ぶ。無いと エラーで 止まる）
     ymd: () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' }),
     refreshNearby() { /* 位置に応じて変わる店舗・宝箱の案内はない */ },
     notePlayInput() { /* プレイ入力の計測は行わない */ },
@@ -85,7 +88,7 @@
     },
     checkinSpot(id) {
       const spot = state.guide;
-      if (!spot || spot.id !== id || state.visits[id] || dist(position, spot) > reach) return false;
+      if (!spot || spot.id !== id || state.visits[id] || dist(position, spot) > reach + ARRIVE_SLACK) return false;
       state.visits[id] = { t: Date.now() };
       destination.selectedOptions[0].disabled = true;
       const next = spots.filter(s => !state.visits[s.id]).sort((a, b) => dist(position, a) - dist(position, b))[0];

@@ -16,7 +16,7 @@ const localStorage = { getItem: () => null, setItem() {} }, requestAnimationFram
 
 def run(expr):
     code = STUB + ADDON + '\nconst G = window.nishioGotouchiCards;\nconsole.log(JSON.stringify(%s));' % expr
-    return json.loads(subprocess.run(['node', '-e', code], capture_output=True, text=True, check=True).stdout)
+    return json.loads(subprocess.run(['node', '-'], input=code, capture_output=True, text=True, check=True).stdout)
 
 
 class RiceHenshin(unittest.TestCase):

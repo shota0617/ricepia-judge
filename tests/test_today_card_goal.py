@@ -41,7 +41,7 @@ const g = decideGuide(null);
 console.log(JSON.stringify(g && { id: g.id, name: g.name, card: g.card || '', d: Math.round(dist(me, g)), near: !!g.near, why: g.why || '', alts: (g.alts || []).map(a => a.id) }));
 """ % (re.search(r'const SECOND_FAR = \d+;', GAME).group(0), m.group(0) if m else '', json.dumps(cards), goals, json.dumps(spots), json.dumps(no_path or []),
        tg, cut('function secondGoal('), cut('function decideGuide0('), cut('function decideGuide('))
-    return json.loads(subprocess.run(['node', '-e', code], capture_output=True, text=True, check=True).stdout)
+    return json.loads(subprocess.run(['node', '-'], input=code, capture_output=True, text=True, check=True).stdout)
 
 
 class TodayCardGoal(unittest.TestCase):
@@ -73,7 +73,7 @@ out.push(todayGoal({ ...npc, alts: [] }, null));
 out.push(todayGoal({ kind: 'spot', id: 's1', name: 'n', alts: npc.alts }, null));
 console.log(JSON.stringify(out.map(g => ({ kind: g.kind, id: g.id, alts: (g.alts || []).map(a => a.id) }))));
 """ % (m, body)
-        r = json.loads(subprocess.run(['node', '-e', code], capture_output=True, text=True, check=True).stdout)
+        r = json.loads(subprocess.run(['node', '-'], input=code, capture_output=True, text=True, check=True).stdout)
         self.assertEqual(r[0], {'kind': 'spot', 'id': 's9', 'alts': ['p1', 'p2']}, 'そろった あと：名所を 行き先に、人は ほかの 候補に')
         self.assertEqual(r[1]['id'], 'p1', 'そろう 前は そのまま')
         self.assertEqual(r[2]['id'], 'p1', '人に すすめられた 先は そのまま')
@@ -128,7 +128,7 @@ const f = window.nishioGotouchiCards.todayTargetsOf, ll = (x, y) => ({ lat: y, l
 const cards = [{ file: 'a', place: 'A', disp: 'エー', tile: { x: 1, y: 2 }, dx: 0.5, dy: 0 }, { file: 'b', place: 'B', disp: 'ビー' }, { file: 'c', place: 'C', disp: 'シー', tile: { x: 5, y: 6 }, dx: 0, dy: 0 }];
 console.log(JSON.stringify([f(cards, ['c'], { day: 7, files: ['a', 'b', 'c'] }, 7, ll), f(cards, [], { day: 6, files: ['a'] }, 7, ll), f(cards, [], null, 7, ll), f(cards, [], { day: 7, files: ['a'] }, 7, null)]));
 ''' % ADDON
-        r = json.loads(subprocess.run(['node', '-e', code], capture_output=True, text=True, check=True).stdout)
+        r = json.loads(subprocess.run(['node', '-'], input=code, capture_output=True, text=True, check=True).stdout)
         self.assertEqual(r[0], [{'file': 'a', 'place': 'A', 'name': 'エー', 'lat': 2, 'lng': 1.5}], '置かれて いない b・もう 取った c は 出さない')
         self.assertEqual(r[1:], [[], [], []], '日が 変わった・きょうの 3枚が 無い・地図が まだ')
         self.assertIn('try { list = GC.todayTargets() || []; } catch (e) {', GAME, '部品で 失敗しても 行き先は 決める')

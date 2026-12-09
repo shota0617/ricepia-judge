@@ -17,7 +17,7 @@ SIZES = [(320, 568, 52, 446, 160, 231), (390, 844, 52, 720, 195, 400), (568, 320
 
 def run(expr):
     code = STUB + ADDON + '\nconst G = window.nishioGotouchiCards;\nconsole.log(JSON.stringify(%s));' % expr
-    return json.loads(subprocess.run(['node', '-e', code], capture_output=True, text=True, check=True).stdout)
+    return json.loads(subprocess.run(['node', '-'], input=code, capture_output=True, text=True, check=True).stdout)
 
 
 class CardGetPop(unittest.TestCase):
@@ -57,7 +57,7 @@ const localStorage = { getItem: () => null, setItem() {} }, requestAnimationFram
 const G = window.nishioGotouchiCards;
 console.log(JSON.stringify([G.popTopFor(100, 112, 40, 844), G.popTopFor(100, 112, 0, 844), G.popTopFor(100, -1, 0, 844), G.popTopFor(100, 700, 40, 844), G.popTopFor(300, 112, 40, 844), G.popTopFor(100, 112, 64, 844)]));
 """
-        r = json.loads(subprocess.run(['node', '-e', js], capture_output=True, text=True, check=True).stdout)
+        r = json.loads(subprocess.run(['node', '-'], input=js, capture_output=True, text=True, check=True).stdout)
         self.assertEqual(r, [178, 104, 104, 104, 304, 202])
         self.assertIn("popTopFor(mr.top, tb ? tb.top : -1, tb ? tb.height : 0, vh)", ADDON)
         k = ADDON.index('    function popLand(tab, n) {'); body = ADDON[k:ADDON.index('    function popCards(P, list0) {', k)]

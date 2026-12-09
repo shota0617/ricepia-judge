@@ -1142,10 +1142,10 @@
         drawShatter(P, T, kx, ky, r);
         drawHenshin(P);
         drawSpot(P, T, kx, ky, r);
+        drawShows(P, T, kx, ky, r);
         // さわったら すぐ 取る：大きく 出て いる カード、または 小さな 印に お米が かさなった とき
         const touchFile = spotBox && spot && !spot.hidden && spotFile && !gotSet.has(spotFile) && touching(spotBox, roll.x, roll.y) ? spotFile : touchHit;
         if (touchFile && (!touchAt || Math.hypot(roll.x - touchAt.x, roll.y - touchAt.y) >= TOUCH_STEP)) { touchAt = { x: roll.x, y: roll.y }; collect(P, touchFile); }
-        drawShows(P, T, kx, ky, r);
       } catch (e) { ctx.globalAlpha = 1; /* 重ね描きで失敗しても ゲームは止めない */ }
     }
     requestAnimationFrame(frame);

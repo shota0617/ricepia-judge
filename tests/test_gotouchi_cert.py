@@ -15,7 +15,7 @@ const localStorage = { getItem: () => %s, setItem() {} }, requestAnimationFrame 
 
 def run(expr, saved='null'):
     code = STUB % json.dumps(saved) + ADDON + '\nconst G = window.nishioGotouchiCards;\nconsole.log(JSON.stringify(%s));' % expr
-    return json.loads(subprocess.run(['node', '-e', code], capture_output=True, text=True, check=True).stdout)
+    return json.loads(subprocess.run(['node', '-'], input=code, capture_output=True, text=True, check=True).stdout)
 
 
 class Cert(unittest.TestCase):

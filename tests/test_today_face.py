@@ -20,7 +20,7 @@ const cards = G.buildCards(list, [], []), skip = [...G.TODAY_SKIP], files = new 
 console.log(JSON.stringify({ n: cards.length, skip: skip.length, unknown: skip.filter(f => !files.has(f)), major: cards.filter(c => G.TODAY_SKIP.has(c.file) && c.major).length,
   air: cards.filter(c => G.TODAY_SKIP.has(c.file) && !c.air).length, kira: cards.filter(c => G.TODAY_SKIP.has(c.file) && G.kiraClass(c)).length, left: cards.filter(c => c.major).length }));
 ''' % json.dumps(str(ROOT / 'nishio-go' / 'photodots.json'))
-        r = json.loads(subprocess.run(['node', '-e', code], capture_output=True, text=True, check=True).stdout)
+        r = json.loads(subprocess.run(['node', '-'], input=code, capture_output=True, text=True, check=True).stdout)
         self.assertEqual(r['n'], 2478, 'カードの 枚数は 変えない')
         self.assertEqual(r['skip'], 93, '91枚 ＋ ヴェルサウォーク西尾の 2枚（字が ちがう 絵・料理）')
         self.assertEqual(r['unknown'], [], '一覧の 名前は ぜんぶ 登録に ある')

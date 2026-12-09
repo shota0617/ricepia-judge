@@ -62,3 +62,12 @@ def test_the_checked_in_script_is_complete():
         assert M.out_path(c).is_file(), c['card']
         assert M.table_has(c), c['card']
     assert M.main(['--check']) == 0
+
+
+def test_photo_names_allow_commons_marks_but_no_paths():
+    # Commons の 名前は「,」「ō」「(1)」も 使う。道・URL の 記号は 通さない
+    for ok in ('Mikawa-Anjō_Station.jpg', 'Daiju-ji_Temple_Sammon_01,_Kamoda-cho_Okazaki_2019.jpg', 'Inariyama_Tea_Garden_Park_ac_(1).jpg'):
+        assert M.PHOTO.match(ok), ok
+    for bad in ('a/b.jpg', '../a.jpg', 'a..b.jpg', 'a?b.jpg', 'a%2Fb.jpg', 'https://e.example/a.jpg', 'a b.jpg', 'a.webp'):
+        assert not M.PHOTO.match(bad), bad
+    assert M.NAME.match('okazaki-fca8ceb98b8cffadafb7.webp')   # 岡崎の カードは .webp

@@ -41,7 +41,12 @@
   - 臨海公園の クジラ（Hekinan-Rinkai-park-004.jpg・HQA02330・CC BY-SA 4.0）
 - 作り方（運営者 2026-12-08「このリッチカードを作成するスクリプト言語を一から作成」）：台本 `tools/rich-cards.txt`（まち・カード・写真・切る・色・明暗）を `python3 tools/make-rich-cards.py` が 読んで 絵を 作る。`--check` は 網を 使わず、台本・絵・ゲームの 表が そろって いるか を 見る。写真は その カードの 出典と 同じ もの で ないと 止まる。ゲームの 表（`PREMIUM_ED`）は 手で 足す（`--check` が 足し忘れを 知らせる）。
 - 写真の 取り方：Wikimedia Commons は 名のらない 機械を ことわる（429）。運営者の 許し（2026-12-08）で、サイト名（go.ricepia.jp）だけ を 名のって、きまった 大きさ（1280px）の 絵を 間を あけて 取る。`thumb.wikimedia.org` は 作業場の 網で 止まる ので `upload.wikimedia.org` の 同じ 道を 使う。
-- まだ：碧南の 藤井達吉現代美術館・あおいパーク（取りすぎ の 制限で 取れなかった）。岡崎・安城の のこりの 候補（八丁味噌の 蔵・大樹寺・本證寺・丈山苑）。
+- なじみの 場所（運営者 2026-12-09「4地域の、おなじみの場所をリッチカードで追加」。11枚。出典は どれも Wikimedia Commons）：
+  - 岡崎：八丁味噌の蔵（Hatcho-Miso-Kakukyu-1.jpg・Evelyn-rose・CC0）／岡崎公園の 大手門（Okazaki-Park-Otemon-1.jpg・Evelyn-rose・CC0）／大樹寺の 山門（Daiju-ji_Temple_Sammon_01,_Kamoda-cho_Okazaki_2019.jpg・Tomio344456・CC BY-SA 4.0）／東岡崎駅（Higashi-Okazaki-Station-1.jpg・Evelyn-rose・CC0）
+  - 安城：三河安城駅（Mikawa-Anjō_Station.jpg・EXECUTOR・CC0）／丈山苑（Anjo-Jozanen-2.jpg・Evelyn-rose・CC0）
+  - 碧南：藤井達吉現代美術館（Hekinan_City_Tatsukichi_Fujii_Museum_of_Contemporary_Art_01.JPG・Abasaa・Public domain）／碧南駅（MT-Hekinan_Station-Building_7-1.jpg・ButuCC・CC BY-SA 4.0）／あおいパーク（Aoipark1.JPG・Bariston・CC BY-SA 4.0）
+  - 西尾：名鉄 西尾駅の 赤い 電車（Meitetsu_3609_at_Nishio_Station.jpg・Suikotei・CC BY-SA 4.0）／稲荷山茶園公園（Inariyama_Tea_Garden_Park_ac_(1).jpg・Asturio Cantabrio・CC BY-SA 4.0）
+- まだ（取りすぎ の 制限で 取れなかった）：安城駅の デッキ・称名寺・一色さかな広場・ヴェルサウォーク西尾。保留：本證寺（Anjo-Honshoji-4.jpg は 子どもが 大きく うつる ので 大きな 絵に しない。別の 写真で）。
 
 ## まだ
 - 実機では 未確認。よこ画面では カードが「タップ！」の 札に かかる ことが ある（岡崎の 絵で 見えた）。

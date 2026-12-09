@@ -174,7 +174,34 @@
     }
   }
   // 写真の一覧 → 地図に置けるものだけ [{file, name, lat, lng}]
-  function matchAll(list, spotsJ, osmJ, lmJ, placesJ) {
+  /* ===== 照合の 作りおき（運営者 2026-12-09「西尾のカードが出るまでの時間を短くして」） =====
+     照合（下の matchAllSlow）は 2478枚 × 場所の 表 を なめる ので、スマホでは 数秒 画面が 止まる（写真ドットと カードで 2回）。
+     同じ 入力 なら 同じ 答え なので、答えを 前もって 作って おく（tools/make-photodot-pins.js → nishio-go/photodot-pins.json）。
+     入力の しるし（pinSig）が 合う とき だけ 使い、合わない・読めない ときは いままで どおり その場で 計算する（答えは 変わらない） */
+  function pinSig(list, spotsJ, osmJ, lmJ, placesJ) {
+    let h = 2166136261;
+    const eat = s => { for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= 124; h = Math.imul(h, 16777619); };
+    for (const it of list || []) eat(it && it.file && it.name ? it.file + '\n' + it.name : '-');   // 照合が 読む のは file と name だけ
+    for (const j of [spotsJ, osmJ, lmJ, placesJ]) eat(JSON.stringify(j === undefined ? null : j));
+    return (h >>> 0).toString(16) + ':' + (list ? list.length : 0);
+  }
+  function pinsFromPre(list, pre) {
+    if (!pre || !Array.isArray(pre.pins)) return null;
+    const out = [];
+    for (const row of pre.pins) {
+      const it = Array.isArray(row) ? list[row[0]] : null;
+      if (!it || !it.file || !it.name || typeof row[1] !== 'number' || typeof row[2] !== 'number') return null;
+      out.push({ file: it.file, name: it.name, lat: row[1], lng: row[2] });
+    }
+    return out;
+  }
+  function matchAll(list, spotsJ, osmJ, lmJ, placesJ, pre) {
+    if (pre && typeof pre.sig === 'string') {
+      try { if (pre.sig === pinSig(list, spotsJ, osmJ, lmJ, placesJ)) { const p = pinsFromPre(list, pre); if (p) return p; } } catch (e) { /* 下で 計算する */ }
+    }
+    return matchAllSlow(list, spotsJ, osmJ, lmJ, placesJ);
+  }
+  function matchAllSlow(list, spotsJ, osmJ, lmJ, placesJ) {
     const places = buildPlaces(spotsJ, osmJ, lmJ);
     const matched = new Map();
     const blocked = new Set();
@@ -329,7 +356,7 @@
     }
     return out;
   }
-  window.nishioPhotoDotsMap = { matchAll, buildPlaces, layoutPins, STACK_MAX, nearestPin, photoPx, smallURL, fullURL, loadLight };
+  window.nishioPhotoDotsMap = { matchAll, matchAllSlow, pinSig, buildPlaces, layoutPins, STACK_MAX, nearestPin, photoPx, smallURL, fullURL, loadLight };
 
   /* ===== ドット絵帳への追加（従来どおり） ===== */
   const grid = document.getElementById('dotGrid');
@@ -369,11 +396,11 @@
     const base = document.getElementById('pxCanvas');
     if (!view || !base || typeof fetch !== 'function') return;
     const J = u => fetch(u).then(r => (r.ok ? r.json() : null)).catch(() => null);
-    Promise.all([J('nishio-go/photodots.json'), J('nishio-go/spots.json'), J('nishio-go/osm-spots.json'), J('nishio-go/landmarks.json'), J('nishio-go/photodot-places.json')])
-      .then(([list, spotsJ, osmJ, lmJ, placesJ]) => {
+    Promise.all([J('nishio-go/photodots.json'), J('nishio-go/spots.json'), J('nishio-go/osm-spots.json'), J('nishio-go/landmarks.json'), J('nishio-go/photodot-places.json'), J('nishio-go/photodot-pins.json')])
+      .then(([list, spotsJ, osmJ, lmJ, placesJ, preJ]) => {
         if (!Array.isArray(list) || !list.length) return;
         let pins = null;
-        try { pins = matchAll(list, spotsJ, osmJ, lmJ, placesJ); } catch (e) { pins = null; }
+        try { pins = matchAll(list, spotsJ, osmJ, lmJ, placesJ, preJ); } catch (e) { pins = null; }
         if (!pins || !pins.length) return;
         startOverlay(base, pins);
       })

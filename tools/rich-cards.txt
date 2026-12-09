@@ -80,3 +80,47 @@
 カード Inariyama_Tea_Garden_Park_ac_1__dot.png     # 稲荷山茶園公園
   写真 Inariyama_Tea_Garden_Park_ac_(1).jpg
   切る 左 0 上 0 幅 851
+
+# ---- 序盤の 名所（店主 2026-12-09「これだと何だかわからないので、リッチカードに変更。」3DCG カードを やめて、写真の リッチカードに する）----
+
+まち 岡崎
+
+カード Okazaki_Kagoda_Park_2020_10_ac_2_dot.png    # 籠田公園
+  写真 Okazaki_Kagoda_Park_2020-10_ac_(2).jpg
+  切る 左 120 上 0 幅 850
+
+カード Okazaki_Shououji_1_dot.png                  # 松應寺
+  写真 Okazaki-Shououji-1.jpg
+  切る 左 160 上 0 幅 960
+
+まち 安城
+
+カード Norazunomori_jinja_2nd_torii_ac_dot.png     # 不乗森神社の 二の鳥居
+  写真 Norazunomori-jinja_2nd_torii_ac.jpg
+  切る 左 215 上 0 幅 850
+
+カード SHIN_ANJO_STATION_south_entrance_dot.png    # 新安城駅の 南口
+  写真 SHIN_ANJO_STATION_south_entrance.jpg
+  切る 左 250 上 0 幅 896
+
+まち 碧南
+
+カード Former_Ohama_Police_Station_2020_ac_1_dot.png   # 旧大浜警察署
+  写真 Former_Ohama_Police_Station_2020_ac_(1).jpg
+  切る 左 60 上 0 幅 850
+
+カード Hekinan_City_Hall_2023_12_ac_1_dot.png      # 碧南市役所
+  写真 Hekinan_City_Hall_2023-12_ac_(1).jpg
+  切る 左 180 上 0 幅 960
+
+カード Ohama_Shojo_in_ac_1_dot.png                 # 清浄院
+  写真 Ohama_Shojo-in_ac_(1).jpg
+  切る 左 215 上 0 幅 850
+
+カード Shiki_Bishamonten_ac_1_dot.png              # 妙福寺（志貴毘沙門天）
+  写真 Shiki-Bishamonten_ac_(1).jpg
+  切る 左 330 上 0 幅 850
+
+カード Rinsen_ji_Hekinan_006_dot.png               # 林泉寺
+  写真 Rinsen-ji-Hekinan-006.jpg
+  切る 左 240 上 0 幅 960

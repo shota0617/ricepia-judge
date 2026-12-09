@@ -365,7 +365,6 @@
   function creditOf(card) {
     const c = card || {}, clean = v => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f\u00a0]+/g, ' ').replace(/\s+/g, ' ').trim();
     const lic = clean(c.license).slice(0, 40), href = safeSource(c.source), who = clean(c.artist).slice(0, 60) || (href ? 'もとの ページに 記載' : '');
-    if (c.category === '3DCG') return { text: '絵：らいすぴあ（3DCG で 自作）', href: '', sa: false, ok: true };   // 3DCG カード：写真では ない（もとの 絵は 自分で 作った 立体の 絵）
     if (!lic) return { text: '', href: '', sa: false, ok: false };   // ライセンスが 分からない 写真：出す 文が 無い（絵も 出さない 側で 止める）
     return { text: '写真：' + (who || '作者 不明') + '（' + lic + '）', href, sa: /^CC BY-SA/.test(lic), ok: true };
   }
@@ -1252,11 +1251,12 @@
   // もとの 写真（Wikimedia Commons）を 四角に 切って 整えた もの。碧南は もとの 写真を まだ 取れて いない（docs/edition-cards.md）
   const PREMIUM_ED = {
     okazaki: { 'Keep_tower_of_Okazaki_Castle_dot.png': 1, 'okazaki-fca8ceb98b8cffadafb7.webp': 1, 'okazaki-bdab2f31996f565efb72.webp': 1, 'okazaki-f73ba8e40f644c0c7f61.webp': 1,
-      'commons-59353439_dot.webp': 1 },
-    anjo: { 'Den_park3_dot.png': 1, 'Mikawa-Anjo_Station_dot.png': 1, 'Anjo-Jozanen-2_dot.png': 1 },
+      'commons-59353439_dot.webp': 1, 'Okazaki_Kagoda_Park_2020_10_ac_2_dot.png': 1, 'Okazaki_Shououji_1_dot.png': 1 },
+    anjo: { 'Den_park3_dot.png': 1, 'Mikawa-Anjo_Station_dot.png': 1, 'Anjo-Jozanen-2_dot.png': 1, 'Norazunomori_jinja_2nd_torii_ac_dot.png': 1, 'SHIN_ANJO_STATION_south_entrance_dot.png': 1 },
     // 碧南：なじみの 名所を ふやす（運営者 2026-12-08「もっと有名なところをリッチカードを追加」）
     hekinan: { 'Hekinan_Seaside_Aquarium_250729_dot.png': 1, 'Kokonoe_Mirin_Head_Office_dot.png': 1, 'Hekinan_City_Akashi_Park_dot.png': 1, 'Hekinan-Rinkai-park-004_dot.png': 1, 'Hekinan_City_Tatsukichi_Fujii_Museum_of_Contemporary_Art_01_dot.png': 1,
-      'MT-Hekinan_Station-Building_7-1_dot.png': 1, 'Aoipark1_dot.png': 1 },
+      'MT-Hekinan_Station-Building_7-1_dot.png': 1, 'Aoipark1_dot.png': 1,
+      'Former_Ohama_Police_Station_2020_ac_1_dot.png': 1, 'Hekinan_City_Hall_2023_12_ac_1_dot.png': 1, 'Ohama_Shojo_in_ac_1_dot.png': 1, 'Shiki_Bishamonten_ac_1_dot.png': 1, 'Rinsen_ji_Hekinan_006_dot.png': 1 },
   };
   const premiumOf = c => !!(c && (ED.id ? PREMIUM_ED[ED.id] || {} : PREMIUM)[c.file]);
   const premiumSrc = c => ED.dir + 'premium/' + c.file.replace(/\.[^.]+$/, '').replace(/[^A-Za-z0-9]+/g, '_') + '.jpg';

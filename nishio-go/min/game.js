@@ -1950,7 +1950,8 @@ function todayGoal(g, from) {
   const { t, s, nm } = best, keep = x => ({ kind: x.kind, id: x.id, name: x.name, lat: x.lat, lng: x.lng, why: x.why, by: x.by || g.by, refer: x.refer, weather: x.weather });
   return { kind: 'spot', id: s.id, name: nm, lat: t.lat, lng: t.lng, by: g.by, card: t.file,
     why: from ? `「${nm}」に きょうの カードが あるで、取りに 行ってみりん。` : nm === s.name ? `きょうの カード「${t.name}」が「${s.name}」に ある。取りに 行こう。` : `きょうの カード「${t.name}」が この先に ある。取りに 行こう。`,
-    alts: [keep(g), ...(g.alts || []).filter(a => a.id !== s.id)].slice(0, 2) };
+
+    alts: [...(g.kind === 'spot' && g.id === s.id ? [] : [keep(g)]), ...(g.alts || []).filter(a => a.id !== s.id)].slice(0, 2) };
 }
 function decideGuide0(from, wide, tooNearOk) {
   if (!me) return null;

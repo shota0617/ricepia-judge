@@ -45,12 +45,12 @@
   - 岡崎：八丁味噌の蔵（Hatcho-Miso-Kakukyu-1.jpg・Evelyn-rose・CC0）／岡崎公園の 大手門（Okazaki-Park-Otemon-1.jpg・Evelyn-rose・CC0）／大樹寺の 山門（Daiju-ji_Temple_Sammon_01,_Kamoda-cho_Okazaki_2019.jpg・Tomio344456・CC BY-SA 4.0）／東岡崎駅（Higashi-Okazaki-Station-1.jpg・Evelyn-rose・CC0）
   - 安城：三河安城駅（Mikawa-Anjō_Station.jpg・EXECUTOR・CC0）／丈山苑（Anjo-Jozanen-2.jpg・Evelyn-rose・CC0）
   - 碧南：藤井達吉現代美術館（Hekinan_City_Tatsukichi_Fujii_Museum_of_Contemporary_Art_01.JPG・Abasaa・Public domain）／碧南駅（MT-Hekinan_Station-Building_7-1.jpg・ButuCC・CC BY-SA 4.0）／あおいパーク（Aoipark1.JPG・Bariston・CC BY-SA 4.0）
-  - 西尾：名鉄 西尾駅の 赤い 電車（Meitetsu_3609_at_Nishio_Station.jpg・Suikotei・CC BY-SA 4.0）／稲荷山茶園公園（Inariyama_Tea_Garden_Park_ac_(1).jpg・Asturio Cantabrio・CC BY-SA 4.0）
+  - 西尾：名鉄 西尾駅の 赤い 電車（Meitetsu_3609_at_Nishio_Station.jpg・Suikotei・CC BY-SA 4.0）／稲荷山茶園公園（Inariyama_Tea_Garden_Park_ac_(1).jpg・Asturio Cantabrio・CC BY-SA 4.0）／一色さかな広場（Isshiki-Sakana-Hiroba-003.jpg・HQA02330・CC BY-SA 4.0）／愛知こどもの国の 蒸気機関車 C11 296（C11-296-Aichi-Kodomo-no-kuni-001.jpg・HQA02330・CC BY-SA 4.0）
 - 序盤の 名所（店主 2026-12-09「これだと何だかわからないので、リッチカードに変更。」。3DCG カード 35枚は 外して、写真の リッチカード 9枚に した。出典は どれも Wikimedia Commons）：
   - 岡崎：籠田公園（Okazaki_Kagoda_Park_2020-10_ac_(2).jpg・Asturio Cantabrio・CC BY-SA 4.0）／松應寺（Okazaki-Shououji-1.jpg・Evelyn-rose・CC0）
   - 安城：不乗森神社の 二の鳥居（Norazunomori-jinja_2nd_torii_ac.jpg・Asturio Cantabrio・CC BY-SA 4.0）／新安城駅の 南口（SHIN_ANJO_STATION_south_entrance.jpg・PekePON・CC BY-SA 3.0）
   - 碧南：旧大浜警察署（Former_Ohama_Police_Station_2020_ac_(1).jpg）／碧南市役所（Hekinan_City_Hall_2023-12_ac_(1).jpg）／清浄院（Ohama_Shojo-in_ac_(1).jpg）／妙福寺（Shiki-Bishamonten_ac_(1).jpg）── 4枚とも Asturio Cantabrio・CC BY-SA 4.0／林泉寺（Rinsen-ji-Hekinan-006.jpg・HQA02330・CC BY-SA 4.0）
-- まだ（取りすぎ の 制限で 取れなかった）：安城駅の デッキ・称名寺・一色さかな広場・ヴェルサウォーク西尾。保留：本證寺（Anjo-Honshoji-4.jpg は 子どもが 大きく うつる ので 大きな 絵に しない。別の 写真で）。
+- まだ（取りすぎ の 制限で 取れなかった）：安城駅の デッキ・称名寺・ヴェルサウォーク西尾。保留：本證寺（Anjo-Honshoji-4.jpg は 子どもが 大きく うつる ので 大きな 絵に しない。別の 写真で）。
 
 ## プレミアムご当地カード 第2バッチ（実写補正版、2026-12-09）
 店主「ゲーム組み込み公開して」。台帳は 作業場の `openai_card_lab/batch2/batch2_list.md`（38件）。絵は もとの 写真を 実写の まま 明るく 鮮明に 整えた もの（880×880）。組み込みは いままでの 仕組み（`PREMIUM`／`PREMIUM_ED` と `<版>-go/premium/`）に 乗せた だけ。

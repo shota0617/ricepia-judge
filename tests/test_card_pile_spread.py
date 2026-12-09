@@ -80,3 +80,30 @@ def test_nishio_start_is_the_games_center():
     game = (ROOT / 'nishio-go' / 'game.js').read_text(encoding='utf-8')
     m = re.search(r'center: \[([\d.]+), ([\d.]+)\]', game)
     assert [float(m[1]), float(m[2])] == _spread([], None)['home']
+
+
+def _overlaps(cards, w, h):
+    pts = [_pos(c) for c in cards]
+    return sum(1 for i in range(len(pts)) for j in range(i) if abs(pts[i][0] - pts[j][0]) < w and abs(pts[i][1] - pts[j][1]) < h)
+
+
+def test_no_two_cards_overlap_even_between_neighbouring_places():
+    # 店主 2026-12-09「厳密な位置にこだわる必要はないので、カードは重ならないように」
+    cards = _pile(60, 100, 100, laid=4)
+    cards += [dict(c, file='g' + c['file']) for c in _pile(40, 103, 101)]            # すぐ となりの 名所の 山
+    cards += [{'file': 'one%d' % i, 'tile': {'x': 100.4 + i * 0.3, 'y': 100.2}, 'dx': 0, 'dy': 0} for i in range(5)]   # 1枚ずつの 名所が 近くに 5つ
+    r = _spread(cards, {'x': 100, 'y': 100})
+    w, h = 1.6, 2.1                                        # 地図の 印（はば 1.5マス・高さ 2マス）より 少し 広い 四角
+    assert _overlaps(r['cards'], w, h) == 0                # 直す 前（うずまき だけ）では となりの 山と かぶる
+    assert max(math.hypot(c['dx'], c['dy']) for c in r['cards']) < 40   # それでも 名所の 近く（40マス＝320m より 内）
+
+
+def test_a_single_card_with_room_stays_where_it_is():
+    r = _spread([{'file': 'a', 'tile': {'x': 5, 'y': 5}, 'dx': 0, 'dy': 0}, {'file': 'b', 'tile': {'x': 50, 'y': 5}, 'dx': 0, 'dy': 0}], None)
+    assert r['n'] == 0 and all(c['dx'] == 0 and c['dy'] == 0 for c in r['cards'])
+
+
+def test_laid_cards_of_two_close_places_do_not_overlap_either():
+    cards = _pile(6, 10, 10, laid=4) + [dict(c, file='h' + c['file']) for c in _pile(6, 10.5, 10.3, laid=4)]
+    r = _spread(cards, None)
+    assert _overlaps(r['cards'], 1.6, 2.1) == 0

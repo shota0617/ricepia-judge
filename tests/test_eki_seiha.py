@@ -118,13 +118,19 @@ def test_city_stations_are_the_stations_of_the_city_spot_list():
     for cid in CITY:
         spots, r = _city_view(cid)
         at = {(s['lat'], s['lng']): s['name'] for s in spots if '駅' in s['name'] and '道の駅' not in s['name']}
-        assert len(r['eki']) == len(at) >= 1, cid                        # 名所の 一覧に ある 駅 ぜんぶ（新しい 場所を 作らない）
+        # 名所の 一覧に ある 駅 ぜんぶ。岡崎は 運営者 2026-12-09「岡崎にも 駅の カードを ふやして」に より、
+        # 市内の ほかの 駅（nishio-go/osm-spots.json の station・OpenStreetMap）も 足した。場所は 自分で 作らない。
+        osm = {(i[3], i[4]): i[1] for i in json.loads((ROOT / 'nishio-go' / 'osm-spots.json').read_text(encoding='utf-8'))['items'] if i[2] == 'station'}
+        got = {(e['lat'], e['lng']) for e in r['eki']}
+        assert set(at) <= got and len(got) == len(r['eki']) >= 1, cid
+        assert len(r['eki']) == (16 if cid == 'okazaki' else len(at)), cid
         for e in r['eki']:
-            assert (e['lat'], e['lng']) in at and e['name'] in at[(e['lat'], e['lng'])], (cid, e)
+            k = (e['lat'], e['lng'])
+            assert (k in at and e['name'] in at[k]) or (cid == 'okazaki' and osm.get(k) == e['name'] + '駅'), (cid, e)
 
 
 def test_city_station_counts_and_stations_without_cards_are_not_listed():
-    want = {'okazaki': {'東岡崎': 23}, 'anjo': {'新安城': 2, '三河安城': 49, '安城': 68, '堀内公園': 9, '北安城': 2, '南安城': 1, '碧海古井': 1, '桜井': 1, '南桜井': 1}, 'hekinan': {'碧南': 63, '碧南中央': 1}}
+    want = {'okazaki': {'東岡崎': 23, '中岡崎': 27, '藤川': 4}, 'anjo': {'新安城': 2, '三河安城': 49, '安城': 68, '堀内公園': 9, '北安城': 2, '南安城': 1, '碧海古井': 1, '桜井': 1, '南桜井': 1}, 'hekinan': {'碧南': 63, '碧南中央': 1}}
     for cid, w in want.items():
         _, r = _city_view(cid)
         assert {x['name']: x['total'] for x in r['v']['list']} == w, (cid, r['v']['list'])   # カードが 無い 駅は 出さない（0枚で「制覇」に しない）

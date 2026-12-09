@@ -76,3 +76,11 @@ def test_touch_before_the_part_arrives_still_gets_the_first_card():
     assert 'preventDefault' not in block and 'stopPropagation' not in block
     assert "button,a,select,input,label,header,nav,[role=\"dialog\"]" in block   # ボタン・帯は 数えない
     assert 'let giftTouch = !!window.__nsgMapTouch;' in ADDON
+
+
+def test_today_goal_does_not_list_the_same_place_as_another_choice():
+    # カードが 早く 読める ように なって 見つかった：きょうの カードが もとの 行き先と 同じ 名所に ある とき、「尚古荘 ⇢ 尚古荘」と 並んだ
+    game = (ROOT / 'nishio-go' / 'game.js').read_text(encoding='utf-8')
+    i = game.index('function todayGoal(g, from) {')
+    body = game[i:game.index('\nfunction ', i + 10)]
+    assert "alts: [...(g.kind === 'spot' && g.id === s.id ? [] : [keep(g)]), ...(g.alts || []).filter(a => a.id !== s.id)].slice(0, 2)" in body

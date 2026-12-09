@@ -111,23 +111,26 @@
   // まだ配置されていない分は lat/lng=null・placed=false で、アルバムに 未収集として載るだけ（収集は されない）
   // 並び：テーマの順 → 名前 → ファイル名。番号は No.001 から
   function buildCards(list, pins, spotsJ) {
+    // coreOf は 同じ 名前で 何万回も 呼ばれる（カード × 名所）。答えを おぼえて おく（答えは 同じ・速さ だけ）
+    const coreMemo = new Map();
+    const coreM = x => { let v = coreMemo.get(x); if (v === undefined) { v = coreOf(x); coreMemo.set(x, v); } return v; };
     const meta = new Map();
     for (const it of list || []) if (it && it.file) meta.set(it.file, it);
     const pinByFile = new Map();
     for (const p of pins || []) if (p && p.file) pinByFile.set(p.file, p);
     const spots = spotsJ && Array.isArray(spotsJ.spots) ? spotsJ.spots : [];
     const spotFor = pin => {
-      const pc = coreOf(pin.name);
+      const pc = coreM(pin.name);
       for (const s of spots) {
         if (!s || !s.name) continue;
-        if (coreOf(s.name) === pc) return s;
-        for (const a of s.match || []) if (coreOf(a) === pc) return s;
+        if (coreM(s.name) === pc) return s;
+        for (const a of s.match || []) if (coreM(a) === pc) return s;
       }
       for (const s of spots) {
         if (!s || !s.name) continue;
-        const sc = coreOf(s.name);
+        const sc = coreM(s.name);
         if (sc.length >= 3 && (pc.includes(sc) || sc.includes(pc))) return s;
-        for (const a of s.match || []) { const ac = coreOf(a); if (ac.length >= 2 && pc.includes(ac)) return s; }
+        for (const a of s.match || []) { const ac = coreM(a); if (ac.length >= 2 && pc.includes(ac)) return s; }
       }
       return null;
     };
@@ -138,11 +141,11 @@
       // 表示名：名所の 短い 呼び名（match）が 写真の 名前に 含まれていれば それ。無ければ 括弧を 外した 名前
       let disp = '';
       if (spot && Array.isArray(spot.match)) {
-        const pc = coreOf(name);
+        const pc = coreM(name);
         const hits = spot.match.map(coreOf).filter(a => a && pc.includes(a)).sort((a, b) => a.length - b.length);
         if (hits.length) disp = hits[0];
       }
-      if (!disp) disp = coreOf(name) || name;
+      if (!disp) disp = coreM(name) || name;
       // 14字を こえる 名前は、字の とちゅうで 切らない：「・」「／」の 区切りで 14字に おさまる 所まで（店主 2026-12-05「字が切れている」）。
       // 区切りが 無い ときだけ 14字で 切る。切る 前の 名前は full に のこし、アルバムの 表の 下と 裏面（名所）で ぜんぶ 見せる
       const full = disp;
@@ -706,12 +709,14 @@
     const base = document.getElementById('pxCanvas');
     M0 = mapApi();
     if (!base || typeof fetch !== 'function' || !M0) return;
-    const J = u => fetch(u).then(r => (r.ok ? r.json() : null)).catch(() => null);
-    Promise.all([J(ED.dir + 'photodots.json'), J(ED.dir + 'spots.json'), ED.id ? null : J('nishio-go/osm-spots.json'), ED.id ? null : J('nishio-go/landmarks.json'), J(ED.dir + 'photodot-places.json')])
-      .then(([list, spotsJ, osmJ, lmJ, placesJ]) => {
+    const J0 = u => fetch(u).then(r => (r.ok ? r.json() : null)).catch(() => null);
+    // 西尾：ページが 先に 取りはじめた 表（window.__nsgWarm。字の まま）が あれば 使う。無い・読めない ときは 自分で 取る
+    const J = u => { const w = window.__nsgWarm && window.__nsgWarm[u]; return w && typeof w.then === 'function' ? w.then(t => (t == null ? J0(u) : JSON.parse(t))).catch(() => J0(u)) : J0(u); };
+    Promise.all([J(ED.dir + 'photodots.json'), J(ED.dir + 'spots.json'), ED.id ? null : J('nishio-go/osm-spots.json'), ED.id ? null : J('nishio-go/landmarks.json'), J(ED.dir + 'photodot-places.json'), ED.id ? null : J('nishio-go/photodot-pins.json')])
+      .then(([list, spotsJ, osmJ, lmJ, placesJ, preJ]) => {
         if (!Array.isArray(list) || !list.length) return;
         let pins = null;
-        try { pins = M0.matchAll(list, spotsJ, osmJ, lmJ, placesJ); } catch (e) { pins = null; }
+        try { pins = M0.matchAll(list, spotsJ, osmJ, lmJ, placesJ, preJ); } catch (e) { pins = null; }   // preJ：照合の 作りおき（西尾 だけ。合わなければ その場で 計算）
         if (!pins) pins = [];   // 照合が できなくても、カードの一覧（アルバム）は 登録の 全件で 作る
         // 写真ドットの 重ね描き（photodots.js）と 同じ 並べ方で、カードの 置き場所を 決める
         const day = Math.floor((Date.now() + 9 * 3600 * 1000) / 86400000);
@@ -982,7 +987,7 @@
     }
     // 地図に さわった だけ でも わたす（運営者 2026-12-08「スタートすぐにカードがゲットできるように」）：
     // タップした 所が 壁 などで お米が 動かなくても、さわった 手ごたえ として 1枚 もらえる。見る だけ（passive）で、タップの 流れは 変えない
-    let giftTouch = false;
+    let giftTouch = !!window.__nsgMapTouch;   // 部品が 来る 前に さわった 人（nishio-go.html の しるし）にも わたす
     document.addEventListener('pointerdown', e => {
       if (giftTouch || gotSet.size) return;
       const r = base.getBoundingClientRect(), t = e.target;

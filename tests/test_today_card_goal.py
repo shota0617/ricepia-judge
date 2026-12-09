@@ -11,6 +11,16 @@ GAME = (ROOT / 'nishio-go' / 'game.js').read_text(encoding='utf-8')
 ADDON = (ROOT / 'nishio-go' / 'gotouchi-cards.js').read_text(encoding='utf-8')
 
 
+def node_run(code):
+    # gotouchi-cards.js が 大きく なり、node -e の 引数の 上限（128KB）に 当たる ことが ある ので、ファイルに 書いて 読ませる（中身と 確かめる ことは 同じ）
+    import os, tempfile
+    fd, tmp = tempfile.mkstemp(suffix='.js')
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8') as fh:
+            fh.write(code)
+        return subprocess.run(['node', tmp], capture_output=True, text=True, check=True)
+    finally:
+        os.unlink(tmp)
 def cut(head):
     if head not in GAME:
         return ''
@@ -41,7 +51,7 @@ const g = decideGuide(null);
 console.log(JSON.stringify(g && { id: g.id, name: g.name, card: g.card || '', d: Math.round(dist(me, g)), near: !!g.near, why: g.why || '', alts: (g.alts || []).map(a => a.id) }));
 """ % (re.search(r'const SECOND_FAR = \d+;', GAME).group(0), m.group(0) if m else '', json.dumps(cards), goals, json.dumps(spots), json.dumps(no_path or []),
        tg, cut('function secondGoal('), cut('function decideGuide0('), cut('function decideGuide('))
-    return json.loads(subprocess.run(['node', '-'], input=code, capture_output=True, text=True, check=True).stdout)
+    return json.loads(node_run(code).stdout)
 
 
 class TodayCardGoal(unittest.TestCase):
@@ -73,7 +83,7 @@ out.push(todayGoal({ ...npc, alts: [] }, null));
 out.push(todayGoal({ kind: 'spot', id: 's1', name: 'n', alts: npc.alts }, null));
 console.log(JSON.stringify(out.map(g => ({ kind: g.kind, id: g.id, alts: (g.alts || []).map(a => a.id) }))));
 """ % (m, body)
-        r = json.loads(subprocess.run(['node', '-'], input=code, capture_output=True, text=True, check=True).stdout)
+        r = json.loads(node_run(code).stdout)
         self.assertEqual(r[0], {'kind': 'spot', 'id': 's9', 'alts': ['p1', 'p2']}, 'そろった あと：名所を 行き先に、人は ほかの 候補に')
         self.assertEqual(r[1]['id'], 'p1', 'そろう 前は そのまま')
         self.assertEqual(r[2]['id'], 'p1', '人に すすめられた 先は そのまま')
@@ -128,7 +138,7 @@ const f = window.nishioGotouchiCards.todayTargetsOf, ll = (x, y) => ({ lat: y, l
 const cards = [{ file: 'a', place: 'A', disp: 'エー', tile: { x: 1, y: 2 }, dx: 0.5, dy: 0 }, { file: 'b', place: 'B', disp: 'ビー' }, { file: 'c', place: 'C', disp: 'シー', tile: { x: 5, y: 6 }, dx: 0, dy: 0 }];
 console.log(JSON.stringify([f(cards, ['c'], { day: 7, files: ['a', 'b', 'c'] }, 7, ll), f(cards, [], { day: 6, files: ['a'] }, 7, ll), f(cards, [], null, 7, ll), f(cards, [], { day: 7, files: ['a'] }, 7, null)]));
 ''' % ADDON
-        r = json.loads(subprocess.run(['node', '-'], input=code, capture_output=True, text=True, check=True).stdout)
+        r = json.loads(node_run(code).stdout)
         self.assertEqual(r[0], [{'file': 'a', 'place': 'A', 'name': 'エー', 'lat': 2, 'lng': 1.5}], '置かれて いない b・もう 取った c は 出さない')
         self.assertEqual(r[1:], [[], [], []], '日が 変わった・きょうの 3枚が 無い・地図が まだ')
         self.assertIn('try { list = GC.todayTargets() || []; } catch (e) {', GAME, '部品で 失敗しても 行き先は 決める')

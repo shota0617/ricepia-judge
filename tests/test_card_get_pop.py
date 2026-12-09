@@ -15,9 +15,19 @@ const localStorage = { getItem: () => null, setItem() {} }, requestAnimationFram
 SIZES = [(320, 568, 52, 446, 160, 231), (390, 844, 52, 720, 195, 400), (568, 320, 48, 250, 284, 150), (844, 390, 48, 320, 422, 180), (820, 1180, 56, 1050, 410, 560)]
 
 
+def node_run(code):
+    # gotouchi-cards.js が 大きく なり、node -e の 引数の 上限（128KB）に 当たる ことが ある ので、ファイルに 書いて 読ませる（中身と 確かめる ことは 同じ）
+    import os, tempfile
+    fd, tmp = tempfile.mkstemp(suffix='.js')
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8') as fh:
+            fh.write(code)
+        return subprocess.run(['node', tmp], capture_output=True, text=True, check=True)
+    finally:
+        os.unlink(tmp)
 def run(expr):
     code = STUB + ADDON + '\nconst G = window.nishioGotouchiCards;\nconsole.log(JSON.stringify(%s));' % expr
-    return json.loads(subprocess.run(['node', '-'], input=code, capture_output=True, text=True, check=True).stdout)
+    return json.loads(node_run(code).stdout)
 
 
 class CardGetPop(unittest.TestCase):
@@ -57,7 +67,7 @@ const localStorage = { getItem: () => null, setItem() {} }, requestAnimationFram
 const G = window.nishioGotouchiCards;
 console.log(JSON.stringify([G.popTopFor(100, 112, 40, 844), G.popTopFor(100, 112, 0, 844), G.popTopFor(100, -1, 0, 844), G.popTopFor(100, 700, 40, 844), G.popTopFor(300, 112, 40, 844), G.popTopFor(100, 112, 64, 844)]));
 """
-        r = json.loads(subprocess.run(['node', '-'], input=js, capture_output=True, text=True, check=True).stdout)
+        r = json.loads(node_run(js).stdout)
         self.assertEqual(r, [178, 104, 104, 104, 304, 202])
         self.assertIn("popTopFor(mr.top, tb ? tb.top : -1, tb ? tb.height : 0, vh)", ADDON)
         k = ADDON.index('    function popLand(tab, n) {'); body = ADDON[k:ADDON.index('    function popCards(P, list0) {', k)]

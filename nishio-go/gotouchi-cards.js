@@ -1320,17 +1320,21 @@
     // なじみの 場所（運営者 2026-12-09「4地域の、おなじみの場所をリッチカードで追加」。tools/rich-cards.txt で 作る）
     'Meitetsu_3609_at_Nishio_Station_dot.png': 1,
     'Inariyama_Tea_Garden_Park_ac_1__dot.png': 1,
+    'Konren-Ji_Temple_Mida-Do_Kira-cho_Nishio_2015_dot.png': 1,
+    'Hazu-jinja_Nishio_torii_dot.png': 1,
   };
   // まちの 版の プレミアム（店主 2026-12-08「岡崎、安城、碧南にもプレミアムの絵を追加して」）。絵は <版>-go/premium/。
   // もとの 写真（Wikimedia Commons）を 四角に 切って 整えた もの。碧南は もとの 写真を まだ 取れて いない（docs/edition-cards.md）
   const PREMIUM_ED = {
     okazaki: { 'Keep_tower_of_Okazaki_Castle_dot.png': 1, 'okazaki-fca8ceb98b8cffadafb7.webp': 1, 'okazaki-bdab2f31996f565efb72.webp': 1, 'okazaki-f73ba8e40f644c0c7f61.webp': 1,
       'commons-59353439_dot.webp': 1, 'Okazaki_Kagoda_Park_2020_10_ac_2_dot.png': 1, 'Okazaki_Shououji_1_dot.png': 1 },
-    anjo: { 'Den_park3_dot.png': 1, 'Mikawa-Anjo_Station_dot.png': 1, 'Anjo-Jozanen-2_dot.png': 1, 'Norazunomori_jinja_2nd_torii_ac_dot.png': 1, 'SHIN_ANJO_STATION_south_entrance_dot.png': 1 },
+    anjo: { 'Den_park3_dot.png': 1, 'Mikawa-Anjo_Station_dot.png': 1, 'Anjo-Jozanen-2_dot.png': 1, 'Norazunomori_jinja_2nd_torii_ac_dot.png': 1, 'SHIN_ANJO_STATION_south_entrance_dot.png': 1,
+      'Anjo-Denpark-1_dot.png': 1, 'Anjo-Jozanen-1_dot.png': 1, 'Anforet_2021-04_ac_dot.png': 1, 'Anjo-Tanabata-Matsuri-2023-1_dot.png': 1, 'Ruins_of_anjo_castle_dot.png': 1, 'Ferris_wheel_in_Horiuchi_Park_dot.png': 1, 'Anjo_Park_ac_dot.png': 1 },
     // 碧南：なじみの 名所を ふやす（運営者 2026-12-08「もっと有名なところをリッチカードを追加」）
     hekinan: { 'Hekinan_Seaside_Aquarium_250729_dot.png': 1, 'Kokonoe_Mirin_Head_Office_dot.png': 1, 'Hekinan_City_Akashi_Park_dot.png': 1, 'Hekinan-Rinkai-park-004_dot.png': 1, 'Hekinan_City_Tatsukichi_Fujii_Museum_of_Contemporary_Art_01_dot.png': 1,
       'MT-Hekinan_Station-Building_7-1_dot.png': 1, 'Aoipark1_dot.png': 1,
-      'Former_Ohama_Police_Station_2020_ac_1_dot.png': 1, 'Hekinan_City_Hall_2023_12_ac_1_dot.png': 1, 'Ohama_Shojo_in_ac_1_dot.png': 1, 'Shiki_Bishamonten_ac_1_dot.png': 1, 'Rinsen_ji_Hekinan_006_dot.png': 1 },
+      'Former_Ohama_Police_Station_2020_ac_1_dot.png': 1, 'Hekinan_City_Hall_2023_12_ac_1_dot.png': 1, 'Ohama_Shojo_in_ac_1_dot.png': 1, 'Shiki_Bishamonten_ac_1_dot.png': 1, 'Rinsen_ji_Hekinan_006_dot.png': 1,
+      'HEKINAN_SEA_SIDE_AQUARIUM_dot.png': 1, 'Hekinan-Rinkai-park-001_dot.png': 1, 'HEKINAN_CITY_TATSUKICHI_FUJII_MUSEUM_OF_CONTEMPORARY_ART_dot.png': 1 },
   };
   const premiumOf = c => !!(c && (ED.id ? PREMIUM_ED[ED.id] || {} : PREMIUM)[c.file]);
   const premiumSrc = c => ED.dir + 'premium/' + c.file.replace(/\.[^.]+$/, '').replace(/[^A-Za-z0-9]+/g, '_') + '.jpg';

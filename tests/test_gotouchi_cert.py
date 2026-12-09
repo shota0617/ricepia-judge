@@ -13,9 +13,19 @@ const localStorage = { getItem: () => %s, setItem() {} }, requestAnimationFrame 
 '''
 
 
+def node_run(code):
+    # gotouchi-cards.js が 大きく なり、node -e の 引数の 上限（128KB）に 当たる ことが ある ので、ファイルに 書いて 読ませる（中身と 確かめる ことは 同じ）
+    import os, tempfile
+    fd, tmp = tempfile.mkstemp(suffix='.js')
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8') as fh:
+            fh.write(code)
+        return subprocess.run(['node', tmp], capture_output=True, text=True, check=True)
+    finally:
+        os.unlink(tmp)
 def run(expr, saved='null'):
     code = STUB % json.dumps(saved) + ADDON + '\nconst G = window.nishioGotouchiCards;\nconsole.log(JSON.stringify(%s));' % expr
-    return json.loads(subprocess.run(['node', '-'], input=code, capture_output=True, text=True, check=True).stdout)
+    return json.loads(node_run(code).stdout)
 
 
 class Cert(unittest.TestCase):

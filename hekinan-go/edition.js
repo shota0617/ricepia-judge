@@ -2,8 +2,8 @@
 window.NSG_EDITION = Object.freeze({
   id: 'hekinan',
   shops: false,
-  // 碧南駅の到着半径の外、駅の西がわから始める。
-  center: [34.87345, 136.98475],
+  // 碧南駅の到着半径（40+34=74m）の外、駅の西がわから始める。前の地点は57.8mで無操作でも到着した。
+  center: [34.8733, 136.9844],
   region: window.NISHIO_REGION.cities.find(city => city.id === 'hekinan'),
 });
 

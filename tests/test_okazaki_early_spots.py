@@ -7,7 +7,7 @@ import json, math, pathlib, subprocess, textwrap
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SPOTS = json.loads((ROOT / 'okazaki-go' / 'spots.json').read_text(encoding='utf-8'))['spots']
-START = (34.95564, 137.15839)   # okazaki-go/edition.js の center
+START = (34.955194, 137.158388)   # okazaki-go/edition.js の center
 NEW = ['龍城神社', '三河武士のやかた家康館', '菅生神社', 'まるや八丁味噌', '龍海院', '桜城橋', '籠田公園', '徳川家康公像', '松應寺']
 
 

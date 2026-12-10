@@ -21,6 +21,7 @@
   ],
   "redirects": [
     { "source": "/", "has": [{ "type": "host", "value": "go.ricepia.jp" }], "destination": "/nishio-go.html", "permanent": false },
-    { "source": "/nishio-go.html", "has": [{ "type": "host", "value": "ricepia-judge.vercel.app" }], "destination": "https://go.ricepia.jp/nishio-go.html", "permanent": true }
+    { "source": "/nishio-go.html", "has": [{ "type": "host", "value": "ricepia-judge.vercel.app" }], "destination": "https://go.ricepia.jp/nishio-go.html", "permanent": true },
+    { "source": "/drivethru.html", "has": [{ "type": "host", "value": "go.ricepia.jp" }], "destination": "https://ricepia.jp/drivethru/", "permanent": true }
   ]
 }

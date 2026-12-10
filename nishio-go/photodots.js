@@ -363,6 +363,14 @@
   if (grid && !document.getElementById('photoDots')) {
     fetch('nishio-go/photodots.json').then(r => (r.ok ? r.json() : null)).then(list => {
       if (!Array.isArray(list) || !list.length) return;
+      // きろくは隠れたまま始まるのに、起動時に全件（2,500枚超）ぶんの figure/img/figcaption を
+      // 作っていた。きろくを開いてドット絵帳に近づいたとき初めて1回だけ作る（2026-12-10）。
+      // 「開いた瞬間」にしないのは、レベルのボタンが開いてすぐバッジへ飛ぶため
+      // （上に写真ドット帳が差し込まれると着地がずれる）。見た目・並び・枚数は従来どおり
+      let built = false;
+      const buildOnce = () => {
+      if (built) return;
+      built = true;
       const h = document.createElement('h3');
       h.id = 'photoDots';
       h.textContent = '📷 写真ドット ';
@@ -378,15 +386,25 @@
         if (!it || !it.file) continue;
         const fig = document.createElement('figure');
         const img = document.createElement('img');
-        loadLight(img, it.file);
         img.alt = it.name || '';
-        img.width = 96; img.height = 96; img.loading = 'lazy';
+        img.width = 96; img.height = 96; img.loading = 'lazy'; img.decoding = 'async';
+        loadLight(img, it.file);   // src は lazy/async のあと（先だと読み込みが始まってしまう）
         const cap = document.createElement('figcaption');
         cap.textContent = it.name || it.caption || '';
         fig.appendChild(img); fig.appendChild(cap);
         box.appendChild(fig);
       }
       grid.after(h, note, box);
+      };
+      const panel = document.getElementById('panel-log');
+      if (typeof IntersectionObserver === 'function' && panel) {
+        const io = new IntersectionObserver(entries => {
+          if (!entries.some(e => e.isIntersecting)) return;
+          io.disconnect();
+          buildOnce();
+        }, { root: panel, rootMargin: '800px' });
+        io.observe(grid);
+      } else buildOnce();   // 古い端末は従来どおりすぐ作る
     }).catch(() => { /* 読めなければ何もしない */ });
   }
 

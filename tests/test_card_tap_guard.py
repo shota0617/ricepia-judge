@@ -74,14 +74,14 @@ def test_a_tap_inside_the_big_card_takes_the_big_card_not_a_mark_under_it():
 
 
 def test_a_card_tap_does_not_open_the_spot_window():
-    m = re.search(r"const h = ([^\n]*)fieldHit\(x, y\);", PX)
-    assert m and 'nsgCardTapped(e.clientX, e.clientY) ? null :' in m.group(1)
+    m = re.search(r"const cardTap = ([^\n]*);\n  const h = fieldHit\(x, y\);\n  if \(h && !cardTap\) \{", PX)
+    assert m and 'window.nsgCardTapped(e.clientX, e.clientY)' in m.group(1)
     mn = (ROOT / 'nishio-go' / 'min' / 'pixel.js').read_text(encoding='utf-8')
-    assert 'nsgCardTapped(e.clientX, e.clientY) ? null :' in mn or 'nsgCardTapped(e.clientX,e.clientY)?null:' in mn
+    assert 'if (h && !cardTap)' in mn or 'if(h&&!cardTap)' in mn
 
 
 def test_done_card_tap_does_not_open_window_behind():
     # 札ごしの タップで 下の 名所・人の 窓を 開かない（札の うしろで 窓が 開いて いた。確かめ 2回中 2回）
-    m = re.search(r"const h = ([^\n]*)fieldHit\(x, y\);", PX)
-    assert m and m.group(1).startswith('window.nsgCardCover && window.nsgCardCover(e.clientX, e.clientY) ? null :')
+    m = re.search(r"const cardTap = ([^\n]*);\n  const h = fieldHit", PX)
+    assert m and 'window.nsgCardCover(e.clientX, e.clientY)' in m.group(1)
     assert "window.nsgCardCover = (x, y) => !tapAllowed(true, false, doneRect(), x, y);" in JS

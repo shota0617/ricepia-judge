@@ -82,10 +82,32 @@
       toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
     },
     popupHtml(spot) {
-      // ページ内の固定データも HTML に直接連結しない。
-      const name = document.createElement('strong');
+      // ページ内の固定データも HTML に直接連結しない（現行方針どおり textContent で組み立てる）。
+      // 名前＋説明（desc）＋出典リンクを、西尾の窓と同じ .popup の形で出す（2026-12-10 第2周 H2-2）。
+      // desc・src が無い spot では、ある要素だけ出す（名前だけの現行表示に倒れる）。
+      const wrap = document.createElement('div');
+      wrap.className = 'popup';
+      const name = document.createElement('h4');
       name.textContent = spot.name;
-      return name.outerHTML;
+      wrap.appendChild(name);
+      if (spot.desc) {
+        const p = document.createElement('p');
+        p.textContent = spot.desc;
+        wrap.appendChild(p);
+      }
+      if (spot.src && spot.src.startsWith('https://')) {
+        try {
+          const p = document.createElement('p');
+          const a = document.createElement('a');
+          a.href = spot.src;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.textContent = '出典：' + new URL(spot.src).hostname;
+          p.appendChild(a);
+          wrap.appendChild(p);
+        } catch { /* URL として読めない src はリンクにしない */ }
+      }
+      return wrap.outerHTML;
     },
     checkinSpot(id) {
       const spot = state.guide;
@@ -125,17 +147,38 @@
 
   destination.addEventListener('change', () => selectGoal(destination.value));
   destination.disabled = true;
-  fetch('hekinan-go/spots.json')
-    .then(response => {
-      if (!response.ok) throw new Error('spots.json');
-      return response.json();
-    })
-    .then(data => {
-      spots = data.spots.map(spot => ({
-        ...spot, id: 'f-' + spot.id, kind: 'spot', area: 'hekinan', featured: true,
-      }));
-      for (const spot of spots) destination.add(new Option(spot.name, spot.id));
-      selectGoal('f-hekinan-station');
-    })
-    .catch(() => { status.textContent = LINES.failed; });
+  // 安城版と同じ静かな再試行（2026-12-10 第2周 H2-6）：1回失敗した・応答が来ないだけで
+  // 行き先を失わないよう、6秒で打ち切って間隔を空け、合計3回まで静かに取り直す。
+  // 取り直しの間は読み込み文のままで、新しい文字やボタンは出さない。全部だめなときだけ今までの失敗文
+  let spotsDone = false;
+  function loadSpots(attempt) {
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctrl && setTimeout(() => ctrl.abort(), 6000);
+    const opts = {};
+    if (ctrl) opts.signal = ctrl.signal;
+    if (attempt) opts.cache = 'reload';   // 壊れたキャッシュを掴み続けない
+    fetch('hekinan-go/spots.json', opts)
+      .then(response => {
+        if (!response.ok) throw new Error('spots.json');
+        return response.json();
+      })
+      .then(data => {
+        clearTimeout(timer);
+        if (!data || !Array.isArray(data.spots) || !data.spots.length) throw new Error('spots.json');
+        if (spotsDone) return;   // 成功処理は1回だけ（行き先を二重に足さない）
+        spotsDone = true;
+        spots = data.spots.map(spot => ({
+          ...spot, id: 'f-' + spot.id, kind: 'spot', area: 'hekinan', featured: true,
+        }));
+        for (const spot of spots) destination.add(new Option(spot.name, spot.id));
+        selectGoal('f-hekinan-station');
+      })
+      .catch(() => {
+        clearTimeout(timer);
+        if (spotsDone) return;
+        if (attempt < 2) setTimeout(() => loadSpots(attempt + 1), attempt ? 2400 : 800);
+        else status.textContent = LINES.failed;
+      });
+  }
+  loadSpots(0);
 })();

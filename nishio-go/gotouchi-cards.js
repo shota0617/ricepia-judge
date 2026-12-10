@@ -188,7 +188,7 @@
   function cardBackFields(card, day) {
     const rows = [
       ['名　所', card.name],
-      ['所在地', '愛知県西尾市' + (card.area ? '（' + card.area + '）' : '')],
+      ['所在地', '愛知県' + ED.city + '市' + (card.area ? '（' + card.area + '）' : '')],
       ['テーマ', THEME_OF[card.theme].label],
       ['ひとこと', card.caption || card.subject || ''],
     ];
@@ -814,7 +814,7 @@
     const scale = d < 1 ? 2.6 - 1.6 * d * d : 1 + 0.22 * Math.exp(-6 * (t - 0.45)) * Math.cos((t - 0.45) * 26);
     return { scale, drop: (1 - d) * (1 - d), flash: Math.max(0, 1 - t / 0.35), ring: t, ring2: Math.max(0, (t - 0.2) / 0.8), rays: t < 0.75 ? 1 - t / 0.75 : 0, alpha: 1 - t };
   }
-  window.nishioGotouchiCards = { cardTapped, TAP_SAME_MS, TAP_SAME_PX, tapPick, TAP_MIN, TAP_PAD, boxesHit, SPOT_GAP, placeBook, riceTopBox, giftPick, GIFT_MOVE, editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, EKI, EKI_ALL, EKI_M, ekiOf, ekiView, ekiCrossed, ekiCertView, touchBox, markBox, touching, TOUCH_STEP, spreadPiles, SPREAD_NEAR, SPREAD_FAR, SPREAD_START, SPREAD_W, SPREAD_H, NISHIO_START, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
+  window.nishioGotouchiCards = { cardTapped, TAP_SAME_MS, TAP_SAME_PX, tapPick, TAP_MIN, TAP_PAD, boxesHit, SPOT_GAP, placeBook, riceTopBox, giftPick, GIFT_MOVE, editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, readFaceHTML, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, EKI, EKI_ALL, EKI_M, ekiOf, ekiView, ekiCrossed, ekiCertView, touchBox, markBox, touching, TOUCH_STEP, spreadPiles, SPREAD_NEAR, SPREAD_FAR, SPREAD_START, SPREAD_W, SPREAD_H, NISHIO_START, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
 
   /* ===== 記録（この端末だけ） ===== */
   const KEY = ED.key;
@@ -1348,6 +1348,9 @@
 #gcDex .gd-credit{flex:1 0 100%;margin:0;font-size:.68rem;line-height:1.5;color:#5a5340;text-align:center;overflow-wrap:anywhere;max-width:100%}
 #gcDex .gd-credit a{color:#1d5fb8}
 #gcDex .gd-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;position:sticky;bottom:-18px;width:100%;padding:8px 0 18px;margin-bottom:-18px;background:#f4f1e6}
+#gcDex .gd-read{flex:0 1 300px;width:100%;max-width:300px;background:#fffdf4;border:1px solid #ddd5ba;border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.75;color:#33302a;text-align:left}
+#gcDex .gd-read .gd-read-name{font-weight:700;margin-bottom:2px}
+#gcDex .gd-read p{margin:2px 0}
 #gcDex button.gd-btn{border:2px solid #0d2b5c;background:#fff;color:#0d2b5c;border-radius:999px;padding:6px 14px;font:inherit;font-size:.85rem;cursor:pointer;min-height:40px}
 #gcDex button.gd-btn.on{background:#0d2b5c;color:#fff}
 #gcDex footer{padding:8px 16px 14px;border-top:1px solid #ddd5ba;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.8rem;color:#6a6250}
@@ -1525,6 +1528,17 @@
     if (!k.ok) return '';
     return `<p class="gd-credit">${esc(k.text)}${k.href ? ` <a href="${esc(k.href)}" target="_blank" rel="noopener noreferrer">もとの 写真</a>` : ''}<br/>ドット絵に 加工${k.sa ? '（ドット絵も 同じ ライセンス）' : ''}・<a href="${esc(CREDIT_PAGE)}" target="_blank" rel="noopener">写真の 一覧</a></p>`;
   }
+  // アルバム詳細で裏を見ているときだけ、カードの下に出す「読む面」（2026-12-10 第2周）。
+  // カード裏の様式は変えず、既にある文（みどころ＝desc優先・無ければcaption、まめちしき＝subject）を
+  // 読める大きさ（15px）でそのまま置く。新規の文は作らない。表向き・未収集では出さない。
+  function readFaceHTML(c) {
+    const midokoro = c.desc || c.caption || '';
+    const mame = c.subject || '';
+    if (!midokoro && !mame) return '';
+    return `<div class="gd-read"><div class="gd-read-name">${esc(c.name || '')}</div>`
+      + (midokoro ? `<p>${esc(midokoro)}</p>` : '')
+      + (mame ? `<p>${esc(mame)}</p>` : '') + '</div>';
+  }
   function cardBackHTML(c) {
     const rows = cardBackFields(c, when[c.file]).map(([k, v]) => `<div><span class="k">${esc(k)}</span>${esc(v)}</div>`).join('');
     return `<div class="gc-card gc-back"><div class="gc-dtitle">CARD-DATA</div><div class="gc-rows">${rows}</div>
@@ -1606,7 +1620,8 @@
       det.innerHTML = `<button type="button" class="gd-face gd-flip"${has ? ' aria-label="カードを 裏がえす"' : ' disabled aria-label="まだ あつめて いない カード"'}>${has ? (detailBack ? cardBackHTML(c) : cardFrontHTML(c, false)) : cardFrontHTML(c, true)}</button>
         <div class="gd-actions"><button type="button" class="gd-btn gd-back">← もどる</button>
         ${has ? '<button type="button" class="gd-btn gd-flip">' + (detailBack ? '表を 見る' : '裏を 見る') + '</button>' : ''}
-        ${has ? creditHTML(c) : ''}</div>`;
+        ${has ? creditHTML(c) : ''}</div>
+        ${has && detailBack ? readFaceHTML(c) : ''}`;
     } else {
       det.hidden = true; grid.style.display = ''; themesEl.hidden = !cards || v.tab === 'book' || v.tab === 'eki';
       dex.classList.remove('gd-in-detail');

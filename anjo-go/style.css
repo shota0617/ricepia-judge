@@ -37,13 +37,22 @@ header.bar {
 
 #sheet {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) 44px;
   align-items: center;
+  row-gap: 0;   /* 📖ボタンと行き先を44pxにそろえた分、行間を詰めてシートの縦幅を変えない */
 }
 
 #destination {
-  min-height: 36px;
+  min-height: 44px;
   font-size: 16px;
+}
+
+#readGoal {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  font-size: 20px;
+  padding: 0;
 }
 
 #walkStatus {

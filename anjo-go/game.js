@@ -32,11 +32,13 @@
     return 12742000 * Math.asin(Math.min(1, Math.sqrt(h)));
   }
 
+  let readBtn = null;
   function selectGoal(id) {
     state.guide = spots.find(spot => spot.id === id) || null;
     destination.value = state.guide?.id ?? '';
     destination.disabled = !state.guide;
     status.textContent = state.guide ? LINES.goal(state.guide.name) : LINES.done;
+    if (readBtn) readBtn.disabled = !state.guide;   // 行き先が無いときは説明ボタンも押せない
   }
 
   const reach = 40;
@@ -82,10 +84,32 @@
       toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
     },
     popupHtml(spot) {
-      // ページ内の固定データも HTML に直接連結しない。
-      const name = document.createElement('strong');
+      // ページ内の固定データも HTML に直接連結しない（現行方針どおり textContent で組み立てる）。
+      // 名前＋説明（desc）＋出典リンクを、西尾の窓と同じ .popup の形で出す（2026-12-10 第2周 A2-1）。
+      // desc・src が無い spot では、ある要素だけ出す（名前だけの現行表示に倒れる）。
+      const wrap = document.createElement('div');
+      wrap.className = 'popup';
+      const name = document.createElement('h4');
       name.textContent = spot.name;
-      return name.outerHTML;
+      wrap.appendChild(name);
+      if (spot.desc) {
+        const p = document.createElement('p');
+        p.textContent = spot.desc;
+        wrap.appendChild(p);
+      }
+      if (spot.src && spot.src.startsWith('https://')) {
+        try {
+          const p = document.createElement('p');
+          const a = document.createElement('a');
+          a.href = spot.src;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.textContent = '出典：' + new URL(spot.src).hostname;
+          p.appendChild(a);
+          wrap.appendChild(p);
+        } catch { /* URL として読めない src はリンクにしない */ }
+      }
+      return wrap.outerHTML;
     },
     checkinSpot(id) {
       const spot = state.guide;
@@ -122,6 +146,21 @@
 
   destination.addEventListener('change', () => selectGoal(destination.value));
   destination.disabled = true;
+  // 行き先の説明を読むボタン（2026-12-10 第2周 A2-4）：押したときだけ #pxInfo を開く。
+  // 選んだだけ・着いただけでは絶対に開かない。行き先を変えても窓は開き直さない。
+  readBtn = document.createElement('button');
+  readBtn.type = 'button';
+  readBtn.id = 'readGoal';
+  readBtn.textContent = '📖';
+  readBtn.setAttribute?.('aria-label', '行き先の説明を読む');
+  readBtn.disabled = true;
+  destination.after?.(readBtn);
+  readBtn.addEventListener('click', () => {
+    const spot = state.guide;
+    if (!spot) return;
+    document.getElementById('pxInfoBody').innerHTML = window.nishioGo.popupHtml(spot);
+    document.getElementById('pxInfo').hidden = false;
+  });
   // 1回失敗した・応答が来ないだけで行き先を失わないよう、6秒で打ち切って間隔を空け、
   // 合計3回まで静かに取り直す（2026-12-10）。取り直しの間は読み込み文のままで、
   // 新しい文字やボタンは出さない。全部だめなときだけ今までの失敗文

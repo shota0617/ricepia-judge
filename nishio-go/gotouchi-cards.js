@@ -1478,6 +1478,17 @@
     'Nishio-Castle-2_dot.png': 1,
     'Koganezutsumi2_dot.png': 1,
     'Hazu-jinja_Nishio_haiden_dot.png': 1,
+    'Sakushima_Tsutsushima_Benzaiten_ac_1__dot.png': 1,
+    'Kaji_Island_dot.png': 1,
+    'Shobo-ji_Kira_bell_tower_ac_1__dot.png': 1,
+    'Tokuun-ji_Bentendo_ac_2__dot.png': 1,
+    'Ishikiko_dot.png': 1,
+    'Mikawa_Isshiki_Suwa-jinja_Shrine_ac_2__dot.png': 1,
+    'Mitsurugi-hachimangu_ac_1__dot.png': 1,
+    'Sansuitei-Fall-002_dot.png': 1,
+    'Oki_Island_Aichi_s2_dot.png': 1,
+    'Lighthouse_of_Oki_Island_Aichi__dot.png': 1,
+    'Nishio_City_Library_Omocha-kan_2022-01_ac_dot.png': 1,
   };
   // まちの 版の プレミアム（店主 2026-12-08「岡崎、安城、碧南にもプレミアムの絵を追加して」）。絵は <版>-go/premium/。
   // もとの 写真（Wikimedia Commons）を 四角に 切って 整えた もの。碧南は もとの 写真を まだ 取れて いない（docs/edition-cards.md）

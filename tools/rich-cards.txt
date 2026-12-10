@@ -193,3 +193,51 @@
 カード Hazu-jinja_Nishio_haiden_dot.png    # 幡頭神社 拝殿
   写真 Hazu-jinja_(Nishio),_haiden.jpg
   切る 左 215 上 0 幅 850
+
+# 店主 2026-12-10「リッチカードを どんどん 追加して。」（2回め）
+
+まち 西尾
+
+カード Sakushima_Tsutsushima_Benzaiten_ac_1__dot.png    # 佐久島 筒島弁財天
+  写真 Sakushima_Tsutsushima_Benzaiten_ac_(1).jpg
+  切る 左 180 上 0 幅 851
+
+カード Kaji_Island_dot.png    # 梶島
+  写真 Kaji_Island.JPG
+  切る 左 200 上 0 幅 808
+
+カード Shobo-ji_Kira_bell_tower_ac_1__dot.png    # 正法寺の 鐘楼
+  写真 Shobo-ji_Kira_bell_tower_ac_(1).jpg
+  切る 左 213 上 0 幅 853
+
+カード Tokuun-ji_Bentendo_ac_2__dot.png    # 徳雲寺 弁天堂
+  写真 Tokuun-ji_Bentendo_ac_(2).jpg
+  切る 左 80 上 0 幅 960
+
+カード Ishikiko_dot.png    # 一色港 佐久島行き 船のりば
+  写真 Ishikiko.jpg
+  切る 左 367 上 0 幅 913
+
+カード Mikawa_Isshiki_Suwa-jinja_Shrine_ac_2__dot.png    # 三河一色 諏訪神社 拝殿
+  写真 Mikawa_Isshiki_Suwa-jinja_Shrine_ac_(2).jpg
+  切る 左 300 上 0 幅 851
+
+カード Mitsurugi-hachimangu_ac_1__dot.png    # 御剱八幡宮
+  写真 Mitsurugi-hachimangu_ac_(1).jpg
+  切る 左 215 上 0 幅 851
+
+カード Sansuitei-Fall-002_dot.png    # 三水亭の 庭の 滝
+  写真 Sansuitei-Fall-002.jpg
+  切る 左 100 上 0 幅 964
+
+カード Oki_Island_Aichi_s2_dot.png    # 沖島
+  写真 Oki_Island_(Aichi)_s2.JPG
+  切る 左 175 上 0 幅 853
+
+カード Lighthouse_of_Oki_Island_Aichi__dot.png    # 沖島灯台
+  写真 Lighthouse_of_Oki_Island_(Aichi).JPG
+  切る 左 320 上 0 幅 960
+
+カード Nishio_City_Library_Omocha-kan_2022-01_ac_dot.png    # おもちゃ館
+  写真 Nishio_City_Library_Omocha-kan_2022-01_ac.jpg
+  切る 左 115 上 0 幅 851

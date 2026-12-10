@@ -192,7 +192,11 @@ def render(c, photo_path):
     im = ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(c['color'])).enhance(c['contrast'])
     path = out_path(c)
     path.parent.mkdir(parents=True, exist_ok=True)
-    im.save(path, quality=84, optimize=True, progressive=True)
+    # 重すぎない 絵に する（tests/test_gotouchi_premium.py：400KB 未満）。細かい 絵（桜 など）は 質を 少しずつ 下げる
+    for q in (84, 80, 76, 72, 68):
+        im.save(path, quality=q, optimize=True, progressive=True)
+        if path.stat().st_size < 380_000:
+            break
     return path
 
 

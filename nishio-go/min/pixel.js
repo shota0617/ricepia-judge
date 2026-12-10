@@ -7426,15 +7426,17 @@ function tapDemoTick() {
 
 
   if (ok && typeof holdS === 'object' && holdS.on) { tapDemo.at = now; tapDemoHide(); return; }
-  if (!ok) { tapDemo.noSp = 0; tapDemoHide(); return; }
+  if (!ok) tapDemo.noSp = 0;
+  if (!ok) { tapDemoHide(); return; }
   mkEls();
+  tapDemo.noSp = tapDemo.noSp || now;
   const sp = tapDemoSpot(path, first);
-  tapDemo.noSp = sp ? 0 : tapDemo.noSp || now;
   tapDemo.sp = sp ? { x: sp.q.x, y: sp.q.y } : null;
   if (tapDemo.sp && first) { const H = sp.big ? DEMO_HAND1 : DEMO_HAND; Object.assign(tapDemo.sp, { hand: H.h + H.move + H.pad, hw: H.w, dn: !!sp.up }); }
   if (!sp) demoLeadAim(path);
   if (!sp) { if (!tapDemo.el.hidden) tapDemo.el.hidden = true; }
   else {
+    tapDemo.noSp = 0;
     const q = sp.q;
     tapDemo.el.style.left = Math.round(q.x) + 'px'; tapDemo.el.style.top = Math.round(q.y) + 'px';
     if (tapDemo.el.classList.contains('wb')) tapDemo.el.classList.remove('wb');
@@ -11830,8 +11832,8 @@ cv.addEventListener('click', e => {
   if (G.demo && rp.x !== null && !driving && howtoEl.hidden && Math.hypot(x - (cv.width / 2 + heroScr.x), y - (fieldCy + heroScr.y)) < T * 0.8 && tsunTap(performance.now())) { demoMissTap(); return; }
   const h = fieldHit(x, y);
   if (h) {
+    if (h.npc) openNpc(h.npc, true);
     if (h.npc) {
-      openNpc(h.npc, true);
 
       const gg = G.guide, pe = mzRt.path && mzRt.path.length > 1 ? mzRt.path[mzRt.path.length - 1] : null;
       if (G.demo && gg && gg.kind === 'npc' && gg.id === h.npc.id && pe && mzRt.gid === gg.id && G.dist(G.me, gg) > G.guideRadius(gg)) tapWalk(pe[0] * MZ_K + 1, pe[1] * MZ_K + 1);

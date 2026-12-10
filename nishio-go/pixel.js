@@ -7426,15 +7426,17 @@ function tapDemoTick() {
   // 押して ころがして いる 間 は 手本を 出さない（自分で 遊んで 分かった 2026-12-07：傾きの 許可を まだ 聞いて いない 端末では、押しっぱなしで 転がして いる 間も「タップ！」が 指の そばに 出つづけた。
   // もう 動かせて いる 人に「タップ！」は いらない）。指を はなして 止まれば これまでどおり 出る（許可を 聞く 前の 手本は そのまま）。typeof：tapDemoTick だけを 取りだす テストでも 止まらない
   if (ok && typeof holdS === 'object' && holdS.on) { tapDemo.at = now; tapDemoHide(); return; }
-  if (!ok) { tapDemo.noSp = 0; tapDemoHide(); return; }
+  if (!ok) tapDemo.noSp = 0;
+  if (!ok) { tapDemoHide(); return; }
   mkEls();
-  const sp = tapDemoSpot(path, first);
-  tapDemo.noSp = sp ? 0 : tapDemo.noSp || now;   // 手本を 出したい のに 置き場が 無い まま の 始まり（mzArriveTick：ゴールの 人の 目の前で 止まった まま に しない）   // 道しるべの 3マス先（ゴールが 近ければ ゴールの マス。窓が 開く 所・地図に 収まらない 所は よける）
+  tapDemo.noSp = tapDemo.noSp || now;   // 手本を 出したい のに 置き場が 無い まま の 始まり（置き場が 見つかれば 下で 0 に もどす。mzArriveTick：ゴールの 人の 目の前で 止まった まま に しない）
+  const sp = tapDemoSpot(path, first);   // 道しるべの 3マス先（ゴールが 近ければ ゴールの マス。窓が 開く 所・地図に 収まらない 所は よける）
   tapDemo.sp = sp ? { x: sp.q.x, y: sp.q.y } : null;
   if (tapDemo.sp && first) { const H = sp.big ? DEMO_HAND1 : DEMO_HAND; Object.assign(tapDemo.sp, { hand: H.h + H.move + H.pad, hw: H.w, dn: !!sp.up }); }   // サイクル209 の 直し：最初の 手本の 手の 絵の 四角（demoTapWalk の 助けの はんい）   // サイクル206：いま 指して いる 所（さわって 消える ときに tapDemo.last へ。demoTapWalk）
   if (!sp) demoLeadAim(path);   // サイクル207：置き場が ない：地図を 道すじの 先へ 寄せて、次の 見回りで 見える 所を さがす
   if (!sp) { if (!tapDemo.el.hidden) tapDemo.el.hidden = true; }   // 安全に 置ける 所が ない：指の 手本は 出さない（次の 見回りで さがし直す）。下の ゆれる 📱 は 出す
   else {
+    tapDemo.noSp = 0;
     const q = sp.q;
     tapDemo.el.style.left = Math.round(q.x) + 'px'; tapDemo.el.style.top = Math.round(q.y) + 'px';
     if (tapDemo.el.classList.contains('wb')) tapDemo.el.classList.remove('wb');
@@ -11830,8 +11832,8 @@ cv.addEventListener('click', e => {
   if (G.demo && rp.x !== null && !driving && howtoEl.hidden && Math.hypot(x - (cv.width / 2 + heroScr.x), y - (fieldCy + heroScr.y)) < T * 0.8 && tsunTap(performance.now())) { demoMissTap(); return; }   // お米を つんつん（tsun.js）
   const h = fieldHit(x, y);
   if (h) {
+    if (h.npc) openNpc(h.npc, true);
     if (h.npc) {
-      openNpc(h.npc, true);
       // 2026-12-10 の 検証：遠い ゴールの 人を タップ しても 何も 起きなかった（7回）。ゴールの 人 なら、道すじの おわりの マスへ 歩く（着けば 話せる）
       const gg = G.guide, pe = mzRt.path && mzRt.path.length > 1 ? mzRt.path[mzRt.path.length - 1] : null;
       if (G.demo && gg && gg.kind === 'npc' && gg.id === h.npc.id && pe && mzRt.gid === gg.id && G.dist(G.me, gg) > G.guideRadius(gg)) tapWalk(pe[0] * MZ_K + 1, pe[1] * MZ_K + 1);

@@ -16,8 +16,8 @@ GM = (ROOT / 'nishio-go' / 'game.js').read_text(encoding='utf-8')
 
 
 def test_demo_remembers_when_it_has_no_place_to_point():
-    assert re.search(r"tapDemo\.noSp = sp \? 0 : tapDemo\.noSp \|\| now;", PX)
-    assert re.search(r"if \(!ok\) \{ tapDemo\.noSp = 0; tapDemoHide\(\); return; \}", PX)   # 出さない 間（窓・歩いて いる）は 数えない
+    assert re.search(r"\n  tapDemo\.noSp = tapDemo\.noSp \|\| now;[^\n]*\n  const sp = tapDemoSpot\(path, first\);", PX) and re.search(r"\n  else \{\n    tapDemo\.noSp = 0;\n", PX)
+    assert re.search(r"if \(!ok\) tapDemo\.noSp = 0;\n  if \(!ok\) \{ tapDemoHide\(\); return; \}", PX)   # 出さない 間（窓・歩いて いる）は 数えない
 
 
 def test_person_goal_one_step_away_without_demo_counts_as_route_end():
@@ -28,7 +28,7 @@ def test_person_goal_one_step_away_without_demo_counts_as_route_end():
 
 
 def test_tapping_the_far_goal_person_walks_to_the_route_end():
-    m = re.search(r"if \(h\.npc\) \{\n\s*openNpc\(h\.npc, true\);(.*?)\n    \}", PX, re.S)
+    m = re.search(r"if \(h\.npc\) openNpc\(h\.npc, true\);\n    if \(h\.npc\) \{(.*?)\n    \}", PX, re.S)
     assert m
     b = m.group(1)
     assert "gg.kind === 'npc' && gg.id === h.npc.id" in b and 'G.dist(G.me, gg) > G.guideRadius(gg)' in b

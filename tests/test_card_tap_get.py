@@ -45,13 +45,13 @@ def test_tap_between_two_marks_takes_the_nearer_one_and_bad_input_takes_nothing(
 
 
 def test_tap_listener_only_watches_and_skips_buttons_second_fingers_and_right_clicks():
-    i = JS.index('let tapBoxes = [], tapFile = \'\';')
+    i = JS.index('let tapBoxes = [], tapFile = ')
     body = JS[i:JS.index('window.nishioGotouchiCards.tapBoxes =', i)]
     assert "document.addEventListener('pointerdown'" in body and '{ capture: true, passive: true }' in body   # 見る だけ：タップの 流れ（お米が 動く・傾きの 許可）は 変えない
     assert 'preventDefault' not in body and 'stopPropagation' not in body
     assert "e.isPrimary === false || (e.pointerType === 'mouse' && e.button !== 0)" in body
     assert "t.closest('button,a,select,input,label,header,nav,[role=\"dialog\"]')" in body
-    assert 'if (f && !gotSet.has(f)) tapFile = f;' in body
+    assert 'if (f && !gotSet.has(f)) { tapFile = f;' in body
 
 
 def test_tapped_card_is_taken_in_the_next_frame_and_boxes_are_the_marks_on_screen():
@@ -61,3 +61,20 @@ def test_tapped_card_is_taken_in_the_next_frame_and_boxes_are_the_marks_on_scree
     assert JS.rindex('if (cx < -w || cx > cv.width + w || cy < -h || cy > cv.height + h) continue;', 0, k) > JS.rindex('for (const [, c, star] of marks)', 0, k)   # 画面の 外の 印は 入れない
     assert 'if (spot && !spot.hidden && spotFile && !gotSet.has(spotFile)) { const sr = spot.getBoundingClientRect();' in JS   # 大きな カードも
     assert JS.index('drawShows(P, T, kx, ky, r);') < JS.index('tapBoxes = tb;')   # 取った ときの 絵の 順は 変えない（tests/test_card_get_pop.py）
+
+
+def test_card_tap_does_not_open_the_world_map_through_the_edge_arrow():
+    # 店主 2026-12-10「せかいちずに 切りかわる 所も 直して」：カードが 縁の 矢印の そばに ある とき、カードを タップすると せかいちずに 切りかわり、カードが 画面から 消えた
+    r = _run("""({ same: G.cardTapped({ x: 100, y: 200, t: 1000 }, 104, 203, 1100), late: G.cardTapped({ x: 100, y: 200, t: 1000 }, 100, 200, 1000 + G.TAP_SAME_MS + 1),
+      far: G.cardTapped({ x: 100, y: 200, t: 1000 }, 100 + G.TAP_SAME_PX + 1, 200, 1100), none: G.cardTapped(null, 1, 1, 1), bad: G.cardTapped({ x: 1, y: 1, t: NaN }, 1, 1, 1),
+      before: G.cardTapped({ x: 1, y: 1, t: 500 }, 1, 1, 400), ms: G.TAP_SAME_MS, px: G.TAP_SAME_PX })""")
+    assert r['same'] is True
+    assert r['late'] is False and r['far'] is False and r['none'] is False and r['bad'] is False and r['before'] is False
+    assert 300 <= r['ms'] <= 1500 and 10 <= r['px'] <= 44
+    assert 'if (f && !gotSet.has(f)) { tapFile = f; tapAt = { x: e.clientX, y: e.clientY, t: performance.now() }; }' in JS
+    assert 'window.nsgCardTapped = (x, y) => cardTapped(tapAt, x, y, performance.now());' in JS
+    px = (ROOT / 'nishio-go' / 'pixel.js').read_text(encoding='utf-8')
+    # 矢印の 絵を ねらった タップ（カードで ない 所）は 前と 同じく せかいちずを 開く（運営者の 決めた うごき）
+    # 矢印の 絵 そのもの（まん中から 半径 pin[2]）の 上の タップは、カードが 重なって いても せかいちずを 開く。カードが 勝つ のは 矢印の まわりの 余白 だけ
+    assert 'if (inR(mzMap.arrow) && !arrowYields(px, py) && !(window.nsgCardTapped && window.nsgCardTapped(e.clientX, e.clientY) && !(pin && dPin <= pin[2]))) { if (!mzMap.tapped)' in px
+    assert px.count('mzGoalWorld(); return; }') >= 1

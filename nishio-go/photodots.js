@@ -453,6 +453,7 @@
           const im = imgFor(p);
           if (im.complete && im.naturalWidth) ready.push(p);
         }
+        if (window.nsgCardsOn) return;   // ご当地カードの 印が 出て いる 間は 写真を 出さない（同じ 絵が カードで 出る。山を ほぐした あと 置き場が ずれて 2つ 出て いた。店主 2026-12-10「順番に 改善して」）
         const pick = nearestPin(ready, roll.x, roll.y);
         if (!pick) return;
         const im = imgFor(pick);

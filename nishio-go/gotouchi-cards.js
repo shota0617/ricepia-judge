@@ -652,6 +652,24 @@
     const g = gap || 0;
     return a[0] < b[2] + g && a[2] > b[0] - g && a[1] < b[3] + g && a[3] > b[1] - g;
   }
+  // タップで 取る（店主 2026-12-10「ゲーム初心者が できるだけ 簡単に」「地元の カードが 簡単に ゲットできる」）：
+  // 画面に 見えて いる カード（小さな 印・大きな カード）を 指で タップしたら、お米が そこまで 行けなくても その 1枚を 取る。
+  // 四角は 画面の px [左, 上, 右, 下]。指で 押しやすい ように 44px に 足りない 辺は 広げ、まわりに TAP_PAD を 足す。重なる ときは まん中が 近い ほう
+  const TAP_MIN = 44, TAP_PAD = 6;
+  function tapPick(boxes, x, y) {
+    if (!Array.isArray(boxes) || typeof x !== 'number' || typeof y !== 'number' || !isFinite(x) || !isFinite(y)) return '';
+    let best = '', bd = Infinity;
+    for (const m of boxes) {
+      const b = m && m.box;
+      if (!m || !m.file || !Array.isArray(b) || b.length !== 4 || b.some(v => typeof v !== 'number' || !isFinite(v)) || b[2] <= b[0] || b[3] <= b[1]) continue;
+      const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+      const hw = Math.max(b[2] - b[0], TAP_MIN) / 2 + TAP_PAD, hh = Math.max(b[3] - b[1], TAP_MIN) / 2 + TAP_PAD;
+      if (Math.abs(x - cx) > hw || Math.abs(y - cy) > hh) continue;
+      const d = Math.hypot(x - cx, y - cy);
+      if (d < bd) { bd = d; best = m.file; }
+    }
+    return best;
+  }
   const touching = (box, x, y) => !!box && x >= box[0] && x <= box[2] && y >= box[1] && y <= box[3];
   function collectPick(hits, max, first) {
     const isFirst = typeof first === 'function' ? first : () => false;
@@ -790,7 +808,7 @@
     const scale = d < 1 ? 2.6 - 1.6 * d * d : 1 + 0.22 * Math.exp(-6 * (t - 0.45)) * Math.cos((t - 0.45) * 26);
     return { scale, drop: (1 - d) * (1 - d), flash: Math.max(0, 1 - t / 0.35), ring: t, ring2: Math.max(0, (t - 0.2) / 0.8), rays: t < 0.75 ? 1 - t / 0.75 : 0, alpha: 1 - t };
   }
-  window.nishioGotouchiCards = { boxesHit, SPOT_GAP, placeBook, riceTopBox, giftPick, GIFT_MOVE, editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, EKI, EKI_ALL, EKI_M, ekiOf, ekiView, ekiCrossed, ekiCertView, touchBox, markBox, touching, TOUCH_STEP, spreadPiles, SPREAD_NEAR, SPREAD_FAR, SPREAD_START, SPREAD_W, SPREAD_H, NISHIO_START, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
+  window.nishioGotouchiCards = { tapPick, TAP_MIN, TAP_PAD, boxesHit, SPOT_GAP, placeBook, riceTopBox, giftPick, GIFT_MOVE, editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, EKI, EKI_ALL, EKI_M, ekiOf, ekiView, ekiCrossed, ekiCertView, touchBox, markBox, touching, TOUCH_STEP, spreadPiles, SPREAD_NEAR, SPREAD_FAR, SPREAD_START, SPREAD_W, SPREAD_H, NISHIO_START, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
 
   /* ===== 記録（この端末だけ） ===== */
   const KEY = ED.key;
@@ -1154,6 +1172,17 @@
       if (t && t.closest && t.closest('button,a,select,input,label,header,nav,[role="dialog"]')) return;   // ボタン・帯・札は 数えない
       giftTouch = true;
     }, { capture: true, passive: true });
+    // タップで 取る：見えて いる カードの 上を 押したら、つぎの こまで その 1枚を 取る。見る だけ（passive）で、タップの 流れ（お米が 動く・傾きの 許可）は 変えない
+    let tapBoxes = [], tapFile = '';
+    document.addEventListener('pointerdown', e => {
+      if (e.isPrimary === false || (e.pointerType === 'mouse' && e.button !== 0)) return;   // 2本め の 指・右クリック は 数えない
+      const r = base.getBoundingClientRect(), t = e.target;
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;   // 地図の 外
+      if (t && t.closest && t.closest('button,a,select,input,label,header,nav,[role="dialog"]')) return;   // ボタン・帯・札は 数えない
+      const f = tapPick(tapBoxes, e.clientX, e.clientY);
+      if (f && !gotSet.has(f)) tapFile = f;
+    }, { capture: true, passive: true });
+    window.nishioGotouchiCards.tapBoxes = () => tapBoxes.map(m => ({ file: m.file, box: m.box.slice() }));
     // きょうの 3枚を 行き先に する（店主 2026-12-07「カード形式で ゲームに 配置する」）：まだの カードの 場所を 本体（game.js の todayGoal）へ 渡す。
     // 着いたら take で 取る（行き先の 着いた 範囲は カードを 取る 円より 広い ので、着いた のに 取れない ことが 無い ように）
     window.nishioGotouchiCards.todayTargets = () => {
@@ -1210,6 +1239,7 @@
         // きょうの 3枚は 枚数の 上限に 数えず、ほかの 印の 上に、少し 大きく 金の ふちで 描く
         const marks = near.filter(m => !m[2]).slice(0, MARK_MAX).concat(near.filter(m => m[2]));
         let touchHit = '';
+        const tb = [];   // この こまで 画面に 出した 印の 四角（タップで 取る 用）
         for (const [, c, star] of marks) {
           const im = imgFor(c.file);
           if (!im.complete || !im.naturalWidth) continue;
@@ -1220,6 +1250,7 @@
           if (!touchHit && touching(markBox(c.tile.x + c.dx, c.tile.y + c.dy, goal ? 2.6 : star ? 1.9 : 1.5), roll.x, roll.y)) touchHit = c.file;   // 印に お米が かさなった
           if (cx < -w || cx > cv.width + w || cy < -h || cy > cv.height + h) continue;
           const x0 = cx - w / 2, y0 = cy - h;
+          tb.push({ file: c.file, box: [r.left + x0 / kx, r.top + y0 / ky, r.left + (x0 + w) / kx, r.top + (y0 + h) / ky] });
           ctx.fillStyle = 'rgba(0,0,0,0.25)';
           ctx.fillRect(x0 + w * 0.05, y0 + h * 0.05, w, h);
           if (star) { const b = Math.max(2, w * 0.1); ctx.fillStyle = '#f5c81e'; ctx.fillRect(x0 - b, y0 - b, w + b * 2, h + b * 2); }
@@ -1235,6 +1266,9 @@
         drawHenshin(P);
         drawSpot(P, T, kx, ky, r);
         drawShows(P, T, kx, ky, r);
+        if (spot && !spot.hidden && spotFile && !gotSet.has(spotFile)) { const sr = spot.getBoundingClientRect(); if (sr.width > 0) tb.push({ file: spotFile, box: [sr.left, sr.top, sr.right, sr.bottom] }); }
+        tapBoxes = tb;
+        if (tapFile) { const f = tapFile; tapFile = ''; if (!gotSet.has(f)) collect(P, f); }   // タップした カードを 取る
         // さわったら すぐ 取る：大きく 出て いる カード、または 小さな 印に お米が かさなった とき
         const touchFile = spotBox && spot && !spot.hidden && spotFile && !gotSet.has(spotFile) && touching(spotBox, roll.x, roll.y) ? spotFile : touchHit;
         if (touchFile && (!touchAt || Math.hypot(roll.x - touchAt.x, roll.y - touchAt.y) >= TOUCH_STEP)) { touchAt = { x: roll.x, y: roll.y }; collect(P, touchFile); }

@@ -11831,8 +11831,8 @@ cv.addEventListener('click', e => {
   if (G.demo && rp.x !== null && !driving && howtoEl.hidden && nazoTap(x, y, performance.now())) return;   // なぞなぞの 札を タップ（nazonazo.js）
   if (G.demo && rp.x !== null && !driving && howtoEl.hidden && Math.hypot(x - (cv.width / 2 + heroScr.x), y - (fieldCy + heroScr.y)) < T * 0.8 && tsunTap(performance.now())) { demoMissTap(); return; }   // お米を つんつん（tsun.js）
   // カードを 取った タップでは 名所・人の 窓を 開かない（カードを 取って、そこへ 歩く だけ）。カードと 窓が 同時に 出て いた（2026-12-10 の 検証）
-  // カードを 取る タップ・「おさんぽ おわり」の 札ごしの タップ では、名所・人の 窓を 開かない（お米は 歩く）
-  const cardTap = !!((window.nsgCardCover && window.nsgCardCover(e.clientX, e.clientY)) || (window.nsgCardTapped && window.nsgCardTapped(e.clientX, e.clientY)));
+  // 「おさんぽ おわり」の 札ごしの タップ では、札の うしろで 名所・人の 窓を 開かない（お米は 歩く）。カードが 重なった 名所の タップは 前の まま（カードも 取れ、窓も 開く：通しテストの infoSecondTap・handHelpScope・infoRotate が 見て いる 動き）
+  const cardTap = !!(window.nsgCardCover && window.nsgCardCover(e.clientX, e.clientY));
   const h = fieldHit(x, y);
   if (h && !cardTap) {
     if (h.npc) openNpc(h.npc, true);

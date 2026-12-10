@@ -66,6 +66,8 @@
     moveTo(x, y) { this.path.push(this.pt(x, y)); },
     lineTo(x, y) { this.path.push(this.pt(x, y)); },
     closePath() {},
+    quadraticCurveTo(cx, cy, x, y) { this.path.push(this.pt(x, y)); },   // 曲線は 終わりの 点への 直線で 送る（特大の 絵の 下地の にじみ・米の 流れの 絵。ないと 止まって その こまが 送られない）
+    bezierCurveTo(c1x, c1y, c2x, c2y, x, y) { this.path.push(this.pt(x, y)); },
     ellipse(x, y, rx, ry, rot = 0, a0 = 0, a1 = Math.PI * 2) {   // だ円は 24角形で 送る（お米の 影。Codex の 指摘：ないと 止まって その こまが 送られない）
       const n = 24, c = Math.cos(rot), s = Math.sin(rot);
       for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n, ex = Math.cos(a) * rx, ey = Math.sin(a) * ry; this.path.push(this.pt(x + ex * c - ey * s, y + ex * s + ey * c)); }

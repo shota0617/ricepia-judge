@@ -1193,13 +1193,15 @@
     let tapBoxes = [], tapFile = '', tapAt = null;
     // いまの タップは カードを 取る タップ だったか（本体 pixel.js が 聞く）：カードの 上の タップで 縁の 矢印の「せかいちず」を 開かない（店主 2026-12-10「せかいちずに 切りかわる 所も 直して」）
     window.nsgCardTapped = (x, y) => cardTapped(tapAt, x, y, performance.now());
+    const doneRect = () => { const dn = document.getElementById('gcDone'), dr = dn && !dn.hidden ? dn.getBoundingClientRect() : null; return dr && dr.width > 0 ? [dr.left, dr.top, dr.right, dr.bottom] : null; };
+    // 「きょうの おさんぽ おわり」の 札の 四角の 中か（本体 pixel.js が 聞く）：札ごしの タップで 下の 名所・人の 窓を 開かない（お米は 歩く）
+    window.nsgCardCover = (x, y) => !tapAllowed(true, false, doneRect(), x, y);
     document.addEventListener('pointerdown', e => {
       if (e.isPrimary === false || (e.pointerType === 'mouse' && e.button !== 0)) return;   // 2本め の 指・右クリック は 数えない
       const r = base.getBoundingClientRect(), t = e.target;
       if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;   // 地図の 外
       if (t && t.closest && t.closest('button,a,select,input,label,header,nav,[role="dialog"]')) return;   // ボタン・帯・札は 数えない
-      const dn = document.getElementById('gcDone'), dr = dn && !dn.hidden ? dn.getBoundingClientRect() : null;
-      if (!tapAllowed(t === base, !!(window.nishioPixel && window.nishioPixel.worldMode), dr && dr.width > 0 ? [dr.left, dr.top, dr.right, dr.bottom] : null, e.clientX, e.clientY)) return;   // 地図 そのもの を 押した とき だけ
+      if (!tapAllowed(t === base, !!(window.nishioPixel && window.nishioPixel.worldMode), doneRect(), e.clientX, e.clientY)) return;   // 地図 そのもの を 押した とき だけ
       const f = tapPick(tapBoxes, e.clientX, e.clientY);
       if (f && !gotSet.has(f)) { tapFile = f; tapAt = { x: e.clientX, y: e.clientY, t: performance.now() }; }
     }, { capture: true, passive: true });

@@ -644,6 +644,14 @@
   }
   // 小さな 印（はば wt マス・高さ は その 1.32倍。下の まん中 が 置き場）
   const markBox = (ax, ay, wt) => [ax - 0.5 - wt / 2 - TOUCH_RICE, ay - 0.5 - wt * 1.32 - TOUCH_RICE, ax - 0.5 + wt / 2 + TOUCH_RICE, ay - 0.5 + TOUCH_RICE];
+  // 大きな カードが ボタン（傾きの ボタン など）に 重なるか。四角は [左, 上, 右, 下]。数で ない・つぶれた 四角は 重ならない あつかい
+  const SPOT_GAP = 6;
+  function boxesHit(a, b, gap) {
+    if (!a || !b || a.concat(b).some(v => typeof v !== 'number' || !isFinite(v))) return false;
+    if (a[2] <= a[0] || a[3] <= a[1] || b[2] <= b[0] || b[3] <= b[1]) return false;
+    const g = gap || 0;
+    return a[0] < b[2] + g && a[2] > b[0] - g && a[1] < b[3] + g && a[3] > b[1] - g;
+  }
   const touching = (box, x, y) => !!box && x >= box[0] && x <= box[2] && y >= box[1] && y <= box[3];
   function collectPick(hits, max, first) {
     const isFirst = typeof first === 'function' ? first : () => false;
@@ -782,7 +790,7 @@
     const scale = d < 1 ? 2.6 - 1.6 * d * d : 1 + 0.22 * Math.exp(-6 * (t - 0.45)) * Math.cos((t - 0.45) * 26);
     return { scale, drop: (1 - d) * (1 - d), flash: Math.max(0, 1 - t / 0.35), ring: t, ring2: Math.max(0, (t - 0.2) / 0.8), rays: t < 0.75 ? 1 - t / 0.75 : 0, alpha: 1 - t };
   }
-  window.nishioGotouchiCards = { placeBook, riceTopBox, giftPick, GIFT_MOVE, editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, EKI, EKI_ALL, EKI_M, ekiOf, ekiView, ekiCrossed, ekiCertView, touchBox, markBox, touching, TOUCH_STEP, spreadPiles, SPREAD_NEAR, SPREAD_FAR, SPREAD_START, SPREAD_W, SPREAD_H, NISHIO_START, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
+  window.nishioGotouchiCards = { boxesHit, SPOT_GAP, placeBook, riceTopBox, giftPick, GIFT_MOVE, editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, EKI, EKI_ALL, EKI_M, ekiOf, ekiView, ekiCrossed, ekiCertView, touchBox, markBox, touching, TOUCH_STEP, spreadPiles, SPREAD_NEAR, SPREAD_FAR, SPREAD_START, SPREAD_W, SPREAD_H, NISHIO_START, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
 
   /* ===== 記録（この端末だけ） ===== */
   const KEY = ED.key;
@@ -829,7 +837,8 @@
   /* ===== 地図への カードの印と、米粒への 追加パーツ（重ね描き） ===== */
   const COLLECT_R2 = 1.7 * 1.7;   // カードの マスから この 距離（マス）まで 来たら 収集
   const MARK_TILES = 26;          // カードの印を 出すのは この 距離（マス）まで
-  const MARK_MAX = 10;            // 同時に 出す 印は 近い順に この 枚数まで（地図を 覆わない）
+  const MARK_MAX = 6;             // 同時に 出す 印は 近い順に この 枚数まで（地図を 覆わない。店主 2026-12-10「順番に 改善して」：画面を シンプルに。10 → 6）
+  window.nishioGotouchiCards.MARK_MAX = MARK_MAX;
   let cards = null;               // buildCards の結果（tile つき）
   // 版では、版の 写真ドット（window.nsgEditionPhotoDots）を 西尾の 写真ドット（window.nishioPhotoDotsMap）と 同じ 形に そろえて 使う
   function mapApi() {
@@ -977,6 +986,10 @@
       if (cx < -w || cx > cv.width + w || cy < -h || cy > cv.height + h) { if (!spot.hidden) spot.hidden = true; return; }   // 写真が 画面の 外（はしに 小さく 出る とき）は 出さない
       // 写真（白い ふち こみ：はば w + pad×2・下の はし cy + pad）を ちょうど おおう はば。カードは たて長 なので 上へ のびる
       const pad = w * 0.05, wc = (w + pad * 2) / kx, k = wc / 132;
+      // 傾きの ボタンに 重なる 間は 大きな カードを 出さない（小さな 印は そのまま 出る・さわれば 取れる）。店主 2026-12-10：最初の 画面を シンプルに
+      const tb = document.getElementById('pxTilt'), tr = tb && !tb.hidden ? tb.getBoundingClientRect() : null;
+      const sx = q.x - wc / 2, sy = q.y + pad / ky - wc * 1.4;
+      if (tr && tr.width > 0 && boxesHit([sx, sy, sx + wc, sy + wc * 1.4], [tr.left, tr.top, tr.right, tr.bottom], SPOT_GAP)) { if (!spot.hidden) spot.hidden = true; return; }
       spot.hidden = false;
       spotBox = touchBox(big.tile.x + big.dx, big.tile.y + big.dy, w / (T * kx));
       spot.style.transform = `translate(${(q.x - r.left - wc / 2).toFixed(1)}px,${(q.y - r.top + pad / ky - wc * 1.4).toFixed(1)}px) scale(${k.toFixed(3)})`;
@@ -1171,7 +1184,7 @@
         if (!(T > 2)) return;
         const kx = cv.width / r.width, ky = cv.height / r.height;
         for (const c of cards) if (!c.tile && typeof c.lat === 'number' && typeof c.lng === 'number') c.tile = P.toTile(c.lat, c.lng);
-        if (!spreadDone) { spreadDone = true; const st = ED.id && window.NSG_EDITION && Array.isArray(window.NSG_EDITION.center) ? window.NSG_EDITION.center : NISHIO_START; spreadPiles(cards, P.toTile(st[0], st[1])); }   // 山を ほぐす（1回 だけ）
+        if (!spreadDone) { spreadDone = true; window.nsgCardsOn = true;   /* カードの 印が 出て いる 間、写真ドットの 層は 白い ふちの 写真を 出さない（置き場が ちがう 2つの 絵が 同時に 出て いた。店主 2026-12-10） */ const st = ED.id && window.NSG_EDITION && Array.isArray(window.NSG_EDITION.center) ? window.NSG_EDITION.center : NISHIO_START; spreadPiles(cards, P.toTile(st[0], st[1])); }   // 山を ほぐす（1回 だけ）
         collect(P);
         if (!gotSet.size) {   // はじめての 1枚：まだ 1枚も 無い 人が 動いたら、近い 1枚を わたす
           if (!gift0) {
@@ -1271,7 +1284,7 @@
 #gcDex .gd-tabs{display:flex;gap:8px;margin-top:10px}
 #gcDex .gd-tabs .gd-btn{flex:1 1 0;min-width:0;min-height:40px;padding:6px 4px;font-size:.8rem;white-space:nowrap}
 #gcDex .gd-tabs .gd-btn[hidden]{display:none}
-@media (max-width:520px){#gcDex .gd-tabs{flex-wrap:wrap}#gcDex .gd-tabs .gd-btn{flex:1 1 40%}}
+@media (max-width:520px){#gcDex .gd-tabs{flex-wrap:wrap}#gcDex .gd-tabs .gd-btn{flex:1 1 30%}}
 @media (max-width:360px){#gcDex .gd-tabs{gap:5px}#gcDex .gd-tabs .gd-btn{padding:6px 2px;font-size:.7rem;letter-spacing:-.02em}}
 #gcDex header,#gcDex footer,#gcDex .gd-themes{flex:none}
 #gcDex .gd-grid,#gcDex .gd-detail{flex:1 1 auto;min-height:0}

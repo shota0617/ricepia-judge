@@ -157,6 +157,7 @@
         }
         if (pin.image.complete && pin.image.naturalWidth) ready.push(pin);
       }
+      if (window.nsgCardsOn) return;   // ご当地カードの 印が 出て いる 間は 写真を 出さない（西尾の photodots.js と 同じ。店主 2026-12-10）
       const pin = nearestPin(ready, roll.x, roll.y);
       if (!pin) return;
       const point = pixel.tileToClient(pin.tile.x + pin.dx - 0.5, pin.tile.y + pin.dy - 0.5);

@@ -35,7 +35,7 @@
   function selectGoal(id) {
     state.guide = spots.find(spot => spot.id === id) || null;
     destination.value = state.guide?.id ?? '';
-    destination.disabled = !state.guide;
+    destination.disabled = !spots.length;   // 全てめぐったあとも選べる（名所がまだ無い間だけ無効）
     status.textContent = state.guide ? LINES.goal(state.guide.name) : LINES.done;
   }
 
@@ -89,11 +89,14 @@
     },
     checkinSpot(id) {
       const spot = state.guide;
-      if (!spot || spot.id !== id || state.visits[id] || dist(position, spot) > reach + ARRIVE_SLACK) return false;
-      state.visits[id] = { t: Date.now() };
-      destination.selectedOptions[0].disabled = true;
-      const next = spots.filter(s => !state.visits[s.id]).sort((a, b) => dist(position, a) - dist(position, b))[0];
-      selectGoal(next?.id);
+      if (!spot || spot.id !== id || dist(position, spot) > reach + ARRIVE_SLACK) return false;
+      if (!state.visits[id]) {
+        state.visits[id] = { t: Date.now() };
+        const next = spots.filter(s => !state.visits[s.id]).sort((a, b) => dist(position, a) - dist(position, b))[0];
+        selectGoal(next?.id);
+      }
+      // めぐった名所へ戻ってきたときは記録を初回のままにして、行き先もそのまま
+      // （自分で選んで戻ってきた人を勝手に次へ送らない）。知らせは今までどおり
       this.toast(LINES.arrive(spot.name));
       say(id);
       return true;

@@ -1356,14 +1356,60 @@ function treasureMarker() {   // 地図の 大きな 金色の 宝箱（無け�
   if (t) treasureMk = L.marker([t.lat, t.lng], { icon: L.divIcon({ className: '', html: '<div class="treasure-mk">🎁</div>', iconSize: [44, 44], iconAnchor: [22, 22] }), keyboard: false, interactive: false, zIndexOffset: 700 }).addTo(map);
 }
 setInterval(() => { if (me && spots.length && !treasure.cur) { treasureArm(); if (treasure.cur) renderGuide(); } }, 15000);   // 位置が 分かるまで 待って、まだ 湧いて いなければ 湧かせる（期限は 無いので 描き直しは 湧いた ときだけ）
+// [proto-1210b] ゴールに 着いたら、お米の 吹き出しで「（短い名所名）に ついたよ！」（オーナー 2026-12-10 20:13：札は 出さない。10/29「文字を 廃止して キャラクターとの 対話」に 合わせる）
+// セリフが 読める 2秒の 間は、カードの 演出（gotouchi-cards.js）を 待たせる
+// [proto-1210b] お米の 頭の 上の 吹き出し（DOM）。地図の 上に かさなる カードの 重ね描き（gotouchiCardsMap など）より 手前に 出すため、キャンバスでは なく DOM。
+// 見た目は 救助の お米の「🆘 たすけて！」の 吹き出しと 同じ（白い 四角・青い ふち・しっぽ）
+function protoBubble(text, ms) {
+  let el = document.getElementById('protoBubble');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'protoBubble'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+    const st = document.createElement('style');
+    st.textContent = '#protoBubble{position:fixed;z-index:1390;pointer-events:none;transform:translate(-50%,-100%);background:#fff;border:4px solid #2f6fd0;color:#1d3f7a;font:bold 19px/1.3 "DotGothic16",sans-serif;padding:7px 12px;white-space:nowrap;opacity:0;transition:opacity .15s}#protoBubble.on{opacity:1}#protoBubble::before{content:"";position:absolute;left:50%;bottom:-10px;width:8px;height:8px;margin-left:-4px;background:#2f6fd0}body.protoGoalHold #gcSpot{visibility:hidden!important}';
+    document.head.appendChild(st); document.body.appendChild(el);
+  }
+  el.textContent = text;
+  const place = () => {
+    const cv = document.getElementById('pxCanvas'); if (!cv) return;
+    const r = cv.getBoundingClientRect(), k = cv.width ? r.width / cv.width : 1;
+    const P = window.nishioPixel, hs = P && P.heroScr ? P.heroScr() : { x: 0, y: 0 };
+    const cx = r.left + (cv.width / 2 + (hs.x || 0)) * k, cyc = r.top + (r.height / 2 + (hs.y || 0) * k);
+    el.style.left = Math.round(Math.min(Math.max(cx, 110), window.innerWidth - 110)) + 'px';
+    el.style.top = Math.round(cyc - 62) + 'px';   // お米の 頭（と 帽子）より 上
+  };
+  place(); void el.offsetWidth; el.classList.add('on');
+  clearInterval(protoBubble.iv); protoBubble.iv = setInterval(place, 100);
+  clearTimeout(protoBubble.t); protoBubble.t = setTimeout(() => { el.classList.remove('on'); clearInterval(protoBubble.iv); }, ms);
+}
+const PROTO_GOAL_MS = 2000;
+function protoShortName(name) {
+  let s = String(name || ''), p0;
+  do { p0 = s; s = s.replace(/（[^（）]*）|\([^()]*\)/g, ''); } while (s !== p0);   // 括弧の 注記（節分会・入れ子の（西尾城跡）など）を 外す
+  s = s.replace(/^名鉄\s*/, '').replace(/….*$/, '').replace(/\s+/g, ' ').trim();   // 「名鉄 西尾駅」→「西尾駅」
+  return s || String(name || '');
+}
+function protoGoalSay(id, name) {
+  const npc = id && typeof placeNpcs === 'function' ? placeNpcs().find(x => x.id === id) : null;
+  // 人（NPC）の ゴールは、その人の いる 場所では なく その人の 名前で「会えたよ！」（駅前の学生 が 西尾駅に いるので、場所の 名前だと 1つ前の ゴールと 同じ セリフに なる）
+  const nm = protoShortName(npc && npc.name ? npc.name : name);
+  const line = npc && npc.name ? `${nm}に 会えたよ！` : `${nm}に ついたよ！`;
+  window.nsgGoalHoldUntil = performance.now() + PROTO_GOAL_MS;
+  protoBubble(line, PROTO_GOAL_MS);
+  // [proto-1210c] 写真の 上に 大きく 出る カード（#gcSpot）も、セリフの 間は かくす（西尾市役所の ゴールで 吹き出しの 上に 重なって いた）
+  document.body.classList.add('protoGoalHold');
+  clearTimeout(protoGoalSay.t); protoGoalSay.t = setTimeout(() => document.body.classList.remove('protoGoalHold'), PROTO_GOAL_MS);
+  const GC = window.nishioGotouchiCards; if (GC && GC.goalHold) GC.goalHold(PROTO_GOAL_MS);   // もう 出ている カードの 演出は セリフの あとへ
+}
 function mazeGoal(id, name, lines) {
   mzShare = null;
   const MZ = demo && window.nishioPixel && nishioPixel.maze, gl = MZ && MZ.goal ? MZ.goal(id) : null;   // 着いた とたんに 行き先は 次に かわるので、前の ゴールも 見る
+  if (gl && gl.sec <= 3) { try { protoGoalSay(id, name); } catch (e) { /* noop */ } }   // [proto-1210c] 3秒 以内に 着いた ゴールも セリフは 出す
   if (!gl || gl.sec <= 3) return 0;
   if (MZ.rescueGoal) MZ.rescueGoal(id);   // 迷子の お米と いっしょに 着いた：+30pt と 救助完了の 札（ポイントは mzRescue が 加える）
   let total = 0;
   total += glowArrive(id, lines);   // 光るゴール +20・近くの 寄り道を 光らせる
   mzShare = { name, sec: playSec(gl.sec), stars: 0, m: gl.m || 0, run: gl.run || null, img: snapMaze(), t: Date.now(), city: (me && (cityNear(me.lat, me.lng) || {}).name) || '' };   // ゴールの ごほうびに シェアの ボタン（画面を 投稿する）。city：シェアの 文で 西尾市の 外を「西尾の」と 言わない ため
+  try { protoGoalSay(id, name); } catch (e) { /* noop */ }   // [proto-1210b] ゴールの セリフ（お米の 吹き出し）
   MZ.goalFx('');   // にしおサイクル146（F3）：バナーの 文字は 出さない（紙ふぶきだけ）
   track('maze_goal', { spot: name, sec: Math.round(mzShare.sec), m: Math.round(gl.m), stars: 0, way: 0 });
   return total;
@@ -1901,6 +1947,25 @@ function decideGuide(from) {   // めいろは まず 近く（5分）、なけ�
 // 1分すぎ から 4分 ほど 何も 起きなかった。2つめ だけ、まっすぐ SECOND_MIN〜SECOND_MAX の 名所が あれば そちらに する（3つめ から は「基本 5分」の まま）。
 // 近くに 無ければ g の まま。もとの 行き先は ほかの 候補（札から 選べる）に のこす
 const SECOND_MIN = 150, SECOND_MAX = 300;
+// [proto-1210] はじめの 3つの ゴール（nsg_mzgoals 0〜2）は、めいろの 道のりで 600m まで（pixel.js の mzRoute が 道のりを はかって、長ければ ここで 近い 名所に かえる）。
+// 人の すすめ（refer）でも かえる。もとの 行き先は ほかの 候補（札から 選べる）に のこす
+const EARLY_GOALS = 3, EARLY_ROUTE_MAX = 600, EARLY_PICK = [60, 500];
+const EARLY_PREFER_AFTER_STUDENT = 'f-nishio-cityhall', EARLY_PREFER_MAX = 700;   // [proto-1210c] 駅前の学生の 次は 西尾市役所（EARLY_PICK の 上限も 320→500 に ひろげた）
+function earlyNearPick(g, tried) {
+  if (!me || !g) return null;
+  const recent = new Set([...(S.guideDone || []), ...mzNoPathIds(), ...(tried || [])]);
+  const ok = s => { const d = dist(me, s); return d >= EARLY_PICK[0] && d <= EARLY_PICK[1] && d > guideRadius({ kind: 'spot', id: s.id }) * 1.5 && !s.shop && !S.visits[s.id] && !recent.has(s.id) && s.id !== g.id && !ISLAND_SPOTS.has(s.id.slice(2)); };
+  // [proto-1210c] オーナー 2026-12-10 20:13：駅（→ 駅前の学生）の 次の 行き先は、近い 名所の 中から 地味すぎない もの ＝ 西尾市役所。
+  // 学生に 会った あと（nsg_mzgoals 2）だけ、西尾市役所を 先に えらぶ（直線 60〜700m・まだ 行って いない とき）
+  const n = store.get('nsg_mzgoals', 0);
+  const pref = n === 2 ? spots.find(s => s.id === EARLY_PREFER_AFTER_STUDENT && ok(s) && dist(me, s) <= EARLY_PREFER_MAX) : null;
+  const rank = s => (s.featured ? 0 : s.cat !== 'park' ? 1 : 2);
+  const s = pref || spots.filter(ok).sort((a, b) => rank(a) - rank(b) || dist(me, a) - dist(me, b))[0];
+  if (!s) return null;
+  const cat = (CATS[s.cat] || {}).n || '名所', keep = x => ({ kind: x.kind, id: x.id, name: x.name, lat: x.lat, lng: x.lng, why: x.why, by: x.by, refer: x.refer });
+  return { kind: 'spot', id: s.id, name: s.name, lat: s.lat, lng: s.lng, by: g.by, near: true, early: true, prefer: s === pref,
+    why: `${cat}の「${s.name}」が近くにあるらしい。寄ってみよう。`, alts: [keep(g), ...(g.alts || []).filter(a => a.id !== s.id)].slice(0, 2) };
+}
 const SECOND_FAR = 500;
 function secondGoal(g, from) {
   // 人の すすめ（refer）でも、SECOND_MAX より 遠ければ 近い 名所に する（店主 2026-12-06「はい」：駅に 着いた すぐ あと、すすめられた 先が 2.4km と 出た）。近い すすめ は そのまま
@@ -4856,6 +4921,15 @@ else {
     document.addEventListener('DOMContentLoaded', introHero);
   } else $('intro').hidden = true;
 }
+// [proto-1210] はじめての 人だけ、地図の 上に 3行の 遊び方（画面は 止めない。タップか 7秒で 消える。2回目からは 出ない）
+(function protoHowto3() {
+  try { if (localStorage.getItem('nsg_howto3') === '1') return; localStorage.setItem('nsg_howto3', '1'); } catch (e) { return; }
+  const el = document.createElement('div'); el.id = 'protoHowto3'; el.setAttribute('role', 'note');
+  el.innerHTML = '<b>あそびかた</b><ol><li>👆 行きたい 道を タップ（かたむけても OK）</li><li>🏁 の 名所が ゴール。生け垣は 通れないよ</li><li>🎴 近くの カードは 通ると もらえる</li></ol>';
+  const st = document.createElement('style'); st.textContent = '#protoHowto3{position:fixed;left:12px;right:12px;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:1300;background:rgba(255,251,234,.96);border:2px solid #2f5d2a;border-radius:12px;padding:8px 12px;font:15px/1.5 sans-serif;color:#24361f;box-shadow:0 4px 12px rgba(0,0,0,.2);transition:opacity .4s}#protoHowto3 b{font-size:14px;color:#2f5d2a}#protoHowto3 ol{margin:2px 0 0;padding-left:1.3em}#protoHowto3.off{opacity:0;pointer-events:none}@media (max-height:420px){#protoHowto3{top:48px;bottom:auto;right:auto;width:min(240px,48vw);padding:4px 8px;font-size:12px;line-height:1.35}}';
+  const add = () => { document.head.appendChild(st); document.body.appendChild(el); const off = () => { el.classList.add('off'); setTimeout(() => el.remove(), 500); }; setTimeout(off, 7000); el.addEventListener('pointerdown', off); };
+  if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
+})();
 // 累計プレイ人数（nishio-go/stats.json：Google アナリティクスから毎日数える）。100人をこえたら、はじめの画面に出す。
 // にしおサイクル131：はじめの画面を 出す ときだけ 読む（開いたら すぐ 始まる 今は ほぼ 出ないのに、毎回 読みに いって 404 を 出していた）
 if (!$('intro').hidden) fetch('nishio-go/stats.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(j => {
@@ -4904,7 +4978,8 @@ window.nishioGo = {
   moveTo(lat, lng, kind) { if (!demo) return; follow = false; stepMove = kind === 'step'; try { onFix(lat, lng, 5, Date.now()); } finally { stepMove = false; } },
   toastDismiss,
   get driving() { return driving; },
-  get guide() { return guideTarget(); }, guideDispName, decideGuide, setGuide, guideNoPath, guideKept: () => !!(S.guide && (S.guide.mine || S.guide.refer || S.guide.byId)),   // guideKept：自分で 選んだ・人の すすめの 行き先か（かってに かえない）
+  get guide() { return guideTarget(); }, guideDispName, decideGuide, setGuide, guideNoPath, earlyNearPick, EARLY_GOALS, EARLY_ROUTE_MAX, EARLY_PREFER_AFTER_STUDENT,   // [proto-1210]
+  guideKept: () => !!(S.guide && (S.guide.mine || S.guide.refer || S.guide.byId)),   // guideKept：自分で 選んだ・人の すすめの 行き先か（かってに かえない）
   autoInterval, autoLearn, idleCheck, buyUp, IDLE,
   setDriving(on) { driving = !!on && demo; if (!driving) tryChest(); refreshNearby(); },
   invalidateMap() { setTimeout(() => { map.invalidateSize(); if (me) map.setView([me.lat, me.lng]); }, 0); },

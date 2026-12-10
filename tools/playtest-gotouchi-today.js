@@ -112,11 +112,12 @@ const SIZES = (process.env.SIZES ? process.env.SIZES.split(',').map(x => x.split
       await page.waitForTimeout(600);
       const dn = await page.evaluate(() => {
         const e = document.getElementById('gcDone'), r = e.getBoundingClientRect(), bx = q => { const b = e.querySelector(q).getBoundingClientRect(); return { w: b.width, h: b.height, l: b.left, r: b.right, t: b.top, b: b.bottom }; };
-                return { box: [r.left, r.top, r.right, r.bottom], vw: innerWidth, vh: innerHeight, title: e.querySelector('b').textContent, imgs: [...e.querySelectorAll('img')].map(i => i.complete && i.naturalWidth > 0 && i.getBoundingClientRect().width >= 32),
+                return { box: [r.left, r.top, r.right, r.bottom], vw: innerWidth, vh: innerHeight, title: e.querySelector('b').textContent, sub: e.querySelector('.gn-sub').textContent, imgs: [...e.querySelectorAll('img')].map(i => i.complete && i.naturalWidth > 0 && i.getBoundingClientRect().width >= 32),
           line: bx('.gn-line'), close: bx('.gn-close'), href: e.querySelector('.gn-line').href, role: e.getAttribute('role'), wide: document.documentElement.scrollWidth > innerWidth + 1,
           clip: e.scrollHeight > e.clientHeight + 1, rice: (() => { const P = window.nishioPixel, a = P.tileToClient(P.roll.x - 0.5, P.roll.y - 0.5), b = P.tileToClient(P.roll.x + 0.5, P.roll.y + 0.5); return [a.x, a.y, b.x, b.y]; })(), dialogs: document.querySelectorAll('[role="dialog"]:not([hidden])').length };
       });
-      assert.ok(/きょうの おさんぽ おわり/.test(dn.title), tag + ' 題：' + dn.title);
+      assert.ok(/きょうの 3枚 そろった/.test(dn.title), tag + ' 題：' + dn.title);
+      assert.ok(/めいろは まだまだ つづくよ/.test(dn.sub) && /あしたは べつの 3枚/.test(dn.sub), tag + ' 副題：' + dn.sub);
       assert.ok(dn.box[0] >= -0.5 && dn.box[1] >= -0.5 && dn.box[2] <= dn.vw + 0.5 && dn.box[3] <= dn.vh + 0.5 && !dn.wide && !dn.clip, tag + ' 札が はみ出す：' + JSON.stringify(dn));
       assert.deepEqual(dn.imgs, [true, true, true], tag + ' 3枚の 絵');
       for (const b of [dn.line, dn.close]) assert.ok(b.h >= 40 && b.w >= 64 && b.l >= dn.box[0] && b.r <= dn.box[2] && b.b <= dn.box[3], tag + ' 押す 所：' + JSON.stringify(dn));

@@ -269,7 +269,7 @@ const CSS = `.share.over-meiro{z-index:3600}
 #meiro .mz-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:100%;box-sizing:border-box;padding:0 8px;margin:6px 0 calc(env(safe-area-inset-bottom,0px) + 10px)}
 @media (max-width:360px){#meiro .mz-btns{gap:6px}#meiro .mz-btns button{padding:9px 12px;font-size:14px}}   /* せまい スマホ（320 幅）でも 3つの ボタンが 画面に おさまる */
 @media (orientation:landscape) and (max-height:540px){   /* 横向きの 低い画面：盤を 左、ヒントと ボタンを 右に ならべて、スクロールせずに 盤が 大きく 見える */
-#meiro{display:grid;grid-template-columns:auto minmax(150px,240px);grid-template-rows:auto 1fr auto;grid-template-areas:"top top" "bezel hint" "bezel btns";justify-content:center;align-content:start;column-gap:16px;padding:0 max(8px,env(safe-area-inset-right,0px)) 0 max(8px,env(safe-area-inset-left,0px))}
+#meiro .mz-top{width:0;min-width:100%}#meiro .mz-glass{width:fit-content}#meiro{display:grid;grid-template-columns:auto minmax(150px,240px);grid-template-rows:auto 1fr auto;grid-template-areas:"top top" "bezel hint" "bezel btns";justify-content:center;align-content:start;column-gap:16px;padding:0 max(8px,env(safe-area-inset-right,0px)) 0 max(8px,env(safe-area-inset-left,0px))}
 #meiro .mz-top{grid-area:top;width:min(100%,760px);justify-self:center;padding-top:calc(env(safe-area-inset-top,0px) + 6px)}
 #meiro .mz-bezel{grid-area:bezel;margin:0 0 calc(env(safe-area-inset-bottom,0px) + 8px);padding:10px;border-radius:24px}
 #meiro .mz-hint{grid-area:hint;align-self:end;text-align:left;margin:0 0 8px;font-size:12px}

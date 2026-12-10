@@ -508,7 +508,7 @@
     if (!tv || !tv.done || !tv.n || !Array.isArray(tv.items) || !tv.items.length) return null;
     const names = tv.items.map(i => i.name), u = url || DONE_URL;
     const text = ED.app + ' で きょうの ' + tv.n + '枚（' + names.join('・') + '）を あつめたよ🎴';
-    return { title: '🎉 きょうの おさんぽ おわり', sub: 'また あした、べつの ' + TODAY_N + '枚', files: tv.items.map(i => i.file), names, text,
+    return { title: '🎉 きょうの ' + TODAY_N + '枚 そろった！', sub: 'めいろは まだまだ つづくよ（あしたは べつの ' + TODAY_N + '枚）', files: tv.items.map(i => i.file), names, text,
       line: 'https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent(u) + '&text=' + encodeURIComponent(text) };
   }
 
@@ -1083,7 +1083,18 @@
         a.onfinish = drop; setTimeout(drop, 800);
       } catch (e) { /* 出せなくても 遊びは 止めない */ }
     }
+    // [proto-1210b] ゴールの セリフの 前に もう 出ていた カードの 演出は、セリフの 間（約2秒）かくし、セリフの あとで はじめから 見せる
+    window.nishioGotouchiCards = window.nishioGotouchiCards || {};
+    window.nishioGotouchiCards.goalHold = ms => {
+      if (!pop || !pop.classList.contains('on')) return false;
+      clearTimeout(popTimer); clearTimeout(landTimer);
+      const list = popList.slice();
+      pop.classList.remove('on');
+      setTimeout(() => { popCards(window.nishioPixel, list); }, ms);
+      return true;
+    };
     function popCards(P, list0) {
+      { const hold = (window.nsgGoalHoldUntil || 0) - performance.now(); if (hold > 0) { setTimeout(() => popCards(P, list0), hold); return; } }   // [proto-1210] ゴールの セリフの 間は 待つ
       try {
         // つづけて 取った とき（前の カードが まだ 出て いる 間）は、前の カードも のこして ならべる（新しい のが 上。3枚 まで）
         const nowT = performance.now(), fresh = new Set(list0.map(c => c.file));

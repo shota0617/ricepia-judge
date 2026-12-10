@@ -54,6 +54,7 @@
   // 同じ名前の座標が ほぼ同じ点（約50m以内）だけなら 1つの施設。近くに同名の別施設（久麻久神社と久麻久神社（熊味町）など）が
   // まざっているクラスタは 1つの施設とみなさない
   const isOneSite = cl => cl.every(c => Math.abs(c[0] - cl[0][0]) < 0.0005 && Math.abs(c[1] - cl[0][1]) < 0.0005);
+  const protoClean = s => String(s || '').replace(/[（(][^（）()]*(推定|可能性|不明|ではない|とみられ|無関係|より。|ファイル名)[^（）()]*[）)]/g, '').replace(/[（(]\s*[）)]/g, '').replace(/[※。].*(推定|可能性|ではない|西尾市外).*$/, '').trim();   // [proto-1210]
   const NISHI_B = [34.70, 34.935, 136.99, 137.19];   // 西尾市の およその範囲（緯度・経度の順）
   const inNishio = (lat, lng) => lat >= NISHI_B[0] && lat <= NISHI_B[1] && lng >= NISHI_B[2] && lng <= NISHI_B[3];
   const OTHER_CITY = /西尾市外|刈谷市|半田市|安城市|岡崎市|幸田町|蒲郡市|知立市|碧南市|高浜市|西尾市ではない/;
@@ -390,7 +391,7 @@
         img.width = 96; img.height = 96; img.loading = 'lazy'; img.decoding = 'async';
         loadLight(img, it.file);   // src は lazy/async のあと（先だと読み込みが始まってしまう）
         const cap = document.createElement('figcaption');
-        cap.textContent = it.name || it.caption || '';
+        cap.textContent = protoClean(it.name) || it.caption || '';   // [proto-1210] 作業メモ（推定・可能性・西尾市ではない 等）を 出さない
         fig.appendChild(img); fig.appendChild(cap);
         box.appendChild(fig);
       }

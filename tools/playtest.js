@@ -900,7 +900,7 @@ async function cycle207Checks(browser, R) {
         return { on, x, y, inMap: on && y > cr.top && y < sh.top && document.elementFromPoint(x, y) === document.getElementById('pxCanvas'), free: Math.round(sh.top - cr.top), status: !document.getElementById('status').hidden, guide: nishioGo.guide && nishioGo.guide.id }; });
       await p.waitForTimeout(3500); const a = await look();
       await p.waitForTimeout(5000); const b = await look();
-      out.lowDemoKept = { ready, walked, a, b, ok: ready && walked && a.inMap && b.inMap && b.guide === 'ibun-parish' };
+      out.lowDemoKept = { ready, walked, a, b, ok: ready && walked && a.inMap && b.inMap && b.guide === 'f-nishio-cityhall' };   // [proto-1210c] 学生の あと（nsg_mzgoals 2）の 遠い 人の すすめは、西尾市役所に かわる
     } catch (e) { fail(['lowDemoKept'], e); }
     finally { if (v) { R.errors.push(...v.errors); await v.ctx.close(); } }
   }
@@ -4126,7 +4126,7 @@ function crashFailures(R, fail) {   // 安全網（guardEvaluate）に かかっ
       let held = 'none';
       const s2 = G.spots.filter(x => x.featured && !x.shop && x.id !== s.id && !G.cooldownLeft(x) && G.dist(G.me, x) < 1500).sort((a, b) => G.dist(G.me, a) - G.dist(G.me, b))[0];
       if (s2) {
-        G.setGuide({ kind: 'spot', id: s2.id, name: s2.name, why: 'テスト', by: 'テスト' });
+        G.setGuide({ kind: 'spot', id: s2.id, name: s2.name, why: 'テスト', by: 'テスト', mine: true });   // [proto-1210] はじめの 3ゴールは 道のり 600m を こえる 行き先を 近い 名所に かえる。自分で 選んだ 行き先（mine）は かえない。この 確かめは 着いた あつかいを 見る ので、かえない 印を つける
         await wait(3800); clear();
         const pi = document.getElementById('pxInfo'), v2 = (G.state.visits[s2.id] || { n: 0 }).n;
         document.getElementById('pxInfoBody').innerHTML = '<p>テストの 窓</p>'; pi.hidden = false;

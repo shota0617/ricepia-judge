@@ -1356,14 +1356,60 @@ function treasureMarker() {
   if (t) treasureMk = L.marker([t.lat, t.lng], { icon: L.divIcon({ className: '', html: '<div class="treasure-mk">🎁</div>', iconSize: [44, 44], iconAnchor: [22, 22] }), keyboard: false, interactive: false, zIndexOffset: 700 }).addTo(map);
 }
 setInterval(() => { if (me && spots.length && !treasure.cur) { treasureArm(); if (treasure.cur) renderGuide(); } }, 15000);
+
+
+
+
+function protoBubble(text, ms) {
+  let el = document.getElementById('protoBubble');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'protoBubble'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+    const st = document.createElement('style');
+    st.textContent = '#protoBubble{position:fixed;z-index:1390;pointer-events:none;transform:translate(-50%,-100%);background:#fff;border:4px solid #2f6fd0;color:#1d3f7a;font:bold 19px/1.3 "DotGothic16",sans-serif;padding:7px 12px;white-space:nowrap;opacity:0;transition:opacity .15s}#protoBubble.on{opacity:1}#protoBubble::before{content:"";position:absolute;left:50%;bottom:-10px;width:8px;height:8px;margin-left:-4px;background:#2f6fd0}body.protoGoalHold #gcSpot{visibility:hidden!important}';
+    document.head.appendChild(st); document.body.appendChild(el);
+  }
+  el.textContent = text;
+  const place = () => {
+    const cv = document.getElementById('pxCanvas'); if (!cv) return;
+    const r = cv.getBoundingClientRect(), k = cv.width ? r.width / cv.width : 1;
+    const P = window.nishioPixel, hs = P && P.heroScr ? P.heroScr() : { x: 0, y: 0 };
+    const cx = r.left + (cv.width / 2 + (hs.x || 0)) * k, cyc = r.top + (r.height / 2 + (hs.y || 0) * k);
+    el.style.left = Math.round(Math.min(Math.max(cx, 110), window.innerWidth - 110)) + 'px';
+    el.style.top = Math.round(cyc - 62) + 'px';
+  };
+  place(); void el.offsetWidth; el.classList.add('on');
+  clearInterval(protoBubble.iv); protoBubble.iv = setInterval(place, 100);
+  clearTimeout(protoBubble.t); protoBubble.t = setTimeout(() => { el.classList.remove('on'); clearInterval(protoBubble.iv); }, ms);
+}
+const PROTO_GOAL_MS = 2000;
+function protoShortName(name) {
+  let s = String(name || ''), p0;
+  do { p0 = s; s = s.replace(/（[^（）]*）|\([^()]*\)/g, ''); } while (s !== p0);
+  s = s.replace(/^名鉄\s*/, '').replace(/….*$/, '').replace(/\s+/g, ' ').trim();
+  return s || String(name || '');
+}
+function protoGoalSay(id, name) {
+  const npc = id && typeof placeNpcs === 'function' ? placeNpcs().find(x => x.id === id) : null;
+
+  const nm = protoShortName(npc && npc.name ? npc.name : name);
+  const line = npc && npc.name ? `${nm}に 会えたよ！` : `${nm}に ついたよ！`;
+  window.nsgGoalHoldUntil = performance.now() + PROTO_GOAL_MS;
+  protoBubble(line, PROTO_GOAL_MS);
+
+  document.body.classList.add('protoGoalHold');
+  clearTimeout(protoGoalSay.t); protoGoalSay.t = setTimeout(() => document.body.classList.remove('protoGoalHold'), PROTO_GOAL_MS);
+  const GC = window.nishioGotouchiCards; if (GC && GC.goalHold) GC.goalHold(PROTO_GOAL_MS);
+}
 function mazeGoal(id, name, lines) {
   mzShare = null;
   const MZ = demo && window.nishioPixel && nishioPixel.maze, gl = MZ && MZ.goal ? MZ.goal(id) : null;
+  if (gl && gl.sec <= 3) { try { protoGoalSay(id, name); } catch (e) {  } }
   if (!gl || gl.sec <= 3) return 0;
   if (MZ.rescueGoal) MZ.rescueGoal(id);
   let total = 0;
   total += glowArrive(id, lines);
   mzShare = { name, sec: playSec(gl.sec), stars: 0, m: gl.m || 0, run: gl.run || null, img: snapMaze(), t: Date.now(), city: (me && (cityNear(me.lat, me.lng) || {}).name) || '' };
+  try { protoGoalSay(id, name); } catch (e) {  }
   MZ.goalFx('');
   track('maze_goal', { spot: name, sec: Math.round(mzShare.sec), m: Math.round(gl.m), stars: 0, way: 0 });
   return total;
@@ -1901,6 +1947,25 @@ function decideGuide(from) {
 
 
 const SECOND_MIN = 150, SECOND_MAX = 300;
+
+
+const EARLY_GOALS = 3, EARLY_ROUTE_MAX = 600, EARLY_PICK = [60, 500];
+const EARLY_PREFER_AFTER_STUDENT = 'f-nishio-cityhall', EARLY_PREFER_MAX = 700;
+function earlyNearPick(g, tried) {
+  if (!me || !g) return null;
+  const recent = new Set([...(S.guideDone || []), ...mzNoPathIds(), ...(tried || [])]);
+  const ok = s => { const d = dist(me, s); return d >= EARLY_PICK[0] && d <= EARLY_PICK[1] && d > guideRadius({ kind: 'spot', id: s.id }) * 1.5 && !s.shop && !S.visits[s.id] && !recent.has(s.id) && s.id !== g.id && !ISLAND_SPOTS.has(s.id.slice(2)); };
+
+
+  const n = store.get('nsg_mzgoals', 0);
+  const pref = n === 2 ? spots.find(s => s.id === EARLY_PREFER_AFTER_STUDENT && ok(s) && dist(me, s) <= EARLY_PREFER_MAX) : null;
+  const rank = s => (s.featured ? 0 : s.cat !== 'park' ? 1 : 2);
+  const s = pref || spots.filter(ok).sort((a, b) => rank(a) - rank(b) || dist(me, a) - dist(me, b))[0];
+  if (!s) return null;
+  const cat = (CATS[s.cat] || {}).n || '名所', keep = x => ({ kind: x.kind, id: x.id, name: x.name, lat: x.lat, lng: x.lng, why: x.why, by: x.by, refer: x.refer });
+  return { kind: 'spot', id: s.id, name: s.name, lat: s.lat, lng: s.lng, by: g.by, near: true, early: true, prefer: s === pref,
+    why: `${cat}の「${s.name}」が近くにあるらしい。寄ってみよう。`, alts: [keep(g), ...(g.alts || []).filter(a => a.id !== s.id)].slice(0, 2) };
+}
 const SECOND_FAR = 500;
 function secondGoal(g, from) {
 
@@ -4857,6 +4922,15 @@ else {
   } else $('intro').hidden = true;
 }
 
+(function protoHowto3() {
+  try { if (localStorage.getItem('nsg_howto3') === '1') return; localStorage.setItem('nsg_howto3', '1'); } catch (e) { return; }
+  const el = document.createElement('div'); el.id = 'protoHowto3'; el.setAttribute('role', 'note');
+  el.innerHTML = '<b>あそびかた</b><ol><li>👆 行きたい 道を タップ（かたむけても OK）</li><li>🏁 の 名所が ゴール。生け垣は 通れないよ</li><li>🎴 近くの カードは 通ると もらえる</li></ol>';
+  const st = document.createElement('style'); st.textContent = '#protoHowto3{position:fixed;left:12px;right:12px;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:1300;background:rgba(255,251,234,.96);border:2px solid #2f5d2a;border-radius:12px;padding:8px 12px;font:15px/1.5 sans-serif;color:#24361f;box-shadow:0 4px 12px rgba(0,0,0,.2);transition:opacity .4s}#protoHowto3 b{font-size:14px;color:#2f5d2a}#protoHowto3 ol{margin:2px 0 0;padding-left:1.3em}#protoHowto3.off{opacity:0;pointer-events:none}@media (max-height:420px){#protoHowto3{top:48px;bottom:auto;right:auto;width:min(240px,48vw);padding:4px 8px;font-size:12px;line-height:1.35}}';
+  const add = () => { document.head.appendChild(st); document.body.appendChild(el); const off = () => { el.classList.add('off'); setTimeout(() => el.remove(), 500); }; setTimeout(off, 7000); el.addEventListener('pointerdown', off); };
+  if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
+})();
+
 
 if (!$('intro').hidden) fetch('nishio-go/stats.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(j => {
   if (!j || !(j.players >= 100) || !$('playerCount')) return;
@@ -4904,7 +4978,8 @@ window.nishioGo = {
   moveTo(lat, lng, kind) { if (!demo) return; follow = false; stepMove = kind === 'step'; try { onFix(lat, lng, 5, Date.now()); } finally { stepMove = false; } },
   toastDismiss,
   get driving() { return driving; },
-  get guide() { return guideTarget(); }, guideDispName, decideGuide, setGuide, guideNoPath, guideKept: () => !!(S.guide && (S.guide.mine || S.guide.refer || S.guide.byId)),
+  get guide() { return guideTarget(); }, guideDispName, decideGuide, setGuide, guideNoPath, earlyNearPick, EARLY_GOALS, EARLY_ROUTE_MAX, EARLY_PREFER_AFTER_STUDENT,
+  guideKept: () => !!(S.guide && (S.guide.mine || S.guide.refer || S.guide.byId)),
   autoInterval, autoLearn, idleCheck, buyUp, IDLE,
   setDriving(on) { driving = !!on && demo; if (!driving) tryChest(); refreshNearby(); },
   invalidateMap() { setTimeout(() => { map.invalidateSize(); if (me) map.setView([me.lat, me.lng]); }, 0); },

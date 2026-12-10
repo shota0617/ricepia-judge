@@ -333,7 +333,7 @@ body.px .toast{max-width:calc(100% - 124px)}   /* 右上の 丸い ボタンの 
 #questList{margin-bottom:14px}
 #questList li.done{background:#f3f8ec}
 #questList li.done b{color:var(--green)}
-#factList li .main small{color:var(--ink);font-size:13px;line-height:1.6}
+#factList li .main small{color:var(--ink);font-size:15px;line-height:1.7}
 /* 西尾ドット絵帳 */
 .reward .rw .dot-card{display:block;margin:8px auto 0;width:144px;height:144px;image-rendering:pixelated;border-radius:8px;box-shadow:0 0 0 3px #f4f1e6}
 .dot-motifs{list-style:none;padding:0;margin:6px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}

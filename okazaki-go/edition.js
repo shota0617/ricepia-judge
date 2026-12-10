@@ -2,8 +2,10 @@
 window.NSG_EDITION = Object.freeze({
   id: 'okazaki',
   shops: false,
-  // 岡崎城の到着半径の外から、すぐ近くの入口へ向かう。
-  center: [34.95564, 137.15839],
+  // 岡崎城の到着判定（reach 40 + ARRIVE_SLACK 34 = 74m）の外から向かう。前の地点は城から57mで判定の中にあり、
+  // 無操作でも到着してしまっていた（2026-12-10）。ここは城から約104m・全名所から85m超の道のマスで、
+  // ブラウザで歩けることと城への道すじ（8マス）を確認済み。
+  center: [34.955194, 137.158388],
   region: window.NISHIO_REGION.cities.find(city => city.id === 'okazaki'),
 });
 

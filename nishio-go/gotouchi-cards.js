@@ -1467,6 +1467,17 @@
     'Nishio-cjk-gate_dot.png': 1,   // 店主 2026-12-10「西尾の リッチカードを ふやして。」（鍮石門・華蔵寺・丑寅櫓）
     'Kezouji1_dot.png': 1,
     'Ninomaru-Ushitora-Yagura-2_dot.png': 1,
+    // 店主 2026-12-10「リッチカードを どんどん 追加して。」
+    'Iwase_Bunko_Library_old_book_storage_ac_dot.png': 1,
+    'NIshio-Castle-4_dot.png': 1,
+    'Saihukuji2_dot.png': 1,
+    'Yoju-ji_Nishio_2026-06_ac_2__dot.png': 1,
+    'Hamakaze_in_Sakushima_East_Port_ac_dot.png': 1,
+    'Nishio_City_Museum_2024-05_ac_1__dot.png': 1,
+    'Nishio_tea_plantations_2011-05_dot.png': 1,
+    'Nishio-Castle-2_dot.png': 1,
+    'Koganezutsumi2_dot.png': 1,
+    'Hazu-jinja_Nishio_haiden_dot.png': 1,
   };
   // まちの 版の プレミアム（店主 2026-12-08「岡崎、安城、碧南にもプレミアムの絵を追加して」）。絵は <版>-go/premium/。
   // もとの 写真（Wikimedia Commons）を 四角に 切って 整えた もの。碧南は もとの 写真を まだ 取れて いない（docs/edition-cards.md）

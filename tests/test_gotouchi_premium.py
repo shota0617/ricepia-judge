@@ -16,7 +16,7 @@ def premium_files():
 class Premium(unittest.TestCase):
     def test_every_premium_file_has_an_image(self):
         files = premium_files()
-        self.assertEqual(len(files), 13)   # 7 → 9：運営者 2026-12-09「4地域の、おなじみの場所をリッチカードで追加」（西尾駅・稲荷山茶園公園）／ 9 → 11：第2バッチ（金蓮寺弥陀堂・幡頭神社）／ 11 → 13：店主 2026-12-09「西尾の リッチカードを ふやして。」（一色さかな広場・こどもの国の 蒸気機関車）
+        self.assertEqual(len(files), 16)   # 13 → 16：店主 2026-12-10「西尾の リッチカードを ふやして。」（鍮石門・華蔵寺・丑寅櫓）／ 7 → 9：運営者 2026-12-09「4地域の、おなじみの場所をリッチカードで追加」（西尾駅・稲荷山茶園公園）／ 9 → 11：第2バッチ（金蓮寺弥陀堂・幡頭神社）／ 11 → 13：店主 2026-12-09「西尾の リッチカードを ふやして。」（一色さかな広場・こどもの国の 蒸気機関車）
         for f in files:
             base = re.sub(r'\.[^.]+$', '', f)
             safe = re.sub(r'[^A-Za-z0-9]+', '_', base)

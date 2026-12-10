@@ -11789,7 +11789,7 @@ cv.addEventListener('click', e => {
     // （矢印の 絵の まん中を 押せば、ゴールが 半径の 半分より はなれて いる かぎり これまでどおり せかいちず。運営者の 決めた うごき）
     const dPin = pin ? Math.hypot(px - pin[0], py - pin[1]) : Infinity, onPin = !!pin && dPin <= pin[2] && !(gq && Math.hypot(px - gq[0], py - gq[1]) <= dPin + pin[2] / 2);
     if (!careful || onPin) {
-      if (inR(mzMap.arrow) && !arrowYields(px, py) && !(window.nsgCardTapped && window.nsgCardTapped(e.clientX, e.clientY))) { if (!mzMap.tapped) { mzMap.tapped = true; try { localStorage.setItem('nsg_mz_arrow_tap', '1'); } catch (err) { /* noop */ } } mzGoalWorld(); return; }   // 縁の 矢印を タップすると せかいちずで ゴールの 場所を 見る（ゴールまでの めいろ図は なくした。運営者の声 2026-10-29）
+      if (inR(mzMap.arrow) && !arrowYields(px, py) && !(window.nsgCardTapped && window.nsgCardTapped(e.clientX, e.clientY) && !(pin && dPin <= pin[2]))) { if (!mzMap.tapped) { mzMap.tapped = true; try { localStorage.setItem('nsg_mz_arrow_tap', '1'); } catch (err) { /* noop */ } } mzGoalWorld(); return; }   // 縁の 矢印を タップすると せかいちずで ゴールの 場所を 見る（ゴールまでの めいろ図は なくした。運営者の声 2026-10-29）
     }
   }
   if (!(worldMode && dragMoved)) {   // 当店の札と絵がいちばん上に描かれているので、先に調べる

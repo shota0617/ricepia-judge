@@ -11789,7 +11789,7 @@ cv.addEventListener('click', e => {
 
     const dPin = pin ? Math.hypot(px - pin[0], py - pin[1]) : Infinity, onPin = !!pin && dPin <= pin[2] && !(gq && Math.hypot(px - gq[0], py - gq[1]) <= dPin + pin[2] / 2);
     if (!careful || onPin) {
-      if (inR(mzMap.arrow) && !arrowYields(px, py) && !(window.nsgCardTapped && window.nsgCardTapped(e.clientX, e.clientY))) { if (!mzMap.tapped) { mzMap.tapped = true; try { localStorage.setItem('nsg_mz_arrow_tap', '1'); } catch (err) {  } } mzGoalWorld(); return; }
+      if (inR(mzMap.arrow) && !arrowYields(px, py) && !(window.nsgCardTapped && window.nsgCardTapped(e.clientX, e.clientY) && !(pin && dPin <= pin[2]))) { if (!mzMap.tapped) { mzMap.tapped = true; try { localStorage.setItem('nsg_mz_arrow_tap', '1'); } catch (err) {  } } mzGoalWorld(); return; }
     }
   }
   if (!(worldMode && dragMoved)) {

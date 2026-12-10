@@ -75,5 +75,6 @@ def test_card_tap_does_not_open_the_world_map_through_the_edge_arrow():
     assert 'window.nsgCardTapped = (x, y) => cardTapped(tapAt, x, y, performance.now());' in JS
     px = (ROOT / 'nishio-go' / 'pixel.js').read_text(encoding='utf-8')
     # 矢印の 絵を ねらった タップ（カードで ない 所）は 前と 同じく せかいちずを 開く（運営者の 決めた うごき）
-    assert 'if (inR(mzMap.arrow) && !arrowYields(px, py) && !(window.nsgCardTapped && window.nsgCardTapped(e.clientX, e.clientY))) { if (!mzMap.tapped)' in px
+    # 矢印の 絵 そのもの（まん中から 半径 pin[2]）の 上の タップは、カードが 重なって いても せかいちずを 開く。カードが 勝つ のは 矢印の まわりの 余白 だけ
+    assert 'if (inR(mzMap.arrow) && !arrowYields(px, py) && !(window.nsgCardTapped && window.nsgCardTapped(e.clientX, e.clientY) && !(pin && dPin <= pin[2]))) { if (!mzMap.tapped)' in px
     assert px.count('mzGoalWorld(); return; }') >= 1

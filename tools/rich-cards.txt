@@ -133,3 +133,19 @@
 カード Rinsen_ji_Hekinan_006_dot.png               # 林泉寺
   写真 Rinsen-ji-Hekinan-006.jpg
   切る 左 240 上 0 幅 960
+
+# 店主 2026-12-10「西尾の リッチカードを ふやして。」
+
+まち 西尾
+
+カード Nishio-cjk-gate_dot.png                     # 西尾城 鍮石門
+  写真 Nishio-cjk-gate.jpg
+  切る 左 211 上 0 幅 857
+
+カード Kezouji1_dot.png                            # 華蔵寺
+  写真 Kezouji1.jpg
+  切る 左 300 上 0 幅 853
+
+カード Ninomaru-Ushitora-Yagura-2_dot.png          # 西尾城 二之丸 丑寅櫓
+  写真 Ninomaru-Ushitora-Yagura-2.jpg
+  切る 左 200 上 0 幅 970

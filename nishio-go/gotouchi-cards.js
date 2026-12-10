@@ -1456,6 +1456,9 @@
     // 店主 2026-12-09「西尾の リッチカードを ふやして。」
     'Isshiki-Sakana-Hiroba-003_dot.png': 1,
     'C11-296-Aichi-Kodomo-no-kuni-001_dot.png': 1,
+    'Nishio-cjk-gate_dot.png': 1,   // 店主 2026-12-10「西尾の リッチカードを ふやして。」（鍮石門・華蔵寺・丑寅櫓）
+    'Kezouji1_dot.png': 1,
+    'Ninomaru-Ushitora-Yagura-2_dot.png': 1,
   };
   // まちの 版の プレミアム（店主 2026-12-08「岡崎、安城、碧南にもプレミアムの絵を追加して」）。絵は <版>-go/premium/。
   // もとの 写真（Wikimedia Commons）を 四角に 切って 整えた もの。碧南は もとの 写真を まだ 取れて いない（docs/edition-cards.md）

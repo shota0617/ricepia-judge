@@ -122,17 +122,38 @@
 
   destination.addEventListener('change', () => selectGoal(destination.value));
   destination.disabled = true;
-  fetch('anjo-go/spots.json')
-    .then(response => {
-      if (!response.ok) throw new Error('spots.json');
-      return response.json();
-    })
-    .then(data => {
-      spots = data.spots.map(spot => ({
-        ...spot, id: 'f-' + spot.id, kind: 'spot', area: 'anjo', featured: true,
-      }));
-      for (const spot of spots) destination.add(new Option(spot.name, spot.id));
-      selectGoal('f-anjo-station');
-    })
-    .catch(() => { status.textContent = LINES.failed; });
+  // 1回失敗した・応答が来ないだけで行き先を失わないよう、6秒で打ち切って間隔を空け、
+  // 合計3回まで静かに取り直す（2026-12-10）。取り直しの間は読み込み文のままで、
+  // 新しい文字やボタンは出さない。全部だめなときだけ今までの失敗文
+  let spotsDone = false;
+  function loadSpots(attempt) {
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctrl && setTimeout(() => ctrl.abort(), 6000);
+    const opts = {};
+    if (ctrl) opts.signal = ctrl.signal;
+    if (attempt) opts.cache = 'reload';   // 壊れたキャッシュを掴み続けない
+    fetch('anjo-go/spots.json', opts)
+      .then(response => {
+        if (!response.ok) throw new Error('spots.json');
+        return response.json();
+      })
+      .then(data => {
+        clearTimeout(timer);
+        if (!data || !Array.isArray(data.spots) || !data.spots.length) throw new Error('spots.json');
+        if (spotsDone) return;   // 成功処理は1回だけ（行き先を二重に足さない）
+        spotsDone = true;
+        spots = data.spots.map(spot => ({
+          ...spot, id: 'f-' + spot.id, kind: 'spot', area: 'anjo', featured: true,
+        }));
+        for (const spot of spots) destination.add(new Option(spot.name, spot.id));
+        selectGoal('f-anjo-station');
+      })
+      .catch(() => {
+        clearTimeout(timer);
+        if (spotsDone) return;
+        if (attempt < 2) setTimeout(() => loadSpots(attempt + 1), attempt ? 2400 : 800);
+        else status.textContent = LINES.failed;
+      });
+  }
+  loadSpots(0);
 })();

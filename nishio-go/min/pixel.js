@@ -7426,9 +7426,10 @@ function tapDemoTick() {
 
 
   if (ok && typeof holdS === 'object' && holdS.on) { tapDemo.at = now; tapDemoHide(); return; }
-  if (!ok) { tapDemoHide(); return; }
+  if (!ok) { tapDemo.noSp = 0; tapDemoHide(); return; }
   mkEls();
   const sp = tapDemoSpot(path, first);
+  tapDemo.noSp = sp ? 0 : tapDemo.noSp || now;
   tapDemo.sp = sp ? { x: sp.q.x, y: sp.q.y } : null;
   if (tapDemo.sp && first) { const H = sp.big ? DEMO_HAND1 : DEMO_HAND; Object.assign(tapDemo.sp, { hand: H.h + H.move + H.pad, hw: H.w, dn: !!sp.up }); }
   if (!sp) demoLeadAim(path);
@@ -7919,6 +7920,7 @@ function mzRoute(now) {
 
 
 const mzArrive = { done: '', t: 0, last: 0, call: '' };
+const DEMO_NOSPOT_MS = 3000;
 function mzArriveTick(now) {
   const gap = mzArrive.last ? now - mzArrive.last : 0;
   mzArrive.last = now;
@@ -7936,8 +7938,14 @@ function mzArriveTick(now) {
   const g = G.guide;
 
 
+  if (g && g.kind !== 'npc' && G.guideEnd && mzRt.path && mzRt.path.length <= 1 && mzRt.gid === g.id && !tapS.goal) G.guideEnd(g.id);
+
+
   if (g && g.kind === 'npc' && $('pxInfo').hidden) {
-    const near = G.dist(G.me, g) <= G.guideRadius(g), end = !!(mzRt.path && mzRt.path.length <= 1 && mzRt.gid === g.id);
+
+
+    const stuck = !!(tapDemo.noSp && now - tapDemo.noSp >= DEMO_NOSPOT_MS && mzRt.path && mzRt.path.length === 2);
+    const near = G.dist(G.me, g) <= G.guideRadius(g), end = !!(mzRt.path && (mzRt.path.length <= 1 || stuck) && mzRt.gid === g.id);
     const key = 'n:' + g.id + ':' + mzRt.t0, n = (G.npcs || []).find(x => x.id === g.id);
     if (n && (near || end) && mzArrive.done !== key) {
       mzArrive.done = key; if (!near) { G.callNpc(n.id); mzArrive.call = n.id; } openNpc(n);
@@ -11822,7 +11830,12 @@ cv.addEventListener('click', e => {
   if (G.demo && rp.x !== null && !driving && howtoEl.hidden && Math.hypot(x - (cv.width / 2 + heroScr.x), y - (fieldCy + heroScr.y)) < T * 0.8 && tsunTap(performance.now())) { demoMissTap(); return; }
   const h = fieldHit(x, y);
   if (h) {
-    if (h.npc) openNpc(h.npc, true);
+    if (h.npc) {
+      openNpc(h.npc, true);
+
+      const gg = G.guide, pe = mzRt.path && mzRt.path.length > 1 ? mzRt.path[mzRt.path.length - 1] : null;
+      if (G.demo && gg && gg.kind === 'npc' && gg.id === h.npc.id && pe && mzRt.gid === gg.id && G.dist(G.me, gg) > G.guideRadius(gg)) tapWalk(pe[0] * MZ_K + 1, pe[1] * MZ_K + 1);
+    }
     else if (h.rival) rivalTalk();
     else { $('pxInfoBody').innerHTML = h.spot ? G.popupHtml(h.spot) : poiHtml(h.poi); $('pxInfo').hidden = false; }
     return;

@@ -1,0 +1,27 @@
+{
+  "id": "/hekinan-go.html?src=a2hs",
+  "name": "へきなんさんぽGO",
+  "short_name": "へきなんGO",
+  "description": "スマホを傾けると、お米がころころ進むゲーム。碧南市の地図が、本物の道でできた迷路に。ゴールは碧南市の名所。",
+  "lang": "ja",
+  "start_url": "/hekinan-go.html?src=a2hs",
+  "scope": "/hekinan-go",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1d5f8f",
+  "theme_color": "#1d5f8f",
+  "icons": [
+    {
+      "src": "/hekinan-go/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/hekinan-go/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

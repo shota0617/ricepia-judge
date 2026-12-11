@@ -21,6 +21,10 @@
   ],
   "redirects": [
     { "source": "/", "has": [{ "type": "host", "value": "go.ricepia.jp" }], "destination": "/nishio-go.html", "permanent": false },
-    { "source": "/nishio-go.html", "has": [{ "type": "host", "value": "ricepia-judge.vercel.app" }], "destination": "https://go.ricepia.jp/nishio-go.html", "permanent": true }
+    { "source": "/nishio-go.html", "has": [{ "type": "host", "value": "ricepia-judge.vercel.app" }], "destination": "https://go.ricepia.jp/nishio-go.html", "permanent": true },
+    { "source": "/nishio-go/", "has": [{ "type": "host", "value": "go.ricepia.jp" }], "destination": "/nishio-go.html", "permanent": false },
+    { "source": "/okazaki-go/", "has": [{ "type": "host", "value": "go.ricepia.jp" }], "destination": "/okazaki-go.html", "permanent": false },
+    { "source": "/anjo-go/", "has": [{ "type": "host", "value": "go.ricepia.jp" }], "destination": "/anjo-go.html", "permanent": false },
+    { "source": "/hekinan-go/", "has": [{ "type": "host", "value": "go.ricepia.jp" }], "destination": "/hekinan-go.html", "permanent": false }
   ]
 }

@@ -13,6 +13,8 @@
 - **行く**：当店の窓に 営業時間と「いま営業中／いまは閉まっています（あす9:00から）」、電話（spots.json の hours・tel。ricepia.jp の店舗情報から）
 - **買う・また来る**：当店でチェックインすると、ごほうびのあとに当店の窓が開き、お店の **LINE の常連さまポイント**（1日1回の来店で+1pt、10ptで100円引き）と「LINEで友だち追加」のボタンを出す。殿堂入りの画面にも、お米屋さんの ひとこと と同じボタン
 - **また来る（ゲームの中）**：来店スタンプ（当店に来た日を1日1こ。3・5・10こで +100・+200・+500pt。お金のかかる値引きではなく、ゲームのポイント）
+- **ごほうびの 窓（文字を少なく）**（2026-10-27。「ループ」12回目）：当店で チェックインした ときは、名前の 下に「来てくれて ありがとう！」を 大きな 文字で。来店スタンプは「🍚 3こめ」と 何こめかの 札（これまで 数の ない 茶わんの 札で、何こめか 分からなかった）。数も しるしも ない 札（「ありがとう」「LINE でも たまります」の 茶わん・旗）は ならべない（LINE の ことは ごほうびの あとに 開く 当店の 窓に ある）。プレイテスト `shopThanks`
+  - ごほうびの 窓の いちばん 下の「タップで とじる」も、11点の うすい 字から 13点の 太い こい 字に（2026-10-28。「ループ」14回目）。`shopThanks` で 大きさも 見る
 - **数える**：LINE のボタンは `line_add`（ricepia.jp と同じ Google 広告の成果「LINE友だち追加クリック」にも数える）。来店スタンプは `shop_stamp`、クーポンは `coupon_get`・`coupon_use`
 
 ## 0b. 西尾の四季ドット絵（西尾市のPRに）
@@ -40,7 +42,10 @@
 例：
 - Meta 広告（家で遊んでもらう）：`https://go.ricepia.jp/?utm_source=meta&utm_medium=paid&utm_campaign=game&play=1`
 - 本店のレジ横のQR：`https://go.ricepia.jp/?from=pop-honten&spot=kondo-beikoku&utm_source=qr&utm_medium=offline&utm_campaign=honten`
-  - 印刷して置けるA4のPOP：`https://go.ricepia.jp/nishio-go/pop.html`（このQRと、ゲームの画面・「スマホのカメラで読みこむだけ／無料・登録なし／家からでも遊べます」。右下の「印刷する」で印刷。検索にはのせない）。QRを作り直すときは `python3 tools/make-pop.py`（segno が要る）
+  - 印刷して置けるA4のPOP：`https://go.ricepia.jp/nishio-go/pop.html`（このQRと、「西尾の地図ぜんぶが めいろに／スマホを傾けると お米が ころころ」・めいろの画面3枚・「スマホのカメラで読みこむだけ／無料・登録なし／家からでも遊べます」・「ホーム画面に追加」のひとこと。右下の「印刷する」で印刷。検索にはのせない）。QRを作り直すときは `python3 tools/make-pop.py`（segno が要る）
+  - レジで手わたすカード：`https://go.ricepia.jp/nishio-go/card.html`（名刺の大きさ 91×55mm が A4 に 10 枚。印刷して 点線で 切る。QR は POP と同じなので、カードから来た人も `from=pop-honten` に入る。カードだけ 別に 数えたくなったら、`from=card-honten` の QR を segno で 作って card.html の `<symbol id="qr">` に入れかえる）
+  - ホーム画面に追加したときの見え方（`nishio-go.webmanifest`）：Android の Chrome の 追加の画面に、めいろの 画面写真 3枚（`nishio-go/shots/install-meiro.jpg`・`install-roll.jpg`・`install-reward.jpg`。Chrome の 追加の 画面は PNG・JPEG だけ なので、`meiro.webp` などを JPEG に した もの）が 出る。`id` は いままでの start_url と 同じにして、もう 追加した人の アプリが 別ものに ならないように した。画面写真を 撮りなおしたら JPEG も 作りなおし、形式（type）と 大きさ（sizes）も 合わせる（プレイテストの entryPrint が 見る）
+- コイン精米機の 中に 貼る ミシン糸の 紹介（A4）：`https://go.ricepia.jp/mishin-pop.html`。QR は `https://go.ricepia.jp/mishin.html?utm_source=qr&utm_medium=offline&utm_campaign=coin-seimai#coin`（すぐ れんしゅう。GA4 の 参照元 qr／キャンペーン coin-seimai、ゲームの 場面は via：coin）。作りなおしは `tools/mishin/make-pop.py`（docs/mishin.md）
 
 ## 2. 数えられること（計測）
 
@@ -55,12 +60,15 @@
 | `checkin`・`shop_checkin` | 名所・当店にチェックインした（当店は Meta では「Lead」） |
 | `idle_return`・`idle_fact`・`idle_upgrade`・`guide_pick` | るすばんから戻った・おまかせ歩きで まちメモ・おまかせ強化・行き先を自分で変えた |
 | `guide_set`・`guide_arrive`・`npc_talk` | みちしるべ・人との会話 |
-| `share_open`・`share` | シェアの画面を開いた・シェアした（kind：log（きろく）／dot（見つけたドット絵）／lvup（レベルアップ）、via：x／line／facebook／copy／image／native） |
-| `share_prompt` | ごほうびの画面の「📣 シェア」を押した（kind：dot／lvup） |
+| `share_open`・`share` | シェアの画面を開いた・シェアした（kind：log（きろく）／dot（見つけたドット絵）／lvup（レベルアップ）／mzgoal（めいろの ゴール）／koro（ころころの きろく）、via：x／line／facebook／copy／image／native） |
+| `share_prompt` | ごほうびの画面の「📣 シェア」を押した（kind：dot／lvup／mzgoal） |
 | `friend_bonus` | 友だちのシェアから来た人が、はじめて遊んで +20pt をもらった（シェアから増えた人の数） |
 | `campaign_landing`・`campaign_bonus`・`campaign_link` | キャンペーンのリンクから来た・当店チェックインのボーナス・くわしいページへ |
 | `sponsor_link` | 協賛スポットのサイトへ進んだ |
-| `line_add` | 当店の LINE の友だち追加（常連さまポイント）を押した（from：game-card 当店の窓／game-ending 殿堂入り）。Google 広告の「LINE友だち追加クリック」の成果にも数え、Meta では「Lead」 |
+| `line_add` | 当店の LINE の友だち追加を押した（from：game-card 当店の窓／game-ending 殿堂入り（ここまで 常連さまポイントの リンク `uPhkiiv`）／mishin-coin ミシン糸の れんしゅうの まとめ／mishin-result ミシン糸の 結果（この 2つは 価格表・売り出し情報の リンク `AULbClm`。129周目から））。Google 広告の「LINE友だち追加クリック」の成果にも数え、Meta では「Lead」 |
+| `mishin_practice_start`・`mishin_coin_done`・`mishin_game_start`・`mishin_game_end` | ミシン糸 一本どり（`mishin.html`）の れんしゅうを 始めた・まとめを 見た（skipped：1 は 途中で やめて まとめへ）・タイムアタックを 始めた・結果を 見た（bags：あけた 袋）。via：coin（コイン精米機の QR `#coin`）／title。`mishin_coin_done` と `line_add`（from=mishin-coin）の 数を くらべると、れんしゅうを 終えた 人の うち LINE を 押した 割合が わかる |
+| `shop_link`（ミシン糸） | ミシン糸の まとめの「コイン精米所の 案内」（ricepia.jp/#coin-seimai）を 押した（link：site）。ricepia.jp の 側では `utm_source=mishin&utm_medium=game&utm_campaign=coin-done` で 来た 人と わかる（119周目） |
+| `play_open`・`play_first_touch`・`play_first_reward`・`play_minute`・`play_end`（検査ゲーム） | 農産物検査ゲーム（`kensa.html`）の 遊びの 数（サイクル187・運営者 2026-11-22）。どれにも game：kensa。開いた／最初に ゲームの 画面を さわった（secs：開いてから の 秒）／最初の ごほうび＝最初の 段を 終えた ✓（secs）／見えて いる 時間の 合計が 60秒／ページを 離れた・かくれた（secs：見えて いた 秒・bags：はんこを 押した 袋の 数・step：今の 段 0〜4。同じ 中身は 2秒 以内に 2回 送らない）。名前・位置・粒の 場所は 送らない。📖 の いちばん 下の 1行で 切れる（`nsg_noanalytics`。にしお の せってい と 同じ 鍵） 同じ ページで、`analytics.js` が 付ける ページの 見え（page_view）と、ricepia.jp への リンクを 押した とき の `shop_link`（link：site）も 出る。 |
 | `shop_stamp` | 当店に来た日の来店スタンプ（n：何こめ。3・5・10こで +100・+200・+500pt） |
 | `coupon_get`・`coupon_use` | とくてん（クーポン）と交換した・お店で使用済みにした |
 | `code_make`・`code_load` | ひきつぎの あいことばを出した・あいことばで続けた（機種変更などで遊び続けた人の数） |
@@ -76,6 +84,25 @@
 
 - **うれしい場面でシェアをすすめる**：はじめて見つけたドット絵と、レベルアップのごほうびの画面に「📣 シェア」のボタン（`game.js` の showReward）。ドット絵のときは、シェアの画像の右にその絵を金の額縁で大きく描き、文は「西尾ドット絵帳で「〇〇」の絵を見つけたよ」。
 - **友だちの紹介ボーナス**：シェアのリンク（`utm_source=share`）から来た、まだ遊んだことのない人は、はじめて遊ぶときに +20pt（端末ごとに1回。`share.js` が `nsg_friend` を立て、`game.js` の friendBonus がわたす）。シェアの文にも「このリンクから始めると +20pt もらえるよ」と書く。シェアした人へのごほうびは、サーバーがないので数えられず、まだありません。
+
+### バイラルループ（使う → 画面を投稿する → 見た人が知る → 登録する → 使う）
+
+運営者の声「バイラルループを作る」（2026-10-26）。いちばん よく 遊ばれる「地図の めいろ」の ゴールに、ループの 入り口が なかった（シェアの ボタンは ドット絵・レベルアップの ときだけ）。
+
+| ループの 一歩 | しかけ |
+|---|---|
+| 使う | 地図の めいろで、名所・人の ゴールまで お米を 転がす |
+| 画面を投稿する | 名所の ゴールは ごほうびの 窓に「📣 シェア」、人の ゴールは 話の 窓に「📣 ゴールを シェア」（その ゴールの ごほうび・話に だけ。あとの 別の ごほうびには 持ちこさない）。ゴールの とき 遊んでいた 画面（お米の まわり）を 1枚 とって、シェアの 画像の 右に 抹茶色の わくで のせる。文は「「〇〇」まで 1分23秒 ★★」と、この 道の つぶ・びゅん・コンボ（`game.js` の mzShare・snapMaze、`share.js` の 'mzgoal'） |
+| 見た人が知る | 画像は ほんとうの ゲーム画面（西尾の まちが めいろ）と、タイム・★。「スマホを 傾けると お米が ころころ」で 遊びかたが 1行で わかる |
+| 登録する | リンクは `?play=1&utm_source=share&utm_campaign=mzgoal`。はじめての 人は はじめの 画面を とばして すぐ めいろで 遊べ、+20pt（友だちの 紹介ボーナス） |
+| 使う（もう一周） | リンクには 友だちの タイム（`vs=秒&vst=★`。数だけで 名前・場所は のせない）。来た 人には「👋 友だちは めいろの ゴールまで 1分23秒 ★★。きみも ころころ やってみりん」、その人の はじめての ゴールで 知らせ「👋 友だちは 1分23秒 ★★、きみは 58秒 ★★★。シェアで おかえし しよまい」（ごほうびの 窓の あと。1回だけで、受けとった vs は アドレスから のぞく。行き先が ちがうので 勝ち負けは 言わない）。その人も ゴールで シェア |
+
+- **あとからでも シェア**：きろくの タブの「🍙 ころころの きろく」に「📣 シェア」（コンボの ベストが ×3 いじょう）。文は「お米を ころころ🎵 コンボ ベスト ×12・きょう ひろった つぶ 30」、リンクは `?play=1&utm_campaign=koro`（`share.js` の 'koro'）。ゴールの シェアは その場かぎりなので、あとから 自慢できる 入口。
+- **ゴールの まちの 名前**（2026-10-27。「ループ」11回目・西尾らしく）：めいろの ゴールの シェアの 文は、西尾市の ゴールなら「抹茶とうなぎのまち・西尾の まちが めいろに🌀」（名物は meibutsu.js の 出典の ある 名前）、ほかの 市町（碧南市など）なら「碧南市の まちが めいろに」。これまで どこでも「西尾の まちが めいろに」で、西尾市の 外の ゴールも 西尾と 言って いた（言いすぎない）。シェアの 画像の 1行も 同じ（`game.js` の mzShare.city、`share.js` の mzTown）
+- **たのしかった ときに もう一度**（2026-10-27。「ループ」8回目）：ゴールの あとの「🎮 めいろ、どうだった？」で ★4〜5 を えらんだ 人に だけ、ひとことの 欄の よこに オレンジの「📣 友だちに」。おすと ★と ひとことを 送って、その ゴールの シェアの 窓（タイムに いどめる リンク）が ひらく。★3 より 下では 出さない（声を 集める ことが 先。シェアを たのんで 気を わるく させない）。数える：`share_prompt`（kind：mzgoal・from：play）
+- 数える：`share_prompt`（kind：mzgoal）→ `share`（via）→ `landing`（utm_campaign：mzgoal・play：1・vs）→ `friend_bonus` → `friend_vs`（来た 人が はじめて ゴール）。シェアした 人の 数と、そこから 来て 遊んだ 人の 数で ループの 強さ（1人が 何人 つれて くるか）が わかる。
+- 画面の 絵は その場で 描き、どこにも 送らない（シェアの 画像に だけ 使う）。地図の 絵は ぜんぶ 同じ サイトの 絵なので、画像の 保存・端末の シェアも できる。
+- 確かめ：`tools/playtest.js` の mzGoalShare（ボタン → 文・リンク・画像、別の ごほうびや レベルアップと かさなった あとに 持ちこさない、人の ゴールの 話の 窓）、friendVs（?vs= で 来た 人への さそいと、はじめての ゴールで 1回だけ ならべる）。
 
 ## 3b. 検索・AI検索に見つけてもらう
 

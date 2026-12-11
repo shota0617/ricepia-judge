@@ -7,6 +7,10 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden}
+#bootCover{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:var(--bg);transition:opacity .3s}
+#bootCover.off{opacity:0;pointer-events:none}
+#bootCover img{max-width:70%;height:auto}
+#bootCover~#intro .intro-shots{display:none}
 body{word-break:auto-phrase;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;color:var(--ink);background:var(--bg);-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer}
 [hidden]{display:none!important}
@@ -25,6 +29,10 @@ header.bar{position:fixed;top:0;left:0;right:0;height:var(--bar-h);display:flex;
 .pts{display:flex;align-items:baseline;gap:2px;background:rgba(0,0,0,.2);padding:4px 10px;border-radius:14px}
 .pts b{font-size:18px;font-variant-numeric:tabular-nums}
 .pts small{font-size:11px}
+/* サイクル204：ポイントが ふえたら 数字の 札が ぽんと ふくらんで 金色に 光る（0.6秒。右の ボタンに かぶらない ように 右はしを 軸に） */
+.pts.pop{transform-origin:right center;animation:ptsPop .6s ease-out}
+@keyframes ptsPop{0%{transform:scale(1)}25%{transform:scale(1.5);background:#ffd84a;color:#3a2a00;box-shadow:0 0 0 4px rgba(255,216,74,.45)}60%{transform:scale(1.15);background:#ffd84a;color:#3a2a00;box-shadow:0 0 0 2px rgba(255,216,74,.3)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){@keyframes ptsPop{0%,100%{transform:none}25%,60%{transform:none;background:#ffd84a;color:#3a2a00}}}
 /* 当店のホームページへ戻るボタン（同じタブで ricepia.jp へ。記録はブラウザに残るので、またすぐ続きから遊べる） */
 .home-btn{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:44px;height:40px;border-radius:10px;background:#fff;color:var(--green);text-decoration:none;line-height:1.1;box-shadow:0 1px 0 rgba(0,0,0,.25)}
 .home-btn span{font-size:17px}
@@ -40,6 +48,12 @@ img.pi{width:16px;height:16px;image-rendering:pixelated;vertical-align:-3px;flex
 .tabs button img.pi{width:24px;height:24px}
 .simple .tx{display:none}
 .simple .brand{flex:1}
+.simple .brand .tx{display:inline}   /* サイクル240（見た目）：上の 帯に ゲームの 名前を 出す（文字を少なく でも。前は お城の 絵 だけで 帯が 空っぽに 見えた）。ほかの .tx は 消した まま */
+.simple .home-btn small.tx{display:block}   /* サイクル240：茶わんの ボタンの 下に 小さく「当店HP」（aria-label・title の「当店（らいすぴあ）の ホームページ」と 同じ。ボタンの 大きさ 44×40 は そのまま） */
+@media (max-width:430px){header.bar .brand{font-size:13px}header.bar{gap:6px;padding:0 10px}}   /* サイクル240b：せまい 画面（430px まで）は 名前を 13px・すき間を 少し つめる（帯の 高さは そのまま。前は 360px まで で、361〜389px は ポイント・レベル の 札が 出ると 切れた） */
+.simple .brand{display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;height:28px;overflow:hidden}   /* サイクル240b（見直し P2）：名前が 入りきらない ときは 2行めへ おとして 見せない（「にしおさん…」と 切れた 名前は 出さない。お城の 絵 だけ に もどる）。flex-wrap は 古い ブラウザ でも 使える（:has・container query は 使わない） */
+.simple .brand .tx{flex:none;white-space:nowrap;line-height:28px}
+@media (max-width:374px){header.bar .lv{width:48px}header.bar .pts{padding:4px 6px}}   /* サイクル240b：いちばん せまい 画面は レベルの 札・ポイントの 札も 少し 細く（名前が 見える 数を ふやす） */
 .simple .tabs button span{display:none}
 .simple .tabs button img.pi{width:30px;height:30px}
 .simple .tabs button.on img.pi{filter:drop-shadow(0 2px 0 var(--green))}
@@ -126,11 +140,12 @@ img.pi{width:16px;height:16px;image-rendering:pixelated;vertical-align:-3px;flex
 .tabs button span{font-size:12px}
 .tabs button.on{color:var(--green);font-weight:700}
 .tabs button.on span{border-bottom:2px solid var(--green)}
+.tabs button.tab-off{display:none}   /* 帯に 出さない タブ（きろく・こえ・せってい）。アルバムの 下の ボタン から ひらく */
 
 /* パネル */
 .panel{position:fixed;top:var(--bar-h);left:0;right:0;bottom:calc(var(--tabs-h) + var(--safe-b));overflow-y:auto;background:var(--bg);z-index:1050;padding:16px 16px 32px}
 .panel>*{max-width:640px;margin-left:auto;margin-right:auto}
-.panel h2{font-size:20px;margin:0 auto 12px}
+.panel h2{font-size:20px;margin:0 auto 12px;display:flow-root}   /* flow-root：右に うかせた「📣 シェア」（.share-btn）を 見出しの 中に おさめる（見出しより 下に はみ出して、すぐ 下の「にしおジャンプ」の 札が よけて 細く なり、「あそぶ」が 札の 外に 出ていた。自分で 遊んで 分かった） */
 .panel h3{font-size:15px;margin:20px auto 8px;color:var(--green)}
 .card h3{margin-top:0}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
@@ -148,10 +163,10 @@ img.pi{width:16px;height:16px;image-rendering:pixelated;vertical-align:-3px;flex
 .list li .num{font-weight:700;color:var(--green);white-space:nowrap}
 .list li.empty{color:var(--sub);justify-content:center}
 .list li.now{background:#f0f6e8}
-.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}   /* minmax(0,…)：3列を 同じ 幅に（1fr だと 長い 名前の 列が ひろがって、320px の 画面で 右の 列が 画面から はみ出していた。自分で 遊んで 分かった） */
 .badge{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
 .badge .bi{font-size:30px;line-height:1.2}
-.badge b{display:block;font-size:12px;margin-top:4px}
+.badge b{display:block;font-size:12px;margin-top:4px;overflow-wrap:anywhere}
 .badge small{display:block;font-size:11px;color:var(--sub);margin-top:2px;line-height:1.3}
 .badge .bp{height:4px;border-radius:2px;background:#eee;margin-top:6px;overflow:hidden}
 .badge .bp i{display:block;height:100%;background:var(--matcha)}
@@ -167,6 +182,9 @@ img.pi{width:16px;height:16px;image-rendering:pixelated;vertical-align:-3px;flex
 label.row{min-height:44px;cursor:pointer}
 .row>span{display:flex;flex-direction:column;min-width:0}
 .row small{color:var(--sub);font-size:12px;margin-top:2px;line-height:1.5}
+#spotInfo{font-size:15px}
+#codeCard>p{display:flex;flex-direction:column;margin:0 0 8px}   /* ひきつぎの あいことば：ほかの せっていと 同じく 見出しの 下に 説明（見出しの すぐ うしろに 説明の 字が つづいて 切れめが 分からなかった。自分で 遊んで 分かった） */
+#codeCard>p small{color:var(--sub);font-size:12px;margin-top:2px;line-height:1.5}
 /* こえ（プレイヤーの声） */
 .tabs button{position:relative}
 .tab-dot{position:absolute;top:6px;left:calc(50% + 8px);width:10px;height:10px;border-radius:50%;background:var(--red);border:2px solid #fff}
@@ -198,9 +216,17 @@ label.row{min-height:44px;cursor:pointer}
 .react-chips button{display:flex;align-items:center;gap:4px;border:1px solid var(--line);background:#f6f4ec;border-radius:999px;padding:6px 10px;font-size:13px;color:var(--ink)}
 .react-chips button span{font-size:18px}
 .react-chips button:disabled{opacity:.5}
+.react-bar.play p{font-size:17px;font-weight:700}
+.play-stars{display:flex;justify-content:center;gap:6px}
+.play-stars button{border:0;background:none;font-size:38px;line-height:1;color:#cfd6cc;padding:2px 4px}
+.play-stars button.on{color:#f2b51d;text-shadow:0 2px 0 #9a6a00}
+.play-more{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.play-more .btn.mini{margin-top:0}
+.play-more .play-share{background:#e07a2c}
+.play-more input{flex:1 1 12em;min-width:0;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px}   /* 12em：「ひとこと（なくてOK）」が 入る 幅。せまい 画面では「📣 友だちに」が 次の 行へ（320px で 欄が 縮んで「ひとこと（な」と 切れ、なくても よいと 分からなかった） */
 .react-x{position:absolute;top:4px;right:6px;border:0;background:none;font-size:20px;color:var(--sub);width:28px;height:28px}
 .react-line{font-size:13px}
-.react-line span{display:inline-block;background:#fff6d6;border-radius:8px;padding:0 6px;margin-right:2px}
+.react-line span{display:inline-block;background:#fff6d6;color:#3a2a00;border-radius:8px;padding:0 6px;margin-right:2px}
 /* おたより */
 .fb-form{display:flex;flex-direction:column;gap:10px;margin-top:10px}
 .fb-form label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700}
@@ -241,11 +267,24 @@ label.row{min-height:44px;cursor:pointer}
 .intro-more summary{cursor:pointer;color:var(--green);font-weight:700;text-align:center;padding:12px 6px}
 .intro-more .core{text-align:left}
 /* ホーム画面に追加のおすすめ（下の案内パネルの上に出す） */
-.a2hs{position:fixed;left:10px;right:10px;bottom:calc(var(--tabs-h) + var(--safe-b) + var(--sheet-h,80px) + 20px);z-index:1200;max-width:520px;margin:0 auto;background:#fffbe8;border:2px solid #e3a42b;border-radius:14px;padding:10px 12px;box-shadow:0 4px 16px rgba(0,0,0,.25);font-size:13px;line-height:1.6}
-.a2hs p{margin:0}
-.a2hs-btns{display:flex;gap:8px;justify-content:flex-end}
-.a2hs-btns .btn.mini{width:auto}
-.a2hs-btns .btn.ghost{margin-top:6px;padding:6px 10px}
+/* ホーム画面に追加の おすすめ（サイクル193）：小さな 1行の 札。下の 欄の すぐ 上の まん中。地図は さわれる（札の 外は pointer-events なし）。ふわっと 出て 消える */
+.a2hs{position:fixed;left:0;right:0;bottom:calc(var(--tabs-h) + var(--safe-b) + var(--sheet-h,80px) + 34px);z-index:1200;display:flex;justify-content:center;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s}
+.a2hs[hidden]{display:none}
+.a2hs.show{opacity:1;transform:none}
+.a2hs>*{pointer-events:auto}
+.a2hs-go,.a2hs-tx{background:rgba(30,40,32,.9);color:#fff;font:inherit;font-size:13px;line-height:1.3;border:0;border-radius:999px 0 0 999px;padding:8px 6px 8px 14px;max-width:calc(100% - 64px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a2hs-go[hidden],.a2hs-tx[hidden]{display:none}
+.a2hs-go{text-decoration:underline;text-underline-offset:3px}
+.a2hs-x{background:rgba(30,40,32,.9);color:#cfd8d0;font:inherit;font-size:12px;line-height:1.3;border:0;border-radius:0 999px 999px 0;padding:8px 12px 8px 8px;min-width:34px}
+@media (prefers-reduced-motion:reduce){.a2hs{transition:none;transform:none}}
+.idle-card{position:fixed;left:10px;right:10px;bottom:calc(var(--tabs-h) + var(--safe-b) + var(--sheet-h,80px) + 20px);z-index:1200;max-width:520px;margin:0 auto;background:#fffbe8;border:2px solid #e3a42b;border-radius:14px;padding:10px 12px;box-shadow:0 2px 10px rgba(0,0,0,.18);font-size:13px;line-height:1.6;opacity:0;transition:opacity .6s ease}
+.idle-card.on{opacity:1}
+.idle-card p{margin:0}
+.idle-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.idle-btns .btn.mini{width:auto;text-decoration:none}
+.idle-btns .btn.ghost{margin-top:0;padding:6px 10px}
+.idle-btns .btn:disabled{opacity:.7}
+@media (prefers-reduced-motion:reduce){.idle-card{transition:none}}
 /* あしたのおたのしみ（きろく） */
 .card.tomorrow{background:#fffbe8;border-color:#e3a42b}
 .card.tomorrow b{color:var(--green)}
@@ -260,19 +299,24 @@ label.row{min-height:44px;cursor:pointer}
 .btn.mode-pick.meiro{position:relative}
 .nudge-tip{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;font-size:12.5px;font-weight:700;color:#7a4b00;background:#fff4c2;border:2px solid #1f2a22;border-radius:10px;padding:2px 10px;line-height:1.6}   /* ボタンの 上に かさねる（下の ボタンが ずれない） */
 .nudge-tip::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-6px;border:6px solid transparent;border-top-color:#1f2a22;border-bottom:0}
+/* 吹き出しはボタンの上のふちに のせる（ボタンの上に出すと、すぐ上の「お米が ころころ…」の文に かぶって読めなくなる） */
+.nudge-tip{bottom:auto;top:-13px}
+.nudge-tip::after{display:none}
 @media (prefers-reduced-motion:reduce){.btn.mode-pick.meiro.nudge{animation:none}}
 .intro .warn{font-size:12px;background:#fff4e0;border-radius:10px;padding:8px;color:#7a4b00}
 
 /* 通知 */
-.toast{position:fixed;left:50%;top:calc(var(--bar-h) + 12px);transform:translate(-50%,-20px);opacity:0;pointer-events:none;background:rgba(30,40,32,.92);color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;z-index:3000;transition:all .3s;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;text-align:center;line-height:1.5}   /* width:max-content がないと、left:50% のぶん画面の半分の幅で折り返してしまう */
+.toast{position:fixed;left:50%;top:calc(var(--bar-h) + 12px);transform:translate(-50%,-20px);opacity:0;pointer-events:none;background:rgba(30,40,32,.92);color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;z-index:3000;transition:all .3s;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;text-align:center;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}   /* width:max-content がないと、left:50% のぶん画面の半分の幅で折り返してしまう。keep-all：文は ことばの 間に すきまを 入れて 書いて いるので、すきまで 折りかえす（「たからば／こ！」と ことばの とちゅうで 切れていた。長すぎる ときは anywhere で 切る） */
 .toast.show{opacity:1;transform:translate(-50%,0)}
 body.px .toast{top:calc(var(--bar-h) + 52px)}   /* ドット絵の地図では、左上の「めぐった名所」と重ならないよう少し下に */
+body.px .toast{max-width:calc(100% - 124px)}   /* 右上の 丸い ボタンの 列（.px-zoom：はば 40px＋右 10px）に かからない よう、左右とも 58px ずつ あける（知らせが 2つめの ボタンに 重なっていた。自分で 遊んで 分かった） */
 .reward{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:2500}
-.reward.show{pointer-events:auto;cursor:pointer}   /* 出ている間はタップで消せる */
-.reward .rw::after{content:'タップで とじる';display:block;margin-top:8px;font-size:11px;color:var(--sub)}
+.reward.show{pointer-events:none}   /* 流れを 止めない 浮き札：下の 地図・めいろを そのまま さわれる */
+.reward.show [data-rw-share],.reward.show [data-rw-tip],.reward.show [data-rw-close],.reward.show a{pointer-events:auto;cursor:pointer}
 .reward .rw{background:#fff;border-radius:20px;padding:18px 24px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.35);animation:pop 2.6s ease forwards;min-width:220px;max-width:calc(100% - 40px)}
 .reward .rw .big{font-size:40px;font-weight:900;color:var(--gold);line-height:1.1}
 .reward .rw .nm{font-weight:700;margin-top:4px}
+.reward .rw .thanks{font-size:18px;font-weight:700;color:var(--green);margin-top:2px}
 .reward .rw.ending{animation:none;max-height:86vh;overflow:auto;max-width:min(360px,calc(100% - 32px))}   /* クリア（殿堂入り）の記録：自分で とじるまで出す */
 .reward .rw.ending .say{font-size:14px;line-height:1.7;margin:10px 0 0;text-align:left}
 .reward .rw.ending ul{text-align:left}
@@ -290,7 +334,7 @@ body.px .toast{top:calc(var(--bar-h) + 52px)}   /* ドット絵の地図では�
 #questList{margin-bottom:14px}
 #questList li.done{background:#f3f8ec}
 #questList li.done b{color:var(--green)}
-#factList li .main small{color:var(--ink);font-size:13px;line-height:1.6}
+#factList li .main small{color:var(--ink);font-size:15px;line-height:1.7}
 /* 西尾ドット絵帳 */
 .reward .rw .dot-card{display:block;margin:8px auto 0;width:144px;height:144px;image-rendering:pixelated;border-radius:8px;box-shadow:0 0 0 3px #f4f1e6}
 .dot-motifs{list-style:none;padding:0;margin:6px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
@@ -311,7 +355,7 @@ body.px .toast{top:calc(var(--bar-h) + 52px)}   /* ドット絵の地図では�
 @keyframes pop{0%{transform:scale(.4);opacity:0}12%{transform:scale(1.08);opacity:1}20%{transform:scale(1)}85%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
 
 @media (min-width:700px){
-  .badges{grid-template-columns:repeat(4,1fr)}
+  .badges{grid-template-columns:repeat(4,minmax(0,1fr))}
   .stats{grid-template-columns:repeat(4,1fr)}
 }
 @media (prefers-reduced-motion:reduce){
@@ -338,6 +382,7 @@ body.px .toast{top:calc(var(--bar-h) + 52px)}   /* ドット絵の地図では�
 .coupon[data-state=used] .coupon-box,.coupon[data-state=expired] .coupon-box{border-color:#bbb;filter:grayscale(.6)}
 .cp-shop{font-size:13px;color:var(--sub)}
 .cp-name{font-size:22px;font-weight:900;margin:6px 0;color:var(--green);line-height:1.4}
+.cp-cond{font-size:14px;font-weight:700;margin:-2px 0 6px;color:#5a4a2a;line-height:1.5}
 .cp-code{font-size:16px;font-weight:700;letter-spacing:2px}
 .cp-clock{font-size:34px;font-weight:900;font-variant-numeric:tabular-nums;margin:10px 0 6px}
 .cp-band{height:10px;border-radius:5px;background:#eee;overflow:hidden;position:relative}
@@ -360,7 +405,7 @@ body.px .toast{top:calc(var(--bar-h) + 52px)}   /* ドット絵の地図では�
 #pxView{position:fixed;top:var(--bar-h);left:0;right:0;bottom:calc(var(--tabs-h) + var(--safe-b));z-index:2;background:#000;display:none}
 body.px #pxView{display:block}
 body.px #map{visibility:hidden}
-#pxCanvas{width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:manipulation}
+#pxCanvas{width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:pinch-zoom}   /* サイクル192：1本指の なぞりは 地図が 受けとる（はなした 所まで 歩く）。2本指の 拡大は そのまま */
 #godotCanvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none;image-rendering:pixelated}   /* Godot で描く地図（試作）。タップは下の地図に通す */
 .dq{background:#000;color:#fff;border:3px solid #fff;border-radius:6px;box-shadow:0 0 0 3px #000;font-family:"DotGothic16","Hiragino Sans",monospace;padding:10px 12px;line-height:1.7}
 .px-msg{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);white-space:pre-line;text-align:center;font-size:15px;max-width:calc(100% - 32px)}
@@ -374,8 +419,14 @@ body.px #map{visibility:hidden}
 .px-pad .a{font-size:19px}.px-pad .a.on{background:rgba(31,77,43,.9);border-color:#ffd54f;animation:autoGlow 1.6s ease-in-out infinite}
 @keyframes autoGlow{50%{box-shadow:0 0 0 3px rgba(255,213,79,.45)}}
 @media (prefers-reduced-motion:reduce){.px-pad .a.on{animation:none}}
-.px-info{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;padding:16px;background:rgba(0,0,0,.25)}
-.px-info .dq{width:100%;max-width:420px;max-height:70%;overflow-y:auto}
+/* サイクル207（568×320・480×320 の 横向き）：🌀（西尾めいろ）の ボタンは 地図の 下から 176px の 所に 置くので、地図が 低いと 上が 上の バーの 下に 8〜28px もぐり（上の 3分の1を 押しても 開かない 0/4）、
+   傾きの ボタン（左上 10px・高さ 40px）にも かさなった（iPhone で 🌀 を 押すと 傾きの ボタンに なる 0/6）。高さ 340px まで の 横向きだけ、傾きの ボタンの 下（上から 58px）に 置く。
+   下の 欄（--sheet-h）に かかる ほど 低い ときは 欄の 4px 上まで 上げる。傾きの ボタン・ほかの 画面の 置き方は かえない */
+@media (orientation:landscape) and (max-height:340px){
+  .px-pad{top:max(0px,min(58px,calc(100% - var(--sheet-h,0px) - 46px)));bottom:auto}
+}
+.px-info{pointer-events:none;position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;padding:16px;background:rgba(0,0,0,.25)}
+.px-info .dq{pointer-events:auto;width:100%;max-width:420px;max-height:70%;overflow-y:auto}
 .px-info .popup h4{font-size:17px;margin:0 0 6px;color:#ffd54f}
 .px-info .popup p{color:#fff;font-size:14px;margin:2px 0}
 .px-info .popup .tag{background:none;border:1px solid #fff;color:#fff;border-radius:3px}
@@ -383,8 +434,12 @@ body.px #map{visibility:hidden}
 .px-info .popup .tag.shop{border-color:#ff8a80;color:#ff8a80}
 .px-info .btn{background:#000;border:2px solid #fff;border-radius:4px;font-family:inherit}
 .dq-close{display:block;margin:8px 0 0 auto;background:none;border:0;color:#fff;font-family:inherit;font-size:14px}
+/* サイクル206（はじめの 1分・はば 320px）：名所の 窓は 地図の 高さの 7わり で 切れる。文が 長い 窓（はじめての ゴールの 駅）では「▶ とじる」が 切れた 先に あって、
+   中を なぞらないと 押せなかった（3回 押しても とじない）。「▶ とじる」は 窓の 下の はしに はりつける（中の 文だけが 流れる）。うしろの 文が すけない ように 黒い 帯に する */
+.px-info .dq-close{position:sticky;bottom:0;width:100%;margin:0;padding:8px 0 0;text-align:right;background:#000;box-shadow:0 10px 0 #000}
 /* ドット絵表示のときは、下のウィンドウもドラクエ風に */
 body.px .sheet{background:#000;color:#fff;border:3px solid #fff;border-radius:6px;box-shadow:0 0 0 3px #000;font-family:"DotGothic16","Hiragino Sans",monospace}
+body.px .sheet{border:1px solid rgba(255,255,255,.55);box-shadow:0 2px 10px rgba(0,0,0,.45);padding:6px 10px;gap:4px}   /* サイクル241（見た目）：下の 案内の 帯を 軽く（白い 太い 枠 3px と 外の 黒い ふち 3px → 白の うすい 1px と やわらかい かげ・内の 余白を つめる）。.dq の 窓は そのまま */
 body.px .status{color:#fff;font-size:14px}
 body.px .fab-col{display:none}   /* ドット絵の地図では、地図の切り替え（せってい）と現在地のボタンを出さない（カメラは主人公についていく） */
 body.px .status b{color:#ffd54f;font-weight:400}
@@ -394,11 +449,23 @@ body.px .spin-ico{background:none}
 body.px .spin-txt b{font-weight:400}
 body.px .spin-txt b::before{content:"▶ "}
 body.px .spin:disabled{filter:none;opacity:.6}
+/* ドット絵の 画面（めいろ）では 名所の 札を 1行に（自分で 遊んで 分かった：転がって 名所の そばを 通る たびに 札が 出て 下の 欄が 76px→152px に のび、320×568 の スマホでは めいろの 見える 所が 372px→296px に へって いた） */
+body.px .spin{padding:4px 10px;gap:8px}
+body.px .spin-ico{width:28px;height:28px;font-size:18px}
+body.px .spin-ico img.gthumb,body.px .spin-ico img.pi.art{width:26px;height:26px}
+body.px .spin-txt{flex-direction:row;align-items:baseline;gap:8px;flex:1 1 auto}
+body.px .spin-txt b{flex:0 0 auto;max-width:100%}
+body.px .spin-txt small{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* 名前を 先に 見せ、のこりに 下の 文（「タップして +20pt（初訪問ボーナスあり）」など）。長い 名前は「…」に（短い 名前まで 縮んで 読めなく なっていた。Codex の 指摘） */
 body.px .leaflet-control-container{display:none}
 
 body.pxw #pxCanvas{touch-action:none;cursor:grab}
 
 /* 地区ごとのめぐり具合 */
+.list li.area-row[style*="--zc"]{border-left:4px solid rgb(var(--zc))}   /* 地区の 色味（P2）：地区名の よこの ふち */
+.list li.area-row[data-tint="1"]{background:rgba(227,164,43,.12)}
+.list li.area-row[data-tint="2"]{background:rgba(227,164,43,.26)}
+.list li.area-row[data-tint="3"]{background:rgba(227,164,43,.42)}
+.area-hint{margin:-4px 0 6px;font-size:12px;color:#6b6552}
 .area-row .bar{display:block;height:6px;margin-top:4px;border-radius:3px;background:#e6e1d3;overflow:hidden}
 .area-row .bar i{display:block;height:100%;background:var(--gold)}
 .px-info .area-card h4 small{font-size:12px;color:#ddd;margin-left:4px}
@@ -438,19 +505,31 @@ body.pxw #pxCanvas{touch-action:none;cursor:grab}
 /* はじめの画面やスポットの説明ウィンドウが出ている間は、知らせ（トースト）を下に出して文字に重ねない */
 body:has(#intro:not([hidden])) .toast{top:auto;bottom:calc(var(--safe-b) + 24px)}
 body:has(#pxInfo:not([hidden])) .toast{top:auto;bottom:calc(var(--tabs-h) + var(--safe-b) + var(--sheet-h,0px) + 24px)}
+body.px .toast.wlow{top:auto;bottom:calc(var(--tabs-h) + var(--safe-b) + var(--sheet-h,0px) + 24px)}   /* せかいちずで「ゴール：…」の 札・めいろで 縁の 矢印の 札に 重なる ときは 下へ（worldToastDodge） */
+body.px .toast.wside{left:var(--toast-x,50%)}   /* 上も 下も 縁の 矢印の 札に 重なる ときは 札の 横へ（worldToastDodge） */
+body.px .toast.wfloor{top:auto;bottom:calc(var(--safe-b) + 6px)}   /* 横にも 入らなければ いちばん 下（下の タブの 上に 重ねる。知らせは タップを 通す。下の 欄の ゴールの 名前を かくさない） */
+body:has(#pxInfo:not([hidden])) .toast.low{bottom:calc(var(--tabs-h) + var(--safe-b) + 24px)}   /* 窓に 重なる ときは 下の札の 上に（toastDodge。小さい 画面で「▶ とじる」が かくれた） */
 /* きろく・こえ・とくてん・せってい のタブでは、上の見出し（バッジの達成率・もうすぐ など）に重ねないよう 下に */
 body:has(#panel-log:not([hidden])) .toast,body:has(#panel-voice:not([hidden])) .toast,body:has(#panel-rewards:not([hidden])) .toast,body:has(#panel-settings:not([hidden])) .toast{top:auto;bottom:calc(var(--tabs-h) + var(--safe-b) + 24px)}
 /* 西尾の人たち（話しかけられる町の人） */
 .popup.npc .npc-at{margin:0 0 6px;font-size:12px;color:var(--sub)}
 .popup.npc .npc-say{margin:6px 0;font-size:14px;line-height:1.7}
+.popup.npc .npc-share{display:block;margin:8px auto 0}
 .popup.npc .npc-end{margin:4px 0 0;font-size:11px;color:var(--sub);text-align:right}
 .px-info .popup.npc .npc-at,.px-info .popup.npc .npc-end{color:#cfd8dc}
 .npc-mk{font-size:22px;line-height:30px;text-align:center;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))}
 .npc-mk:not(.met)::after{content:"💬";position:absolute;right:-10px;top:-12px;font-size:13px}
 /* みちしるべ（次の行き先。人の話とまわりのようすで決まる） */
-.guide{margin:0 0 6px;padding:6px 10px;border-left:4px solid #3aa7d6;background:#eef8fc;border-radius:8px;font-size:13px;line-height:1.5}
+.guide{margin:0 0 6px;padding:6px 10px;border-left:4px solid #3aa7d6;background:#eef8fc;border-radius:8px;font-size:15px;line-height:1.5}
 .guide b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .guide b span{font-weight:400;font-size:12px}
+.guide{position:relative}   /* サイクル236：灯り（.glamps）の 置き場 */
+.guide .glamps{position:absolute;top:-5px;left:50%;transform:translateX(-50%);display:flex;gap:4px;pointer-events:none}   /* 帯の 上の へりの まん中（縁の 矢印は 画面の はし に 出る）。名前・数字・ほかの 行き先 の 行には かからない */
+.guide .glamp{display:block;width:8px;height:8px;border-radius:50%;background:#2c4a55;box-shadow:0 0 0 1px #7ee0ff}
+.guide .glamp.on{background:#ffe680;box-shadow:0 0 0 1px #ffe680,0 0 4px #ffd54f}
+.guide .glamp[style]{animation:glampOn .4s ease-out both}
+@keyframes glampOn{0%{transform:scale(1.9);background:#fff}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){@keyframes glampOn{0%{transform:none;background:#fff}100%{transform:none}}}
 .guide b{display:flex;align-items:center}.guide b .gn{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:normal;margin-left:3px}.guide b>span{flex:none}   /* 名前が 長いと 名前を「…」に（道のりは かくさない） */
 .guide small{display:block;color:var(--sub);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .guide.open b,.guide.open small{white-space:normal}
@@ -458,7 +537,22 @@ body:has(#panel-log:not([hidden])) .toast,body:has(#panel-voice:not([hidden])) .
 .guide.open .alts{display:flex}
 .guide .alts em{font-style:normal;font-size:12px;color:var(--sub)}
 .guide .alts .btn{margin:0;white-space:normal;text-align:left}
-body.px .guide{background:#000;color:#7ee0ff;border:2px solid #7ee0ff;border-left-width:4px}
+/* 距離順チップ（第3弾サイクル3 P6）：いつも 見える。せまい 画面では 横に スクロール（折り返さず 操作を じゃましない）。地区の 色は 左の ふちと 地区名（色だけに しない） */
+.guide.hasChips .alts{display:none}
+.guide .chips{display:flex;gap:6px;margin-top:5px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+.guide .chip{flex:none;max-width:70vw;margin:0;padding:3px 8px;font:inherit;font-size:12px;line-height:1.4;border:1px solid #9ec9dc;border-radius:999px;background:#fff;color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.guide .chip.zone{border-left:5px solid rgb(var(--zc))}
+.guide .chip.main{cursor:default;font-weight:700}
+.guide .chip .zn{font-style:normal;font-size:11px;margin-right:4px;padding:0 4px;border-radius:6px;background:rgba(var(--zc),.2)}
+body.px .guide .chip{background:#000;color:#7ee0ff;border-color:#7ee0ff;border-radius:0}
+body.px .guide .chip.main{background:#1d3a44;color:#fff}
+body.px .guide .chip .zn{background:rgba(var(--zc),.45);color:#fff}
+.guide .glow{display:block;margin-top:4px;font-size:12px;font-weight:700;color:#8a5a00}
+.guide .chip.glow{border-color:#ffd54f}
+body.px .guide .glow{color:#ffe680}
+body.px .guide{background:#000;color:#7ee0ff;border:1px solid #7ee0ff}
+body.px .guide{border:0;margin:0;padding:4px 2px}   /* サイクル241：帯の 中の 水色の 枠を なくす（枠を 1重 へらす） */
+body.px .guide b>span{color:#fff;font-size:15px}   /* サイクル241：距離を 白く・少し 大きく（12px の 水色 → 15px の 白。黒の 上で こさ の 比 21） */
 body.px .guide b{font-weight:400}
 body.px .guide small{color:#ddd}
 /* こよみの札（地図の左上） */
@@ -481,6 +575,7 @@ body.px .guide small{color:#ddd}
 .share-btns a.btn{text-decoration:none}
 .share-btns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px}
 .share-btns .btn{flex:1 1 30%;min-width:96px}
+.share-msg{margin:-4px 0 10px;padding:6px 10px;border-radius:8px;background:#eef6ef;color:var(--ink);font-size:13px;font-weight:700}   /* コピーの 結果（窓の 中に。知らせは 窓を とじるまで 待つ ので） */
 .player-count{font-weight:bold;color:#1f5a25;background:#eaf6e2;border-radius:6px;padding:4px 8px;display:inline-block}
 
 /* 西尾市版（提案用デモ。edition.js）：西尾市の公式とまちがえられないよう、いつも上に札を出す */
@@ -500,7 +595,7 @@ body.px .guide small{color:#ddd}
 @keyframes twinkle{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.2)}}
 @media (prefers-reduced-motion:reduce){.intro-hero .sp{animation:none;opacity:.8}}   /* 動きを減らす設定の人には、きらきらを止める */
 .tagline{display:none}
-.simple .tagline{display:block;font-weight:800;color:var(--green);font-size:16px;margin:4px 0 2px}
+.simple .tagline{display:block;font-weight:800;color:var(--green);font-size:16px;margin:4px 0 14px}   /* 下は「おしても だいじょうぶ！」の吹き出しの場所 */
 .simple .intro .pitch,.simple .intro .mode-q{display:none}
 .simple .btn.mode-pick{border-radius:999px;box-shadow:0 0 0 3px #e9c46a,0 4px 0 #1f3f27}
 .simple .btn.mode-pick.alt{box-shadow:0 0 0 3px #e9c46a,0 4px 0 #22305a}
@@ -513,11 +608,11 @@ body.px .guide small{color:#ddd}
 .reward .rw.hero .dot-card{width:192px;height:192px;margin:0;border-radius:8px;box-shadow:none}
 .reward .rw.hero .banner{display:inline-block;margin-top:6px;padding:4px 16px;border-radius:999px;background:#2f6f6a;color:#fff;font-weight:800;font-size:15px;box-shadow:0 0 0 2px #e9c46a}
 .list .ico.heard img{filter:brightness(0) opacity(.35)}   /* 聞いた名所（まだ行っていない）は影の絵 */
-.reward .rw.hero .place{margin:0 0 8px;font-size:17px;font-weight:900;color:var(--ink);line-height:1.3}   /* どこで何があったか（いちばん上） */
+.reward .rw.hero .place{margin:0 0 8px;font-size:17px;font-weight:900;color:var(--ink);line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}   /* どこで何があったか（いちばん上） */
 .reward .rw.hero .banner img.pi{width:20px;height:20px;vertical-align:-4px;margin-right:2px}
 .reward .rw.hero .sub{margin-top:6px;font-size:13px;color:var(--sub)}
 .reward .rw.hero .sub b{color:var(--gold);font-size:18px;margin-left:2px}
-.reward .ribbon{position:absolute;top:10px;left:-8px;background:#ffd54f;color:#5d3a1a;font-weight:900;font-size:13px;padding:3px 14px 3px 10px;clip-path:polygon(0 0,100% 0,88% 50%,100% 100%,0 100%);box-shadow:0 2px 0 rgba(0,0,0,.2);z-index:2}
+.reward .ribbon{position:absolute;top:-11px;left:-8px;background:#ffd54f;color:#5d3a1a;font-weight:900;font-size:13px;padding:3px 14px 3px 10px;clip-path:polygon(0 0,100% 0,88% 50%,100% 100%,0 100%);box-shadow:0 2px 0 rgba(0,0,0,.2);z-index:2}
 .stars{display:flex;justify-content:center;gap:3px;margin-top:8px}
 .stars i{width:18px;height:18px;background:#f2a516;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);filter:drop-shadow(0 1px 0 #8a5a10)}
 /* 案内：行き先の名所の絵 */
@@ -592,9 +687,8 @@ body:has(#pxInfo:not([hidden])) .koyomi{visibility:hidden}   /* 窓を開いて�
 .list li.reward-pic .ico img.art{width:56px;height:56px;image-rendering:pixelated}
 .list li.reward-pic .ico{width:60px;flex:none}
 .list li.reward-pic .chips{justify-content:flex-start;margin:4px 0 2px;font-size:14px}
-.list li.reward-pic details{font-size:12px;color:var(--sub)}
-.list li.reward-pic details summary{cursor:pointer;padding:8px 0}
-.list li.reward-pic details summary img.pi{width:14px;height:14px;vertical-align:-2px}
+.list li.reward-pic .cond{font-size:12px;line-height:1.5;color:var(--sub);margin:2px 0 0}
+.list li.reward-pic .cond img.pi{width:14px;height:14px;vertical-align:-2px}
 .btn img.pi{width:16px;height:16px;vertical-align:-3px}
 /* せってい（文字を少なく：ふだん）：説明はたたむ。アクセス解析の説明（送り先とプライバシーポリシー）は出したまま */
 .simple #panel-settings label.row:not(:has(#anaToggle)) small{display:none}
@@ -664,8 +758,12 @@ body:has(#pxInfo:not([hidden])) .koyomi{visibility:hidden}   /* 窓を開いて�
 /* ミニゲーム「にしおジャンプ」（runner.js） */
 .jump-card{display:flex;align-items:center;gap:10px;justify-content:space-between}
 .jump-card p{margin:0;display:flex;flex-direction:column;gap:2px}
+.jump-card p b{word-break:keep-all;overflow-wrap:anywhere}   /* 題は ことばの 切れめで 折りかえす（「「に／しおジャンプ」」と 切れていた） */
 .jump-card small{color:var(--sub)}
 .jump-card img.pi.art{width:32px;height:32px;vertical-align:-10px}
+.koro-rec p{margin:0;display:flex;flex-direction:column;gap:2px}
+.koro-rec small{color:var(--sub);line-height:1.6}
+.koro-rec .btn{margin-top:8px}
 body.jump-open{overflow:hidden}
 .jump{position:fixed;inset:0;z-index:3000;background:#16201a;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 8px calc(8px + env(safe-area-inset-bottom))}
 .jump[hidden]{display:none}
@@ -693,10 +791,8 @@ body.jump-open{overflow:hidden}
 
 /* 稲刈りミニゲーム（harvest.js）：十字の矢印 */
 .px-zoom .h{margin-top:6px}   /* 稲刈りのボタン（あるいて移動でも見えるよう、右上の列に） */
-.px-zoom button[hidden]{display:none}
-/* 文字を少なく（ふだん）：＋ と － のかわりに 🔍 を1つ（押すたびに大きく、いちばん大きいと はじめの大きさへ） */
-.px-zoom .zc{display:none}
-body.simple .px-zoom .zc{display:block}
+.px-zoom button[hidden],#pxMeiro[hidden],.pts[hidden]{display:none}
+/* simple では ＋ と － を出さない（🔍 はサイクル64で廃止。固定の大きさで遊ぶ） */
 body.simple #pxZoomIn,body.simple #pxZoomOut{display:none}
 .harvest-pad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,56px);gap:8px;justify-content:center;padding:6px 4px;user-select:none;-webkit-user-select:none;touch-action:none}
 .harvest-pad button{border-radius:14px;border:2px solid #e9c46a;background:#2a3a2e;color:#fff;font-size:22px;font-weight:800;touch-action:none}
@@ -731,8 +827,8 @@ body.simple #pxZoomIn,body.simple #pxZoomOut{display:none}
 .pick-first h4{margin:0 0 4px;font-size:16px}
 .pick-first p{margin:0 0 8px;font-size:12px;opacity:.85}
 .pick-first .pick3{display:flex;gap:8px;justify-content:center}
-.pick-first .pick3 button{flex:1;max-width:110px;background:#fffdf4;border:2px solid #e9c46a;border-radius:10px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;color:#3a2a10;font-size:11px;line-height:1.3;cursor:pointer}
-.pick-first .pick3 button img{width:84px;height:84px;image-rendering:pixelated;border-radius:6px}
+.pick-first .pick3 button{flex:1 1 0;min-width:0;max-width:110px;background:#fffdf4;border:2px solid #e9c46a;border-radius:10px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;color:#3a2a10;font-size:11px;line-height:1.3;cursor:pointer}
+.pick-first .pick3 button img{width:100%;max-width:84px;height:auto;aspect-ratio:1;image-rendering:pixelated;border-radius:6px}   /* 3枚が 枠に 入る ように 絵を 縮める（84px 固定だと 320px の 画面で 3枚が 枠より 広く なり、まん中 寄せの まま 左右が 切れて、左の 絵は スクロールでも 見られなかった。自分で 遊んで 分かった） */
 .pick-first .pick3 .stars{transform:scale(.7);margin:-4px 0}
 .card.bags .todaywalk{margin:0 0 10px;padding:8px 10px;border-radius:10px;background:#fff8e6;border:1px solid #f0d9a0}
 .card.bags .todaywalk p{margin:0}
@@ -741,6 +837,9 @@ body.simple #pxZoomIn,body.simple #pxZoomOut{display:none}
 .card.bags .todaywalk .tw3 small{font-size:11px;color:var(--sub)}
 .card.bags .todaywalk .tw3 b{font-size:17px}
 .card.bags .todaywalk .word{font-size:13px}
+.card.bags .todaywalk .tw-spots{list-style:none;display:flex;flex-wrap:wrap;gap:4px;margin:6px 0;padding:0}
+.card.bags .todaywalk .tw-spots li{background:#fff;border-radius:999px;padding:2px 8px;font-size:13px;border:1px solid #f0d9a0}
+.card.bags .todaywalk .kaori-say{font-size:14px;margin:6px 0}
 .card.bags .todaywalk .tw-goals{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 2px}
 .card.bags .todaywalk .tw-goals span{background:#fff;border-radius:999px;padding:2px 8px;font-size:12px;border:1px solid #f0d9a0}
 .card.bags .todaywalk .tw-goals span.done{background:#e8f5e0;border-color:#a9d18e}
@@ -751,7 +850,7 @@ body.simple #pxZoomIn,body.simple #pxZoomOut{display:none}
 .card.bags .kirahour small{flex-basis:100%;color:var(--sub);font-size:12px}
 .card.bags .kirahour.now b{color:#b07800}
 /* 出会いの場面：画面が ちかっと光り、黒いウィンドウに生きものの絵と ことば */
-.meet{position:absolute;left:16px;right:16px;top:22%;display:flex;justify-content:center;z-index:30}
+.meet{pointer-events:none;position:absolute;left:16px;right:16px;top:22%;display:flex;justify-content:center;z-index:30}
 .meet .dq{width:100%;max-width:420px;display:flex;gap:12px;align-items:flex-start}
 .meet canvas{width:64px;height:64px;image-rendering:pixelated;flex:none;background:#000}
 .meet p{margin:0;white-space:pre-wrap;font-size:15px;color:#fff;min-height:3.4em}
@@ -759,10 +858,10 @@ body.meet-flash #pxCanvas{animation:meetFlash .42s steps(1) 1}
 @keyframes meetFlash{0%{filter:invert(1)}25%{filter:none}50%{filter:invert(1)}75%{filter:none}}
 @media (prefers-reduced-motion:reduce){body.meet-flash #pxCanvas{animation:none}}
 #codeBox{width:100%;box-sizing:border-box;font-family:monospace;font-size:12px;margin:6px 0;word-break:break-all}
-/* 田んぼのイベント「芽出しの見きわめ」（medashi.js） */
-.medashi{position:fixed;inset:0;z-index:2900;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+/* イベントの窓（kirara.js などが使う） */
+.medashi{pointer-events:none;position:fixed;inset:0;z-index:2900;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
 .medashi[hidden]{display:none}
-.md-card{background:var(--card);color:var(--ink,#222);border:2px solid var(--gold);border-radius:14px;padding:14px;max-width:420px;width:100%;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.md-card{pointer-events:auto;background:var(--card);color:var(--ink,#222);border:2px solid var(--gold);border-radius:14px;padding:14px;max-width:420px;width:100%;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 .md-head{margin:0 0 6px;font-weight:800}
 .md-say{margin:0 0 10px;font-size:14px;line-height:1.5}
 .md-seeds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -813,14 +912,8 @@ body.meet-flash #pxCanvas{animation:meetFlash .42s steps(1) 1}
 .ym-log em{color:#c0392b;font-style:normal;font-weight:700}
 .shop-pic{margin:6px 0;text-align:center}
 .shop-pic img{image-rendering:pixelated;width:192px;height:192px;max-width:100%}
+.shomai-art{display:block;margin:8px auto;height:132px;width:auto;image-rendering:pixelated}
 .shop-pic figcaption{font-size:12px;color:var(--sub)}
-.om-card{background:#f4ead2;border-color:#8a6a3a}
-.om-map{position:relative;text-align:center;margin:4px 0 8px}
-.om-map img{width:100%;max-width:300px;border:3px double #8a6a3a;border-radius:4px;image-rendering:pixelated}
-.om-stamp{position:absolute;right:8px;top:8px;transform:rotate(-4deg);background:rgba(244,234,210,.9);border:2px solid #9a2a1a;color:#9a2a1a;padding:4px 10px;border-radius:6px;font-size:12px;line-height:1.3;text-align:center}
-.om-stamp b{display:block;font-size:22px;letter-spacing:.1em}
-.om-count{margin:6px 0 0;font-weight:700}
-.om-src{margin:4px 0 0;font-size:11px;color:#6a5a40}
 .be-card .md-head small{font-weight:normal;color:var(--sub);margin-left:4px}
 .be-q{margin:8px 0 6px}
 .be-a{display:flex;flex-direction:column;gap:6px}
@@ -830,11 +923,6 @@ body.meet-flash #pxCanvas{animation:meetFlash .42s steps(1) 1}
 .be-a .be-btn:disabled{opacity:1}
 .jump-result .hy-ans{display:flex;flex-direction:column;align-items:stretch;gap:6px;width:100%}
 .jump-result .hy-ans .btn{white-space:normal;font-size:14px}
-.om-real{position:relative;margin:4px 0 6px;text-align:center}
-.om-real img{width:100%;max-width:300px;height:auto;border:3px double #8a6a3a;border-radius:4px}
-.om-real figcaption{font-size:11px;color:#6a5a40}
-.om-map.om-small img{max-width:160px}
-.om-map.om-small small{display:block;font-size:11px;color:#6a5a40}
 .medashi .md-card{max-height:calc(100vh - 32px);overflow:auto}
 /* あそびかた（はじめて めいろに 入ったとき。運営者の声「ゲームをわかりやすく」） */
 .howto{position:fixed;inset:0;z-index:2600;background:rgba(10,25,35,.62);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -848,11 +936,177 @@ body.meet-flash #pxCanvas{animation:meetFlash .42s steps(1) 1}
 .howto-list small{display:block;font-size:12px;line-height:1.5;color:var(--sub)}
 .howto-btns{margin:12px 0 10px;font-size:12px;color:var(--sub);background:#f3f6f1;border-radius:8px;padding:6px;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 12px}
 .howto-btns span{white-space:nowrap}
+.howto-towns{margin:12px 0 10px;font-size:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 8px}
+.howto-towns span{flex:1 0 100%;text-align:center;font-size:12px;color:var(--sub)}
+.howto-towns a{color:#145a80;display:inline-flex;align-items:center;justify-content:center;min-width:64px;min-height:44px;padding:0 12px;border:1px solid currentColor;border-radius:8px;text-decoration:none;font-weight:700}
 .howto-box .btn.big{width:100%;background:#1f8fc8;box-shadow:0 3px 0 #145a80}
-/* 下の メニューは 絵だけだと 分かりにくいので、小さく 名前も */
-.simple .tabs button span{display:block;font-size:10px;line-height:1}
+/* 下の メニューは 絵だけだと 分かりにくいので、名前も（10点の 細い 字は 小さかった。運営者の声「大きい文字シンプルに」2026-10-27：12点の 太い 字・こい 色に） */
+.simple .tabs button span{display:block;font-size:12px;font-weight:700;line-height:1;color:#4f5d52}
+.simple .tabs button.on span{color:var(--green)}
 .simple .tabs button img.pi,.simple .tabs button img.pi.art{width:26px;height:26px}
 .simple .tabs button.on span{border-bottom:0}
 /* はじめの画面：遊びかたの ボタンに ひとことの 説明（文字を多めのときは 長い 説明の ほう） */
 .btn.mode-pick small.mp-s{display:none}
 .simple .btn.mode-pick small.mp-s{display:block;font-size:12px;opacity:.92;margin-top:2px}
+/* 横向きの 低い 画面（スマホを 横に した とき）：ゲームは たて向き 前提だが、横で 開いても 窓が 画面に 入る ように（自分で 遊んで 分かった：568×320 で ごほうびの 窓が 上下に はみ出して 名前と「シェア」が 切れ、はじめの1枚の 3枚は 下の パネルに かくれて えらべなかった） */
+@media (orientation:landscape) and (max-height:480px){
+  .reward .rw.hero{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center;max-width:calc(100% - 24px);padding:12px 16px 10px}   /* 絵を 左、文を 右に */
+  .reward .rw.hero>*{grid-column:2}
+  .reward .rw.hero::after{grid-column:1/-1;margin-top:4px}
+  .reward .rw.hero .place{grid-column:1/-1;margin-bottom:6px}
+  .reward .rw.hero .frame{grid-column:1;grid-row:2/span 8;align-self:center}
+  .reward .rw.hero .dot-card{width:128px;height:128px}
+  .reward .rw:not(.hero){max-height:calc(100% - 16px);overflow-y:auto}
+  body:has(#pxInfo:not([hidden])) .sheet{display:none}   /* 話の 窓（はじめの1枚 など）の 間は 下の パネルを かくす：地図の 所が 低く、窓が パネルの うしろに かくれて いた */
+  .px-info{padding:10px 16px}
+  .px-info .dq{max-height:100%}
+  .pick-first .pick3 button img{max-width:64px}
+  body:has(#pxInfo:not([hidden])) .toast{bottom:calc(var(--safe-b) + 6px)}   /* 話の 窓の 間の 知らせは いちばん 下（タブの 上）へ：パネルを かくした ので、窓の 札（はじめの1枚の 名前）に 重なって いた */
+}
+/* お米つぶの おはなし（kometalk.js・案内役）。下の 行き先の札の 上に 出す。ごほうび・あそびかたの 画面より 下 */
+.kome-talk{pointer-events:none;position:fixed;left:12px;right:12px;bottom:calc(var(--tabs-h) + var(--safe-b) + 14px);z-index:1200;display:flex;justify-content:center}
+.kome-talk[hidden]{display:none}
+.kome-talk .dq{position:relative;width:100%;max-width:440px;display:flex;gap:10px;align-items:flex-start;box-sizing:border-box}
+.kome-talk .kt-btn{pointer-events:auto}
+.kome-talk canvas{width:64px;height:54px;image-rendering:auto;flex:none;background:#f6efe0;border-radius:6px}
+.kome-talk .kt-body{flex:1;min-width:0}
+.kome-talk .kt-name{display:block;font-size:12px;color:#e9c46a}
+.kome-talk .kt-say{margin:2px 0 0;white-space:pre-wrap;font-size:15px;min-height:3.2em}
+.kome-talk .kt-ch{display:flex;flex-direction:column;gap:6px;margin-top:6px;max-height:min(38vh,38dvh);overflow:auto}   /* 横向き・文字の 拡大でも ✕ と 文が 画面に のこる */
+.kome-talk .kt-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.kome-talk .kt-btn{font-family:inherit;font-size:14px;text-align:left;background:#1d2a20;color:#fff;border:2px solid #e9c46a;border-radius:6px;padding:7px 10px;cursor:pointer}
+.kome-talk .kt-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+/* 西尾の まちの 景色（写真を ドット絵に ディフォルメ）：あそびかたの 上の 細い 帯・あいちのかおりちゃんの あいさつの 絵 */
+.howto-scene{height:44px;margin:-4px -4px 8px;border-radius:12px;background:#cfe8f5 center 40%/cover no-repeat;image-rendering:pixelated}
+.kome-talk .kt-pic{display:block;width:100%;max-width:220px;aspect-ratio:80/36;object-fit:cover;image-rendering:pixelated;border-radius:6px;margin:4px 0 2px}
+.kome-talk .kt-pic[hidden]{display:none}
+.reward .rw .rw-tip{display:block;margin:8px auto 0;padding:4px 14px;border:0;border-radius:999px;background:#f4f1e6;font-size:18px;line-height:1.4;cursor:pointer}   /* 名物の一言：ふだんは 💡だけ */
+.reward .rw .rw-tipline{margin:6px 0 0;font-size:15px;font-weight:700;line-height:1.6;color:var(--ink)}
+.reward .rw .rw-tipline[hidden]{display:none}
+.reward .rw.tipopen{animation:none}   /* ひらいている間は 消えない（とじる タップか 7秒で） */
+
+/* 地区の図鑑：行った名所は絵、まだの所はうすい点 */
+.area-row .dex{display:flex;flex-wrap:wrap;gap:2px;margin-top:5px}
+.area-row .dex i{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:4px;background:#e6e1d3;font-style:normal;font-size:12px;overflow:hidden}
+.area-row .dex i.got{background:#f4e6b0}
+.area-row .dex i img{width:16px;height:16px}
+/* モデルコース（course.js）：大きな文字だけ */
+.course-next{display:block;width:100%;margin:0 0 6px;padding:8px 10px;border:0;border-left:4px solid #e8a33a;background:#fff6e5;border-radius:8px;font:inherit;font-size:15px;font-weight:700;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.course-next[hidden]{display:none}
+.course-panel{position:fixed;inset:0;z-index:2600;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:12px}
+.course-panel[hidden]{display:none}
+.co-box{background:#fff;border-radius:12px;max-width:420px;width:100%;max-height:92vh;overflow:auto;padding:12px 14px;font-size:16px;line-height:1.6}
+.co-box h3{margin:0 0 6px;font-size:20px}.co-box h4{margin:8px 0 2px;font-size:17px}
+.co-hi{margin:0 0 6px;font-weight:700;color:#b36b00}
+.co-item{border-top:1px solid #e5e5e5;padding:6px 0}.co-item.on{background:#fff9ec}
+.co-m{margin:0;font-size:14px;color:var(--sub)}
+.co-route{margin:2px 0 6px;padding:0;list-style:none;font-size:15px}.co-route .got{color:#2a8a3a}.co-route .next{font-weight:700;color:#b36b00}
+.co-mosaic{margin:4px 0 8px;font:inherit;font-size:36px;line-height:1.25;letter-spacing:2px;text-align:center;white-space:pre}
+.co-mosaic.done{border:3px solid var(--gold);border-radius:12px;background:rgba(227,164,43,.12)}
+/* 記念ポストカード（postcard.js） */
+.pc-list li[data-pc]{cursor:pointer}
+.pc-album{display:flex;align-items:center;gap:8px;margin:2px 0 8px;padding:0 2px}
+.pc-album[hidden]{display:none}
+.pc-album .bar{display:block;flex:1;height:12px;border-radius:6px;background:#e6e0cc;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.pc-album .bar i{display:block;width:0;height:100%;background:linear-gradient(90deg,#e9c46a,#7cc04a);border-radius:6px}
+.pc-album small{color:var(--sub);font-size:13px;white-space:nowrap}
+.list.pc-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;background:none;border:0;overflow:visible}
+.pc-list li{flex-direction:column;text-align:center;gap:4px;padding:10px 6px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.pc-list li:first-child{border-top:1px solid var(--line)}
+.list.pc-list li .ico{font-size:28px;width:auto}
+.pc-list li.empty{grid-column:1/-1}
+.pc-card{border:3px solid #e8a33a;background:#fffaf0;text-align:center}
+.pc-top{font-size:20px}.pc-icon{font-size:34px;margin-right:6px}
+.pc-meta{margin:2px 0 8px;font-size:14px;color:#6b5a3a}
+.pc-say{display:flex;align-items:center;gap:8px;text-align:left;background:#fff;border-radius:10px;padding:8px}.pc-say p{margin:0;font-size:16px}
+.pc-say img{image-rendering:pixelated;flex:none}
+.pc-stamp{margin:8px 0;font-size:13px;color:#b36b00}
+
+/* きらきらお宝：金色の 大きな 宝箱（脈打つ）と、ガイド札の お宝 行 */
+.treasure-mk{width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:30px;border-radius:50%;background:radial-gradient(#fff3b0,#ffd54f 70%);border:2px solid #c79100;box-shadow:0 0 10px #ffd54f;animation:treasurePulse 1.8s ease-in-out infinite}
+.guide .treasure{display:block;margin-top:4px;font-size:12px;font-weight:700;color:#8a5a00}
+body.px .guide .treasure{color:#ffe680}
+@keyframes treasurePulse{50%{transform:scale(1.15);box-shadow:0 0 18px #ffec96}}
+@media (prefers-reduced-motion:reduce){.treasure-mk{animation:none}}
+/* 第4弾サイクル3：文字削減。既定（simple）では長い説明を出さず、見出し・絵・数字だけで進める */
+.simple .intro-more{display:none}
+.simple .intro .by,.simple .intro .beta-note{display:none}
+.simple .jump-card small{display:none}
+
+/* 大きなめぐりリング（きろく画面。背景の conic-gradient は game.js が入れる） */
+.explore-ring{width:148px;height:148px;border-radius:50%;margin:8px auto 12px;background:#dcebd2;display:flex;align-items:center;justify-content:center}
+.explore-ring[hidden]{display:none}
+.explore-hole{width:62%;height:62%;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.explore-hole b{font-size:34px;font-weight:700}
+.explore-hole small{font-size:11px;color:#777}
+
+/* きろく画面の 絵あて（どこでしょう）：絵が 主役、答えは 大きな ボタン */
+.pq-card[hidden]{display:none}
+.pq-card{text-align:center}
+.pq-card h3{margin:0 0 6px;font-size:16px}
+img.pq-art{display:block;width:144px;height:144px;margin:6px auto 10px;image-rendering:pixelated;border-radius:8px;background:rgba(0,0,0,.06)}
+.pq-choice{display:block;width:100%;padding:14px 12px;margin:8px 0 0;font-size:17px;font-weight:700}
+.pq-res{font-size:32px;margin:6px 0 0}
+.pq-res small{display:block;font-size:17px;font-weight:700}
+/* きろく画面の 14日スタンプ：数字と 色だけ（金色＝さんぽした日、太い輪＝今日） */
+.ds-card[hidden]{display:none}
+.ds-card{text-align:center}
+.ds-card h3{margin:0 0 8px;font-size:16px}
+.ds-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.ds-cell{display:flex;align-items:center;justify-content:center;min-height:44px;font-size:20px;font-weight:700;border-radius:10px;background:rgba(0,0,0,.06);color:rgba(0,0,0,.45)}
+.ds-cell.on{background:#f5c542;color:#5a3d00}
+.ds-cell.today{box-shadow:0 0 0 4px #c98a00}
+.pq-n{margin:4px 0 0;font-size:17px;font-weight:700}
+
+/* きろくの 店への 導線（大きなボタン。影・グラデーションなし） */
+.shop-links{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.shop-links .btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+
+/* 開いた直後の手本（アイコンだけ・入力はふさがない） */
+#tiltHint{position:fixed;left:50%;bottom:calc(var(--tabs-h) + var(--safe-b) + var(--sheet-h,80px) + 28px);margin-left:-26px;width:52px;text-align:center;font-size:44px;line-height:1;z-index:30;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));animation:tiltHintRock 1.6s ease-in-out infinite;transform-origin:50% 80%}
+#tiltHint[hidden],#tapDemo[hidden]{display:none}
+@keyframes tiltHintRock{0%,100%{transform:rotate(-16deg)}50%{transform:rotate(16deg)}}
+/* サイクル194：止まって いる ときの 手本。道しるべの 2マス先を 指が トンと タップする（指先が left/top の 点）。さわれない（下の 地図に とどく） */
+#tapDemo{position:fixed;width:44px;margin-left:-22px;text-align:center;font-size:38px;line-height:1;z-index:30;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));animation:tapDemoPress 1.5s ease-in-out infinite;transform-origin:50% 0}
+#tapDemo::before{content:"";position:absolute;left:50%;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px rgba(47,93,58,.8);opacity:0;animation:tapDemoRing 1.5s ease-out infinite}
+/* サイクル197：最初の 1タップを うながす 札（まだ 傾きの 許可を 聞いて いない 間だけ。指の 手本の 下に 出る。さわれない＝地図の タップを じゃま しない） */
+#tapDemo.first::after{content:"タップ！";position:absolute;left:50%;top:46px;transform:translateX(-50%);white-space:nowrap;font-size:15px;font-weight:800;line-height:1;padding:6px 12px;border-radius:14px;background:#fff;color:#1d4f4c;border:2px solid #1d4f4c;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+/* サイクル198：行き先が お米より 上の ときは、札を 指の よこに（お米に かぶせない）。lr：右・ll：左 */
+#tapDemo.first.lr::after{left:100%;top:8px;transform:none;margin-left:4px}
+#tapDemo.first.ll::after{left:auto;right:100%;top:8px;transform:none;margin-right:4px}
+/* サイクル198：行き先が お米より 上の ときは 指を さかさに（dn：手は 行き先の 上・指先は 下向き。手が お米に のらない）。札の 字は さかさに しない */
+#tapDemo.dn{margin-top:-38px;transform:scaleY(-1);transform-origin:50% 50%;animation-name:tapDemoPressDn}
+#tapDemo.dn.first.lr::after,#tapDemo.dn.first.ll::after{transform:scaleY(-1)}
+/* サイクル209（運営者の声 2026-11-12「最初のタップの文字を大きくわかりやすく」・実機の 画面写真：「タップ！」の 字は 画面の はばの 約2割・高さ 1.5% で 地図の 絵に まぎれた）：
+   最初の タップの 手本（まだ 傾きの 許可を 聞いて いない 間＝.first。置ける 所が あれば .big）だけ、指を 1.47倍（38 → 56px）、札の 字を 1.6倍（15 → 24px の 太字）に。
+   札は 白地に こい 緑の 字の まま、ふちを 3px に し、外に 白い ふち と こい 緑の 輪・こい かげ を つけて 地図の 上で はっきり 見える ように。2回めから の 手本の 大きさは そのまま。
+   大きさは pixel.js の DEMO_HAND1・DEMO_LAB1 と そろえる（置ける 所の 計算） */
+#tapDemo.first.big{width:60px;margin-left:-30px;font-size:56px}
+#tapDemo.first.big::before{width:50px;height:50px;margin:-25px 0 0 -25px;border-width:4px}
+#tapDemo.first.big::after{top:66px;font-size:24px;padding:9px 16px;border-radius:22px;border-width:3px;box-shadow:0 0 0 3px #fff,0 0 0 5px rgba(29,79,76,.6),0 4px 12px rgba(0,0,0,.55)}
+#tapDemo.first.big.lr::after{top:12px;margin-left:8px}
+#tapDemo.first.big.ll::after{top:12px;margin-right:8px}
+#tapDemo.first.big.dn{margin-top:-56px}
+@keyframes tapDemoPressDn{0%,55%,100%{transform:translateY(-14px) scaleY(-1)}22%,34%{transform:translateY(0) scaleY(-.92) scaleX(.92)}}
+/* サイクル200：せかいちずの 👣 を 押す 手本は 小さく 動く（下へ 6px）。手の まん中が ボタンの 外（下の「＋」）へ 出ない ように */
+#tapDemo.wb{animation-name:tapDemoPressS}
+@keyframes tapDemoPressS{0%,55%,100%{transform:translateY(6px)}22%,34%{transform:translateY(0) scale(.92)}}
+@keyframes tapDemoPress{0%,55%,100%{transform:translateY(14px)}22%,34%{transform:translateY(0) scale(.92)}}
+@keyframes tapDemoRing{0%,22%{opacity:0;transform:scale(.4)}30%{opacity:.95;transform:scale(.6)}70%,100%{opacity:0;transform:scale(1.5)}}
+/* サイクル194：傾きの ボタン（許可の いる スマホだけ）。地図の 左上（右上の 丸い ボタンの 列と 同じ 見た目。はじめの ゴールの 旗が 出やすい 右上・知らせの 出る まん中を さける）。名前つき（.lab）は 右へ のびる */
+#pxTilt{position:absolute;left:10px;top:10px;z-index:2;height:44px;min-width:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:20px;background:radial-gradient(circle at 50% 35%,#3f8f88,#1d4f4c);color:#fff;border:2px solid #f3fbf4;box-shadow:0 0 0 2px rgba(233,196,106,.85),0 3px 8px rgba(0,0,0,.35);font-family:"DotGothic16","Hiragino Sans",monospace;font-size:20px;line-height:1;white-space:nowrap;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#pxTilt .tx{display:none}
+#pxTilt.lab{padding:0 12px 0 8px}
+#pxTilt.lab .tx{display:inline;font-size:13px}
+#pxTilt.pro .ic{display:inline-block;animation:tiltHintRock 1.6s ease-in-out infinite;transform-origin:50% 80%}
+#pxTilt.quiet{opacity:.7}
+body.pxw #pxTilt{display:none}
+#pxTilt[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){#tiltHint,#tapDemo,#tapDemo::before,#pxTilt.pro .ic{animation:none}#tapDemo.dn{animation:none}#tapDemo::before{opacity:.8;transform:scale(.8)}}
+.vg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:4px 0 8px}
+.vg-grid[hidden]{display:none}
+.vg-tile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px;background:rgba(255,255,255,.55);border:1px solid rgba(0,0,0,.08);border-radius:10px;font:inherit;color:inherit;cursor:pointer}
+.vg-tile img.vg-art{width:96px;height:96px;image-rendering:pixelated}
+.vg-tile .vg-pin{display:flex;align-items:center;justify-content:center;width:96px;height:96px;font-size:48px;line-height:1}
+.vg-tile b{font-size:inherit;font-weight:600;line-height:1.3;text-align:center;overflow-wrap:anywhere}

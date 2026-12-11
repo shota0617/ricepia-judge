@@ -1,0 +1,184 @@
+{
+  "spots": [
+    {
+      "id": "okazaki-castle",
+      "name": "岡崎城",
+      "lat": 34.956094,
+      "lng": 137.158688,
+      "icon": "🏯",
+      "cat": "castle",
+      "desc": "徳川家康公が生まれた城として知られる。今の天守は1959年に再建されたもので、中には資料の展示がある。日本100名城のひとつ。",
+      "src": "https://en.wikipedia.org/wiki/Okazaki_Castle"
+    },
+    {
+      "id": "okazaki-park",
+      "name": "岡崎公園",
+      "lat": 34.958078,
+      "lng": 137.159859,
+      "icon": "🌳",
+      "cat": "park",
+      "desc": "岡崎城を中心とした歴史公園。乙川・伊賀川沿いの桜は「日本さくら名所100選」に選ばれ、ゴールデンウィーク頃には五万石ふじも見ごろになる。",
+      "src": "https://okazaki-kanko.jp/okazaki-park"
+    },
+    {
+      "id": "okazaki-kakukyu",
+      "name": "八丁味噌の蔵（カクキュー）",
+      "lat": 34.957929,
+      "lng": 137.152609,
+      "icon": "🫘",
+      "cat": "sight",
+      "desc": "岡崎城から西へ八丁（約870m）の八丁町で、江戸時代初期から八丁味噌を造る蔵。大豆と塩だけで仕込み、二夏二冬かけて天然醸造で熟成させる。",
+      "src": "https://rurubu.jp/andmore/spot/80023872"
+    },
+    {
+      "id": "okazaki-iga-hachimangu",
+      "name": "伊賀八幡宮",
+      "lat": 34.971484,
+      "lng": 137.164686,
+      "icon": "⛩️",
+      "cat": "shrine",
+      "desc": "松平家の氏神として移されたのが始まりと伝わる神社。家康公が戦勝祈願をし、建物の多くが国の重要文化財。初夏には池にハスの花が咲く。",
+      "src": "https://aichinow.pref.aichi.jp/spots/detail/2023/"
+    },
+    {
+      "id": "okazaki-daijuji",
+      "name": "大樹寺",
+      "lat": 34.983674,
+      "lng": 137.165156,
+      "icon": "🛕",
+      "cat": "temple",
+      "desc": "松平家・徳川将軍家の菩提寺。1475年に松平親忠が創建したと伝わり、徳川歴代将軍の等身大の位牌が安置されている。",
+      "src": "https://aichinow.pref.aichi.jp/spots/detail/38/"
+    },
+    {
+      "id": "okazaki-rokusho-jinja",
+      "name": "六所神社",
+      "lat": 34.949579,
+      "lng": 137.168076,
+      "icon": "⛩️",
+      "cat": "shrine",
+      "desc": "約1400年の由緒があるとされる氏神。家康公をはじめ松平家の産土神として崇敬され、本殿や楼門は国の重要文化財。安産・子授けで知られる。",
+      "src": "https://aichinow.pref.aichi.jp/spots/detail/1966/"
+    },
+    {
+      "id": "okazaki-takisanji",
+      "name": "滝山寺",
+      "lat": 34.988169,
+      "lng": 137.205582,
+      "icon": "🛕",
+      "cat": "temple",
+      "desc": "天台宗の古刹。境内の瀧山東照宮は日光・久能山と並ぶ日本三東照宮のひとつとされ、旧正月7日に近い土曜日には「鬼まつり」が開かれる。",
+      "src": "https://aichinow.pref.aichi.jp/spots/detail/39/"
+    },
+    {
+      "id": "okazaki-fujikawa-shuku",
+      "name": "藤川宿",
+      "lat": 34.912605,
+      "lng": 137.217616,
+      "icon": "🏘️",
+      "cat": "sight",
+      "desc": "東海道の宿場町として栄えた藤川宿。松尾芭蕉が句に詠んだと伝わる「むらさき麦」が大事に育てられ、5月には紫色の穂が一面になびく。",
+      "src": "https://aichinow.pref.aichi.jp/spots/detail/2952"
+    },
+    {
+      "id": "okazaki-higashi-okazaki-sta",
+      "name": "東岡崎駅",
+      "lat": 34.951908,
+      "lng": 137.167451,
+      "icon": "🚉",
+      "cat": "station",
+      "desc": "名鉄名古屋本線の駅で、岡崎の玄関口。ペデストリアンデッキで商業施設オトリバーサイドテラスとつながり、デッキには若き日の家康公の騎馬像が立つ。",
+      "src": "https://www.meitetsu.co.jp/train/station_info/line01/station/1123.html"
+    },
+    {
+      "id": "okazaki-tatsuki-jinja",
+      "name": "龍城神社",
+      "lat": 34.95618,
+      "lng": 137.159082,
+      "icon": "⛩️",
+      "cat": "shrine",
+      "desc": "岡崎城の隣に鎮座する神社。家康公生誕の朝、城の上に金の龍が現れたという昇龍伝説が残り、家康公と本多忠勝公が祀られている。",
+      "src": "https://okazaki-kanko.jp/point/6"
+    },
+    {
+      "id": "okazaki-ieyasukan",
+      "name": "三河武士のやかた家康館",
+      "lat": 34.957784,
+      "lng": 137.158953,
+      "icon": "🏛️",
+      "cat": "museum",
+      "desc": "家康公の出生から天下統一までの生涯と、それを支えた三河武士を紹介する資料館。刀・槍や兜の重さを体験できるコーナーもある。",
+      "src": "https://okazaki-kanko.jp/point/3"
+    },
+    {
+      "id": "okazaki-sugo-jinja",
+      "name": "菅生神社",
+      "lat": 34.9562,
+      "lng": 137.162761,
+      "icon": "⛩️",
+      "cat": "shrine",
+      "desc": "岡崎最古の神社と伝わり、家康公も厄除開運の祈願をした。岡崎三大祭のひとつ菅生祭では、乙川に鉾船を浮かべて花火が奉納される。",
+      "src": "https://okazaki-kanko.jp/point/496"
+    },
+    {
+      "id": "okazaki-maruya",
+      "name": "まるや八丁味噌",
+      "lat": 34.956826,
+      "lng": 137.15157,
+      "icon": "🫘",
+      "cat": "sight",
+      "desc": "1337年創業と伝わる八丁味噌の蔵。大豆麹を巨大な木桶に仕込み、職人が石を積み上げた重石で熟成させる伝統製法を守る。",
+      "src": "https://okazaki-kanko.jp/point/34"
+    },
+    {
+      "id": "okazaki-ryukaiin",
+      "name": "龍海院",
+      "lat": 34.95224,
+      "lng": 137.164897,
+      "icon": "🛕",
+      "cat": "temple",
+      "desc": "別名「是之字寺」。松平清康公が「是の字を握る夢」を見たことが名の由来と伝わり、酒井正親家の菩提寺となった。",
+      "src": "https://okazaki-kanko.jp/point/505"
+    },
+    {
+      "id": "okazaki-sakuranoshiro-bashi",
+      "name": "桜城橋",
+      "lat": 34.954937,
+      "lng": 137.166009,
+      "icon": "📍",
+      "cat": "sight",
+      "desc": "乙川にかかる全長121.5mの歩行者専用橋。橋の表面には岡崎額田地区産の木材が使われ、東岡崎駅から籠田公園までをつなぐ。",
+      "src": "https://okazaki-kanko.jp/point/3741"
+    },
+    {
+      "id": "okazaki-kagoda-park",
+      "name": "籠田公園",
+      "lat": 34.959164,
+      "lng": 137.167385,
+      "icon": "🌳",
+      "cat": "park",
+      "desc": "岡崎の中心街にある公園。広い芝生広場と野外ステージがあり、イベントの場にもなる。園内には旧東海道の通りが通っている。",
+      "src": "https://okazaki-kanko.jp/point/3497"
+    },
+    {
+      "id": "okazaki-ieyasu-statue",
+      "name": "徳川家康公像",
+      "lat": 34.952599,
+      "lng": 137.168055,
+      "icon": "📍",
+      "cat": "sight",
+      "desc": "東岡崎駅とオトリバーサイドテラスを繋ぐペデストリアンデッキの上に立つ、日本最大級の騎馬像。25歳当時の家康公の姿をしている。",
+      "src": "https://okazaki-kanko.jp/point/3605"
+    },
+    {
+      "id": "okazaki-shooji",
+      "name": "松應寺",
+      "lat": 34.964249,
+      "lng": 137.161624,
+      "icon": "🛕",
+      "cat": "temple",
+      "desc": "家康公が、非業の死を遂げた父・松平広忠公の菩提のために建立したと伝わる寺。広忠公の御廟所があり、境内には昭和の雰囲気が残る松應寺横丁がある。",
+      "src": "https://okazaki-kanko.jp/point/479"
+    }
+  ]
+}

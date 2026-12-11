@@ -61,7 +61,7 @@ Actions の「Make Nishio promo」（`tools/make-promo.js`）が、ほんとう�
 | Google（サイトリンク） | `https://go.ricepia.jp/?utm_source=google&utm_medium=cpc&utm_campaign=game_sitelink&play=1` |
 | Meta | `https://go.ricepia.jp/?utm_source=meta&utm_medium=paid&utm_campaign=game&utm_content={{ad.name}}&play=1` |
 | LINEヤフー広告 | `https://go.ricepia.jp/?utm_source=line_ads&utm_medium=paid&utm_campaign=game&play=1` |
-| LINE リッチメニュー | `https://go.ricepia.jp/?utm_source=line&utm_medium=richmenu&utm_campaign=game` |
+| LINE リッチメニュー | `https://ricepia.jp/?utm_source=line&utm_medium=richmenu&utm_campaign=game#nishio-go`（ricepia.jp の にしおさんぽGO の 欄へ。2026-10-26 から） |
 
 ## 3. Google広告
 
@@ -111,6 +111,28 @@ API の認証情報があれば `node tools/google-ads-run.js --job game`（検�
 ログに「地域が見つからない」と出たら、その市町は管理画面（キャンペーン → 広告グループ → 地域）で足してください。
 地域は「所在地にいるユーザー」だけにはしていません。管理画面で選べる場合は、そちらに変えるのがおすすめです。
 
+### 3-3. GitHub Actions から動かす（スクリプトを貼らずに）
+
+Actions の「Google Ads」（`.github/workflows/google-ads.yml`）が、3-1・3-2 のスクリプトを Google Ads API から動かします。Secrets が入っていれば、Claude が動かして結果を見られます。
+
+1. GitHub のリポジトリ → Settings → **Environments** →「New environment」で `google-ads` を作る
+   - 「Deployment branches and tags」を「Selected branches and tags」にして、`main` だけを足す
+   - こうすると、main 以外のブランチから動かしても GitHub が止め、認証情報は渡りません（ブランチでコードを書きかえて本番を変える・認証情報を送り出す、を防ぐ）。**リポジトリの Secrets（Repository secrets）には入れないでください**
+2. Google Cloud で、API を使えるようにする（**2026-09-09 から 開発者トークンと MCC は いりません**。使える範囲は Google Cloud のプロジェクトで決まります）
+   - Google Cloud コンソールでプロジェクトを作り（例：`ricepia-ads`）、「Google Ads API」を有効にする（はじめは テスト用の範囲だけ）
+   - 同じ画面の「Google Ads API」の概要ページで「**Explorer アクセス**」を申し込む。本物の広告アカウントに 1日 2,880 回まで使えます（お店には十分。キーワードプランナー・アカウント作成・請求などは使えません）
+   - 同じプロジェクトで OAuth の同意画面（外部・本番に公開。テストのままだとリフレッシュトークンが7日で切れます）と OAuth クライアントを作る。種類は「**ウェブ アプリケーション**」にして、「承認済みのリダイレクト URI」に `https://developers.google.com/oauthplayground` を足す（デスクトップ アプリだと、次の Playground で `redirect_uri_mismatch` になります）。**ちがうプロジェクトのクライアントを使うと、テスト用の範囲にもどってしまいます**
+   - OAuth 2.0 Playground（歯車 →「Use your own OAuth credentials」にそのクライアントを入れる）で、スコープ `https://www.googleapis.com/auth/adwords` を、広告アカウントに入れる Google アカウントで許可し、リフレッシュトークンを取る
+3. その Environment の「Environment secrets」→「Add environment secret」で、次の4つ（MCC 経由のときは5つ）を入れる。**値はチャットに書かないでください**
+   - `GOOGLE_ADS_CLIENT_ID`・`GOOGLE_ADS_CLIENT_SECRET`：2 で作った OAuth クライアント
+   - `GOOGLE_ADS_REFRESH_TOKEN`：2 で取ったリフレッシュトークン
+   - `GOOGLE_ADS_CUSTOMER_ID`：広告アカウントのお客様ID（ログには出さないようにしてあります）
+   - `GOOGLE_ADS_LOGIN_CUSTOMER_ID`：MCC（クライアント センター）から入るときだけ、その MCC の ID
+   - `GOOGLE_ADS_DEVELOPER_TOKEN`：いりません（入れても送るだけで、Google は使いません）
+   - 毎日の費用を数えている しくみ（Supabase の `channel_metrics` の `google_ads`）が すでに Google Ads API を使っているなら、その OAuth クライアント・リフレッシュトークンを使えます
+4. Actions →「Google Ads」→「Run workflow」（ブランチは `main`）で、job `game-campaign`、apply `false`（検証だけ。アカウントは変わりません）→ ログの「できなかった:」を見る
+5. よければ apply `true` にして もう一度。ログの「★ ゲームに入れるラベル」を `CFG.adsGameStart` に入れる（3-2 の 2 から）
+
 ## 4. Meta広告・LINEヤフー広告
 
 どちらも、いま出している広告セット（広告グループ）に、ゲームの広告を1本ずつ足すのがおすすめです（予算を増やさずに、ゲームの反応を見られます）。
@@ -130,7 +152,7 @@ LINE 公式アカウントのリッチメニューは、LINE Official Account Ma
 
 1. LINE Official Account Manager → ホーム → トークルーム管理 → リッチメニュー → いま表示中のメニュー →「編集」
 2. 画像：「背景画像をアップロード」で `richmenu-2500x1686.png` をアップロードする（テンプレートはいまのまま）
-3. アクション：左上のマス（ドライブスルーだった所）を「リンク」にして、URL を `https://go.ricepia.jp/?utm_source=line&utm_medium=richmenu&utm_campaign=game`、ラベルを「お米ころころ」にする。ほかの4マスのアクションは変えない
+3. アクション：左上のマス（ドライブスルーだった所）を「リンク」にして、URL を `https://ricepia.jp/?utm_source=line&utm_medium=richmenu&utm_campaign=game#nishio-go`、ラベルを「お米ころころ」にする。ほかの4マスのアクションは変えない
 4. 保存して、スマホの LINE で表示とリンクを確かめる
 
 ### 5-1. Messaging API で差しかえる（今までの やり方）

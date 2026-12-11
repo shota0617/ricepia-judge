@@ -1,0 +1,244 @@
+{
+  "spots": [
+    {
+      "id": "hekinan-station",
+      "name": "碧南駅",
+      "lat": 34.873525,
+      "lng": 136.985377,
+      "icon": "🚉",
+      "cat": "station",
+      "desc": "名鉄三河線の駅。九重味淋まで歩いて約5分で、大浜てらまちや碧南海浜水族館へも歩いて行ける。",
+      "src": "https://aichinow.pref.aichi.jp/spots/detail/2731/"
+    },
+    {
+      "id": "hekinan-aquarium",
+      "name": "碧南海浜水族館・碧南市青少年海の科学館",
+      "lat": 34.87989,
+      "lng": 136.981599,
+      "icon": "🐟",
+      "cat": "museum",
+      "desc": "日本沿岸で見られる魚類を中心に約300種類を展示する水族館。絶滅の危機にある日本産の希少な淡水魚の保護・展示も行い、屋外のビオトープでは季節の植物や野鳥、トンボを観察できる。",
+      "src": "https://aichinow.pref.aichi.jp/spots/detail/3073/"
+    },
+    {
+      "id": "hekinan-rinkai-park",
+      "name": "碧南市臨海公園",
+      "lat": 34.875991,
+      "lng": 136.979199,
+      "icon": "🌳",
+      "cat": "park",
+      "desc": "碧南海浜水族館のすぐとなりにある公園。遊具があり、子どもも大人も自由に楽しめる市民のいこいの場。",
+      "src": "https://newt.net/jpn/aichi/mag-351777248794"
+    },
+    {
+      "id": "hekinan-akashi-park",
+      "name": "碧南市明石公園",
+      "lat": 34.904996,
+      "lng": 136.983538,
+      "icon": "🎡",
+      "cat": "park",
+      "desc": "入園は無料。1回100円で乗れるゴーカートやメリーゴーランドのほか、衣浦港が見わたせる高さ30mの観覧車がある。",
+      "src": "https://aichinow.pref.aichi.jp/spots/detail/1015/"
+    },
+    {
+      "id": "hekinan-shomyoji",
+      "name": "称名寺",
+      "lat": 34.8701,
+      "lng": 136.9792,
+      "icon": "🛕",
+      "cat": "temple",
+      "desc": "大浜てらまちのお寺。徳川家康の小さいころの名前「竹千代」を、このお寺の和尚さんが名づけたと伝わる。",
+      "src": "https://aichinow.pref.aichi.jp/events/detail/1233/"
+    },
+    {
+      "id": "hekinan-kaitokuji",
+      "name": "海徳寺",
+      "lat": 34.8722,
+      "lng": 136.9813,
+      "icon": "🛕",
+      "cat": "temple",
+      "desc": "本尊の阿弥陀如来坐像は国の重要文化財。明治のはじめに、伊勢（三重県）の菩提山神宮寺から移されてきた。",
+      "src": "https://online.bunka.go.jp/db/heritages/detail/158558"
+    },
+    {
+      "id": "hekinan-kokonoe-mirin",
+      "name": "九重味淋",
+      "lat": 34.8737,
+      "lng": 136.9806,
+      "icon": "🍶",
+      "cat": "sight",
+      "desc": "1772年創業の本みりんの老舗。昔ながらの作り方を守る工場と資料館を、予約すれば無料で見学できる。",
+      "src": "https://aichinow.pref.aichi.jp/spots/detail/2731/"
+    },
+    {
+      "id": "hekinan-fujii-museum",
+      "name": "碧南市藤井達吉現代美術館",
+      "lat": 34.873,
+      "lng": 136.9823,
+      "icon": "🎨",
+      "cat": "art",
+      "desc": "2008年4月5日、市制60周年の記念日に開館した市の美術館。旧商工会議所の建物を増改築して作られた。",
+      "src": "https://www.museum.or.jp/museum/16821"
+    },
+    {
+      "id": "hekinan-kumano",
+      "name": "大浜熊野大神社",
+      "lat": 34.861818,
+      "lng": 136.973888,
+      "icon": "⛩️",
+      "cat": "shrine",
+      "desc": "大浜の宮町にある神社で「下の宮」ともよばれる。お正月には初もうでの神社としても知られている。",
+      "src": "https://weathernews.jp/hatsumoude/area/aichi/23209/"
+    },
+    {
+      "id": "hekinan-aoi-park",
+      "name": "碧南市農業活性化センター あおいパーク",
+      "lat": 34.8525,
+      "lng": 136.9683,
+      "icon": "🥕",
+      "cat": "sight",
+      "desc": "農業を元気にするための市の施設。野菜の直売所や、もぎとり体験ができる農園があり、にんじんの収穫体験もある。",
+      "src": "https://aichinow.pref.aichi.jp/spots/detail/1286/"
+    },
+    {
+      "id": "hekinan-saihoji",
+      "name": "西方寺（清澤満之記念館）",
+      "lat": 34.8731,
+      "lng": 136.9806,
+      "icon": "🛕",
+      "cat": "temple",
+      "desc": "明治時代の宗教思想家・清沢満之が最後の日々をすごしたお寺。境内に清澤満之記念館がある。",
+      "src": "https://www.city.hekinan.lg.jp/city_info/photo_news/backnumber/2023/19961.html"
+    },
+    {
+      "id": "hekinan-mugaen",
+      "name": "哲学たいけん村 無我苑",
+      "lat": 34.9102,
+      "lng": 137.0109,
+      "icon": "🧘",
+      "cat": "museum",
+      "desc": "「無我愛」をとなえた哲学者・伊藤証信にちなむ施設。1992年に開き、瞑想室のある瞑想回廊や茶室がある。",
+      "src": "https://www.city.hekinan.lg.jp/soshiki/kyouiku/shogaigakushu/1_4/general_information/23986.html"
+    },
+    {
+      "id": "hekinan-oninji",
+      "name": "応仁寺",
+      "lat": 34.908719,
+      "lng": 137.012024,
+      "icon": "🛕",
+      "cat": "temple",
+      "desc": "蓮如上人（1415〜1499年）が、この地方で教えを広めるための拠点にしたお寺。近くは花しょうぶの名所。",
+      "src": "https://aichinow.pref.aichi.jp/spots/detail/2114/"
+    },
+    {
+      "id": "hekinan-chuo-station",
+      "name": "碧南中央駅",
+      "lat": 34.8871,
+      "lng": 136.98964,
+      "icon": "🚉",
+      "cat": "station",
+      "desc": "名鉄三河線の駅。碧南市をめぐる名鉄ハイキングでは、この駅がスタートの受付になったこともある。",
+      "src": "https://www.meitetsu.co.jp/hiking/railroad/detail/data1/1288692_8044.html"
+    },
+    {
+      "id": "hekinan-cityhall",
+      "name": "碧南市役所",
+      "lat": 34.884848,
+      "lng": 136.993655,
+      "icon": "🏛️",
+      "cat": "townhall",
+      "desc": "碧南市の市役所。碧南市は1948年に大浜町・新川町・棚尾町・旭村が合併し、県内で10番目の市になった。",
+      "src": "https://www.city.hekinan.lg.jp/material/files/group/1/1951_17.pdf"
+    },
+    {
+      "id": "hekinan-old-ohama-police",
+      "name": "旧大浜警察署",
+      "lat": 34.871566,
+      "lng": 136.980613,
+      "icon": "📍",
+      "cat": "sight",
+      "desc": "1924年（大正13年）から1948年まで大浜警察署だった、鉄筋コンクリート造2階建て（一部3階）の建物。2009年に外観の整備が終わった。",
+      "src": "https://www.city.hekinan.lg.jp/soshiki/kyouiku/bunkazai/bunkazaikakari/bunkazaisisetu/1098.html"
+    },
+    {
+      "id": "hekinan-library",
+      "name": "碧南市民図書館",
+      "lat": 34.903589,
+      "lng": 136.994106,
+      "icon": "📍",
+      "cat": "sight",
+      "desc": "1993年（平成5年）7月17日に、今の場所へ移って開館した図書館。本を40万冊まで収められる（開架15万冊・閉架25万冊）。",
+      "src": "https://www.library.city.hekinan.aichi.jp/facility/overview"
+    },
+    {
+      "id": "hekinan-myofukuji",
+      "name": "妙福寺（志貴毘沙門天）",
+      "lat": 34.871567,
+      "lng": 136.991411,
+      "icon": "🛕",
+      "cat": "temple",
+      "desc": "「志貴毘沙門天」で知られる寺。元禄2年（1689年）に別堂を建てて、もとの本尊の毘沙門天像をまつった。木造地蔵菩薩半跏像は市の指定文化財。",
+      "src": "https://www.city.hekinan.lg.jp/soshiki/kyouiku/bunkazai/bunkazaikakari/1_6/13584.html"
+    },
+    {
+      "id": "hekinan-rinsenji",
+      "name": "林泉寺",
+      "lat": 34.875111,
+      "lng": 136.981278,
+      "icon": "🛕",
+      "cat": "temple",
+      "desc": "大浜てらまちの曹洞宗の寺。寺の「絹本著色釈迦三尊像」（鎌倉時代）は、2024年（令和6年）8月27日に国の重要文化財に指定された。",
+      "src": "https://www.city.hekinan.lg.jp/soshiki/kyouiku/bunkazai/bunkazaikakari/1_6/13643.html"
+    },
+    {
+      "id": "hekinan-hoshuji",
+      "name": "宝珠寺",
+      "lat": 34.872685,
+      "lng": 136.981962,
+      "icon": "🛕",
+      "cat": "temple",
+      "desc": "大浜てらまちの曹洞宗の寺。徳川家康に仕えた大名・永井直勝（1563〜1625年）の生誕地と伝わる。",
+      "src": "https://www.hekinan-kanko.jp/saneiketsu/spot/"
+    },
+    {
+      "id": "hekinan-seijoin",
+      "name": "清浄院",
+      "lat": 34.87167,
+      "lng": 136.98035,
+      "icon": "🛕",
+      "cat": "temple",
+      "desc": "1334年創建の浄土宗の寺。境内に金毘羅さんがまつられ、港町の海の安全と豊漁を見守っている。",
+      "src": "https://www.ohama-teramachi.jp/about/"
+    },
+    {
+      "id": "hekinan-nakayama-shinmeisha",
+      "name": "中山神明社",
+      "lat": 34.88017,
+      "lng": 136.99679,
+      "icon": "⛩️",
+      "cat": "shrine",
+      "desc": "もとは棚尾村の「源氏神明宮」。1622年（元和8年）に今の場所へ移されたと伝わり、1872年（明治5年）に神明社と改めた。",
+      "src": "https://n-shinmeisya.jp/yui.htm"
+    },
+    {
+      "id": "hekinan-kita-shinkawa-station",
+      "name": "北新川駅",
+      "lat": 34.90605,
+      "lng": 136.99254,
+      "icon": "🚉",
+      "cat": "station",
+      "desc": "1914年2月5日に三河鉄道の駅として開業した、名鉄三河線の駅。",
+      "src": "https://en.wikipedia.org/wiki/Kita_Shinkawa_Station"
+    },
+    {
+      "id": "hekinan-korinji",
+      "name": "光輪寺",
+      "lat": 34.871,
+      "lng": 136.990139,
+      "icon": "🛕",
+      "cat": "temple",
+      "desc": "棚尾本町の寺。本堂の木造阿弥陀如来立像（像高90.8cm）は、1975年（昭和50年）10月15日に碧南市の指定文化財になった。",
+      "src": "https://www.city.hekinan.lg.jp/soshiki/kyouiku/bunkazai/bunkazaikakari/1_6/13583.html"
+    }
+  ]
+}

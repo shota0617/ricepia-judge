@@ -1,0 +1,52 @@
+"""ゴールの 手前で 手本が 消えて 止まる（2026-12-10 の 検証で 再現した 2つ）。
+
+直す 前：
+- 390×844：ゴールの 人（伊文神社の おばあさん）の 1歩 手前で 手本が 100秒 以上 出ず、その 人を タップ しても 何も 起きなかった（4回中 4回）。
+- 844×390：3つめの ゴール「西尾駅 52m」で、道すじの おわりの マスに 着いた のに 着いた ことに ならず、手本も 点線も 出ない まま 97秒（2回中 2回）。
+直した あと：
+- 人：手本の 置き場が 無い まま 3秒・のこり 1歩 なら、道すじの おわりに 着いた とき と 同じ（その 人が 寄って きて 話す）。遠い ゴールの 人の タップは 道すじの おわりへ 歩く。
+- 名所・きょうの カード：道すじの おわりに 着いたら 着いた あつかい（近さの 1.6倍 まで）。
+"""
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PX = (ROOT / 'nishio-go' / 'pixel.js').read_text(encoding='utf-8')
+GM = (ROOT / 'nishio-go' / 'game.js').read_text(encoding='utf-8')
+
+
+def test_demo_remembers_when_it_has_no_place_to_point():
+    assert re.search(r"\n  tapDemo\.noSp = tapDemo\.noSp \|\| now;[^\n]*\n  const sp = tapDemoSpot\(path, first\);", PX) and re.search(r"\n  else \{\n    tapDemo\.noSp = 0;\n", PX)
+    assert re.search(r"if \(!ok\) tapDemo\.noSp = 0;\n  if \(!ok\) \{ tapDemoHide\(\); return; \}", PX)   # 出さない 間（窓・歩いて いる）は 数えない
+
+
+def test_person_goal_one_step_away_without_demo_counts_as_route_end():
+    m = re.search(r"const DEMO_NOSPOT_MS = (\d+);", PX)
+    assert m and 2000 <= int(m.group(1)) <= 5000
+    assert re.search(r"const stuck = !!\(tapDemo\.noSp && now - tapDemo\.noSp >= DEMO_NOSPOT_MS && mzRt\.path && mzRt\.path\.length === 2\);", PX)
+    assert re.search(r"end = !!\(mzRt\.path && \(mzRt\.path\.length <= 1 \|\| stuck\) && mzRt\.gid === g\.id\);", PX)
+
+
+def test_tapping_the_far_goal_person_walks_to_the_route_end():
+    m = re.search(r"if \(h\.npc\) openNpc\(h\.npc, true\);\n    if \(h\.npc\) \{(.*?)\n    \}", PX, re.S)
+    assert m
+    b = m.group(1)
+    assert "gg.kind === 'npc' && gg.id === h.npc.id" in b and 'G.dist(G.me, gg) > G.guideRadius(gg)' in b
+    assert 'tapWalk(pe[0] * MZ_K + 1, pe[1] * MZ_K + 1)' in b
+
+
+def test_spot_goal_arrives_at_the_route_end():
+    assert re.search(r"if \(g && g\.kind !== 'npc' && G\.guideEnd && mzRt\.path && mzRt\.path\.length <= 1 && mzRt\.gid === g\.id && !tapS\.goal\) G\.guideEnd\(g\.id\);", PX)
+    m = re.search(r"const guideEndAt = \{ id: '', card: '' \}, GUIDE_END_K = ([\d.]+);", GM)
+    assert m and 1 < float(m.group(1)) <= 2            # 道すじと かかわり なく 遠くで 着いた ことに しない
+    f = re.search(r"function guideEnd\(id\) \{(.*?)\n\}", GM, re.S).group(1)
+    assert "g.kind === 'npc'" in f and 'g.id !== id' in f and '!demo' in f and 'checkGuide()' in f
+    assert 'const atEnd = guideEndAt.id === g.id && guideEndAt.card === (g.card || \'\') && mazeNow() && dist(me, g) <= guideRadius(g) * GUIDE_END_K;' in GM
+    assert 'if ((dist(me, g) > guideRadius(g) && !atEnd) || !fixOk()) return;' in GM
+    assert re.search(r"guideRadius, guideEnd, renderGuide", GM)
+
+
+def test_min_copies_have_the_fix():
+    for f in ('pixel.js', 'game.js'):
+        mn = (ROOT / 'nishio-go' / 'min' / f).read_text(encoding='utf-8')
+        assert 'guideEnd' in mn

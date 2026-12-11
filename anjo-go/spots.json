@@ -1,0 +1,274 @@
+{
+  "spots": [
+    {
+      "id": "anjo-station",
+      "name": "安城駅（JR）",
+      "lat": 34.960197,
+      "lng": 137.087192,
+      "icon": "🚉",
+      "cat": "station",
+      "desc": "JR東海道本線の駅。毎年8月の安城七夕まつりは、この駅のまわりの市街地一帯で開かれる。",
+      "src": "https://aichinow.pref.aichi.jp/events/detail/136/"
+    },
+    {
+      "id": "anjo-mikawa-anjo-station",
+      "name": "三河安城駅",
+      "lat": 34.968627,
+      "lng": 137.060677,
+      "icon": "🚄",
+      "cat": "station",
+      "desc": "東海道新幹線の駅。地元が工事費を出した「請願駅」で、1988年3月13日に開業した。東海道本線の駅もある。",
+      "src": "https://tabi-mag.jp/mikawaanjost/"
+    },
+    {
+      "id": "anjo-denpark",
+      "name": "デンパーク（安城産業文化公園）",
+      "lat": 34.929881,
+      "lng": 137.060433,
+      "icon": "🌷",
+      "cat": "park",
+      "desc": "「日本デンマーク」と呼ばれた歴史にちなむ花の公園。1997年開園、広さ13.1ha。高さ19mの風車や花の大温室がある。",
+      "src": "https://www.pref.aichi.jp/uploaded/attachment/554128.pdf"
+    },
+    {
+      "id": "anjo-jozanen",
+      "name": "丈山苑",
+      "lat": 34.920122,
+      "lng": 137.046592,
+      "icon": "🍁",
+      "cat": "sight",
+      "desc": "江戸時代のはじめの文人・石川丈山が生まれた和泉町につくられた日本庭園。京都の詩仙堂をモデルに1996年に開苑した。",
+      "src": "https://aichinow.pref.aichi.jp/spots/detail/122/"
+    },
+    {
+      "id": "anjo-honshoji",
+      "name": "本證寺",
+      "lat": 34.900188,
+      "lng": 137.085356,
+      "icon": "🛕",
+      "cat": "temple",
+      "desc": "二重の堀と土塁にかこまれた「城郭寺院」。三河一向一揆の拠点になったお寺で、2015年に国の史跡になった。",
+      "src": "https://online.bunka.go.jp/heritages/detail/278366"
+    },
+    {
+      "id": "anjo-castle",
+      "name": "安祥城址",
+      "lat": 34.945076,
+      "lng": 137.097193,
+      "icon": "🏯",
+      "cat": "castle",
+      "desc": "安城松平家の四代が約50年のあいだ本拠にした、中世の平城のあと。いまは安祥城址公園になっている。",
+      "src": "https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/ieyasukankokaido.pdf"
+    },
+    {
+      "id": "anjo-horiuchi-park",
+      "name": "堀内公園",
+      "lat": 34.92745,
+      "lng": 137.089652,
+      "icon": "🎡",
+      "cat": "park",
+      "desc": "入園無料の公園。高さ35mの大観覧車や電動汽車「メルヘン号」などの乗り物がある。名鉄の堀内公園駅のすぐそば。",
+      "src": "https://www.aichinow.pref.aichi.jp/spots/detail/2472/"
+    },
+    {
+      "id": "anjo-futago-kofun",
+      "name": "二子古墳",
+      "lat": 34.928827,
+      "lng": 137.096459,
+      "icon": "⛰️",
+      "cat": "historic",
+      "desc": "桜井町にある前方後方墳で、矢作川流域で2番目に大きい。桜井古墳群のひとつで、1927年（昭和2年）に国の史跡になった。",
+      "src": "https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/1hozonkanrikeikakunomokuteki.pdf"
+    },
+    {
+      "id": "anjo-park",
+      "name": "安城公園",
+      "lat": 34.957966,
+      "lng": 137.078384,
+      "icon": "🌸",
+      "cat": "park",
+      "desc": "桜町にある公園。ソメイヨシノが約170本あり、市内でも有数の桜の名所。安城桜まつりの会場のひとつ。",
+      "src": "https://aichinow.pref.aichi.jp/events/detail/1299/"
+    },
+    {
+      "id": "anjo-museum",
+      "name": "安城市歴史博物館",
+      "lat": 34.945844,
+      "lng": 137.098047,
+      "icon": "🏛️",
+      "cat": "museum",
+      "desc": "安祥城址公園にある博物館。1991年（平成3年）2月に開館し、矢作川流域の歴史を原始から現代まで学べる。",
+      "src": "https://www.city.anjo.aichi.jp/shisei/koho/202101/documents/12.pdf"
+    },
+    {
+      "id": "anjo-himeogawa-kofun",
+      "name": "姫小川古墳",
+      "lat": 34.915511,
+      "lng": 137.095634,
+      "icon": "⛩️",
+      "cat": "historic",
+      "desc": "全長65mの古墳時代前期の前方後円墳で、市内で2番目に大きい。後円部に浅間神社の社殿が建つ。国の史跡。",
+      "src": "https://www.pref.aichi.jp/uploaded/attachment/553933.pdf"
+    },
+    {
+      "id": "anjo-minami-anjo-station",
+      "name": "南安城駅",
+      "lat": 34.951959,
+      "lng": 137.092513,
+      "icon": "🚉",
+      "cat": "station",
+      "desc": "名鉄西尾線の駅。安城市歴史博物館や安祥城址へは、ここから東へ歩いて15分ほど。",
+      "src": "https://aichinow.pref.aichi.jp/spots/detail/2894/"
+    },
+    {
+      "id": "anjo-cityhall",
+      "name": "安城市役所",
+      "lat": 34.959141,
+      "lng": 137.080196,
+      "icon": "🏢",
+      "cat": "townhall",
+      "desc": "安城市の市役所（桜町）。安城市は1952年（昭和27年）5月5日に、愛知県で13番目の市になった。",
+      "src": "https://www.city.anjo.aichi.jp/shisei/shokai/index.html"
+    },
+    {
+      "id": "anjo-shin-anjo-station",
+      "name": "新安城駅",
+      "lat": 34.987088,
+      "lng": 137.08528,
+      "icon": "🚉",
+      "cat": "station",
+      "desc": "名鉄名古屋本線と西尾線が分かれる駅。1923年6月1日に今村駅として開業し、1970年に新安城駅に改称した。",
+      "src": "https://en.wikipedia.org/wiki/Shin_Anj%C5%8D_Station"
+    },
+    {
+      "id": "anjo-sakurai-station",
+      "name": "桜井駅",
+      "lat": 34.918034,
+      "lng": 137.088267,
+      "icon": "🚉",
+      "cat": "station",
+      "desc": "名鉄西尾線の駅。1926年7月1日に碧海電気鉄道の碧海桜井駅として開業。2008年6月に高架の駅になり、桜井駅に改称した。",
+      "src": "https://en.wikipedia.org/wiki/Sakurai_Station_(Aichi)"
+    },
+    {
+      "id": "anjo-minami-sakurai-station",
+      "name": "南桜井駅",
+      "lat": 34.906199,
+      "lng": 137.077107,
+      "icon": "🚉",
+      "cat": "station",
+      "desc": "名鉄西尾線の駅。2008年（平成20年）6月に開業した。",
+      "src": "https://www.pref.aichi.jp/uploaded/attachment/26651.pdf"
+    },
+    {
+      "id": "anjo-meijigawa-jinja",
+      "name": "明治川神社",
+      "lat": 34.9865,
+      "lng": 137.09989,
+      "icon": "⛩️",
+      "cat": "shrine",
+      "desc": "1885年（明治18年）4月1日創建。もとは水神社といい、都築弥厚ら明治用水を開いた人たちをまつる。",
+      "src": "https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/2tokaidotokamakurakaido.pdf"
+    },
+    {
+      "id": "anjo-sakurai-jinja",
+      "name": "桜井神社",
+      "lat": 34.92631,
+      "lng": 137.09675,
+      "icon": "⛩️",
+      "cat": "shrine",
+      "desc": "三河三白山のひとつ。本殿は室町時代の建物で安城市の指定文化財。境内のクロマツは市の天然記念物。",
+      "src": "https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/r4-2hogoiinkaishiryo.pdf"
+    },
+    {
+      "id": "anjo-norazunomori-jinja",
+      "name": "不乗森神社",
+      "lat": 34.99983,
+      "lng": 137.08761,
+      "icon": "⛩️",
+      "cat": "shrine",
+      "desc": "安城市里町森38番地の神社。猿を神さまの使いとして大切にし、境内に「見ざる・言わざる・聞かざる」の石像がある。",
+      "src": "https://www.aichinow.pref.aichi.jp/spots/detail/1626/"
+    },
+    {
+      "id": "anjo-kita-anjo-station",
+      "name": "北安城駅",
+      "lat": 34.964771,
+      "lng": 137.092057,
+      "icon": "🚉",
+      "cat": "station",
+      "desc": "名鉄西尾線の駅。1926年7月1日に碧海電気鉄道の駅として開業した。新安城駅から2.6km。ホームは1面の無人駅。",
+      "src": "https://en.wikipedia.org/wiki/Kita_Anj%C5%8D_Station"
+    },
+    {
+      "id": "anjo-gymnasium",
+      "name": "安城市体育館（東祥アリーナ安城）",
+      "lat": 34.97183,
+      "lng": 137.08997,
+      "icon": "📍",
+      "cat": "sight",
+      "desc": "安城市総合運動公園にある体育館。バスケットボールやバレーボールが3面とれるアリーナがある。2019年10月から愛称は「東祥アリーナ安城」。",
+      "src": "https://www.city.anjo.aichi.jp/shisei/shisetsu/undoshisetsu/taiikukan.html"
+    },
+    {
+      "id": "anjo-saishinji",
+      "name": "西心寺",
+      "lat": 34.927591,
+      "lng": 137.105957,
+      "icon": "🛕",
+      "cat": "temple",
+      "desc": "川島町の寺。本堂は天保6年（1835）の建立で、四脚門の山門とともに国の登録有形文化財（令和3年度に登録）。",
+      "src": "https://www.pref.aichi.jp/uploaded/attachment/398126.pdf"
+    },
+    {
+      "id": "anjo-hekikai-furui-station",
+      "name": "碧海古井駅",
+      "lat": 34.937025,
+      "lng": 137.090756,
+      "icon": "🚉",
+      "cat": "station",
+      "desc": "名鉄西尾線の駅。1926年（大正15年）7月1日に碧海電気鉄道の駅として開業した。ホーム1面の無人駅。",
+      "src": "https://en.wikipedia.org/wiki/Hekikai_Furui_Station"
+    },
+    {
+      "id": "anjo-horiuchi-koen-station",
+      "name": "堀内公園駅",
+      "lat": 34.92745,
+      "lng": 137.089634,
+      "icon": "🚉",
+      "cat": "station",
+      "desc": "名鉄西尾線の駅。1926年7月1日に「碧海堀内駅」として開業し、2008年6月29日に今の駅名に変わった。",
+      "src": "https://en.wikipedia.org/wiki/Horiuchik%C5%8Den_Station"
+    },
+    {
+      "id": "anjo-rensenji",
+      "name": "蓮泉寺",
+      "lat": 34.908948,
+      "lng": 137.092087,
+      "icon": "🛕",
+      "cat": "temple",
+      "desc": "小川町の真宗大谷派の寺。明治4年（1871）の大浜騒動の首唱者・石川台嶺がいた寺で、近くに市指定の史跡「護法有志の墓」がある。",
+      "src": "https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/2sakuraikohungun.pdf"
+    },
+    {
+      "id": "anjo-enkoji",
+      "name": "円光寺",
+      "lat": 34.925469,
+      "lng": 137.092559,
+      "icon": "🛕",
+      "cat": "temple",
+      "desc": "桜井町の寺。三河一向一揆のとき、住職の順正が本證寺の空誓の身代わりになって自害したと伝わる。太鼓楼がある。",
+      "src": "https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/2sakuraikohungun.pdf"
+    },
+    {
+      "id": "anjo-bodaiji",
+      "name": "菩提寺",
+      "lat": 34.923895,
+      "lng": 137.092125,
+      "icon": "🛕",
+      "cat": "temple",
+      "desc": "桜井町下谷の寺。桜井城主だった桜井松平氏の菩提寺で、歴代の墓所がある。",
+      "src": "https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/2sakuraikohungun.pdf"
+    }
+  ]
+}

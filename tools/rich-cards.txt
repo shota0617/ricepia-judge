@@ -1,0 +1,243 @@
+# リッチカード（プレミアムの 絵）の 台本
+#
+# 書き方（1行に 1つ。# から 右は メモ）：
+#   まち <西尾|岡崎|安城|碧南>
+#   カード <ドット絵の ファイル名>          … <まち>-go/photodots.json に ある 名前
+#     写真 <Wikimedia Commons の ファイル名>  … その カードの 出典と 同じ 写真 で ないと 止まる
+#     切る 左 <数> 上 <数> 幅 <数>           … 幅 1280 に した 写真 から 四角に 切る
+#     色 <数>                                … 無ければ 1.08（あざやかさ）
+#     明暗 <数>                              … 無ければ 1.04
+#
+# 作る：python3 tools/make-rich-cards.py            （写真を 取って 絵を 作る）
+# 見る：python3 tools/make-rich-cards.py --check    （網は 使わない。台本・絵・表が そろって いるか）
+
+まち 碧南
+
+カード Hekinan_Seaside_Aquarium_250729_dot.png     # 碧南海浜水族館
+  写真 Hekinan_Seaside_Aquarium_250729.jpg
+  切る 左 0 上 0 幅 784
+
+カード Kokonoe_Mirin_Head_Office_dot.png           # 九重味淋
+  写真 Kokonoe_Mirin_Head_Office.JPG
+  切る 左 200 上 0 幅 960
+
+カード Hekinan_City_Akashi_Park_dot.png            # 明石公園の 観覧車
+  写真 Hekinan_City_Akashi_Park.jpg
+  切る 左 0 上 0 幅 960
+
+カード Hekinan-Rinkai-park-004_dot.png             # 臨海公園の クジラ
+  写真 Hekinan-Rinkai-park-004.jpg
+  切る 左 320 上 0 幅 960
+
+カード Hekinan_City_Tatsukichi_Fujii_Museum_of_Contemporary_Art_01_dot.png   # 藤井達吉現代美術館
+  写真 Hekinan_City_Tatsukichi_Fujii_Museum_of_Contemporary_Art_01.JPG
+  切る 左 160 上 0 幅 960
+
+カード MT-Hekinan_Station-Building_7-1_dot.png     # 碧南駅の 駅舎
+  写真 MT-Hekinan_Station-Building_7-1.jpg
+  切る 左 60 上 0 幅 960
+
+カード Aoipark1_dot.png                            # あおいパーク
+  写真 Aoipark1.JPG
+  切る 左 0 上 0 幅 853
+
+# ---- なじみの 場所（運営者 2026-12-09「4地域の、おなじみの場所をリッチカードで追加」）----
+
+まち 岡崎
+
+カード okazaki-fca8ceb98b8cffadafb7.webp           # 八丁味噌の蔵（カクキュー）
+  写真 Hatcho-Miso-Kakukyu-1.jpg
+  切る 左 160 上 0 幅 960
+
+カード okazaki-bdab2f31996f565efb72.webp           # 岡崎公園の 大手門
+  写真 Okazaki-Park-Otemon-1.jpg
+  切る 左 240 上 0 幅 960
+
+カード okazaki-f73ba8e40f644c0c7f61.webp           # 大樹寺の 山門
+  写真 Daiju-ji_Temple_Sammon_01,_Kamoda-cho_Okazaki_2019.jpg
+  切る 左 213 上 0 幅 853
+
+カード commons-59353439_dot.webp                   # 東岡崎駅
+  写真 Higashi-Okazaki-Station-1.jpg
+  切る 左 0 上 0 幅 912
+
+まち 安城
+
+カード Mikawa-Anjo_Station_dot.png                 # 三河安城駅（時計塔）
+  写真 Mikawa-Anjō_Station.jpg
+  切る 左 250 上 0 幅 914
+
+カード Anjo-Jozanen-2_dot.png                      # 丈山苑
+  写真 Anjo-Jozanen-2.jpg
+  切る 左 320 上 0 幅 960
+
+まち 西尾
+
+カード Meitetsu_3609_at_Nishio_Station_dot.png     # 名鉄 西尾駅の 赤い 電車
+  写真 Meitetsu_3609_at_Nishio_Station.jpg
+  切る 左 0 上 0 幅 960
+
+カード Inariyama_Tea_Garden_Park_ac_1__dot.png     # 稲荷山茶園公園
+  写真 Inariyama_Tea_Garden_Park_ac_(1).jpg
+  切る 左 0 上 0 幅 851
+
+# 店主 2026-12-09「西尾の リッチカードを ふやして。」
+カード Isshiki-Sakana-Hiroba-003_dot.png           # 一色さかな広場
+  写真 Isshiki-Sakana-Hiroba-003.jpg
+  切る 左 300 上 0 幅 960
+
+カード C11-296-Aichi-Kodomo-no-kuni-001_dot.png    # 愛知こどもの国の 蒸気機関車 C11 296
+  写真 C11-296-Aichi-Kodomo-no-kuni-001.jpg
+  切る 左 320 上 0 幅 960
+
+# ---- 序盤の 名所（店主 2026-12-09「これだと何だかわからないので、リッチカードに変更。」3DCG カードを やめて、写真の リッチカードに する）----
+
+まち 岡崎
+
+カード Okazaki_Kagoda_Park_2020_10_ac_2_dot.png    # 籠田公園
+  写真 Okazaki_Kagoda_Park_2020-10_ac_(2).jpg
+  切る 左 120 上 0 幅 850
+
+カード Okazaki_Shououji_1_dot.png                  # 松應寺
+  写真 Okazaki-Shououji-1.jpg
+  切る 左 160 上 0 幅 960
+
+まち 安城
+
+カード Norazunomori_jinja_2nd_torii_ac_dot.png     # 不乗森神社の 二の鳥居
+  写真 Norazunomori-jinja_2nd_torii_ac.jpg
+  切る 左 215 上 0 幅 850
+
+カード SHIN_ANJO_STATION_south_entrance_dot.png    # 新安城駅の 南口
+  写真 SHIN_ANJO_STATION_south_entrance.jpg
+  切る 左 250 上 0 幅 896
+
+まち 碧南
+
+カード Former_Ohama_Police_Station_2020_ac_1_dot.png   # 旧大浜警察署
+  写真 Former_Ohama_Police_Station_2020_ac_(1).jpg
+  切る 左 60 上 0 幅 850
+
+カード Hekinan_City_Hall_2023_12_ac_1_dot.png      # 碧南市役所
+  写真 Hekinan_City_Hall_2023-12_ac_(1).jpg
+  切る 左 180 上 0 幅 960
+
+カード Ohama_Shojo_in_ac_1_dot.png                 # 清浄院
+  写真 Ohama_Shojo-in_ac_(1).jpg
+  切る 左 215 上 0 幅 850
+
+カード Shiki_Bishamonten_ac_1_dot.png              # 妙福寺（志貴毘沙門天）
+  写真 Shiki-Bishamonten_ac_(1).jpg
+  切る 左 330 上 0 幅 850
+
+カード Rinsen_ji_Hekinan_006_dot.png               # 林泉寺
+  写真 Rinsen-ji-Hekinan-006.jpg
+  切る 左 240 上 0 幅 960
+
+# 店主 2026-12-10「西尾の リッチカードを ふやして。」
+
+まち 西尾
+
+カード Nishio-cjk-gate_dot.png                     # 西尾城 鍮石門
+  写真 Nishio-cjk-gate.jpg
+  切る 左 211 上 0 幅 857
+
+カード Kezouji1_dot.png                            # 華蔵寺
+  写真 Kezouji1.jpg
+  切る 左 300 上 0 幅 853
+
+カード Ninomaru-Ushitora-Yagura-2_dot.png          # 西尾城 二之丸 丑寅櫓
+  写真 Ninomaru-Ushitora-Yagura-2.jpg
+  切る 左 200 上 0 幅 970
+
+# 店主 2026-12-10「リッチカードを どんどん 追加して。」
+
+まち 西尾
+
+カード Iwase_Bunko_Library_old_book_storage_ac_dot.png    # 岩瀬文庫 旧書庫
+  写真 Iwase_Bunko_Library_old_book_storage_ac.jpg
+  切る 左 0 上 60 幅 1280
+
+カード NIshio-Castle-4_dot.png    # 旧近衛邸から 見る 西尾城
+  写真 NIshio-Castle-4.jpg
+  切る 左 300 上 0 幅 914
+
+カード Saihukuji2_dot.png    # 西福寺 鐘楼
+  写真 Saihukuji2.jpg
+  切る 左 0 上 150 幅 1280
+
+カード Yoju-ji_Nishio_2026-06_ac_2__dot.png    # 養寿寺 鐘楼門
+  写真 Yoju-ji_Nishio_2026-06_ac_(2).jpg
+  切る 左 213 上 0 幅 853
+
+カード Hamakaze_in_Sakushima_East_Port_ac_dot.png    # 佐久島 東港の 船
+  写真 Hamakaze_in_Sakushima_East_Port_ac.jpg
+  切る 左 250 上 0 幅 960
+
+カード Nishio_City_Museum_2024-05_ac_1__dot.png    # 西尾市資料館
+  写真 Nishio_City_Museum_2024-05_ac_(1).jpg
+  切る 左 300 上 0 幅 851
+
+カード Nishio_tea_plantations_2011-05_dot.png    # 西尾の 茶畑
+  写真 Nishio_tea_plantations_2011-05.JPG
+  切る 左 160 上 0 幅 960
+
+カード Nishio-Castle-2_dot.png    # 西尾城 本丸丑寅櫓
+  写真 Nishio-Castle-2.jpg
+  切る 左 300 上 0 幅 960
+
+カード Koganezutsumi2_dot.png    # 黄金堤の 桜
+  写真 Koganezutsumi2.jpg
+  切る 左 0 上 300 幅 1280
+
+カード Hazu-jinja_Nishio_haiden_dot.png    # 幡頭神社 拝殿
+  写真 Hazu-jinja_(Nishio),_haiden.jpg
+  切る 左 215 上 0 幅 850
+
+# 店主 2026-12-10「リッチカードを どんどん 追加して。」（2回め）
+
+まち 西尾
+
+カード Sakushima_Tsutsushima_Benzaiten_ac_1__dot.png    # 佐久島 筒島弁財天
+  写真 Sakushima_Tsutsushima_Benzaiten_ac_(1).jpg
+  切る 左 180 上 0 幅 851
+
+カード Kaji_Island_dot.png    # 梶島
+  写真 Kaji_Island.JPG
+  切る 左 200 上 0 幅 808
+
+カード Shobo-ji_Kira_bell_tower_ac_1__dot.png    # 正法寺の 鐘楼
+  写真 Shobo-ji_Kira_bell_tower_ac_(1).jpg
+  切る 左 213 上 0 幅 853
+
+カード Tokuun-ji_Bentendo_ac_2__dot.png    # 徳雲寺 弁天堂
+  写真 Tokuun-ji_Bentendo_ac_(2).jpg
+  切る 左 80 上 0 幅 960
+
+カード Ishikiko_dot.png    # 一色港 佐久島行き 船のりば
+  写真 Ishikiko.jpg
+  切る 左 367 上 0 幅 913
+
+カード Mikawa_Isshiki_Suwa-jinja_Shrine_ac_2__dot.png    # 三河一色 諏訪神社 拝殿
+  写真 Mikawa_Isshiki_Suwa-jinja_Shrine_ac_(2).jpg
+  切る 左 300 上 0 幅 851
+
+カード Mitsurugi-hachimangu_ac_1__dot.png    # 御剱八幡宮
+  写真 Mitsurugi-hachimangu_ac_(1).jpg
+  切る 左 215 上 0 幅 851
+
+カード Sansuitei-Fall-002_dot.png    # 三水亭の 庭の 滝
+  写真 Sansuitei-Fall-002.jpg
+  切る 左 100 上 0 幅 964
+
+カード Oki_Island_Aichi_s2_dot.png    # 沖島
+  写真 Oki_Island_(Aichi)_s2.JPG
+  切る 左 175 上 0 幅 853
+
+カード Lighthouse_of_Oki_Island_Aichi__dot.png    # 沖島灯台
+  写真 Lighthouse_of_Oki_Island_(Aichi).JPG
+  切る 左 320 上 0 幅 960
+
+カード Nishio_City_Library_Omocha-kan_2022-01_ac_dot.png    # おもちゃ館
+  写真 Nishio_City_Library_Omocha-kan_2022-01_ac.jpg
+  切る 左 115 上 0 幅 851

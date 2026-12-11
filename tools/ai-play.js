@@ -4,7 +4,7 @@
 // ・記録（localStorage）は <出力>/storage.json にとっておき、次に動かしたときは続きから遊べる（--reset ではじめから）
 // ・手順の例：
 //   [{"do":"start"}, {"do":"walk","dir":"up","n":5}, {"do":"goto","id":"f-nishio-station"}, {"do":"goto","id":"npc:station-student"},
-//    {"do":"goto","id":"chest"}, {"do":"auto","sec":30}, {"do":"close"}, {"do":"tap","sel":"[data-tab=log]"}, {"do":"wait","ms":800}, {"do":"eval","js":"nishioGo.state.points"}]
+//    {"do":"goto","id":"chest"}, {"do":"auto","sec":30}, {"do":"close"}, {"do":"eval","js":"document.querySelector('.tabs [data-tab=log]').click()"}, {"do":"wait","ms":800}, {"do":"eval","js":"nishioGo.state.points"}]
 //   start：「操作して遊ぶ」で始める／walkstart：「あるいて遊ぶ」で始める（位置情報。はじめは西尾駅の近く）／gps：位置を lat・lng へ／
 //   gpswalk：位置を スポット・人（id に npc:id）・マス（tile:[x,y]）へ歩く速さで動かす（speed m/秒。fast で待ち時間を縮めると、速すぎて歩いた数に入らない）／
 //   gps は lat・lng のかわりに tile:[x,y] でもよい／walk：矢印キーで n マス／goto：スポット・人（npc:id）・いちばん近いたからばこ まで道を探して歩く／

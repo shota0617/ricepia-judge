@@ -36,7 +36,7 @@
   function selectGoal(id) {
     state.guide = spots.find(spot => spot.id === id) || null;
     destination.value = state.guide?.id ?? '';
-    destination.disabled = !state.guide;
+    destination.disabled = !spots.length;   // ぜんぶ めぐった あとも 選びなおせる（碧南版と 同じ。名所が まだ 無い 間だけ 無効）
     status.textContent = state.guide ? LINES.goal(state.guide.name) : LINES.done;
     if (readBtn) readBtn.disabled = !state.guide;   // 行き先が無いときは説明ボタンも押せない
   }
@@ -113,11 +113,13 @@
     },
     checkinSpot(id) {
       const spot = state.guide;
-      if (!spot || spot.id !== id || state.visits[id] || dist(position, spot) > reach + ARRIVE_SLACK) return false;
-      state.visits[id] = { t: Date.now() };
-      destination.selectedOptions[0].disabled = true;
-      const next = spots.filter(s => !state.visits[s.id]).sort((a, b) => dist(position, a) - dist(position, b))[0];
-      selectGoal(next?.id);
+      if (!spot || spot.id !== id || dist(position, spot) > reach + ARRIVE_SLACK) return false;
+      if (!state.visits[id]) {
+        state.visits[id] = { t: Date.now() };
+        const next = spots.filter(s => !state.visits[s.id]).sort((a, b) => dist(position, a) - dist(position, b))[0];
+        selectGoal(next?.id);
+      }
+      // めぐった名所へ もどって きた ときは 記録は 初回の まま、行き先も そのまま（碧南版と 同じ）
       this.toast(LINES.arrive(spot.name));
       say(id);
       return true;
@@ -164,6 +166,19 @@
   // 1回失敗した・応答が来ないだけで行き先を失わないよう、6秒で打ち切って間隔を空け、
   // 合計3回まで静かに取り直す（2026-12-10）。取り直しの間は読み込み文のままで、
   // 新しい文字やボタンは出さない。全部だめなときだけ今までの失敗文
+  // 全部 だめな ときだけ、その 場で 押せる「もう一度」ボタンを 出す（2026-12-11 第3周の 直し。
+  // ページを 開きなおさせない。取り直しの 間は 今まで どおり 静か）
+  const retryBtn = document.createElement('button');
+  retryBtn.type = 'button';
+  retryBtn.id = 'spotsRetry';
+  retryBtn.textContent = 'もう一度 読みこむ';
+  retryBtn.hidden = true;
+  status.after?.(retryBtn);
+  retryBtn.addEventListener('click', () => {
+    retryBtn.hidden = true;
+    status.textContent = LINES.loading;
+    loadSpots(0);
+  });
   let spotsDone = false;
   function loadSpots(attempt) {
     const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
@@ -191,7 +206,7 @@
         clearTimeout(timer);
         if (spotsDone) return;
         if (attempt < 2) setTimeout(() => loadSpots(attempt + 1), attempt ? 2400 : 800);
-        else status.textContent = LINES.failed;
+        else { status.textContent = LINES.failed; retryBtn.hidden = false; }
       });
   }
   loadSpots(0);

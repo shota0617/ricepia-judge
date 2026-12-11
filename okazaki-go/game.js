@@ -35,7 +35,7 @@
   function selectGoal(id) {
     state.guide = spots.find(spot => spot.id === id) || null;
     destination.value = state.guide?.id ?? '';
-    destination.disabled = !state.guide;
+    destination.disabled = !spots.length;   // ぜんぶ めぐった あとも 選びなおせる（碧南版と 同じ。名所が まだ 無い 間だけ 無効）
     status.textContent = state.guide ? `🏁 ${state.guide.name}へ ころがろう` : '名所を ぜんぶ めぐりました';
     if (readBtn) readBtn.disabled = !state.guide;   // 行き先が無いときは説明ボタンも押せない
   }
@@ -112,11 +112,13 @@
     },
     checkinSpot(id) {
       const spot = state.guide;
-      if (!spot || spot.id !== id || state.visits[id] || dist(position, spot) > reach + ARRIVE_SLACK) return false;
-      state.visits[id] = { t: Date.now() };
-      destination.selectedOptions[0].disabled = true;
-      const next = spots.filter(s => !state.visits[s.id]).sort((a, b) => dist(position, a) - dist(position, b))[0];
-      selectGoal(next?.id);
+      if (!spot || spot.id !== id || dist(position, spot) > reach + ARRIVE_SLACK) return false;
+      if (!state.visits[id]) {
+        state.visits[id] = { t: Date.now() };
+        const next = spots.filter(s => !state.visits[s.id]).sort((a, b) => dist(position, a) - dist(position, b))[0];
+        selectGoal(next?.id);
+      }
+      // めぐった名所へ もどって きた ときは 記録は 初回の まま、行き先も そのまま（碧南版と 同じ）
       this.toast(`🏁 ${spot.name}に ついたよ`);
       return true;
     },
@@ -139,17 +141,50 @@
     document.getElementById('pxInfoBody').innerHTML = window.nishioGo.popupHtml(spot);
     document.getElementById('pxInfo').hidden = false;
   });
-  fetch('okazaki-go/spots.json')
-    .then(response => {
-      if (!response.ok) throw new Error('spots.json');
-      return response.json();
-    })
-    .then(data => {
-      spots = data.spots.map(spot => ({
-        ...spot, id: 'f-' + spot.id, kind: 'spot', area: 'okazaki', featured: true,
-      }));
-      for (const spot of spots) destination.add(new Option(spot.name, spot.id));
-      selectGoal('f-okazaki-castle');
-    })
-    .catch(() => { status.textContent = '名所を 読みこめませんでした。ページを 開きなおしてください'; });
+  // 安城・碧南版と 同じ 静かな 再試行（2026-12-11 第3周の 直し）：1回 失敗した・応答が 来ない だけで
+  // 行き先を 失わない よう、6秒で 打ち切って 間隔を 空け、合計3回まで 静かに 取り直す。
+  // 取り直しの 間は 読みこみ文の まま。全部 だめな ときだけ 失敗文と、その 場で 押せる
+  // 「もう一度」ボタンを 出す（ページを 開きなおさせない）
+  const retryBtn = document.createElement('button');
+  retryBtn.type = 'button';
+  retryBtn.id = 'spotsRetry';
+  retryBtn.textContent = 'もう一度 読みこむ';
+  retryBtn.hidden = true;
+  status.after?.(retryBtn);
+  retryBtn.addEventListener('click', () => {
+    retryBtn.hidden = true;
+    status.textContent = '名所を 読みこんでいます';
+    loadSpots(0);
+  });
+  let spotsDone = false;
+  function loadSpots(attempt) {
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctrl && setTimeout(() => ctrl.abort(), 6000);
+    const opts = {};
+    if (ctrl) opts.signal = ctrl.signal;
+    if (attempt) opts.cache = 'reload';   // 壊れたキャッシュを 掴み続けない
+    fetch('okazaki-go/spots.json', opts)
+      .then(response => {
+        if (!response.ok) throw new Error('spots.json');
+        return response.json();
+      })
+      .then(data => {
+        clearTimeout(timer);
+        if (!data || !Array.isArray(data.spots) || !data.spots.length) throw new Error('spots.json');
+        if (spotsDone) return;   // 成功処理は1回だけ（行き先を二重に足さない）
+        spotsDone = true;
+        spots = data.spots.map(spot => ({
+          ...spot, id: 'f-' + spot.id, kind: 'spot', area: 'okazaki', featured: true,
+        }));
+        for (const spot of spots) destination.add(new Option(spot.name, spot.id));
+        selectGoal('f-okazaki-castle');
+      })
+      .catch(() => {
+        clearTimeout(timer);
+        if (spotsDone) return;
+        if (attempt < 2) setTimeout(() => loadSpots(attempt + 1), attempt ? 2400 : 800);
+        else { status.textContent = '名所を 読みこめませんでした'; retryBtn.hidden = false; }
+      });
+  }
+  loadSpots(0);
 })();

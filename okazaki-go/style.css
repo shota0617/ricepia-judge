@@ -22,7 +22,7 @@ body {
   border-radius: 6px;
   background: transparent;
   color: #fff;
-  min-height: 36px;
+  min-height: 44px;
 }
 
 #sheet {
@@ -50,7 +50,13 @@ body {
 #walkStatus {
   grid-column: 1 / -1;
   margin: 0;
-  font-size: 13px;
+  font-size: 15px;
+}
+
+#spotsRetry {
+  grid-column: 1 / -1;
+  min-height: 44px;
+  font-size: 15px;
 }
 
 .okazaki-credit {

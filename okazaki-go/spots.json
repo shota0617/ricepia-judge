@@ -33,8 +33,8 @@
     {
       "id": "okazaki-iga-hachimangu",
       "name": "伊賀八幡宮",
-      "lat": 34.969295,
-      "lng": 137.164563,
+      "lat": 34.971484,
+      "lng": 137.164686,
       "icon": "⛩️",
       "cat": "shrine",
       "desc": "松平家の氏神として移されたのが始まりと伝わる神社。家康公が戦勝祈願をし、建物の多くが国の重要文化財。初夏には池にハスの花が咲く。",
@@ -63,8 +63,8 @@
     {
       "id": "okazaki-takisanji",
       "name": "滝山寺",
-      "lat": 34.984144,
-      "lng": 137.199502,
+      "lat": 34.988169,
+      "lng": 137.205582,
       "icon": "🛕",
       "cat": "temple",
       "desc": "天台宗の古刹。境内の瀧山東照宮は日光・久能山と並ぶ日本三東照宮のひとつとされ、旧正月7日に近い土曜日には「鬼まつり」が開かれる。",
@@ -88,7 +88,7 @@
       "icon": "🚉",
       "cat": "station",
       "desc": "名鉄名古屋本線の駅で、岡崎の玄関口。ペデストリアンデッキで商業施設オトリバーサイドテラスとつながり、デッキには若き日の家康公の騎馬像が立つ。",
-      "src": "https://okazaki-kanko.jp/point/3605"
+      "src": "https://www.meitetsu.co.jp/train/station_info/line01/station/1123.html"
     },
     {
       "id": "okazaki-tatsuki-jinja",

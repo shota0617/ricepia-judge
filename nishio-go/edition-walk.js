@@ -76,8 +76,9 @@ window.nsgEditionWalk = (() => {
   }
   // あそびかた に 足す（指摘 1・2）：カードの 1行と、ほかの まちへの 入口。文字は textContent、行き先は この サイトの 中の 決まった 4つ だけ
   const TOWNS = [['', '西尾', 'nishio-go.html'], ['hekinan', '碧南', 'hekinan-go.html'], ['okazaki', '岡崎', 'okazaki-go.html'], ['anjo', '安城', 'anjo-go.html']];
-  const TILT_LINE = 'iPhone は 📱 を おして「許可」で かたむけて あそべる';
-  function howtoExtras(doc, id, cardLine, townsLabel) {
+  // 許可は 最初の 本当の タップで 聞く（📱 を 押しても ことわった あとは 聞かない）ので、その とおりに 書く
+  const TILT_LINE = 'iPhone は はじめの タップで「許可」を えらぶと、かたむけて あそべる';
+  function howtoExtras(doc, id, cardLine, townsLabel, tiltLine) {
     const box = doc && doc.querySelector('#howto .howto-box');
     if (!box || box.querySelector('.howto-towns')) return false;
     const list = box.querySelector('.howto-list');
@@ -88,12 +89,13 @@ window.nsgEditionWalk = (() => {
     // iPhone は 許可を えらばないと 傾きが 使えない（許可の いる 端末 だけ）。
     // 行を ふやすと 小さい 画面で 窓が はみ出すので、キーボードの 行と 入れかえる（無ければ 足す）
     const DO = typeof DeviceOrientationEvent !== 'undefined' ? DeviceOrientationEvent : null;
-    if (list && DO && typeof DO.requestPermission === 'function' && !box.querySelector('.howto-tilt')) {
+    const touch = typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0;   // キーボードの ある Mac には 出さない
+    if (list && DO && typeof DO.requestPermission === 'function' && touch && !box.querySelector('.howto-tilt')) {
       let li = null;
       // id の ある 行は ページ側が あとで 書きかえる（岡崎の #howtoKey）ので、入れかえない
       for (const k of list.children) if (/キーボード/.test(k.textContent || '') && !k.querySelector('[id]')) li = k;
-      if (li) { const sp = li.querySelector('span') || li; sp.textContent = TILT_LINE; }
-      else { li = doc.createElement('li'); const sp = doc.createElement('span'); sp.textContent = TILT_LINE; li.appendChild(sp); list.appendChild(li); }
+      if (li) { const sp = li.querySelector('span') || li; sp.textContent = tiltLine || TILT_LINE; }
+      else { li = doc.createElement('li'); const sp = doc.createElement('span'); sp.textContent = tiltLine || TILT_LINE; li.appendChild(sp); list.appendChild(li); }
       li.className = 'howto-tilt';
     }
     const p = doc.createElement('p');

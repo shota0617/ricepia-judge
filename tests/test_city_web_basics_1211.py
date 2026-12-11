@@ -39,6 +39,8 @@ def test_city_page_can_be_added_to_home_screen(c):
     s = _html(c)
     assert f'<link rel="manifest" href="{c}-go.webmanifest"/>' in s
     assert f'<link rel="apple-touch-icon" href="{c}-go/icon-192.png"/>' in s
+    assert re.search(r'<meta name="apple-mobile-web-app-title" content="[^"]{1,12}"/>', s)
+    assert s.count('name="theme-color"') == 1
     man = json.loads((ROOT / f"{c}-go.webmanifest").read_text(encoding="utf-8"))
     assert man["start_url"].startswith(f"/{c}-go.html") and man["start_url"].startswith(man["scope"])
     assert man["display"] == "standalone"
@@ -79,8 +81,9 @@ def _cache_for(path):
 
 @pytest.mark.parametrize("c", CITIES)
 def test_city_files_are_cached(c):
+    # 写真の ドット絵は 名前が 同じ まま 差しかわる ことが ある（取り下げ など）ので、長くは 持たせない
     pic = next((ROOT / f"{c}-go/photodots").iterdir()).name
-    assert "max-age=86400" in _cache_for(f"/{c}-go/photodots/{pic}")
+    assert _cache_for(f"/{c}-go/photodots/{pic}") is None
     assert "max-age=86400" in _cache_for(f"/{c}-go/shots/play.webp")
     for name in ["game.js", "edition.js", "logo.svg", "ogp.png", "photodots-map.webp"]:
         assert (ROOT / f"{c}-go/{name}").is_file()
@@ -100,24 +103,26 @@ const mk = tag => ({ tag, children: [], className: '', text: '', href: '',
   querySelector(sel) { const want = sel.replace(/^[.#]/, '');
     const walk = n => { for (const k of n.children) { if (k.className === want || k.id === want || k.tag === want || (want === '[id]' && k.id)) return k; const r = walk(k); if (r) return r; } return null; };
     return walk(this); } });
-function run(needsPermission, lines) {
+function run(needsPermission, lines, touch, tiltLine) {
   const list = mk('ol'); list.className = 'howto-list';
   for (const [id, t] of lines) { const li = mk('li'), sp = mk('span'); if (id) sp.id = id; sp.textContent = t; li.appendChild(sp); list.appendChild(li); }
   const ok = mk('button'); ok.id = 'howtoOk';
   const box = mk('div'); box.className = 'howto-box'; box.children.push(list, ok);
   const doc = { createElement: mk, querySelector: sel => sel === '#howto .howto-box' ? box : null };
-  const ctx = { window: {}, document: doc };
+  const ctx = { window: {}, document: doc, navigator: { maxTouchPoints: touch === false ? 0 : 5 } };
   if (needsPermission !== null) ctx.DeviceOrientationEvent = needsPermission ? { requestPermission() {} } : {};
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync('nishio-go/edition-walk.js', 'utf8'), ctx);
   const W = ctx.window.nsgEditionWalk;
-  W.howtoExtras(doc, 'anjo', 'カードの 行', 'ほかの まち');
+  W.howtoExtras(doc, 'anjo', 'カードの 行', 'ほかの まち', tiltLine);
   return { lines: list.children.map(li => [li.className, li.textContent]), tilt: W.TILT_LINE };
 }
 const html = c => [...fs.readFileSync(c + '-go.html', 'utf8').split('<ol class="howto-list">')[1].split('</ol>')[0].matchAll(/<li><span(?: id="([^"]*)")?>([^<]*)<\/span><\/li>/g)].map(m => [m[1] || '', m[2]]);
 const out = {};
 for (const c of ['anjo', 'hekinan', 'okazaki']) out[c] = { src: html(c), iphone: run(true, html(c)), android: run(false, html(c)), none: run(null, html(c)) };
 out.bare = run(true, [['', 'いち']]);
+out.mac = run(true, [['', 'キーボードなら 矢印キー']], false);
+out.own = run(true, [['', 'キーボードなら 矢印キー']], true, 'じぶんの 文');
 console.log(JSON.stringify(out));
 """
 
@@ -127,7 +132,8 @@ def test_howto_tells_iphone_players_how_to_allow_tilt():
     for c in CITIES:
         o = out[c]
         tilt = o["iphone"]["tilt"]
-        assert "許可" in tilt and "📱" in tilt and len(tilt) <= 32
+        # 許可は 最初の タップで 聞く。📱 を 押せ とは 書かない（ことわった あとは 📱 では 聞かない）
+        assert "許可" in tilt and "はじめの タップ" in tilt and "📱" not in tilt and len(tilt) <= 40
         assert ["howto-tilt", tilt] in o["iphone"]["lines"]
         # iPhone では キーボードの 行と 入れかえる（行の 数は ほかの 端末と 同じ：小さい 画面で はみ出さない）。
         # ページ側が あとで 書きかえる 行（id つき・岡崎）は 入れかえずに 足す
@@ -142,6 +148,10 @@ def test_howto_tells_iphone_players_how_to_allow_tilt():
             assert [l for l in o[kind]["lines"] if l[0] == "howto-tilt"] == []
             assert any("キーボード" in t for _, t in o[kind]["lines"])
             assert ["", "カードの 行"] in o[kind]["lines"]
+    # タッチの 無い 端末（Mac）では キーボードの 行を のこす
+    assert out["mac"]["lines"][0] == ["", "キーボードなら 矢印キー"] and len(out["mac"]["lines"]) == 2
+    # 市ごとの 文を わたせる
+    assert out["own"]["lines"][0] == ["howto-tilt", "じぶんの 文"]
     # キーボードの 行が 無い ページでは 足す
     assert out["bare"]["lines"][-1] == ["howto-tilt", out["bare"]["tilt"]]
 
@@ -151,3 +161,16 @@ def test_nishio_shop_button_opens_in_new_tab():
     shop = s.split('<a class="home-btn"', 1)[1].split(">", 1)[0]
     assert 'href="https://ricepia.jp/?' in shop
     assert 'target="_blank"' in shop and 'rel="noopener"' in shop
+
+
+@pytest.mark.parametrize("c", ["anjo", "hekinan"])
+def test_dialect_cities_pass_their_own_tilt_line(c):
+    g = (ROOT / f"{c}-go/game.js").read_text(encoding="utf-8")
+    call = g.split("WALK.howtoExtras(document,", 1)[1].split(");", 1)[0]
+    assert "「許可」を えらびん" in call and "📱" not in call
+
+
+def test_tilt_line_matches_engine_first_tap_ask():
+    px = (ROOT / "nishio-go/pixel.js").read_text(encoding="utf-8")
+    # 文の 根っこ：許可は 画面の 最初の 本当の クリックで 聞く
+    assert "function tiltFirstTouch" in px and "isTrusted" in px.split("function tiltFirstTouch", 1)[1][:900]

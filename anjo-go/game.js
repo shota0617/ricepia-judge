@@ -185,7 +185,7 @@
   };
   for (const ev of ['pointerdown', 'focus']) destination.addEventListener(ev, listGoals);
   destination.addEventListener('blur', ev => { if (goalsStale) listGoals(ev); });
-  if (WALK && WALK.howtoExtras) WALK.howtoExtras(document, 'anjo', '写真の しるしに ふれると ご当地カードが もらえるでね。🃏 で 見りん', 'ほかの まちも あるでね');
+  if (WALK && WALK.howtoExtras) WALK.howtoExtras(document, 'anjo', '写真の しるしに ふれると ご当地カードが もらえるでね。🃏 で 見りん', 'ほかの まちも あるでね', 'iPhone は はじめの タップで「許可」を えらびん。かたむけて あそべるでね');
   if (WALK && WALK.aboutExtras) { WALK.aboutExtras(document, 'anjo', store); WALK.footerPrivacy(document); }
   destination.disabled = true;
   // 行き先の説明を読むボタン（2026-12-10 第2周 A2-4）：押したときだけ #pxInfo を開く。

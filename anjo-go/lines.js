@@ -5,7 +5,7 @@
 window.ANJO_LINES = Object.freeze({
   hero: 'あいちのかおりの こめつぶ',
   loading: '地図を よみこんどるでね、ちいと まっとりん',
-  goal: name => `🏁 ${name}へ のんびり ころがって いこまい`,
+  goal: name => `🏁 ${name}へ ころがって いこまい`,
   arrive: name => `🏁 ${name}に ついたじゃん。ええ とこだのん`,
   done: '名所を ぜんぶ まわったじゃん。よう ころがったのん',
   failed: '名所が よみこめんかったわ',

@@ -91,3 +91,11 @@ body {
   max-width: 100%;
   height: auto;
 }
+
+/* ひとことは 2行 まで（地図を せまく しない。実プレイ検証 #082）。案内は 名前を 短く して 1行に 入れる（文は 切らない） */
+#komeTalk {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}

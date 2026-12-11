@@ -185,7 +185,8 @@ const save = () => {
         if (!merged[id] || (v && v.t || 0) >= (merged[id] && merged[id].t || 0)) merged[id] = v;
       }
       S.visits = merged;
-      for (const key of ['badges', 'coupons', 'facts', 'met', 'guideDone', 'komeSeen', 'dots', 'kira', 'bags']) {
+
+      for (const key of ['badges', 'facts', 'met', 'dots', 'kira', 'bags']) {
         if (Array.isArray(saved[key]) || Array.isArray(S[key])) {
           S[key] = [...new Set([...(Array.isArray(saved[key]) ? saved[key] : []), ...(Array.isArray(S[key]) ? S[key] : [])])];
         }
@@ -3923,7 +3924,8 @@ $('reloadSpots').addEventListener('click', async e => {
 });
 $('resetBtn').addEventListener('click', () => {
   if (!confirm(`「${demo ? '操作して移動' : 'あるいて移動'}」のポイントと記録をすべて削除します。よろしいですか？`)) return;
-  S = freshState(); save(); renderHeader(); renderLog(); renderMarkers(); refreshNearby(); closeCoupon();
+  S = freshState(); store.del(stateKey());
+  save(); renderHeader(); renderLog(); renderMarkers(); refreshNearby(); closeCoupon();
   store.del(posKey()); posSaved.off = true;
   if (window.nishioPixel && nishioPixel.trailClear) nishioPixel.trailClear();
   toast('記録を削除しました');

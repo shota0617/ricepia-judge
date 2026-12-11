@@ -185,7 +185,8 @@ const save = () => {
         if (!merged[id] || (v && v.t || 0) >= (merged[id] && merged[id].t || 0)) merged[id] = v;
       }
       S.visits = merged;
-      for (const key of ['badges', 'coupons', 'facts', 'met', 'guideDone', 'komeSeen', 'dots', 'kira', 'bags']) {
+      // 合わせる のは 足す だけ の 配列 だけ。数を しぼる・入れかえる 配列（guideDone＝さいきんの 8つ・coupons＝50まで・komeSeen＝ひとまわりで もどす）を 合わせると、しぼった ぶんが もどって ふえつづける
+      for (const key of ['badges', 'facts', 'met', 'dots', 'kira', 'bags']) {
         if (Array.isArray(saved[key]) || Array.isArray(S[key])) {
           S[key] = [...new Set([...(Array.isArray(saved[key]) ? saved[key] : []), ...(Array.isArray(S[key]) ? S[key] : [])])];
         }
@@ -3923,7 +3924,8 @@ $('reloadSpots').addEventListener('click', async e => {
 });
 $('resetBtn').addEventListener('click', () => {
   if (!confirm(`「${demo ? '操作して移動' : 'あるいて移動'}」のポイントと記録をすべて削除します。よろしいですか？`)) return;
-  S = freshState(); save(); renderHeader(); renderLog(); renderMarkers(); refreshNearby(); closeCoupon();
+  S = freshState(); store.del(stateKey());   // 保存ずみの 記録を 先に 消す（save は 保存ずみの 訪問・集めた ものを 合わせる ので、消さないと 消した 記録が もどる）
+  save(); renderHeader(); renderLog(); renderMarkers(); refreshNearby(); closeCoupon();
   store.del(posKey()); posSaved.off = true;   // サイクル238：おぼえた お米の 位置も 消す（次は スタートから。238b：この ページ の 間 は 書き直さない）
   if (window.nishioPixel && nishioPixel.trailClear) nishioPixel.trailClear();   // あしあと（別のかぎに保存）も消す
   toast('記録を削除しました');

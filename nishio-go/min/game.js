@@ -172,7 +172,28 @@ const notePlayInput = () => { playInteracted = true; window.nsgHandMoved = true;
 const playSec = sec => (playT0 ? Math.min(sec, (performance.now() - playT0) / 1000) : sec);
 const session = { start: Date.now(), on: false, gained: 0, rewards: 0 };
 const modeListeners = [];
-const save = () => { if (!store.set(stateKey(), S)) toast('このブラウザに きろくを 保存できませんでした。スマホの 空きや、ブラウザの 設定（プライベート モード など）を 見てみてね。'); };
+const save = () => {
+
+
+
+
+  try {
+    const saved = store.get(stateKey(), null);
+    if (saved && saved.v === 1 && saved !== S) {
+      const merged = {};
+      for (const src of [saved.visits, S.visits]) for (const [id, v] of Object.entries(src || {})) {
+        if (!merged[id] || (v && v.t || 0) >= (merged[id] && merged[id].t || 0)) merged[id] = v;
+      }
+      S.visits = merged;
+      for (const key of ['badges', 'coupons', 'facts', 'met', 'guideDone', 'komeSeen', 'dots', 'kira', 'bags']) {
+        if (Array.isArray(saved[key]) || Array.isArray(S[key])) {
+          S[key] = [...new Set([...(Array.isArray(saved[key]) ? saved[key] : []), ...(Array.isArray(S[key]) ? S[key] : [])])];
+        }
+      }
+    }
+  } catch (e) {  }
+  if (!store.set(stateKey(), S)) toast('このブラウザに きろくを 保存できませんでした。スマホの 空きや、ブラウザの 設定（プライベート モード など）を 見てみてね。');
+};
 
 
 if (!window.L) {
@@ -361,7 +382,8 @@ function areaDexHtml(p) {
 
 async function loadBaked() {
   try {
-    const res = await fetch('nishio-go/osm-spots.json', { cache: 'no-cache' });
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 10000);
+    const res = await fetch('nishio-go/osm-spots.json', { cache: 'no-cache', signal: ctl.signal }).finally(() => clearTimeout(tm));
     const j = res.ok ? await res.json() : null;
     return j && Array.isArray(j.items) && j.items.length ? j : null;
   } catch (e) { return null; }
@@ -380,7 +402,10 @@ function loadSpots(force) {
 async function doLoadSpots(force) {
   let config = [];
   try {
-    const res = await fetch('nishio-go/spots.json', { cache: 'no-cache' });
+
+
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 10000);
+    const res = await fetch('nishio-go/spots.json', { cache: 'no-cache', signal: ctl.signal }).finally(() => clearTimeout(tm));
     const json = res.ok ? await res.json() : null;
     if (json && Array.isArray(json.spots)) config = json.spots;
   } catch (e) {  }

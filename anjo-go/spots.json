@@ -247,8 +247,8 @@
       "lng": 137.092087,
       "icon": "🛕",
       "cat": "temple",
-      "desc": "小川町の真宗大谷派の寺。明治4年（1871）の大浜騒動の首唱者・石川台嶺がいた寺で、近くに市指定の史跡「護法有志の墓」がある。",
-      "src": "https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/2sakuraikohungun.pdf"
+      "desc": "大浜騒動・石川台嶺の寺。明治維新のときの騒動で、石川台嶺は扇動者として捕らえられた。近くに「護法有志の墓」がある。",
+      "src": "https://kanko.anjo-tanabata.jp/wp/wp-content/uploads/2024/07/%E5%AE%89%E5%9F%8E%E3%81%AE%E5%8F%B2%E8%B7%A1%E3%82%81%E3%81%90%E3%82%8A_202404.pdf"
     },
     {
       "id": "anjo-enkoji",
@@ -257,8 +257,8 @@
       "lng": 137.092559,
       "icon": "🛕",
       "cat": "temple",
-      "desc": "桜井町の寺。三河一向一揆のとき、住職の順正が本證寺の空誓の身代わりになって自害したと伝わる。太鼓楼がある。",
-      "src": "https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/2sakuraikohungun.pdf"
+      "desc": "桜井町の寺。三河一向一揆のとき、住職の順正が本證寺の空誓の副将として活躍し、空誓の身代わりになったと伝わる。",
+      "src": "https://kanko.anjo-tanabata.jp/ieyasu/yukari/spot-10/"
     },
     {
       "id": "anjo-bodaiji",
@@ -267,8 +267,8 @@
       "lng": 137.092125,
       "icon": "🛕",
       "cat": "temple",
-      "desc": "桜井町下谷の寺。桜井城主だった桜井松平氏の菩提寺で、歴代の墓所がある。",
-      "src": "https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/2sakuraikohungun.pdf"
+      "desc": "桜井町下谷の寺。桜井松平家の菩提寺。",
+      "src": "https://kanko.anjo-tanabata.jp/gosyuin/gosyuin-12/"
     }
   ]
 }

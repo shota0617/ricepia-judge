@@ -5,7 +5,25 @@
   const [lat, lng] = center;
   let position = { lat, lng };
   let spots = [];
+  const STATE_KEY = 'nsg_state_okazaki';
+  const VISITS_KEY = STATE_KEY + '_visits';
   const state = { visits: {}, guide: null };
+
+  function restoreVisits() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(VISITS_KEY));
+      if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return;
+      for (const { id } of spots) {
+        const t = saved[id]?.t;
+        if (Number.isFinite(t) && t > 0) state.visits[id] = { t };
+      }
+    } catch { /* 壊れた記録・保存できない環境でも遊べる */ }
+  }
+
+  function saveVisits() {
+    try { localStorage.setItem(VISITS_KEY, JSON.stringify(state.visits)); }
+    catch { /* このページでは記録を使い続ける */ }
+  }
   const destination = document.getElementById('destination');
   const status = document.getElementById('walkStatus');
   const toast = document.getElementById('toast');
@@ -51,7 +69,7 @@
     REGION: [region],
     cityAt: (lat, lng) => inPlay(lat, lng) ? region : null,
     inPlay,
-    stateKey: 'nsg_state_okazaki',
+    stateKey: STATE_KEY,
     state,
     get me() { return position; },
     get guide() { return state.guide; },
@@ -115,6 +133,7 @@
       if (!spot || spot.id !== id || dist(position, spot) > reach + ARRIVE_SLACK) return false;
       if (!state.visits[id]) {
         state.visits[id] = { t: Date.now() };
+        saveVisits();
         const next = spots.filter(s => !state.visits[s.id]).sort((a, b) => dist(position, a) - dist(position, b))[0];
         selectGoal(next?.id);
       }
@@ -159,15 +178,23 @@
   let spotsDone = false;
   function loadSpots(attempt) {
     const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
-    const timer = ctrl && setTimeout(() => ctrl.abort(), 6000);
+    // fetch 本体と JSON の両方を打ち切る。AbortController のない環境でも再試行する。
+    let timer;
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => {
+        ctrl?.abort();
+        reject(new Error('spots.json timeout'));
+      }, 6000);
+    });
     const opts = {};
     if (ctrl) opts.signal = ctrl.signal;
     if (attempt) opts.cache = 'reload';   // 壊れたキャッシュを 掴み続けない
-    fetch('okazaki-go/spots.json', opts)
+    const request = fetch('okazaki-go/spots.json', opts)
       .then(response => {
         if (!response.ok) throw new Error('spots.json');
         return response.json();
-      })
+      });
+    Promise.race([request, timeout])
       .then(data => {
         clearTimeout(timer);
         if (!data || !Array.isArray(data.spots) || !data.spots.length) throw new Error('spots.json');
@@ -176,8 +203,11 @@
         spots = data.spots.map(spot => ({
           ...spot, id: 'f-' + spot.id, kind: 'spot', area: 'okazaki', featured: true,
         }));
+        restoreVisits();
         for (const spot of spots) destination.add(new Option(spot.name, spot.id));
-        selectGoal('f-okazaki-castle');
+        const preferred = spots.find(spot => spot.id === 'f-okazaki-castle' && !state.visits[spot.id]);
+        const next = spots.filter(spot => !state.visits[spot.id]).sort((a, b) => dist(position, a) - dist(position, b))[0];
+        selectGoal((preferred || next)?.id);
       })
       .catch(() => {
         clearTimeout(timer);

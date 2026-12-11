@@ -33,6 +33,57 @@
 <script defer src="nishio-go/edition-matsuri.js"></script>
 <script defer src="nishio-go/analytics.js"></script>
 <script defer src="nishio-go/play-count.js" data-game="hekinan-go"></script>
+<script>
+/* 先に地図を押したときも、カードの配置データが来るまで最初の本当のタップを覚える。 */
+(function () {
+  var held = null;
+  var opt = { capture: true, passive: true };
+  function starterDown(e) {
+    var c = document.getElementById('pxCanvas');
+    if (window.__nsgStarterFinished) {
+      document.removeEventListener('pointerdown', starterDown, true);
+      document.removeEventListener('pointermove', starterMove, true);
+      document.removeEventListener('pointercancel', starterCancel, true);
+      document.removeEventListener('keydown', starterKey, true);
+      document.removeEventListener('click', starterTap, true);
+      return;
+    }
+    held = e.isTrusted && e.isPrimary !== false && e.button === 0 && c && e.target === c
+      ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null;
+  }
+  function starterMove(e) {
+    if (held && e.pointerId === held.id && Math.hypot(e.clientX - held.x, e.clientY - held.y) > 18) held = null;
+  }
+  function starterCancel() { held = null; }
+  function starterKey(e) {
+    if (!e.isTrusted || !/^Arrow(Up|Down|Left|Right)$/.test(e.key) || (window.nishioPixel && window.nishioPixel.worldMode)) return;
+    if (e.target && e.target.closest && e.target.closest('select,input,textarea,button,[contenteditable],[role="dialog"]')) return;
+    window.__nsgStarterKey = performance.now() + 1200;
+  }
+  function starterTap(e) {
+    var h = held; held = null;
+    var c = document.getElementById('pxCanvas');
+    if (!h || Math.hypot(e.clientX - h.x, e.clientY - h.y) > 18
+        || !e.isTrusted || e.button !== 0 || e.detail === 0 || !c || e.target !== c
+        || (window.nishioPixel && window.nishioPixel.worldMode)) return;
+    var d = document.getElementById('gcDone'), r = d && !d.hidden && d.getBoundingClientRect();
+    if (r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return;
+    if (window.__nsgStarterTap) return;
+    var pending = { x: e.clientX, y: e.clientY, stamp: e.timeStamp };
+    window.__nsgStarterTap = pending;
+    // The built-in map handler can open the world view later in this same event.
+    setTimeout(function () {
+      if (window.nishioPixel && window.nishioPixel.worldMode && window.__nsgStarterTap === pending) window.__nsgStarterTap = null;
+    }, 0);
+  }
+  window.__nsgStarterCapture = true;
+  document.addEventListener('pointerdown', starterDown, opt);
+  document.addEventListener('pointermove', starterMove, opt);
+  document.addEventListener('pointercancel', starterCancel, opt);
+  document.addEventListener('keydown', starterKey, opt);
+  document.addEventListener('click', starterTap, opt);
+})();
+</script>
 </head>
 <body class="simple">
 <header class="bar">

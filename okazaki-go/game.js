@@ -6,6 +6,14 @@
   let position = { lat, lng };
   let spots = [];
   const state = { visits: {}, guide: null };
+  // さんぽの 記録（めぐった 名所・行き先・いた 場所）を 端末に 残す（nishio-go/edition-walk.js。無い ときは 今まで どおり 残さない）
+  const WALK = window.nsgEditionWalk || null;
+  let store = null;
+  try { store = window.localStorage || null; } catch { store = null; }
+  const saved0 = WALK && store ? WALK.load('okazaki', store) : null;
+  if (saved0 && saved0.pos && Number.isFinite(saved0.pos.lat) && Number.isFinite(saved0.pos.lng) && inPlay(saved0.pos.lat, saved0.pos.lng)) position = { lat: saved0.pos.lat, lng: saved0.pos.lng };   // 前に いた 場所から
+  let posSavedAt = 0;
+  function saveWalk() { if (WALK && store) WALK.save('okazaki', store, { visits: state.visits, guide: state.guide ? state.guide.id : '', pos: position }); }
   const destination = document.getElementById('destination');
   const status = document.getElementById('walkStatus');
   const toast = document.getElementById('toast');
@@ -38,6 +46,7 @@
     destination.disabled = !spots.length;   // ぜんぶ めぐった あとも 選びなおせる（碧南版と 同じ。名所が まだ 無い 間だけ 無効）
     status.textContent = state.guide ? `🏁 ${state.guide.name}へ ころがろう` : '名所を ぜんぶ めぐりました';
     if (readBtn) readBtn.disabled = !state.guide;   // 行き先が無いときは説明ボタンも押せない
+    if (spots.length) saveWalk();
   }
 
   const reach = 40;
@@ -75,12 +84,13 @@
     moveTo(lat, lng) {
       if (!inPlay(lat, lng)) return;
       position = { lat, lng };
+      if (WALK && Date.now() - posSavedAt > WALK.POS_GAP) { posSavedAt = Date.now(); saveWalk(); }
     },
-    toast(message) {
+    toast(message, ms = 2500) {
       clearTimeout(toastTimer);
       toast.textContent = message;
       toast.classList.add('show');
-      toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), ms);
     },
     popupHtml(spot) {
       // ページ内の固定データも HTML に直接連結しない（現行方針どおり textContent で組み立てる）。
@@ -113,13 +123,16 @@
     checkinSpot(id) {
       const spot = state.guide;
       if (!spot || spot.id !== id || dist(position, spot) > reach + ARRIVE_SLACK) return false;
+      const first = !state.visits[id];
       if (!state.visits[id]) {
         state.visits[id] = { t: Date.now() };
         const next = spots.filter(s => !state.visits[s.id]).sort((a, b) => dist(position, a) - dist(position, b))[0];
         selectGoal(next?.id);
       }
       // めぐった名所へ もどって きた ときは 記録は 初回の まま、行き先も そのまま（碧南版と 同じ）
-      this.toast(`🏁 ${spot.name}に ついたよ`);
+      const doneN = spots.filter(s => state.visits[s.id]).length;
+      this.toast(`🏁 ${spot.name}に ついたよ` + (WALK ? ' ' + WALK.arriveNote(doneN, spots.length, first && state.guide ? state.guide.name : '') : ''), WALK ? 4500 : 2500);
+      saveWalk();
       return true;
     },
   };
@@ -177,7 +190,11 @@
           ...spot, id: 'f-' + spot.id, kind: 'spot', area: 'okazaki', featured: true,
         }));
         for (const spot of spots) destination.add(new Option(spot.name, spot.id));
-        selectGoal('f-okazaki-castle');
+        if (WALK) {   // 前の つづき から。はじめて なら、出発点から 少し はなれた いちばん 近い 名所へ（出発点と 同じ 名所だと 何も しないで 着いて いた）
+          const back = WALK.restore(saved0, spots, inPlay);
+          Object.assign(state.visits, back.visits);
+          selectGoal(back.guide || WALK.firstGoal(spots, position, dist, state.visits) || 'f-okazaki-castle');
+        } else selectGoal('f-okazaki-castle');
       })
       .catch(() => {
         clearTimeout(timer);

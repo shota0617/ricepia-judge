@@ -7,6 +7,14 @@
   let position = { lat, lng };
   let spots = [];
   const state = { visits: {}, guide: null };
+  // さんぽの 記録（めぐった 名所・行き先・いた 場所）を 端末に 残す（nishio-go/edition-walk.js。無い ときは 今まで どおり 残さない）
+  const WALK = window.nsgEditionWalk || null;
+  let store = null;
+  try { store = window.localStorage || null; } catch { store = null; }
+  const saved0 = WALK && store ? WALK.load('hekinan', store) : null;
+  if (saved0 && saved0.pos && Number.isFinite(saved0.pos.lat) && Number.isFinite(saved0.pos.lng) && inPlay(saved0.pos.lat, saved0.pos.lng)) position = { lat: saved0.pos.lat, lng: saved0.pos.lng };   // 前に いた 場所から
+  let posSavedAt = 0;
+  function saveWalk() { if (WALK && store) WALK.save('hekinan', store, { visits: state.visits, guide: state.guide ? state.guide.id : '', pos: position }); }
   const destination = document.getElementById('destination');
   const status = document.getElementById('walkStatus');
   const toast = document.getElementById('toast');
@@ -37,6 +45,7 @@
     destination.value = state.guide?.id ?? '';
     destination.disabled = !spots.length;   // 全てめぐったあとも選べる（名所がまだ無い間だけ無効）
     status.textContent = state.guide ? LINES.goal(state.guide.name) : LINES.done;
+    if (spots.length) saveWalk();
   }
 
   const reach = 40;
@@ -74,12 +83,13 @@
     moveTo(lat, lng) {
       if (!inPlay(lat, lng)) return;
       position = { lat, lng };
+      if (WALK && Date.now() - posSavedAt > WALK.POS_GAP) { posSavedAt = Date.now(); saveWalk(); }
     },
-    toast(message) {
+    toast(message, ms = 2500) {
       clearTimeout(toastTimer);
       toast.textContent = message;
       toast.classList.add('show');
-      toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), ms);
     },
     popupHtml(spot) {
       // ページ内の固定データも HTML に直接連結しない（現行方針どおり textContent で組み立てる）。
@@ -112,6 +122,7 @@
     checkinSpot(id) {
       const spot = state.guide;
       if (!spot || spot.id !== id || dist(position, spot) > reach + ARRIVE_SLACK) return false;
+      const first = !state.visits[id];
       if (!state.visits[id]) {
         state.visits[id] = { t: Date.now() };
         const next = spots.filter(s => !state.visits[s.id]).sort((a, b) => dist(position, a) - dist(position, b))[0];
@@ -119,7 +130,9 @@
       }
       // めぐった名所へ戻ってきたときは記録を初回のままにして、行き先もそのまま
       // （自分で選んで戻ってきた人を勝手に次へ送らない）。知らせは今までどおり
-      this.toast(LINES.arrive(spot.name));
+      const doneN = spots.filter(s => state.visits[s.id]).length;
+      this.toast(LINES.arrive(spot.name) + (WALK ? ' ' + WALK.arriveNote(doneN, spots.length, first && state.guide ? state.guide.name : '') : ''), WALK ? 4500 : 2500);
+      saveWalk();
       say(id);
       return true;
     },
@@ -184,7 +197,11 @@
           ...spot, id: 'f-' + spot.id, kind: 'spot', area: 'hekinan', featured: true,
         }));
         for (const spot of spots) destination.add(new Option(spot.name, spot.id));
-        selectGoal('f-hekinan-station');
+        if (WALK) {   // 前の つづき から。はじめて なら、出発点から 少し はなれた いちばん 近い 名所へ（出発点と 同じ 名所だと 何も しないで 着いて いた）
+          const back = WALK.restore(saved0, spots, inPlay);
+          Object.assign(state.visits, back.visits);
+          selectGoal(back.guide || WALK.firstGoal(spots, position, dist, state.visits) || 'f-hekinan-station');
+        } else selectGoal('f-hekinan-station');
       })
       .catch(() => {
         clearTimeout(timer);

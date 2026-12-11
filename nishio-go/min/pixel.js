@@ -5495,19 +5495,23 @@ const camLead = { x: 0, y: 0 };
 
 
 
-const walkGlide = { x: 0, y: 0, px: null, py: null };
-const WALK_GLIDE_MIN = 0.5, WALK_GLIDE_MAX = 1.6;
-function walkGlideStep(dt) {
-  const g = walkGlide;
-  if (g.px !== null) {
-    const jx = rp.x - g.px, jy = rp.y - g.py, j = Math.hypot(jx, jy);
-    if (j > WALK_GLIDE_MIN && j < WALK_GLIDE_MAX) { g.x -= jx; g.y -= jy; }
-    else if (j >= WALK_GLIDE_MAX) g.x = g.y = 0;
-  }
-  g.px = rp.x; g.py = rp.y;
-  const d = Math.hypot(g.x, g.y);
-  if (d > 0) { const k = Math.max(0, 1 - 1000 / TAP_STEP_MS * Math.max(1, d) * dt / d); g.x *= k; g.y *= k; }
+
+
+const walkGlide = { x: 0, y: 0, at: -1e9 };
+const WALK_GLIDE_MAX = 2.5, WALK_GLIDE_FRESH = 400, WALK_GLIDE_SLACK = 0.92;
+const rpV = { x: 0, y: 0, on: false, kx: 0, ky: 0 };
+function rpVOn() { if (rpV.on || rp.x === null || !(rpV.x || rpV.y)) return; rpV.on = true; rpV.kx = rp.x; rpV.ky = rp.y; rp.x += rpV.x; rp.y += rpV.y; }
+function rpVOff() { if (!rpV.on) return; rpV.on = false; rp.x = rpV.kx; rp.y = rpV.ky; }
+function walkGlideGap() { return (G.autoInterval ? Math.min(TAP_STEP_MS, G.autoInterval()) : TAP_STEP_MS) / 1000; }
+function walkGlideJump(jx, jy, now) {
+  if (now - walkGlide.at < WALK_GLIDE_FRESH && Math.hypot(jx, jy) < WALK_GLIDE_MAX) { walkGlide.x -= jx; walkGlide.y -= jy; }
+  else walkGlide.x = walkGlide.y = 0;
 }
+function walkGlideStep(dt, gap) {
+  const g = walkGlide, d = Math.hypot(g.x, g.y);
+  if (d > 0) { const k = Math.max(0, 1 - Math.max(WALK_GLIDE_SLACK, d) * dt / gap / d); g.x *= k; g.y *= k; }
+}
+
 const demoLead = { x: 0, y: 0, tx: 0, ty: 0 };
 let heroScr = { x: 0, y: 0 };
 try { scale = Math.min(4, Math.max(1, +localStorage.getItem('nsg_px_scale') || 2)); mzScale = Math.min(4, Math.max(1, +localStorage.getItem('nsg_mz_scale') || 1)); } catch (e) {  }
@@ -5738,6 +5742,7 @@ function frame(now) {
   rec = window.NSG_GODOT && NSG_GODOT.on() ? NSG_GODOT.rec : null;
   if (rec) { ctx = rec; rec.begin(w, h); }
   const T = fieldT(dpr);
+  rpVOff();
   const dt = Math.min(0.1, (now - (lastT || now)) / 1000);
   if (!DECO.go && riceSprites.ready) { if (!DECO.goAt) DECO.goAt = now; else if (now - DECO.goAt > 3000) { DECO.go = true; loadDeco(); } }
   koro = window.NISHIO_KOROSTYLE ? window.NISHIO_KOROSTYLE.current() : null; KP = koro ? koro.motion.p : {};
@@ -5783,11 +5788,13 @@ function frame(now) {
     demoLead.tx = leadLim(leadW, demoLead.tx); demoLead.ty = leadLim(leadH, demoLead.ty);
     demoLead.x += (demoLead.tx - demoLead.x) * k; demoLead.y += (demoLead.ty - demoLead.y) * k;
     demoLead.x = leadLim(leadW, demoLead.x); demoLead.y = leadLim(leadH, demoLead.y);
-    walkGlideStep(dt);
-    cam.x = rp.x + walkGlide.x + camLead.x + demoLead.x; cam.y = rp.y + walkGlide.y + camLead.y + demoLead.y;
-  } else { camLead.x = camLead.y = demoLead.x = demoLead.y = demoLead.tx = demoLead.ty = 0; walkGlide.x = walkGlide.y = 0; walkGlide.px = null; }
-  const hp = rolling ? { x: rp.x + walkGlide.x, y: rp.y + walkGlide.y } : { x: cam.x, y: cam.y };
+    cam.x = rp.x + camLead.x + demoLead.x; cam.y = rp.y + camLead.y + demoLead.y;
+  } else camLead.x = camLead.y = demoLead.x = demoLead.y = demoLead.tx = demoLead.ty = 0;
+  const hp = rolling ? { x: rp.x, y: rp.y } : { x: cam.x, y: cam.y };
+  if (rolling) { walkGlideStep(dt, walkGlideGap()); cam.x += walkGlide.x; cam.y += walkGlide.y; hp.x += walkGlide.x; hp.y += walkGlide.y; }
+  else walkGlide.x = walkGlide.y = 0;
   bigHero.x = hp.x; bigHero.y = hp.y;
+  rpV.x = rolling ? walkGlide.x : 0; rpV.y = rolling ? walkGlide.y : 0;
   if (roll.last) { const ddx = hp.x - roll.last.x, ddy = hp.y - roll.last.y, d = Math.hypot(ddx, ddy); if (d < 3) roll.d += d; riceSpin(ddx, ddy, dt); }
 
 
@@ -5812,7 +5819,9 @@ function frame(now) {
 
   drawWaterCorners(tx0, ty0, tx1, ty1, ox, oy, T, f);
   if (!gbOn) drawContours(tx0, ty0, tx1, ty1, ox, oy, T);
+  rpVOn();
   if (mazeOn()) { drawMzFogTint(tx0, ty0, tx1, ty1, ox, oy, T); drawMzPebs(tx0, ty0, tx1, ty1, ox, oy, T, now); drawMzTiles(tx0, ty0, tx1, ty1, ox, oy, T, now); drawMzTerritory(tx0, ty0, tx1, ty1, ox, oy, T); drawMzTrail(tx0, ty0, tx1, ty1, ox, oy, T, now); drawMaze(tx0, ty0, tx1, ty1, ox, oy, T); drawRollPath(ox, oy, T, now); drawRollBloom(ox, oy, T, now); drawRollLine(ox, oy, T, now); drawMzGates(tx0, ty0, tx1, ty1, ox, oy, T, now); drawMzHalf(ox, oy, T, now); drawMzPads(tx0, ty0, tx1, ty1, ox, oy, T, now); drawMzGrains(tx0, ty0, tx1, ty1, ox, oy, T, now); drawMzFruit(ox, oy, T, now); drawMzPiece(ox, oy, T, now); drawMzView(ox, oy, T, now); drawMzCache(ox, oy, T, now); drawMzQuest(ox, oy, T, now); drawMzDino(ox, oy, T, now); drawMzDinoSonar(ox, oy, T, now); if (mzHelpOn()) drawMzDeadEnds(tx0, ty0, tx1, ty1, ox, oy, T); else mzHelp.dead = 0; drawMzHint(ox, oy, T, now); drawMzDots(tx0, ty0, tx1, ty1, ox, oy, T, now); drawMzCrows(ox, oy, T, now); drawMzSpring(ox, oy, T, now); drawMzCritters(tx0, ty0, tx1, ty1, ox, oy, T, now); drawMzTorch(ox, oy, T, now); drawMzBrigade(ox, oy, T, now); drawMzPurify(ox, oy, T, now); drawMzRescue(ox, oy, T, now); drawMzCube(ox, oy, T, now); drawMzFogVeil(tx0, ty0, tx1, ty1, ox, oy, T, now); drawMzTorchLight(ox, oy, T, now); drawMzSightRing(ox, oy, T, now); drawMzPulse(ox, oy, T, now); drawMzCacheGlow(ox, oy, T, now); drawMzGlide(ox, oy, T, now); drawMzChase(ox, oy, T, now); drawMzEnergyRing(ox, oy, T, now); drawMzEnergyAura(ox, oy, T, now); drawMzEnergyStars(ox, oy, T, now); drawMzTorchFlame(ox, oy, T, now); drawMzBrigadeMates(ox, oy, T, now); drawMzQuestCarry(ox, oy, T, now); drawMzPurifyPetals(ox, oy, T, now); drawMzRescueMate(ox, oy, T, now); drawMzRescueRing(ox, oy, T, now); drawMzCubeBig(ox, oy, T, now); }
+  rpVOff();
   if (!mazeOn()) drawRollPath(ox, oy, T, now); if (!mazeOn()) drawRollBloom(ox, oy, T, now); if (!mazeOn()) drawRollLine(ox, oy, T, now);
   updateTraffic(dt, now, tx0, ty0, tx1, ty1);
   drawTraffic(ox, oy, T, w, h);
@@ -7052,6 +7061,7 @@ const medashiShown = () => !!document.querySelector('.medashi:not([hidden])');
 function step(dir) {
   if (!G.demo || sightBusy()) return false;
   G.notePlayInput();
+  walkGlide.at = performance.now();
   const t = targetTile();
   const nx = Math.floor(t.x) + DIRS[dir][0], ny = Math.floor(t.y) + DIRS[dir][1];
   facing = dir;
@@ -11066,6 +11076,7 @@ function rollStep(dt) {
   const x0 = rp.x, y0 = rp.y;
   if (rp.x === null || (rp.sent && Math.hypot(t.x - rp.sent.x, t.y - rp.sent.y) > 0.6)) {
     if (rp.x !== null && rp.sent && Math.hypot(t.x - rp.sent.x, t.y - rp.sent.y) > 6 && performance.now() - (mzRt.snapT || 0) > 800) mzRt.warp = true;
+    if (rp.x !== null) walkGlideJump(t.x - rp.x, t.y - rp.y, performance.now()); else walkGlide.x = walkGlide.y = 0;
     Object.assign(rp, { x: t.x, y: t.y, vx: 0, vy: 0, sent: { x: t.x, y: t.y }, tile: `${Math.floor(t.x)},${Math.floor(t.y)}` });
   }
   if (sightBusy() || document.body.classList.contains('jump-open') || (mazeOn() && mapCovered(true, true))) { rp.vx = rp.vy = 0; return; }

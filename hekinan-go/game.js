@@ -133,6 +133,7 @@
       const doneN = spots.filter(s => state.visits[s.id]).length;
       this.toast(LINES.arrive(spot.name) + (WALK ? ' ' + WALK.arriveNote(doneN, spots.length, first && state.guide ? state.guide.name : '') : ''), WALK ? 4500 : 2500);
       saveWalk();
+      listGoals();
       say(id);
       return true;
     },
@@ -159,6 +160,10 @@
   setInterval(() => { if (!document.hidden) say(); }, 20000);
 
   destination.addEventListener('change', () => selectGoal(destination.value));
+  // 行き先の 表を 近い 順に 並べ直す（開く 前・着いた あと）。あそびかた に カードの 行と ほかの まちへの 入口を 足す
+  const listGoals = () => { if (WALK && WALK.sortGoals) WALK.sortGoals(destination, spots, position, dist, state.visits); };
+  for (const ev of ['pointerdown', 'focus']) destination.addEventListener(ev, listGoals);
+  if (WALK && WALK.howtoExtras) WALK.howtoExtras(document, 'hekinan', '写真の しるしに ふれると ご当地カードが もらえるでね。🃏 で 見りん', 'ほかの まちも あるでね');
   destination.disabled = true;
   // 安城版と同じ静かな再試行（2026-12-10 第2周 H2-6）：1回失敗した・応答が来ないだけで
   // 行き先を失わないよう、6秒で打ち切って間隔を空け、合計3回まで静かに取り直す。
@@ -202,6 +207,7 @@
           Object.assign(state.visits, back.visits);
           selectGoal(back.guide || WALK.firstGoal(spots, position, dist, state.visits) || 'f-hekinan-station');
         } else selectGoal('f-hekinan-station');
+        listGoals();
       })
       .catch(() => {
         clearTimeout(timer);

@@ -133,11 +133,16 @@
       const doneN = spots.filter(s => state.visits[s.id]).length;
       this.toast(`🏁 ${spot.name}に ついたよ` + (WALK ? ' ' + WALK.arriveNote(doneN, spots.length, first && state.guide ? state.guide.name : '') : ''), WALK ? 4500 : 2500);
       saveWalk();
+      listGoals();
       return true;
     },
   };
 
   destination.addEventListener('change', () => selectGoal(destination.value));
+  // 行き先の 表を 近い 順に 並べ直す（開く 前・着いた あと）。あそびかた に カードの 行と ほかの まちへの 入口を 足す
+  const listGoals = () => { if (WALK && WALK.sortGoals) WALK.sortGoals(destination, spots, position, dist, state.visits); };
+  for (const ev of ['pointerdown', 'focus']) destination.addEventListener(ev, listGoals);
+  if (WALK && WALK.howtoExtras) WALK.howtoExtras(document, 'okazaki', '写真の しるしに ふれると ご当地カードが もらえる。🃏 で 見られる', 'ほかの まち');
   destination.disabled = true;
   // 行き先の説明を読むボタン（2026-12-10 第2周 O2-3）：押したときだけ #pxInfo を開く。
   // 選んだだけ・着いただけでは絶対に開かない。行き先を変えても窓は開き直さない。
@@ -195,6 +200,7 @@
           Object.assign(state.visits, back.visits);
           selectGoal(back.guide || WALK.firstGoal(spots, position, dist, state.visits) || 'f-okazaki-castle');
         } else selectGoal('f-okazaki-castle');
+        listGoals();
       })
       .catch(() => {
         clearTimeout(timer);

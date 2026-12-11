@@ -936,6 +936,9 @@ body.meet-flash #pxCanvas{animation:meetFlash .42s steps(1) 1}
 .howto-list small{display:block;font-size:12px;line-height:1.5;color:var(--sub)}
 .howto-btns{margin:12px 0 10px;font-size:12px;color:var(--sub);background:#f3f6f1;border-radius:8px;padding:6px;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 12px}
 .howto-btns span{white-space:nowrap}
+.howto-towns{margin:12px 0 10px;font-size:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 8px}
+.howto-towns span{flex:1 0 100%;text-align:center;font-size:12px;color:var(--sub)}
+.howto-towns a{color:#145a80;display:inline-flex;align-items:center;justify-content:center;min-width:64px;min-height:44px;padding:0 12px;border:1px solid currentColor;border-radius:8px;text-decoration:none;font-weight:700}
 .howto-box .btn.big{width:100%;background:#1f8fc8;box-shadow:0 3px 0 #145a80}
 
 .simple .tabs button span{display:block;font-size:12px;font-weight:700;line-height:1;color:#4f5d52}

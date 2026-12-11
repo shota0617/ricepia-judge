@@ -39,5 +39,57 @@ window.nsgEditionWalk = (() => {
   function arriveNote(done, total, nextName) {
     return `（${done}/${total}）` + (nextName ? ` つぎは ${nextName}` : done >= total ? ' ぜんぶ めぐったよ' : '');
   }
-  return { FAR, POS_GAP, key, load, save, restore, firstGoal, arriveNote };
+  // 行き先の 表（指摘 28・6・19）：まだの 名所を 近い 順に、めぐった 名所は ✓ を つけて 下へ。名前の うしろに いまの 場所からの 距離
+  function distText(m) {
+    if (!Number.isFinite(m)) return '';
+    return m < 1000 ? Math.max(10, Math.round(m / 10) * 10) + 'm' : (Math.round(m / 100) / 10) + 'km';
+  }
+  function goalLabel(name, m, visited) {
+    const d = distText(m);
+    return (visited ? '✓ ' : '') + name + (d ? '（' + d + '）' : '');
+  }
+  function goalOrder(spots, me, dist, visits) {
+    return (spots || []).map(s => ({ s, d: dist(me, s), v: !!(visits && visits[s.id]) }))
+      .sort((a, b) => (a.v - b.v) || (a.d - b.d));
+  }
+  // select の 中身を 並べ直す（えらんで いる 行き先は そのまま）。開いて いる 間は さわらない
+  function sortGoals(select, spots, me, dist, visits) {
+    if (!select || !spots || !spots.length) return false;
+    const keep = select.value;
+    const byId = new Map(Array.from(select.options).map(o => [o.value, o]));
+    for (const { s, d, v } of goalOrder(spots, me, dist, visits)) {
+      const o = byId.get(s.id);
+      if (!o) continue;
+      o.textContent = goalLabel(s.name, d, v);
+      select.appendChild(o);   // 末尾へ 動かす ＝ 並べ直し
+    }
+    select.value = keep;
+    return true;
+  }
+  // あそびかた に 足す（指摘 1・2）：カードの 1行と、ほかの まちへの 入口。文字は textContent、行き先は この サイトの 中の 決まった 4つ だけ
+  const TOWNS = [['', '西尾', 'nishio-go.html'], ['hekinan', '碧南', 'hekinan-go.html'], ['okazaki', '岡崎', 'okazaki-go.html'], ['anjo', '安城', 'anjo-go.html']];
+  function howtoExtras(doc, id, cardLine, townsLabel) {
+    const box = doc && doc.querySelector('#howto .howto-box');
+    if (!box || box.querySelector('.howto-towns')) return false;
+    const list = box.querySelector('.howto-list');
+    if (list && cardLine) {
+      const li = doc.createElement('li'), sp = doc.createElement('span');
+      sp.textContent = cardLine; li.appendChild(sp); list.appendChild(li);
+    }
+    const p = doc.createElement('p');
+    p.className = 'howto-towns';
+    const lab = doc.createElement('span');
+    lab.textContent = townsLabel || 'ほかの まち';
+    p.appendChild(lab);
+    for (const [tid, name, href] of TOWNS) {
+      if (tid === id) continue;
+      const a = doc.createElement('a');
+      a.href = href; a.textContent = name;
+      p.appendChild(a);
+    }
+    const ok = box.querySelector('#howtoOk');
+    if (ok) box.insertBefore(p, ok); else box.appendChild(p);
+    return true;
+  }
+  return { FAR, POS_GAP, key, load, save, restore, firstGoal, arriveNote, distText, goalLabel, goalOrder, sortGoals, howtoExtras, TOWNS };
 })();

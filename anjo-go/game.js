@@ -134,6 +134,7 @@
       const doneN = spots.filter(s => state.visits[s.id]).length;
       this.toast(LINES.arrive(spot.name) + (WALK ? ' ' + WALK.arriveNote(doneN, spots.length, first && state.guide ? state.guide.name : '') : ''), WALK ? 4500 : 2500);
       saveWalk();
+      listGoals();
       say(id);
       return true;
     },
@@ -160,6 +161,10 @@
   setInterval(() => { if (!document.hidden) say(); }, 20000);
 
   destination.addEventListener('change', () => selectGoal(destination.value));
+  // 行き先の 表を 近い 順に 並べ直す（開く 前・着いた あと）。あそびかた に カードの 行と ほかの まちへの 入口を 足す
+  const listGoals = () => { if (WALK && WALK.sortGoals) WALK.sortGoals(destination, spots, position, dist, state.visits); };
+  for (const ev of ['pointerdown', 'focus']) destination.addEventListener(ev, listGoals);
+  if (WALK && WALK.howtoExtras) WALK.howtoExtras(document, 'anjo', '写真の しるしに ふれると ご当地カードが もらえるでね。🃏 で 見りん', 'ほかの まちも あるでね');
   destination.disabled = true;
   // 行き先の説明を読むボタン（2026-12-10 第2周 A2-4）：押したときだけ #pxInfo を開く。
   // 選んだだけ・着いただけでは絶対に開かない。行き先を変えても窓は開き直さない。
@@ -218,6 +223,7 @@
           Object.assign(state.visits, back.visits);
           selectGoal(back.guide || WALK.firstGoal(spots, position, dist, state.visits) || 'f-anjo-station');
         } else selectGoal('f-anjo-station');
+        listGoals();
       })
       .catch(() => {
         clearTimeout(timer);

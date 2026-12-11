@@ -11847,7 +11847,11 @@ cv.addEventListener('click', e => {
   // 「おさんぽ おわり」の 札ごしの タップ では、札の うしろで 名所・人の 窓を 開かない（お米は 歩く）。カードが 重なった 名所の タップは 前の まま（カードも 取れ、窓も 開く：通しテストの infoSecondTap・handHelpScope・infoRotate が 見て いる 動き）
   const cardTap = !!(window.nsgCardCover && window.nsgCardCover(e.clientX, e.clientY));
   const h = fieldHit(x, y);
-  if (h && !cardTap) {
+  // まちの 版（碧南・岡崎・安城）：名所で ない 建物（お店・学校 など）の タップ では 窓を 開かない。名前を 小さく 知らせて、そこへ 歩く。
+  //   「主要な建物です（チェックインはできません）」の 窓が 開き、とじる まで お米が 動かなかった（安城：12回の タップで 2回・同じ 建物を 押しつづけると ずっと 動かない。2026-12-11 の 通し遊び）
+  const poiWalk = !!(h && h.poi && !h.spot && !h.npc && !h.rival && window.NSG_EDITION && window.NSG_EDITION.id);
+  if (poiWalk && !cardTap) G.toast(String(h.poi[3] || POI_LABEL[h.poi[2]] || '').slice(0, 24));
+  if (h && !cardTap && !poiWalk) {
     if (h.npc) openNpc(h.npc, true);
     if (h.npc) {
       // 2026-12-10 の 検証：遠い ゴールの 人を タップ しても 何も 起きなかった（7回）。ゴールの 人 なら、道すじの おわりの マスへ 歩く（着けば 話せる）

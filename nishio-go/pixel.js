@@ -5758,7 +5758,7 @@ function frame(now) {
   else { const k = Math.min(1, dt * (G.demo && rollOn ? 14 : 6)); cam.x += (tgt.x - cam.x) * k; cam.y += (tgt.y - cam.y) * k; }
   const rolling = rollOn && G.demo && rp.x !== null && !driving;
   if (rolling) {   // 転がしているときは、お米の少し先を見る（進む向きが よく見えて、速さも感じられる）
-    const k = Math.min(1, dt * 2.5);
+    const k = /^(anjo|hekinan)$/.test(window.NSG_EDITION?.id || '') ? 1 - (1 - 2.5 / 60) ** (60 * dt) : Math.min(1, dt * 2.5);   // 60Hz の 感触は そのまま。こまが おそくても 先読みが 急に 進まない。
     camLead.x += (Math.max(-1.1, Math.min(1.1, rp.vx * 0.2)) - camLead.x) * k; camLead.y += (Math.max(-1.1, Math.min(1.1, rp.vy * 0.2)) - camLead.y) * k;
     // サイクル207（Codex の 指摘 3回目）：寄せる 分は、それを 決めた ときの 見え方（マスの 大きさ・地図の 高さ）で しか 正しくない。「＋」で 大きく する・画面の 向き・
     // 下の 欄の 高さが かわると、お米が 地図の 上の 外へ 出た（マス 16 → 64px で 34px → −23px）。きまり：どの こまでも、お米は 見える 地図の ふちから DEMO_LEAD_PX より 内がわ。

@@ -659,9 +659,12 @@
   function tapPick(boxes, x, y) {
     if (!Array.isArray(boxes) || typeof x !== 'number' || typeof y !== 'number' || !isFinite(x) || !isFinite(y)) return '';
     let best = '', bd = Infinity;
+    const ok = m => m && m.file && Array.isArray(m.box) && m.box.length === 4 && !m.box.some(v => typeof v !== 'number' || !isFinite(v)) && m.box[2] > m.box[0] && m.box[3] > m.box[1];
+    // 大きな カードの 絵の 中を 押した ときは、下に かくれた 小さな 印 より 大きな カードを 先に（押した ものが 取れる）
+    for (const m of boxes) if (ok(m) && m.big && x >= m.box[0] && x <= m.box[2] && y >= m.box[1] && y <= m.box[3]) return m.file;
     for (const m of boxes) {
       const b = m && m.box;
-      if (!m || !m.file || !Array.isArray(b) || b.length !== 4 || b.some(v => typeof v !== 'number' || !isFinite(v)) || b[2] <= b[0] || b[3] <= b[1]) continue;
+      if (!ok(m)) continue;
       const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
       const hw = Math.max(b[2] - b[0], TAP_MIN) / 2 + TAP_PAD, hh = Math.max(b[3] - b[1], TAP_MIN) / 2 + TAP_PAD;
       if (Math.abs(x - cx) > hw || Math.abs(y - cy) > hh) continue;
@@ -675,6 +678,13 @@
   function cardTapped(at, x, y, now) {
     if (!at || [at.x, at.y, at.t, x, y, now].some(v => typeof v !== 'number' || !isFinite(v))) return false;
     return now - at.t >= 0 && now - at.t <= TAP_SAME_MS && Math.hypot(x - at.x, y - at.y) <= TAP_SAME_PX;
+  }
+  // タップで 取って よい タップか：地図 そのもの（onMap）を 押した とき だけ。せかいちずの 間（world）と、札の 四角（cover）の 中は 取らない。
+  // 「とくてん」などの 画面・名所の 説明の 窓・札の 上の タップで、下に かくれた カードが 取れて いた（2026-12-10 の 検証）
+  function tapAllowed(onMap, world, cover, x, y) {
+    if (!onMap || world) return false;
+    if (Array.isArray(cover) && cover.length === 4 && !cover.some(v => typeof v !== 'number' || !isFinite(v)) && x >= cover[0] && x <= cover[2] && y >= cover[1] && y <= cover[3]) return false;
+    return true;
   }
   const touching = (box, x, y) => !!box && x >= box[0] && x <= box[2] && y >= box[1] && y <= box[3];
   function collectPick(hits, max, first) {
@@ -867,6 +877,7 @@
   const MARK_TILES = 26;          // カードの印を 出すのは この 距離（マス）まで
   const MARK_MAX = 6;             // 同時に 出す 印は 近い順に この 枚数まで（地図を 覆わない。店主 2026-12-10「順番に 改善して」：画面を シンプルに。10 → 6）
   window.nishioGotouchiCards.MARK_MAX = MARK_MAX;
+  window.nishioGotouchiCards.tapAllowed = tapAllowed;
   let cards = null;               // buildCards の結果（tile つき）
   // 版では、版の 写真ドット（window.nsgEditionPhotoDots）を 西尾の 写真ドット（window.nishioPhotoDotsMap）と 同じ 形に そろえて 使う
   function mapApi() {
@@ -1186,11 +1197,15 @@
     let tapBoxes = [], tapFile = '', tapAt = null;
     // いまの タップは カードを 取る タップ だったか（本体 pixel.js が 聞く）：カードの 上の タップで 縁の 矢印の「せかいちず」を 開かない（店主 2026-12-10「せかいちずに 切りかわる 所も 直して」）
     window.nsgCardTapped = (x, y) => cardTapped(tapAt, x, y, performance.now());
+    const doneRect = () => { const dn = document.getElementById('gcDone'), dr = dn && !dn.hidden ? dn.getBoundingClientRect() : null; return dr && dr.width > 0 ? [dr.left, dr.top, dr.right, dr.bottom] : null; };
+    // 「きょうの おさんぽ おわり」の 札の 四角の 中か（本体 pixel.js が 聞く）：札ごしの タップで 下の 名所・人の 窓を 開かない（お米は 歩く）
+    window.nsgCardCover = (x, y) => !tapAllowed(true, false, doneRect(), x, y);
     document.addEventListener('pointerdown', e => {
       if (e.isPrimary === false || (e.pointerType === 'mouse' && e.button !== 0)) return;   // 2本め の 指・右クリック は 数えない
       const r = base.getBoundingClientRect(), t = e.target;
       if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;   // 地図の 外
       if (t && t.closest && t.closest('button,a,select,input,label,header,nav,[role="dialog"]')) return;   // ボタン・帯・札は 数えない
+      if (!tapAllowed(t === base, !!(window.nishioPixel && window.nishioPixel.worldMode), doneRect(), e.clientX, e.clientY)) return;   // 地図 そのもの を 押した とき だけ
       const f = tapPick(tapBoxes, e.clientX, e.clientY);
       if (f && !gotSet.has(f)) { tapFile = f; tapAt = { x: e.clientX, y: e.clientY, t: performance.now() }; }
     }, { capture: true, passive: true });
@@ -1218,7 +1233,7 @@
         if (!r.width || !r.height) return;
         if (cv.width !== base.width || cv.height !== base.height) { cv.width = base.width; cv.height = base.height; }
         const roll = P.roll;
-        if (P.worldMode || !roll || roll.x == null || roll.y == null) { ctx.clearRect(0, 0, cv.width, cv.height); return; }
+        if (P.worldMode || !roll || roll.x == null || roll.y == null) { ctx.clearRect(0, 0, cv.width, cv.height); tapBoxes = []; tapFile = ''; if (spot && !spot.hidden) spot.hidden = true; return; }   // せかいちずの 間は 大きな カードも かくし、タップでも 取らない
         ctx.clearRect(0, 0, cv.width, cv.height);
         const a = P.tileToClient(0, 0), b = P.tileToClient(1, 0);
         const T = Math.abs(b.x - a.x);
@@ -1278,7 +1293,7 @@
         drawHenshin(P);
         drawSpot(P, T, kx, ky, r);
         drawShows(P, T, kx, ky, r);
-        if (spot && !spot.hidden && spotFile && !gotSet.has(spotFile)) { const sr = spot.getBoundingClientRect(); if (sr.width > 0) tb.push({ file: spotFile, box: [sr.left, sr.top, sr.right, sr.bottom] }); }
+        if (spot && !spot.hidden && spotFile && !gotSet.has(spotFile)) { const sr = spot.getBoundingClientRect(); if (sr.width > 0) tb.push({ file: spotFile, big: true, box: [sr.left, sr.top, sr.right, sr.bottom] }); }
         tapBoxes = tb;
         if (tapFile) { const f = tapFile; tapFile = ''; if (!gotSet.has(f)) collect(P, f); }   // タップした カードを 取る
         // さわったら すぐ 取る：大きく 出て いる カード、または 小さな 印に お米が かさなった とき
@@ -1292,6 +1307,7 @@
   /* ===== アルバム（せっていの 🃏 ご当地カード から開く。任意に開く画面） ===== */
   const css = document.createElement('style');
   css.textContent = `#gcDone{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 60px);transform:translateX(-50%);z-index:1500;width:min(92vw,400px);box-sizing:border-box;background:#f4f1e4;color:#1d2a1d;border:3px solid #0d2b5c;border-radius:16px;box-shadow:0 0 0 2px #f5c81e,0 8px 22px rgba(0,0,0,.35);padding:10px 12px 12px;font-family:inherit}
+#gcDone{pointer-events:none}#gcDone .gn-btns>*{pointer-events:auto}
 #gcDone.gn-low{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 76px)}
 #gcDone[hidden]{display:none}
 #gcDone b{display:block;font-size:1.05rem;line-height:1.3;text-align:center}

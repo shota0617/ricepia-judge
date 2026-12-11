@@ -11830,8 +11830,11 @@ cv.addEventListener('click', e => {
   const x = (e.clientX - r.left) * dpr, y = (e.clientY - r.top) * dpr;
   if (G.demo && rp.x !== null && !driving && howtoEl.hidden && nazoTap(x, y, performance.now())) return;
   if (G.demo && rp.x !== null && !driving && howtoEl.hidden && Math.hypot(x - (cv.width / 2 + heroScr.x), y - (fieldCy + heroScr.y)) < T * 0.8 && tsunTap(performance.now())) { demoMissTap(); return; }
+
+
+  const cardTap = !!(window.nsgCardCover && window.nsgCardCover(e.clientX, e.clientY));
   const h = fieldHit(x, y);
-  if (h) {
+  if (h && !cardTap) {
     if (h.npc) openNpc(h.npc, true);
     if (h.npc) {
 

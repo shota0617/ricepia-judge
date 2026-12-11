@@ -124,7 +124,7 @@ const mem = new Map();
 const win = { localStorage: { getItem: k => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, v), removeItem: k => mem.delete(k) },
   NSG_EDITION: { center: [1, 1], region: { rings: [[[0, 0], [0, 10], [10, 10], [10, 0]]], bbox: {} } } };
 win[LINES] = { loading: 'LOADING', failed: 'FAILED', done: 'DONE', retry: 'RETRY', goal: n => 'GOAL ' + n, arrive: n => 'ARRIVE ' + n, idle: ['x'], howto: [], festival: () => '', festivalNow: () => '', festivalHere: () => '' };
-const SPOTS = { spots: [{ id: 's1', name: 'いち', lat: 1.002, lng: 1, desc: 'いちの 説明' }, { id: 's2', name: 'に', lat: 1.004, lng: 1 }] };
+const SPOTS = process.env.CITY_SPOTS ? JSON.parse(process.env.CITY_SPOTS) : { spots: [{ id: 's1', name: 'いち', lat: 1.002, lng: 1, desc: 'いちの 説明' }, { id: 's2', name: 'に', lat: 1.004, lng: 1 }] };
 const document = { title: 'T｜x', body: null, activeElement: null, getElementById: id => els[id] || null, querySelectorAll: () => [], querySelector: () => null, createElement: t => new El(t), createTextNode: t => ({ textContent: t }) };
 const ctx = vm.createContext({ window: win, console, URL, document, AbortController, Date, fetch: () => Promise.resolve({ ok: true, json: () => Promise.resolve(SPOTS) }),
   Option: class { constructor(name, id) { this.textContent = name; this.value = id; } }, setInterval: () => 0, setTimeout: () => 0, clearTimeout: () => {} });
@@ -135,6 +135,7 @@ out.disabledWhileLoading = readBtn && readBtn.disabled;
 (async () => {
   await flush();
   const G = win.nishioGo;
+  if (process.env.CITY_SPOTS) { const g = G.guide; G.moveTo(g.lat, g.lng); out.first = g.id; out.arrived = G.checkinSpot(g.id); out.next = G.guide && G.guide.id; console.log(JSON.stringify(out)); return; }
   out.goal = G.guide && G.guide.id; out.disabledWithGoal = readBtn.disabled; out.clearHiddenAtStart = clearBtn && clearBtn.hidden;
   readBtn.ev.click(); out.opened = pxInfo.hidden === false && /いちの 説明/.test(pxInfoBody.innerHTML || ''); pxInfo.hidden = true;
   const dist = made.find(e => e.className === 'walk-dist'); out.dist0 = dist && dist.textContent;

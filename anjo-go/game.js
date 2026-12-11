@@ -77,6 +77,8 @@
     get spots() { return spots; },
     get spotsVersion() { return spots.length; },
     areas: [],
+    glowNear: [],   // 時限の 光る 寄り道は 無い（pixel.js が 名所の 印を かく たびに 回す。無いと「is not iterable」で 絵が 止まる）
+    glowGoal: null,
     npcs: [],
     demo: true,
     dist,
@@ -137,8 +139,9 @@
       const first = !state.visits[id];
       if (!state.visits[id]) {
         state.visits[id] = { t: Date.now() };
-        const next = spots.filter(s => !state.visits[s.id]).sort((a, b) => dist(position, a) - dist(position, b))[0];
-        selectGoal(next?.id);
+        // つぎは いちばん 近い まだの 名所。ただし 着いたかの 判定の 中（80m より 近い）の となりは とばす（続けて 着いて しまわない。実プレイ検証 #067・#074・#090）
+        const nextNear = () => spots.filter(s => !state.visits[s.id]).sort((a, b) => dist(position, a) - dist(position, b))[0]?.id;
+        selectGoal(WALK && WALK.NEXT_FAR ? WALK.firstGoal(spots, position, dist, state.visits, WALK.NEXT_FAR) : nextNear());
       }
       // めぐった名所へ もどって きた ときは 記録は 初回の まま、行き先も そのまま（碧南版と 同じ）
       const doneN = spots.filter(s => state.visits[s.id]).length;

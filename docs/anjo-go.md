@@ -74,9 +74,12 @@
   - `node tests/test_anjo_go.cjs`（画面5とおり）
   - `node tools/playtest-anjo-photodots.js`（写真ドットの描画・一覧・読めないとき）
 
+## 共有用の画像
+
+`anjo-go/ogp.png`（1200×630）。ページの `og:image` と `twitter:image` は `https://go.ricepia.jp/anjo-go/ogp.png`。
+
 ## まだないもの
 
-- OGP の画像（`og:image` は入れていない）
 - 名所の説明の表示、到着の記録の保存、せかいちず（岡崎版と同じく試作の範囲）
 - 写真ドット（0枚）
 同じ日に、新しい名所 6か所（新安城駅・桜井駅・南桜井駅・明治川神社・桜井神社・不乗森神社）も足した。名所の絵は Wikimedia Commons の写真から作った（`nishio-go/art/spot/sources.json`）。説明の出典は、調べ役が検索の要約で確かめたもので、出典のページそのものは開けていない（新安城駅・桜井駅は Wikipedia が出典）。

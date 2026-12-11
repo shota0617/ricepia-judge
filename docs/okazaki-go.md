@@ -11,3 +11,5 @@
 ```sh
 OKAZAKI_TEST_URL=http://localhost:8000/okazaki-go.html node tests/test_okazaki_go.cjs
 ```
+
+共有用の画像は `okazaki-go/ogp.png`（1200×630）。ページの `og:image` と `twitter:image` は `https://go.ricepia.jp/okazaki-go/ogp.png`。

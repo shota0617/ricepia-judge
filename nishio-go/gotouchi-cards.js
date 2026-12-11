@@ -1146,11 +1146,12 @@
     // まちの 版：ひとりでに 取る のは、前の 札が 消えて から 少し あけて（PACE_MS）。歩きだして 3秒で 8枚（札が 3回 つづけて）出て、遊ぶ 前に 画面が ふさがって いた（岡崎。2026-12-11 の 通し遊び）。
     //   タップで 取る・行き先の カード（take）は 待たせない。1回に 取る 枚数（COLLECT_MAX）は 変えない
     let paceAt = 0;
+    let pacedTouch = false;
     const PACE_MS = SHOW_MS + 1500;
     const paceQuiet = () => !!ED.id && !!paceAt && performance.now() - paceAt < PACE_MS;
-    function collect(P, take, gift, paced) {   // take：行き先に 着いた とき に 取る カード（お米が 円の 中に 入って いなくても 取る）
+    function collect(P, take, gift) {   // take：行き先に 着いた とき に 取る カード（お米が 円の 中に 入って いなくても 取る）
       const roll = P.roll;
-      if ((!take || paced) && paceQuiet()) return;   // paced：お米が さわって 取る（ひとりでに 取る のと 同じ く 待つ）
+      if ((!take || pacedTouch) && paceQuiet()) return;   // pacedTouch：お米が さわって 取る（ひとりでに 取る のと 同じく 待つ）
       const first = f => f === take || !!(today && today.files.includes(f));   // きょうの カード・行き先の カードは いつも 取れる
       if (held && Math.hypot(roll.x - held.x, roll.y - held.y) > COLLECT_LEAVE) held = null;   // はなれたら、のこした カードも また 取れる
       let hits = [];
@@ -1309,7 +1310,9 @@
         if (tapFile) { const f = tapFile; tapFile = ''; if (!gotSet.has(f)) collect(P, f); }   // タップした カードを 取る
         // さわったら すぐ 取る：大きく 出て いる カード、または 小さな 印に お米が かさなった とき
         const touchFile = spotBox && spot && !spot.hidden && spotFile && !gotSet.has(spotFile) && touching(spotBox, roll.x, roll.y) ? spotFile : touchHit;
-        if (touchFile && gotSet.size && !giftQuiet() && (!touchAt || Math.hypot(roll.x - touchAt.x, roll.y - touchAt.y) >= TOUCH_STEP)) { touchAt = { x: roll.x, y: roll.y }; collect(P, touchFile, false, true); }   // gotSet.size：1枚も 無い 間は、始まりの 場所で 印に かさなって いる だけ では 取らない（はじめての 1枚は リッチカード）
+        pacedTouch = true;   // 下の 1行で 取る カードは お米が さわった もの
+        if (touchFile && gotSet.size && !giftQuiet() && (!touchAt || Math.hypot(roll.x - touchAt.x, roll.y - touchAt.y) >= TOUCH_STEP)) { touchAt = { x: roll.x, y: roll.y }; collect(P, touchFile); }   // gotSet.size：1枚も 無い 間は、始まりの 場所で 印に かさなって いる だけ では 取らない（はじめての 1枚は リッチカード）
+        pacedTouch = false;
       } catch (e) { ctx.globalAlpha = 1; /* 重ね描きで失敗しても ゲームは止めない */ }
     }
     requestAnimationFrame(frame);

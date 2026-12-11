@@ -11847,11 +11847,12 @@ cv.addEventListener('click', e => {
 
   const cardTap = !!(window.nsgCardCover && window.nsgCardCover(e.clientX, e.clientY));
   const h = fieldHit(x, y);
+  if (h && !cardTap) {
 
 
-  const poiWalk = !!(h && h.poi && !h.spot && !h.npc && !h.rival && window.NSG_EDITION && window.NSG_EDITION.id);
-  if (poiWalk && !cardTap) G.toast(String(h.poi[3] || POI_LABEL[h.poi[2]] || '').slice(0, 24));
-  if (h && !cardTap && !poiWalk) {
+    const poiWalk = !!(h.poi && !h.spot && !h.npc && !h.rival && window.NSG_EDITION && window.NSG_EDITION.id);
+    if (poiWalk) G.toast(String(h.poi[3] || POI_LABEL[h.poi[2]] || '').slice(0, 24));
+    else {
     if (h.npc) openNpc(h.npc, true);
     if (h.npc) {
 
@@ -11861,6 +11862,7 @@ cv.addEventListener('click', e => {
     else if (h.rival) rivalTalk();
     else { $('pxInfoBody').innerHTML = h.spot ? G.popupHtml(h.spot) : poiHtml(h.poi); $('pxInfo').hidden = false; }
     return;
+    }
   }
 
 

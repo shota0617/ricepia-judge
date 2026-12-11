@@ -1625,12 +1625,9 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
   window.nishioGotouchiCards.premiumOf = premiumOf;
   function photoHTML(c) {
     const base = c.file.replace(/\.[^.]+$/, '');
-    if (ED.id && premiumOf(c)) {
-      const full = esc(ED.dir) + 'photodots/' + esc(encodeURIComponent(c.file)), sm = esc(ED.dir) + 'photodots-s/' + esc(encodeURIComponent(base)) + '.webp';
-      // リッチカードの 絵が 読めない とき：小さい 絵の ある 版は 小さい 絵 → もとの 絵。無い 版は もとの 絵
-      const err = edSmall() ? `this.onerror=function(){this.onerror=null;this.src='${full}'};this.src='${sm}'` : `this.onerror=null;this.src='${full}'`;
-      return `<div class="gc-photo gc-prem"><img alt="" src="${esc(premiumSrc(c))}" onerror="${err}"/><span class="gc-prem-tag">PREMIUM</span></div>`;
-    }
+    // リッチカードの 絵が 読めない とき：小さい 絵の ある 版（岡崎）は 小さい 絵 → もとの 絵。無い 版は もとの 絵
+    if (ED.id && premiumOf(c) && edSmall()) return `<div class="gc-photo gc-prem"><img alt="" src="${esc(premiumSrc(c))}" onerror="this.onerror=function(){this.onerror=null;this.src='${esc(ED.dir)}photodots/${esc(encodeURIComponent(c.file))}'};this.src='${esc(ED.dir)}photodots-s/${esc(encodeURIComponent(base))}.webp'"/><span class="gc-prem-tag">PREMIUM</span></div>`;
+    if (ED.id && premiumOf(c)) return `<div class="gc-photo gc-prem"><img alt="" src="${esc(premiumSrc(c))}" onerror="this.onerror=null;this.src='${esc(ED.dir)}photodots/${esc(encodeURIComponent(c.file))}'"/><span class="gc-prem-tag">PREMIUM</span></div>`;
     if (!premiumOf(c)) return `<div class="gc-photo"><img alt="" src="nishio-go/photodots-s/${esc(base)}.webp" onerror="this.onerror=null;this.src='nishio-go/photodots/${esc(c.file)}'"/></div>`;
     return `<div class="gc-photo gc-prem"><img alt="" src="${esc(premiumSrc(c))}" onerror="this.onerror=function(){this.onerror=null;this.src='nishio-go/photodots/${esc(c.file)}'};this.src='nishio-go/photodots-s/${esc(base)}.webp'"/><span class="gc-prem-tag">PREMIUM</span></div>`;
   }

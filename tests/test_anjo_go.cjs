@@ -36,7 +36,7 @@ async function run() {
         npcs: 0, shop: false,
       });
       // セリフは 三河弁（anjo-go/lines.js）。あそびかたを 開いても 共通エンジンの 標準語に 書きかわらない
-      assert.equal(await page.locator('#walkStatus').textContent(), '🏁 安城駅（JR）へ のんびり ころがって いこまい');
+      assert.equal(await page.locator('#walkStatus').textContent(), '🏁 安城市役所へ のんびり いこまい');
       assert(ANJO_IDLE.includes(await page.locator('#komeTalk').textContent()));
       assert(requests.includes('/nishio-go/min/pixel.js'));
       assert(!requests.some(path => /\/(osm-spots\.json|npcs\.js|campaigns\.json|rewards\.json)$/.test(path)));

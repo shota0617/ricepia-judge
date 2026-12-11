@@ -52,7 +52,7 @@
     state.guide = spots.find(spot => spot.id === id) || null;
     destination.value = state.guide?.id ?? '';
     destination.disabled = !spots.length;   // 全てめぐったあとも選べる（名所がまだ無い間だけ無効）
-    status.textContent = state.guide ? LINES.goal(state.guide.name) : LINES.done;
+    status.textContent = state.guide ? LINES.goal(WALK && WALK.shortName ? WALK.shortName(state.guide.name, state.guide.short) : state.guide.name) : LINES.done;
     showDist();
     if (readBtn) readBtn.disabled = !state.guide;   // 行き先が 無い ときは 説明の ボタンも 押せない
     if (clearBtn) clearBtn.hidden = !(spots.length && !state.guide && spots.every(x => state.visits[x.id]));   // ぜんぶ めぐった 間 だけ「おいわいを 見る」

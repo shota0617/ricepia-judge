@@ -135,7 +135,7 @@ out.disabledWhileLoading = readBtn && readBtn.disabled;
 (async () => {
   await flush();
   const G = win.nishioGo;
-  if (process.env.CITY_SPOTS) { const g = G.guide; G.moveTo(g.lat, g.lng); out.first = g.id; out.arrived = G.checkinSpot(g.id); out.next = G.guide && G.guide.id; console.log(JSON.stringify(out)); return; }
+  if (process.env.CITY_SPOTS) { const g = G.guide; out.status = status.textContent; G.moveTo(g.lat, g.lng); out.first = g.id; out.arrived = G.checkinSpot(g.id); out.next = G.guide && G.guide.id; console.log(JSON.stringify(out)); return; }
   out.goal = G.guide && G.guide.id; out.disabledWithGoal = readBtn.disabled; out.clearHiddenAtStart = clearBtn && clearBtn.hidden;
   readBtn.ev.click(); out.opened = pxInfo.hidden === false && /いちの 説明/.test(pxInfoBody.innerHTML || ''); pxInfo.hidden = true;
   const dist = made.find(e => e.className === 'walk-dist'); out.dist0 = dist && dist.textContent;

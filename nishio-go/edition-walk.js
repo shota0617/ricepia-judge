@@ -36,6 +36,21 @@ window.nsgEditionWalk = (() => {
     const pick = left.find(x => x.d > far) || left[left.length - 1];
     return pick.s.id;
   }
+  // 下の 案内の 1行に 入る 短い 名前：うしろの（…）を 外す（「デンパーク（安城産業文化公園）」で 案内が 2行に なり、地図が せまく なって いた。実プレイ検証 #082）
+  // 名所の 表に short が あれば それを 使う（（…）を 外すと ほかの 名所と まぎれる もの：「八丁味噌の蔵（カクキュー）」と「まるや八丁味噌」）
+  function shortName(name, short) {
+    if (short && String(short).trim()) return String(short).trim();
+    const n = String(name || '').trim();
+    let cut = n.replace(/\s*[（(][^（()）]*[）)]$/, '').trim();
+    if (cut.length < 2) return n;
+    // 「・」で つないだ 長い 名前は 前の 名前 だけ（「碧南海浜水族館・碧南市青少年海の科学館」）
+    const head = cut.split('・')[0];
+    if (cut.length > 12 && head.length >= 4) cut = head;
+    // 空白で 区切った 長い 名前は うしろの よび名 だけ（「碧南市農業活性化センター あおいパーク」）
+    const tail = cut.split(/[ 　]/).pop();
+    if (cut.length > 12 && tail !== cut && tail.length >= 4) cut = tail;
+    return cut;
+  }
   // 着いた ときの 知らせに 足す 文：めぐった 数と つぎの 行き先（着いた あと 行き先が だまって かわって いた）
   function arriveNote(done, total, nextName) {
     return `（${done}/${total}）` + (nextName ? ` つぎは ${nextName}` : done >= total ? ' ぜんぶ めぐったよ' : '');
@@ -228,5 +243,5 @@ window.nsgEditionWalk = (() => {
     if (ok.focus) ok.focus();
     return true;
   }
-  return { FAR, NEXT_FAR, POS_GAP, key, load, save, restore, firstGoal, arriveNote, distText, goalLabel, goalOrder, sortGoals, howtoExtras, TILT_LINE, TOWNS, distBadge, shopHref, pageHref, shareLinks, noAnalyticsKey, analyticsOff, setAnalyticsOff, aboutExtras, footerPrivacy, clearCard, clearButton };
+  return { FAR, NEXT_FAR, POS_GAP, key, load, save, restore, firstGoal, shortName, arriveNote, distText, goalLabel, goalOrder, sortGoals, howtoExtras, TILT_LINE, TOWNS, distBadge, shopHref, pageHref, shareLinks, noAnalyticsKey, analyticsOff, setAnalyticsOff, aboutExtras, footerPrivacy, clearCard, clearButton };
 })();

@@ -1456,6 +1456,30 @@
 .gc-card .gc-photo .gc-prem-tag{position:absolute;left:6px;top:6px;background:linear-gradient(180deg,#ffe98a,#d4af37);color:#3a2a00;font-size:.56rem;font-weight:800;letter-spacing:.08em;padding:2px 7px;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.4);pointer-events:none}
 @keyframes gcKira{0%,55%{background-position:120% 0}100%{background-position:-60% 0}}
 #gcDex .gd-cell .gc-kira::after{animation:none;background-position:38% 0}
+#gcDex .gd-face.gd-rich-face{width:min(100%,360px);min-width:0;flex:0 1 360px;perspective:none}
+#gcDex .gr-card{--gr:#183758;display:block;box-sizing:border-box;width:100%;border-radius:10px;background:var(--gr);color:#fff;text-align:left;box-shadow:0 3px 10px #172d4030}
+#gcDex .gr-anjo{--gr:#1e473e}#gcDex .gr-hekinan{--gr:#0b3557}#gcDex .gr-okazaki{--gr:#56362a}
+#gcDex .gr-front{padding:8px;display:grid;gap:5px}
+#gcDex .gr-top,#gcDex .gr-bottom,#gcDex .gr-backtop{display:flex;justify-content:space-between;align-items:center;gap:6px;letter-spacing:.035em;font-weight:700}
+#gcDex .gr-top,#gcDex .gr-bottom{padding:0 3px;font-size:.72rem}
+#gcDex .gr-code{border:1px solid #ffffffa0;border-radius:3px;padding:2px 5px;font-size:.68rem;white-space:nowrap}
+#gcDex .gr-picture{position:relative;display:block;aspect-ratio:2/1;min-height:120px;overflow:hidden;border-radius:4px;background:#274456}
+#gcDex .gr-picture img{width:100%;height:100%;object-fit:cover;display:block}
+#gcDex .gr-picture img[hidden]{display:none}
+#gcDex .gr-picture:after{content:"";position:absolute;inset:auto 0 0;height:65%;background:linear-gradient(transparent,#061624ec);pointer-events:none}
+#gcDex .gr-title{position:absolute;inset:auto 10px 8px;z-index:1;display:block;color:#fff;overflow-wrap:anywhere;text-shadow:0 1px 3px #000}
+#gcDex .gr-title small{display:block;font-size:.65rem}
+#gcDex .gr-title strong{display:block;font-size:clamp(.93rem,5.2vw,1.25rem);line-height:1.15}
+#gcDex .gr-back{background:#fff;color:#172c40;border:3px solid var(--gr);padding:10px 12px}
+#gcDex .gr-backtop{border-bottom:2px solid var(--gr);padding-bottom:6px;align-items:baseline;overflow-wrap:anywhere}
+#gcDex .gr-backtop strong{font-size:1.05rem}#gcDex .gr-backtop small{font-size:.63rem;white-space:nowrap}
+#gcDex .gr-meta{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:6px 10px;background:#edf3f6;border-radius:4px;padding:6px 8px;margin:7px 0;font-size:.72rem;overflow-wrap:anywhere}
+#gcDex .gr-meta b,#gcDex .gr-fact b{display:block;color:var(--gr);font-size:.69rem}
+#gcDex .gr-fact{display:block;font-size:.9rem;line-height:1.42;margin:6px 0;overflow-wrap:anywhere}
+#gcDex .gd-rich-face~.gd-read{display:none}
+#gcDex .gd-detail:has(.gd-rich-face){flex-direction:column;align-items:center;justify-content:flex-start}
+#gcDex .gd-detail:has(.gd-rich-face) .gd-rich-face{flex:none}
+#gcDex .gd-detail:has(.gd-rich-face) .gd-actions{flex-direction:row;width:100%;top:auto}
 @media (prefers-reduced-motion:reduce){#gcDex .gd-face .gc-card{animation:none}#gcDex .gd-cell .gc-card{transition:none}.gc-card.gc-kira::after{animation:none;background-position:38% 0}}
 @media (max-height:440px){#gcDex .gd{max-height:96vh}#gcDex header{padding:8px 14px 6px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}#gcDex h3{margin:0;font-size:1rem}#gcDex .gd-bar{display:none}#gcDex .gd-tabs{margin-top:0;flex:1 1 220px}#gcDex .gd-themes{padding-top:6px}#gcDex footer{padding:6px 14px 8px}#gcDex footer span{font-size:.72rem}#gcDex .gd-today{display:flex;align-items:center;gap:8px;padding:3px 12px}#gcDex .gd-today b{flex:none;margin:0;font-size:.72rem;max-width:6em}#gcDex .gd-today .gd-trow{flex:1;min-width:0}#gcDex .gd-today button.gd-tcard{min-height:36px;padding:2px 8px;font-size:.68rem;line-height:1.2}#gcDex .gd-tcard small{font-size:.62rem}#gcDex.gd-in-detail .gd-tabs,#gcDex.gd-in-detail footer span{display:none}#gcDex.gd-in-detail footer{justify-content:flex-end}#gcDex .gd-detail{flex-direction:row;justify-content:center;align-items:flex-start;gap:14px}#gcDex .gd-actions{flex-direction:column;width:auto;top:0;bottom:auto;margin:0;padding:0}}`;
   document.head.appendChild(css);
@@ -1538,6 +1562,44 @@
     return edImg(`<div class="gc-card${kiraClass(c)}"><div class="gc-furi">${esc(furi)}</div><div class="gc-name">${esc(c.disp)}</div><div class="gc-code">${esc(THEME_OF[c.theme].code)}</div>
       ${photoHTML(c)}
       <div class="gc-mark">${esc(THEME_OF[c.theme].label)}</div><div class="gc-ver">Ver1.0(2026.12)</div><div class="gc-num">${esc(c.noLabel)}</div></div>`);
+  }
+  // Facts are copy for the existing placed rich cards, not new card IDs or pins.
+  const RICH_FEATURES = {
+    anjo: { 'Anjo-Jozanen-2_dot.png': ['GD', '安城市和泉町', '庭園・文化', '石川丈山のふるさとに、京都の詩仙堂の趣を再現。', '建物と庭を眺めながら、丈山の世界をたどれます。', '安城市', 'https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/jozanen.html'] },
+    hekinan: { 'Hekinan_City_Akashi_Park_dot.png': ['PK', '碧南市明石町', '公園・遊園地', '衣浦港を見渡す、高さ30mの観覧車。', '観覧車のほか、おとぎ列車やゴーカートも楽しめます。', '碧南市観光協会', 'https://www.hekinan-kanko.jp/highlight/detail/34/'] },
+  };
+  function richFeatures(c) {
+    const edition = RICH_FEATURES[ED.id];
+    return edition && Object.prototype.hasOwnProperty.call(edition, c.file) ? edition[c.file] : null;
+  }
+  function richCreditHTML(c) {
+    const feat = richFeatures(c);
+    return feat ? `<p class="gd-credit">名所の情報：<a href="${esc(feat[6])}" target="_blank" rel="noopener noreferrer">${esc(feat[5])}</a></p>` : '';
+  }
+  // Rich layout is deliberately detail-only: no album tile, map hit area, image keys or save format changes.
+  function richDetailHTML(c, back) {
+    const theme = THEME_OF[c.theme];
+    const feat = richFeatures(c);
+    const look = 'gr-card gr-' + (ED.id || 'nishio');
+    if (!back) {
+      const furi = furiganaOf(c.disp);
+      const fallback = ED.dir + 'photodots/' + encodeURIComponent(c.file);
+      return `<span class="${look} gr-front"><span class="gr-top"><span>${esc(ED.city)}</span><span class="gr-code">${esc(feat ? feat[0] : theme.code)}</span></span>
+        <span class="gr-picture"><img alt="" src="${esc(premiumSrc(c))}" data-fallback="${esc(fallback)}" onerror="if(this.dataset.fallback){const s=this.dataset.fallback;delete this.dataset.fallback;this.src=s}else{this.hidden=true}"><span class="gr-title">${furi ? '<small>' + esc(furi) + '</small>' : ''}<strong>${esc(c.disp)}</strong></span></span>
+        <span class="gr-bottom"><span>SANPO GO / ご当地カード</span><span>${esc(c.noLabel)}</span></span></span>`;
+    }
+    const fields = cardBackFields(c, when[c.file]).filter(([k]) => k === '所在地' || k === 'テーマ' || k === 'あつめた日');
+    const rows = fields.map(([k, v]) => {
+      const label = feat && k === 'テーマ' ? 'ジャンル' : k;
+      const value = feat && k === '所在地' ? feat[1] : feat && k === 'テーマ' ? feat[2] : v;
+      return `<span><b>${esc(label)}</b>${esc(value)}</span>`;
+    }).join('');
+    const mid = feat ? feat[3] : c.desc || c.caption || '';
+    const mame = feat ? feat[4] : c.subject || '';
+    const facts = (mid ? `<span class="gr-fact"><b>みどころ</b>${esc(mid)}</span>` : '')
+      + (mame && mame !== mid ? `<span class="gr-fact"><b>まめちしき</b>${esc(mame)}</span>` : '');
+    return `<span class="${look} gr-back"><span class="gr-backtop"><strong>${esc(c.name)}</strong><small>${esc(c.noLabel)}</small></span>
+      <span class="gr-meta">${rows}</span>${facts}</span>`;
   }
   function creditHTML(c) {   // カードの 下に 1行：写真の 作者（ライセンス）・もとの 写真・一覧。文字は ぜんぶ esc・リンクは safeSource を 通った もの だけ
     const k = creditOf(c);
@@ -1633,10 +1695,11 @@
       grid.style.display = 'none'; themesEl.hidden = true; det.hidden = false;
       dex.classList.add('gd-in-detail');
       const has = gotSet.has(c.file);
-      det.innerHTML = `<button type="button" class="gd-face gd-flip"${has ? ' aria-label="カードを 裏がえす"' : ' disabled aria-label="まだ あつめて いない カード"'}>${has ? (detailBack ? cardBackHTML(c) : cardFrontHTML(c, false)) : cardFrontHTML(c, true)}</button>
+      const rich = has && premiumOf(c);
+      det.innerHTML = `<button type="button" class="gd-face gd-flip${rich ? ' gd-rich-face' : ''}"${has ? (detailBack ? ' aria-label="カードの 表を 見る"' : ' aria-label="カードを 裏がえす"') : ' disabled aria-label="まだ あつめて いない カード"'}>${rich ? richDetailHTML(c, detailBack) : has ? (detailBack ? cardBackHTML(c) : cardFrontHTML(c, false)) : cardFrontHTML(c, true)}</button>
         <div class="gd-actions"><button type="button" class="gd-btn gd-back">← もどる</button>
         ${has ? '<button type="button" class="gd-btn gd-flip">' + (detailBack ? '表を 見る' : '裏を 見る') + '</button>' : ''}
-        ${has ? creditHTML(c) : ''}</div>
+        ${has ? creditHTML(c) : ''}${rich && detailBack ? richCreditHTML(c) : ''}</div>
         ${has && detailBack ? readFaceHTML(c) : ''}`;
     } else {
       det.hidden = true; grid.style.display = ''; themesEl.hidden = !cards || v.tab === 'book' || v.tab === 'eki';

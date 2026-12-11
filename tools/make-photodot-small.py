@@ -11,7 +11,12 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-EDITION = ROOT / "nishio-go"
+# 版：何も 書かなければ 西尾。`--edition okazaki` で 岡崎（1枚 平均 250KB・302枚で 93MB あり、通信量が ほかの 市の 6倍 だった。実プレイ検証 #061）
+EDITIONS = {"nishio", "okazaki"}
+_ed = sys.argv[sys.argv.index("--edition") + 1] if "--edition" in sys.argv else "nishio"
+if _ed not in EDITIONS:
+    raise SystemExit(f"版は {sorted(EDITIONS)} の どれか")
+EDITION = ROOT / f"{_ed}-go"
 SRC, DST = EDITION / "photodots", EDITION / "photodots-s"
 LONG = 480
 
@@ -21,7 +26,8 @@ def small_name(file):
 
 
 def main():
-    files = [row["file"] for row in json.loads((EDITION / "photodots.json").read_text(encoding="utf-8"))]
+    rows = json.loads((EDITION / "photodots.json").read_text(encoding="utf-8"))
+    files = [row["file"] for row in (rows["photos"] if isinstance(rows, dict) else rows)]
     want = {small_name(f): f for f in files}
     have = {p.name for p in DST.iterdir() if p.is_file() and not p.name.startswith(".")} if DST.is_dir() else set()
     if "--check" in sys.argv:

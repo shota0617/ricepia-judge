@@ -23,8 +23,11 @@
     return { id, dir: id + '-go/', key: id + '-go:nsg_gotouchi', app: e[0], city: e[1], url: 'https://go.ricepia.jp/' + id + '-go.html', credit: id + '-go/photodots.html' };
   }
   const ED = editionOf(typeof window !== 'undefined' && window.NSG_EDITION ? window.NSG_EDITION.id : '');
-  // 版の カードの 絵：小さい 絵（photodots-s）は 西尾 だけ。ほかの 版は もとの 絵を そのまま 読む（字は esc ずみ の まま 入れかえる だけ）
-  const edImg = html => (ED.id ? String(html).replace(/src="nishio-go\/photodots-s\/[^"]*" onerror="this\.onerror=null;this\.src='nishio-go\/photodots\/([^']*)'"/g, (m, f) => 'src="' + ED.dir + 'photodots/' + f + '"') : html);
+  // 版の カードの 絵：小さい 絵（photodots-s）は 西尾と 岡崎。ほかの 版は もとの 絵を そのまま 読む（字は esc ずみ の まま 入れかえる だけ）
+  // 小さい 絵の ある 版（岡崎。okazaki-go/photodots.js の small）は、版の 小さい 絵を 先に 読み、読めなければ もとの 絵
+  const edSmall = () => !!(typeof window !== 'undefined' && window.nsgEditionPhotoDots && window.nsgEditionPhotoDots.small === true);
+  const edImg = html => (ED.id ? String(html).replace(/src="nishio-go\/photodots-s\/([^"]*)" onerror="this\.onerror=null;this\.src='nishio-go\/photodots\/([^']*)'"/g,
+    (m, sm, f) => edSmall() ? 'src="' + ED.dir + 'photodots-s/' + sm + '" onerror="this.onerror=null;this.src=\'' + ED.dir + 'photodots/' + f + '\'"' : 'src="' + ED.dir + 'photodots/' + f + '"') : html);
 
   /* ===== テーマ（純粋関数） ===== */
   // コードは ダムカードの右上の記号（FNW など）にならった 3文字。並びは カード番号の 並び順にも使う
@@ -1635,7 +1638,7 @@
     const look = 'gr-card gr-' + (ED.id || 'nishio');
     if (!back) {
       const furi = furiganaOf(c.disp);
-      const fallback = ED.dir + 'photodots/' + encodeURIComponent(c.file);
+      const fallback = edSmall() ? ED.dir + 'photodots-s/' + encodeURIComponent(String(c.file).replace(/\.[^.]+$/, '')) + '.webp' : ED.dir + 'photodots/' + encodeURIComponent(c.file);
       return `<span class="${look} gr-front"><span class="gr-top"><span>${esc(ED.city)}</span><span class="gr-code">${esc(feat ? feat[0] : theme.code)}</span></span>
         <span class="gr-picture"><img alt="" src="${esc(premiumSrc(c))}" data-fallback="${esc(fallback)}" onerror="if(this.dataset.fallback){const s=this.dataset.fallback;delete this.dataset.fallback;this.src=s}else{this.hidden=true}"><span class="gr-title">${furi ? '<small>' + esc(furi) + '</small>' : ''}<strong>${esc(c.disp)}</strong></span></span>
         <span class="gr-bottom"><span>SANPO GO / ご当地カード</span><span>${esc(c.noLabel)}</span></span></span>`;

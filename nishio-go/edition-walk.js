@@ -104,7 +104,10 @@ window.nsgEditionWalk = (() => {
     // iPhone は 許可を えらばないと 傾きが 使えない（許可の いる 端末 だけ）。
     // 行を ふやすと 小さい 画面で 窓が はみ出すので、キーボードの 行と 入れかえる（無ければ 足す）
     const DO = typeof DeviceOrientationEvent !== 'undefined' ? DeviceOrientationEvent : null;
-    const touch = typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0;   // キーボードの ある Mac には 出さない
+    // 新しい Chrome にも requestPermission が ある（Android でも「iPhone は…」と 出て いた）ので、iPhone・iPad だけ に する。
+    // iPad は Mac と 名のる ので、タッチの ある Mac を iPad と 見る（キーボードの Mac には 出さない）
+    const nav = typeof navigator !== 'undefined' ? navigator : {}, ua = String(nav.userAgent || '');
+    const touch = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && nav.maxTouchPoints > 1);
     if (list && DO && typeof DO.requestPermission === 'function' && touch && !box.querySelector('.howto-tilt')) {
       let li = null;
       // id の ある 行は ページ側が あとで 書きかえる（岡崎の #howtoKey）ので、入れかえない

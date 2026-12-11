@@ -18,6 +18,10 @@
   const status = document.getElementById('walkStatus');
   const toast = document.getElementById('toast');
   let toastTimer;
+  // ゴール までの 残りの 距離の 札（案内の 文の うしろ。動いたら 0.5秒 ごとに 直す）
+  const distEl = WALK && WALK.distBadge ? WALK.distBadge(document) : null;
+  let distAt = 0;
+  function showDist() { if (distEl) distEl.set(state.guide ? dist(position, state.guide) : NaN); }
 
   function inPlay(lat, lng) {
     return region.rings.some(ring => {
@@ -45,6 +49,7 @@
     destination.value = state.guide?.id ?? '';
     destination.disabled = !spots.length;   // ぜんぶ めぐった あとも 選びなおせる（碧南版と 同じ。名所が まだ 無い 間だけ 無効）
     status.textContent = state.guide ? `🏁 ${state.guide.name}へ ころがろう` : '名所を ぜんぶ めぐりました';
+    if (distEl) { status.appendChild?.(distEl.el); showDist(); }
     if (readBtn) readBtn.disabled = !state.guide;   // 行き先が無いときは説明ボタンも押せない
     if (spots.length) saveWalk();
   }
@@ -84,6 +89,7 @@
     moveTo(lat, lng) {
       if (!inPlay(lat, lng)) return;
       position = { lat, lng };
+      if (distEl && Date.now() - distAt > 500) { distAt = Date.now(); showDist(); }
       if (WALK && spots.length && Date.now() - posSavedAt > WALK.POS_GAP) { posSavedAt = Date.now(); saveWalk(); }   // spots.length：名所が 来る 前は 残さない（前の 記録を 空で 上書き しない）
     },
     toast(message, ms = 2500) {
@@ -134,6 +140,8 @@
       this.toast(`🏁 ${spot.name}に ついたよ` + (WALK ? ' ' + WALK.arriveNote(doneN, spots.length, first && state.guide ? state.guide.name : '') : ''), WALK ? 4500 : 2500);
       saveWalk();
       listGoals();
+      // ぜんぶ めぐった しゅんかん だけ、お祝いの 窓を 1回 出す（もどって きた ときは 出さない）
+      if (first && doneN === spots.length && WALK && WALK.clearCard) WALK.clearCard(document, 'okazaki', { total: spots.length, text: '名所を ぜんぶ めぐりました。よく ころがりました', game: document.title.split('｜')[0], tag: '#おかざきさんぽGO #岡崎市', townsLabel: 'つぎは となりの まちへ' });
       return true;
     },
   };
@@ -151,6 +159,7 @@
   for (const ev of ['pointerdown', 'focus']) destination.addEventListener(ev, listGoals);
   destination.addEventListener('blur', ev => { if (goalsStale) listGoals(ev); });
   if (WALK && WALK.howtoExtras) WALK.howtoExtras(document, 'okazaki', '写真の しるしに ふれると ご当地カードが もらえる。🃏 で 見られる', 'ほかの まち');
+  if (WALK && WALK.aboutExtras) { WALK.aboutExtras(document, 'okazaki', store); WALK.footerPrivacy(document); }
   destination.disabled = true;
   // 行き先の説明を読むボタン（2026-12-10 第2周 O2-3）：押したときだけ #pxInfo を開く。
   // 選んだだけ・着いただけでは絶対に開かない。行き先を変えても窓は開き直さない。

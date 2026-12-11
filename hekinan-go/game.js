@@ -19,6 +19,10 @@
   const status = document.getElementById('walkStatus');
   const toast = document.getElementById('toast');
   let toastTimer;
+  // ゴール までの 残りの 距離の 札（案内の 文の うしろ。動いたら 0.5秒 ごとに 直す）
+  const distEl = WALK && WALK.distBadge ? WALK.distBadge(document) : null;
+  let distAt = 0;
+  function showDist() { if (distEl) distEl.set(state.guide ? dist(position, state.guide) : NaN); }
 
   function inPlay(lat, lng) {
     return region.rings.some(ring => {
@@ -45,6 +49,7 @@
     destination.value = state.guide?.id ?? '';
     destination.disabled = !spots.length;   // 全てめぐったあとも選べる（名所がまだ無い間だけ無効）
     status.textContent = state.guide ? LINES.goal(state.guide.name) : LINES.done;
+    if (distEl) { status.appendChild?.(distEl.el); showDist(); }
     if (spots.length) saveWalk();
   }
 
@@ -83,6 +88,7 @@
     moveTo(lat, lng) {
       if (!inPlay(lat, lng)) return;
       position = { lat, lng };
+      if (distEl && Date.now() - distAt > 500) { distAt = Date.now(); showDist(); }
       if (WALK && spots.length && Date.now() - posSavedAt > WALK.POS_GAP) { posSavedAt = Date.now(); saveWalk(); }   // spots.length：名所が 来る 前は 残さない（前の 記録を 空で 上書き しない）
     },
     toast(message, ms = 2500) {
@@ -134,6 +140,8 @@
       this.toast(LINES.arrive(spot.name) + (WALK ? ' ' + WALK.arriveNote(doneN, spots.length, first && state.guide ? state.guide.name : '') : ''), WALK ? 4500 : 2500);
       saveWalk();
       listGoals();
+      // ぜんぶ めぐった しゅんかん だけ、お祝いの 窓を 1回 出す（もどって きた ときは 出さない）
+      if (first && doneN === spots.length && WALK && WALK.clearCard) WALK.clearCard(document, 'hekinan', { total: spots.length, text: LINES.done, game: document.title.split('｜')[0], tag: '#へきなんさんぽGO #碧南市', townsLabel: 'つぎは となりの まちへ いこまい' });
       say(id);
       return true;
     },
@@ -172,7 +180,21 @@
   for (const ev of ['pointerdown', 'focus']) destination.addEventListener(ev, listGoals);
   destination.addEventListener('blur', ev => { if (goalsStale) listGoals(ev); });
   if (WALK && WALK.howtoExtras) WALK.howtoExtras(document, 'hekinan', '写真の しるしに ふれると ご当地カードが もらえるでね。🃏 で 見りん', 'ほかの まちも あるでね');
+  if (WALK && WALK.aboutExtras) { WALK.aboutExtras(document, 'hekinan', store); WALK.footerPrivacy(document); }
   destination.disabled = true;
+  // 行き先の 説明を 読む ボタン（安城・岡崎と 同じ。指摘 #087）：押した とき だけ 窓を 開く。えらんだ だけ・着いた だけ では 開かない
+  const readBtn = document.createElement('button');
+  readBtn.type = 'button';
+  readBtn.id = 'readGoal';
+  readBtn.textContent = '📖';
+  readBtn.setAttribute?.('aria-label', '行き先の説明を読む');
+  destination.after?.(readBtn);
+  readBtn.addEventListener('click', () => {
+    const spot = state.guide;
+    if (!spot) return;
+    document.getElementById('pxInfoBody').innerHTML = window.nishioGo.popupHtml(spot);
+    document.getElementById('pxInfo').hidden = false;
+  });
   // 安城版と同じ静かな再試行（2026-12-10 第2周 H2-6）：1回失敗した・応答が来ないだけで
   // 行き先を失わないよう、6秒で打ち切って間隔を空け、合計3回まで静かに取り直す。
   // 取り直しの間は読み込み文のままで、新しい文字やボタンは出さない。全部だめなときだけ今までの失敗文

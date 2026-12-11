@@ -29,13 +29,21 @@ body {
 
 #sheet {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) 44px;
   align-items: center;
 }
 
 #destination {
   min-height: 44px;
   font-size: 16px;
+}
+
+#readGoal {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  font-size: 20px;
+  padding: 0;
 }
 
 #walkStatus {
@@ -69,4 +77,17 @@ body {
 
 #komeTalk::before {
   content: "🌾 ";
+}
+
+/* ロゴが「あそびかた」の 下に かくれない ように、帯の のこりの 幅に 合わせて ちぢめる（指摘 #034） */
+.bar h1.brand {
+  flex: 1 1 0;
+  min-width: 0;
+  height: auto;
+  overflow: visible;
+}
+
+.bar h1.brand img {
+  max-width: 100%;
+  height: auto;
 }

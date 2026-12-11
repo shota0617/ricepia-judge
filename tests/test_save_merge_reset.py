@@ -58,3 +58,27 @@ S = { v: 1, visits: {}, badges: [] }; store.del(stateKey()); save();
 console.log(JSON.stringify(S));
 """)
     assert r["visits"] == {} and r["badges"] == []
+
+
+def test_object_lists_do_not_double_on_every_save():
+    r = run("""
+S = { v: 1, visits: {}, bags: [{ id: 'b1', km: 1 }], coupons: [{ id: 'c1' }] };
+for (let i = 0; i < 12; i++) save();
+console.log(JSON.stringify(S));
+""")
+    assert len(r["bags"]) == 1 and len(r["coupons"]) == 1, (len(r["bags"]), len(r["coupons"]))
+
+
+def test_load_repairs_doubled_record():
+    i = SRC.index("function repairState(s) {")
+    j = SRC.index("\n}", i)
+    js = SRC[i:j + 2] + """
+const b = { id: 'b1', km: 1, walked: 0 }, b2 = { id: 'b1', km: 1, walked: 300 }, c = { id: 'c1', used: 0 };
+const s = repairState({ bags: [b, b, b, b2], coupons: [c, c, c, c], guideDone: ['1','2','3','4','5','6','7','8','9','1'], dots: [5, 6] });
+console.log(JSON.stringify(s));
+"""
+    out = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=30)
+    assert out.returncode == 0, out.stderr[-400:]
+    r = json.loads(out.stdout)
+    assert r["bags"] == [{"id": "b1", "km": 1, "walked": 300}] and len(r["coupons"]) == 1
+    assert len(r["guideDone"]) == 8 and r["dots"] == [5, 6]

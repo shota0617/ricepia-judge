@@ -155,7 +155,7 @@
   const retryBtn = document.createElement('button');
   retryBtn.type = 'button';
   retryBtn.id = 'spotsRetry';
-  retryBtn.textContent = 'もう一度 読みこむ';
+  retryBtn.textContent = LINES.retry;
   retryBtn.hidden = true;
   status.after?.(retryBtn);
   retryBtn.addEventListener('click', () => {

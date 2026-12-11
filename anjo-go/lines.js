@@ -9,6 +9,7 @@ window.ANJO_LINES = Object.freeze({
   arrive: name => `🏁 ${name}に ついたじゃん。ええ とこだのん`,
   done: '名所を ぜんぶ まわったじゃん。よう ころがったのん',
   failed: '名所が よみこめんかったわ',
+  retry: 'もう一度 読みこむ',
   // 止まって いる ときに、ときどき 出す ひとこと
   idle: Object.freeze([
     'いそがんでも ええでね、ゆっくり いこまい',

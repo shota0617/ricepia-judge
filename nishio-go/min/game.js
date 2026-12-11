@@ -156,11 +156,20 @@ if (!demo && store.get('nsg_started', false) && !store.get('nsg_keep_walk', fals
 
 const stateKey = () => (demo ? 'nsg_state_demo' : 'nsg_state') + (ED.shops ? '' : '_' + ED.id);
 
+
+function mergeById(a, b, field) {
+  const m = new Map();
+  for (const o of [...(a || []), ...(b || [])]) {
+    const k = o && typeof o === 'object' ? o.id : o, p = m.get(k);
+    if (!m.has(k) || ((o && o[field]) || 0) > ((p && p[field]) || 0)) m.set(k, o);
+  }
+  return [...m.values()];
+}
 function repairState(s) {
-  const last = a => { const seen = new Set(), out = []; for (let i = a.length - 1; i >= 0; i--) { const o = a[i], k = o && typeof o === 'object' ? o.id : o; if (!seen.has(k)) { seen.add(k); out.unshift(o); } } return out; };
-  if (Array.isArray(s.bags)) s.bags = last(s.bags).slice(0, 3);
-  if (Array.isArray(s.coupons)) s.coupons = last(s.coupons).slice(-50);
-  if (Array.isArray(s.guideDone)) s.guideDone = [...new Set(s.guideDone)].slice(0, 8);
+  if (Array.isArray(s.bags)) s.bags = mergeById(s.bags, [], 'walked').slice(0, 3);
+  if (Array.isArray(s.coupons)) s.coupons = mergeById(s.coupons, [], 'used').slice(-50);
+
+  if (Array.isArray(s.guideDone)) { const u = [...new Set(s.guideDone)]; s.guideDone = [...u.slice(8).reverse(), ...u.slice(0, 8)].slice(0, 8); }
   return s;
 }
 function loadState() {
@@ -195,11 +204,13 @@ const save = () => {
       S.visits = merged;
 
 
-      for (const key of ['badges', 'facts', 'met', 'dots', 'kira']) {
+      for (const key of ['badges', 'facts', 'dots', 'kira']) {
         if (Array.isArray(saved[key]) || Array.isArray(S[key])) {
           S[key] = [...new Set([...(Array.isArray(saved[key]) ? saved[key] : []), ...(Array.isArray(S[key]) ? S[key] : [])])];
         }
       }
+
+      if (Array.isArray(saved.coupons) && Array.isArray(S.coupons)) S.coupons = mergeById(saved.coupons, S.coupons, 'used').sort((a, b) => (a.t || 0) - (b.t || 0)).slice(-50);
     }
   } catch (e) {  }
   if (!store.set(stateKey(), S)) toast('このブラウザに きろくを 保存できませんでした。スマホの 空きや、ブラウザの 設定（プライベート モード など）を 見てみてね。');

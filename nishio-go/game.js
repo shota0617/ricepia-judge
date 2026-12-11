@@ -156,11 +156,20 @@ if (!demo && store.get('nsg_started', false) && !store.get('nsg_keep_walk', fals
 // 記録は版ごとに分ける（西尾市版は nsg_state_city など。お店の版で行った当店の記録や、当店への行き先を持ちこまない）
 const stateKey = () => (demo ? 'nsg_state_demo' : 'nsg_state') + (ED.shops ? '' : '_' + ED.id);
 // 保存の 合わせ（2026-12-11 の 朝の 版）で 2倍ずつ ふえた 記録を もとに もどす：同じ id の 袋・クーポンは あとの 1つ だけ のこす。さいきんの 行き先は 8つ まで
+// 同じ id の 物を 1つに する：field（使った 時刻・歩いた 距離）が 大きい ほう を のこす。ならびは はじめに 出た 順
+function mergeById(a, b, field) {
+  const m = new Map();
+  for (const o of [...(a || []), ...(b || [])]) {
+    const k = o && typeof o === 'object' ? o.id : o, p = m.get(k);
+    if (!m.has(k) || ((o && o[field]) || 0) > ((p && p[field]) || 0)) m.set(k, o);
+  }
+  return [...m.values()];
+}
 function repairState(s) {
-  const last = a => { const seen = new Set(), out = []; for (let i = a.length - 1; i >= 0; i--) { const o = a[i], k = o && typeof o === 'object' ? o.id : o; if (!seen.has(k)) { seen.add(k); out.unshift(o); } } return out; };
-  if (Array.isArray(s.bags)) s.bags = last(s.bags).slice(0, 3);
-  if (Array.isArray(s.coupons)) s.coupons = last(s.coupons).slice(-50);
-  if (Array.isArray(s.guideDone)) s.guideDone = [...new Set(s.guideDone)].slice(0, 8);
+  if (Array.isArray(s.bags)) s.bags = mergeById(s.bags, [], 'walked').slice(0, 3);
+  if (Array.isArray(s.coupons)) s.coupons = mergeById(s.coupons, [], 'used').slice(-50);
+  // さいきんの 行き先：ふえた 記録は 新しい ものが うしろに 足されて いる。8つを こえた ぶん（うしろ）を 新しい 順で 前へ
+  if (Array.isArray(s.guideDone)) { const u = [...new Set(s.guideDone)]; s.guideDone = [...u.slice(8).reverse(), ...u.slice(0, 8)].slice(0, 8); }
   return s;
 }
 function loadState() {
@@ -195,11 +204,13 @@ const save = () => {
       S.visits = merged;
       // 合わせる のは 足す だけ の 配列 だけ。数を しぼる・入れかえる 配列（guideDone＝さいきんの 8つ・coupons＝50まで・komeSeen＝ひとまわりで もどす）を 合わせると、しぼった ぶんが もどって ふえつづける
       // 中身が 物（{…}）の 配列（bags・coupons）も 合わせない：同じ 物か 見分けられず、保存の たびに 2倍に ふえて 固まった
-      for (const key of ['badges', 'facts', 'met', 'dots', 'kira']) {
+      for (const key of ['badges', 'facts', 'dots', 'kira']) {
         if (Array.isArray(saved[key]) || Array.isArray(S[key])) {
           S[key] = [...new Set([...(Array.isArray(saved[key]) ? saved[key] : []), ...(Array.isArray(S[key]) ? S[key] : [])])];
         }
       }
+      // クーポンは id で 合わせる（別の タブで 交換・使用した ぶんを 消さない。同じ id は 使った ほう を のこす）。袋は 開けると 消す 物 なので 合わせない
+      if (Array.isArray(saved.coupons) && Array.isArray(S.coupons)) S.coupons = mergeById(saved.coupons, S.coupons, 'used').sort((a, b) => (a.t || 0) - (b.t || 0)).slice(-50);
     }
   } catch (e) { /* 読み直しに 失敗しても 保存そのものは 続ける */ }
   if (!store.set(stateKey(), S)) toast('このブラウザに きろくを 保存できませんでした。スマホの 空きや、ブラウザの 設定（プライベート モード など）を 見てみてね。');

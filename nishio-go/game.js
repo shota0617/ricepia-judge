@@ -172,7 +172,28 @@ const notePlayInput = () => { playInteracted = true; window.nsgHandMoved = true;
 const playSec = sec => (playT0 ? Math.min(sec, (performance.now() - playT0) / 1000) : sec);
 const session = { start: Date.now(), on: false, gained: 0, rewards: 0 };   // 1回に遊んだ間のこと（離脱を減らす：session_end）
 const modeListeners = [];   // あるいて移動／操作して移動の切り替えを知らせる先（pixel.js）
-const save = () => { if (!store.set(stateKey(), S)) toast('このブラウザに きろくを 保存できませんでした。スマホの 空きや、ブラウザの 設定（プライベート モード など）を 見てみてね。'); };
+const save = () => {
+  // 別のタブが 先に 保存した 記録を 消さない（2026-12-11 第3周の 直し）：保存の 直前に
+  // いま 保存されて いる 記録を 読み、訪問（visits）は 両方の 合わせた ものに する
+  // （同じ 名所は 時刻が 新しい 方を 残す）。集めた ものの 配列も 合わせてから 書く。
+  // このタブの S にも 合わせた 結果を 戻すので、古い タブが 新しい 訪問を 上書きしない
+  try {
+    const saved = store.get(stateKey(), null);
+    if (saved && saved.v === 1 && saved !== S) {
+      const merged = {};
+      for (const src of [saved.visits, S.visits]) for (const [id, v] of Object.entries(src || {})) {
+        if (!merged[id] || (v && v.t || 0) >= (merged[id] && merged[id].t || 0)) merged[id] = v;
+      }
+      S.visits = merged;
+      for (const key of ['badges', 'coupons', 'facts', 'met', 'guideDone', 'komeSeen', 'dots', 'kira', 'bags']) {
+        if (Array.isArray(saved[key]) || Array.isArray(S[key])) {
+          S[key] = [...new Set([...(Array.isArray(saved[key]) ? saved[key] : []), ...(Array.isArray(S[key]) ? S[key] : [])])];
+        }
+      }
+    }
+  } catch (e) { /* 読み直しに 失敗しても 保存そのものは 続ける */ }
+  if (!store.set(stateKey(), S)) toast('このブラウザに きろくを 保存できませんでした。スマホの 空きや、ブラウザの 設定（プライベート モード など）を 見てみてね。');
+};
 
 /* ---------- 地図 ---------- */
 if (!window.L) {
@@ -361,7 +382,8 @@ function areaDexHtml(p) {
 // 前もって作ったスポット（nishio-go/osm-spots.json）。無い・壊れているときは null
 async function loadBaked() {
   try {
-    const res = await fetch('nishio-go/osm-spots.json', { cache: 'no-cache' });
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 10000);   // こちらも 10秒で 打ち切る（固まらない）
+    const res = await fetch('nishio-go/osm-spots.json', { cache: 'no-cache', signal: ctl.signal }).finally(() => clearTimeout(tm));
     const j = res.ok ? await res.json() : null;
     return j && Array.isArray(j.items) && j.items.length ? j : null;
   } catch (e) { return null; }
@@ -380,7 +402,10 @@ function loadSpots(force) {
 async function doLoadSpots(force) {
   let config = [];
   try {
-    const res = await fetch('nishio-go/spots.json', { cache: 'no-cache' });
+    // 応答が 来ない まま 固まらない よう 10秒で 打ち切る（2026-12-11 第3周の 直し。
+    // 遮断されると 35秒 以上 止まって いた）。打ち切っても 注目スポットなしで 続行する
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 10000);
+    const res = await fetch('nishio-go/spots.json', { cache: 'no-cache', signal: ctl.signal }).finally(() => clearTimeout(tm));
     const json = res.ok ? await res.json() : null;
     if (json && Array.isArray(json.spots)) config = json.spots;
   } catch (e) { /* 注目スポットなしで続行 */ }

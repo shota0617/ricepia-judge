@@ -1340,10 +1340,10 @@
 #gcDex .gd-bar{height:8px;border-radius:999px;background:#ddd5ba;overflow:hidden;margin-top:6px}
 #gcDex .gd-bar i{display:block;height:100%;background:#f5c81e;border-right:2px solid #0d2b5c;box-sizing:border-box}
 #gcDex .gd-tabs{display:flex;gap:8px;margin-top:10px}
-#gcDex .gd-tabs .gd-btn{flex:1 1 0;min-width:0;min-height:40px;padding:6px 4px;font-size:.8rem;white-space:nowrap}
+#gcDex .gd-tabs .gd-btn{flex:1 1 0;min-width:0;min-height:44px;padding:6px 4px;font-size:.9375rem;white-space:nowrap}
 #gcDex .gd-tabs .gd-btn[hidden]{display:none}
 @media (max-width:520px){#gcDex .gd-tabs{flex-wrap:wrap}#gcDex .gd-tabs .gd-btn{flex:1 1 30%}}
-@media (max-width:360px){#gcDex .gd-tabs{gap:5px}#gcDex .gd-tabs .gd-btn{padding:6px 2px;font-size:.7rem;letter-spacing:-.02em}}
+@media (max-width:360px){#gcDex .gd-tabs{gap:5px}#gcDex .gd-tabs .gd-btn{padding:6px 2px;font-size:.9375rem;letter-spacing:-.02em}}
 #gcDex header,#gcDex footer,#gcDex .gd-themes{flex:none}
 #gcDex .gd-grid,#gcDex .gd-detail{flex:1 1 auto;min-height:0}
 #gcDex .gd-themes{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 4px;-webkit-overflow-scrolling:touch}

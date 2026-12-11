@@ -8,7 +8,7 @@
       "icon": "🏯",
       "cat": "castle",
       "desc": "徳川家康公が生まれた城として知られる。今の天守は1959年に再建されたもので、中には資料の展示がある。日本100名城のひとつ。",
-      "src": "https://en.wikipedia.org/wiki/Okazaki_Castle"
+      "src": "https://okazaki-kanko.jp/okazaki-park/feature/okazakijo/top/"
     },
     {
       "id": "okazaki-park",
@@ -27,8 +27,8 @@
       "lng": 137.152609,
       "icon": "🫘",
       "cat": "sight",
-      "desc": "岡崎城から西へ八丁（約870m）の八丁町で、江戸時代初期から八丁味噌を造る蔵。大豆と塩だけで仕込み、二夏二冬かけて天然醸造で熟成させる。",
-      "src": "https://rurubu.jp/andmore/spot/80023872"
+      "desc": "岡崎城から西へ八丁（約870m）の八丁町で、江戸時代から八丁味噌を造る蔵。大豆と塩だけで仕込み、二夏二冬（2年以上）かけて熟成させる。",
+      "src": "https://aichinow.pref.aichi.jp/spots/detail/1818/"
     },
     {
       "id": "okazaki-iga-hachimangu",

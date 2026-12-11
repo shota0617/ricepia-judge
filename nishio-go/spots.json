@@ -1338,7 +1338,7 @@
       "points": 50,
       "cat": "castle",
       "desc": "徳川家康が生まれた城。まわりは岡崎公園になっていて、2006年に日本100名城にえらばれました。",
-      "src": "https://en.wikipedia.org/wiki/Okazaki_Castle"
+      "src": "https://okazaki-kanko.jp/okazaki-park/feature/okazakijo/top/"
     },
     {
       "id": "okazaki-daijuji",
@@ -1370,8 +1370,8 @@
       ],
       "points": 50,
       "cat": "sight",
-      "desc": "八帖町で八丁味噌をつくる蔵元。工場見学は無料で、味噌蔵や史料館を見ることができます。",
-      "src": "https://rurubu.jp/andmore/spot/80023872"
+      "desc": "八丁町で八丁味噌をつくる蔵元。工場見学は無料で、味噌蔵や史料館を見ることができます。",
+      "src": "https://aichinow.pref.aichi.jp/spots/detail/1818/"
     },
     {
       "id": "okazaki-maruya",
@@ -1894,8 +1894,8 @@
       ],
       "points": 30,
       "cat": "park",
-      "desc": "碧南海浜水族館のすぐとなりにある公園。遊具があり、子どもも大人も自由に楽しめる市民のいこいの場。",
-      "src": "https://newt.net/jpn/aichi/mag-351777248794"
+      "desc": "碧南海浜水族館と一体で整備された運動公園。芝生広場や大噴水、じゃぶじゃぶ池があり、大人から子どもまで楽しめる。",
+      "src": "https://www.hekinan-kanko.jp/highlight/detail/47/"
     },
     {
       "id": "hekinan-akashi-park",
@@ -1926,8 +1926,8 @@
       ],
       "points": 40,
       "cat": "temple",
-      "desc": "大浜てらまちのお寺。徳川家康の小さいころの名前「竹千代」を、このお寺の和尚さんが名づけたと伝わる。",
-      "src": "https://aichinow.pref.aichi.jp/events/detail/1233/"
+      "desc": "大浜てらまちのお寺。徳川家康公の幼名「竹千代」は、このお寺の和尚が名づけたとされる。",
+      "src": "https://www.hekinan-kanko.jp/highlight/detail/23/"
     },
     {
       "id": "hekinan-kaitokuji",
@@ -1977,8 +1977,8 @@
       ],
       "points": 30,
       "cat": "sight",
-      "desc": "1772年創業の本みりんの老舗。昔ながらの作り方を守る工場と資料館を、予約すれば無料で見学できる。",
-      "src": "https://aichinow.pref.aichi.jp/spots/detail/2731/"
+      "desc": "安永元年（1772年）創業のみりんの蔵。「九重みりん時代館」では、みりん造りの道具や古文書を展示している。見学は予約がいる。",
+      "src": "https://www.hekinan-kanko.jp/highlight/detail/39/"
     },
     {
       "id": "hekinan-fujii-museum",
@@ -2009,8 +2009,8 @@
       ],
       "points": 30,
       "cat": "shrine",
-      "desc": "大浜の宮町にある神社で「下の宮」ともよばれる。お正月には初もうでの神社としても知られている。",
-      "src": "https://weathernews.jp/hatsumoude/area/aichi/23209/"
+      "desc": "大浜の宮町にある神社。加藤菊女がお百度を踏んだ神社として伝えられている。",
+      "src": "https://www.hekinan-kanko.jp/highlight/detail/5/"
     },
     {
       "id": "hekinan-mugaen",
@@ -2075,8 +2075,8 @@
       ],
       "points": 20,
       "cat": "station",
-      "desc": "名鉄三河線の駅。九重味淋まで歩いて約5分で、大浜てらまちや碧南海浜水族館へも歩いて行ける。",
-      "src": "https://aichinow.pref.aichi.jp/spots/detail/2731/"
+      "desc": "名鉄三河線の終着駅。駅から歩いて行けるところに、大浜てらまちや美術館がある。",
+      "src": "https://www.hekinan-kanko.jp/highlight/detail/217/"
     },
     {
       "id": "hekinan-chuo-station",
@@ -2769,8 +2769,8 @@
       ],
       "points": 40,
       "cat": "temple",
-      "desc": "小川町の真宗大谷派の寺。明治4年（1871）の大浜騒動の首唱者・石川台嶺がいた寺で、近くに市指定の史跡「護法有志の墓」がある。",
-      "src": "https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/2sakuraikohungun.pdf"
+      "desc": "大浜騒動・石川台嶺の寺。明治維新のときの騒動で、石川台嶺は扇動者として捕らえられた。近くに「護法有志の墓」がある。",
+      "src": "https://kanko.anjo-tanabata.jp/wp/wp-content/uploads/2024/07/%E5%AE%89%E5%9F%8E%E3%81%AE%E5%8F%B2%E8%B7%A1%E3%82%81%E3%81%90%E3%82%8A_202404.pdf"
     },
     {
       "id": "anjo-enkoji",
@@ -2785,8 +2785,8 @@
       ],
       "points": 40,
       "cat": "temple",
-      "desc": "桜井町の寺。三河一向一揆のとき、住職の順正が本證寺の空誓の身代わりになって自害したと伝わる。太鼓楼がある。",
-      "src": "https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/2sakuraikohungun.pdf"
+      "desc": "桜井町の寺。三河一向一揆のとき、住職の順正が本證寺の空誓の副将として活躍し、空誓の身代わりになったと伝わる。",
+      "src": "https://kanko.anjo-tanabata.jp/ieyasu/yukari/spot-10/"
     },
     {
       "id": "anjo-bodaiji",
@@ -2801,8 +2801,8 @@
       ],
       "points": 40,
       "cat": "temple",
-      "desc": "桜井町下谷の寺。桜井城主だった桜井松平氏の菩提寺で、歴代の墓所がある。",
-      "src": "https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/2sakuraikohungun.pdf"
+      "desc": "桜井町下谷の寺。桜井松平家の菩提寺。",
+      "src": "https://kanko.anjo-tanabata.jp/gosyuin/gosyuin-12/"
     },
     {
       "id": "hekinan-korinji",

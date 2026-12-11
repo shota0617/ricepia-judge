@@ -7,8 +7,8 @@
       "lng": 136.985377,
       "icon": "🚉",
       "cat": "station",
-      "desc": "名鉄三河線の駅。九重味淋まで歩いて約5分で、大浜てらまちや碧南海浜水族館へも歩いて行ける。",
-      "src": "https://aichinow.pref.aichi.jp/spots/detail/2731/"
+      "desc": "名鉄三河線の終着駅。駅から歩いて行けるところに、大浜てらまちや美術館がある。",
+      "src": "https://www.hekinan-kanko.jp/highlight/detail/217/"
     },
     {
       "id": "hekinan-aquarium",
@@ -27,8 +27,8 @@
       "lng": 136.979199,
       "icon": "🌳",
       "cat": "park",
-      "desc": "碧南海浜水族館のすぐとなりにある公園。遊具があり、子どもも大人も自由に楽しめる市民のいこいの場。",
-      "src": "https://newt.net/jpn/aichi/mag-351777248794"
+      "desc": "碧南海浜水族館と一体で整備された運動公園。芝生広場や大噴水、じゃぶじゃぶ池があり、大人から子どもまで楽しめる。",
+      "src": "https://www.hekinan-kanko.jp/highlight/detail/47/"
     },
     {
       "id": "hekinan-akashi-park",
@@ -47,8 +47,8 @@
       "lng": 136.9792,
       "icon": "🛕",
       "cat": "temple",
-      "desc": "大浜てらまちのお寺。徳川家康の小さいころの名前「竹千代」を、このお寺の和尚さんが名づけたと伝わる。",
-      "src": "https://aichinow.pref.aichi.jp/events/detail/1233/"
+      "desc": "大浜てらまちのお寺。徳川家康公の幼名「竹千代」は、このお寺の和尚が名づけたとされる。",
+      "src": "https://www.hekinan-kanko.jp/highlight/detail/23/"
     },
     {
       "id": "hekinan-kaitokuji",
@@ -67,8 +67,8 @@
       "lng": 136.9806,
       "icon": "🍶",
       "cat": "sight",
-      "desc": "1772年創業の本みりんの老舗。昔ながらの作り方を守る工場と資料館を、予約すれば無料で見学できる。",
-      "src": "https://aichinow.pref.aichi.jp/spots/detail/2731/"
+      "desc": "安永元年（1772年）創業のみりんの蔵。「九重みりん時代館」では、みりん造りの道具や古文書を展示している。見学は予約がいる。",
+      "src": "https://www.hekinan-kanko.jp/highlight/detail/39/"
     },
     {
       "id": "hekinan-fujii-museum",
@@ -87,8 +87,8 @@
       "lng": 136.973888,
       "icon": "⛩️",
       "cat": "shrine",
-      "desc": "大浜の宮町にある神社で「下の宮」ともよばれる。お正月には初もうでの神社としても知られている。",
-      "src": "https://weathernews.jp/hatsumoude/area/aichi/23209/"
+      "desc": "大浜の宮町にある神社。加藤菊女がお百度を踏んだ神社として伝えられている。",
+      "src": "https://www.hekinan-kanko.jp/highlight/detail/5/"
     },
     {
       "id": "hekinan-aoi-park",

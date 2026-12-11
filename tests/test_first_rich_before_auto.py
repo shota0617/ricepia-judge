@@ -23,4 +23,5 @@ def test_gift_holds_other_pickups_while_its_card_is_shown():
 
 
 def test_gift_takes_only_its_own_card():
-    assert "if (gift ? c.file === take : (d2 <= COLLECT_R2 || c.file === take)) hits.push([d2, c]);" in JS
+    assert "if (gift && c.file !== take) continue;" in JS
+    assert "if (d2 <= COLLECT_R2 || c.file === take) hits.push([d2, c]);" in JS

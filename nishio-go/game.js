@@ -1629,9 +1629,15 @@ const ISLAND_SPOTS = new Set(['sakushima-nishi', 'sakushima-higashi', 'benten-sa
 const WEEK = '日月火水木金土';
 // 日付が決まっている年はその日付、ほかの年は「10月第3日曜日」のような文で案内する
 const evDate = (e, d = new Date()) => e.date && Number(e.date.slice(0, 4)) === d.getFullYear() ? e.date : '';
+// 過ぎた 年の ただし書き（「（2025年は7月26日）」「（2025年度は…）」）は 出さない（2026年12月に「2025年度」が 残って いた）。ことしの 分・年の 無い 文は そのまま
+const evWhenText = (w, d = new Date()) => String(w || '').replace(/（(\d{4})年(度?)は[^（）]*）/g, (m, y, nendo) => ((nendo ? d >= new Date(Number(y) + 1, 3, 1) : Number(y) < d.getFullYear()) ? '' : m));   // 年度の 注は つぎの 年の 3月 まで 生きて いる
+// まわりの まちの 行事（events.js の area）：西尾の 行事の あとに、まちの 名前を つけて 並べる（「西尾の おまつり」に 岡崎・安城・碧南が まざって 見えた）
+const EV_CITY = { okazaki: '岡崎', anjo: '安城', hekinan: '碧南', kota: '幸田', takahama: '高浜' };
+const evCity = e => (e && e.area && EV_CITY[e.area]) || '';
+function evListOrder(ev) { return [...ev.filter(x => !x.e.area), ...ev.filter(x => x.e.area)]; }
 function evWhen(e, d = new Date()) {
   const x = evDate(e, d);
-  if (!x) return e.when;
+  if (!x) return evWhenText(e.when, d);
   const t = new Date(x + 'T00:00:00');
   return `${t.getMonth() + 1}月${t.getDate()}日（${WEEK[t.getDay()]}）`;
 }
@@ -1728,7 +1734,7 @@ function factPool() {   // まちメモ：地区の豆知識・紹介文、注�
     if (a.summary) m.set(`a:${a.id}:s`, `${a.name}：${a.summary}`);
   }
   for (const s of spots) if (s.featured && s.desc) m.set(`s:${s.id}`, `${s.name}：${s.desc}`);
-  for (const e of EVENTS) if (e.desc) m.set(`e:${e.id}`, `${e.name}（${e.when}・${e.place}）：${e.desc}`);
+  for (const e of EVENTS) if (e.desc) m.set(`e:${e.id}`, `${evCity(e) ? '【' + evCity(e) + '】' : ''}${e.name}（${evWhenText(e.when)}・${e.place}）：${e.desc}`);
   for (const x of MEIBUTSU) x.facts.forEach((f, i) => m.set(`m:${x.id}:${i}`, `${x.icon} ${x.name}：${f}`));
   for (const x of SHIZEN) x.facts.forEach((f, i) => m.set(`z:${x.id}:${i}`, `${x.icon} ${x.name}：${f}`));
   for (const x of KOME) x.facts.forEach((f, i) => m.set(`k:${x.id}:${i}`, `${x.icon} ${x.name}：${f}`));
@@ -3583,10 +3589,11 @@ function renderLog() {
   }).join('') + (simple()
     ? `<li class="${day.bonus ? 'done' : ''}"><span class="ico">${ART32(day.bonus ? 'stat-medal' : 'quest', '3つぜんぶ達成')}</span><span class="main"><b>3つぜんぶ達成</b></span><span class="num">${PIA('coin', 'ポイント')}+${CFG.pts.questAll}</span></li>`
     : `<li class="${day.bonus ? 'done' : ''}"><span class="ico">${day.bonus ? '🏆' : '🎯'}</span><span class="main"><b>3つぜんぶ達成</b><small>${day.bonus ? '達成！あしたも新しいクエストが出ます' : 'あしたは別のクエストになります'}</small></span><span class="num">+${CFG.pts.questAll}</span></li>`);
-  const ev = upcomingEvents();
-  $('eventList').innerHTML = ev.length ? ev.map(({ e, when, next }) => {
+  const ev = evListOrder(upcomingEvents());
+  $('eventList').innerHTML = ev.length ? ev.map(({ e, when, next }, i) => {
     const s = e.spot && spots.find(x => x.id === evSpotId(e));
-    return `<li class="${next ? 'next' : ''}"><span class="ico">${simple() ? (s && spotThumb(s)) || ART32('calendar', '') : next ? '🗓️' : '📅'}</span><span class="main"><b>${esc(e.name)}</b>
+    const head = e.area && !(i && ev[i - 1].e.area) ? '<li class="empty ev-near">まわりの まちの 行事</li>' : '';   // 西尾の 行事と 分ける 見出し（1回 だけ）
+    return `${head}<li class="${next ? 'next' : ''}"><span class="ico">${simple() ? (s && spotThumb(s)) || ART32('calendar', '') : next ? '🗓️' : '📅'}</span><span class="main"><b>${evCity(e) ? `【${esc(evCity(e))}】` : ''}${esc(e.name)}</b>
       <small>${esc(when)}${simple() ? '' : `・${esc(e.place)}`}</small></span>${s && demo ? `<button type="button" class="btn mini" data-move="${esc(s.id)}">行く</button>` : s && S.visits[s.id] ? '<span class="num">✓</span>' : ''}</li>`;
   }).join('') : '<li class="empty">今月と来月の行事はありません</li>';
   const facts = factPool();

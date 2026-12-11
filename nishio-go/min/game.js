@@ -1629,9 +1629,15 @@ const ISLAND_SPOTS = new Set(['sakushima-nishi', 'sakushima-higashi', 'benten-sa
 const WEEK = '日月火水木金土';
 
 const evDate = (e, d = new Date()) => e.date && Number(e.date.slice(0, 4)) === d.getFullYear() ? e.date : '';
+
+const evWhenText = (w, d = new Date()) => String(w || '').replace(/（(\d{4})年(度?)は[^（）]*）/g, (m, y, nendo) => ((nendo ? d >= new Date(Number(y) + 1, 3, 1) : Number(y) < d.getFullYear()) ? '' : m));
+
+const EV_CITY = { okazaki: '岡崎', anjo: '安城', hekinan: '碧南', kota: '幸田', takahama: '高浜' };
+const evCity = e => (e && e.area && EV_CITY[e.area]) || '';
+function evListOrder(ev) { return [...ev.filter(x => !x.e.area), ...ev.filter(x => x.e.area)]; }
 function evWhen(e, d = new Date()) {
   const x = evDate(e, d);
-  if (!x) return e.when;
+  if (!x) return evWhenText(e.when, d);
   const t = new Date(x + 'T00:00:00');
   return `${t.getMonth() + 1}月${t.getDate()}日（${WEEK[t.getDay()]}）`;
 }
@@ -1728,7 +1734,7 @@ function factPool() {
     if (a.summary) m.set(`a:${a.id}:s`, `${a.name}：${a.summary}`);
   }
   for (const s of spots) if (s.featured && s.desc) m.set(`s:${s.id}`, `${s.name}：${s.desc}`);
-  for (const e of EVENTS) if (e.desc) m.set(`e:${e.id}`, `${e.name}（${e.when}・${e.place}）：${e.desc}`);
+  for (const e of EVENTS) if (e.desc) m.set(`e:${e.id}`, `${evCity(e) ? '【' + evCity(e) + '】' : ''}${e.name}（${evWhenText(e.when)}・${e.place}）：${e.desc}`);
   for (const x of MEIBUTSU) x.facts.forEach((f, i) => m.set(`m:${x.id}:${i}`, `${x.icon} ${x.name}：${f}`));
   for (const x of SHIZEN) x.facts.forEach((f, i) => m.set(`z:${x.id}:${i}`, `${x.icon} ${x.name}：${f}`));
   for (const x of KOME) x.facts.forEach((f, i) => m.set(`k:${x.id}:${i}`, `${x.icon} ${x.name}：${f}`));
@@ -3583,10 +3589,11 @@ function renderLog() {
   }).join('') + (simple()
     ? `<li class="${day.bonus ? 'done' : ''}"><span class="ico">${ART32(day.bonus ? 'stat-medal' : 'quest', '3つぜんぶ達成')}</span><span class="main"><b>3つぜんぶ達成</b></span><span class="num">${PIA('coin', 'ポイント')}+${CFG.pts.questAll}</span></li>`
     : `<li class="${day.bonus ? 'done' : ''}"><span class="ico">${day.bonus ? '🏆' : '🎯'}</span><span class="main"><b>3つぜんぶ達成</b><small>${day.bonus ? '達成！あしたも新しいクエストが出ます' : 'あしたは別のクエストになります'}</small></span><span class="num">+${CFG.pts.questAll}</span></li>`);
-  const ev = upcomingEvents();
-  $('eventList').innerHTML = ev.length ? ev.map(({ e, when, next }) => {
+  const ev = evListOrder(upcomingEvents());
+  $('eventList').innerHTML = ev.length ? ev.map(({ e, when, next }, i) => {
     const s = e.spot && spots.find(x => x.id === evSpotId(e));
-    return `<li class="${next ? 'next' : ''}"><span class="ico">${simple() ? (s && spotThumb(s)) || ART32('calendar', '') : next ? '🗓️' : '📅'}</span><span class="main"><b>${esc(e.name)}</b>
+    const head = e.area && !(i && ev[i - 1].e.area) ? '<li class="empty ev-near">まわりの まちの 行事</li>' : '';
+    return `${head}<li class="${next ? 'next' : ''}"><span class="ico">${simple() ? (s && spotThumb(s)) || ART32('calendar', '') : next ? '🗓️' : '📅'}</span><span class="main"><b>${evCity(e) ? `【${esc(evCity(e))}】` : ''}${esc(e.name)}</b>
       <small>${esc(when)}${simple() ? '' : `・${esc(e.place)}`}</small></span>${s && demo ? `<button type="button" class="btn mini" data-move="${esc(s.id)}">行く</button>` : s && S.visits[s.id] ? '<span class="num">✓</span>' : ''}</li>`;
   }).join('') : '<li class="empty">今月と来月の行事はありません</li>';
   const facts = factPool();

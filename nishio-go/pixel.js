@@ -11876,6 +11876,11 @@ cv.addEventListener('click', e => {
   const cardTap = !!(window.nsgCardCover && window.nsgCardCover(e.clientX, e.clientY));
   const h = fieldHit(x, y);
   if (h && !cardTap) {
+    // まちの 版（碧南・岡崎・安城）：名所で ない 建物（お店・学校 など）の タップ では 窓を 開かない。名前を 小さく 知らせて、そこへ 歩く。
+    //   「主要な建物です（チェックインはできません）」の 窓が 開き、とじる まで お米が 動かなかった（安城：12回の タップで 2回・同じ 建物を 押しつづけると ずっと 動かない。2026-12-11 の 通し遊び）
+    const poiWalk = !!(h.poi && !h.spot && !h.npc && !h.rival && window.NSG_EDITION && window.NSG_EDITION.id);
+    if (poiWalk) { const lab = String(h.poi[3] || POI_LABEL[h.poi[2]] || '').slice(0, 24); if (lab) G.toast(lab); }
+    else {
     if (h.npc) openNpc(h.npc, true);
     if (h.npc) {
       // 2026-12-10 の 検証：遠い ゴールの 人を タップ しても 何も 起きなかった（7回）。ゴールの 人 なら、道すじの おわりの マスへ 歩く（着けば 話せる）
@@ -11885,6 +11890,7 @@ cv.addEventListener('click', e => {
     else if (h.rival) rivalTalk();
     else { $('pxInfoBody').innerHTML = h.spot ? G.popupHtml(h.spot) : poiHtml(h.poi); $('pxInfo').hidden = false; }
     return;
+    }
   }
   // サイクル232（名所の 窓 で 迷わない）：窓を 開いた まま 窓の 外の 地図を タップ すると、お米は 歩くのに 窓は 開いた まま（12秒 以上）で、手本の 指も 出なかった。
   // 何も ない 所の タップでは、窓の まわりを タップ した ときと 同じ 形で 窓を とじてから（下の #pxInfo の click）、これまでどおり 歩く。名所・人・当店の 札の タップは その 窓に かわる（上で return）

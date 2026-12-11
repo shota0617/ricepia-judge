@@ -47,12 +47,16 @@
     if (/抹茶|茶園|茶畑|てん茶|碾茶|茶摘/.test(n)) return 'matcha';
     if (/神社|八幡|天満宮|稲荷|神宮|大社|祇園/.test(n)) return 'jinja';
     if (/寺|観音|仏|堂|教会|チャーチ|礼拝/.test(n)) return 'jinja';
+    if ((/院(?:$|[（(・\s　])/.test(n) || /寺院/.test(n)) && !/病院|医院|美容院|整骨院|接骨院|鍼灸院|治療院|学院|産院|書院|地理院/.test(n)) return 'jinja';   // 龍海院・宝珠院 など（お寺）。「海」の 1字で 海に 入って いた（岡崎の 海 23枚の うち 15枚）
     if (/駅|停車場/.test(n)) return 'station';
-    if (/佐久島|海|港|海岸|ビーチ|干潟|漁港|さかな村|水産|船|灯台|島/.test(n)) return 'sea';
+    if (/佐久島|海|港|海岸|ビーチ|干潟|漁港|さかな村|水産|船|灯台|島/.test(n.replace(/東海道|東海/g, ''))) return 'sea';   // 「東海道」の「海」は 海では ない（岡崎の 版画 8枚）
     if (category === '食べ物' || /うなぎ|えびせん|味噌|もち|餅|菓子|せんべい|カツ|グルメ/.test(n)) return 'food';
     if (category === '店舗' || /店|カフェ|食堂|工房|市場|屋|館|文庫|資料館|美術館|博物館/.test(n)) return 'shop';
     return 'machi';
   }
+
+  // 写真の 元の ファイル名（「Keep tower of Okazaki Castle.jpg」など）は カードの 文に 出さない（まちの 版で「まめちしき」「ひとこと」に 英語の ファイル名が 出て いた）
+  const noFileName = s => { const t = String(s == null ? '' : s).trim(); return /\.(jpe?g|png|gif|tiff?|webp|svg)$/i.test(t) ? '' : t; };
 
   /* ===== 名前の ならし方（純粋関数） ===== */
   const norm = s => String(s == null ? '' : s).replace(/[\s　]+/g, '').replace(/ヶ/g, 'ケ').replace(/ヵ/g, 'カ');
@@ -159,7 +163,7 @@
         air: aerial || fromAir(it) || TODAY_SKIP.has(file),
         major: isMajor({ file, name, subject: it.subject || '', caption: it.caption || '', category: it.category || '', aerial, license: it.license || '', place: spot && !aerial ? spot.name : '' }),
         lat: pin ? pin.lat : null, lng: pin ? pin.lng : null, placed: !!pin,
-        theme, subject: it.subject || '', caption: it.caption || '', category: it.category || '',
+        theme, subject: noFileName(it.subject), caption: noFileName(it.caption), category: it.category || '',
         license: it.license || '', artist: it.artist || '', source: it.source || '',
         desc: spot ? (spot.desc || '') : '', area: spot ? (AREA_LABEL[spot.area] || '') : '',
         url: spot ? (spot.url || '') : '',
@@ -1139,8 +1143,16 @@
     let giftAt = 0;   // はじめての リッチカードを わたした 時刻。札が 出て いる 間（SHOW_MS）は、足もとの ふつうの カードを ひとりでに 取らない（リッチカードの 上に かぶさって いた）
     const giftQuiet = () => !!giftAt && performance.now() - giftAt < SHOW_MS;
     const GIFT_IDLE = 5000;   // まちの 版：さわらずに ながめて いる 人にも、5秒で わたす（前は 始まりの 場所の ふつうの カードを すぐ 取って いた）
+    // まちの 版：ひとりでに 取る のは、前の 札が 消えて から 少し あけて（PACE_MS）。歩きだして 3秒で 8枚（札が 3回 つづけて）出て、遊ぶ 前に 画面が ふさがって いた（岡崎。2026-12-11 の 通し遊び）。
+    //   タップで 取る・行き先の カード（take）は 待たせない。1回に 取る 枚数（COLLECT_MAX）は 変えない
+    let paceAt = 0;
+    let pacedTouch = false;
+    let paceHeld = false;   // 待ちの 間で 取らずに 返った（さわった 場所の 記録を もどす ため）
+    const PACE_MS = SHOW_MS + 1500;
+    const paceQuiet = () => !!ED.id && !!paceAt && performance.now() - paceAt < PACE_MS;
     function collect(P, take, gift) {   // take：行き先に 着いた とき に 取る カード（お米が 円の 中に 入って いなくても 取る）
       const roll = P.roll;
+      if ((!take || pacedTouch) && paceQuiet()) { paceHeld = true; return; }   // pacedTouch：お米が さわって 取る（ひとりでに 取る のと 同じく 待つ）
       const first = f => f === take || !!(today && today.files.includes(f));   // きょうの カード・行き先の カードは いつも 取れる
       if (held && Math.hypot(roll.x - held.x, roll.y - held.y) > COLLECT_LEAVE) held = null;   // はなれたら、のこした カードも また 取れる
       let hits = [];
@@ -1150,7 +1162,8 @@
         const dx = c.tile.x + c.dx - roll.x, dy = c.tile.y + c.dy - roll.y;
         let d2 = dx * dx + dy * dy;
         if (c.sp) d2 = Math.min(d2, (c.tile.x - roll.x) ** 2 + (c.tile.y - roll.y) ** 2);   // 広げた カードは、もとの 1点 でも 取れる
-        if (gift ? c.file === take : (d2 <= COLLECT_R2 || c.file === take)) hits.push([d2, c]);   // はじめての リッチカード（gift）は その 1枚 だけ（足もとの ふつうの カードを まぜない）
+        if (gift && c.file !== take) continue;   // はじめての リッチカード（gift）は その 1枚 だけ（足もとの ふつうの カードを まぜない）
+        if (d2 <= COLLECT_R2 || c.file === take) hits.push([d2, c]);
       }
       if (!hits.length) return;
       const all = hits;
@@ -1162,6 +1175,7 @@
       if (!certReady) { certReady = true; cert = Math.max(cert, certOf(placeGotNow()).step); }
       const n0 = placeGotNow(), dayNow = jstDay(), ek0 = EKI.length ? ekiView(cards, [...gotSet]) : null;
       for (const [, c] of hits) { gotSet.add(c.file); when[c.file] = dayNow; }
+      paceAt = performance.now();
       const stepUp = certCrossed(n0, placeGotNow());
       if (stepUp > cert) { cert = stepUp; setTimeout(() => certShow(stepUp), DONE_DELAY + 80); }
       if (EKI.length) { const ek1 = ekiView(cards, [...gotSet]); for (const id of ekiCrossed(ek0, ek1)) setTimeout(() => ekiShow(id), DONE_DELAY + 160); }   // 駅の 制覇（この 回で そろった 駅 だけ）   // きょうの おさんぽ おわり の 札（DONE_DELAY）と 重なる ときは、その 札が 閉じて から
@@ -1297,7 +1311,11 @@
         if (tapFile) { const f = tapFile; tapFile = ''; if (!gotSet.has(f)) collect(P, f); }   // タップした カードを 取る
         // さわったら すぐ 取る：大きく 出て いる カード、または 小さな 印に お米が かさなった とき
         const touchFile = spotBox && spot && !spot.hidden && spotFile && !gotSet.has(spotFile) && touching(spotBox, roll.x, roll.y) ? spotFile : touchHit;
+        pacedTouch = true;   // 下の 1行で 取る カードは お米が さわった もの
+        const touchAt0 = touchAt; paceHeld = false;
         if (touchFile && gotSet.size && !giftQuiet() && (!touchAt || Math.hypot(roll.x - touchAt.x, roll.y - touchAt.y) >= TOUCH_STEP)) { touchAt = { x: roll.x, y: roll.y }; collect(P, touchFile); }   // gotSet.size：1枚も 無い 間は、始まりの 場所で 印に かさなって いる だけ では 取らない（はじめての 1枚は リッチカード）
+        pacedTouch = false;
+        if (paceHeld) touchAt = touchAt0;   // 待ちで 取れなかった ときは、さわった 場所を 記録しない（待ちが 明けたら 動かなくても 取れる）
       } catch (e) { ctx.globalAlpha = 1; /* 重ね描きで失敗しても ゲームは止めない */ }
     }
     requestAnimationFrame(frame);

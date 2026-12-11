@@ -1630,7 +1630,7 @@ const WEEK = '日月火水木金土';
 // 日付が決まっている年はその日付、ほかの年は「10月第3日曜日」のような文で案内する
 const evDate = (e, d = new Date()) => e.date && Number(e.date.slice(0, 4)) === d.getFullYear() ? e.date : '';
 // 過ぎた 年の ただし書き（「（2025年は7月26日）」「（2025年度は…）」）は 出さない（2026年12月に「2025年度」が 残って いた）。ことしの 分・年の 無い 文は そのまま
-const evWhenText = (w, d = new Date()) => String(w || '').replace(/（(\d{4})年度?は[^（）]*）/g, (m, y) => (Number(y) < d.getFullYear() ? '' : m));
+const evWhenText = (w, d = new Date()) => String(w || '').replace(/（(\d{4})年(度?)は[^（）]*）/g, (m, y, nendo) => ((nendo ? d >= new Date(Number(y) + 1, 3, 1) : Number(y) < d.getFullYear()) ? '' : m));   // 年度の 注は つぎの 年の 3月 まで 生きて いる
 // まわりの まちの 行事（events.js の area）：西尾の 行事の あとに、まちの 名前を つけて 並べる（「西尾の おまつり」に 岡崎・安城・碧南が まざって 見えた）
 const EV_CITY = { okazaki: '岡崎', anjo: '安城', hekinan: '碧南', kota: '幸田', takahama: '高浜' };
 const evCity = e => (e && e.area && EV_CITY[e.area]) || '';
@@ -1734,7 +1734,7 @@ function factPool() {   // まちメモ：地区の豆知識・紹介文、注�
     if (a.summary) m.set(`a:${a.id}:s`, `${a.name}：${a.summary}`);
   }
   for (const s of spots) if (s.featured && s.desc) m.set(`s:${s.id}`, `${s.name}：${s.desc}`);
-  for (const e of EVENTS) if (e.desc) m.set(`e:${e.id}`, `${e.name}（${e.when}・${e.place}）：${e.desc}`);
+  for (const e of EVENTS) if (e.desc) m.set(`e:${e.id}`, `${evCity(e) ? '【' + evCity(e) + '】' : ''}${e.name}（${evWhenText(e.when)}・${e.place}）：${e.desc}`);
   for (const x of MEIBUTSU) x.facts.forEach((f, i) => m.set(`m:${x.id}:${i}`, `${x.icon} ${x.name}：${f}`));
   for (const x of SHIZEN) x.facts.forEach((f, i) => m.set(`z:${x.id}:${i}`, `${x.icon} ${x.name}：${f}`));
   for (const x of KOME) x.facts.forEach((f, i) => m.set(`k:${x.id}:${i}`, `${x.icon} ${x.name}：${f}`));

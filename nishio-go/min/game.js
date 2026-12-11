@@ -1630,7 +1630,7 @@ const WEEK = '日月火水木金土';
 
 const evDate = (e, d = new Date()) => e.date && Number(e.date.slice(0, 4)) === d.getFullYear() ? e.date : '';
 
-const evWhenText = (w, d = new Date()) => String(w || '').replace(/（(\d{4})年度?は[^（）]*）/g, (m, y) => (Number(y) < d.getFullYear() ? '' : m));
+const evWhenText = (w, d = new Date()) => String(w || '').replace(/（(\d{4})年(度?)は[^（）]*）/g, (m, y, nendo) => ((nendo ? d >= new Date(Number(y) + 1, 3, 1) : Number(y) < d.getFullYear()) ? '' : m));
 
 const EV_CITY = { okazaki: '岡崎', anjo: '安城', hekinan: '碧南', kota: '幸田', takahama: '高浜' };
 const evCity = e => (e && e.area && EV_CITY[e.area]) || '';
@@ -1734,7 +1734,7 @@ function factPool() {
     if (a.summary) m.set(`a:${a.id}:s`, `${a.name}：${a.summary}`);
   }
   for (const s of spots) if (s.featured && s.desc) m.set(`s:${s.id}`, `${s.name}：${s.desc}`);
-  for (const e of EVENTS) if (e.desc) m.set(`e:${e.id}`, `${e.name}（${e.when}・${e.place}）：${e.desc}`);
+  for (const e of EVENTS) if (e.desc) m.set(`e:${e.id}`, `${evCity(e) ? '【' + evCity(e) + '】' : ''}${e.name}（${evWhenText(e.when)}・${e.place}）：${e.desc}`);
   for (const x of MEIBUTSU) x.facts.forEach((f, i) => m.set(`m:${x.id}:${i}`, `${x.icon} ${x.name}：${f}`));
   for (const x of SHIZEN) x.facts.forEach((f, i) => m.set(`z:${x.id}:${i}`, `${x.icon} ${x.name}：${f}`));
   for (const x of KOME) x.facts.forEach((f, i) => m.set(`k:${x.id}:${i}`, `${x.icon} ${x.name}：${f}`));

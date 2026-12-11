@@ -47,7 +47,7 @@
     if (/抹茶|茶園|茶畑|てん茶|碾茶|茶摘/.test(n)) return 'matcha';
     if (/神社|八幡|天満宮|稲荷|神宮|大社|祇園/.test(n)) return 'jinja';
     if (/寺|観音|仏|堂|教会|チャーチ|礼拝/.test(n)) return 'jinja';
-    if (/院/.test(n) && !/病院|医院|美容院/.test(n)) return 'jinja';   // 龍海院・宝珠院 など（お寺）。「海」の 1字で 海に 入って いた（岡崎の 海 23枚の うち 15枚）
+    if ((/院(?:$|[（(・\s　])/.test(n) || /寺院/.test(n)) && !/病院|医院|美容院|整骨院|接骨院|鍼灸院|治療院|学院|産院|書院|地理院/.test(n)) return 'jinja';   // 龍海院・宝珠院 など（お寺）。「海」の 1字で 海に 入って いた（岡崎の 海 23枚の うち 15枚）
     if (/駅|停車場/.test(n)) return 'station';
     if (/佐久島|海|港|海岸|ビーチ|干潟|漁港|さかな村|水産|船|灯台|島/.test(n.replace(/東海道|東海/g, ''))) return 'sea';   // 「東海道」の「海」は 海では ない（岡崎の 版画 8枚）
     if (category === '食べ物' || /うなぎ|えびせん|味噌|もち|餅|菓子|せんべい|カツ|グルメ/.test(n)) return 'food';
@@ -1147,11 +1147,12 @@
     //   タップで 取る・行き先の カード（take）は 待たせない。1回に 取る 枚数（COLLECT_MAX）は 変えない
     let paceAt = 0;
     let pacedTouch = false;
+    let paceHeld = false;   // 待ちの 間で 取らずに 返った（さわった 場所の 記録を もどす ため）
     const PACE_MS = SHOW_MS + 1500;
     const paceQuiet = () => !!ED.id && !!paceAt && performance.now() - paceAt < PACE_MS;
     function collect(P, take, gift) {   // take：行き先に 着いた とき に 取る カード（お米が 円の 中に 入って いなくても 取る）
       const roll = P.roll;
-      if ((!take || pacedTouch) && paceQuiet()) return;   // pacedTouch：お米が さわって 取る（ひとりでに 取る のと 同じく 待つ）
+      if ((!take || pacedTouch) && paceQuiet()) { paceHeld = true; return; }   // pacedTouch：お米が さわって 取る（ひとりでに 取る のと 同じく 待つ）
       const first = f => f === take || !!(today && today.files.includes(f));   // きょうの カード・行き先の カードは いつも 取れる
       if (held && Math.hypot(roll.x - held.x, roll.y - held.y) > COLLECT_LEAVE) held = null;   // はなれたら、のこした カードも また 取れる
       let hits = [];
@@ -1311,8 +1312,10 @@
         // さわったら すぐ 取る：大きく 出て いる カード、または 小さな 印に お米が かさなった とき
         const touchFile = spotBox && spot && !spot.hidden && spotFile && !gotSet.has(spotFile) && touching(spotBox, roll.x, roll.y) ? spotFile : touchHit;
         pacedTouch = true;   // 下の 1行で 取る カードは お米が さわった もの
+        const touchAt0 = touchAt; paceHeld = false;
         if (touchFile && gotSet.size && !giftQuiet() && (!touchAt || Math.hypot(roll.x - touchAt.x, roll.y - touchAt.y) >= TOUCH_STEP)) { touchAt = { x: roll.x, y: roll.y }; collect(P, touchFile); }   // gotSet.size：1枚も 無い 間は、始まりの 場所で 印に かさなって いる だけ では 取らない（はじめての 1枚は リッチカード）
         pacedTouch = false;
+        if (paceHeld) touchAt = touchAt0;   // 待ちで 取れなかった ときは、さわった 場所を 記録しない（待ちが 明けたら 動かなくても 取れる）
       } catch (e) { ctx.globalAlpha = 1; /* 重ね描きで失敗しても ゲームは止めない */ }
     }
     requestAnimationFrame(frame);

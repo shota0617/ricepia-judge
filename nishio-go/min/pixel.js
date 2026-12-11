@@ -11879,7 +11879,7 @@ cv.addEventListener('click', e => {
 
 
     const poiWalk = !!(h.poi && !h.spot && !h.npc && !h.rival && window.NSG_EDITION && window.NSG_EDITION.id);
-    if (poiWalk) G.toast(String(h.poi[3] || POI_LABEL[h.poi[2]] || '').slice(0, 24));
+    if (poiWalk) { const lab = String(h.poi[3] || POI_LABEL[h.poi[2]] || '').slice(0, 24); if (lab) G.toast(lab); }
     else {
     if (h.npc) openNpc(h.npc, true);
     if (h.npc) {

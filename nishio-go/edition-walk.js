@@ -42,7 +42,8 @@ window.nsgEditionWalk = (() => {
   // 行き先の 表（指摘 28・6・19）：まだの 名所を 近い 順に、めぐった 名所は ✓ を つけて 下へ。名前の うしろに いまの 場所からの 距離
   function distText(m) {
     if (!Number.isFinite(m)) return '';
-    return m < 1000 ? Math.max(10, Math.round(m / 10) * 10) + 'm' : (Math.round(m / 100) / 10) + 'km';
+    const r = Math.max(10, Math.round(m / 10) * 10);   // 先に 丸めて から 単位を えらぶ（997m が「1000m」に ならない）
+    return r < 1000 ? r + 'm' : (Math.round(m / 100) / 10) + 'km';
   }
   function goalLabel(name, m, visited) {
     const d = distText(m);

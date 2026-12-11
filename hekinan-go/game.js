@@ -83,7 +83,7 @@
     moveTo(lat, lng) {
       if (!inPlay(lat, lng)) return;
       position = { lat, lng };
-      if (WALK && Date.now() - posSavedAt > WALK.POS_GAP) { posSavedAt = Date.now(); saveWalk(); }
+      if (WALK && spots.length && Date.now() - posSavedAt > WALK.POS_GAP) { posSavedAt = Date.now(); saveWalk(); }   // spots.length：名所が 来る 前は 残さない（前の 記録を 空で 上書き しない）
     },
     toast(message, ms = 2500) {
       clearTimeout(toastTimer);
@@ -161,8 +161,16 @@
 
   destination.addEventListener('change', () => selectGoal(destination.value));
   // 行き先の 表を 近い 順に 並べ直す（開く 前・着いた あと）。あそびかた に カードの 行と ほかの まちへの 入口を 足す
-  const listGoals = () => { if (WALK && WALK.sortGoals) WALK.sortGoals(destination, spots, position, dist, state.visits); };
+  // 表を 開いて いる 間（えらぶ 所に 的が ある 間）は 並べ直さない。閉じた とき・つぎに 開く 前に 直す
+  let goalsStale = false;
+  const listGoals = ev => {
+    if (!WALK || !WALK.sortGoals) return;
+    if (!ev && document.activeElement === destination) { goalsStale = true; return; }
+    goalsStale = false;
+    WALK.sortGoals(destination, spots, position, dist, state.visits);
+  };
   for (const ev of ['pointerdown', 'focus']) destination.addEventListener(ev, listGoals);
+  destination.addEventListener('blur', ev => { if (goalsStale) listGoals(ev); });
   if (WALK && WALK.howtoExtras) WALK.howtoExtras(document, 'hekinan', '写真の しるしに ふれると ご当地カードが もらえるでね。🃏 で 見りん', 'ほかの まちも あるでね');
   destination.disabled = true;
   // 安城版と同じ静かな再試行（2026-12-10 第2周 H2-6）：1回失敗した・応答が来ないだけで
@@ -205,7 +213,7 @@
         if (WALK) {   // 前の つづき から。はじめて なら、出発点から 少し はなれた いちばん 近い 名所へ（出発点と 同じ 名所だと 何も しないで 着いて いた）
           const back = WALK.restore(saved0, spots, inPlay);
           Object.assign(state.visits, back.visits);
-          selectGoal(back.guide || WALK.firstGoal(spots, position, dist, state.visits) || 'f-hekinan-station');
+          selectGoal(back.guide || WALK.firstGoal(spots, position, dist, state.visits) || (Object.keys(state.visits).length ? '' : 'f-hekinan-station'));   // ぜんぶ めぐった 人は「ぜんぶ まわった」の まま
         } else selectGoal('f-hekinan-station');
         listGoals();
       })

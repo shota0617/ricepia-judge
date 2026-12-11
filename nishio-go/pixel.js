@@ -11879,7 +11879,7 @@ cv.addEventListener('click', e => {
     // まちの 版（碧南・岡崎・安城）：名所で ない 建物（お店・学校 など）の タップ では 窓を 開かない。名前を 小さく 知らせて、そこへ 歩く。
     //   「主要な建物です（チェックインはできません）」の 窓が 開き、とじる まで お米が 動かなかった（安城：12回の タップで 2回・同じ 建物を 押しつづけると ずっと 動かない。2026-12-11 の 通し遊び）
     const poiWalk = !!(h.poi && !h.spot && !h.npc && !h.rival && window.NSG_EDITION && window.NSG_EDITION.id);
-    if (poiWalk) G.toast(String(h.poi[3] || POI_LABEL[h.poi[2]] || '').slice(0, 24));
+    if (poiWalk) { const lab = String(h.poi[3] || POI_LABEL[h.poi[2]] || '').slice(0, 24); if (lab) G.toast(lab); }
     else {
     if (h.npc) openNpc(h.npc, true);
     if (h.npc) {

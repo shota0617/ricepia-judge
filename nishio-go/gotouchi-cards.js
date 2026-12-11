@@ -1610,7 +1610,12 @@
   window.nishioGotouchiCards.premiumOf = premiumOf;
   function photoHTML(c) {
     const base = c.file.replace(/\.[^.]+$/, '');
-    if (ED.id && premiumOf(c)) return `<div class="gc-photo gc-prem"><img alt="" src="${esc(premiumSrc(c))}" onerror="this.onerror=null;this.src='${esc(ED.dir)}photodots/${esc(encodeURIComponent(c.file))}'"/><span class="gc-prem-tag">PREMIUM</span></div>`;
+    if (ED.id && premiumOf(c)) {
+      const full = esc(ED.dir) + 'photodots/' + esc(encodeURIComponent(c.file)), sm = esc(ED.dir) + 'photodots-s/' + esc(encodeURIComponent(base)) + '.webp';
+      // リッチカードの 絵が 読めない とき：小さい 絵の ある 版は 小さい 絵 → もとの 絵。無い 版は もとの 絵
+      const err = edSmall() ? `this.onerror=function(){this.onerror=null;this.src='${full}'};this.src='${sm}'` : `this.onerror=null;this.src='${full}'`;
+      return `<div class="gc-photo gc-prem"><img alt="" src="${esc(premiumSrc(c))}" onerror="${err}"/><span class="gc-prem-tag">PREMIUM</span></div>`;
+    }
     if (!premiumOf(c)) return `<div class="gc-photo"><img alt="" src="nishio-go/photodots-s/${esc(base)}.webp" onerror="this.onerror=null;this.src='nishio-go/photodots/${esc(c.file)}'"/></div>`;
     return `<div class="gc-photo gc-prem"><img alt="" src="${esc(premiumSrc(c))}" onerror="this.onerror=function(){this.onerror=null;this.src='nishio-go/photodots/${esc(c.file)}'};this.src='nishio-go/photodots-s/${esc(base)}.webp'"/><span class="gc-prem-tag">PREMIUM</span></div>`;
   }
@@ -1644,7 +1649,7 @@
       const furi = furiganaOf(c.disp);
       const fallback = edSmall() ? ED.dir + 'photodots-s/' + encodeURIComponent(String(c.file).replace(/\.[^.]+$/, '')) + '.webp' : ED.dir + 'photodots/' + encodeURIComponent(c.file);
       return `<span class="${look} gr-front"><span class="gr-top"><span>${esc(ED.city)}</span><span class="gr-code">${esc(feat ? feat[0] : theme.code)}</span></span>
-        <span class="gr-picture"><img alt="" src="${esc(premiumSrc(c))}" data-fallback="${esc(fallback)}" onerror="if(this.dataset.fallback){const s=this.dataset.fallback;delete this.dataset.fallback;this.src=s}else{this.hidden=true}"><span class="gr-title">${furi ? '<small>' + esc(furi) + '</small>' : ''}<strong>${esc(c.disp)}</strong></span></span>
+        <span class="gr-picture"><img alt="" src="${esc(premiumSrc(c))}" data-fallback="${esc(fallback)}"${edSmall() ? ' data-fallback2="' + esc(ED.dir + 'photodots/' + encodeURIComponent(c.file)) + '"' : ''} onerror="if(this.dataset.fallback){const s=this.dataset.fallback;delete this.dataset.fallback;this.src=s}else if(this.dataset.fallback2){const s=this.dataset.fallback2;delete this.dataset.fallback2;this.src=s}else{this.hidden=true}"><span class="gr-title">${furi ? '<small>' + esc(furi) + '</small>' : ''}<strong>${esc(c.disp)}</strong></span></span>
         <span class="gr-bottom"><span>SANPO GO / ご当地カード</span><span>${esc(c.noLabel)}</span></span></span>`;
     }
     const fields = cardBackFields(c, when[c.file]).filter(([k]) => k === '所在地' || k === 'テーマ' || k === 'あつめた日');

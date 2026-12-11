@@ -108,3 +108,20 @@ console.log(JSON.stringify({ small: run(true), plain: run(false) }));
     assert got["small"]["first"] == ["okazaki-go/photodots-s/x_dot.webp"]
     assert got["small"]["after"] == ["okazaki-go/photodots-s/x_dot.webp", "okazaki-go/photodots/x_dot.png"] and got["small"]["cleared"]
     assert got["plain"]["first"] == ["okazaki-go/photodots/x_dot.png"] and got["plain"]["after"] == got["plain"]["first"]
+
+
+def test_rich_card_failure_goes_small_then_original():
+    # リッチカードの 絵が 読めない とき：小さい 絵 → もとの 絵 の 順（もとの 絵への 道を なくさない）
+    src = (ROOT / "nishio-go/gotouchi-cards.js").read_text(encoding="utf-8")
+    js = r"""
+const fs = require('fs'), vm = require('vm');
+const src = fs.readFileSync('nishio-go/gotouchi-cards.js', 'utf8');
+const a = src.indexOf('  function photoHTML(c) {'), b = src.indexOf('\n  }\n', a) + 5;
+const run = small => vm.runInNewContext(src.slice(a, b) + '\nphotoHTML({ file: "x_dot.png" })', { ED: { id: 'okazaki', dir: 'okazaki-go/' }, esc: s => String(s), premiumOf: () => true, premiumSrc: () => 'okazaki-go/premium/x.jpg', edSmall: () => small });
+console.log(JSON.stringify({ small: run(true), plain: run(false) }));
+"""
+    got = json.loads(subprocess.run(["node", "-e", js], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
+    assert ("onerror=\"this.onerror=function(){this.onerror=null;this.src='okazaki-go/photodots/x_dot.png'};"
+            "this.src='okazaki-go/photodots-s/x_dot.webp'\"") in got["small"]
+    assert "onerror=\"this.onerror=null;this.src='okazaki-go/photodots/x_dot.png'\"" in got["plain"] and "photodots-s" not in got["plain"]
+    assert "data-fallback2=" in src and "else if(this.dataset.fallback2)" in src

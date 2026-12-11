@@ -116,3 +116,14 @@ S = { v: 1, visits: {}, met: ['a'] }; save();
 console.log(JSON.stringify(S));
 """)
     assert r["met"] == ["a"]
+
+
+def test_save_keeps_this_tabs_coupon_object_when_nothing_newer_is_saved():
+    # 画面が 持って いる クーポンを 書きかえた あと（期限 など）、保存で 保存ずみの 古い 写しに すりかわらない
+    r = run("""
+const c = { id: 'c1', t: 1, used: 0, validMin: 10 };
+S = { v: 1, visits: {}, coupons: [c] }; save();
+c.validMin = 0.02; save();
+console.log(JSON.stringify({ same: S.coupons[0] === c, validMin: S.coupons[0].validMin }));
+""")
+    assert r == {"same": True, "validMin": 0.02}

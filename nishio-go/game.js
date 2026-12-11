@@ -161,7 +161,7 @@ function mergeById(a, b, field) {
   const m = new Map();
   for (const o of [...(a || []), ...(b || [])]) {
     const k = o && typeof o === 'object' ? o.id : o, p = m.get(k);
-    if (!m.has(k) || ((o && o[field]) || 0) > ((p && p[field]) || 0)) m.set(k, o);
+    if (!m.has(k) || ((o && o[field]) || 0) >= ((p && p[field]) || 0)) m.set(k, o);   // 同じ なら あと（いま 開いて いる タブの 物）を のこす：画面が 持って いる 物と 同じ 物の まま に する
   }
   return [...m.values()];
 }

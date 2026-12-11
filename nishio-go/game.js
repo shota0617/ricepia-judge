@@ -155,9 +155,17 @@ let demo = store.get('nsg_mode', 'real') === 'demo';
 if (!demo && store.get('nsg_started', false) && !store.get('nsg_keep_walk', false)) { demo = true; store.set('nsg_mode', 'demo'); }
 // 記録は版ごとに分ける（西尾市版は nsg_state_city など。お店の版で行った当店の記録や、当店への行き先を持ちこまない）
 const stateKey = () => (demo ? 'nsg_state_demo' : 'nsg_state') + (ED.shops ? '' : '_' + ED.id);
+// 保存の 合わせ（2026-12-11 の 朝の 版）で 2倍ずつ ふえた 記録を もとに もどす：同じ id の 袋・クーポンは あとの 1つ だけ のこす。さいきんの 行き先は 8つ まで
+function repairState(s) {
+  const last = a => { const seen = new Set(), out = []; for (let i = a.length - 1; i >= 0; i--) { const o = a[i], k = o && typeof o === 'object' ? o.id : o; if (!seen.has(k)) { seen.add(k); out.unshift(o); } } return out; };
+  if (Array.isArray(s.bags)) s.bags = last(s.bags).slice(0, 3);
+  if (Array.isArray(s.coupons)) s.coupons = last(s.coupons).slice(-50);
+  if (Array.isArray(s.guideDone)) s.guideDone = [...new Set(s.guideDone)].slice(0, 8);
+  return s;
+}
 function loadState() {
   const s = store.get(stateKey(), null);
-  return s && s.v === 1 ? Object.assign(freshState(), s) : freshState();
+  return s && s.v === 1 ? Object.assign(freshState(), repairState(s)) : freshState();
 }
 let S = loadState();
 let stepMove = false;   // いまの移動が、歩く地図の1歩か（pixel.js の moveTo(…, 'step')）
@@ -185,7 +193,9 @@ const save = () => {
         if (!merged[id] || (v && v.t || 0) >= (merged[id] && merged[id].t || 0)) merged[id] = v;
       }
       S.visits = merged;
-      for (const key of ['badges', 'coupons', 'facts', 'met', 'guideDone', 'komeSeen', 'dots', 'kira', 'bags']) {
+      // 合わせる のは 足す だけ の 配列 だけ。数を しぼる・入れかえる 配列（guideDone＝さいきんの 8つ・coupons＝50まで・komeSeen＝ひとまわりで もどす）を 合わせると、しぼった ぶんが もどって ふえつづける
+      // 中身が 物（{…}）の 配列（bags・coupons）も 合わせない：同じ 物か 見分けられず、保存の たびに 2倍に ふえて 固まった
+      for (const key of ['badges', 'facts', 'met', 'dots', 'kira']) {
         if (Array.isArray(saved[key]) || Array.isArray(S[key])) {
           S[key] = [...new Set([...(Array.isArray(saved[key]) ? saved[key] : []), ...(Array.isArray(S[key]) ? S[key] : [])])];
         }
@@ -3923,7 +3933,8 @@ $('reloadSpots').addEventListener('click', async e => {
 });
 $('resetBtn').addEventListener('click', () => {
   if (!confirm(`「${demo ? '操作して移動' : 'あるいて移動'}」のポイントと記録をすべて削除します。よろしいですか？`)) return;
-  S = freshState(); save(); renderHeader(); renderLog(); renderMarkers(); refreshNearby(); closeCoupon();
+  S = freshState(); store.del(stateKey());   // 保存ずみの 記録を 先に 消す（save は 保存ずみの 訪問・集めた ものを 合わせる ので、消さないと 消した 記録が もどる）
+  save(); renderHeader(); renderLog(); renderMarkers(); refreshNearby(); closeCoupon();
   store.del(posKey()); posSaved.off = true;   // サイクル238：おぼえた お米の 位置も 消す（次は スタートから。238b：この ページ の 間 は 書き直さない）
   if (window.nishioPixel && nishioPixel.trailClear) nishioPixel.trailClear();   // あしあと（別のかぎに保存）も消す
   toast('記録を削除しました');

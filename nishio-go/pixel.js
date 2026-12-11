@@ -10423,7 +10423,20 @@ function mzSnap(now) {
       seen.add(k);
       const ty = mzType(nx, ny);
       if (ty < 0) continue;
-      if (go(nx, ny)) { const ll = toLatLng(nx * MZ_K + 1.5, ny * MZ_K + 1.5); mzRt.snapT = performance.now(); G.moveTo(ll.lat, ll.lng); return; }
+      if (go(nx, ny)) { const ll = toLatLng(nx * MZ_K + 1.5, ny * MZ_K + 1.5);
+        // 名所の まわりは 吸着で 運ばない（2026-12-11 第3周の 直し）：吸着先が 行き先の
+        // 着いた あつかいの 範囲（近さ＋マス1つぶん34m、各市の game.js の ARRIVE_SLACK）に
+        // 入って いて、今いる 場所が その 外の ときは 動かさない。判定の 外（76m など）から
+        // 何も せずに 着いた ことに ならない ように する。ころがって 自分で 入る ぶんは
+        // 今まで どおり。道へ 出る だけの 吸着（範囲の 外どうし）は そのまま
+        try {
+          const gd = G.guide;
+          if (gd && gd.kind !== 'npc' && typeof gd.lat === 'number' && G.me && G.dist) {
+            const lim = (G.reachOf ? G.reachOf(gd) : 40) + 34;
+            if (G.dist(G.me, gd) > lim && G.dist(ll, gd) <= lim) return;
+          }
+        } catch (_) {}
+        mzRt.snapT = performance.now(); G.moveTo(ll.lat, ll.lng); return; }
       q.push([nx, ny]);
     }
   }

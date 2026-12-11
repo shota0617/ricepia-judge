@@ -44,6 +44,12 @@ body {
   font-size: 15px;
 }
 
+#spotsRetry {
+  grid-column: 1 / -1;
+  min-height: 44px;
+  font-size: 15px;
+}
+
 .hekinan-credit {
   position: fixed;
   inset: auto 0 0;

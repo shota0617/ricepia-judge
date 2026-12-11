@@ -93,3 +93,16 @@ body.px #sheet {
   border-color: var(--fuji-pale);
   box-shadow: 0 0 0 2px #bba6d4, 0 3px 8px rgba(0, 0, 0, .35);
 }
+
+/* ロゴが「あそびかた」の 下に かくれない ように、帯の のこりの 幅に 合わせて ちぢめる（指摘 #034） */
+.bar h1.brand {
+  flex: 1 1 0;
+  min-width: 0;
+  height: auto;
+  overflow: visible;
+}
+
+.bar h1.brand img {
+  max-width: 100%;
+  height: auto;
+}

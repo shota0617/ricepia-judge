@@ -43,11 +43,11 @@ const p = box.querySelector('.howto-about'), b = p.children.find(c => c.tag === 
 b.ev.click(); const t1 = b.textContent, k1 = s.getItem('anjo-go:nsg_noanalytics'); b.ev.click();
 const dead = W.setAnalyticsOff('anjo', null, true);
 console.log(JSON.stringify({ again, t0, t1, k1, k2: s.getItem('anjo-go:nsg_noanalytics'), nishioKey: W.noAnalyticsKey(''), dead,
-  links: p.children.filter(c => c.tag === 'a').map(a => a.href), beforeOk: box.children.indexOf(p) < box.children.indexOf(ok) }));""")
-    assert r['again'] is False and r['beforeOk'] is True
+  links: p.children.filter(c => c.tag === 'a').map(a => [a.href, a.target, a.className]), afterOk: box.children.indexOf(p) > box.children.indexOf(ok) }));""")
+    assert r['again'] is False and r['afterOk'] is True   # 「とじる」を 画面の 外へ 押し出さない
     assert r['t0'] == 'アクセス解析：オン' and r['t1'] == 'アクセス解析：オフ'
     assert r['k1'] == '1' and r['k2'] is None and r['nishioKey'] == 'nsg_noanalytics' and r['dead'] is False
-    assert r['links'] == ['https://ricepia.jp/?utm_source=go.ricepia.jp&utm_medium=game&utm_campaign=anjo-go', 'nishio-go/privacy.html']
+    assert r['links'] == [['https://ricepia.jp/', '_blank', 'shop-link'], ['nishio-go/privacy.html', '_blank', '']]   # UTM なし・別の タブ
 
 
 def test_footer_gets_one_privacy_link():
@@ -62,15 +62,16 @@ const again = W.clearCard(doc, 'hekinan', { total: 24 });
 const d = doc.getElementById('walkClear'); const as = d.all().filter(c => c.tag === 'a');
 const out = { first, again, role: d.attrs.role, n: d.querySelector('.walk-clear-n').textContent, hrefs: as.map(a => a.href), names: as.map(a => a.textContent),
   blank: as.filter(a => /^https:/.test(a.href)).every(a => a.target === '_blank' && a.rel === 'noopener') };
-d.all().find(c => c.tag === 'button').ev.click(); out.closed = !doc.getElementById('walkClear');
+let prevented = 0; d.ev.keydown({ key: 'Escape', preventDefault() { prevented++; } }); out.esc = !doc.getElementById('walkClear') && prevented === 1;
+W.clearCard(doc, 'hekinan', { total: 24 }); doc.getElementById('walkClear').all().find(c => c.tag === 'button').ev.click(); out.closed = !doc.getElementById('walkClear');
 console.log(JSON.stringify(out));""")
     assert r['first'] is True and r['again'] is False and r['role'] == 'dialog' and r['n'] == '24 / 24'
     assert r['names'] == ['X で ポスト', 'LINE で おくる', '西尾', '岡崎', '安城', 'つくった お米屋さん らいすぴあ']
     assert r['hrefs'][0].startswith('https://twitter.com/intent/tweet?text=') and 'go.ricepia.jp%2Fhekinan-go.html' in r['hrefs'][0]
     assert r['hrefs'][1].startswith('https://social-plugins.line.me/lineit/share?url=')
     assert r['hrefs'][2:5] == ['nishio-go.html', 'okazaki-go.html', 'anjo-go.html']
-    assert r['hrefs'][5].startswith('https://ricepia.jp/?utm_source=')
-    assert r['blank'] is True and r['closed'] is True
+    assert r['hrefs'][5] == 'https://ricepia.jp/'
+    assert r['blank'] is True and r['closed'] is True and r['esc'] is True
 
 
 def test_finished_list_shows_a_row_instead_of_blank():
@@ -88,9 +89,9 @@ console.log(JSON.stringify({ done, back: sel.children.map(o => o.value) }));""")
 def test_three_cities_use_the_new_pieces():
     for c in CITIES:
         js = (ROOT / f'{c}-go' / 'game.js').read_text(encoding='utf-8')
-        assert 'if (distEl) { status.appendChild?.(distEl.el); showDist(); }' in js, c
+        assert "document.querySelector?.('label[for=\"destination\"]')?.appendChild(distEl.el);" in js, c   # 案内の 文を 2行に しない
         assert 'if (distEl && Date.now() - distAt > 500) { distAt = Date.now(); showDist(); }' in js, c
-        assert f"if (first && doneN === spots.length && WALK && WALK.clearCard) WALK.clearCard(document, '{c}'," in js, c
+        assert 'WALK.clearCard(' in js and js.count('WALK.clearCard(') == 1 and "WALK.clearButton(document, status, '🎉 おいわいを 見る', () => WALK.clearCard(document, '" + c + "'," in js, c   # 押した とき だけ 開く
         assert f"WALK.aboutExtras(document, '{c}', store); WALK.footerPrivacy(document);" in js, c
         assert "readBtn.id = 'readGoal';" in js, c                       # 碧南にも 📖
         css = (ROOT / f'{c}-go' / 'style.css').read_text(encoding='utf-8')
@@ -101,3 +102,79 @@ def test_three_cities_use_the_new_pieces():
 def test_hekinan_idle_line_is_about_the_sea_not_paddies():
     src = (ROOT / 'hekinan-go' / 'lines.js').read_text(encoding='utf-8')
     assert 'たんぼの においが' not in src and "'しおの においが するだら'" in src
+
+
+VM = r"""
+const fs = require('fs'), vm = require('vm');
+const CITY = process.argv[1], LINES = process.argv[2];
+const flush = async () => { for (let i = 0; i < 10; i++) await new Promise(r => setImmediate(r)); };
+const made = [];
+class El {
+  constructor(tag) { this.tag = tag; this.children = []; this.textContent = ''; this.className = ''; this.disabled = false; this.hidden = false; this.ev = {}; this.attrs = {};
+    this.classList = { add() {}, remove() {}, toggle() {} }; made.push(this); }
+  appendChild(c) { this.children.push(c); return c; } setAttribute(k, v) { this.attrs[k] = v; } addEventListener(k, f) { this.ev[k] = f; }
+  get outerHTML() { return '<' + this.tag + '>' + (this.children.length ? this.children.map(c => c.outerHTML).join('') : this.textContent) + '</' + this.tag + '>'; }
+}
+const destination = new El('select'); destination.options = []; destination.value = ''; destination.add = function (o) { this.options.push(o); };
+let readBtn = null; destination.after = el => { readBtn = el; };
+const pxInfo = new El('div'); pxInfo.hidden = true; const pxInfoBody = new El('div');
+const status = new El('p'); let clearBtn = null; status.after = el => { if (el.id === 'walkClearOpen') clearBtn = el; };
+const els = { destination, walkStatus: status, toast: new El('div'), komeTalk: new El('p'), pxInfo, pxInfoBody };
+const mem = new Map();
+const win = { localStorage: { getItem: k => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, v), removeItem: k => mem.delete(k) },
+  NSG_EDITION: { center: [1, 1], region: { rings: [[[0, 0], [0, 10], [10, 10], [10, 0]]], bbox: {} } } };
+win[LINES] = { loading: 'LOADING', failed: 'FAILED', done: 'DONE', retry: 'RETRY', goal: n => 'GOAL ' + n, arrive: n => 'ARRIVE ' + n, idle: ['x'], howto: [], festival: () => '', festivalNow: () => '', festivalHere: () => '' };
+const SPOTS = { spots: [{ id: 's1', name: 'いち', lat: 1.002, lng: 1, desc: 'いちの 説明' }, { id: 's2', name: 'に', lat: 1.004, lng: 1 }] };
+const document = { title: 'T｜x', body: null, activeElement: null, getElementById: id => els[id] || null, querySelectorAll: () => [], querySelector: () => null, createElement: t => new El(t), createTextNode: t => ({ textContent: t }) };
+const ctx = vm.createContext({ window: win, console, URL, document, AbortController, Date, fetch: () => Promise.resolve({ ok: true, json: () => Promise.resolve(SPOTS) }),
+  Option: class { constructor(name, id) { this.textContent = name; this.value = id; } }, setInterval: () => 0, setTimeout: () => 0, clearTimeout: () => {} });
+vm.runInContext(fs.readFileSync('nishio-go/edition-walk.js', 'utf8'), ctx);
+const out = { before: readBtn ? null : 'no button yet' };
+vm.runInContext(fs.readFileSync(CITY + '-go/game.js', 'utf8'), ctx);
+out.disabledWhileLoading = readBtn && readBtn.disabled;
+(async () => {
+  await flush();
+  const G = win.nishioGo;
+  out.goal = G.guide && G.guide.id; out.disabledWithGoal = readBtn.disabled; out.clearHiddenAtStart = clearBtn && clearBtn.hidden;
+  readBtn.ev.click(); out.opened = pxInfo.hidden === false && /いちの 説明/.test(pxInfoBody.innerHTML || ''); pxInfo.hidden = true;
+  const dist = made.find(e => e.className === 'walk-dist'); out.dist0 = dist && dist.textContent;
+  for (const s of G.spots) { G.moveTo(s.lat, s.lng); if (G.guide && G.guide.id !== s.id) { destination.value = s.id; destination.ev.change(); } out['arrive_' + s.id] = G.checkinSpot(s.id); }
+  out.done = !G.guide; out.status = status.textContent; out.disabledWhenDone = readBtn.disabled; out.clearShownWhenDone = clearBtn && clearBtn.hidden === false;
+  out.noDialogByItself = !made.some(e => e.id === 'walkClear'); out.infoStillHidden = pxInfo.hidden; out.distDone = dist && dist.textContent;
+  console.log(JSON.stringify(out));
+})().catch(e => { console.error(e); process.exit(1); });
+"""
+
+
+def vm_city(city, lines):
+    out = subprocess.run(['node', '-e', VM, city, lines], cwd=ROOT, capture_output=True, text=True, timeout=30)
+    assert out.returncode == 0, out.stderr
+    return json.loads(out.stdout)
+
+
+def test_cities_read_button_and_celebration_behave():
+    for city, lines in (('hekinan', 'HEKINAN_LINES'), ('anjo', 'ANJO_LINES'), ('okazaki', 'OKAZAKI_LINES')):
+        r = vm_city(city, lines)
+        assert r['disabledWhileLoading'] is True, city           # 名所が 来る 前は 📖 を 押せない
+        assert r['goal'] and r['disabledWithGoal'] is False and r['opened'] is True, city
+        assert r['dist0'].startswith('あと '), city              # 残りの 距離が 出て いる
+        assert r['clearHiddenAtStart'] is True, city
+        assert r['arrive_f-s1'] is True and r['arrive_f-s2'] is True and r['done'] is True, city
+        assert r['disabledWhenDone'] is True, city               # ぜんぶ めぐった あとは 📖 を 押せない
+        assert r['clearShownWhenDone'] is True, city             # 「おいわいを 見る」が 出る
+        assert r['noDialogByItself'] is True and r['infoStillHidden'] is True, city   # 着いた だけ では 窓は 開かない
+        assert r['distDone'] == '', city
+
+
+def test_shop_click_is_counted_only_for_the_shop_site():
+    src = (ROOT / 'nishio-go' / 'analytics.js').read_text(encoding='utf-8')
+    assert "if (host === 'ricepia.jp' || host === 'www.ricepia.jp') window.nsgTrack('shop_link'" in src
+    assert "if (/ricepia\\.jp/.test(a.href)) window.nsgTrack('shop_link'" not in src
+    r = subprocess.run(['node', '-e', """const H = u => new URL(u, 'https://go.ricepia.jp/anjo-go.html').hostname; const is = u => H(u) === 'ricepia.jp' || H(u) === 'www.ricepia.jp';
+console.log(JSON.stringify(['https://ricepia.jp/', 'nishio-go/privacy.html', 'hekinan-go.html', 'https://twitter.com/intent/tweet?url=https%3A%2F%2Fgo.ricepia.jp%2Fanjo-go.html', 'https://go.ricepia.jp/nishio-go.html'].map(is)));"""], capture_output=True, text=True, timeout=30)
+    assert json.loads(r.stdout) == [True, False, False, False, False]
+
+
+def test_privacy_page_tells_city_players_where_the_switch_is():
+    page = (ROOT / 'nishio-go' / 'privacy.html').read_text(encoding='utf-8')
+    assert '「あそびかた」の下の「アクセス解析：オン／オフ」' in page

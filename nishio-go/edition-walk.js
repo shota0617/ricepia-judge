@@ -107,7 +107,7 @@ window.nsgEditionWalk = (() => {
   }
   // 外へ 出る リンクは ここに ある 決まった 行き先 だけ（https）。文字は textContent
   const SITE = 'https://go.ricepia.jp/';
-  const shopHref = id => 'https://ricepia.jp/?utm_source=go.ricepia.jp&utm_medium=game&utm_campaign=' + encodeURIComponent((id || 'nishio') + '-go');
+  const shopHref = () => 'https://ricepia.jp/';   // UTM は つけない（同じ 計測の 中の 行き来 なので、広告から 来た 人の 出どころを 上書き しない。数は shop_link の 記録で 見る）
   const pageHref = id => SITE + (id || 'nishio') + '-go.html';
   function shareLinks(id, text) {
     const url = pageHref(id);
@@ -124,6 +124,12 @@ window.nsgEditionWalk = (() => {
     if (cls) a.className = cls;
     return a;
   }
+  // プライバシーの 説明は 別の タブで 開く（ゲームの 画面を 置きかえない）
+  function privacyLink(doc) {
+    const a = link(doc, 'nishio-go/privacy.html', 'プライバシー');
+    a.target = '_blank'; a.rel = 'noopener';
+    return a;
+  }
   // アクセス解析を 止める 印（analytics.js が 読む）。まちの 版は edition.js が 保存の 名前に「<id>-go:」を つける
   const noAnalyticsKey = id => (id ? id + '-go:' : '') + 'nsg_noanalytics';
   function analyticsOff(id, storage) { try { return storage.getItem(noAnalyticsKey(id)) === '1'; } catch { return false; } }
@@ -136,8 +142,8 @@ window.nsgEditionWalk = (() => {
     if (!box || box.querySelector('.howto-about')) return false;
     const p = doc.createElement('p');
     p.className = 'howto-about';
-    p.appendChild(link(doc, shopHref(id), 'つくった お米屋さん らいすぴあ'));
-    p.appendChild(link(doc, 'nishio-go/privacy.html', 'プライバシー'));
+    p.appendChild(link(doc, shopHref(id), 'つくった お米屋さん らいすぴあ', 'shop-link'));
+    p.appendChild(privacyLink(doc, id));
     const b = doc.createElement('button');
     b.type = 'button'; b.className = 'howto-analytics';
     const paint = () => { const off = analyticsOff(id, storage); b.textContent = 'アクセス解析：' + (off ? 'オフ' : 'オン'); if (b.setAttribute) b.setAttribute('aria-pressed', off ? 'false' : 'true'); };
@@ -145,10 +151,9 @@ window.nsgEditionWalk = (() => {
     paint();
     p.appendChild(b);
     const note = doc.createElement('small');
-    note.textContent = '使いかた だけを Google・LINEヤフー に 送ります（現在地は 送りません）。オフは つぎに 開いた ときから';
+    note.textContent = '使いかた だけを Google・LINEヤフー に 送ります（現在地は 送りません）。オフは この まちの 版 だけ・つぎに 開いた ときから';
     p.appendChild(note);
-    const ok = box.querySelector('#howtoOk');
-    if (ok) box.insertBefore(p, ok); else box.appendChild(p);
+    box.appendChild(p);   // 「とじる」の 下（小さな 画面で「とじる」を 画面の 外へ 押し出さない）
     return true;
   }
   // 下の 出典の 行に、プライバシーの 説明への 入口を 足す（どの 画面でも 1タップで 行ける ように）
@@ -156,10 +161,18 @@ window.nsgEditionWalk = (() => {
     const f = doc && doc.querySelector('footer');
     if (!f || f.querySelector('.foot-privacy')) return false;
     f.appendChild(doc.createTextNode(' · '));
-    f.appendChild(link(doc, 'nishio-go/privacy.html', 'プライバシー', 'foot-privacy'));
+    const a = privacyLink(doc, ''); a.className = 'foot-privacy'; f.appendChild(a);
     return true;
   }
   // ぜんぶ めぐった ときの お祝い（指摘 #007・#004・#005・#041）：1枚の 窓に、数・シェア・ほかの まち・お米屋への 入口
+  // お祝いを 開く ボタン（ぜんぶ めぐった 間 だけ 出す）。着いた だけ では 窓を 開かない（押した とき だけ）
+  function clearButton(doc, after, label, open) {
+    const b = doc.createElement('button');
+    b.type = 'button'; b.id = 'walkClearOpen'; b.textContent = label || '🎉 おいわいを 見る'; b.hidden = true;
+    b.addEventListener('click', open);
+    if (after && after.after) after.after(b);
+    return b;
+  }
   function clearCard(doc, id, o) {
     if (!doc || !doc.body || doc.getElementById('walkClear')) return false;
     const wrap = doc.createElement('div');
@@ -180,15 +193,25 @@ window.nsgEditionWalk = (() => {
     for (const [tid, name, href] of TOWNS) if (tid !== id) towns.appendChild(link(doc, href, name));
     box.appendChild(towns);
     const shop = doc.createElement('p'); shop.className = 'howto-about';
-    shop.appendChild(link(doc, shopHref(id), 'つくった お米屋さん らいすぴあ'));
+    shop.appendChild(link(doc, shopHref(id), 'つくった お米屋さん らいすぴあ', 'shop-link'));
     box.appendChild(shop);
     const ok = doc.createElement('button'); ok.type = 'button'; ok.className = 'btn big'; ok.textContent = 'とじる';
-    const close = () => { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); };
+    const back = doc.activeElement || null;   // 閉じた あと、的を もとの 所へ もどす
+    const close = () => { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); if (back && back.focus) back.focus(); };
     ok.addEventListener('click', close);
     wrap.addEventListener('click', e => { if (e.target === wrap) close(); });
-    box.appendChild(ok); wrap.appendChild(box); doc.body.appendChild(wrap);
+    // キーボード：Esc で 閉じる・Tab は 窓の 中で 回す
+    wrap.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+      if (e.key !== 'Tab' || !wrap.querySelectorAll) return;
+      const f = Array.from(wrap.querySelectorAll('a[href],button')); if (!f.length) return;
+      const i = f.indexOf(doc.activeElement), n = e.shiftKey ? (i <= 0 ? f.length - 1 : i - 1) : (i === f.length - 1 ? 0 : i + 1);
+      e.preventDefault(); f[n].focus();
+    });
+    box.insertBefore(ok, box.firstChild ? box.firstChild.nextSibling : null);   // 「とじる」は 題の すぐ 下（横長の 画面でも 見える 所）
+    wrap.appendChild(box); doc.body.appendChild(wrap);
     if (ok.focus) ok.focus();
     return true;
   }
-  return { FAR, POS_GAP, key, load, save, restore, firstGoal, arriveNote, distText, goalLabel, goalOrder, sortGoals, howtoExtras, TOWNS, distBadge, shopHref, pageHref, shareLinks, noAnalyticsKey, analyticsOff, setAnalyticsOff, aboutExtras, footerPrivacy, clearCard };
+  return { FAR, POS_GAP, key, load, save, restore, firstGoal, arriveNote, distText, goalLabel, goalOrder, sortGoals, howtoExtras, TOWNS, distBadge, shopHref, pageHref, shareLinks, noAnalyticsKey, analyticsOff, setAnalyticsOff, aboutExtras, footerPrivacy, clearCard, clearButton };
 })();

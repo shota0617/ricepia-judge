@@ -943,10 +943,14 @@ body.meet-flash #pxCanvas{animation:meetFlash .42s steps(1) 1}
 .howto-about a{color:#145a80;min-height:44px;display:inline-flex;align-items:center}
 .howto-about button{min-height:44px;padding:0 12px;border:1px solid #145a80;border-radius:8px;background:#fff;color:#145a80;font-size:13px}
 .howto-about small{flex:1 0 100%;text-align:center;font-size:11px;line-height:1.5;color:var(--sub)}
-.walk-dist{display:inline-block;margin-left:6px;padding:0 6px;border-radius:8px;background:rgba(255,255,255,.18);font-weight:700;white-space:nowrap}
+.walk-dist{display:block;margin-top:1px;padding:0 4px;border-radius:6px;background:rgba(255,255,255,.18);font-size:11px;line-height:1.4;font-weight:700;white-space:nowrap;text-align:center}
 .walk-dist.near{background:#ffd84a;color:#3a2a00}
 .walk-dist[hidden]{display:none}
 .walk-clear{text-align:center}
+.walk-clear .btn.big{margin:0 0 10px}
+#walkClearOpen{grid-column:1 / -1;min-height:44px;margin-top:4px;font-size:15px;font-weight:700;border:0;border-radius:10px;background:#ffd84a;color:#3a2a00}
+#walkClearOpen[hidden]{display:none}
+.foot-privacy{display:inline-block;padding:14px 10px;margin:-14px -10px}
 .walk-clear h2{margin:0 0 6px;font-size:22px}
 .walk-clear-n{margin:0 0 6px;font-size:28px;font-weight:800;color:#145a80}
 .howto-box .btn.big{width:100%;background:#1f8fc8;box-shadow:0 3px 0 #145a80}

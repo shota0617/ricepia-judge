@@ -22,6 +22,9 @@
   // ゴール までの 残りの 距離の 札（案内の 文の うしろ。動いたら 0.5秒 ごとに 直す）
   const distEl = WALK && WALK.distBadge ? WALK.distBadge(document) : null;
   let distAt = 0;
+  if (distEl) document.querySelector?.('label[for="destination"]')?.appendChild(distEl.el);   // 「行き先」の 字の 下（案内の 文を 2行に しない）
+  // ぜんぶ めぐった あとの お祝い：着いた だけ では 開かない。「おいわいを 見る」を 押した とき だけ 開く
+  const clearBtn = WALK && WALK.clearButton ? WALK.clearButton(document, status, '🎉 おいわいを 見る', () => WALK.clearCard(document, 'hekinan', { total: spots.length, text: LINES.done, game: document.title.split('｜')[0], tag: '#へきなんさんぽGO #碧南市', townsLabel: 'つぎは となりの まちへ いこまい' })) : null;
   function showDist() { if (distEl) distEl.set(state.guide ? dist(position, state.guide) : NaN); }
 
   function inPlay(lat, lng) {
@@ -44,12 +47,15 @@
     return 12742000 * Math.asin(Math.min(1, Math.sqrt(h)));
   }
 
+  let readBtn = null;
   function selectGoal(id) {
     state.guide = spots.find(spot => spot.id === id) || null;
     destination.value = state.guide?.id ?? '';
     destination.disabled = !spots.length;   // 全てめぐったあとも選べる（名所がまだ無い間だけ無効）
     status.textContent = state.guide ? LINES.goal(state.guide.name) : LINES.done;
-    if (distEl) { status.appendChild?.(distEl.el); showDist(); }
+    showDist();
+    if (readBtn) readBtn.disabled = !state.guide;   // 行き先が 無い ときは 説明の ボタンも 押せない
+    if (clearBtn) clearBtn.hidden = !(spots.length && !state.guide && spots.every(x => state.visits[x.id]));   // ぜんぶ めぐった 間 だけ「おいわいを 見る」
     if (spots.length) saveWalk();
   }
 
@@ -140,8 +146,6 @@
       this.toast(LINES.arrive(spot.name) + (WALK ? ' ' + WALK.arriveNote(doneN, spots.length, first && state.guide ? state.guide.name : '') : ''), WALK ? 4500 : 2500);
       saveWalk();
       listGoals();
-      // ぜんぶ めぐった しゅんかん だけ、お祝いの 窓を 1回 出す（もどって きた ときは 出さない）
-      if (first && doneN === spots.length && WALK && WALK.clearCard) WALK.clearCard(document, 'hekinan', { total: spots.length, text: LINES.done, game: document.title.split('｜')[0], tag: '#へきなんさんぽGO #碧南市', townsLabel: 'つぎは となりの まちへ いこまい' });
       say(id);
       return true;
     },
@@ -183,11 +187,12 @@
   if (WALK && WALK.aboutExtras) { WALK.aboutExtras(document, 'hekinan', store); WALK.footerPrivacy(document); }
   destination.disabled = true;
   // 行き先の 説明を 読む ボタン（安城・岡崎と 同じ。指摘 #087）：押した とき だけ 窓を 開く。えらんだ だけ・着いた だけ では 開かない
-  const readBtn = document.createElement('button');
+  readBtn = document.createElement('button');
   readBtn.type = 'button';
   readBtn.id = 'readGoal';
   readBtn.textContent = '📖';
   readBtn.setAttribute?.('aria-label', '行き先の説明を読む');
+  readBtn.disabled = true;
   destination.after?.(readBtn);
   readBtn.addEventListener('click', () => {
     const spot = state.guide;

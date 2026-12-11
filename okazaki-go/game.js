@@ -21,6 +21,9 @@
   // ゴール までの 残りの 距離の 札（案内の 文の うしろ。動いたら 0.5秒 ごとに 直す）
   const distEl = WALK && WALK.distBadge ? WALK.distBadge(document) : null;
   let distAt = 0;
+  if (distEl) document.querySelector?.('label[for="destination"]')?.appendChild(distEl.el);   // 「行き先」の 字の 下（案内の 文を 2行に しない）
+  // ぜんぶ めぐった あとの お祝い：着いた だけ では 開かない。「おいわいを 見る」を 押した とき だけ 開く
+  const clearBtn = WALK && WALK.clearButton ? WALK.clearButton(document, status, '🎉 おいわいを 見る', () => WALK.clearCard(document, 'okazaki', { total: spots.length, text: '名所を ぜんぶ めぐりました。よく ころがりました', game: document.title.split('｜')[0], tag: '#おかざきさんぽGO #岡崎市', townsLabel: 'つぎは となりの まちへ' })) : null;
   function showDist() { if (distEl) distEl.set(state.guide ? dist(position, state.guide) : NaN); }
 
   function inPlay(lat, lng) {
@@ -49,7 +52,8 @@
     destination.value = state.guide?.id ?? '';
     destination.disabled = !spots.length;   // ぜんぶ めぐった あとも 選びなおせる（碧南版と 同じ。名所が まだ 無い 間だけ 無効）
     status.textContent = state.guide ? `🏁 ${state.guide.name}へ ころがろう` : '名所を ぜんぶ めぐりました';
-    if (distEl) { status.appendChild?.(distEl.el); showDist(); }
+    showDist();
+    if (clearBtn) clearBtn.hidden = !(spots.length && !state.guide && spots.every(x => state.visits[x.id]));   // ぜんぶ めぐった 間 だけ「おいわいを 見る」
     if (readBtn) readBtn.disabled = !state.guide;   // 行き先が無いときは説明ボタンも押せない
     if (spots.length) saveWalk();
   }
@@ -140,8 +144,6 @@
       this.toast(`🏁 ${spot.name}に ついたよ` + (WALK ? ' ' + WALK.arriveNote(doneN, spots.length, first && state.guide ? state.guide.name : '') : ''), WALK ? 4500 : 2500);
       saveWalk();
       listGoals();
-      // ぜんぶ めぐった しゅんかん だけ、お祝いの 窓を 1回 出す（もどって きた ときは 出さない）
-      if (first && doneN === spots.length && WALK && WALK.clearCard) WALK.clearCard(document, 'okazaki', { total: spots.length, text: '名所を ぜんぶ めぐりました。よく ころがりました', game: document.title.split('｜')[0], tag: '#おかざきさんぽGO #岡崎市', townsLabel: 'つぎは となりの まちへ' });
       return true;
     },
   };

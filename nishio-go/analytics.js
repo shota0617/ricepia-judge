@@ -63,7 +63,8 @@
       if (window.gtag) gtag('event', 'conversion', { send_to: `${CFG.ads}/_h7ZCO-av9gcELzJjp5E`, transport_type: 'beacon' });
       return;
     }
-    if (/ricepia\.jp/.test(a.href)) window.nsgTrack('shop_link', { link: 'site', transport_type: 'beacon' });
+    let host = ''; try { host = new URL(a.href, location.href).hostname; } catch (err) { /* noop */ }
+    if (host === 'ricepia.jp' || host === 'www.ricepia.jp') window.nsgTrack('shop_link', { link: 'site', transport_type: 'beacon' });   // 店の サイト だけ（go.ricepia.jp の 中の リンク・シェアの URL は 数えない）
     else if (/google\.com\/maps\/dir/.test(a.href) && a.closest('.shop-links')) window.nsgTrack('shop_link', { link: 'directions', transport_type: 'beacon' });
   }, true);
 })();

@@ -6545,7 +6545,7 @@ function drawWorld(now, w, h, dpr) {
       ctx.lineWidth = 2 * dpr; ctx.strokeStyle = `rgba(255,236,150,${0.5 + pu * 0.5})`; ctx.beginPath(); ctx.arc(X, Y, rr, 0, Math.PI * 2); ctx.stroke();
     };
     if (G.glowGoal) mk(G.glowGoal, 10);
-    for (const o of G.glowNear) mk(o, 7); }
+    for (const o of (G.glowNear ?? [])) mk(o, 7); }
   // めいろの ゴール：お米からの 点線と、🏁 と 名前の 札（遠い ゴールが 町の どこか 分かる ように）
   const gl = mazeBack() && G.guide, me = G.me;
   if (gl && gl.lat != null) {
@@ -12011,9 +12011,38 @@ if (window.MutationObserver && $('pxInfo')) new MutationObserver(() => pxInfoPla
 window.addEventListener('resize', pxInfoReplace);   // 回す・アドレスバーの 出入り・大きさ
 if (window.visualViewport) visualViewport.addEventListener('resize', pxInfoReplace);   // キーボード・拡大
 if (window.ResizeObserver) { const ro = new ResizeObserver(pxInfoReplace); if ($('sheet')) ro.observe($('sheet')); if ($('pxInfo')) ro.observe($('pxInfo')); }   // 下の 欄の 高さ・地図の 大きさ
+// 📖で開いた説明だけ、閉じるへ移して Tab を窓に収める。地図タップの窓には触らない。
+let pxReadOpener = null, pxReadContent = null;
+function pxReadOpen() {
+  return pxReadOpener && !$('pxInfo').hidden && $('pxInfoBody').firstElementChild === pxReadContent;
+}
+document.addEventListener('click', e => {
+  const button = e.target.closest?.('#readGoal');
+  if (!button || button.disabled || $('pxInfo').hidden) return;
+  pxReadOpener = button;
+  pxReadContent = $('pxInfoBody').firstElementChild;
+  $('pxInfo').querySelector('[data-close]')?.focus();
+});
+document.addEventListener('keydown', e => {
+  if (!pxReadOpen()) return;
+  if (e.key === 'Escape') {
+    e.preventDefault(); e.stopPropagation(); $('pxInfo').click(); return;
+  }
+  if (e.key !== 'Tab') return;
+  const nodes = [...$('pxInfo').querySelectorAll('button:not(:disabled), a[href]')].filter(el => el.getClientRects().length);
+  if (!nodes.length) return;
+  const i = nodes.indexOf(document.activeElement);
+  if (i < 0 || (e.shiftKey ? i === 0 : i === nodes.length - 1)) {
+    e.preventDefault();
+    nodes[e.shiftKey ? nodes.length - 1 : 0].focus();
+  }
+}, true);
 $('pxInfo').addEventListener('click', e => {
   if (e.target === $('pxInfo') || e.target.closest('[data-close]') || e.target.closest('[data-move]')) {
+    const read = pxReadOpen() ? pxReadOpener : null;
+    pxReadOpener = pxReadContent = null;
     $('pxInfo').hidden = true;
+    if (read?.isConnected && !read.disabled) read.focus();
     if (mzArrive.call && !sight.n) { G.callNpc(null); mzArrive.call = ''; }   // めいろの ゴールで「近くで 話せる」あつかいに した 人は、窓を とじたら もどす（めいろの 更新が 止まっていても）
   }
 });

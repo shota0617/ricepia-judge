@@ -686,6 +686,18 @@
     if (Array.isArray(cover) && cover.length === 4 && !cover.some(v => typeof v !== 'number' || !isFinite(v)) && x >= cover[0] && x <= cover[2] && y >= cover[1] && y <= cover[3]) return false;
     return true;
   }
+  // 初めてのタップには、押した印 → 画面内でいちばん近い印の順。見えていない遠くのカードは直接渡さない。
+  function starterPick(boxes, x, y, cx, cy, visible) {
+    const list = (boxes || []).filter(m => m && m.file && Array.isArray(m.box) && visible(m.box));
+    const hit = tapPick(list, x, y);
+    if (hit) return hit;
+    let best = '', near = Infinity;
+    for (const {file, box: [l, t, r, b]} of list) {
+      const d = Math.hypot((l + r) / 2 - cx, (t + b) / 2 - cy);
+      if (d < near) { near = d; best = file; }
+    }
+    return best;
+  }
   const touching = (box, x, y) => !!box && x >= box[0] && x <= box[2] && y >= box[1] && y <= box[3];
   function collectPick(hits, max, first) {
     const isFirst = typeof first === 'function' ? first : () => false;
@@ -824,7 +836,7 @@
     const scale = d < 1 ? 2.6 - 1.6 * d * d : 1 + 0.22 * Math.exp(-6 * (t - 0.45)) * Math.cos((t - 0.45) * 26);
     return { scale, drop: (1 - d) * (1 - d), flash: Math.max(0, 1 - t / 0.35), ring: t, ring2: Math.max(0, (t - 0.2) / 0.8), rays: t < 0.75 ? 1 - t / 0.75 : 0, alpha: 1 - t };
   }
-  window.nishioGotouchiCards = { cardTapped, TAP_SAME_MS, TAP_SAME_PX, tapPick, TAP_MIN, TAP_PAD, boxesHit, SPOT_GAP, placeBook, riceTopBox, giftPick, GIFT_MOVE, editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, readFaceHTML, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, EKI, EKI_ALL, EKI_M, ekiOf, ekiView, ekiCrossed, ekiCertView, touchBox, markBox, touching, TOUCH_STEP, spreadPiles, SPREAD_NEAR, SPREAD_FAR, SPREAD_START, SPREAD_W, SPREAD_H, NISHIO_START, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
+  window.nishioGotouchiCards = { cardTapped, TAP_SAME_MS, TAP_SAME_PX, tapPick, starterPick, TAP_MIN, TAP_PAD, boxesHit, SPOT_GAP, placeBook, riceTopBox, giftPick, GIFT_MOVE, editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, readFaceHTML, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, EKI, EKI_ALL, EKI_M, ekiOf, ekiView, ekiCrossed, ekiCertView, touchBox, markBox, touching, TOUCH_STEP, spreadPiles, SPREAD_NEAR, SPREAD_FAR, SPREAD_START, SPREAD_W, SPREAD_H, NISHIO_START, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
 
   /* ===== 記録（この端末だけ） ===== */
   const KEY = ED.key;
@@ -1135,14 +1147,16 @@
     }
     let spreadDone = false;
     let held = null;   // 1回で 取りきれず のこした カード { x, y, files }（お米が COLLECT_LEAVE マス はなれる まで）
-    let gift0 = null;   // はじめての 1枚：カードが 読めた ときの お米の 場所
+    let starterHold = null, starterOrigin = null, starterDownHit = null;
+    let starterPreview = null;
+    if (gotSet.size) { window.__nsgStarterTap = null; window.__nsgStarterFinished = true; }
     function collect(P, take, gift) {   // take：行き先に 着いた とき に 取る カード（お米が 円の 中に 入って いなくても 取る）
       const roll = P.roll;
       const first = f => f === take || !!(today && today.files.includes(f));   // きょうの カード・行き先の カードは いつも 取れる
       if (held && Math.hypot(roll.x - held.x, roll.y - held.y) > COLLECT_LEAVE) held = null;   // はなれたら、のこした カードも また 取れる
       let hits = [];
       for (const c of cards) {
-        if (gotSet.has(c.file) || !c.tile) continue;
+        if (gotSet.has(c.file) || !c.tile || (gift && c.file !== take)) continue;
         if (held && held.files.has(c.file) && !first(c.file)) continue;
         const dx = c.tile.x + c.dx - roll.x, dy = c.tile.y + c.dy - roll.y;
         let d2 = dx * dx + dy * dy;
@@ -1179,16 +1193,8 @@
       if (tv && tv.done && today && !today.shown) { today.shown = true; saveState(); setTimeout(doneShow, DONE_DELAY); }   // きょうの おさんぽ おわり：その日 1回 だけ
       if (window.nsgTrack) { try { window.nsgTrack('gotouchi_get', { n: hits.length, total: gotSet.size, meisho: hits.filter(([, c]) => c.meisho).length, place: placeOfHits(hits.map(([, c]) => c)) }); } catch (e) { /* noop */ } }
     }
-    // 地図に さわった だけ でも わたす（運営者 2026-12-08「スタートすぐにカードがゲットできるように」）：
-    // タップした 所が 壁 などで お米が 動かなくても、さわった 手ごたえ として 1枚 もらえる。見る だけ（passive）で、タップの 流れは 変えない
-    let giftTouch = !!window.__nsgMapTouch;   // 部品が 来る 前に さわった 人（nishio-go.html の しるし）にも わたす
-    document.addEventListener('pointerdown', e => {
-      if (giftTouch || gotSet.size) return;
-      const r = base.getBoundingClientRect(), t = e.target;
-      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;   // 地図の 外
-      if (t && t.closest && t.closest('button,a,select,input,label,header,nav,[role="dialog"]')) return;   // ボタン・帯・札は 数えない
-      giftTouch = true;
-    }, { capture: true, passive: true });
+    // 初回は本当の click だけ（横スワイプ・置いた指・右クリックでは渡さない）。
+    // HTML の小さな記録が、配置データより先に来たタップも覚える。傾き許可に触れず、入力は止めない。
     // タップで 取る：見えて いる カードの 上を 押したら、つぎの こまで その 1枚を 取る。見る だけ（passive）で、タップの 流れ（お米が 動く・傾きの 許可）は 変えない
     let tapBoxes = [], tapFile = '', tapAt = null;
     // いまの タップは カードを 取る タップ だったか（本体 pixel.js が 聞く）：カードの 上の タップで 縁の 矢印の「せかいちず」を 開かない（店主 2026-12-10「せかいちずに 切りかわる 所も 直して」）
@@ -1197,13 +1203,32 @@
     // 「きょうの おさんぽ おわり」の 札の 四角の 中か（本体 pixel.js が 聞く）：札ごしの タップで 下の 名所・人の 窓を 開かない（お米は 歩く）
     window.nsgCardCover = (x, y) => !tapAllowed(true, false, doneRect(), x, y);
     document.addEventListener('pointerdown', e => {
+      starterDownHit = null;
       if (e.isPrimary === false || (e.pointerType === 'mouse' && e.button !== 0)) return;   // 2本め の 指・右クリック は 数えない
       const r = base.getBoundingClientRect(), t = e.target;
       if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;   // 地図の 外
       if (t && t.closest && t.closest('button,a,select,input,label,header,nav,[role="dialog"]')) return;   // ボタン・帯・札は 数えない
       if (!tapAllowed(t === base, !!(window.nishioPixel && window.nishioPixel.worldMode), doneRect(), e.clientX, e.clientY)) return;   // 地図 そのもの を 押した とき だけ
       const f = tapPick(tapBoxes, e.clientX, e.clientY);
-      if (f && !gotSet.has(f)) { tapFile = f; tapAt = { x: e.clientX, y: e.clientY, t: performance.now() }; }
+      if (f && !gotSet.has(f)) {
+        if (gotSet.size) tapFile = f;
+        else if (e.isTrusted) starterDownHit = { file: f, x: e.clientX, y: e.clientY };
+        tapAt = { x: e.clientX, y: e.clientY, t: performance.now() };
+      }
+    }, { capture: true, passive: true });
+    document.addEventListener('click', e => {
+      const hit = starterDownHit;
+      starterDownHit = null;
+      if (gotSet.size || !e.isTrusted || e.button !== 0 || e.detail === 0) return;
+      if (!tapAllowed(e.target === base, !!window.nishioPixel?.worldMode, doneRect(), e.clientX, e.clientY)) return;
+      // 旧いHTMLを開いたまま新しい部品を読み込んだときも、見えていた印を押したタップだけは拾う。
+      if (!window.__nsgStarterCapture && hit && Math.hypot(e.clientX - hit.x, e.clientY - hit.y) <= 18) {
+        window.__nsgStarterTap ||= { x: e.clientX, y: e.clientY, stamp: e.timeStamp };
+      }
+      const pending = window.__nsgStarterTap;
+      if (pending && pending.stamp === e.timeStamp && hit && Math.hypot(e.clientX - hit.x, e.clientY - hit.y) <= 18) {
+        pending.file = hit.file;  // pointerdown で見えていた写真。カメラが動いたあとに別の写真を取り直さない
+      }
     }, { capture: true, passive: true });
     window.nishioGotouchiCards.tapBoxes = () => tapBoxes.map(m => ({ file: m.file, box: m.box.slice() }));
     // きょうの 3枚を 行き先に する（店主 2026-12-07「カード形式で ゲームに 配置する」）：まだの カードの 場所を 本体（game.js の todayGoal）へ 渡す。
@@ -1224,6 +1249,12 @@
       requestAnimationFrame(frame);
       try {
         const P = window.nishioPixel;
+        if (P && P.worldMode) {
+          // 矢印でせかいちずを開いたタップを、戻ってきてからの収集に持ち越さない。
+          window.__nsgStarterTap = null;
+          window.__nsgStarterKey = 0;
+          starterOrigin = null; starterDownHit = null;
+        }
         if (!P || !P.tileToClient || !P.toTile || document.hidden) return;
         const r = base.getBoundingClientRect();
         if (!r.width || !r.height) return;
@@ -1237,16 +1268,12 @@
         const kx = cv.width / r.width, ky = cv.height / r.height;
         for (const c of cards) if (!c.tile && typeof c.lat === 'number' && typeof c.lng === 'number') c.tile = P.toTile(c.lat, c.lng);
         if (!spreadDone) { spreadDone = true; window.nsgCardsOn = true;   /* カードの 印が 出て いる 間、写真ドットの 層は 白い ふちの 写真を 出さない（置き場が ちがう 2つの 絵が 同時に 出て いた。店主 2026-12-10） */ const st = ED.id && window.NSG_EDITION && Array.isArray(window.NSG_EDITION.center) ? window.NSG_EDITION.center : NISHIO_START; spreadPiles(cards, P.toTile(st[0], st[1])); }   // 山を ほぐす（1回 だけ）
-        collect(P);
-        if (!gotSet.size) {   // はじめての 1枚：まだ 1枚も 無い 人が 動いたら、近い 1枚を わたす
-          if (!gift0) {
-            gift0 = { x: roll.x, y: roll.y };
-            // わたす リッチカードの 絵を 先に 読んで おく（札が 出た ときに 絵が 間に合う ように）
-            const pf = giftPick(cards, roll.x, roll.y, today ? today.files : [], premiumOf), pc = pf && cards.find(c => c.file === pf);
-            if (pc && premiumOf(pc)) { try { new Image().src = premiumSrc(pc); } catch (e) { /* noop */ } }
-          }
-          else if (giftTouch || Math.hypot(roll.x - gift0.x, roll.y - gift0.y) > GIFT_MOVE) { const f = giftPick(cards, roll.x, roll.y, today ? today.files : [], premiumOf); if (f) collect(P, f, true); else gift0 = null; }
-        }
+        const tilt = !gotSet.size && P.meiroApi?.tilt?.();
+        const starterManual = !gotSet.size && !P.mapCovered?.() && !P.idleRoll?.().on
+          && (window.__nsgStarterKey > performance.now() || !!(tilt?.on && Math.hypot(tilt.x, tilt.y) > 0.12));
+        if (!gotSet.size && (!starterOrigin || !starterManual)) starterOrigin = { x: roll.x, y: roll.y };
+        if (starterHold && Math.hypot(roll.x - starterHold.x, roll.y - starterHold.y) > GIFT_MOVE) starterHold = null;
+        if (gotSet.size && !starterHold) collect(P);
         ensureToday(roll);
         const todaySet = today && today.day === jstDay() ? new Set(today.files) : null;
         // カードの印：まだの カードだけ、近い順に 少しだけ。濃紺の 額縁に ドット絵を 入れた 小さな カードを、その場所に 立てる
@@ -1290,11 +1317,58 @@
         drawSpot(P, T, kx, ky, r);
         drawShows(P, T, kx, ky, r);
         if (spot && !spot.hidden && spotFile && !gotSet.has(spotFile)) { const sr = spot.getBoundingClientRect(); if (sr.width > 0) tb.push({ file: spotFile, big: true, box: [sr.left, sr.top, sr.right, sr.bottom] }); }
+        if (!gotSet.size) {
+          // 端で切れた印・操作欄の下は「見える」に数えない。印がまだ無ければ地図の中央付近に
+          // 「さいしょの1枚」を置く。そこの目印だけで、写真の本来の地点やアルバム番号は変えない。
+          const visible = ([l, t, right, bottom]) => {
+            const x = (l + right) / 2, y = (t + bottom) / 2;
+            return x > r.left && x < r.right && y > r.top && y < r.bottom
+              && (!document.elementFromPoint || document.elementFromPoint(x, y) === base);
+          };
+          const naturalMarks = tb.filter(m => visible(m.box));
+          if (!naturalMarks.length) {
+            starterPreview ||= giftPick(cards, roll.x, roll.y, todaySet ? [...todaySet] : [], premiumOf);
+            if (starterPreview) {
+              const x = r.left + r.width * .5, y = r.top + r.height * .38;
+              const box = [x - 56, y - 16, x + 56, y + 16];
+              if (visible(box)) {
+                ctx.fillStyle = '#0d2b5c'; ctx.fillRect((box[0] - r.left) * kx, (box[1] - r.top) * ky, 112 * kx, 32 * ky);
+                ctx.save(); ctx.fillStyle = '#fff3b2'; ctx.font = 'bold ' + Math.round(14 * ky) + 'px sans-serif';
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText('さいしょの1枚', (x - r.left) * kx, (y - r.top) * ky); ctx.restore();
+                tb.push({ file: starterPreview, box });
+              }
+            }
+          }
+          const pending = window.__nsgStarterTap;
+          let f = pending && (pending.file || starterPick(tb, pending.x, pending.y, r.left + r.width / 2, r.top + r.height / 2, visible));
+          if (!pending && starterManual && Math.hypot(roll.x - starterOrigin.x, roll.y - starterOrigin.y) > GIFT_MOVE) {
+            // キー・傾きだけでも、ちゃんと動いて見えている印に近づいたら最初の1枚を取れる。
+            const shown = new Set(naturalMarks.map(m => m.file));
+            let best = Infinity;
+            for (const c of cards) {
+              if (!c.tile || !shown.has(c.file)) continue;
+              const d2 = (c.tile.x + c.dx - roll.x) ** 2 + (c.tile.y + c.dy - roll.y) ** 2;
+              if ((d2 <= COLLECT_R2 || (touchHit === c.file || spotFile === c.file && spotBox && touching(spotBox, roll.x, roll.y))) && d2 < best) {
+                best = d2; f = c.file;
+              }
+            }
+          }
+          if (f) {
+            collect(P, f, true);
+            if (gotSet.has(f)) {
+              window.__nsgStarterTap = null;
+              window.__nsgStarterKey = 0;
+              window.__nsgStarterFinished = true;
+              starterHold = { x: roll.x, y: roll.y };
+            }
+          }
+        }
         tapBoxes = tb;
         if (tapFile) { const f = tapFile; tapFile = ''; if (!gotSet.has(f)) collect(P, f); }   // タップした カードを 取る
         // さわったら すぐ 取る：大きく 出て いる カード、または 小さな 印に お米が かさなった とき
         const touchFile = spotBox && spot && !spot.hidden && spotFile && !gotSet.has(spotFile) && touching(spotBox, roll.x, roll.y) ? spotFile : touchHit;
-        if (touchFile && (!touchAt || Math.hypot(roll.x - touchAt.x, roll.y - touchAt.y) >= TOUCH_STEP)) { touchAt = { x: roll.x, y: roll.y }; collect(P, touchFile); }
+        if (gotSet.size && !starterHold && touchFile && (!touchAt || Math.hypot(roll.x - touchAt.x, roll.y - touchAt.y) >= TOUCH_STEP)) { touchAt = { x: roll.x, y: roll.y }; collect(P, touchFile); }
       } catch (e) { ctx.globalAlpha = 1; /* 重ね描きで失敗しても ゲームは止めない */ }
     }
     requestAnimationFrame(frame);
@@ -1635,7 +1709,7 @@
       <div class="gd-today" hidden></div>
       <div class="gd-themes"></div>
       <div class="gd-grid"></div><div class="gd-detail" hidden></div>
-      <footer><span>名所で カードの所まで 転がると あつまります</span><button type="button" class="gd-btn gd-close">とじる</button></footer></div>`;
+      <footer><span>地図に 見えている カードは タップで 取れます。そばまで 転がっても 取れます。</span><button type="button" class="gd-btn gd-close">とじる</button></footer></div>`;
     // 下の 帯は マップ・アルバム・とくてん だけ（運営者 2026-12-08）。帯に 出さない きろく・こえ・せってい は ここ から ひらく
     if (document.querySelector('.tabs .tab-off')) {
       const go = document.createElement('div'); go.className = 'gd-go';
@@ -1650,16 +1724,61 @@
       if (e.target === dex || (b && b.classList.contains('gd-close'))) { closeDex(); return; }
       if (!b) return;
       if (b.dataset.go) { const t = document.querySelector('.tabs [data-tab="' + b.dataset.go + '"]'); closeDex(true); if (t) t.click(); return; }
-      if (b.dataset.file) { detailFile = b.dataset.file; detailBack = false; paintDex(); }
-      else if (b.dataset.eki != null) { dexEki = b.dataset.eki; dexLimit = ALBUM_PAGE; paintDex(true); }
-      else if (b.dataset.tab) { dexTab = b.dataset.tab; dexEki = ''; dexLimit = ALBUM_PAGE; paintDex(true); }
-      else if (b.dataset.theme != null) { dexTheme = b.dataset.theme; dexLimit = ALBUM_PAGE; paintDex(true); }
-      else if (b.classList.contains('gd-more')) { dexLimit += ALBUM_PAGE; paintDex(); }
-      else if (b.classList.contains('gd-back')) { detailFile = null; paintDex(); }
-      else if (b.classList.contains('gd-flip')) { detailBack = !detailBack; paintDex(); }
+      if (b.dataset.file) {
+        detailFile = b.dataset.file; detailBack = false;
+        dexOrigin = b.classList.contains('gd-tcard') ? 'gd-tcard' : 'gd-cell';
+        paintDex();
+        focusDex(el => el.classList.contains('gd-face') || el.classList.contains('gd-back'));
+      }
+      else if (b.dataset.eki != null) {
+        dexEki = b.dataset.eki; dexLimit = ALBUM_PAGE; paintDex(true);
+        focusDex(el => el.dataset.eki === dexEki || (!dexEki && !!el.dataset.eki));
+      }
+      else if (b.dataset.tab) {
+        dexTab = b.dataset.tab; dexEki = ''; dexLimit = ALBUM_PAGE; paintDex(true);
+        focusDex(el => el.classList.contains('gd-tab') && el.dataset.tab === dexTab);
+      }
+      else if (b.dataset.theme != null) {
+        dexTheme = b.dataset.theme; dexLimit = ALBUM_PAGE; paintDex(true);
+        focusDex(el => el.dataset.theme === dexTheme);
+      }
+      else if (b.classList.contains('gd-more')) {
+        const previous = dex.querySelectorAll('.gd-grid .gd-cell').length;
+        dexLimit += ALBUM_PAGE; paintDex();
+        const next = dex.querySelectorAll('.gd-grid .gd-cell')[previous];
+        focusDex(el => el === next || (!next && el.classList.contains('gd-more')));
+      }
+      else if (b.classList.contains('gd-back')) {
+        const file = detailFile; detailFile = null; paintDex();
+        focusDex(el => el.dataset.file === file && el.classList.contains(dexOrigin));
+      }
+      else if (b.classList.contains('gd-flip')) {
+        const face = b.classList.contains('gd-face');
+        detailBack = !detailBack; paintDex();
+        focusDex(el => el.classList.contains('gd-flip') && el.classList.contains('gd-face') === face);
+      }
     });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && dex && !dex.hidden) closeDex(); });
+    document.addEventListener('keydown', e => {
+      if (!dex || dex.hidden) return;
+      if (e.key === 'Escape') {
+        e.preventDefault(); e.stopPropagation(); closeDex(); return;
+      }
+      if (e.key !== 'Tab') return;
+      const nodes = dexControls();
+      if (!nodes.length) return;
+      const i = nodes.indexOf(document.activeElement);
+      if (i < 0 || (e.shiftKey ? i === 0 : i === nodes.length - 1)) {
+        e.preventDefault();
+        nodes[e.shiftKey ? nodes.length - 1 : 0].focus();
+      }
+    }, true);
     document.body.appendChild(dex);
+  }
+  let dexOpener = null, dexOrigin = '';
+  const dexControls = () => [...dex.querySelectorAll('button:not(:disabled), a[href]')].filter(el => el.getClientRects().length);
+  function focusDex(pick) {
+    const controls = dexControls();
+    (controls.find(pick) || controls[0])?.focus();
   }
   function paintCount() {
     const el = document.getElementById('cardsName');
@@ -1667,6 +1786,10 @@
     const av = cards ? albumView(cards, [...gotSet], {}) : null;
     if (el && ED.id) { el.textContent = cards ? String(gotSet.size) : '—'; return; }   // 版の 上の 帯は せまい：枚数 だけ
     if (el) el.textContent = cards ? gotSet.size + ' / ' + cards.length + '枚' + (av.placeN ? '・名所 ' + av.placeGot + '/' + av.placeN : '') + (tv && tv.n ? '・きょう ' + tv.gotN + '/' + tv.n : '') : '—';
+  }
+  function todayHintHTML(c, tv) {
+    const where = tv.items.find(it => it.file === c.file && !it.got)?.where;
+    return where ? `<p class="gd-credit">地図での目安：${esc(where)}</p>` : '';
   }
   function paintDex(toTop) {
     if (!dex) return;
@@ -1699,6 +1822,7 @@
       det.innerHTML = `<button type="button" class="gd-face gd-flip${rich ? ' gd-rich-face' : ''}"${has ? (detailBack ? ' aria-label="カードの 表を 見る"' : ' aria-label="カードを 裏がえす"') : ' disabled aria-label="まだ あつめて いない カード"'}>${rich ? richDetailHTML(c, detailBack) : has ? (detailBack ? cardBackHTML(c) : cardFrontHTML(c, false)) : cardFrontHTML(c, true)}</button>
         <div class="gd-actions"><button type="button" class="gd-btn gd-back">← もどる</button>
         ${has ? '<button type="button" class="gd-btn gd-flip">' + (detailBack ? '表を 見る' : '裏を 見る') + '</button>' : ''}
+        ${todayHintHTML(c, tv)}
         ${has ? creditHTML(c) : ''}${rich && detailBack ? richCreditHTML(c) : ''}</div>
         ${has && detailBack ? readFaceHTML(c) : ''}`;
     } else {
@@ -1730,7 +1854,7 @@
         const has = gotSet.has(c2.file);
         return `<button type="button" class="gd-cell" data-file="${esc(c2.file)}">${cardFrontHTML(c2, !has)}<div class="gc-no">${esc(c2.noLabel)}${has ? ' ' + esc(c2.full || c2.disp) : ''}</div></button>`;
       }).join('');
-      const empty = !cards ? '' : v.items.length ? '' : `<div class="gd-empty">${v.tab === 'got' ? (v.theme ? 'この テーマの カードは まだ 0枚' : 'まだ 0枚') + '<br>地図の 小さな カードの 所まで 転がると ここに ならびます' : 'カードが ありません'}</div>`;
+      const empty = !cards ? '' : v.items.length ? '' : `<div class="gd-empty">${v.tab === 'got' ? (v.theme ? 'この テーマの カードは まだ 0枚' : 'まだ 0枚') + '<br>地図に 見えている カードは タップで 取れます。そばまで 転がっても 取れます。' : 'カードが ありません'}</div>`;
       const more = v.rest ? `<button type="button" class="gd-btn gd-more">もっと 見る（のこり ${v.rest}枚）</button>` : '';
       grid.innerHTML = cells + empty + more;
       if (toTop) grid.scrollTop = 0;
@@ -1795,12 +1919,25 @@
   window.nishioGotouchiCards.certShow = certShow;
   window.nishioGotouchiCards.doneShow = doneShow;
   window.nishioGotouchiCards.doneHide = doneHide;
-  function openDex() { if (!dex) buildDex(); dex.hidden = false; detailFile = null; dexTab = ''; dexEki = ''; dexTheme = ''; dexLimit = ALBUM_PAGE; paintDex(true); const b = dex.querySelector('.gd-close'); if (b) b.focus(); }
+  function openDex(event) {
+    if (!dex) buildDex();
+    if (dex.hidden) dexOpener = event?.currentTarget || document.activeElement;
+    dex.hidden = false;
+    detailFile = null; dexTab = ''; dexEki = ''; dexTheme = ''; dexLimit = ALBUM_PAGE;
+    paintDex(true);
+    focusDex(el => el.classList.contains('gd-tab') && el.classList.contains('on'));
+  }
   // 下の 帯の「アルバム」から ひらいた ときは、とじたら マップへ もどす（帯の しるしが アルバムの まま のこらない）
   function closeDex(stay) {
-    if (dex) dex.hidden = true;
+    if (!dex || dex.hidden) return;
+    dex.hidden = true;
+    const opener = dexOpener; dexOpener = null;
     const at = document.querySelector('.tabs [data-tab="album"].on'), m = document.querySelector('.tabs [data-tab="map"]');
-    if (stay !== true && at && m) m.click();
+    if (stay !== true) {
+      if (at && m) m.click();
+      if (opener?.isConnected && opener.getClientRects().length) opener.focus();
+      else (document.getElementById('cardsOpen') || at || m)?.focus();
+    }
   }
   window.nishioGotouchiCards.open = openDex;
   window.nishioGotouchiCards.close = closeDex;
@@ -1821,7 +1958,7 @@
     const at = document.querySelector('.tabs [data-tab="album"]');
     if (at) at.addEventListener('click', openDex);
     paintCount();
-    if (at && at.classList.contains('on')) openDex();   // 読みこみ より 先に「アルバム」を 押して いた 人：届いたら ひらく
+    if (at && at.classList.contains('on')) openDex({ currentTarget: at });   // 読みこみ より 先に「アルバム」を 押して いた 人：届いたら ひらく
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
   initCards();

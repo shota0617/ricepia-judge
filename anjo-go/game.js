@@ -6,7 +6,25 @@
   const [lat, lng] = center;
   let position = { lat, lng };
   let spots = [];
+  const STATE_KEY = 'nsg_state_anjo';
+  const VISITS_KEY = STATE_KEY + '_visits';
   const state = { visits: {}, guide: null };
+
+  function restoreVisits() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(VISITS_KEY));
+      if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return;
+      for (const { id } of spots) {
+        const t = saved[id]?.t;
+        if (Number.isFinite(t) && t > 0) state.visits[id] = { t };
+      }
+    } catch { /* 壊れた記録・保存できない環境でも遊べる */ }
+  }
+
+  function saveVisits() {
+    try { localStorage.setItem(VISITS_KEY, JSON.stringify(state.visits)); }
+    catch { /* このページでは記録を使い続ける */ }
+  }
   const destination = document.getElementById('destination');
   const status = document.getElementById('walkStatus');
   const toast = document.getElementById('toast');
@@ -52,7 +70,7 @@
     REGION: [region],
     cityAt: (lat, lng) => inPlay(lat, lng) ? region : null,
     inPlay,
-    stateKey: 'nsg_state_anjo',
+    stateKey: STATE_KEY,
     state,
     get me() { return position; },
     get guide() { return state.guide; },
@@ -116,6 +134,7 @@
       if (!spot || spot.id !== id || dist(position, spot) > reach + ARRIVE_SLACK) return false;
       if (!state.visits[id]) {
         state.visits[id] = { t: Date.now() };
+        saveVisits();
         const next = spots.filter(s => !state.visits[s.id]).sort((a, b) => dist(position, a) - dist(position, b))[0];
         selectGoal(next?.id);
       }
@@ -199,8 +218,11 @@
         spots = data.spots.map(spot => ({
           ...spot, id: 'f-' + spot.id, kind: 'spot', area: 'anjo', featured: true,
         }));
+        restoreVisits();
         for (const spot of spots) destination.add(new Option(spot.name, spot.id));
-        selectGoal('f-anjo-station');
+        const preferred = spots.find(spot => spot.id === 'f-anjo-station' && !state.visits[spot.id]);
+        const next = spots.filter(spot => !state.visits[spot.id]).sort((a, b) => dist(position, a) - dist(position, b))[0];
+        selectGoal((preferred || next)?.id);
       })
       .catch(() => {
         clearTimeout(timer);

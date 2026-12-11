@@ -109,7 +109,7 @@ function run(needsPermission, lines, touch, tiltLine) {
   const ok = mk('button'); ok.id = 'howtoOk';
   const box = mk('div'); box.className = 'howto-box'; box.children.push(list, ok);
   const doc = { createElement: mk, querySelector: sel => sel === '#howto .howto-box' ? box : null };
-  const ctx = { window: {}, document: doc, navigator: { maxTouchPoints: touch === false ? 0 : 5 } };
+  const ctx = { window: {}, document: doc, navigator: touch === false ? { maxTouchPoints: 0, userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1.15' } : touch === 'android' ? { maxTouchPoints: 5, userAgent: 'Mozilla/5.0 (Linux; Android 15; Pixel 9) Chrome/158.0 Mobile Safari/537.36' } : touch === 'ipad' ? { maxTouchPoints: 5, userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1.15' } : { maxTouchPoints: 5, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1' } };
   if (needsPermission !== null) ctx.DeviceOrientationEvent = needsPermission ? { requestPermission() {} } : {};
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync('nishio-go/edition-walk.js', 'utf8'), ctx);
@@ -123,6 +123,8 @@ for (const c of ['anjo', 'hekinan', 'okazaki']) out[c] = { src: html(c), iphone:
 out.bare = run(true, [['', 'いち']]);
 out.mac = run(true, [['', 'キーボードなら 矢印キー']], false);
 out.own = run(true, [['', 'キーボードなら 矢印キー']], true, 'じぶんの 文');
+out.chrome = run(true, [['', 'キーボードなら 矢印キー']], 'android');
+out.ipad = run(true, [['', 'キーボードなら 矢印キー']], 'ipad');
 console.log(JSON.stringify(out));
 """
 
@@ -150,6 +152,9 @@ def test_howto_tells_iphone_players_how_to_allow_tilt():
             assert ["", "カードの 行"] in o[kind]["lines"]
     # タッチの 無い 端末（Mac）では キーボードの 行を のこす
     assert out["mac"]["lines"][0] == ["", "キーボードなら 矢印キー"] and len(out["mac"]["lines"]) == 2
+    # 新しい Chrome にも requestPermission が ある：Android には 出さない。iPad（Mac と 名のる・タッチ あり）には 出す
+    assert out["chrome"]["lines"][0] == ["", "キーボードなら 矢印キー"] and len(out["chrome"]["lines"]) == 2
+    assert out["ipad"]["lines"][0][0] == "howto-tilt"
     # 市ごとの 文を わたせる
     assert out["own"]["lines"][0] == ["howto-tilt", "じぶんの 文"]
     # キーボードの 行が 無い ページでは 足す

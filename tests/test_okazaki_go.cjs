@@ -31,16 +31,17 @@ async function run() {
       }));
       assert.deepEqual(initial, {
         center: [34.955194, 137.158388], city: '岡崎市', nishio: false,
-        spots: ['岡崎城', '岡崎公園', '八丁味噌の蔵（カクキュー）', '伊賀八幡宮', '大樹寺', '六所神社', '滝山寺', '藤川宿', '東岡崎駅'],
+        spots: ['岡崎城', '岡崎公園', '八丁味噌の蔵（カクキュー）', '伊賀八幡宮', '大樹寺', '六所神社', '滝山寺', '藤川宿', '東岡崎駅', '龍城神社', '三河武士のやかた家康館', '菅生神社', 'まるや八丁味噌', '龍海院', '桜城橋', '籠田公園', '徳川家康公像', '松應寺'],
         npcs: 0, shop: false,
       });
       assert(requests.includes('/nishio-go/min/pixel.js'));
       assert(!requests.some(path => /\/(osm-spots\.json|npcs\.js|campaigns\.json|rewards\.json)$/.test(path)));
 
       const start = await page.evaluate(() => nishioGo.me);
-      await page.keyboard.down('ArrowUp');
+      // 出発点の 北は 生け垣（上の 矢印では 動かない）。右へ 転がす
+      await page.keyboard.down('ArrowRight');
       await page.waitForFunction(({ lat, lng }) => nishioGo.me.lat !== lat || nishioGo.me.lng !== lng, start);
-      await page.keyboard.up('ArrowUp');
+      await page.keyboard.up('ArrowRight');
       await page.locator('#howtoOpen').tap();
       assert(await page.locator('#howto').isVisible());
       await page.locator('#howtoOk').tap();

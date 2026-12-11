@@ -1373,6 +1373,8 @@
 #gcDex{position:fixed;inset:0;z-index:2000;background:rgba(8,16,40,.55);display:flex;align-items:flex-end;justify-content:center}
 #gcDex .gd-go{display:flex;gap:8px;justify-content:center;padding:6px 12px 0}#gcDex .gd-go .gd-goto{flex:1;min-height:40px;font-size:13px}
 #gcDex[hidden]{display:none}
+/* アルバムを 開いて いる 間の 知らせは、アルバムに かぶらない いちばん 上へ（「地図を タップして 遊べるよ」が アルバムの 上に 重なって いた。実プレイ検証 #027） */
+body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6px);bottom:auto;left:50%;max-width:calc(100% - 24px)}
 #gcDex .gd{background:#f4f1e6;width:min(100%,560px);max-height:88vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;box-shadow:0 -6px 24px rgba(0,0,0,.25)}
 #gcDex header{padding:14px 16px 8px;border-bottom:1px solid #ddd5ba}
 #gcDex h3{margin:0 0 4px;font-size:1.1rem}

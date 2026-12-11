@@ -1136,6 +1136,9 @@
     let spreadDone = false;
     let held = null;   // 1回で 取りきれず のこした カード { x, y, files }（お米が COLLECT_LEAVE マス はなれる まで）
     let gift0 = null;   // はじめての 1枚：カードが 読めた ときの お米の 場所
+    let giftAt = 0;   // はじめての リッチカードを わたした 時刻。札が 出て いる 間（SHOW_MS）は、足もとの ふつうの カードを ひとりでに 取らない（リッチカードの 上に かぶさって いた）
+    const giftQuiet = () => !!giftAt && performance.now() - giftAt < SHOW_MS;
+    const GIFT_IDLE = 5000;   // まちの 版：さわらずに ながめて いる 人にも、5秒で わたす（前は 始まりの 場所の ふつうの カードを すぐ 取って いた）
     function collect(P, take, gift) {   // take：行き先に 着いた とき に 取る カード（お米が 円の 中に 入って いなくても 取る）
       const roll = P.roll;
       const first = f => f === take || !!(today && today.files.includes(f));   // きょうの カード・行き先の カードは いつも 取れる
@@ -1147,7 +1150,7 @@
         const dx = c.tile.x + c.dx - roll.x, dy = c.tile.y + c.dy - roll.y;
         let d2 = dx * dx + dy * dy;
         if (c.sp) d2 = Math.min(d2, (c.tile.x - roll.x) ** 2 + (c.tile.y - roll.y) ** 2);   // 広げた カードは、もとの 1点 でも 取れる
-        if (d2 <= COLLECT_R2 || c.file === take) hits.push([d2, c]);
+        if (gift ? c.file === take : (d2 <= COLLECT_R2 || c.file === take)) hits.push([d2, c]);   // はじめての リッチカード（gift）は その 1枚 だけ（足もとの ふつうの カードを まぜない）
       }
       if (!hits.length) return;
       const all = hits;
@@ -1237,15 +1240,15 @@
         const kx = cv.width / r.width, ky = cv.height / r.height;
         for (const c of cards) if (!c.tile && typeof c.lat === 'number' && typeof c.lng === 'number') c.tile = P.toTile(c.lat, c.lng);
         if (!spreadDone) { spreadDone = true; window.nsgCardsOn = true;   /* カードの 印が 出て いる 間、写真ドットの 層は 白い ふちの 写真を 出さない（置き場が ちがう 2つの 絵が 同時に 出て いた。店主 2026-12-10） */ const st = ED.id && window.NSG_EDITION && Array.isArray(window.NSG_EDITION.center) ? window.NSG_EDITION.center : NISHIO_START; spreadPiles(cards, P.toTile(st[0], st[1])); }   // 山を ほぐす（1回 だけ）
-        if (gotSet.size) collect(P);   // 1枚も 無い 間は ひとりでに 取らない：始まりの 場所に ふつうの カードが あると 先に 取って しまい、はじめての リッチカードを もらえなかった（碧南・安城。動かず 10秒で 2枚）
+        if (gotSet.size && !giftQuiet()) collect(P);   // 1枚も 無い 間は ひとりでに 取らない：始まりの 場所に ふつうの カードが あると 先に 取って しまい、はじめての リッチカードを もらえなかった（碧南・安城。動かず 10秒で 2枚）
         if (!gotSet.size) {   // はじめての 1枚：まだ 1枚も 無い 人が 動いたら、近い 1枚を わたす
           if (!gift0) {
-            gift0 = { x: roll.x, y: roll.y };
+            gift0 = { x: roll.x, y: roll.y, t: performance.now() };
             // わたす リッチカードの 絵を 先に 読んで おく（札が 出た ときに 絵が 間に合う ように）
             const pf = giftPick(cards, roll.x, roll.y, today ? today.files : [], premiumOf), pc = pf && cards.find(c => c.file === pf);
             if (pc && premiumOf(pc)) { try { new Image().src = premiumSrc(pc); } catch (e) { /* noop */ } }
           }
-          else if (giftTouch || Math.hypot(roll.x - gift0.x, roll.y - gift0.y) > GIFT_MOVE) { const f = giftPick(cards, roll.x, roll.y, today ? today.files : [], premiumOf); if (f) collect(P, f, true); else gift0 = null; }
+          else if (giftTouch || Math.hypot(roll.x - gift0.x, roll.y - gift0.y) > GIFT_MOVE || (ED.id && performance.now() - gift0.t > GIFT_IDLE)) { const f = giftPick(cards, roll.x, roll.y, today ? today.files : [], premiumOf); if (f) { collect(P, f, true); giftAt = performance.now(); tapFile = ''; /* 同じ タップで 印も 押して いた とき、同じ こまで 2回 取らない */ } else gift0 = null; }
         }
         ensureToday(roll);
         const todaySet = today && today.day === jstDay() ? new Set(today.files) : null;
@@ -1294,7 +1297,7 @@
         if (tapFile) { const f = tapFile; tapFile = ''; if (!gotSet.has(f)) collect(P, f); }   // タップした カードを 取る
         // さわったら すぐ 取る：大きく 出て いる カード、または 小さな 印に お米が かさなった とき
         const touchFile = spotBox && spot && !spot.hidden && spotFile && !gotSet.has(spotFile) && touching(spotBox, roll.x, roll.y) ? spotFile : touchHit;
-        if (touchFile && gotSet.size && (!touchAt || Math.hypot(roll.x - touchAt.x, roll.y - touchAt.y) >= TOUCH_STEP)) { touchAt = { x: roll.x, y: roll.y }; collect(P, touchFile); }   // gotSet.size：1枚も 無い 間は、始まりの 場所で 印に かさなって いる だけ では 取らない（はじめての 1枚は リッチカード）
+        if (touchFile && gotSet.size && !giftQuiet() && (!touchAt || Math.hypot(roll.x - touchAt.x, roll.y - touchAt.y) >= TOUCH_STEP)) { touchAt = { x: roll.x, y: roll.y }; collect(P, touchFile); }   // gotSet.size：1枚も 無い 間は、始まりの 場所で 印に かさなって いる だけ では 取らない（はじめての 1枚は リッチカード）
       } catch (e) { ctx.globalAlpha = 1; /* 重ね描きで失敗しても ゲームは止めない */ }
     }
     requestAnimationFrame(frame);

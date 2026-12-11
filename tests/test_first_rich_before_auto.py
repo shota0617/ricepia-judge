@@ -8,8 +8,19 @@ JS = (Path(__file__).resolve().parent.parent / "nishio-go" / "gotouchi-cards.js"
 def test_no_auto_collect_before_first_gift():
     i = JS.index("if (!gotSet.size) {   // はじめての 1枚")
     line = JS[:i].rstrip().split("\n")[-1].strip()
-    assert line.startswith("if (gotSet.size) collect(P);"), line[:60]
+    assert line.startswith("if (gotSet.size && !giftQuiet()) collect(P);"), line[:60]
 
 
 def test_no_touch_collect_before_first_gift():
-    assert "if (touchFile && gotSet.size && (!touchAt ||" in JS
+    assert "if (touchFile && gotSet.size && !giftQuiet() && (!touchAt ||" in JS
+
+
+def test_gift_holds_other_pickups_while_its_card_is_shown():
+    assert "const giftQuiet = () => !!giftAt && performance.now() - giftAt < SHOW_MS;" in JS
+    i = JS.index("if (!gotSet.size) {   // はじめての 1枚")
+    block = JS[i:JS.index("ensureToday(roll);", i)]
+    assert "collect(P, f, true); giftAt = performance.now(); tapFile = '';" in block
+
+
+def test_gift_takes_only_its_own_card():
+    assert "if (gift ? c.file === take : (d2 <= COLLECT_R2 || c.file === take)) hits.push([d2, c]);" in JS

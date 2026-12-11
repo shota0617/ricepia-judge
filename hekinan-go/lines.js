@@ -8,7 +8,7 @@ window.HEKINAN_LINES = Object.freeze({
   goal: name => `🏁 ${name}へ のんびり ころがって いこまい`,
   arrive: name => `🏁 ${name}に ついたじゃん。ええ とこだのん`,
   done: '名所を ぜんぶ まわったじゃん。よう ころがったのん',
-  failed: '名所が よみこめんかったわ。ページを ひらきなおして みりん',
+  failed: '名所が よみこめんかったわ',
   // 止まって いる ときに、ときどき 出す ひとこと
   idle: Object.freeze([
     'いそがんでも ええでね、ゆっくり いこまい',

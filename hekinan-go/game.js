@@ -150,6 +150,19 @@
   // 安城版と同じ静かな再試行（2026-12-10 第2周 H2-6）：1回失敗した・応答が来ないだけで
   // 行き先を失わないよう、6秒で打ち切って間隔を空け、合計3回まで静かに取り直す。
   // 取り直しの間は読み込み文のままで、新しい文字やボタンは出さない。全部だめなときだけ今までの失敗文
+  // 全部 だめな ときだけ、その 場で 押せる「もう一度」ボタンを 出す（2026-12-11 第3周の 直し。
+  // ページを 開きなおさせない。取り直しの 間は 今まで どおり 静か）
+  const retryBtn = document.createElement('button');
+  retryBtn.type = 'button';
+  retryBtn.id = 'spotsRetry';
+  retryBtn.textContent = 'もう一度 読みこむ';
+  retryBtn.hidden = true;
+  status.after?.(retryBtn);
+  retryBtn.addEventListener('click', () => {
+    retryBtn.hidden = true;
+    status.textContent = LINES.loading;
+    loadSpots(0);
+  });
   let spotsDone = false;
   function loadSpots(attempt) {
     const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
@@ -177,7 +190,7 @@
         clearTimeout(timer);
         if (spotsDone) return;
         if (attempt < 2) setTimeout(() => loadSpots(attempt + 1), attempt ? 2400 : 800);
-        else status.textContent = LINES.failed;
+        else { status.textContent = LINES.failed; retryBtn.hidden = false; }
       });
   }
   loadSpots(0);

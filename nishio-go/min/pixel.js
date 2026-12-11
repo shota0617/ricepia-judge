@@ -10423,7 +10423,20 @@ function mzSnap(now) {
       seen.add(k);
       const ty = mzType(nx, ny);
       if (ty < 0) continue;
-      if (go(nx, ny)) { const ll = toLatLng(nx * MZ_K + 1.5, ny * MZ_K + 1.5); mzRt.snapT = performance.now(); G.moveTo(ll.lat, ll.lng); return; }
+      if (go(nx, ny)) { const ll = toLatLng(nx * MZ_K + 1.5, ny * MZ_K + 1.5);
+
+
+
+
+
+        try {
+          const gd = G.guide;
+          if (gd && gd.kind !== 'npc' && typeof gd.lat === 'number' && G.me && G.dist) {
+            const lim = (G.reachOf ? G.reachOf(gd) : 40) + 34;
+            if (G.dist(G.me, gd) > lim && G.dist(ll, gd) <= lim) return;
+          }
+        } catch (_) {}
+        mzRt.snapT = performance.now(); G.moveTo(ll.lat, ll.lng); return; }
       q.push([nx, ny]);
     }
   }

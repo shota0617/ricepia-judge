@@ -923,7 +923,11 @@
       matchAll: (list, spotsJ, o, l, places) => { memo = { list, spots: (spotsJ && spotsJ.spots) || [], places }; return E.matchPhotos(list, memo.spots, G.inPlay, 0, opt(places, true)); },   // ぜんぶの 写真の 場所（かさねの ずれ なし）
       layoutPins: (pins, day) => (memo ? E.matchPhotos(memo.list, memo.spots, G.inPlay, day, opt(memo.places, false)) : []),   // その日 ならべる 写真（ずれ つき）
       nearestPin: E.nearestPin, photoPx: E.photoPx,
-      loadLight: (im, file) => { im.src = E.fileURL(ED.dir, file); },
+      // 小さい 絵の ある 版（岡崎）は 小さい 絵を 先に。読めなければ もとの 絵（西尾の loadLight と 同じ 形）
+      loadLight: (im, file) => {
+        const full = E.fileURL(ED.dir, file);
+        if (edSmall() && E.smallURL) { im.onerror = () => { im.onerror = null; im.src = full; }; im.src = E.smallURL(ED.dir, file); } else im.src = full;
+      },
     };
   }
   let M0 = null;

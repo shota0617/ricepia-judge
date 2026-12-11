@@ -89,3 +89,22 @@ def test_small_pictures_are_cached_for_a_day():
     rules = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))["headers"]
     rule = next(r for r in rules if r["source"] == "/okazaki-go/photodots-s/(.*)")
     assert rule["headers"] == [{"key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800"}]
+
+
+def test_card_marks_on_the_map_read_small_first():
+    # 地図の 上の カードの 印（gotouchi-cards.js の mapApi().loadLight）。前は ここが もとの 絵（PNG 2.3MB を ふくむ）を 読んで いた
+    js = r"""
+const fs = require('fs'), vm = require('vm');
+const src = fs.readFileSync('nishio-go/gotouchi-cards.js', 'utf8');
+const a = src.indexOf('  const edSmall = () =>'), a2 = src.indexOf('\n', a);
+const b = src.indexOf('  function mapApi() {'), b2 = src.indexOf('\n  }\n', b) + 5;
+const run = small => { const E = { matchPhotos() {}, config: {}, small, fileURL: (d, f) => d + 'photodots/' + f, smallURL: (d, f) => d + 'photodots-s/' + f.replace(/\.[^.]+$/, '') + '.webp' };
+  const im = { set: [], set src(v) { this.set.push(v); } };
+  vm.runInNewContext(src.slice(a, a2) + src.slice(b, b2) + '\nmapApi().loadLight(im, "x_dot.png")', { ED: { id: 'okazaki', dir: 'okazaki-go/' }, im, window: { nsgEditionPhotoDots: E, nishioGo: { inPlay() {} } } });
+  const first = im.set.slice(); if (im.onerror) im.onerror(); return { first, after: im.set.slice(), cleared: im.onerror === null }; };
+console.log(JSON.stringify({ small: run(true), plain: run(false) }));
+"""
+    got = json.loads(subprocess.run(["node", "-e", js], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
+    assert got["small"]["first"] == ["okazaki-go/photodots-s/x_dot.webp"]
+    assert got["small"]["after"] == ["okazaki-go/photodots-s/x_dot.webp", "okazaki-go/photodots/x_dot.png"] and got["small"]["cleared"]
+    assert got["plain"]["first"] == ["okazaki-go/photodots/x_dot.png"] and got["plain"]["after"] == got["plain"]["first"]

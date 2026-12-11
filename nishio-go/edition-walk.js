@@ -37,9 +37,11 @@ window.nsgEditionWalk = (() => {
     return pick.s.id;
   }
   // 下の 案内の 1行に 入る 短い 名前：うしろの（…）を 外す（「デンパーク（安城産業文化公園）」で 案内が 2行に なり、地図が せまく なって いた。実プレイ検証 #082）
-  function shortName(name) {
-    const n = String(name || '');
-    let cut = n.replace(/[（(][^（()）]*[）)]$/, '');
+  // 名所の 表に short が あれば それを 使う（（…）を 外すと ほかの 名所と まぎれる もの：「八丁味噌の蔵（カクキュー）」と「まるや八丁味噌」）
+  function shortName(name, short) {
+    if (short && String(short).trim()) return String(short).trim();
+    const n = String(name || '').trim();
+    let cut = n.replace(/\s*[（(][^（()）]*[）)]$/, '').trim();
     if (cut.length < 2) return n;
     // 「・」で つないだ 長い 名前は 前の 名前 だけ（「碧南海浜水族館・碧南市青少年海の科学館」）
     const head = cut.split('・')[0];

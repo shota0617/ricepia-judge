@@ -3,6 +3,7 @@
     {
       "id": "anjo-station",
       "name": "安城駅（JR）",
+      "short": "JR安城駅",
       "lat": 34.960197,
       "lng": 137.087192,
       "icon": "🚉",

@@ -36,7 +36,7 @@ async function run() {
         npcs: 0, shop: false,
       });
       // セリフは 三河弁（hekinan-go/lines.js）。あそびかたを 開いても 共通エンジンの 標準語に 書きかわらない
-      assert.equal(await page.locator('#walkStatus').textContent(), '🏁 碧南駅へ のんびり ころがって いこまい');
+      assert.equal(await page.locator('#walkStatus').textContent(), '🏁 碧南市藤井達吉現代美術館へ のんびり いこまい');
       assert(HEKINAN_IDLE.includes(await page.locator('#komeTalk').textContent()));
       assert(requests.includes('/nishio-go/min/pixel.js'));
       assert(!requests.some(path => /\/(osm-spots\.json|npcs\.js|campaigns\.json|rewards\.json)$/.test(path)));

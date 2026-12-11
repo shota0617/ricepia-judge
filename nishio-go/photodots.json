@@ -3651,7 +3651,7 @@
  },
  {
   "file": "MT-Horiuchikoen-station-name-board-002_dot.png",
-  "name": "名鉄蒲郡線 堀内公園駅(愛知県蒲郡市)※西尾市外の可能性が高い",
+  "name": "名鉄西尾線 堀内公園駅(愛知県安城市)",
   "subject": "名鉄の駅名標「堀内公園」(GN04)",
   "category": "名所",
   "caption": "碧海古井と桜井の間にある堀内公園駅の駅名標",
@@ -3661,7 +3661,7 @@
  },
  {
   "file": "MT-Horiuchikoen-station-name-board_dot.png",
-  "name": "名鉄蒲郡線 堀内公園駅(隣駅は碧海古井・桜井)",
+  "name": "名鉄西尾線 堀内公園駅(隣駅は碧海古井・桜井)",
   "subject": "名鉄 堀内公園駅の駅名標(GN04)",
   "category": "その他",
   "caption": "白地に紺文字と路線カラーがはっきりした駅名標",
@@ -3671,7 +3671,7 @@
  },
  {
   "file": "MT-Horiuchikoen-station-ticket_dot.png",
-  "name": "堀内公園駅(名鉄蒲郡線・西尾市)",
+  "name": "堀内公園駅(名鉄西尾線・安城市)",
   "subject": "名鉄 堀内公園駅の170円区間の切符",
   "category": "乗り物",
   "caption": "堀内公園行きの名鉄硬券風切符。大きな文字と黄色い地模様が特徴",
@@ -3681,7 +3681,7 @@
  },
  {
   "file": "MT-Horiuchikōen_Station-Building_dot.png",
-  "name": "名鉄蒲郡線 堀内公園駅（駅名看板より）",
+  "name": "名鉄西尾線 堀内公園駅（駅名看板より）",
   "subject": "名鉄堀内公園駅の駅舎とかまぼこ形の屋根",
   "category": "その他",
   "caption": "青緑のアーチ屋根が印象的な駅舎。背後に観覧車が見える。",
@@ -4781,7 +4781,7 @@
  },
  {
   "file": "Meitetsu_Nishio_Line_6000_series_6013F_Revival_painting_2_dot.png",
-  "name": "名鉄西尾線 高架区間の駅付近（新安城駅周辺の可能性）",
+  "name": "名鉄西尾線 沿線（西尾方面行き）",
   "subject": "黄色い名鉄6000系電車（行先:西尾）の正面と架線柱",
   "category": "乗り物",
   "caption": "「普通 西尾」行きの復刻塗装電車が到着する",

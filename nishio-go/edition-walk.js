@@ -5,6 +5,7 @@
 window.nsgEditionWalk = (() => {
   'use strict';
   const FAR = 150;        // これより 近い 名所は 最初の 行き先に しない（m。着いたかの 判定 40＋34m より 十分 遠い）
+  const NEXT_FAR = 80;    // 着いた あとの つぎの 行き先：これより 近い 名所は とばす（着いたかの 判定 40＋34m の すぐ 外。となりの 名所に 続けて 着いて しまわない・遠回りは させない）
   const POS_GAP = 3000;   // いた 場所を 残す 間隔（ms）
   const key = id => id + '-go:walk';
   function load(id, storage) {
@@ -213,5 +214,5 @@ window.nsgEditionWalk = (() => {
     if (ok.focus) ok.focus();
     return true;
   }
-  return { FAR, POS_GAP, key, load, save, restore, firstGoal, arriveNote, distText, goalLabel, goalOrder, sortGoals, howtoExtras, TOWNS, distBadge, shopHref, pageHref, shareLinks, noAnalyticsKey, analyticsOff, setAnalyticsOff, aboutExtras, footerPrivacy, clearCard, clearButton };
+  return { FAR, NEXT_FAR, POS_GAP, key, load, save, restore, firstGoal, arriveNote, distText, goalLabel, goalOrder, sortGoals, howtoExtras, TOWNS, distBadge, shopHref, pageHref, shareLinks, noAnalyticsKey, analyticsOff, setAnalyticsOff, aboutExtras, footerPrivacy, clearCard, clearButton };
 })();

@@ -26,7 +26,8 @@ def themes(names, edition):
     return json.loads(out.stdout)
 
 
-NAMES = ['龍城神社', '龍城神社と岡崎城', '桜城橋', '九重味淋', '碧南市藤井達吉現代美術館', '安城市歴史博物館', '碧南市民図書館', '安城市体育館',
+NAMES_MORE = ['八幡橋', 'ショッピングセンター', '岡崎城資料館', '東岡崎駅前センター']
+NAMES = ['龍城神社', '龍城神社と岡崎城', '桜城橋', '九重味淋', '碧南市藤井達吉現代美術館', '岡崎市美術博物館', '碧南市民図書館', '岡崎中央総合公園体育館',
          '三河武士のやかた家康館', '中山神明社', '大浜熊野大神社', '碧南海浜水族館・碧南市青少年海の科学館', '岡崎城', '碧南駅', '岡崎市内の店舗', '八丁味噌の蔵（カクキュー）']
 
 
@@ -34,6 +35,10 @@ def test_city_editions_sort_these_names_sensibly():
     got = themes(NAMES, "{ id: 'okazaki' }")
     assert got == ['jinja', 'jinja', 'machi', 'food', 'machi', 'machi', 'machi', 'machi',
                    'machi', 'jinja', 'jinja', 'sea', 'castle', 'station', 'shop', 'food']
+
+
+def test_city_rules_do_not_swallow_other_themes():
+    assert themes(NAMES_MORE, "{ id: 'okazaki' }") == ['machi', 'machi', 'castle', 'station']   # 橋は まち・城と 駅は 先に 決まる
 
 
 def test_nishio_themes_stay_as_they_were():
@@ -57,8 +62,8 @@ def test_one_card_per_place_per_pickup_in_city_editions():
     js = HEAD % "{ id: 'anjo' }" + SRC + """
 const G = window.nishioGotouchiCards, c = (f, n) => ({ file: f, name: n });
 const hits = [[9, c('a2', '安城駅')], [1, c('a1', '安城駅')], [4, c('b1', '本證寺')], [16, c('a3', '安城駅')], [25, c('t', '安城駅')]];
-const r = G.onePerPlace(hits, f => f === 't');
-console.log(JSON.stringify({ keep: r.keep.map(h => h[1].file), rest: r.rest.map(h => h[1].file), same: hits.length }));"""
+const r = G.onePerPlace(hits, f => f === 't'), r2 = G.onePerPlace(hits.slice(0, 4), () => false);
+console.log(JSON.stringify({ keep: r.keep.map(h => h[1].file), rest: r.rest.map(h => h[1].file), keep2: r2.keep.map(h => h[1].file), same: hits.length }));"""
     fd, tmp = tempfile.mkstemp(suffix='.js')
     try:
         with os.fdopen(fd, 'w', encoding='utf-8') as fh:
@@ -68,26 +73,32 @@ console.log(JSON.stringify({ keep: r.keep.map(h => h[1].file), rest: r.rest.map(
         os.unlink(tmp)
     assert out.returncode == 0, out.stderr[-600:]
     r = json.loads(out.stdout)
-    assert r['keep'] == ['a1', 'b1', 't'] and r['rest'] == ['a2', 'a3'] and r['same'] == 5   # 近い 1枚・行き先の カードは のこす・もとの 列は 変えない
+    assert r['keep'] == ['t', 'b1'] and r['rest'] == ['a1', 'a2', 'a3']   # 行き先の カードが ある 名所は その 1枚 だけ（近い ふつうの カードを まぜない）
+    assert r['keep2'] == ['a1', 'b1'] and r['same'] == 5                  # ふつうは 近い 1枚・もとの 列は 変えない
 
 
-def test_only_city_editions_hold_back_same_place_cards():
+def test_only_city_editions_pick_one_per_place_and_nothing_gets_stuck():
     i = SRC.index('function collect(P, take, gift) {')
     blk = SRC[i:SRC.index('const stepUp = certCrossed', i)]
-    assert 'if (ED.id) { const r = onePerPlace(hits, first); hits = r.keep; samePlace = r.rest; }' in blk
+    assert 'if (ED.id) hits = onePerPlace(hits, first).keep;' in blk
     assert blk.index('onePerPlace(hits, first)') < blk.index('hits = collectPick(all, COLLECT_MAX, first);')
-    assert 'if (samePlace.length) held = { x: roll.x, y: roll.y, files: new Set([...(held ? held.files : []), ...samePlace.map(h => h[1].file)]) };' in blk
+    assert 'samePlace' not in SRC   # のこした 同じ 名所の カードを「はなれる まで 取れない」に 入れない（もどって も 取れない カードが 出た）
 
 
-def test_next_goal_after_arrival_is_not_the_spot_next_door():
-    for city in ('hekinan', 'anjo', 'okazaki'):
-        js = (ROOT / f'{city}-go' / 'game.js').read_text(encoding='utf-8')
-        assert 'selectGoal(WALK ? WALK.firstGoal(spots, position, dist, state.visits) : next?.id);' in js, city
-    walk = (ROOT / 'nishio-go' / 'edition-walk.js').read_text(encoding='utf-8')
-    out = subprocess.run(['node', '-e', 'const window = {};' + walk + """;const W = window.nsgEditionWalk;
-const spots = [{ id: 'castle', x: 0 }, { id: 'shrine', x: 37 }, { id: 'park', x: 350 }, { id: 'far', x: 900 }], dist = (m, s) => Math.abs(s.x - m.x);
-console.log(JSON.stringify([W.firstGoal(spots, { x: 0 }, dist, { castle: { t: 1 } }), W.firstGoal(spots, { x: 0 }, dist, { castle: { t: 1 }, park: { t: 1 }, far: { t: 1 } })]));"""], capture_output=True, text=True, timeout=30)
-    assert json.loads(out.stdout) == ['park', 'shrine']   # 37m の となり では なく 350m 先へ。のこりが となり だけ なら そこへ
+def test_next_goal_after_arrival_skips_only_the_spot_inside_the_arrival_circle():
+    import sys
+    sys.path.insert(0, str(ROOT / 'tests'))
+    from test_edition_batch2_1211 import VM
+    # 出発点（1,1）から 北へ：A 200m・B は A の 37m 先・C は A の 120m 先・D は 400m 先（緯度 1度 ≒ 111km）
+    m = 1 / 111195
+    spots = {'spots': [{'id': 'a', 'name': 'A', 'lat': 1 + 200 * m, 'lng': 1}, {'id': 'b', 'name': 'B', 'lat': 1 + 237 * m, 'lng': 1},
+                       {'id': 'c', 'name': 'C', 'lat': 1 + 320 * m, 'lng': 1}, {'id': 'd', 'name': 'D', 'lat': 1 + 600 * m, 'lng': 1}]}
+    for city, lines in (('hekinan', 'HEKINAN_LINES'), ('anjo', 'ANJO_LINES'), ('okazaki', 'OKAZAKI_LINES')):
+        out = subprocess.run(['node', '-e', VM, city, lines], cwd=ROOT, capture_output=True, text=True, timeout=30, env=dict(os.environ, CITY_SPOTS=json.dumps(spots)))
+        assert out.returncode == 0, out.stderr[-600:]
+        r = json.loads(out.stdout)
+        assert r['first'] == 'f-a' and r['arrived'] is True, (city, r)
+        assert r['next'] == 'f-c', (city, r)   # 37m の B は とばす。120m の C へ（150m より 遠い D まで は 行かせない）
 
 
 def test_city_editions_give_the_engine_every_list_it_loops_over():
@@ -98,5 +109,6 @@ def test_city_editions_give_the_engine_every_list_it_loops_over():
     assert 'glowNear' in looped
     for city in ('hekinan', 'anjo', 'okazaki'):
         js = (ROOT / f'{city}-go' / 'game.js').read_text(encoding='utf-8')
+        code = '\n'.join(line.split('//')[0] for line in js.split('\n'))   # コメントの 中の 名前は 数えない
         for name in looped:
-            assert re.search(r'\b(get )?' + name + r'\b\s*(\(\)|:)', js), (city, name)
+            assert re.search(r'\b(get )?' + name + r'\b\s*(\(\)|:)', code), (city, name)

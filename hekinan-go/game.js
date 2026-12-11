@@ -139,8 +139,9 @@
       const first = !state.visits[id];
       if (!state.visits[id]) {
         state.visits[id] = { t: Date.now() };
-        const next = spots.filter(s => !state.visits[s.id]).sort((a, b) => dist(position, a) - dist(position, b))[0];
-        selectGoal(WALK ? WALK.firstGoal(spots, position, dist, state.visits) : next?.id);   // つぎも 150m より 遠い 近い 名所へ（となりの 名所に 続けて 着いて しまわない。実プレイ検証 #067・#074・#090）
+        // つぎは いちばん 近い まだの 名所。ただし 着いたかの 判定の 中（80m より 近い）の となりは とばす（続けて 着いて しまわない。実プレイ検証 #067・#074・#090）
+        const nextNear = () => spots.filter(s => !state.visits[s.id]).sort((a, b) => dist(position, a) - dist(position, b))[0]?.id;
+        selectGoal(WALK && WALK.NEXT_FAR ? WALK.firstGoal(spots, position, dist, state.visits, WALK.NEXT_FAR) : nextNear());
       }
       // めぐった名所へ戻ってきたときは記録を初回のままにして、行き先もそのまま
       // （自分で選んで戻ってきた人を勝手に次へ送らない）。知らせは今までどおり

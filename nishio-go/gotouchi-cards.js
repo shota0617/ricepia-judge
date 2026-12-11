@@ -40,35 +40,36 @@
   ];
   const THEME_OF = {};
   for (const t of THEMES) THEME_OF[t.key] = t;
-  // 同じ 名所の カードを 1枚に しぼる（近い 順。きょうの カード・行き先の カードは いつも のこす）。hits は [距離の 2乗, カード] の 列
+  // 同じ 名所の カードを 1枚に しぼる（近い 順。きょうの カード・行き先の カードは いつも のこし、その 名所の ふつうの カードは まぜない）。hits は [距離の 2乗, カード] の 列
   function onePerPlace(hits, first) {
+    const key = h => String(h[1].full || h[1].name || h[1].file);
     const seen = new Set(), keep = [], rest = [];
+    for (const h of hits) if (first && first(h[1].file)) { keep.push(h); seen.add(key(h)); }
     for (const h of hits.slice().sort((a, b) => a[0] - b[0])) {
-      const key = String(h[1].full || h[1].name || h[1].file);
-      if (first && first(h[1].file)) { keep.push(h); seen.add(key); }
-      else if (seen.has(key)) rest.push(h);
-      else { seen.add(key); keep.push(h); }
+      if (first && first(h[1].file)) continue;
+      if (seen.has(key(h))) rest.push(h);
+      else { seen.add(key(h)); keep.push(h); }
     }
     return { keep, rest };
   }
-  // まちの 版で、下の きまり より 先に 見る もの（当てはまらなければ ''）：
-  // ・神社・寺の 名前に「城」が 入って いても 寺社（龍城神社が 城に なって いた）。神明社・大神社 も 寺社
-  // ・橋は まち（桜城橋が 城に なって いた）
-  // ・みりんは 食（九重味淋が 店・まち に なって いた）
-  // ・美術館・博物館・図書館・体育館・資料館・市役所 などの 公共の 建物は まち（「館」の 1字で 店に なって いた）。海の 字が ある 所（水族館・海の科学館）は 海の まま
-  function cityTheme(n) {
-    if (/神社|神明社|八幡|天満宮|稲荷|神宮|大社|祇園/.test(n)) return 'jinja';
+  // まちの 版 だけ の 区分（西尾の 区分と 番号は 変えない）。当てはまらなければ ''
+  // 先に 見る もの：橋は まち（桜城橋が 城に なって いた）／神社の 名前に「城」が 入って いても 寺社（龍城神社）。神明社・大神社 も 寺社／みりんは 食（九重味淋）
+  function cityThemeFirst(n) {
     if (/橋$|橋（/.test(n)) return 'machi';
+    if (/神社|神明社|八幡|天満宮|稲荷|神宮|大社|祇園/.test(n)) return 'jinja';
     if (/味淋|味醂|みりん/.test(n)) return 'food';
-    if (/海|港/.test(n.replace(/東海道|東海/g, ''))) return '';
-    if (/美術館|博物館|図書館|体育館|資料館|科学館|家康館|ドラマ.*館|市役所|警察署|学校|センター|ポンプ場/.test(n)) return 'machi';
     return '';
+  }
+  // 城・寺社・駅・海・食の きまりの あと、店の きまりの 前に 見る もの：美術館・博物館・図書館・体育館・資料館・市役所 などの 公共の 建物は まち（「館」の 1字で 店に なって いた）。分類が 店舗・食べ物の ものは さわらない
+  function cityThemePublic(n, category) {
+    if (category === '店舗' || category === '食べ物') return '';
+    return /美術館|博物館|図書館|体育館|資料館|科学館|家康館|ドラマ.*館|市役所|警察署/.test(n) ? 'machi' : '';
   }
   // 名前と分類から テーマを決める（上が 優先）。決められないものは「まち」
   function themeOf(name, category) {
     const n = String(name || '');
     if (ED.id) {   // まちの 版 だけ の 直し（西尾の 区分と 番号は 変えない）。実プレイ検証 #015・#068・#091
-      const soft = cityTheme(n);
+      const soft = cityThemeFirst(n);
       if (soft) return soft;
     }
     if (/城|櫓|本丸|二の丸|天守/.test(ED.id === 'anjo' ? n.replace(/安城/g, '') : n)) return 'castle';   // 安城版：市の 名前の「城」は 城の カードに しない（安城駅 が 城に なって いた）
@@ -79,6 +80,7 @@
     if (/駅|停車場/.test(n)) return 'station';
     if (/佐久島|海|港|海岸|ビーチ|干潟|漁港|さかな村|水産|船|灯台|島/.test(n.replace(/東海道|東海/g, ''))) return 'sea';   // 「東海道」の「海」は 海では ない（岡崎の 版画 8枚）
     if (category === '食べ物' || /うなぎ|えびせん|味噌|もち|餅|菓子|せんべい|カツ|グルメ/.test(n)) return 'food';
+    if (ED.id && cityThemePublic(n, category)) return 'machi';
     if (category === '店舗' || /店|カフェ|食堂|工房|市場|屋|館|文庫|資料館|美術館|博物館/.test(n)) return 'shop';
     return 'machi';
   }
@@ -856,7 +858,7 @@
     const scale = d < 1 ? 2.6 - 1.6 * d * d : 1 + 0.22 * Math.exp(-6 * (t - 0.45)) * Math.cos((t - 0.45) * 26);
     return { scale, drop: (1 - d) * (1 - d), flash: Math.max(0, 1 - t / 0.35), ring: t, ring2: Math.max(0, (t - 0.2) / 0.8), rays: t < 0.75 ? 1 - t / 0.75 : 0, alpha: 1 - t };
   }
-  window.nishioGotouchiCards = { cityTheme, onePerPlace, cardTapped, TAP_SAME_MS, TAP_SAME_PX, tapPick, TAP_MIN, TAP_PAD, boxesHit, SPOT_GAP, placeBook, riceTopBox, giftPick, GIFT_MOVE, editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, readFaceHTML, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, EKI, EKI_ALL, EKI_M, ekiOf, ekiView, ekiCrossed, ekiCertView, touchBox, markBox, touching, TOUCH_STEP, spreadPiles, SPREAD_NEAR, SPREAD_FAR, SPREAD_START, SPREAD_W, SPREAD_H, NISHIO_START, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
+  window.nishioGotouchiCards = { cityThemeFirst, cityThemePublic, onePerPlace, cardTapped, TAP_SAME_MS, TAP_SAME_PX, tapPick, TAP_MIN, TAP_PAD, boxesHit, SPOT_GAP, placeBook, riceTopBox, giftPick, GIFT_MOVE, editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, readFaceHTML, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, EKI, EKI_ALL, EKI_M, ekiOf, ekiView, ekiCrossed, ekiCertView, touchBox, markBox, touching, TOUCH_STEP, spreadPiles, SPREAD_NEAR, SPREAD_FAR, SPREAD_START, SPREAD_W, SPREAD_H, NISHIO_START, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
 
   /* ===== 記録（この端末だけ） ===== */
   const KEY = ED.key;
@@ -1193,8 +1195,7 @@
         if (gift && c.file !== take) continue;   // はじめての リッチカード（gift）は その 1枚 だけ（足もとの ふつうの カードを まぜない）
         if (d2 <= COLLECT_R2 || c.file === take) hits.push([d2, c]);
       }
-      let samePlace = [];   // まちの 版：同じ 名所の カードは 1回に 1枚 だけ（のこりは お米が いちど はなれて から。実プレイ検証 #083「3枚 とも 安城駅」）
-      if (ED.id) { const r = onePerPlace(hits, first); hits = r.keep; samePlace = r.rest; }
+      if (ED.id) hits = onePerPlace(hits, first).keep;   // まちの 版：同じ 名所の カードは 1回に 1枚 だけ（実プレイ検証 #083「3枚 とも 安城駅」）。のこりは 取れなく しない：つぎの 回（札が 消えて 1.5秒 あと）に また 1枚 取れる
       if (!hits.length) return;
       const all = hits;
       hits = collectPick(all, COLLECT_MAX, first);
@@ -1202,7 +1203,6 @@
         const keep = new Set(hits.map(h => h[1].file));
         held = { x: roll.x, y: roll.y, files: new Set([...(held ? held.files : []), ...all.filter(h => !keep.has(h[1].file)).map(h => h[1].file)]) };
       }
-      if (samePlace.length) held = { x: roll.x, y: roll.y, files: new Set([...(held ? held.files : []), ...samePlace.map(h => h[1].file)]) };
       if (!certReady) { certReady = true; cert = Math.max(cert, certOf(placeGotNow()).step); }
       const n0 = placeGotNow(), dayNow = jstDay(), ek0 = EKI.length ? ekiView(cards, [...gotSet]) : null;
       for (const [, c] of hits) { gotSet.add(c.file); when[c.file] = dayNow; }

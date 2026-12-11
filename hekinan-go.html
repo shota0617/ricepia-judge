@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>へきなんさんぽGO｜碧南市の名所をめぐる お米のめいろ</title>
+<meta name="description" content="スマホを傾けて、あいちのかおりの米つぶをころがし、碧南海浜水族館や九重味淋など、碧南市の名所をのんびりめぐるゲームの試作です。"/>
+<meta property="og:type" content="website"/>
+<meta property="og:locale" content="ja_JP"/>
+<meta property="og:title" content="へきなんさんぽGO"/>
+<meta property="og:description" content="碧南駅のそばから、米つぶをころがして碧南市の名所へ。"/>
+<meta property="og:url" content="https://go.ricepia.jp/hekinan-go.html"/>
+<meta property="og:image" content="https://go.ricepia.jp/hekinan-go/ogp.png"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta property="og:image:alt" content="へきなんさんぽGO。碧南駅から、お米がころころ。"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link rel="icon" href="hekinan-go/logo.svg" type="image/svg+xml"/>
+<link rel="stylesheet" href="nishio-go/min/style.css"/>
+<link rel="stylesheet" href="hekinan-go/style.css"/>
+<script defer src="nishio-go/region.js"></script>
+<script defer src="nishio-go/min/landmark-art.js"></script>
+<script defer src="hekinan-go/edition.js"></script>
+<script defer src="hekinan-go/lines.js"></script>
+<script defer src="hekinan-go/matsuri.js"></script>
+<script defer src="nishio-go/edition-walk.js"></script>
+<script defer src="hekinan-go/game.js"></script>
+<script defer src="nishio-go/rollsync.js"></script>
+<script defer src="nishio-go/rolltrail.js"></script>
+<script defer src="nishio-go/min/pixel.js"></script>
+<script defer src="nishio-go/edition-photodots.js"></script>
+<script defer src="hekinan-go/photodots.js"></script>
+<script defer src="nishio-go/gotouchi-cards.js"></script>
+<script defer src="nishio-go/edition-matsuri.js"></script>
+<script defer src="nishio-go/analytics.js"></script>
+<script defer src="nishio-go/play-count.js" data-game="hekinan-go"></script>
+</head>
+<body class="simple">
+<header class="bar">
+  <h1 class="brand"><img src="hekinan-go/logo-title.svg" alt="へきなんさんぽGO" width="218" height="30"/></h1>
+  <button type="button" id="howtoOpen">あそびかた</button>
+</header>
+
+<main id="pxView" aria-label="碧南市のドット絵の地図">
+  <canvas id="pxCanvas" aria-label="碧南市のめいろ"></canvas>
+  <button type="button" id="pxTilt" hidden><span class="ic" aria-hidden="true">📱</span><span class="tx">かたむけて ころがす</span></button>
+  <!-- 共通エンジンが参照するボタン。碧南版の試作ではこれらの機能を画面に出さない。 -->
+  <div hidden>
+    <button type="button" id="pxWorld"></button>
+    <button type="button" id="pxZoomIn"></button>
+    <button type="button" id="pxZoomOut"></button>
+    <button type="button" id="pxHarvest"></button>
+    <button type="button" id="pxDankyu"></button>
+    <button type="button" id="pxHiryo"></button>
+    <div id="pxPad"></div>
+  </div>
+  <div class="dq px-msg" id="pxMsg" hidden></div>
+  <div class="px-info" id="pxInfo" hidden><div class="dq"><div id="pxInfoBody"></div><button type="button" class="dq-close" data-close>▶ とじる</button></div></div>
+</main>
+
+<section class="sheet" id="sheet" aria-label="さんぽの案内">
+  <label for="destination">行き先</label>
+  <select id="destination"></select>
+  <p id="walkStatus" role="status">地図を よみこんどるでね、ちいと まっとりん</p>
+  <p id="komeTalk" aria-label="あいちのかおりの こめつぶの ひとこと"></p>
+</section>
+<footer class="hekinan-credit">試作版 · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a> · <a href="https://nlftp.mlit.go.jp/ksj/">国土数値情報</a>を加工</footer>
+
+<div class="howto" id="howto" hidden role="dialog" aria-modal="true" aria-labelledby="howtoT">
+  <div class="howto-box">
+    <h2 id="howtoT">あそびかた</h2>
+    <ol class="howto-list">
+      <li><span>スマホを かたむけるか、いきたい ほうを タップ しりん</span></li>
+      <li><span>キーボードなら 矢印キーで ころがるでね</span></li>
+      <li><span>黄色い▼と 水色の 道しるべを たどって いこまい</span></li>
+    </ol>
+    <button type="button" class="btn big" id="howtoOk">とじる</button>
+  </div>
+</div>
+<div id="toast" class="toast" role="status"></div>
+</body>
+</html>

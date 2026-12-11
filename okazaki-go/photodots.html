@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#5a4083">
+  <title>写真ドット一覧｜おかざきさんぽGO</title>
+  <style>
+    body { font-family: sans-serif; margin: 16px; background: #f3eff9; color: #30283a; }
+    h1, a { color: #5a4083; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+    figure { margin: 0; background: #fff; border-radius: 8px; padding: 8px; overflow-wrap: anywhere; }
+    img { width: 100%; height: auto; border-radius: 4px; image-rendering: pixelated; }
+    figcaption { font-size: 12px; margin-top: 4px; }
+    figcaption > * { display: block; }
+  </style>
+</head>
+<body>
+  <h1>📷 写真ドット一覧<span id="count"></span></h1>
+  <p><a href="../okazaki-go.html">おかざきさんぽGO</a>で使う、岡崎の写真から作ったドット絵です。</p>
+  <p><a href="../nishio-go/photodots-map.html?city=okazaki">写真ドット配置マップを開く</a></p>
+<p id="status" role="status">写真を読み込んでいます。</p>
+  <div class="grid"></div>
+  <template id="card">
+    <figure>
+      <img loading="lazy" alt="">
+      <figcaption><b></b><span></span><small class="caption"></small><small class="credit"></small></figcaption>
+    </figure>
+  </template>
+  <script>
+    async function loadPhotos() {
+      const response = await fetch('photodots.json');
+      if (!response.ok) throw new Error('photodots.json');
+      const photos = await response.json();
+      if (!Array.isArray(photos)) throw new Error('photodots.json');
+
+      const cards = document.createDocumentFragment();
+      for (const photo of photos) {
+        const card = document.querySelector('#card').content.cloneNode(true);
+        const img = card.querySelector('img');
+        img.src = 'photodots/' + encodeURIComponent(photo.file);
+        img.alt = photo.subject || photo.name;
+        card.querySelector('b').textContent = photo.name;
+        card.querySelector('span').textContent = photo.category || '';
+        card.querySelector('.caption').textContent = photo.caption || '';
+        const credit = card.querySelector('.credit');
+        credit.textContent = [photo.artist, photo.license].filter(Boolean).join(' · ');
+        if (/^https?:\/\//i.test(photo.source)) {
+          const link = document.createElement('a');
+          link.href = photo.source;
+          link.textContent = '元写真';
+          if (photo.subject) link.title = photo.subject;
+          credit.append(' ', link);
+        }
+        cards.append(card);
+      }
+      document.querySelector('.grid').replaceChildren(cards);
+      document.querySelector('#count').textContent = '（' + photos.length + '枚）';
+      const status = document.querySelector('#status');
+      status.textContent = photos.length ? '' : '写真ドットは準備中です。';
+      status.hidden = photos.length > 0;
+    }
+    loadPhotos().catch(() => {
+      document.querySelector('#status').textContent = '写真の一覧を読み込めませんでした。';
+    });
+  </script>
+<script defer src="dotlike.js"></script>
+</body>
+</html>

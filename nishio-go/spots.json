@@ -6,7 +6,7 @@
       "shop": true,
       "url": "https://ricepia.jp/?utm_source=nishio-go&utm_medium=game&utm_campaign=spot",
       "area": "nishio",
-      "name": "近藤米穀店（本店）",
+      "name": "近藤米穀店 本店（米津町）",
       "icon": "🍚",
       "lat": 34.891717,
       "lng": 137.059249,
@@ -22,14 +22,14 @@
       "shop": true,
       "url": "https://ricepia.jp/?utm_source=nishio-go&utm_medium=game&utm_campaign=spot",
       "area": "nishio",
-      "name": "らいすぴあ・秀幸",
+      "name": "らいすぴあ秀幸（永吉）",
       "icon": "🌾",
       "lat": 34.859668,
       "lng": 137.04994,
       "approx": false,
       "reach": 70,
       "points": 50,
-      "desc": "近藤米穀店のお店。ドライブスルーでお米が買えます。永吉4丁目62。",
+      "desc": "近藤米穀店のもうひとつのお店。年中無休で、ドライブスルーでもお米が買えます。永吉4丁目62。",
       "hours": { "open": "10:00", "close": "19:00", "closed": [] },
       "tel": "0563-54-4001"
     },
@@ -182,7 +182,7 @@
       ],
       "points": 30,
       "cat": "view",
-      "desc": "男山（67.4m）と女山からなる、市街地近くの山。",
+      "desc": "男山（約67m）と女山からなる、市街地近くの山。",
       "reach": 150
     },
     {
@@ -320,11 +320,11 @@
       ],
       "points": 20,
       "cat": "townhall",
-      "desc": "西尾市の市役所。名鉄西尾駅から東へ約400m。"
+      "desc": "西尾市の市役所。名鉄西尾駅の東口から東へ約500m（歩いて約6分）。"
     },
     {
       "id": "ikimono-sato",
-      "area": "hazu",
+      "area": "nishio",
       "name": "西尾いきものふれあいの里",
       "icon": "🦋",
       "lat": 34.862717,
@@ -351,7 +351,7 @@
       ],
       "points": 40,
       "cat": "sight",
-      "desc": "高さ5mの大滝と2mの小滝。古くから信仰を集める。"
+      "desc": "大小2つの滝がある。古くから信仰を集める。"
     },
     {
       "id": "inariyama-chaen",
@@ -365,7 +365,7 @@
         "稲荷山茶園"
       ],
       "cat": "view",
-      "desc": "西尾の茶畑約200haのうち、約100haの茶園を見わたせる高台の公園。八十八夜には茶摘みの行事がある。"
+      "desc": "約100haの茶園を見わたせる高台の公園。5月は茶摘みの季節。"
     },
     {
       "id": "kojuin",
@@ -839,7 +839,7 @@
       ],
       "points": 40,
       "cat": "castle",
-      "desc": "戦国時代、幡豆小笠原氏の居城の跡。いまは公園。"
+      "desc": "戦国時代、幡豆小笠原氏の居城の跡。土塁や堀が残る。"
     },
     {
       "id": "higashi-hazu",
@@ -1161,7 +1161,7 @@
       ],
       "points": 30,
       "cat": "historic",
-      "desc": "6世紀中ごろの円墳。石棺には佐久島の砂岩が使われ、三河湾の島々を見わたせる。"
+      "desc": "6世紀後半ごろの円墳（直径約18m）。中の石室は市内でいちばん大きい。市の史跡。"
     },
     {
       "id": "tenjiku-jinja",
@@ -1236,7 +1236,7 @@
       ],
       "points": 30,
       "cat": "historic",
-      "desc": "三代将軍家光が建てた鐘楼を、明治4年に岡崎の伊賀八幡宮から移したもの。"
+      "desc": "三代将軍家光が再建した岡崎・伊賀八幡宮の鐘楼を、明治4年に移したもの。"
     },
     {
       "id": "shorakuji",
@@ -1289,7 +1289,9 @@
       "name": "不退院",
       "cat": "temple",
       "lat": 34.83425,
-      "lng": 137.03889
+      "lng": 137.03889,
+      "desc": "1401年に徳永城主・徳永小七郎義雄が建てた、浄土宗西山深草派のお寺。本尊は阿弥陀如来。",
+      "src": "https://ja.wikipedia.org/wiki/%E4%B8%8D%E9%80%80%E9%99%A2"
     },
     {
       "id": "tokoji",
@@ -1297,7 +1299,9 @@
       "name": "東向寺",
       "cat": "temple",
       "lat": 34.86388,
-      "lng": 137.10584
+      "lng": 137.10584,
+      "desc": "今川義元の首塚と伝わる宝篋印塔がある、浄土宗西山深草派のお寺。創建は平安時代初期の貞観年間、円仁によると伝わる。",
+      "src": "https://ja.wikipedia.org/wiki/%E6%9D%B1%E5%90%91%E5%AF%BA"
     },
     {
       "id": "joken-ji",
@@ -1305,7 +1309,9 @@
       "name": "浄賢寺",
       "cat": "temple",
       "lat": 34.86447,
-      "lng": 137.05167
+      "lng": 137.05167,
+      "desc": "須田町にある真宗大谷派のお寺。もとは松山八幡宮の六坊のひとつ西光坊で、1590年に現在地へ移り、1626年に浄賢寺と改めた。",
+      "src": "https://ja.wikipedia.org/wiki/%E6%B5%84%E8%B3%A2%E5%AF%BA"
     },
     {
       "id": "kumaku-kumami",
@@ -1313,7 +1319,9 @@
       "name": "久麻久神社（熊味町）",
       "cat": "shrine",
       "lat": 34.87201,
-      "lng": 137.07049
+      "lng": 137.07049,
+      "desc": "熊味町に鎮座する、式内社「久麻久神社二座」の論社のひとつ。祭神は倉稲魂神と久久能智神。西尾駅の東、約500mにある。",
+      "src": "https://www.genbu.net/data/mikawa/kumaku_title.htm"
     },
     {
       "id": "okazaki-castle",
@@ -1773,7 +1781,7 @@
       ],
       "points": 30,
       "cat": "historic",
-      "desc": "桜井町にある、この地方最大級の前方後円墳。桜井古墳群のひとつで、1927年（昭和2年）に国の史跡になった。",
+      "desc": "桜井町にある前方後方墳で、矢作川流域で2番目に大きい。桜井古墳群のひとつで、1927年（昭和2年）に国の史跡になった。",
       "src": "https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/1hozonkanrikeikakunomokuteki.pdf"
     },
     {
@@ -1854,7 +1862,7 @@
       "points": 20,
       "cat": "townhall",
       "desc": "安城市の市役所（桜町）。安城市は1952年（昭和27年）5月5日に、愛知県で13番目の市になった。",
-      "src": "https://www.city.anjo.aichi.jp/shisei/gyoseishiryo/documents/r6seiso1shisei.pdf"
+      "src": "https://www.city.anjo.aichi.jp/shisei/shokai/index.html"
     },
     {
       "id": "hekinan-aquarium",
@@ -1870,7 +1878,7 @@
       ],
       "points": 50,
       "cat": "museum",
-      "desc": "1982年に開いた水族館。三河湾や伊勢湾の魚が泳ぐ200トンの大水槽があり、海の科学館もいっしょになっている。",
+      "desc": "日本沿岸で見られる魚類を中心に約300種類を展示する水族館。絶滅の危機にある日本産の希少な淡水魚の保護・展示も行い、屋外のビオトープでは季節の植物や野鳥、トンボを観察できる。",
       "src": "https://aichinow.pref.aichi.jp/spots/detail/3073/"
     },
     {
@@ -2019,7 +2027,7 @@
       "points": 50,
       "cat": "museum",
       "desc": "「無我愛」をとなえた哲学者・伊藤証信にちなむ施設。1992年に開き、瞑想室のある瞑想回廊や茶室がある。",
-      "src": "http://www.city.hekinan.lg.jp/soshiki/kyouiku/bunkazai/1_3/1/4904.html"
+      "src": "https://www.city.hekinan.lg.jp/soshiki/kyouiku/shogaigakushu/1_4/general_information/23986.html"
     },
     {
       "id": "hekinan-oninji",
@@ -2042,8 +2050,8 @@
       "area": "hekinan",
       "name": "碧南市農業活性化センター あおいパーク",
       "icon": "🥕",
-      "lat": 34.8519,
-      "lng": 136.968,
+      "lat": 34.8525,
+      "lng": 136.9683,
       "approx": true,
       "match": [
         "あおいパーク",
@@ -2308,7 +2316,7 @@
       ],
       "points": 30,
       "cat": "sight",
-      "desc": "むかしは大きな池でしたが、明治16年（1883年）に干拓が始まり、1886年に池のぜんぶが田んぼになりました。",
+      "desc": "むかしは大きな池でしたが、明治のころに干拓が始まり、池だったところがぜんぶ田んぼになりました。",
       "src": "https://ja.wikipedia.org/wiki/%E8%8F%B1%E6%B1%A0_(%E6%B9%96%E6%B2%BC)"
     },
     {
@@ -2441,6 +2449,376 @@
       "cat": "station",
       "desc": "1888年に開業したJR東海道本線の駅。名鉄蒲郡線の駅でもあり、名鉄は1936年に乗り入れました。",
       "src": "https://ja.wikipedia.org/wiki/%E8%92%B2%E9%83%A1%E9%A7%85"
+    },
+    {
+      "id": "anjo-shin-anjo-station",
+      "area": "anjo",
+      "name": "新安城駅",
+      "icon": "🚉",
+      "lat": 34.987088,
+      "lng": 137.08528,
+      "approx": false,
+      "match": [
+        "=新安城"
+      ],
+      "points": 30,
+      "cat": "station",
+      "desc": "名鉄名古屋本線と西尾線が分かれる駅。1923年6月1日に今村駅として開業し、1970年に新安城駅に改称した。",
+      "src": "https://en.wikipedia.org/wiki/Shin_Anj%C5%8D_Station"
+    },
+    {
+      "id": "anjo-sakurai-station",
+      "area": "anjo",
+      "name": "桜井駅",
+      "icon": "🚉",
+      "lat": 34.918034,
+      "lng": 137.088267,
+      "approx": false,
+      "match": [
+        "=桜井"
+      ],
+      "points": 30,
+      "cat": "station",
+      "desc": "名鉄西尾線の駅。1926年7月1日に碧海電気鉄道の碧海桜井駅として開業。2008年6月に高架の駅になり、桜井駅に改称した。",
+      "src": "https://en.wikipedia.org/wiki/Sakurai_Station_(Aichi)"
+    },
+    {
+      "id": "anjo-minami-sakurai-station",
+      "area": "anjo",
+      "name": "南桜井駅",
+      "icon": "🚉",
+      "lat": 34.906199,
+      "lng": 137.077107,
+      "approx": false,
+      "match": [
+        "=南桜井"
+      ],
+      "points": 30,
+      "cat": "station",
+      "desc": "名鉄西尾線の駅。2008年（平成20年）6月に開業した。",
+      "src": "https://www.pref.aichi.jp/uploaded/attachment/26651.pdf"
+    },
+    {
+      "id": "anjo-meijigawa-jinja",
+      "area": "anjo",
+      "name": "明治川神社",
+      "icon": "⛩️",
+      "lat": 34.9865,
+      "lng": 137.09989,
+      "approx": false,
+      "match": [
+        "明治川神社"
+      ],
+      "points": 40,
+      "cat": "shrine",
+      "desc": "1885年（明治18年）4月1日創建。もとは水神社といい、都築弥厚ら明治用水を開いた人たちをまつる。",
+      "src": "https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/2tokaidotokamakurakaido.pdf"
+    },
+    {
+      "id": "anjo-sakurai-jinja",
+      "area": "anjo",
+      "name": "桜井神社",
+      "icon": "⛩️",
+      "lat": 34.92631,
+      "lng": 137.09675,
+      "approx": false,
+      "match": [
+        "桜井神社"
+      ],
+      "points": 40,
+      "cat": "shrine",
+      "desc": "三河三白山のひとつ。本殿は室町時代の建物で安城市の指定文化財。境内のクロマツは市の天然記念物。",
+      "src": "https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/r4-2hogoiinkaishiryo.pdf"
+    },
+    {
+      "id": "anjo-norazunomori-jinja",
+      "area": "anjo",
+      "name": "不乗森神社",
+      "icon": "⛩️",
+      "lat": 34.99983,
+      "lng": 137.08761,
+      "approx": false,
+      "match": [
+        "不乗森神社"
+      ],
+      "points": 40,
+      "cat": "shrine",
+      "desc": "安城市里町森38番地の神社。猿を神さまの使いとして大切にし、境内に「見ざる・言わざる・聞かざる」の石像がある。",
+      "src": "https://www.aichinow.pref.aichi.jp/spots/detail/1626/"
+    },
+    {
+      "id": "anjo-kita-anjo-station",
+      "area": "anjo",
+      "name": "北安城駅",
+      "icon": "🚉",
+      "lat": 34.964771,
+      "lng": 137.092057,
+      "approx": false,
+      "match": [
+        "=北安城"
+      ],
+      "points": 30,
+      "cat": "station",
+      "desc": "名鉄西尾線の駅。1926年7月1日に碧海電気鉄道の駅として開業した。新安城駅から2.6km。ホームは1面の無人駅。",
+      "src": "https://en.wikipedia.org/wiki/Kita_Anj%C5%8D_Station"
+    },
+    {
+      "id": "anjo-gymnasium",
+      "area": "anjo",
+      "name": "安城市体育館（東祥アリーナ安城）",
+      "icon": "📍",
+      "lat": 34.97183,
+      "lng": 137.08997,
+      "approx": false,
+      "match": [
+        "安城市体育館",
+        "東祥アリーナ安城"
+      ],
+      "points": 40,
+      "cat": "sight",
+      "desc": "安城市総合運動公園にある体育館。バスケットボールやバレーボールが3面とれるアリーナがある。2019年10月から愛称は「東祥アリーナ安城」。",
+      "src": "https://www.city.anjo.aichi.jp/shisei/shisetsu/undoshisetsu/taiikukan.html"
+    },
+    {
+      "id": "hekinan-old-ohama-police",
+      "area": "hekinan",
+      "name": "旧大浜警察署",
+      "icon": "📍",
+      "lat": 34.871566,
+      "lng": 136.980613,
+      "approx": false,
+      "match": [
+        "旧大浜警察署"
+      ],
+      "points": 40,
+      "cat": "sight",
+      "desc": "1924年（大正13年）から1948年まで大浜警察署だった、鉄筋コンクリート造2階建て（一部3階）の建物。2009年に外観の整備が終わった。",
+      "src": "https://www.city.hekinan.lg.jp/soshiki/kyouiku/bunkazai/bunkazaikakari/bunkazaisisetu/1098.html"
+    },
+    {
+      "id": "hekinan-library",
+      "area": "hekinan",
+      "name": "碧南市民図書館",
+      "icon": "📍",
+      "lat": 34.903589,
+      "lng": 136.994106,
+      "approx": false,
+      "match": [
+        "碧南市民図書館"
+      ],
+      "points": 40,
+      "cat": "sight",
+      "desc": "1993年（平成5年）7月17日に、今の場所へ移って開館した図書館。本を40万冊まで収められる（開架15万冊・閉架25万冊）。",
+      "src": "https://www.library.city.hekinan.aichi.jp/facility/overview"
+    },
+    {
+      "id": "hekinan-myofukuji",
+      "area": "hekinan",
+      "name": "妙福寺（志貴毘沙門天）",
+      "icon": "🛕",
+      "lat": 34.871567,
+      "lng": 136.991411,
+      "approx": false,
+      "match": [
+        "妙福寺",
+        "志貴毘沙門天"
+      ],
+      "points": 40,
+      "cat": "temple",
+      "desc": "「志貴毘沙門天」で知られる寺。元禄2年（1689年）に別堂を建てて、もとの本尊の毘沙門天像をまつった。木造地蔵菩薩半跏像は市の指定文化財。",
+      "src": "https://www.city.hekinan.lg.jp/soshiki/kyouiku/bunkazai/bunkazaikakari/1_6/13584.html"
+    },
+    {
+      "id": "hekinan-rinsenji",
+      "area": "hekinan",
+      "name": "林泉寺",
+      "icon": "🛕",
+      "lat": 34.875111,
+      "lng": 136.981278,
+      "approx": false,
+      "match": [
+        "=林泉寺"
+      ],
+      "points": 40,
+      "cat": "temple",
+      "desc": "大浜てらまちの曹洞宗の寺。寺の「絹本著色釈迦三尊像」（鎌倉時代）は、2024年（令和6年）8月27日に国の重要文化財に指定された。",
+      "src": "https://www.city.hekinan.lg.jp/soshiki/kyouiku/bunkazai/bunkazaikakari/1_6/13643.html"
+    },
+    {
+      "id": "hekinan-hoshuji",
+      "area": "hekinan",
+      "name": "宝珠寺",
+      "icon": "🛕",
+      "lat": 34.872685,
+      "lng": 136.981962,
+      "approx": false,
+      "match": [
+        "=宝珠寺"
+      ],
+      "points": 40,
+      "cat": "temple",
+      "desc": "大浜てらまちの曹洞宗の寺。徳川家康に仕えた大名・永井直勝（1563〜1625年）の生誕地と伝わる。",
+      "src": "https://www.hekinan-kanko.jp/saneiketsu/spot/"
+    },
+    {
+      "id": "hekinan-seijoin",
+      "area": "hekinan",
+      "name": "清浄院",
+      "icon": "🛕",
+      "lat": 34.87167,
+      "lng": 136.98035,
+      "approx": false,
+      "match": [
+        "=清浄院"
+      ],
+      "points": 40,
+      "cat": "temple",
+      "desc": "1334年創建の浄土宗の寺。境内に金毘羅さんがまつられ、港町の海の安全と豊漁を見守っている。",
+      "src": "https://www.ohama-teramachi.jp/about/"
+    },
+    {
+      "id": "hekinan-nakayama-shinmeisha",
+      "area": "hekinan",
+      "name": "中山神明社",
+      "icon": "⛩️",
+      "lat": 34.88017,
+      "lng": 136.99679,
+      "approx": false,
+      "match": [
+        "中山神明社"
+      ],
+      "points": 40,
+      "cat": "shrine",
+      "desc": "もとは棚尾村の「源氏神明宮」。1622年（元和8年）に今の場所へ移されたと伝わり、1872年（明治5年）に神明社と改めた。",
+      "src": "https://n-shinmeisya.jp/yui.htm"
+    },
+    {
+      "id": "hekinan-kita-shinkawa-station",
+      "area": "hekinan",
+      "name": "北新川駅",
+      "icon": "🚉",
+      "lat": 34.90605,
+      "lng": 136.99254,
+      "approx": false,
+      "match": [
+        "=北新川"
+      ],
+      "points": 30,
+      "cat": "station",
+      "desc": "1914年2月5日に三河鉄道の駅として開業した、名鉄三河線の駅。",
+      "src": "https://en.wikipedia.org/wiki/Kita_Shinkawa_Station"
+    },
+    {
+      "id": "anjo-saishinji",
+      "area": "anjo",
+      "name": "西心寺",
+      "icon": "🛕",
+      "lat": 34.927591,
+      "lng": 137.105957,
+      "approx": false,
+      "match": [
+        "=西心寺"
+      ],
+      "points": 40,
+      "cat": "temple",
+      "desc": "川島町の寺。本堂は天保6年（1835）の建立で、四脚門の山門とともに国の登録有形文化財（令和3年度に登録）。",
+      "src": "https://www.pref.aichi.jp/uploaded/attachment/398126.pdf"
+    },
+    {
+      "id": "anjo-hekikai-furui-station",
+      "area": "anjo",
+      "name": "碧海古井駅",
+      "icon": "🚉",
+      "lat": 34.937025,
+      "lng": 137.090756,
+      "approx": false,
+      "match": [
+        "碧海古井駅"
+      ],
+      "points": 30,
+      "cat": "station",
+      "desc": "名鉄西尾線の駅。1926年（大正15年）7月1日に碧海電気鉄道の駅として開業した。ホーム1面の無人駅。",
+      "src": "https://en.wikipedia.org/wiki/Hekikai_Furui_Station"
+    },
+    {
+      "id": "anjo-horiuchi-koen-station",
+      "area": "anjo",
+      "name": "堀内公園駅",
+      "icon": "🚉",
+      "lat": 34.92745,
+      "lng": 137.089634,
+      "approx": false,
+      "match": [
+        "堀内公園駅"
+      ],
+      "points": 30,
+      "cat": "station",
+      "desc": "名鉄西尾線の駅。1926年7月1日に「碧海堀内駅」として開業し、2008年6月29日に今の駅名に変わった。",
+      "src": "https://en.wikipedia.org/wiki/Horiuchik%C5%8Den_Station"
+    },
+    {
+      "id": "anjo-rensenji",
+      "area": "anjo",
+      "name": "蓮泉寺",
+      "icon": "🛕",
+      "lat": 34.908948,
+      "lng": 137.092087,
+      "approx": false,
+      "match": [
+        "=蓮泉寺"
+      ],
+      "points": 40,
+      "cat": "temple",
+      "desc": "小川町の真宗大谷派の寺。明治4年（1871）の大浜騒動の首唱者・石川台嶺がいた寺で、近くに市指定の史跡「護法有志の墓」がある。",
+      "src": "https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/2sakuraikohungun.pdf"
+    },
+    {
+      "id": "anjo-enkoji",
+      "area": "anjo",
+      "name": "円光寺",
+      "icon": "🛕",
+      "lat": 34.925469,
+      "lng": 137.092559,
+      "approx": false,
+      "match": [
+        "=円光寺"
+      ],
+      "points": 40,
+      "cat": "temple",
+      "desc": "桜井町の寺。三河一向一揆のとき、住職の順正が本證寺の空誓の身代わりになって自害したと伝わる。太鼓楼がある。",
+      "src": "https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/2sakuraikohungun.pdf"
+    },
+    {
+      "id": "anjo-bodaiji",
+      "area": "anjo",
+      "name": "菩提寺",
+      "icon": "🛕",
+      "lat": 34.923895,
+      "lng": 137.092125,
+      "approx": false,
+      "match": [
+        "=菩提寺"
+      ],
+      "points": 40,
+      "cat": "temple",
+      "desc": "桜井町下谷の寺。桜井城主だった桜井松平氏の菩提寺で、歴代の墓所がある。",
+      "src": "https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/2sakuraikohungun.pdf"
+    },
+    {
+      "id": "hekinan-korinji",
+      "area": "hekinan",
+      "name": "光輪寺",
+      "icon": "🛕",
+      "lat": 34.871,
+      "lng": 136.990139,
+      "approx": false,
+      "match": [
+        "=光輪寺"
+      ],
+      "points": 40,
+      "cat": "temple",
+      "desc": "棚尾本町の寺。本堂の木造阿弥陀如来立像（像高90.8cm）は、1975年（昭和50年）10月15日に碧南市の指定文化財になった。",
+      "src": "https://www.city.hekinan.lg.jp/soshiki/kyouiku/bunkazai/bunkazaikakari/1_6/13583.html"
     }
   ]
 }

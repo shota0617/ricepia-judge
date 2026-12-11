@@ -1,5 +1,7 @@
 # 名所のドット絵の参考にした写真
 
+<!-- 遊ぶ人が見る一覧 nishio-go/photo-credits.html は、ここから tools/make-photo-credits.py で作る。ここを直したら作りなおす（docs/ は公開しない設定のため） -->
+
 `nishio-go/pixel.js` の名所の専用の絵（`LANDMARK_ART`）は、Wikimedia Commons にある自由に使える写真（CC0・パブリックドメイン・CC BY・CC BY-SA）の外観を見て、32×32 のドット絵として描きなおしたものです。写真そのものはゲームに入れていません。
 
 Googleストリートビューの画像は、Google マップの利用規約で、画像をもとにした作品づくりが認められていないため使っていません（当店の2店舗だけは、お店の方から受け取った画面写真をもとにしています）。
@@ -9,6 +11,7 @@ Googleストリートビューの画像は、Google マップの利用規約で�
 - [Nishio Castle.jpg](https://commons.wikimedia.org/wiki/File:Nishio_Castle.jpg) — Bariston（CC BY-SA 4.0）
 - [Nishio Castle Yagura.jpg](https://commons.wikimedia.org/wiki/File:Nishio_Castle_Yagura.jpg) — Bariston（CC BY-SA 4.0）
 - [Nishio-usitora-yagura.jpg](https://commons.wikimedia.org/wiki/File:Nishio-usitora-yagura.jpg) — 名古屋太郎（CC BY-SA 3.0）
+- [Nishio-Castle-2.jpg](https://commons.wikimedia.org/wiki/File:Nishio-Castle-2.jpg) — Evelyn-rose（CC0）
 
 ## 西尾市岩瀬文庫
 
@@ -40,6 +43,7 @@ Googleストリートビューの画像は、Google マップの利用規約で�
 ## 佐久島の黒壁集落
 
 - [Sakushima postoffice.jpg](https://commons.wikimedia.org/wiki/File:Sakushima_postoffice.jpg) — ブルーノ・プラス（CC BY-SA 4.0）
+- [黒壁集落（佐久島）](https://openphoto.app/c/nishiocity/photo/27793) — 西尾市フォトギャラリー（CC BY 4.0）
 
 ## 金蓮寺弥陀堂
 
@@ -190,12 +194,14 @@ Googleストリートビューの画像は、Google マップの利用規約で�
 
 - [西港 (愛知県西尾市 佐久島) - panoramio.jpg](https://commons.wikimedia.org/wiki/File:%E8%A5%BF%E6%B8%AF_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio.jpg) — gundam2345（CC BY 3.0）
 - [西港 (愛知県西尾市 佐久島) - panoramio (6).jpg](https://commons.wikimedia.org/wiki/File:%E8%A5%BF%E6%B8%AF_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio_(6).jpg) — gundam2345（CC BY 3.0）
+- [西港 (愛知県西尾市 佐久島) - panoramio (3).jpg](https://commons.wikimedia.org/wiki/File:%E8%A5%BF%E6%B8%AF_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio_(3).jpg) — gundam2345（CC BY 3.0）
 
 ## 佐久島 東港
 
 - [東港 (愛知県西尾市 佐久島) - panoramio.jpg](https://commons.wikimedia.org/wiki/File:%E6%9D%B1%E6%B8%AF_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio.jpg) — gundam2345（CC BY 3.0）
 - [東港から (愛知県西尾市 佐久島) - panoramio.jpg](https://commons.wikimedia.org/wiki/File:%E6%9D%B1%E6%B8%AF%E3%81%8B%E3%82%89_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio.jpg) — gundam2345（CC BY 3.0）
 - [東港付近 (愛知県西尾市 佐久島) - panoramio.jpg](https://commons.wikimedia.org/wiki/File:%E6%9D%B1%E6%B8%AF%E4%BB%98%E8%BF%91_(%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_%E4%BD%90%E4%B9%85%E5%B3%B6)_-_panoramio.jpg) — gundam2345（CC BY 3.0）
+- [Sakushima East Port 2011-08.JPG](https://commons.wikimedia.org/wiki/File:Sakushima_East_Port_2011-08.JPG) — At by At（CC BY-SA 3.0）
 
 ## 大浦海水浴場（佐久島）
 
@@ -237,6 +243,7 @@ Googleストリートビューの画像は、Google マップの利用規約で�
 
 - [Kariyado Daibutsu ac (2).jpg](https://commons.wikimedia.org/wiki/File:Kariyado_Daibutsu_ac_(2).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
 - [Kariyado Daibutsu back ac (3).jpg](https://commons.wikimedia.org/wiki/File:Kariyado_Daibutsu_back_ac_(3).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+- [Kariyado Daibutsu ac (4).jpg](https://commons.wikimedia.org/wiki/File:Kariyado_Daibutsu_ac_(4).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
 
 ## 旧糟谷邸
 
@@ -351,6 +358,7 @@ Googleストリートビューの画像は、Google マップの利用規約で�
 ## 瀧山寺（滝山寺）
 
 - [Takisan-ji Temple Hondou, Yamagomori Taki-cho Okazaki 2022.jpg](https://commons.wikimedia.org/wiki/File:Takisan-ji_Temple_Hondou,_Yamagomori_Taki-cho_Okazaki_2022.jpg) — Tomio344456（CC BY-SA 4.0）
+- [Takisan-ji Sanmon 150505.JPG](https://commons.wikimedia.org/wiki/File:Takisan-ji_Sanmon_150505.JPG) — Umako（CC0）
 
 ## 岩津天満宮
 
@@ -383,10 +391,12 @@ Googleストリートビューの画像は、Google マップの利用規約で�
 ## 東岡崎駅
 
 - [MT-Higashi-okazaki-station-building.jpg](https://commons.wikimedia.org/wiki/File:MT-Higashi-okazaki-station-building.jpg) — HQA02330（CC BY-SA 4.0）
+- [Higashi-Okazaki-Station-1.jpg](https://commons.wikimedia.org/wiki/File:Higashi-Okazaki-Station-1.jpg) — Evelyn-rose（CC0）
 
 ## 岡崎駅
 
 - [JR Okazaki Station East Gate 140629.JPG](https://commons.wikimedia.org/wiki/File:JR_Okazaki_Station_East_Gate_140629.JPG) — Umako（CC0）
+- [JRC Okazaki-STA West.jpg](https://commons.wikimedia.org/wiki/File:JRC_Okazaki-STA_West.jpg) — MaedaAkihiko（CC0）
 
 ## 松應寺
 
@@ -448,10 +458,12 @@ Googleストリートビューの画像は、Google マップの利用規約で�
 
 - [Mikawa-Anjo Station shinkansen-south side.jpg](https://commons.wikimedia.org/wiki/File:Mikawa-Anjo_Station_shinkansen-south_side.jpg) — Umako（Public domain）
 - [Mikawa-Anjō Station.jpg](https://commons.wikimedia.org/wiki/File:Mikawa-Anj%C5%8D_Station.jpg) — EXECUTOR（CC0）
+- [Mikawa-Anjō Station.jpg](https://commons.wikimedia.org/wiki/File:Mikawa-Anjō_Station.jpg) — EXECUTOR（CC0）
 
 ## 南安城駅
 
 - [MT-Minami Anjō Station 2019.jpg](https://commons.wikimedia.org/wiki/File:MT-Minami_Anj%C5%8D_Station_2019.jpg) — ButuCC（CC BY-SA 4.0）
+- [MT-Minami Anjō Station 2019.jpg](https://commons.wikimedia.org/wiki/File:MT-Minami_Anjō_Station_2019.jpg) — ButuCC（CC BY-SA 4.0）
 
 ## 安城市役所
 
@@ -475,6 +487,7 @@ Googleストリートビューの画像は、Google マップの利用規約で�
 
 - [Kaitoku-ji-Hekinan-001.jpg](https://commons.wikimedia.org/wiki/File:Kaitoku-ji-Hekinan-001.jpg) — HQA02330（CC BY-SA 4.0）
 - [Ohama Kaitoku-ji ac (1).jpg](https://commons.wikimedia.org/wiki/File:Ohama_Kaitoku-ji_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+- [Kaitoku-ji hondo ac (1).jpg](https://commons.wikimedia.org/wiki/File:Kaitoku-ji_hondo_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
 
 ## 九重味淋
 
@@ -507,6 +520,76 @@ Googleストリートビューの画像は、Google マップの利用規約で�
 ## 碧南市役所
 
 - [Hekinan City Hall 2023-12 ac (2).jpg](https://commons.wikimedia.org/wiki/File:Hekinan_City_Hall_2023-12_ac_(2).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+
+
+## あおいパーク（碧南市農業活性化センター）
+
+- [Aoipark1.JPG](https://commons.wikimedia.org/wiki/File:Aoipark1.JPG) — Bariston（CC BY-SA 4.0）
+- [Aoipark2.JPG](https://commons.wikimedia.org/wiki/File:Aoipark2.JPG) — Bariston（CC BY-SA 4.0）
+
+## 西方寺（清澤満之記念館）
+
+- [Saihoji (Hekinan) 01.jpg](https://commons.wikimedia.org/wiki/File:Saihoji_(Hekinan)_01.jpg) — Suikotei（CC BY-SA 4.0）
+- [Kiyozawa Manshi Memorial Hall ac (1).jpg](https://commons.wikimedia.org/wiki/File:Kiyozawa_Manshi_Memorial_Hall_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+- [Kiyozawa Manshi Memorial Hall ac (2).jpg](https://commons.wikimedia.org/wiki/File:Kiyozawa_Manshi_Memorial_Hall_ac_(2).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+
+
+## 西尾市資料館
+
+- [Nishio City Reference Library1.jpg](https://commons.wikimedia.org/wiki/File:Nishio_City_Reference_Library1.jpg) — At by At（CC BY-SA 3.0）
+
+## 盛巌寺
+
+- [Seigan-ji Nishio 2024-05 ac (2).jpg](https://commons.wikimedia.org/wiki/File:Seigan-ji_Nishio_2024-05_ac_(2).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+
+## 不退院
+
+- [Futaiin.jpg](https://commons.wikimedia.org/wiki/File:Futaiin.jpg) — GAVVA（Public domain）
+- [Hutaiin.jpg](https://commons.wikimedia.org/wiki/File:Hutaiin.jpg) — Bariston（CC BY-SA 4.0）
+
+## 浄賢寺
+
+- [Joken-ji 2024-05 ac (1).jpg](https://commons.wikimedia.org/wiki/File:Joken-ji_2024-05_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+- [Joken-ji 2024-05 ac (2).jpg](https://commons.wikimedia.org/wiki/File:Joken-ji_2024-05_ac_(2).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+
+
+## 西福寺鐘楼（吉良）
+
+- [Nishio city Saifuku-ji ac (3).jpg](https://commons.wikimedia.org/wiki/File:Nishio_city_Saifuku-ji_ac_(3).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+- [Saihukuji1.jpg](https://commons.wikimedia.org/wiki/File:Saihukuji1.jpg) — Bariston（CC BY-SA 4.0）
+
+## 恵比寿海水浴場
+
+- [KiraWaikikiBeach01.jpg](https://commons.wikimedia.org/wiki/File:KiraWaikikiBeach01.jpg) — Nryate（CC BY-SA 4.0）
+- [恵比寿海水浴場](https://openphoto.app/c/nishiocity/photo/13734) — 西尾市（CC BY 4.0）
+
+## 熱池八幡社（てんてこ祭）
+
+- [てんてこ祭](https://openphoto.app/c/nishiocity/photo/27847) — 西尾市フォトギャラリー（CC BY 4.0）
+
+## トンボロ干潟（前島）
+
+- [潮干狩り(2)](https://openphoto.app/c/nishiocity/photo/27862) — 西尾市フォトギャラリー（CC BY 4.0）
+
+## 高倉神社（天狗祭）
+
+- [天狗祭](https://openphoto.app/c/nishiocity/photo/27767) — 西尾市フォトギャラリー（CC BY 4.0）
+
+## 寺部海水浴場
+
+- [寺部海水浴場＿夏 (2)](https://openphoto.app/c/nishiocity/photo/13745) — 西尾市フォトギャラリー（CC BY 4.0）
+
+## 佐久島弁天サロン
+
+- [佐久島_弁天サロン](https://openphoto.app/c/nishiocity/photo/27815) — 西尾市フォトギャラリー（CC BY 4.0）
+
+## 西尾いきものふれあいの里
+
+- [西尾いきものふれあいの里](https://openphoto.app/c/nishiocity/photo/13760) — 西尾市フォトギャラリー（CC BY 4.0）
+
+## 中畑八幡社（おまんと祭）
+
+- [おまんと祭](https://openphoto.app/c/nishiocity/photo/27864) — 西尾市フォトギャラリー（CC BY 4.0）
 
 ## 高浜港駅
 
@@ -544,6 +627,7 @@ Googleストリートビューの画像は、Google マップの利用規約で�
 ## 幸田文化広場（幸田文化公園）
 
 - [Kota bunkahiroba sekihi.jpg](https://commons.wikimedia.org/wiki/File:Kota_bunkahiroba_sekihi.jpg) — コヲダ（CC BY-SA 4.0）
+- [Kota bunkahiroba kibounotou.jpg](https://commons.wikimedia.org/wiki/File:Kota_bunkahiroba_kibounotou.jpg) — コヲダ（CC BY-SA 4.0）
 
 ## 道の駅 筆柿の里・幸田
 
@@ -556,6 +640,7 @@ Googleストリートビューの画像は、Google マップの利用規約で�
 ## ハッピネス・ヒル・幸田（幸田町民会館）
 
 - [Kota Town Library exterior ac (4).jpg](https://commons.wikimedia.org/wiki/File:Kota_Town_Library_exterior_ac_(4).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+- [Happiness Hill Kota ac (5).jpg](https://commons.wikimedia.org/wiki/File:Happiness_Hill_Kota_ac_(5).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
 
 ## 幸田町役場
 
@@ -708,3 +793,107 @@ Googleストリートビューの画像は、Google マップの利用規約で�
 - 海潮院：[Kamezaki Kaichoin ac (1).jpg](https://commons.wikimedia.org/wiki/File:Kamezaki_Kaichoin_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
 - 旧中埜半六邸：[Handa Nakano Hanroku House ac (1).jpg](https://commons.wikimedia.org/wiki/File:Handa_Nakano_Hanroku_House_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
 - 成石神社：[Naruishi Shrine in Handa City.jpg](https://commons.wikimedia.org/wiki/File:Naruishi_Shrine_in_Handa_City.jpg) — ブルーノ・プラス（CC BY 4.0）
+
+## 新安城駅
+
+- [MT-Shin Anjō Station-SouthGate 1.jpg](https://commons.wikimedia.org/wiki/File:MT-Shin_Anj%C5%8D_Station-SouthGate_1.jpg) — ButuCC（CC BY-SA 4.0）
+
+## 桜井駅
+
+- [MT-Sakurai Station-Building 2.jpg](https://commons.wikimedia.org/wiki/File:MT-Sakurai_Station-Building_2.jpg) — ButuCC（CC BY-SA 4.0）
+
+## 南桜井駅
+
+- [MT-Minami Sakurai Station-Building 2020.jpg](https://commons.wikimedia.org/wiki/File:MT-Minami_Sakurai_Station-Building_2020.jpg) — ButuCC（CC BY-SA 4.0）
+
+## 明治川神社
+
+- [Meijigawa Shrine 2.jpg](https://commons.wikimedia.org/wiki/File:Meijigawa_Shrine_2.jpg) — Tsukiyo-mi（CC BY-SA 4.0）
+
+## 桜井神社
+
+- [Anjo Sakurai-jinja honden ac (1).jpg](https://commons.wikimedia.org/wiki/File:Anjo_Sakurai-jinja_honden_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+
+## 不乗森神社
+
+- [Norazunomori-jinja ac (1).jpg](https://commons.wikimedia.org/wiki/File:Norazunomori-jinja_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+
+## 北安城駅
+
+- [MT-Kita Anjō Station-Building.JPG](https://commons.wikimedia.org/wiki/File:MT-Kita_Anj%C5%8D_Station-Building.JPG) — ButuCC（CC BY-SA 3.0）
+
+## 安城市体育館（東祥アリーナ安城）
+
+- [Anjo City Gymnasium ac.JPG](https://commons.wikimedia.org/wiki/File:Anjo_City_Gymnasium_ac.JPG) — Asturio Cantabrio（CC BY-SA 4.0）
+
+## 旧大浜警察署
+
+- [Former Ohama Police station 2022-01 ac (1).jpg](https://commons.wikimedia.org/wiki/File:Former_Ohama_Police_station_2022-01_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+
+## 碧南市民図書館
+
+- [Hekinan City Library.JPG](https://commons.wikimedia.org/wiki/File:Hekinan_City_Library.JPG) — Asasa198（CC BY-SA 3.0）
+
+## 妙福寺（志貴毘沙門天）
+
+- [Myofuku-ji main hall 2026-09 ac (1).jpg](https://commons.wikimedia.org/wiki/File:Myofuku-ji_main_hall_2026-09_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+
+## 林泉寺
+
+- [Rinsen-ji Hekinan 2026-09 ac (1).jpg](https://commons.wikimedia.org/wiki/File:Rinsen-ji_Hekinan_2026-09_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+
+## 宝珠寺
+
+- [Hoshu-ji Hekinan 2025-05 ac (1).jpg](https://commons.wikimedia.org/wiki/File:Hoshu-ji_Hekinan_2025-05_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+
+## 清浄院
+
+- [Seijoin.jpg](https://commons.wikimedia.org/wiki/File:Seijoin.jpg) — Bariston（CC BY-SA 4.0）
+
+## 中山神明社
+
+- [Nakayama-shinmeisha ac (1).jpg](https://commons.wikimedia.org/wiki/File:Nakayama-shinmeisha_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+
+## 北新川駅
+
+- [MT-Kita Shinkawa Station-Building 2024 1.jpg](https://commons.wikimedia.org/wiki/File:MT-Kita_Shinkawa_Station-Building_2024_1.jpg) — ButuCC（CC BY-SA 4.0）
+
+## 藤川宿（本陣跡広場）
+
+- [Okazaki-Fujikawacho-3.jpg](https://commons.wikimedia.org/wiki/File:Okazaki-Fujikawacho-3.jpg) — Evelyn-rose（CC0）
+
+## 西心寺
+
+- [Saishin-ji Anjo ac (1).jpg](https://commons.wikimedia.org/wiki/File:Saishin-ji_Anjo_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+
+## 碧海古井駅
+
+- [MT-Hekikai Furui Station-Building.jpg](https://commons.wikimedia.org/wiki/File:MT-Hekikai_Furui_Station-Building.jpg) — ButuCC（CC BY-SA 4.0）
+
+## 堀内公園駅
+
+- [MT-Horiuchikōen Station-Building.jpg](https://commons.wikimedia.org/wiki/File:MT-Horiuchik%C5%8Den_Station-Building.jpg) — ButuCC（CC BY-SA 4.0）
+
+## 蓮泉寺
+
+- [Rensen-ji hondo ac (1).jpg](https://commons.wikimedia.org/wiki/File:Rensen-ji_hondo_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+
+## 円光寺
+
+- [Enko-ji taikoro ac (1).jpg](https://commons.wikimedia.org/wiki/File:Enko-ji_taikoro_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+
+## 菩提寺
+
+- [Bodai-ji Anjo 2025-05 ac.jpg](https://commons.wikimedia.org/wiki/File:Bodai-ji_Anjo_2025-05_ac.jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+
+## 光輪寺
+
+- [Korin-ji hondo ac (1).jpg](https://commons.wikimedia.org/wiki/File:Korin-ji_hondo_ac_(1).jpg) — Asturio Cantabrio（CC BY-SA 4.0）
+
+## 名所の 絵の コードの 置き場（2026-12-03・設計の 見直し 6番）
+
+- コードで 描いた 名所の 絵（`spotSprites.<名前> = fineCanvas(…)` など 約 2,700行）は `nishio-go/landmark-art.js` に ある。前は `nishio-go/pixel.js` の まん中に あった。
+- `pixel.js` に のこした もの：名所と 絵の 対応（`LANDMARK_ART`）・写真の 絵の 表（`PHOTO_ART`・`PHOTO_BASE`）・絵の 部品（`fineKit`・`tileRoof`・`spanRows` など）。`tools/make-spot-photos.py` が 書きかえるのは 今まで どおり `pixel.js`。
+- 絵を 足す・直す ときは `landmark-art.js` を 変えて、`node tools/strip-nishio.js` で 配る 用の コピー（`nishio-go/min/landmark-art.js`）を 作り直す。
+- 絵の 中で `pixel.js` の 新しい 部品を 使う ときは、`landmark-art.js` の 受けとる 名前と `pixel.js` の 渡す 名前の 両方に 足す（`tests/test_landmark_art_split.py` が そろって いるかを 見る）。
+

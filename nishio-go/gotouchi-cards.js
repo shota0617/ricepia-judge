@@ -47,12 +47,16 @@
     if (/抹茶|茶園|茶畑|てん茶|碾茶|茶摘/.test(n)) return 'matcha';
     if (/神社|八幡|天満宮|稲荷|神宮|大社|祇園/.test(n)) return 'jinja';
     if (/寺|観音|仏|堂|教会|チャーチ|礼拝/.test(n)) return 'jinja';
+    if (/院/.test(n) && !/病院|医院|美容院/.test(n)) return 'jinja';   // 龍海院・宝珠院 など（お寺）。「海」の 1字で 海に 入って いた（岡崎の 海 23枚の うち 15枚）
     if (/駅|停車場/.test(n)) return 'station';
-    if (/佐久島|海|港|海岸|ビーチ|干潟|漁港|さかな村|水産|船|灯台|島/.test(n)) return 'sea';
+    if (/佐久島|海|港|海岸|ビーチ|干潟|漁港|さかな村|水産|船|灯台|島/.test(n.replace(/東海道|東海/g, ''))) return 'sea';   // 「東海道」の「海」は 海では ない（岡崎の 版画 8枚）
     if (category === '食べ物' || /うなぎ|えびせん|味噌|もち|餅|菓子|せんべい|カツ|グルメ/.test(n)) return 'food';
     if (category === '店舗' || /店|カフェ|食堂|工房|市場|屋|館|文庫|資料館|美術館|博物館/.test(n)) return 'shop';
     return 'machi';
   }
+
+  // 写真の 元の ファイル名（「Keep tower of Okazaki Castle.jpg」など）は カードの 文に 出さない（まちの 版で「まめちしき」「ひとこと」に 英語の ファイル名が 出て いた）
+  const noFileName = s => { const t = String(s == null ? '' : s).trim(); return /\.(jpe?g|png|gif|tiff?|webp|svg)$/i.test(t) ? '' : t; };
 
   /* ===== 名前の ならし方（純粋関数） ===== */
   const norm = s => String(s == null ? '' : s).replace(/[\s　]+/g, '').replace(/ヶ/g, 'ケ').replace(/ヵ/g, 'カ');
@@ -159,7 +163,7 @@
         air: aerial || fromAir(it) || TODAY_SKIP.has(file),
         major: isMajor({ file, name, subject: it.subject || '', caption: it.caption || '', category: it.category || '', aerial, license: it.license || '', place: spot && !aerial ? spot.name : '' }),
         lat: pin ? pin.lat : null, lng: pin ? pin.lng : null, placed: !!pin,
-        theme, subject: it.subject || '', caption: it.caption || '', category: it.category || '',
+        theme, subject: noFileName(it.subject), caption: noFileName(it.caption), category: it.category || '',
         license: it.license || '', artist: it.artist || '', source: it.source || '',
         desc: spot ? (spot.desc || '') : '', area: spot ? (AREA_LABEL[spot.area] || '') : '',
         url: spot ? (spot.url || '') : '',
@@ -1150,7 +1154,8 @@
         const dx = c.tile.x + c.dx - roll.x, dy = c.tile.y + c.dy - roll.y;
         let d2 = dx * dx + dy * dy;
         if (c.sp) d2 = Math.min(d2, (c.tile.x - roll.x) ** 2 + (c.tile.y - roll.y) ** 2);   // 広げた カードは、もとの 1点 でも 取れる
-        if (gift ? c.file === take : (d2 <= COLLECT_R2 || c.file === take)) hits.push([d2, c]);   // はじめての リッチカード（gift）は その 1枚 だけ（足もとの ふつうの カードを まぜない）
+        if (gift && c.file !== take) continue;   // はじめての リッチカード（gift）は その 1枚 だけ（足もとの ふつうの カードを まぜない）
+        if (d2 <= COLLECT_R2 || c.file === take) hits.push([d2, c]);
       }
       if (!hits.length) return;
       const all = hits;

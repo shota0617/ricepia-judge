@@ -513,3 +513,15 @@ class SmallCityFixes(unittest.TestCase):
         self.assertIn('#gcDex.gd-city .gd-tabs .gd-btn{flex:1 1 auto}', rule, 'はばを 30% に 決めない（入る ときは 1段）')
         name = ADDON.split('#gcSpotBar .gs-name{')[1].split('}')[0]
         self.assertIn('width:max-content', name); self.assertIn('min-width:6em', name, '名前を 1字ずつ たてに 折らない')
+
+
+def test_long_walk_can_earn_another_view_without_claiming_a_new_landmark():
+    r = node("""
+      moveTo(200, 200); run(2000);
+      const before = gotN();
+      for (let i=1; i<=130; ++i) { moveTo(200+i,200); run(200); }
+      const after = gotN();
+      run(60000);
+      console.log(JSON.stringify([before,after,gotN(),ekiGot(),G().state().places,G().state().got.includes('far_today.png')]));
+    """, got='["eki00.png"]', pre="DATA['anjo-go/spots.json'].spots.push({name:'安城駅'});")
+    assert r == [1, 2, 2, 2, 1, False]

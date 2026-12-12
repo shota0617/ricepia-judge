@@ -78,3 +78,38 @@ class Cert(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+def test_local_edition_goals():
+    assert run('[3,5,10,15,16,17,30,35,50,75].map(G.certStepsFor)') == [
+        [3], [5], [5,10], [5,10,15], [5,10,16], [5,10,17],
+        [5,10,30], [5,10,30,35], [5,10,30,50], [5,10,30,50]]
+
+
+def test_walk_reward_requires_motion_and_elapsed_time():
+    assert run("""(() => {
+      const w = { x:0, y:0, at:0, distance:0, ms:0 };
+      const move = (x, at) => G.walkStep(w, {x,y:0}, at);
+      const idle = move(0, 35000), warp = move(150, 35100);
+      for (let i=1;i<=200;i++) move(150+i,35100+i*100);
+      const early = move(350,55300), paused = move(350,90000);
+      for (let i=1;i<=60;i++) move(350+i,90000+i*100);
+      return [idle,warp,early,paused,move(411,96100),move(411,96200)];
+    })()""") == [False,False,False,False,True,False]
+
+
+def test_walk_reward_never_claims_a_new_place_or_today_goal():
+    assert run("""(() => {
+      const cards = ['a','b','c','d','e'].map(file =>
+        ({file, tile:{x:3,y:2}, meisho:true, place:file==='b'?'別の駅':'安城駅', air:file==='d'}));
+      const pick = owned => G.walkPick(cards, new Set(owned), ['c']);
+      return [pick([]), pick(['a']), pick(['a','e'])];
+    })()""") == ['', 'e', '']
+
+
+def test_walk_time_counts_tile_changes_between_stationary_frames():
+    assert run("""(() => {
+      const w = {x:0,y:0,at:0,distance:0,ms:0};
+      for (let t=20;t<26000;t+=20) G.walkStep(w,{x:Math.floor(t/200),y:0},t);
+      return G.walkStep(w,{x:130,y:0},26000);
+    })()""")

@@ -5,7 +5,9 @@
 //   1. 縁の 矢印（ゴールが 画面の 外の とき の 黄色い 矢印）を タップしても めいろの まま か（まちの 版には せかいちずから もどる ボタンが 無い）
 //   2. 名所ごとに、北・東・南・西へ 約300m はなれた 所（まちの 外は とばす）に お米を 置き、その 名所を 行き先に えらぶ →
 //      道すじが 出るか → 道すじの 先（5マス先 まで）を タップして たどり、「ついたよ」（めぐった 記録）に なるか。いちばん 近づいた 距離と かかった 秒を 表に する
-// 着けない 名所・矢印の わな が 1つ でも あれば 0 で ない 番号で 終わる。
+//   3. 縁の 矢印の 向き（390×844 と 568×320）：遠い 名所へ 道すじを タップで たどる 間（--aimsec=20 秒）、矢印の 向きが「お米 → 道すじの 2マス先」の 向きから
+//      90度 より 大きく ずれないか。ずれの 大きさ（中央・最大）と、0.1秒の 間に 向きが とぶ 大きさも 出す（MZ_AIM_AHEAD を 変えた ときの くらべ用）
+// 着けない 名所・矢印の わな・うしろ向きの 矢印 が 1つ でも あれば、また --only= が どの 名所にも 当たらなければ、0 で ない 番号で 終わる。
 // --pixel：min/pixel.js を 手元の 別の ファイルに 差しかえて 開く（直す 前と くらべる とき）
 'use strict';
 const fs = require('node:fs');
@@ -23,11 +25,11 @@ const ROUTE_WAIT = 15000;    // 道すじを 待つ（地図の 区域は あと
 const WALK_LIMIT = 90000;    // たどる 時間の 上限
 const STALL_TICKS = 45;      // 道すじの のこりが へらない まま の 回数（1回 0.3秒）
 
-async function open(browser, city) {
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+async function open(browser, city, viewport = { width: 390, height: 844 }) {
+  const page = await browser.newPage({ viewport, isMobile: true, hasTouch: true });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  await page.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, r => r.abort());
+  await page.route(/^https?:\/\/(?!(?:localhost|127\.0\.0\.1)(?::\d+)?(?:\/|$))/, r => r.abort());   // localhost.example の ような 名前は 通さない
   if (pixelFile) await page.route('**/nishio-go/min/pixel.js*', r => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(pixelFile, 'utf8') }));
   await page.goto(base + city + '-go.html');
   await page.waitForFunction(() => window.nishioPixel?.roll?.x != null && !document.querySelector('#destination').disabled, null, { timeout: 30000 });
@@ -56,6 +58,46 @@ async function arrowTap(browser, city) {
     const st = await page.evaluate(() => ({ maze: window.nishioPixel.maze.on(), world: document.body.classList.contains('pxw') }));
     return { city, ok: st.maze && !st.world, note: st.maze && !st.world ? 'めいろの まま' : 'せかいちずが 開いて もどれない' };
   } finally { await page.close(); }
+}
+
+// 3. 縁の 矢印の 向き
+const AIM_SEC = Number(opt('aimsec')) || 20;
+async function arrowAim(browser, city, viewport) {
+  const { page } = await open(browser, city, viewport);
+  const out = { city, vp: viewport.width + '×' + viewport.height, n: 0, back: 0, max: 0, med: 0, jump: 0 };
+  try {
+    await page.evaluate(() => {   // いちばん 遠い 名所（歩いて いる 間 ずっと 画面の 外）
+      const G = window.nishioGo, far = G.spots.map(s => [G.dist(G.me, s), s]).sort((a, b) => b[0] - a[0])[0][1];
+      const d = document.getElementById('destination'); d.value = far.id; d.dispatchEvent(new Event('change'));
+    });
+    const devs = [];
+    let prev = null, lastTap = 0;
+    const t0 = Date.now();
+    while (Date.now() - t0 < AIM_SEC * 1000) {
+      const s = await page.evaluate(() => {
+        const P = window.nishioPixel, path = P.maze.routePath(), a = P.goalArrowAngle ? P.goalArrowAngle() : null, r = P.roll, o = { a: null };
+        const info = document.getElementById('pxInfo'); if (info && !info.hidden) { info.click(); info.hidden = true; }
+        if (path && path.length >= 3 && a !== null && r.x !== null) { const c = path[2]; o.a = a; o.ref = Math.atan2((c[1] + 0.5) * 3 - r.y, (c[0] + 0.5) * 3 - r.x); }
+        if (path && path.length > 1) {
+          const cv = document.getElementById('pxCanvas');
+          for (let i = Math.min(5, path.length - 1); i >= 1; i--) { const c = P.tileToClient(path[i][0] * 3 + 1, path[i][1] * 3 + 1); if (c && document.elementFromPoint(c.x, c.y) === cv) { o.tap = { x: c.x, y: c.y }; break; } }
+        }
+        return o;
+      });
+      const turn = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) * 180 / Math.PI;
+      if (s.a !== null) {
+        const d = turn(s.a, s.ref);
+        devs.push(d); if (d > 90) out.back++;
+        if (prev !== null) out.jump = Math.max(out.jump, turn(s.a, prev));
+        prev = s.a;
+      } else prev = null;
+      if (s.tap && Date.now() - lastTap > 600) { await page.touchscreen.tap(s.tap.x, s.tap.y); lastTap = Date.now(); }
+      await page.waitForTimeout(100);
+    }
+    devs.sort((a, b) => a - b);
+    out.n = devs.length; out.max = Math.round(devs[devs.length - 1] || 0); out.med = Math.round(devs[devs.length >> 1] || 0); out.jump = Math.round(out.jump);
+  } finally { await page.close(); }
+  return out;
 }
 
 // 2. 名所ごとに 着けるか
@@ -135,12 +177,20 @@ async function reach(browser, city) {
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   let bad = 0;
-  const all = { arrow: [], rows: [], errors: {} };
+  const all = { arrow: [], aim: [], rows: [], errors: {} };
   try {
     all.arrow = await Promise.all(cities.map(c => arrowTap(browser, c)));
+    all.aim = [];
+    for (const vp of [{ width: 390, height: 844 }, { width: 568, height: 320 }]) all.aim.push(...await Promise.all(cities.map(c => arrowAim(browser, c, vp))));
     const res = await Promise.all(cities.map(c => reach(browser, c)));
     console.log('\n## 縁の 矢印の タップ');
     for (const a of all.arrow) { console.log(`${a.ok ? 'OK ' : 'NG '} ${a.city}：${a.note}`); if (!a.ok) bad++; }
+    console.log('\n## 縁の 矢印の 向き（お米 → 道すじの 2マス先 との ずれ。度）');
+    for (const a of all.aim) {
+      const ok = a.n > 0 && !a.back;
+      console.log(`${ok ? 'OK ' : 'NG '} ${a.city} ${a.vp}：見た ${a.n} 回・中央 ${a.med}・最大 ${a.max}・90度 より 大きい ${a.back} 回・0.1秒の とび 最大 ${a.jump}` + (a.n ? '' : '（矢印が 出なかった）'));
+      if (!ok) bad++;
+    }
     cities.forEach((city, i) => {
       const { rows, errors } = res[i];
       all.rows.push(...rows); all.errors[city] = errors;
@@ -159,6 +209,7 @@ async function reach(browser, city) {
       console.log(`${city}：ためした ${t.length} 回・着いた ${t.filter(r => r.arrived).length} 回・道すじ なし ${t.filter(r => !r.route && !r.arrived).length} 回・ページの エラー ${errors.length}`);
       if (errors.length) { bad++; console.log(errors.slice(0, 5).join('\n')); }
     });
+    if (!all.rows.length) bad++;   // --only= が どの 名所にも 当たらない：何も 確かめて いない のに OK に しない
     if (jsonOut) fs.writeFileSync(jsonOut, JSON.stringify(all, null, 1));
   } finally { await browser.close(); }
   console.log(bad ? `\nNG：着けない 名所・わな が ${bad} 件` : '\nOK：ぜんぶの 名所に 着けた');

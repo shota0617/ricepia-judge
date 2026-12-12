@@ -7256,7 +7256,9 @@ function tapDemoWalks(q, slop, spots) {
     const px = q.x + ox * slop, py = q.y + oy * slop;
     if (document.elementFromPoint(px, py) !== cv) return false;
     const x = (px - r.left) * dpr, y = (py - r.top) * dpr;
-    if (a && x >= a[0] && x <= a[2] && y >= a[1] && y <= a[3]) return false;
+
+    const arrowWalks = typeof cityEd === 'function' && cityEd();
+    if (a && !arrowWalks && x >= a[0] && x <= a[2] && y >= a[1] && y <= a[3]) return false;
     if (shopHits.some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1)) return false;
     if (fieldHit(x, y, spots)) return false;
   }
@@ -7410,6 +7412,8 @@ function demoMissTap() {
 }
 function tapDemoHide() { tapDemo.sp = null; if (tapDemo.el && !tapDemo.el.hidden) tapDemo.el.hidden = true; if (tapDemo.ph && !tapDemo.ph.hidden) tapDemo.ph.hidden = true; }
 const CITY_EDS = new Set(['anjo', 'hekinan', 'okazaki']);
+
+function cityEd() { return typeof window !== 'undefined' && typeof CITY_EDS !== 'undefined' && CITY_EDS.has(window.NSG_EDITION && window.NSG_EDITION.id); }
 function tapDemoTick() {
   tiltBtnSync();
   const now = performance.now();
@@ -10667,18 +10671,59 @@ function mzArrowClear(qx, qy, w, cy, vh, U, m, mt, a) {
 
 
 const MZ_AIM_AHEAD = 2;
-function mzAimCell(path, n) {
-  if (!Array.isArray(path) || path.length < 3) return null;
-  const c = path[Math.min(path.length - 1, Math.max(1, n | 0))];
-  return Array.isArray(c) && isFinite(c[0]) && isFinite(c[1]) ? c : null;
+
+
+
+
+
+function mzAimPoint(path, rx, ry, n, K, prev) {
+  if (!Array.isArray(path) || path.length < 3 || !isFinite(rx) || !isFinite(ry)) return null;
+  for (let i = 0; i < path.length && i <= n + 2; i++) if (!Array.isArray(path[i]) || !isFinite(path[i][0]) || !isFinite(path[i][1])) return null;
+  const c0 = path[0], c1 = path[1], ux = rx / K - (c0[0] + 0.5), uy = ry / K - (c0[1] + 0.5);
+  const fwd = Math.max(0, Math.min(1, ux * (c1[0] - c0[0]) + uy * (c1[1] - c0[1])));
+  const dF = Math.hypot(ux - (c1[0] - c0[0]) * fwd, uy - (c1[1] - c0[1]) * fwd);
+  let f = fwd;
+  if (Array.isArray(prev) && Math.abs(prev[0] - c0[0]) + Math.abs(prev[1] - c0[1]) === 1 && !(prev[0] === c1[0] && prev[1] === c1[1])) {
+    const bx = prev[0] - c0[0], by = prev[1] - c0[1], back = Math.max(0, Math.min(1, ux * bx + uy * by));
+    if (Math.hypot(ux - bx * back, uy - by * back) < dF) f = -back;
+  }
+  const s = Math.max(0, Math.min(path.length - 1, n + f)), i = Math.min(path.length - 2, Math.floor(s)), t = s - i, a = path[i], b = path[i + 1];
+  return [(a[0] + (b[0] - a[0]) * t + 0.5) * K, (a[1] + (b[1] - a[1]) * t + 0.5) * K];
 }
-function mzRouteAim(gt, sx, sy, ox, oy, T) {
-  if (typeof window === 'undefined' || !CITY_EDS.has(window.NSG_EDITION && window.NSG_EDITION.id)) return null;
-  if (!gt || mzRt.gid !== (gt.id || gt.name)) return null;
-  const c = mzAimCell(mzRt.path, MZ_AIM_AHEAD);
-  if (!c) return null;
-  const dx = ox + (c[0] + 0.5) * MZ_K * T - sx, dy = oy + (c[1] + 0.5) * MZ_K * T - sy;
-  return Math.hypot(dx, dy) < T ? null : Math.atan2(dy, dx);
+
+
+
+
+const MZ_AIM_EASE_MS = 180;
+const mzAimS = { c0: null, prev: null, gid: '', a: null, t: 0 };
+function mzAimEase(prev, target, dt, tau) {
+  if (typeof prev !== 'number' || !isFinite(prev) || !(dt >= 0) || !(tau > 0)) return target;
+  const d = Math.atan2(Math.sin(target - prev), Math.cos(target - prev)), a = prev + d * (1 - Math.exp(-dt / tau));
+  return Math.atan2(Math.sin(a), Math.cos(a));
+}
+function mzAimPrev(st, path, gid) {
+  const c0 = path && path[0];
+  if (!Array.isArray(c0)) { st.c0 = st.prev = null; return null; }
+  if (st.gid !== gid) { st.gid = gid; st.c0 = null; st.prev = null; }
+  if (!st.c0 || st.c0[0] !== c0[0] || st.c0[1] !== c0[1]) {
+    st.prev = st.c0 && Math.abs(st.c0[0] - c0[0]) + Math.abs(st.c0[1] - c0[1]) === 1 ? st.c0 : null;
+    st.c0 = [c0[0], c0[1]];
+  }
+  return st.prev;
+}
+function mzRouteAim(gt, now) {
+  if (!(typeof cityEd === 'function' && cityEd())) return null;
+  if (!gt || rp.x === null || mzRt.gid !== (gt.id || gt.name)) return null;
+  const keep = typeof now === 'number' && mzAimS.a !== null && mzAimS.gid === mzRt.gid && now - mzAimS.t < 500;
+  const q = mzAimPoint(mzRt.path, rp.x, rp.y, MZ_AIM_AHEAD, MZ_K, mzAimPrev(mzAimS, mzRt.path, mzRt.gid));
+  if (!q) return null;
+  const dx = q[0] - rp.x, dy = q[1] - rp.y;
+  if (Math.hypot(dx, dy) < 0.5) return null;
+  const raw = Math.atan2(dy, dx);
+  if (typeof now !== 'number') return raw;
+  const a = keep ? mzAimEase(mzAimS.a, raw, now - mzAimS.t, MZ_AIM_EASE_MS) : raw;
+  mzAimS.a = a; mzAimS.t = now;
+  return a;
 }
 function drawMzGoal(gt, ox, oy, T, w, vh, cy, dpr, now) {
   const p = toTile(gt.lat, gt.lng), ex = ox + p.x * T, ey = oy + p.y * T, U = Math.min(Math.max(T, Math.round(24 * dpr)), Math.round(32 * dpr)), pulse = (Math.sin(now / 260) + 1) / 2;
@@ -10719,7 +10764,7 @@ function drawMzGoal(gt, ox, oy, T, w, vh, cy, dpr, now) {
     return;
   }
 
-  const aim = mzRouteAim(gt, w / 2, cy, ox, oy, T);
+  const aim = mzRouteAim(gt, now);
   const a = aim === null ? Math.atan2(ey - cy, ex - w / 2) : aim, m = U * 1.6, S = Math.round(MZ_CLOCK_PX * dpr), mt = Math.max(m, S * (2.35 + 1.9 * ((mzScare.until > now) + (mzSpring.until > now))) + U * 1.3);
   const px = Math.min(Math.abs((w / 2 - m) / Math.cos(a)), Math.abs(Math.max(U, Math.sin(a) < 0 ? cy - mt : vh - m - cy) / Math.sin(a)));
   let qx = w / 2 + Math.cos(a) * px, qy = cy + Math.sin(a) * px;
@@ -11935,7 +11980,7 @@ function arrowYields(px, py) {
 
 
 
-  if (typeof window !== 'undefined' && CITY_EDS.has(window.NSG_EDITION && window.NSG_EDITION.id)) return true;
+  if (typeof cityEd === 'function' && cityEd()) return true;
   const pin = mzMap.pin, path = mzRt.path;
   if (!pin || !path || path.length < 2 || !G.demo || driving) return false;
   if (Math.hypot(px - pin[0], py - pin[1]) <= pin[2]) return false;
@@ -12122,6 +12167,7 @@ window.nishioPixel = { get houseCut() { return houseCut; }, giantWashLayout, dra
   demoHitAt: (cx, cy) => demoWinAt(cx, cy),
   tileToClient: tileClient, get tapDemo() { return { on: !!tapDemo.el && !tapDemo.el.hidden, world: !!tapDemo.world, worldMs: DEMO_WORLD_MS, n: tapDemo.n, first: !!tapDemo.el && tapDemo.el.classList.contains('first'), side: tapDemo.side, up: tapDemo.up, walked: tapDemo.walked, tapMs: DEMO_TAP_MS, missT: tapDemo.missT || 0, ahead: DEMO_AHEAD, walks: (q, slop = 0) => tapDemoWalks(q, slop), spot: (first = false) => (mzRt.path && mzRt.path.length > 1 ? tapDemoSpot(mzRt.path, first) : null), phone: !!tapDemo.ph && !tapDemo.ph.hidden, idleMs: DEMO_IDLE_MS, fresh: !!tapDemo.fresh, wait: [!active && 'active', rp.x === null && 'rice', !mazeOn() && 'maze', !howtoEl.hidden && 'howto', mapCovered() && 'covered', !!tapS.goal && 'walking', !(mzRt.path && mzRt.path.length > 1) && 'route'].filter(Boolean) }; }, tiltBtnCfg: TILT_BTN, ensureAround(lat, lng) { const q = toTile(lat, lng); ensureChunk(Math.floor(q.x / CHUNK), Math.floor(q.y / CHUNK)); } };
 window.nishioPixel.routeOf = () => (mazeOn() && mzRt.path ? mzRt.gid || '' : '');
+window.nishioPixel.goalArrowAngle = () => (mzMap.arrow && mzMap.pin ? mzMap.pin[3] : null);
 window.nishioPixel.rollDyn = () => ({ cfg: { ...ROLL_DYN }, calm: !!calmMotion, kb: roll.kb || 0, kbA: roll.kbA || 0, kotoN: roll.kotoN || 0, st: roll.dynSt || 0, sq: roll.sq, dust: roll.dust.length, lift: (t, amp) => rollKotoLift(t, amp) });
 window.nishioPixel.riceTapUp = () => roll.tapUp || 0;
 { const rollGet = Object.getOwnPropertyDescriptor(window.nishioPixel, 'roll').get; Object.defineProperty(window.nishioPixel, 'roll', { configurable: true, enumerable: true, get() { const r = rollGet(), ra = rp.x === null ? '' : rollAreaAt(rp.x, rp.y), RSg = window.nishioRollSync; return { ...r, area: ra, feel: RSg && RSg.groundFeel ? RSg.groundFeel(ra) : { crr: 1, lin: 1 }, fps: fpsMeter.fps, shadow: RSg && RSg.shadowStretch ? RSg.shadowStretch(r.v) : 1 }; } }); }

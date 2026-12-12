@@ -7263,7 +7263,9 @@ function tapDemoWalks(q, slop, spots) {   // 画面の この 点を タップ�
     const px = q.x + ox * slop, py = q.y + oy * slop;
     if (document.elementFromPoint(px, py) !== cv) return false;
     const x = (px - r.left) * dpr, y = (py - r.top) * dpr;
-    if (a && x >= a[0] && x <= a[2] && y >= a[1] && y <= a[3]) return false;
+    // まちの 版：縁の 矢印の 上の タップも 歩く（arrowYields）ので、手本は 矢印の 上も 指して よい（矢印は 道すじの 先に 出る。よけると 手本が 小さく なる・出ない）
+    const arrowWalks = typeof cityEd === 'function' && cityEd();
+    if (a && !arrowWalks && x >= a[0] && x <= a[2] && y >= a[1] && y <= a[3]) return false;
     if (shopHits.some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1)) return false;
     if (fieldHit(x, y, spots)) return false;
   }
@@ -7417,6 +7419,8 @@ function demoMissTap() {
 }
 function tapDemoHide() { tapDemo.sp = null; if (tapDemo.el && !tapDemo.el.hidden) tapDemo.el.hidden = true; if (tapDemo.ph && !tapDemo.ph.hidden) tapDemo.ph.hidden = true; }
 const CITY_EDS = new Set(['anjo', 'hekinan', 'okazaki']);
+// まちの 版（安城・碧南・岡崎）か。window も CITY_EDS も 無い 所（関数 だけ 切りだす テスト）では false。西尾の edition.js の 'shop'・'city' は false
+function cityEd() { return typeof window !== 'undefined' && typeof CITY_EDS !== 'undefined' && CITY_EDS.has(window.NSG_EDITION && window.NSG_EDITION.id); }
 function tapDemoTick() {
   tiltBtnSync();
   const now = performance.now();
@@ -10669,6 +10673,65 @@ function mzArrowClear(qx, qy, w, cy, vh, U, m, mt, a) {
   const s = Math.sqrt(Math.max(0, need * need - dx * dx)), dir = Math.sin(a) < 0 ? -1 : 1;   // 左か 右の 縁：縦へ
   return [qx, Math.max(mt, Math.min(vh - m, cy + dir * s))];
 }
+// まちの 版（安城・碧南・岡崎）の 縁の 矢印は、ゴールへ まっすぐ では なく 道すじの 少し 先（MZ_AIM_AHEAD マス先）を 指す。
+// 2026-12-12 の 検証（外の 人の 指摘 #031・#003）：矢印は かべの 向こうの ゴールを まっすぐ 指し、水色の 道すじは 別の 向きへ のびて いた。矢印の とおりに 矢印キーで 進むと
+// 行き止まりに 入り、岡崎城の 81m 手前（着いたかの 判定は 74m）で 70秒 止まった。道すじを たどれば 6秒で 着く。矢印と 道すじを 同じ 向きに そろえる。
+// 道すじが 無い・道すじが 3マス 未満（お米の マスを 入れて。ゴールは すぐ そこ）の ときは これまでどおり ゴールへ まっすぐ。西尾は 変えない
+const MZ_AIM_AHEAD = 2;   // 道すじに そって 2マス先：矢印の 向きへ 矢印キーを 押す だけで 着く（はかった：3〜4マス先 だと 角を 切って かべに 当たり 90秒で 着かない。まっすぐ だと 着かない）
+// 矢印が 指す 点（地図の マス）：道すじ（めいろの マスの 列。先頭が お米の いる マス）の まん中を つないだ 線の 上で、お米に いちばん 近い 点から 線に そって n マス先。
+// お米が マスの さかいを こえる たびに 指す マスが 1つ とんで 矢印が 画面の 縁を とびうつらない ように、マスの 中の 進み ぐあいも 数える：
+// 線は 1つ前に いた マス（prev。道すじには もう 無い）の まん中から 引く ので、さかいの 手前 と 向こう・角から 入った すぐ あと でも 同じ 点（行ったり 来たり しても ちらつかない）。
+// 近い 点を さがす のは お米の マスに かかる 2本（prev → 先頭・先頭 → 次）だけ（となりの 折り返しの 線へ とばない）。
+// 道すじが 3マス 未満（ゴールは すぐ そこ）なら null（これまでどおり まっすぐ）
+function mzAimPoint(path, rx, ry, n, K, prev) {   // rx・ry：お米（地図の マス）。K：めいろの 1マスの 大きさ（地図の マス）。prev：1つ前の マス（無ければ null）
+  if (!Array.isArray(path) || path.length < 3 || !isFinite(rx) || !isFinite(ry)) return null;
+  for (let i = 0; i < path.length && i <= n + 2; i++) if (!Array.isArray(path[i]) || !isFinite(path[i][0]) || !isFinite(path[i][1])) return null;
+  const c0 = path[0], c1 = path[1], ux = rx / K - (c0[0] + 0.5), uy = ry / K - (c0[1] + 0.5);   // 先頭の マスの まん中からの ずれ（めいろの マス）
+  const fwd = Math.max(0, Math.min(1, ux * (c1[0] - c0[0]) + uy * (c1[1] - c0[1])));   // 先頭 → 次 の 線の 上の 近い 点（0〜1）
+  const dF = Math.hypot(ux - (c1[0] - c0[0]) * fwd, uy - (c1[1] - c0[1]) * fwd);
+  let f = fwd;
+  if (Array.isArray(prev) && Math.abs(prev[0] - c0[0]) + Math.abs(prev[1] - c0[1]) === 1 && !(prev[0] === c1[0] && prev[1] === c1[1])) {
+    const bx = prev[0] - c0[0], by = prev[1] - c0[1], back = Math.max(0, Math.min(1, ux * bx + uy * by));   // 先頭 → prev の 線の 上（うしろ向きに 0〜1）
+    if (Math.hypot(ux - bx * back, uy - by * back) < dF) f = -back;
+  }
+  const s = Math.max(0, Math.min(path.length - 1, n + f)), i = Math.min(path.length - 2, Math.floor(s)), t = s - i, a = path[i], b = path[i + 1];
+  return [(a[0] + (b[0] - a[0]) * t + 0.5) * K, (a[1] + (b[1] - a[1]) * t + 0.5) * K];
+}
+// 向きは お米から その 点へ（画面の まん中から では ない：カメラは 先読み・手本の 寄せで お米から ずれる ので、2マス先を 画面の まん中から 見ると うしろ向きに なる ことが ある）
+// 向きは 0.2秒 ほどで なめらかに 追う（MZ_AIM_EASE_MS）：1マスごとに 曲がる ジグザグの 道で 角の 内がわを 通る とき（タップの 歩きは 1歩で 地図の 1マス）は、
+// 近い 点が 角の 手前の 線から 向こうの 線へ うつり、指す 点が いちどに 動く（はかった：手本を たどる 60秒で 90度の とびが 3回）。
+// 矢印が 0.5秒 より 長く 出て いなかった あと・ゴールが かわった あとは すぐ その 向き
+const MZ_AIM_EASE_MS = 180;
+const mzAimS = { c0: null, prev: null, gid: '', a: null, t: 0 };   // 1つ前に いた マス（道すじの 先頭が となりへ 動いた とき だけ。とんだ・ゴールが かわった ときは 忘れる）と、いま 出して いる 向き
+function mzAimEase(prev, target, dt, tau) {   // prev から target へ 近い ほうの 回り方で 寄せる（dt・tau：ms）。prev が 無い・dt が おかしい ときは target
+  if (typeof prev !== 'number' || !isFinite(prev) || !(dt >= 0) || !(tau > 0)) return target;
+  const d = Math.atan2(Math.sin(target - prev), Math.cos(target - prev)), a = prev + d * (1 - Math.exp(-dt / tau));
+  return Math.atan2(Math.sin(a), Math.cos(a));
+}
+function mzAimPrev(st, path, gid) {   // st を 書きかえて、いまの prev（無ければ null）を 返す
+  const c0 = path && path[0];
+  if (!Array.isArray(c0)) { st.c0 = st.prev = null; return null; }
+  if (st.gid !== gid) { st.gid = gid; st.c0 = null; st.prev = null; }
+  if (!st.c0 || st.c0[0] !== c0[0] || st.c0[1] !== c0[1]) {
+    st.prev = st.c0 && Math.abs(st.c0[0] - c0[0]) + Math.abs(st.c0[1] - c0[1]) === 1 ? st.c0 : null;
+    st.c0 = [c0[0], c0[1]];
+  }
+  return st.prev;
+}
+function mzRouteAim(gt, now) {   // 向き（ラジアン）か null。now を わたすと なめらかに 追う（わたさなければ その 場所の 向き そのもの）
+  if (!(typeof cityEd === 'function' && cityEd())) return null;
+  if (!gt || rp.x === null || mzRt.gid !== (gt.id || gt.name)) return null;   // 道すじが いまの ゴールの もの で ない 間は まっすぐ
+  const keep = typeof now === 'number' && mzAimS.a !== null && mzAimS.gid === mzRt.gid && now - mzAimS.t < 500;   // gid は 下の mzAimPrev が 書きかえる 前に 見る
+  const q = mzAimPoint(mzRt.path, rp.x, rp.y, MZ_AIM_AHEAD, MZ_K, mzAimPrev(mzAimS, mzRt.path, mzRt.gid));
+  if (!q) return null;
+  const dx = q[0] - rp.x, dy = q[1] - rp.y;
+  if (Math.hypot(dx, dy) < 0.5) return null;
+  const raw = Math.atan2(dy, dx);
+  if (typeof now !== 'number') return raw;
+  const a = keep ? mzAimEase(mzAimS.a, raw, now - mzAimS.t, MZ_AIM_EASE_MS) : raw;
+  mzAimS.a = a; mzAimS.t = now;
+  return a;
+}
 function drawMzGoal(gt, ox, oy, T, w, vh, cy, dpr, now) {
   const p = toTile(gt.lat, gt.lng), ex = ox + p.x * T, ey = oy + p.y * T, U = Math.min(Math.max(T, Math.round(24 * dpr)), Math.round(32 * dpr)), pulse = (Math.sin(now / 260) + 1) / 2;   // U：絵の 大きさの もと（地図を 小さく していても 見える 大きさ。大きく しても 画面の 32点まで）
   // 数字は まっすぐの 距離（店主 2026-12-06「はい」。下の 帯と 同じ。めいろの 道のりは 出さない）
@@ -10708,7 +10771,8 @@ function drawMzGoal(gt, ox, oy, T, w, vh, cy, dpr, now) {
     return;
   }
   // 上の 縁は、時計の 札（かかしの のこりの 札まで）より 下に（上に ゴールが あると、矢印と 旗が 時計の 札や 左上の 札に 重なっていた）
-  const a = Math.atan2(ey - cy, ex - w / 2), m = U * 1.6, S = Math.round(MZ_CLOCK_PX * dpr), mt = Math.max(m, S * (2.35 + 1.9 * ((mzScare.until > now) + (mzSpring.until > now))) + U * 1.3);   // 矢印の 先（U×1.1 と ふくらみ）まで 札の 下
+  const aim = mzRouteAim(gt, now);   // まちの 版：お米から 道すじの 少し 先への 向き（無ければ これまでどおり ゴールへ まっすぐ）
+  const a = aim === null ? Math.atan2(ey - cy, ex - w / 2) : aim, m = U * 1.6, S = Math.round(MZ_CLOCK_PX * dpr), mt = Math.max(m, S * (2.35 + 1.9 * ((mzScare.until > now) + (mzSpring.until > now))) + U * 1.3);   // 矢印の 先（U×1.1 と ふくらみ）まで 札の 下
   const px = Math.min(Math.abs((w / 2 - m) / Math.cos(a)), Math.abs(Math.max(U, Math.sin(a) < 0 ? cy - mt : vh - m - cy) / Math.sin(a)));
   let qx = w / 2 + Math.cos(a) * px, qy = cy + Math.sin(a) * px;
   const k = 1 + pulse * 0.08, R = U * 1.25;
@@ -11920,6 +11984,10 @@ function mzGoalOnCanvas(r, dpr) {   // サイクル208：ゴール（道すじ�
 // 道すじの 先（ゴールの 旗の そば）を タップすると、歩かずに せかいちずに 切りかわった（320×568 では 開いた 最初の 画面で お米の 2マス 右上）。
 // 直し：はんいの 中でも、タップした マスが 点線の 道すじの マスなら 歩きを 先に する。矢印の 絵 そのもの（矢印の まん中から 半径 R）を 押した ときは これまでどおり せかいちず
 function arrowYields(px, py) {   // px・py：キャンバスの 点。true：矢印より 道すじの マスを 先に する
+  // まちの 版（安城・碧南・岡崎）には せかいちずも もどる ボタン（👣）も 無い。縁の 矢印を タップすると せかいちずが 開いた まま、タップでは めいろに もどれなかった
+  // （2026-12-12 の 検証：3つの 版とも、矢印を タップした あと 地図を 4回 タップ・8秒 待っても もどらない。矢印キーを 押すか 開きなおす まで ゴールに 着けない）。
+  // まちの 版では いつも 矢印より 地図の タップ（その 所へ 歩く）を 先に する。西尾は 変えない
+  if (typeof cityEd === 'function' && cityEd()) return true;   // typeof：arrowYields だけを 取りだす テストでも 止まらない
   const pin = mzMap.pin, path = mzRt.path;
   if (!pin || !path || path.length < 2 || !G.demo || driving) return false;
   if (Math.hypot(px - pin[0], py - pin[1]) <= pin[2]) return false;
@@ -12106,6 +12174,7 @@ window.nishioPixel = { get houseCut() { return houseCut; }, giantWashLayout, dra
   demoHitAt: (cx, cy) => demoWinAt(cx, cy),   // テスト用（サイクル209 の 直し）：画面の この 点の タップで 名所・人・当店の 窓が 開くか
   tileToClient: tileClient, get tapDemo() { return { on: !!tapDemo.el && !tapDemo.el.hidden, world: !!tapDemo.world, worldMs: DEMO_WORLD_MS, n: tapDemo.n, first: !!tapDemo.el && tapDemo.el.classList.contains('first'), side: tapDemo.side, up: tapDemo.up, walked: tapDemo.walked, tapMs: DEMO_TAP_MS, missT: tapDemo.missT || 0, ahead: DEMO_AHEAD, walks: (q, slop = 0) => tapDemoWalks(q, slop), spot: (first = false) => (mzRt.path && mzRt.path.length > 1 ? tapDemoSpot(mzRt.path, first) : null), phone: !!tapDemo.ph && !tapDemo.ph.hidden, idleMs: DEMO_IDLE_MS, fresh: !!tapDemo.fresh, wait: [!active && 'active', rp.x === null && 'rice', !mazeOn() && 'maze', !howtoEl.hidden && 'howto', mapCovered() && 'covered', !!tapS.goal && 'walking', !(mzRt.path && mzRt.path.length > 1) && 'route'].filter(Boolean) }; }, tiltBtnCfg: TILT_BTN, ensureAround(lat, lng) { const q = toTile(lat, lng); ensureChunk(Math.floor(q.x / CHUNK), Math.floor(q.y / CHUNK)); } };
 window.nishioPixel.routeOf = () => (mazeOn() && mzRt.path ? mzRt.gid || '' : '');   // サイクル236b：めいろの 道すじ（route）が どの 行き先の ものか（game.js の 帯の 灯り）
+window.nishioPixel.goalArrowAngle = () => (mzMap.arrow && mzMap.pin ? mzMap.pin[3] : null);   // 確かめ用：縁の 矢印の 向き（ラジアン。右が 0・下が π/2。出て いなければ null）
 window.nishioPixel.rollDyn = () => ({ cfg: { ...ROLL_DYN }, calm: !!calmMotion, kb: roll.kb || 0, kbA: roll.kbA || 0, kotoN: roll.kotoN || 0, st: roll.dynSt || 0, sq: roll.sq, dust: roll.dust.length, lift: (t, amp) => rollKotoLift(t, amp) });   // テスト用：ダイナミックな 転がりの いまの 値
 window.nishioPixel.riceTapUp = () => roll.tapUp || 0;   // サイクル231b：テスト用（タップの のびで お米の 上が 上がった 量・canvas の 点）
 { const rollGet = Object.getOwnPropertyDescriptor(window.nishioPixel, 'roll').get; Object.defineProperty(window.nishioPixel, 'roll', { configurable: true, enumerable: true, get() { const r = rollGet(), ra = rp.x === null ? '' : rollAreaAt(rp.x, rp.y), RSg = window.nishioRollSync; return { ...r, area: ra, feel: RSg && RSg.groundFeel ? RSg.groundFeel(ra) : { crr: 1, lin: 1 }, fps: fpsMeter.fps, shadow: RSg && RSg.shadowStretch ? RSg.shadowStretch(r.v) : 1 }; } }); }   // テスト用：いまの 地区と 地面の感じ（係数）を roll に足す

@@ -231,16 +231,22 @@ const fs = require('fs'), vm = require('vm');
 const src = fs.readFileSync(process.argv[1], 'utf8').split('\n');
 const i = src.findIndex(l => l.trim().startsWith('const cityEd = typeof window'));
 const j = src.findIndex((l, k) => k > i && l.trim().startsWith('board('));
-if (i < 0 || j < 0 || j - i > 4) throw new Error('lines not found');
+if (i < 0 || j < 0 || j - i > 8) throw new Error('lines not found');
 const code = src.slice(i, j + 1).join('\n');
 const set = src.find(l => l.startsWith('const CITY_EDS = '));
-const run = (id, hm, arrow, noWindow) => { const got = []; const c = { board: (x, y, t) => got.push(t), Math, w: 0, cy: 0, T: 1, heroScr: { x: 0, y: 0 }, hm, arrow };
+const xs = {};
+const run = (id, hm, arrow, noWindow) => { const got = []; const c = { board: (x, y, t) => { got.push(t); xs[id + (noWindow ? '-nw' : '')] = x; }, Math, Array, w: 0, cy: 0, T: 64, fs: 30, pad: 9, heroScr: { x: 0, y: 0 }, hm, arrow };
   if (!noWindow) c.window = { NSG_EDITION: id === null ? undefined : { id } };
   vm.runInNewContext(set + '\n{' + code + '}', c); return got[0]; };
-console.log(JSON.stringify({ anjo: run('anjo', 21.4, ''), hekinan: run('hekinan', 3.26, ''), okazaki: run('okazaki', 21, ' ↘5%'), shop: run('shop', 21.4, ''), city: run('city', 21.4, ' ↘5%'), none: run(null, 21.4, ''), noWindow: run('anjo', 21.4, '', true) }));
+console.log(JSON.stringify({ anjo: run('anjo', 21.4, ''), hekinan: run('hekinan', 3.26, ''), okazaki: run('okazaki', 21, ' ↘5%'), shop: run('shop', 21.4, ''), city: run('city', 21.4, ' ↘5%'), none: run(null, 21.4, ''), noWindow: run('anjo', 21.4, '', true), xs }));
 """
     r = node(js, path)
     assert r["anjo"] == "標高21m" and r["hekinan"] == "標高3.3m"
     assert r["okazaki"] == "標高21m 坂↘5%"
     assert r["shop"] == "⛰21m" and r["city"] == "⛰21m ↘5%" and r["none"] == "⛰21m"   # 西尾は 前と 同じ
     assert r["noWindow"] == "⛰21m"                                                     # window の 無い 所（テストの 取り出し）でも 止まらない
+    # スマホ（390×844・dpr 3：1マス 64px・字 30px・余白 9px）で、まちの 版の 札の 左の はしが お米の 箱（右の はし ＝ 64px）に かからない。
+    # まん中 合わせ（1.9マス ＝ 122px）の まま だと「標高21m」（3.5字 ＝ 105px）の 左の はしは 122 − 52.5 − 9 − 1 ＝ 59.5px で 箱に かかり、札が 出なかった
+    for k, chars in (("anjo", 3.5), ("okazaki", 7.0)):
+        assert r["xs"][k] - chars * 30 / 2 - 9 - 1 >= 64, (k, r["xs"][k])
+    assert r["xs"]["shop"] == 122 and r["xs"]["anjo-nw"] == 122                         # 西尾の 札の 場所は 前と 同じ

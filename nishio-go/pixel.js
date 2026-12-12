@@ -6108,7 +6108,10 @@ function frame(now) {
       // 何の 数か 字で 書く（標高・坂）。西尾は 今まで どおり
       const cityEd = typeof window !== 'undefined' && typeof CITY_EDS !== 'undefined' && CITY_EDS.has(window.NSG_EDITION && window.NSG_EDITION.id);
       const hTxt = `${hm < 10 ? hm.toFixed(1) : Math.round(hm)}m`;
-      board(Math.round(w / 2 + heroScr.x + T * 1.9), Math.round(cy + heroScr.y - T * 1.5), cityEd ? `標高${hTxt}${arrow ? ' 坂' + arrow.slice(1) : ''}` : `⛰${hTxt}${arrow}`, '#fffbe8', '#5a3a18');
+      const hLabel = cityEd ? `標高${hTxt}${arrow ? ' 坂' + arrow.slice(1) : ''}` : `⛰${hTxt}${arrow}`;
+      // まちの 版の 札は 字が 長い ので、まん中 では なく 左の はしを お米の 箱の すぐ 右に 合わせる（まん中 合わせ だと スマホで お米の 箱に かかり、札が 出なかった）。幅は 字の 数から 多めに 見つもる
+      const hHalf = cityEd && typeof fs === 'number' ? Array.from(hLabel).reduce((a, c) => a + (c.charCodeAt(0) < 128 ? 0.5 : 1), 0) * fs / 2 + pad + 3 : 0;
+      board(Math.round(w / 2 + heroScr.x + (cityEd ? T + hHalf : T * 1.9)), Math.round(cy + heroScr.y - T * 1.5), hLabel, '#fffbe8', '#5a3a18');
     }
     // 文字を少なく（ふだん）：町名・駅名・お店の看板は出さない（当店の札はスポットの絵の上に出す。いまいる町名は こよみ の札をタップ）
     if (!SIMPLE()) for (const x of towns) {

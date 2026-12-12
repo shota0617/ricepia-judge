@@ -358,10 +358,15 @@
   }
   window.nishioPhotoDotsMap = { matchAll, matchAllSlow, pinSig, buildPlaces, layoutPins, STACK_MAX, nearestPin, photoPx, smallURL, fullURL, loadLight };
 
+  // 表（JSON）は 1回 だけ 取る：ページが 先に 取りはじめた 表（window.__nsgWarm。字の まま。gotouchi-cards.js と 同じ）が あれば 使う。
+  // 前は ドット絵帳・地図・ご当地カードが べつべつに 取り、photodots.json（1.6MB）を 1回の 起動で 3回 取って いた（実プレイ検証 #023）。無い・読めない ときは 自分で 取る
+  const fetchJ = u => fetch(u).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  const warmJ = u => { const w = window.__nsgWarm && window.__nsgWarm[u]; return w && typeof w.then === 'function' ? w.then(t => (t == null ? fetchJ(u) : JSON.parse(t))).catch(() => fetchJ(u)) : fetchJ(u); };
+
   /* ===== ドット絵帳への追加（従来どおり） ===== */
   const grid = document.getElementById('dotGrid');
   if (grid && !document.getElementById('photoDots')) {
-    fetch('nishio-go/photodots.json').then(r => (r.ok ? r.json() : null)).then(list => {
+    warmJ('nishio-go/photodots.json').then(list => {
       if (!Array.isArray(list) || !list.length) return;
       // きろくは隠れたまま始まるのに、起動時に全件（2,500枚超）ぶんの figure/img/figcaption を
       // 作っていた。きろくを開いてドット絵帳に近づいたとき初めて1回だけ作る（2026-12-10）。
@@ -413,7 +418,7 @@
     const view = document.getElementById('pxView');
     const base = document.getElementById('pxCanvas');
     if (!view || !base || typeof fetch !== 'function') return;
-    const J = u => fetch(u).then(r => (r.ok ? r.json() : null)).catch(() => null);
+    const J = warmJ;
     Promise.all([J('nishio-go/photodots.json'), J('nishio-go/spots.json'), J('nishio-go/osm-spots.json'), J('nishio-go/landmarks.json'), J('nishio-go/photodot-places.json'), J('nishio-go/photodot-pins.json')])
       .then(([list, spotsJ, osmJ, lmJ, placesJ, preJ]) => {
         if (!Array.isArray(list) || !list.length) return;

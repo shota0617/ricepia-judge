@@ -5779,7 +5779,7 @@ function frame(now) {
   else { const k = Math.min(1, dt * (G.demo && rollOn ? 14 : 6)); cam.x += (tgt.x - cam.x) * k; cam.y += (tgt.y - cam.y) * k; }
   const rolling = rollOn && G.demo && rp.x !== null && !driving;
   if (rolling) {
-    const k = Math.min(1, dt * 2.5);
+    const k = /^(anjo|hekinan)$/.test(window.NSG_EDITION?.id || '') ? 1 - (1 - 2.5 / 60) ** (60 * dt) : Math.min(1, dt * 2.5);
     camLead.x += (Math.max(-1.1, Math.min(1.1, rp.vx * 0.2)) - camLead.x) * k; camLead.y += (Math.max(-1.1, Math.min(1.1, rp.vy * 0.2)) - camLead.y) * k;
 
 

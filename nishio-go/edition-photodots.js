@@ -22,6 +22,8 @@
   const safeFile = file => typeof file === 'string' && !/[\/\\\u0000-\u001f]/.test(file) && !file.startsWith('.')
     && /\.(png|webp|jpe?g|gif)$/i.test(file) && file.length <= 200;
   const fileURL = (directory, file) => directory + 'photodots/' + encodeURIComponent(file);
+  // 小さい 絵（photodots-s/<名前>.webp・長い 辺 480px）。もとの 絵が 大きい 版（岡崎：1枚 平均 250KB）だけ 使う。読めなければ もとの 絵
+  const smallURL = (directory, file) => directory + 'photodots-s/' + encodeURIComponent(String(file).replace(/\.[^.]+$/, '')) + '.webp';
 
   // options：{ citySuffix: 名前の おわりの「（安城市）」などを 落とす 正規表現, places: 座標の 表 }
   function matchPhotos(list, spots, inPlay, day = dayNumber(), options = {}) {
@@ -117,7 +119,7 @@
   }
   const overlaps = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
 
-  function startOverlay(base, pins, id, directory) {
+  function startOverlay(base, pins, id, directory, small) {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -153,7 +155,8 @@
         if ((pin.tile.x + pin.dx - roll.x) ** 2 + (pin.tile.y + pin.dy - roll.y) ** 2 > 80 ** 2) continue;
         if (!pin.image) {
           pin.image = new Image();
-          pin.image.src = fileURL(directory, pin.file);
+          if (small) { const img = pin.image, full = fileURL(directory, pin.file); img.onerror = () => { img.onerror = null; img.src = full; }; img.src = smallURL(directory, pin.file); }
+          else pin.image.src = fileURL(directory, pin.file);
         }
         if (pin.image.complete && pin.image.naturalWidth) ready.push(pin);
       }
@@ -180,9 +183,10 @@
 
   // 版の ちがい だけを 受けとって 始める。config：{ id: 版の 名前, directory: 置き場（'<版>-go/'）, citySuffix }
   async function start(config) {
-    const { id, directory, citySuffix } = config || {};
+    const { id, directory, citySuffix } = config || {}, small = !!(config && config.small === true);
     if (typeof id !== 'string' || !/^[a-z]+$/.test(id) || directory !== id + '-go/') return;
     window.nsgEditionPhotoDots.config = { id, directory, citySuffix };   // ご当地カード（gotouchi-cards.js）が 同じ 決め方で 置く ため
+    window.nsgEditionPhotoDots.small = small;   // 小さい 絵（photodots-s）を 先に 読む 版か（カードも 同じ 絵を 使う）
     const base = document.getElementById('pxCanvas');
     const game = window.nishioGo;
     if (!base || window.NSG_EDITION?.id !== id || !game?.inPlay) return;
@@ -198,11 +202,11 @@
     if (!Array.isArray(data?.spots)) return;
     const places = await read('photodot-places.json');   // 無い・読めない ときは 名前 だけで 決める
     const pins = matchPhotos(list, data.spots, game.inPlay, dayNumber(), { citySuffix, places });
-    if (pins.length) startOverlay(base, pins, id, directory);
+    if (pins.length) startOverlay(base, pins, id, directory, small);
   }
 
   window.nsgEditionPhotoDots = {
-    matchPhotos, safeFile, fileURL, normalize, STACK_MAX, PHOTO_TILES, nearestPin, photoPx, demoBox, overlaps,
+    matchPhotos, safeFile, fileURL, smallURL, normalize, STACK_MAX, PHOTO_TILES, nearestPin, photoPx, demoBox, overlaps,
     start: config => start(config).catch(() => { /* 写真データを読めなくても、地図はそのまま使える。 */ }),
   };
 })();

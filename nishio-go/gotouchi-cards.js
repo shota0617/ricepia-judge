@@ -23,8 +23,11 @@
     return { id, dir: id + '-go/', key: id + '-go:nsg_gotouchi', app: e[0], city: e[1], url: 'https://go.ricepia.jp/' + id + '-go.html', credit: id + '-go/photodots.html' };
   }
   const ED = editionOf(typeof window !== 'undefined' && window.NSG_EDITION ? window.NSG_EDITION.id : '');
-  // 版の カードの 絵：小さい 絵（photodots-s）は 西尾 だけ。ほかの 版は もとの 絵を そのまま 読む（字は esc ずみ の まま 入れかえる だけ）
-  const edImg = html => (ED.id ? String(html).replace(/src="nishio-go\/photodots-s\/[^"]*" onerror="this\.onerror=null;this\.src='nishio-go\/photodots\/([^']*)'"/g, (m, f) => 'src="' + ED.dir + 'photodots/' + f + '"') : html);
+  // 版の カードの 絵：小さい 絵（photodots-s）は 西尾と 岡崎。ほかの 版は もとの 絵を そのまま 読む（字は esc ずみ の まま 入れかえる だけ）
+  // 小さい 絵の ある 版（岡崎。okazaki-go/photodots.js の small）は、版の 小さい 絵を 先に 読み、読めなければ もとの 絵
+  const edSmall = () => !!(typeof window !== 'undefined' && window.nsgEditionPhotoDots && window.nsgEditionPhotoDots.small === true);
+  const edImg = html => (ED.id ? String(html).replace(/src="nishio-go\/photodots-s\/([^"]*)" onerror="this\.onerror=null;this\.src='nishio-go\/photodots\/([^']*)'"/g,
+    (m, sm, f) => edSmall() ? 'src="' + ED.dir + 'photodots-s/' + sm + '" onerror="this.onerror=null;this.src=\'' + ED.dir + 'photodots/' + f + '\'"' : 'src="' + ED.dir + 'photodots/' + f + '"') : html);
 
   /* ===== テーマ（純粋関数） ===== */
   // コードは ダムカードの右上の記号（FNW など）にならった 3文字。並びは カード番号の 並び順にも使う
@@ -920,7 +923,11 @@
       matchAll: (list, spotsJ, o, l, places) => { memo = { list, spots: (spotsJ && spotsJ.spots) || [], places }; return E.matchPhotos(list, memo.spots, G.inPlay, 0, opt(places, true)); },   // ぜんぶの 写真の 場所（かさねの ずれ なし）
       layoutPins: (pins, day) => (memo ? E.matchPhotos(memo.list, memo.spots, G.inPlay, day, opt(memo.places, false)) : []),   // その日 ならべる 写真（ずれ つき）
       nearestPin: E.nearestPin, photoPx: E.photoPx,
-      loadLight: (im, file) => { im.src = E.fileURL(ED.dir, file); },
+      // 小さい 絵の ある 版（岡崎）は 小さい 絵を 先に。読めなければ もとの 絵（西尾の loadLight と 同じ 形）
+      loadLight: (im, file) => {
+        const full = E.fileURL(ED.dir, file);
+        if (edSmall() && E.smallURL) { im.onerror = () => { im.onerror = null; im.src = full; }; im.src = E.smallURL(ED.dir, file); } else im.src = full;
+      },
     };
   }
   let M0 = null;
@@ -1618,6 +1625,8 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
   window.nishioGotouchiCards.premiumOf = premiumOf;
   function photoHTML(c) {
     const base = c.file.replace(/\.[^.]+$/, '');
+    // リッチカードの 絵が 読めない とき：小さい 絵の ある 版（岡崎）は 小さい 絵 → もとの 絵。無い 版は もとの 絵
+    if (ED.id && premiumOf(c) && edSmall()) return `<div class="gc-photo gc-prem"><img alt="" src="${esc(premiumSrc(c))}" onerror="this.onerror=function(){this.onerror=null;this.src='${esc(ED.dir)}photodots/${esc(encodeURIComponent(c.file))}'};this.src='${esc(ED.dir)}photodots-s/${esc(encodeURIComponent(base))}.webp'"/><span class="gc-prem-tag">PREMIUM</span></div>`;
     if (ED.id && premiumOf(c)) return `<div class="gc-photo gc-prem"><img alt="" src="${esc(premiumSrc(c))}" onerror="this.onerror=null;this.src='${esc(ED.dir)}photodots/${esc(encodeURIComponent(c.file))}'"/><span class="gc-prem-tag">PREMIUM</span></div>`;
     if (!premiumOf(c)) return `<div class="gc-photo"><img alt="" src="nishio-go/photodots-s/${esc(base)}.webp" onerror="this.onerror=null;this.src='nishio-go/photodots/${esc(c.file)}'"/></div>`;
     return `<div class="gc-photo gc-prem"><img alt="" src="${esc(premiumSrc(c))}" onerror="this.onerror=function(){this.onerror=null;this.src='nishio-go/photodots/${esc(c.file)}'};this.src='nishio-go/photodots-s/${esc(base)}.webp'"/><span class="gc-prem-tag">PREMIUM</span></div>`;
@@ -1650,9 +1659,9 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
     const look = 'gr-card gr-' + (ED.id || 'nishio');
     if (!back) {
       const furi = furiganaOf(c.disp);
-      const fallback = ED.dir + 'photodots/' + encodeURIComponent(c.file);
+      const fallback = edSmall() ? ED.dir + 'photodots-s/' + encodeURIComponent(String(c.file).replace(/\.[^.]+$/, '')) + '.webp' : ED.dir + 'photodots/' + encodeURIComponent(c.file);
       return `<span class="${look} gr-front"><span class="gr-top"><span>${esc(ED.city)}</span><span class="gr-code">${esc(feat ? feat[0] : theme.code)}</span></span>
-        <span class="gr-picture"><img alt="" src="${esc(premiumSrc(c))}" data-fallback="${esc(fallback)}" onerror="if(this.dataset.fallback){const s=this.dataset.fallback;delete this.dataset.fallback;this.src=s}else{this.hidden=true}"><span class="gr-title">${furi ? '<small>' + esc(furi) + '</small>' : ''}<strong>${esc(c.disp)}</strong></span></span>
+        <span class="gr-picture"><img alt="" src="${esc(premiumSrc(c))}" data-fallback="${esc(fallback)}"${edSmall() ? ' data-fallback2="' + esc(ED.dir + 'photodots/' + encodeURIComponent(c.file)) + '"' : ''} onerror="if(this.dataset.fallback){const s=this.dataset.fallback;delete this.dataset.fallback;this.src=s}else if(this.dataset.fallback2){const s=this.dataset.fallback2;delete this.dataset.fallback2;this.src=s}else{this.hidden=true}"><span class="gr-title">${furi ? '<small>' + esc(furi) + '</small>' : ''}<strong>${esc(c.disp)}</strong></span></span>
         <span class="gr-bottom"><span>SANPO GO / ご当地カード</span><span>${esc(c.noLabel)}</span></span></span>`;
     }
     const fields = cardBackFields(c, when[c.file]).filter(([k]) => k === '所在地' || k === 'テーマ' || k === 'あつめた日');

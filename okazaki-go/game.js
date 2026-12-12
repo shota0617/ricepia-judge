@@ -82,6 +82,7 @@
     demo: true,
     dist,
     reachOf: () => reach,
+    autoInterval: () => (WALK && WALK.stepGap ? WALK.stepGap(state.guide ? dist(position, state.guide) : NaN) : 180),   // 行き先が 遠い ほど 速く 歩く（pixel.js の タップ歩き）
     guideRadius: () => reach,
     guideKept: () => true,
     cooldownLeft: () => 0,

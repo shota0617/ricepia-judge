@@ -53,6 +53,14 @@ window.nsgEditionWalk = (() => {
     return cut;
   }
   // 着いた ときの 知らせに 足す 文：めぐった 数と つぎの 行き先（着いた あと 行き先が だまって かわって いた）
+  // タップで 歩く 1歩の 間（ms）：行き先が 遠い ほど 速く（実プレイ検証 #011：遠い 名所は 着く まで 何分も ころがし続ける）。
+  // 近く（150m まで）は 今と 同じ 180ms。そこから 600m まで なめらかに 縮め、600m より 先は 90ms（2倍の 速さ）。傾きの 転がりには さわらない
+  const STEP_SLOW = 180, STEP_FAST = 90, STEP_NEAR_M = 150, STEP_FAR_M = 600;
+  function stepGap(m) {
+    if (!Number.isFinite(m) || m <= STEP_NEAR_M) return STEP_SLOW;
+    if (m >= STEP_FAR_M) return STEP_FAST;
+    return Math.round(STEP_SLOW - (STEP_SLOW - STEP_FAST) * (m - STEP_NEAR_M) / (STEP_FAR_M - STEP_NEAR_M));
+  }
   function arriveNote(done, total, nextName) {
     return `（${done}/${total}）` + (nextName ? ` つぎは ${nextName}` : done >= total ? ' ぜんぶ めぐったよ' : '');
   }
@@ -247,5 +255,5 @@ window.nsgEditionWalk = (() => {
     if (ok.focus) ok.focus();
     return true;
   }
-  return { FAR, FIRST_FAR, NEXT_FAR, POS_GAP, key, load, save, restore, firstGoal, shortName, arriveNote, distText, goalLabel, goalOrder, sortGoals, howtoExtras, TILT_LINE, TOWNS, distBadge, shopHref, pageHref, shareLinks, noAnalyticsKey, analyticsOff, setAnalyticsOff, aboutExtras, footerPrivacy, clearCard, clearButton };
+  return { FAR, FIRST_FAR, NEXT_FAR, POS_GAP, key, load, save, restore, firstGoal, shortName, stepGap, arriveNote, distText, goalLabel, goalOrder, sortGoals, howtoExtras, TILT_LINE, TOWNS, distBadge, shopHref, pageHref, shareLinks, noAnalyticsKey, analyticsOff, setAnalyticsOff, aboutExtras, footerPrivacy, clearCard, clearButton };
 })();

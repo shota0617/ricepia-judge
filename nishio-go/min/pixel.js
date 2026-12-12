@@ -6104,7 +6104,11 @@ function frame(now) {
     if (hm !== null) {
       const sl = slopeAt(cam.x, cam.y), pct = Math.round(sl.g * 100);
       const arrow = pct < 2 ? '' : ' ' + '→↘↓↙←↖↑↗'[((Math.round(Math.atan2(sl.y, sl.x) / (Math.PI / 4)) % 8) + 8) % 8] + pct + '%';
-      board(Math.round(w / 2 + heroScr.x + T * 1.9), Math.round(cy + heroScr.y - T * 1.5), `⛰${hm < 10 ? hm.toFixed(1) : Math.round(hm)}m${arrow}`, '#fffbe8', '#5a3a18');
+
+
+      const cityEd = typeof window !== 'undefined' && typeof CITY_EDS !== 'undefined' && CITY_EDS.has(window.NSG_EDITION && window.NSG_EDITION.id);
+      const hTxt = `${hm < 10 ? hm.toFixed(1) : Math.round(hm)}m`;
+      board(Math.round(w / 2 + heroScr.x + T * 1.9), Math.round(cy + heroScr.y - T * 1.5), cityEd ? `標高${hTxt}${arrow ? ' 坂' + arrow.slice(1) : ''}` : `⛰${hTxt}${arrow}`, '#fffbe8', '#5a3a18');
     }
 
     if (!SIMPLE()) for (const x of towns) {

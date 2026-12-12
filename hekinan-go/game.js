@@ -25,7 +25,11 @@
   if (distEl) document.querySelector?.('label[for="destination"]')?.appendChild(distEl.el);   // 「行き先」の 字の 下（案内の 文を 2行に しない）
   // ぜんぶ めぐった あとの お祝い：着いた だけ では 開かない。「おいわいを 見る」を 押した とき だけ 開く
   const clearBtn = WALK && WALK.clearButton ? WALK.clearButton(document, status, '🎉 おいわいを 見る', () => WALK.clearCard(document, 'hekinan', { total: spots.length, text: LINES.done, game: document.title.split('｜')[0], tag: '#へきなんさんぽGO #碧南市', townsLabel: 'つぎは となりの まちへ いこまい' })) : null;
-  function showDist() { if (distEl) distEl.set(state.guide ? dist(position, state.guide) : NaN); }
+  // 行き先の 表の えらんで いる 行も、札と 同じ 時に 同じ 数へ 書き直す（2026-12-12 店主の 通し遊び：札は「あと 230m」なのに 表は「（250m）」の まま。
+  // 矢印キーを 10回 押しても 表の 数が 変わらず、表を さわった とたん 250m → 280m に とんだ。表は 開く 前と 着いた あと しか 書き直して いなかった）。並びは さわらない
+  function showGoalDist() { if (WALK && WALK.goalText) WALK.goalText(destination, spots, position, dist, state.visits); }
+  function showDist() { if (distEl) distEl.set(state.guide ? dist(position, state.guide) : NaN); showGoalDist(); }
+  let distTimer = 0;   // 止まる 前の さいごの 1歩（0.5秒の 間引きで 落ちた ぶん）も、止まって から 書き直す
 
   function inPlay(lat, lng) {
     return region.rings.some(ring => {
@@ -60,6 +64,7 @@
   }
 
   const reach = 40;
+  let nearPick = '';   // 表で えらんだ とき、もう 着いた あつかいの 中に あった 名所の id（下の change で 入れる）
   // 道すじは「ゴールに 近い マス」で おわる。マスは 24m 四方 なので、マスの 中の お米は 40m より 少し 遠い ことが ある（岡崎城で 44m の まま 着かなかった）。着いたかの 判定 だけ マス 1つ ぶん（対角 34m）ゆるめる
   const ARRIVE_SLACK = 34;
   window.nishioGo = {
@@ -97,6 +102,8 @@
       if (!inPlay(lat, lng)) return;
       position = { lat, lng };
       if (distEl && Date.now() - distAt > 500) { distAt = Date.now(); showDist(); }
+      if (typeof setTimeout === 'function') { clearTimeout(distTimer); distTimer = setTimeout(showDist, 520); }
+      if (nearPick && state.guide && dist(position, state.guide) > reach + ARRIVE_SLACK) nearPick = '';   // はなれて から 自分で 着いた ときは ふつうの 知らせ
       if (WALK && spots.length && Date.now() - posSavedAt > WALK.POS_GAP) { posSavedAt = Date.now(); saveWalk(); }   // spots.length：名所が 来る 前は 残さない（前の 記録を 空で 上書き しない）
     },
     toast(message, ms = 2500) {
@@ -147,6 +154,9 @@
       // （自分で選んで戻ってきた人を勝手に次へ送らない）。知らせは今までどおり
       const doneN = spots.filter(s => state.visits[s.id]).length;
       this.toast(LINES.arrive(spot.name) + (WALK ? ' ' + WALK.arriveNote(doneN, spots.length, first && state.guide ? state.guide.name : '') : ''), WALK ? 4500 : 2500);
+      // 表で えらんだ だけで 着いた とき：「すぐ そば だった」と、つぎの 行き先を 長めに 知らせる
+      if (first && nearPick === id && WALK && WALK.nearNote) this.toast((LINES.arriveNear ? LINES.arriveNear(spot.name, WALK.distText(dist(position, spot))) : WALK.nearNote(spot.name, dist(position, spot))) + ' ' + WALK.arriveNote(doneN, spots.length, state.guide ? state.guide.name : ''), 6500);
+      nearPick = '';
       saveWalk();
       listGoals();
       say(id);
@@ -174,7 +184,14 @@
   say();
   setInterval(() => { if (!document.hidden) say(); }, 20000);
 
-  destination.addEventListener('change', () => selectGoal(destination.value));
+  // 表で えらんだ 名所が、もう 着いた あつかいの 中（40＋34m 以内）に ある とき：0.3秒で 着いた ことに なり、行き先が つぎへ 変わる。
+  // だまって 変わると 押し まちがいに 見えた（2026-12-12 店主の 通し遊び：岡崎城の あと 龍城神社を えらんだ だけで つぎの 行き先に とんだ）。
+  // 着いた ことに する のは そのまま（道すじの おわりに もう いる ので、ほかに 行く 所が 無い）。知らせで「すぐ そば だった」と 分かる ように する
+  destination.addEventListener('change', () => {
+    selectGoal(destination.value);
+    const g = state.guide;
+    nearPick = g && !state.visits[g.id] && dist(position, g) <= reach + ARRIVE_SLACK ? g.id : '';
+  });
   // 行き先の 表を 近い 順に 並べ直す（開く 前・着いた あと）。あそびかた に カードの 行と ほかの まちへの 入口を 足す
   // 表を 開いて いる 間（えらぶ 所に 的が ある 間）は 並べ直さない。閉じた とき・つぎに 開く 前に 直す
   let goalsStale = false;
@@ -183,6 +200,7 @@
     if (!ev && document.activeElement === destination) { goalsStale = true; return; }
     goalsStale = false;
     WALK.sortGoals(destination, spots, position, dist, state.visits);
+    if (WALK.goalSep) WALK.goalSep(destination, state.visits);   // まだの 名所（近い 順）と めぐった 名所（近い 順）の 間に 見出し（「距離の 順に なって いない」に 見えた）
   };
   for (const ev of ['pointerdown', 'focus']) destination.addEventListener(ev, listGoals);
   destination.addEventListener('blur', ev => { if (goalsStale) listGoals(ev); });

@@ -6104,7 +6104,11 @@ function frame(now) {
     if (hm !== null) {
       const sl = slopeAt(cam.x, cam.y), pct = Math.round(sl.g * 100);
       const arrow = pct < 2 ? '' : ' ' + '→↘↓↙←↖↑↗'[((Math.round(Math.atan2(sl.y, sl.x) / (Math.PI / 4)) % 8) + 8) % 8] + pct + '%';
-      board(Math.round(w / 2 + heroScr.x + T * 1.9), Math.round(cy + heroScr.y - T * 1.5), `⛰${hm < 10 ? hm.toFixed(1) : Math.round(hm)}m${arrow}`, '#fffbe8', '#5a3a18');
+      // まちの 版（安城・碧南・岡崎）：「⛰21m」は 絵文字の 無い 字の 形では「△21m」に なり、行き先 までの 距離と まぎれた（2026-12-12 店主の 通し遊び「△21m の 意味が 分からない」）。
+      // 何の 数か 字で 書く（標高・坂）。西尾は 今まで どおり
+      const cityEd = typeof window !== 'undefined' && typeof CITY_EDS !== 'undefined' && CITY_EDS.has(window.NSG_EDITION && window.NSG_EDITION.id);
+      const hTxt = `${hm < 10 ? hm.toFixed(1) : Math.round(hm)}m`;
+      board(Math.round(w / 2 + heroScr.x + T * 1.9), Math.round(cy + heroScr.y - T * 1.5), cityEd ? `標高${hTxt}${arrow ? ' 坂' + arrow.slice(1) : ''}` : `⛰${hTxt}${arrow}`, '#fffbe8', '#5a3a18');
     }
     // 文字を少なく（ふだん）：町名・駅名・お店の看板は出さない（当店の札はスポットの絵の上に出す。いまいる町名は こよみ の札をタップ）
     if (!SIMPLE()) for (const x of towns) {

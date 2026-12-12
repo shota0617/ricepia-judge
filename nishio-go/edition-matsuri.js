@@ -1,7 +1,7 @@
 // さんぽGO の 版（安城・碧南・岡崎）の おまつり：会場の 名所の よこに おまつりの ドット絵を 置き、版ごとの BGM を 鳴らす。
 // おまつりの 絵に 近づくと、BGM に たいこ・かね・ふえが 重なって にぎやかに なる（運営者 2026-12-03「祭りを入れる」「祭りのドット絵に近づくとbgmが盛り上がる」）。
 // 版の ちがい（おまつりの 表・出典・曲）は <版>-go/matsuri.js の window.NSG_MATSURI に 置く。ここは しくみ だけ。
-// 音は その場で 作る（録音・ほかの 曲の 写しは 使わない）。🔊／🔇 で 切れる。音で 時間・動き・あたり判定は 変えない。
+// 音は その場で 作る（歌詞や 録音は 使わない）。🔊／🔇 で 切れる。音で 時間・動き・あたり判定は 変えない。
 // 曲の 速さは 近づいても 変えない（重なる 音と 大きさ だけ 変える）
 (() => {
   'use strict';
@@ -18,7 +18,7 @@
     while (nextAt < now + AHEAD) { at.push(nextAt); nextAt += len; }
     return { at, nextAt };
   }
-  const STEPS = 32;             // 1まわり 32きざみ（8分音符 × 4小節）
+  const STEPS = 32;             // 1節 32きざみ（8分音符 × 4小節）
   const ART_TILES = 2.6;        // 絵の 大きさ（マス）
   const ART_DX = -2.2, ART_DY = 2.2;   // 置き場：名所の 左下（写真ドットは 名所の 上に 出るので 重ならない）
 
@@ -148,11 +148,12 @@
 
   // 曲の 形が 正しいか（音の 高さは MIDI の 番号。0 は 休み）
   // まちの 音（店主 2026-12-08「ゆかりのあるBGM」）：曲の 上に、その まちに ゆかりの ある 物の 音を 少し だけ 重ねる（ふだんから 鳴る・小さい）。
-  // hoshi：七夕の 星・かざりの すず の ような 高い 音（安城）／nami：海の 波の 音（碧南）／hanabi：遠くの 花火（岡崎）。ほかの 曲の 写しは 入れない。
+  // hoshi：七夕の 星・かざりの すず の ような 高い 音（安城）／nami：海の 波の 音（碧南）／hanabi：遠くの 花火（岡崎）。
   const IRO = ['hoshi', 'nami', 'hanabi'];
   function validTune(tune) {
     const ok = a => Array.isArray(a) && a.length === STEPS && a.every(n => n === 0 || (Number.isInteger(n) && n >= 36 && n <= 96));
     return !!tune && Number.isFinite(tune.bpm) && tune.bpm >= 60 && tune.bpm <= 140 && ok(tune.lead) && ok(tune.bass)
+      && (tune.more === undefined || (Array.isArray(tune.more) && tune.more.every(p => p && ok(p.lead) && ok(p.bass))))
       && ['triangle', 'sine', 'square'].includes(tune.wave)
       && (tune.iro === undefined || (IRO.includes(tune.iro.kind) && Array.isArray(tune.iro.at) && tune.iro.at.length <= 8 && tune.iro.at.every(n => Number.isInteger(n) && n >= 0 && n < STEPS)));
   }
@@ -161,7 +162,12 @@
   const DON = [1, 0, 0, 0, 1, 0, 1, 0], KA = [0, 0, 1, 0, 0, 1, 0, 1], KANE = [1, 0, 1, 1, 0, 1, 1, 0];
   function stepEvents(tune, step) {
     const i = ((step % STEPS) + STEPS) % STEPS, out = [];
-    if (tune.lead[i]) out.push({ voice: 'lead', note: tune.lead[i], fest: false });
+    if (tune.lead[i]) {
+      // 次の音まで少し余韻を残す。長い休符は埋めない。
+      let beats = 1;
+      while (beats < 3 && i + beats < STEPS && !tune.lead[i + beats]) beats++;
+      out.push({ voice: 'lead', note: tune.lead[i], beats, fest: false });
+    }
     if (tune.bass[i]) out.push({ voice: 'bass', note: tune.bass[i], fest: false });
     if (tune.iro && tune.iro.at.includes(i)) out.push({ voice: tune.iro.kind, fest: false });
     if (tune.lead[i]) out.push({ voice: 'fue', note: tune.lead[i] + 12, fest: true });
@@ -169,6 +175,11 @@
     if (KA[i % 8]) out.push({ voice: 'ka', fest: true });
     if (KANE[i % 8]) out.push({ voice: 'kane', fest: true });
     return out;
+  }
+  // 32きざみの節を順番に演奏。祭りの拍子とまちの音は、全節で同じ位置に重ねる。
+  function songEvents(tune, step) {
+    const part = Math.floor(step / STEPS) % (1 + (tune.more || []).length);
+    return stepEvents(part ? { ...tune.more[part - 1], iro: tune.iro } : tune, step);
   }
   const stepSeconds = tune => 60 / tune.bpm / 2;
   const hz = note => 440 * 2 ** ((note - 69) / 12);
@@ -185,6 +196,7 @@
     const button = document.createElement('button');
     button.type = 'button';
     button.id = 'bgmToggle';
+    if (tune && tune.title) button.title = 'BGM「' + tune.title + '」';
     // 置き場：地図の 右上の すみ（帯には ロゴと「あそびかた」で 入る すきまが 無い）。
     // 地図（#pxView）の 中には 入れない：中の ボタンは「タップ！」の 手本が よけるので、手本の 置き場が 変わって しまう。
     // 手本の 指・札に かぶる 間は、ボタンの ほうを かくす（手本を かくさない）
@@ -221,13 +233,14 @@
       for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
       noise = buffer;
     }
-    function tone(out, type, freq, at, length, peak, drop) {
+    function tone(out, type, freq, at, length, peak, drop, hold) {
       const osc = ctx.createOscillator(), gain = ctx.createGain();
       osc.type = type;
       osc.frequency.setValueAtTime(freq, at);
       if (drop) osc.frequency.exponentialRampToValueAtTime(drop, at + length);
       gain.gain.setValueAtTime(0.0001, at);
       gain.gain.exponentialRampToValueAtTime(peak, at + 0.012);
+      if (hold) gain.gain.exponentialRampToValueAtTime(peak * 0.42, at + length * 0.53);
       gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
       osc.connect(gain); gain.connect(out);
       osc.start(at); osc.stop(at + length + 0.02);
@@ -242,7 +255,7 @@
       source.start(at); source.stop(at + length + 0.02);
     }
     function play(event, at, len) {
-      if (event.voice === 'lead') tone(base, tune.wave, hz(event.note), at, len * 1.7, 0.5);
+      if (event.voice === 'lead') tone(base, tune.wave, hz(event.note), at, len * event.beats, 0.36, 0, true);
       else if (event.voice === 'bass') tone(base, 'sine', hz(event.note), at, len * 1.9, 0.45);
       else if (event.voice === 'fue') tone(fest, 'sine', hz(event.note), at, len * 1.5, 0.3);
       else if (event.voice === 'don') tone(fest, 'sine', 120, at, 0.22, 0.9, 48);
@@ -257,7 +270,7 @@
       const len = stepSeconds(tune);
       const plan = planSteps(nextAt, ctx.currentTime, len);
       for (const at of plan.at) {
-        for (const event of stepEvents(tune, state.steps)) play(event, at, len);
+        for (const event of songEvents(tune, state.steps)) play(event, at, len);
         state.steps++;
       }
       nextAt = plan.nextAt;
@@ -361,7 +374,7 @@
   }
 
   window.nsgEditionMatsuri = {
-    NEAR, FAR, AHEAD, STEPS, ART, PAL, excitement, planSteps, thisMonth, atSpot, validTune, stepEvents, stepSeconds, drawArt,
+    NEAR, FAR, AHEAD, STEPS, ART, PAL, excitement, planSteps, thisMonth, atSpot, validTune, stepEvents, songEvents, stepSeconds, drawArt,
     get state() { return { ...state, art: state.art.map(a => ({ ...a })) }; },
     start: config => start(config).catch(() => { /* おまつりが 出せなくても、地図は そのまま 使える */ }),
   };

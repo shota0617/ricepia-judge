@@ -618,6 +618,16 @@
     }
     return (best[0] || best[1] || best[2] || best[3] || {}).file || '';
   }
+  // 再訪時の出発カード。目標と足もとで自動取得する分を避け、近くの未取得の1枚だけを紹介する。
+  function departurePick(list, start, got, goals) {
+    if (!okPos(start)) return '';
+    const nearby = list.filter(c => {
+      if (!c || !okPos(c.tile) || got.has(c.file) || goals.includes(c.file) || TODAY_SKIP.has(c.file)) return false;
+      const q = cardPos(c);
+      return Math.hypot(q.x - start.x, q.y - start.y) <= SPREAD_START;
+    });
+    return todayPick(nearby, [...got], start, 1)[0] || '';
+  }
   // 山を ほぐす（店主 2026-12-09「スタート位置に特に重点的にカードを配置して、他はまんべんなく」→ えらんだ 形「山を ほぐして 広げる」）：
   // 同じ 1点に 何十枚も かさなって いた カード（その日 写真として ならべる 分は のぞく）を、その 名所の まわりに うずまきの 形で 広げる。
   // ・写真の 名所は 変えない（取れる 場所 だけ 近くに ちらす）。順番は ファイル名で 決め、日が 変わっても 同じ 場所
@@ -1048,15 +1058,47 @@
         ctx.restore();
       }
     }
+    function prepareGift(roll) {
+      // 先に行き先を決め、出発時に表示する1枚と実際に渡す1枚をそろえる。
+      ensureToday(roll);
+      const file = giftPick(cards, roll.x, roll.y, today ? today.files : [], premiumOf);
+      const card = file && cards.find(c => c.file === file);
+      if (card && premiumOf(card)) { try { new Image().src = premiumSrc(card); } catch (e) { /* noop */ } }
+      return { x: roll.x, y: roll.y, t: performance.now(), file };
+    }
+    // 出発地点で受け取れる1枚。名所の座標やアルバムの番号は変えない。
+    let departure = null, departureChecked = false;
     let spot = null, spotFile = '', spotBox = null, touchAt = null;
     function drawSpot(P, T, kx, ky, r) {
       const M = M0, roll = P.roll;
-      const big = M && M.nearestPin && M.photoPx ? M.nearestPin(cards, roll.x, roll.y) : null;
+      if (departure && (gotSet.has(departure.card.file) ||
+          Math.hypot(roll.x - departure.x, roll.y - departure.y) > 5)) departure = null;
+      const waiting = departure && pop && pop.classList.contains('on');
+      const big = giftQuiet() || waiting ? null : departure ? departure.card : M && M.nearestPin && M.photoPx ? M.nearestPin(cards, roll.x, roll.y) : null;
       const c = big && !gotSet.has(big.file) ? cards.find(x => x.file === big.file) : null;
       spotBox = null;
       if (!c || !big.tile) { if (spot && !spot.hidden) { spot.hidden = true; } return; }
       if (!spot) { spot = document.createElement('div'); spot.id = 'gcSpot'; spot.setAttribute('aria-hidden', 'true'); const pd = document.getElementById(ED.id ? ED.id + 'PhotoDots' : 'photoDotsMap'); (pd && (cv.compareDocumentPosition(pd) & 4) ? pd : cv).after(spot); }   // 写真の 層（photodots.js）より 上
-      if (spotFile !== c.file) { spotFile = c.file; spot.innerHTML = cardFrontHTML(c); }
+      if (spotFile !== c.file || spot.classList.contains('gc-departure') !== !!departure) {
+        spotFile = c.file;
+        spot.classList.toggle('gc-departure', !!departure);
+        spot.innerHTML = cardFrontHTML(c);
+        if (departure) spot.querySelector('.gc-furi').textContent = '出発の１枚';
+      }
+      if (departure) {
+        // 手本と米つぶを中央に残し、地図左側に置く。取得は既存のタップ判定を共用。
+        const tilt = document.getElementById('pxTilt'), guide = document.getElementById(ED.id ? 'sheet' : 'guide');
+        const tr = tilt && !tilt.hidden && tilt.getBoundingClientRect();
+        const gr = guide && !guide.hidden && guide.getBoundingClientRect();
+        const top = tr && tr.width ? Math.max(6, tr.bottom - r.top + 4) : 6;
+        const bottom = Math.min(r.height, gr && gr.height ? gr.top - r.top : Infinity) - 5;
+        const w = Math.min(124, r.width * 0.32, (bottom - top) / 1.4);
+        if (w < 42) { spot.hidden = true; return; }
+        const y = Math.min(bottom - w * 1.4, Math.max(top, (r.height - w * 1.4) * 0.47));
+        spot.style.transform = `translate(12px,${y.toFixed(1)}px) scale(${(w / 132).toFixed(3)})`;
+        spot.hidden = false;
+        return;
+      }
       const { w, h } = M.photoPx(T, kx, ky, cv.width, cv.height), q = P.tileToClient(big.tile.x + big.dx - 0.5, big.tile.y + big.dy - 0.5);
       const cx = (q.x - r.left) * kx, cy = (q.y - r.top) * ky;
       if (cx < -w || cx > cv.width + w || cy < -h || cy > cv.height + h) { if (!spot.hidden) spot.hidden = true; return; }   // 写真が 画面の 外（はしに 小さく 出る とき）は 出さない
@@ -1192,6 +1234,7 @@
       if ((!take || pacedTouch) && paceQuiet()) { paceHeld = true; return; }   // pacedTouch：お米が さわって 取る（ひとりでに 取る のと 同じく 待つ）
       const first = f => f === take || !!(today && today.files.includes(f));   // きょうの カード・行き先の カードは いつも 取れる
       if (held && Math.hypot(roll.x - held.x, roll.y - held.y) > COLLECT_LEAVE) held = null;   // はなれたら、のこした カードも また 取れる
+      if (gift && gift0 && gift0.file) take = gift0.file;   // 歩き始めても、予告した1枚を渡す
       let hits = [];
       for (const c of cards) {
         if (gotSet.has(c.file) || !c.tile) continue;
@@ -1295,14 +1338,21 @@
         if (gotSet.size && !giftQuiet()) collect(P);   // 1枚も 無い 間は ひとりでに 取らない：始まりの 場所に ふつうの カードが あると 先に 取って しまい、はじめての リッチカードを もらえなかった（碧南・安城。動かず 10秒で 2枚）
         if (!gotSet.size) {   // はじめての 1枚：まだ 1枚も 無い 人が 動いたら、近い 1枚を わたす
           if (!gift0) {
-            gift0 = { x: roll.x, y: roll.y, t: performance.now() };
-            // わたす リッチカードの 絵を 先に 読んで おく（札が 出た ときに 絵が 間に合う ように）
-            const pf = giftPick(cards, roll.x, roll.y, today ? today.files : [], premiumOf), pc = pf && cards.find(c => c.file === pf);
-            if (pc && premiumOf(pc)) { try { new Image().src = premiumSrc(pc); } catch (e) { /* noop */ } }
+            gift0 = prepareGift(roll);
           }
           else if (giftTouch || Math.hypot(roll.x - gift0.x, roll.y - gift0.y) > GIFT_MOVE || (ED.id && performance.now() - gift0.t > GIFT_IDLE)) { const f = giftPick(cards, roll.x, roll.y, today ? today.files : [], premiumOf); if (f) { collect(P, f, true); giftAt = performance.now(); tapFile = ''; /* 同じ タップで 印も 押して いた とき、同じ こまで 2回 取らない */ } else gift0 = null; }
         }
         ensureToday(roll);
+        if (!departureChecked) {
+          departureChecked = true;
+          const center = ED.id ? window.NSG_EDITION.center : NISHIO_START;
+          const origin = Array.isArray(center) && P.toTile(center[0], center[1]);
+          if (okPos(origin) && Math.hypot(roll.x - origin.x, roll.y - origin.y) <= 5) {
+            const file = gift0 ? gift0.file : departurePick(cards, origin, gotSet, today ? today.files : []);
+            const card = file && cards.find(c => c.file === file);
+            if (card) departure = { card, x: origin.x, y: origin.y };
+          }
+        }
         const todaySet = today && today.day === jstDay() ? new Set(today.files) : null;
         // カードの印：まだの カードだけ、近い順に 少しだけ。濃紺の 額縁に ドット絵を 入れた 小さな カードを、その場所に 立てる
         const near = [];
@@ -1518,12 +1568,81 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
 @keyframes gcKira{0%,55%{background-position:120% 0}100%{background-position:-60% 0}}
 #gcDex .gd-cell .gc-kira::after{animation:none;background-position:38% 0}
 #gcDex .gd-face.gd-rich-face{width:min(100%,360px);min-width:0;flex:0 1 360px;perspective:none}
-#gcDex .gr-card{--gr:#183758;display:block;box-sizing:border-box;width:100%;border-radius:10px;background:var(--gr);color:#fff;text-align:left;box-shadow:0 3px 10px #172d4030}
-#gcDex .gr-anjo{--gr:#1e473e}#gcDex .gr-hekinan{--gr:#0b3557}#gcDex .gr-okazaki{--gr:#56362a}
+#gcDex .gr-card::before,#gcDex .gr-card::after{display:none}
+#gcDex .gr-card{aspect-ratio:auto;min-height:150px;border:0;--gr:#183758;display:block;box-sizing:border-box;width:100%;border-radius:10px;background:var(--gr);color:#fff;text-align:left;box-shadow:0 3px 10px #172d4030}
+#gcDex .gr-anjo{--gr:#1e473e}#gcDex .gr-hekinan{--gr:#0b3557}#gcDex .gr-okazaki{--gr:#563a82}
 #gcDex .gr-front{padding:8px;display:grid;gap:5px}
 #gcDex .gr-top,#gcDex .gr-bottom,#gcDex .gr-backtop{display:flex;justify-content:space-between;align-items:center;gap:6px;letter-spacing:.035em;font-weight:700}
 #gcDex .gr-top,#gcDex .gr-bottom{padding:0 3px;font-size:.72rem}
 #gcDex .gr-code{border:1px solid #ffffffa0;border-radius:3px;padding:2px 5px;font-size:.68rem;white-space:nowrap}
+/* カードの上端をそろえる。長い名前も番号も絵の外に収め、下には正式名を残す。 */
+#gcDex .gd-index{display:contents}
+#gcDex .gd-cell{display:flex;flex-direction:column;align-items:stretch;min-width:0}
+#gcDex .gd-cell .gc-card{flex:none;container-type:inline-size}
+#gcDex .gd-cell .gc-no{overflow-wrap:anywhere;line-height:1.35}
+#gcDex .gd-cell .gc-name{font-size:clamp(9px,9.6cqw,12px);line-height:1.16}
+#gcDex .gd-cell .gc-code,#gcDex .gd-cell .gc-num{font-size:clamp(9px,9.3cqw,11px)}
+#gcDex .gd-cell .gc-mark{font-size:clamp(9px,9cqw,11px);width:22cqw;height:22cqw}
+#gcDex .gd-cell .gc-photo{box-sizing:border-box}
+#gcDex .gd-tabs .gd-btn{font-size:clamp(12px,3.55vw,14px)}
+@media (max-width:374px),(max-height:720px){
+  #gcDex .gd{max-height:96vh}
+  #gcDex .gd-index header{padding:8px 10px 6px}
+  #gcDex .gd-index .gd-cnt{font-size:.75rem}
+  #gcDex .gd-index .gd-tabs{flex-wrap:nowrap;overflow-x:auto;gap:5px;margin-top:5px}
+  #gcDex .gd-index .gd-tabs .gd-tab{flex:1 1 auto;min-width:min-content;white-space:normal;word-break:keep-all;font-size:12px;line-height:1.2;padding:3px;border-radius:14px}
+  #gcDex .gd-index .gd-today{padding:4px 8px}
+  #gcDex .gd-index .gd-today b{font-size:.75rem;margin-bottom:3px}
+  #gcDex .gd-index .gd-trow{overflow-x:auto}
+  #gcDex .gd-index .gd-trow .gd-tcard{flex:1 0 max-content;min-height:40px;font-size:.72rem}
+  #gcDex .gd-index .gd-themes{padding:5px 8px 0}
+  #gcDex .gd-grid{padding:6px 9px 14px}
+  #gcDex footer{padding:5px 10px 8px}
+}
+@media (max-height:440px) and (min-width:480px){
+  #gcDex:not(.gd-in-detail) .gd{display:grid;width:min(100%,840px);height:96vh;grid-template-columns:46% 54%;grid-template-rows:minmax(0,1fr) auto auto}
+  #gcDex .gd-index{display:block;min-width:0;overflow:auto;grid-area:1/1/2/2}
+  #gcDex .gd-index header{display:block}
+  #gcDex .gd-index header{padding:5px}
+  #gcDex .gd-index .gd-tabs{gap:3px}
+  #gcDex .gd-index .gd-tabs .gd-tab{font-size:11px;padding:2px 1px;min-width:36px}
+  #gcDex .gd-index .gd-today:not([hidden]){display:block}
+  #gcDex .gd-index .gd-themes{padding:3px 5px}
+  #gcDex .gd-index .gd-today{padding:2px 5px}
+  #gcDex .gd-index .gd-today b{margin:0}
+  #gcDex .gd-index h3{font-size:.8rem}
+  #gcDex .gd-index .gd-cnt{font-size:.68rem}
+  #gcDex .gd-index .gd-today b{max-width:none}
+  #gcDex .gd-grid{grid-area:1/2/-1/3;border-left:1px solid #ddd5ba}
+  body:has(#gcDex:not([hidden]):not(.gd-in-detail)) .toast{max-width:42vw;left:24%}
+  #gcDex .gd-go{grid-area:2/1;padding:4px 6px;gap:4px}
+  #gcDex .gd-go .gd-goto{padding:4px}
+  #gcDex footer{grid-area:3/1;font-size:.7rem}
+}
+#gcDex.gd-in-detail:has(.gd-rich-face) .gd-tabs{display:none}
+#gcDex .gd-detail:has(.gd-rich-face) .gd-actions{position:static}
+#gcDex .gr-dot{padding:10px 12px;border:1px solid #09223f;box-shadow:inset 0 0 0 3px var(--gr),inset 0 0 0 4px #dcbc68,0 4px 10px #172d4033}
+#gcDex .gr-dot strong{color:#ffe08a;font-size:1.16rem;line-height:1.25;overflow-wrap:anywhere}
+#gcDex .gr-dot img{display:block;width:100%;max-height:clamp(110px,calc(85vh - 365px),310px);aspect-ratio:1;object-fit:contain;image-rendering:pixelated;background:#081f36;border-block:1px solid #dbbc6c}
+#gcDex .gr-dot .gr-bottom{font-size:.67rem;letter-spacing:.01em}
+@media (max-height:440px) and (min-width:520px){
+  #gcDex.gd-in-detail .gd-detail:has(.gd-rich-face){flex-direction:row;align-items:flex-start;padding:2px 10px 8px}
+  #gcDex.gd-in-detail .gd-go{padding-top:0}
+  #gcDex.gd-in-detail .gd-detail .gd-rich-face{width:62%}
+  #gcDex.gd-in-detail .gd-detail:has(.gd-rich-face) .gd-actions{width:34%;position:sticky;top:0}
+  #gcDex .gr-dot{grid-template-columns:48% 1fr;padding:9px;gap:4px 8px}
+  #gcDex .gr-dot img{grid-row:1/4;grid-column:1;max-height:clamp(98px,calc(100vh - 218px),156px);align-self:center}
+  #gcDex .gr-dot .gr-top,#gcDex .gr-dot .gr-bottom{flex-wrap:wrap;font-size:.61rem;gap:2px}
+  #gcDex .gr-dot strong{font-size:.94rem}
+}
+#gcSpot .gc-card,#gcGet .gc-card{background:linear-gradient(125deg,#132d56,#15437c 50%,#091d40);outline:1px solid #ecd180;outline-offset:-4px}
+#gcSpot .gc-name,#gcGet .gc-name{top:16px;left:9px;right:8px;white-space:nowrap;font-size:min(14px,calc(112px / var(--chars,8)));line-height:18px;color:#ffe17a}
+#gcSpot .gc-code,#gcGet .gc-code{top:5px;font-size:9px;color:#fff2c3}
+#gcSpot .gc-furi,#gcGet .gc-furi{top:5px;font-size:min(8px,calc(76px / var(--chars,9)));letter-spacing:0;white-space:nowrap}
+#gcSpot.gc-departure .gc-furi{font-size:8px;letter-spacing:.06em;font-weight:800;color:#fff}
+#gcSpot .gc-photo,#gcGet .gc-photo{border-color:#edcd7a}
+#gcSpot .gc-ver,#gcGet .gc-ver{font-size:8px}
+#gcSpot .gc-num,#gcGet .gc-num{font-size:9px;color:#ffdf82;font-weight:700}
 #gcDex .gr-picture{position:relative;display:block;aspect-ratio:2/1;min-height:120px;overflow:hidden;border-radius:4px;background:#274456}
 #gcDex .gr-picture img{width:100%;height:100%;object-fit:cover;display:block}
 #gcDex .gr-picture img[hidden]{display:none}
@@ -1635,7 +1754,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
     if (locked) return `<div class="gc-card gc-locked"><div class="gc-name">？？？</div><div class="gc-code">${esc(THEME_OF[c.theme].code)}</div>
       <div class="gc-photo"><div class="q">？</div></div><div class="gc-ver">Ver1.0(2026.12)</div><div class="gc-num">${esc(c.noLabel)}</div></div>`;
     const furi = furiganaOf(c.disp);
-    return edImg(`<div class="gc-card${kiraClass(c)}"><div class="gc-furi">${esc(furi)}</div><div class="gc-name">${esc(c.disp)}</div><div class="gc-code">${esc(THEME_OF[c.theme].code)}</div>
+    return edImg(`<div class="gc-card${kiraClass(c)}"><div class="gc-furi" style="--chars:${Math.max(1, furi.length)}">${esc(furi)}</div><div class="gc-name" style="--chars:${Math.max(1, c.disp.length)}">${esc(c.disp)}</div><div class="gc-code">${esc(THEME_OF[c.theme].code)}</div>
       ${photoHTML(c)}
       <div class="gc-mark">${esc(THEME_OF[c.theme].label)}</div><div class="gc-ver">Ver1.0(2026.12)</div><div class="gc-num">${esc(c.noLabel)}</div></div>`);
   }
@@ -1652,11 +1771,22 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
     const feat = richFeatures(c);
     return feat ? `<p class="gd-credit">名所の情報：<a href="${esc(feat[6])}" target="_blank" rel="noopener noreferrer">${esc(feat[5])}</a></p>` : '';
   }
-  // Rich layout is deliberately detail-only: no album tile, map hit area, image keys or save format changes.
+  // アルバムの表裏。専用の実写版がないカードは、ドット絵の全体と番号を見せる。
   function richDetailHTML(c, back) {
     const theme = THEME_OF[c.theme];
     const feat = richFeatures(c);
-    const look = 'gr-card gr-' + (ED.id || 'nishio');
+    const look = 'gc-card gr-card gr-' + (ED.id || 'nishio');
+    if (!back && !premiumOf(c)) {
+      const full = ED.dir + 'photodots/' + encodeURIComponent(c.file);
+      const light = !ED.id || edSmall();
+      const src = light ? ED.dir + 'photodots-s/' + encodeURIComponent(c.file.replace(/\.[^.]+$/, '')) + '.webp' : full;
+      const retry = light ? ` data-full="${esc(full)}" onerror="this.onerror=null;this.src=this.dataset.full"` : '';
+      return `<span class="${look} gr-front gr-dot">
+        <span class="gr-top"><span>${esc(ED.city)}市　／　${esc(theme.label)}</span><span class="gr-code">${esc(theme.code)}</span></span>
+        <strong>${esc(c.disp)}</strong>
+        <img alt="${esc(c.full || c.name)}" src="${esc(src)}"${retry}>
+        <span class="gr-bottom"><span>SANPO GO　／　写真ドット</span><span>${esc(c.noLabel)}</span></span></span>`;
+    }
     if (!back) {
       const furi = furiganaOf(c.disp);
       const fallback = edSmall() ? ED.dir + 'photodots-s/' + encodeURIComponent(String(c.file).replace(/\.[^.]+$/, '')) + '.webp' : ED.dir + 'photodots/' + encodeURIComponent(c.file);
@@ -1665,6 +1795,9 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
         <span class="gr-bottom"><span>SANPO GO / ご当地カード</span><span>${esc(c.noLabel)}</span></span></span>`;
     }
     const fields = cardBackFields(c, when[c.file]).filter(([k]) => k === '所在地' || k === 'テーマ' || k === 'あつめた日');
+    if (c.placed && Number.isFinite(c.lat) && Number.isFinite(c.lng)) {
+      fields.push(['地図の位置', c.lat.toFixed(4) + '°N ' + c.lng.toFixed(4) + '°E']);
+    }
     const rows = fields.map(([k, v]) => {
       const label = feat && k === 'テーマ' ? 'ジャンル' : k;
       const value = feat && k === '所在地' ? feat[1] : feat && k === 'テーマ' ? feat[2] : v;
@@ -1673,8 +1806,8 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
     const mid = feat ? feat[3] : c.desc || c.caption || '';
     const mame = feat ? feat[4] : c.subject || '';
     const facts = (mid ? `<span class="gr-fact"><b>みどころ</b>${esc(mid)}</span>` : '')
-      + (mame && mame !== mid ? `<span class="gr-fact"><b>まめちしき</b>${esc(mame)}</span>` : '');
-    return `<span class="${look} gr-back"><span class="gr-backtop"><strong>${esc(c.name)}</strong><small>${esc(c.noLabel)}</small></span>
+      + (mame && mame !== mid ? `<span class="gr-fact"><b>${feat || premiumOf(c) ? 'まめちしき' : '絵の主題'}</b>${esc(mame)}</span>` : '');
+    return `<span class="${look} gc-back gr-back"><span class="gr-backtop"><strong>${esc(c.name)}</strong><small>${esc(c.noLabel)}</small></span>
       <span class="gr-meta">${rows}</span>${facts}</span>`;
   }
   function creditHTML(c) {   // カードの 下に 1行：写真の 作者（ライセンス）・もとの 写真・一覧。文字は ぜんぶ esc・リンクは safeSource を 通った もの だけ
@@ -1704,12 +1837,12 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
     dex = document.createElement('div');
     dex.id = 'gcDex'; dex.hidden = true;
     dex.setAttribute('role', 'dialog'); dex.setAttribute('aria-modal', 'true'); dex.setAttribute('aria-label', 'ご当地カード アルバム');
-    dex.innerHTML = `<div class="gd"><header><h3>🃏 ご当地カード アルバム</h3><div class="gd-cnt"></div>
+    dex.innerHTML = `<div class="gd"><div class="gd-index"><header><h3>🃏 ご当地カード アルバム</h3><div class="gd-cnt"></div>
       <div class="gd-bar" aria-hidden="true"><i></i></div>
       <div class="gd-tabs"><button type="button" class="gd-btn gd-tab" data-tab="got"></button><button type="button" class="gd-btn gd-tab" data-tab="meisho"></button><button type="button" class="gd-btn gd-tab" data-tab="book"></button><button type="button" class="gd-btn gd-tab" data-tab="eki" hidden></button><button type="button" class="gd-btn gd-tab" data-tab="all"></button></div>
       </header>
       <div class="gd-today" hidden></div>
-      <div class="gd-themes"></div>
+      <div class="gd-themes"></div></div>
       <div class="gd-grid"></div><div class="gd-detail" hidden></div>
       <footer><span>名所で カードの所まで 転がると あつまります</span><button type="button" class="gd-btn gd-close">とじる</button></footer></div>`;
     // 下の 帯は マップ・アルバム・とくてん だけ（運営者 2026-12-08）。帯に 出さない きろく・こえ・せってい は ここ から ひらく
@@ -1771,7 +1904,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
       grid.style.display = 'none'; themesEl.hidden = true; det.hidden = false;
       dex.classList.add('gd-in-detail');
       const has = gotSet.has(c.file);
-      const rich = has && premiumOf(c);
+      const rich = has && (c.placed || premiumOf(c));
       det.innerHTML = `<button type="button" class="gd-face gd-flip${rich ? ' gd-rich-face' : ''}"${has ? (detailBack ? ' aria-label="カードの 表を 見る"' : ' aria-label="カードを 裏がえす"') : ' disabled aria-label="まだ あつめて いない カード"'}>${rich ? richDetailHTML(c, detailBack) : has ? (detailBack ? cardBackHTML(c) : cardFrontHTML(c, false)) : cardFrontHTML(c, true)}</button>
         <div class="gd-actions"><button type="button" class="gd-btn gd-back">← もどる</button>
         ${has ? '<button type="button" class="gd-btn gd-flip">' + (detailBack ? '表を 見る' : '裏を 見る') + '</button>' : ''}

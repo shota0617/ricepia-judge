@@ -10662,6 +10662,24 @@ function mzArrowClear(qx, qy, w, cy, vh, U, m, mt, a) {
   const s = Math.sqrt(Math.max(0, need * need - dx * dx)), dir = Math.sin(a) < 0 ? -1 : 1;   // 左か 右の 縁：縦へ
   return [qx, Math.max(mt, Math.min(vh - m, cy + dir * s))];
 }
+// まちの 版（安城・碧南・岡崎）の 縁の 矢印は、ゴールへ まっすぐ では なく 道すじの 少し 先（MZ_AIM_AHEAD マス先）を 指す。
+// 2026-12-12 の 検証（外の 人の 指摘 #031・#003）：矢印は かべの 向こうの ゴールを まっすぐ 指し、水色の 道すじは 別の 向きへ のびて いた。矢印の とおりに 矢印キーで 進むと
+// 行き止まりに 入り、岡崎城の 81m 手前（着いたかの 判定は 74m）で 70秒 止まった。道すじを たどれば 6秒で 着く。矢印と 道すじを 同じ 向きに そろえる。
+// 道すじが 無い・のこり 2マス 以下（ゴールは すぐ そこ）の ときは これまでどおり ゴールへ まっすぐ。西尾は 変えない
+const MZ_AIM_AHEAD = 2;   // 2マス先：矢印の 向きへ 矢印キーを 押す だけで 着く（はかった：安城市役所 まで 645m を 47秒・つまり 0回。3〜4マス先 だと 角を 切って かべに 当たり 90秒で 着かない。まっすぐ だと 着かない）
+function mzAimCell(path, n) {   // 道すじ（めいろの マスの 列。先頭が お米の マス）の n マス先（足りなければ おわりの マス）。のこり 2マス 以下なら null
+  if (!Array.isArray(path) || path.length < 3) return null;
+  const c = path[Math.min(path.length - 1, Math.max(1, n | 0))];
+  return Array.isArray(c) && isFinite(c[0]) && isFinite(c[1]) ? c : null;
+}
+function mzRouteAim(gt, sx, sy, ox, oy, T) {   // sx・sy：矢印の もと（画面の まん中）。向き（ラジアン）か null
+  if (typeof window === 'undefined' || !CITY_EDS.has(window.NSG_EDITION && window.NSG_EDITION.id)) return null;
+  if (!gt || mzRt.gid !== (gt.id || gt.name)) return null;   // 道すじが いまの ゴールの もの で ない 間は まっすぐ
+  const c = mzAimCell(mzRt.path, MZ_AIM_AHEAD);
+  if (!c) return null;
+  const dx = ox + (c[0] + 0.5) * MZ_K * T - sx, dy = oy + (c[1] + 0.5) * MZ_K * T - sy;
+  return Math.hypot(dx, dy) < T ? null : Math.atan2(dy, dx);
+}
 function drawMzGoal(gt, ox, oy, T, w, vh, cy, dpr, now) {
   const p = toTile(gt.lat, gt.lng), ex = ox + p.x * T, ey = oy + p.y * T, U = Math.min(Math.max(T, Math.round(24 * dpr)), Math.round(32 * dpr)), pulse = (Math.sin(now / 260) + 1) / 2;   // U：絵の 大きさの もと（地図を 小さく していても 見える 大きさ。大きく しても 画面の 32点まで）
   // 数字は まっすぐの 距離（店主 2026-12-06「はい」。下の 帯と 同じ。めいろの 道のりは 出さない）
@@ -10701,7 +10719,8 @@ function drawMzGoal(gt, ox, oy, T, w, vh, cy, dpr, now) {
     return;
   }
   // 上の 縁は、時計の 札（かかしの のこりの 札まで）より 下に（上に ゴールが あると、矢印と 旗が 時計の 札や 左上の 札に 重なっていた）
-  const a = Math.atan2(ey - cy, ex - w / 2), m = U * 1.6, S = Math.round(MZ_CLOCK_PX * dpr), mt = Math.max(m, S * (2.35 + 1.9 * ((mzScare.until > now) + (mzSpring.until > now))) + U * 1.3);   // 矢印の 先（U×1.1 と ふくらみ）まで 札の 下
+  const aim = mzRouteAim(gt, w / 2, cy, ox, oy, T);   // まちの 版：道すじの 少し 先の 向き（無ければ これまでどおり ゴールへ まっすぐ）
+  const a = aim === null ? Math.atan2(ey - cy, ex - w / 2) : aim, m = U * 1.6, S = Math.round(MZ_CLOCK_PX * dpr), mt = Math.max(m, S * (2.35 + 1.9 * ((mzScare.until > now) + (mzSpring.until > now))) + U * 1.3);   // 矢印の 先（U×1.1 と ふくらみ）まで 札の 下
   const px = Math.min(Math.abs((w / 2 - m) / Math.cos(a)), Math.abs(Math.max(U, Math.sin(a) < 0 ? cy - mt : vh - m - cy) / Math.sin(a)));
   let qx = w / 2 + Math.cos(a) * px, qy = cy + Math.sin(a) * px;
   const k = 1 + pulse * 0.08, R = U * 1.25;
@@ -11913,6 +11932,10 @@ function mzGoalOnCanvas(r, dpr) {   // サイクル208：ゴール（道すじ�
 // 道すじの 先（ゴールの 旗の そば）を タップすると、歩かずに せかいちずに 切りかわった（320×568 では 開いた 最初の 画面で お米の 2マス 右上）。
 // 直し：はんいの 中でも、タップした マスが 点線の 道すじの マスなら 歩きを 先に する。矢印の 絵 そのもの（矢印の まん中から 半径 R）を 押した ときは これまでどおり せかいちず
 function arrowYields(px, py) {   // px・py：キャンバスの 点。true：矢印より 道すじの マスを 先に する
+  // まちの 版（安城・碧南・岡崎）には せかいちずも もどる ボタン（👣）も 無い。縁の 矢印を タップすると せかいちずが 開いた まま、タップでは めいろに もどれなかった
+  // （2026-12-12 の 検証：3つの 版とも、矢印を タップした あと 地図を 4回 タップ・8秒 待っても もどらない。矢印キーを 押すか 開きなおす まで ゴールに 着けない）。
+  // まちの 版では いつも 矢印より 地図の タップ（その 所へ 歩く）を 先に する。西尾は 変えない
+  if (typeof window !== 'undefined' && CITY_EDS.has(window.NSG_EDITION && window.NSG_EDITION.id)) return true;
   const pin = mzMap.pin, path = mzRt.path;
   if (!pin || !path || path.length < 2 || !G.demo || driving) return false;
   if (Math.hypot(px - pin[0], py - pin[1]) <= pin[2]) return false;

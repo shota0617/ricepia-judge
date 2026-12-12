@@ -10662,6 +10662,24 @@ function mzArrowClear(qx, qy, w, cy, vh, U, m, mt, a) {
   const s = Math.sqrt(Math.max(0, need * need - dx * dx)), dir = Math.sin(a) < 0 ? -1 : 1;
   return [qx, Math.max(mt, Math.min(vh - m, cy + dir * s))];
 }
+
+
+
+
+const MZ_AIM_AHEAD = 2;
+function mzAimCell(path, n) {
+  if (!Array.isArray(path) || path.length < 3) return null;
+  const c = path[Math.min(path.length - 1, Math.max(1, n | 0))];
+  return Array.isArray(c) && isFinite(c[0]) && isFinite(c[1]) ? c : null;
+}
+function mzRouteAim(gt, sx, sy, ox, oy, T) {
+  if (typeof window === 'undefined' || !CITY_EDS.has(window.NSG_EDITION && window.NSG_EDITION.id)) return null;
+  if (!gt || mzRt.gid !== (gt.id || gt.name)) return null;
+  const c = mzAimCell(mzRt.path, MZ_AIM_AHEAD);
+  if (!c) return null;
+  const dx = ox + (c[0] + 0.5) * MZ_K * T - sx, dy = oy + (c[1] + 0.5) * MZ_K * T - sy;
+  return Math.hypot(dx, dy) < T ? null : Math.atan2(dy, dx);
+}
 function drawMzGoal(gt, ox, oy, T, w, vh, cy, dpr, now) {
   const p = toTile(gt.lat, gt.lng), ex = ox + p.x * T, ey = oy + p.y * T, U = Math.min(Math.max(T, Math.round(24 * dpr)), Math.round(32 * dpr)), pulse = (Math.sin(now / 260) + 1) / 2;
 
@@ -10701,7 +10719,8 @@ function drawMzGoal(gt, ox, oy, T, w, vh, cy, dpr, now) {
     return;
   }
 
-  const a = Math.atan2(ey - cy, ex - w / 2), m = U * 1.6, S = Math.round(MZ_CLOCK_PX * dpr), mt = Math.max(m, S * (2.35 + 1.9 * ((mzScare.until > now) + (mzSpring.until > now))) + U * 1.3);
+  const aim = mzRouteAim(gt, w / 2, cy, ox, oy, T);
+  const a = aim === null ? Math.atan2(ey - cy, ex - w / 2) : aim, m = U * 1.6, S = Math.round(MZ_CLOCK_PX * dpr), mt = Math.max(m, S * (2.35 + 1.9 * ((mzScare.until > now) + (mzSpring.until > now))) + U * 1.3);
   const px = Math.min(Math.abs((w / 2 - m) / Math.cos(a)), Math.abs(Math.max(U, Math.sin(a) < 0 ? cy - mt : vh - m - cy) / Math.sin(a)));
   let qx = w / 2 + Math.cos(a) * px, qy = cy + Math.sin(a) * px;
   const k = 1 + pulse * 0.08, R = U * 1.25;
@@ -11913,6 +11932,10 @@ function mzGoalOnCanvas(r, dpr) {
 
 
 function arrowYields(px, py) {
+
+
+
+  if (typeof window !== 'undefined' && CITY_EDS.has(window.NSG_EDITION && window.NSG_EDITION.id)) return true;
   const pin = mzMap.pin, path = mzRt.path;
   if (!pin || !path || path.length < 2 || !G.demo || driving) return false;
   if (Math.hypot(px - pin[0], py - pin[1]) <= pin[2]) return false;

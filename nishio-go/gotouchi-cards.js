@@ -865,7 +865,11 @@
 
   /* ===== 記録（この端末だけ） ===== */
   const KEY = ED.key;
-  const LS = typeof window !== 'undefined' && window.localStorage ? window.localStorage : localStorage;   // 版は localStorage を 版の 名前つき に 包んで いる（edition.js）。ここ は 名前を 自分で 付ける ので もとの ほう を 使う
+  // 保存が 使えない 端末（localStorage を 読む だけで 例外に なる 設定）でも カードを 出す：その とき は この 回 だけ の 入れ物 を 使う（2026-12-10 の 検証：4つの 版とも カードも アルバムも 出なかった。4回中 4回）
+  const memStore = () => { const m = Object.create(null); return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; } }; };
+  const pickStore = get => { try { const s = get(); if (s && typeof s.getItem === 'function') return s; } catch (e) { /* 使えない */ } return memStore(); };
+  const LS = pickStore(() => (typeof window !== 'undefined' && window.localStorage ? window.localStorage : localStorage));
+  window.nishioGotouchiCards.pickStore = pickStore;   // 版は localStorage を 版の 名前つき に 包んで いる（edition.js）。ここ は 名前を 自分で 付ける ので もとの ほう を 使う
   const loadState = () => {
     try {
       const v = JSON.parse(LS.getItem(KEY) || '{}');

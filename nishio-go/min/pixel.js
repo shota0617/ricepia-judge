@@ -7409,6 +7409,7 @@ function demoMissTap() {
   tapDemo.walked = true; tapDemo.missT = now;
 }
 function tapDemoHide() { tapDemo.sp = null; if (tapDemo.el && !tapDemo.el.hidden) tapDemo.el.hidden = true; if (tapDemo.ph && !tapDemo.ph.hidden) tapDemo.ph.hidden = true; }
+const CITY_EDS = new Set(['anjo', 'hekinan', 'okazaki']);
 function tapDemoTick() {
   tiltBtnSync();
   const now = performance.now();
@@ -7427,7 +7428,8 @@ function tapDemoTick() {
   const fresh = tapDemoFresh();
 
 
-  const edRead = typeof window !== 'undefined' && !!(window.NSG_EDITION && window.NSG_EDITION.id) && !$('pxInfo').hidden && pxInfoReadOnly();
+
+  const edRead = typeof window !== 'undefined' && CITY_EDS.has(window.NSG_EDITION && window.NSG_EDITION.id) && !$('pxInfo').hidden && pxInfoReadOnly();
   const ok = active && !meiroPause && !document.hidden && rp.x !== null && mazeOn() && howtoEl.hidden && !mapCovered(false, edRead) && !tapS.goal && !!path && path.length > 1 && (typeof mzGoalStop === 'undefined' || now >= mzGoalStop.until) && (fresh || earlyWalkDemo || now - tapDemo.at >= (first ? 0 : tapDemo.walked ? DEMO_TAP_MS : DEMO_IDLE_MS));
   if (!ok && !moved) { demoLead.tx = demoLead.x; demoLead.ty = demoLead.y; }
   const mkEls = () => {
@@ -7483,6 +7485,7 @@ function tapDemoTick() {
   }
   const ph = tiltG.on;
   if (tapDemo.ph.hidden === ph) tapDemo.ph.hidden = !ph;
+  if (edRead && !tapDemo.ph.hidden) tapDemo.ph.hidden = true;
 }
 document.addEventListener('pointerdown', tapDemoTouch, { capture: true, passive: true });
 window.addEventListener('keydown', tapDemoTouch, { passive: true });
@@ -11831,7 +11834,7 @@ cv.addEventListener('click', e => {
   if (swipeEats(e)) return;
 
   const r = cv.getBoundingClientRect(), dpr = cv.width / r.width;
-  if (mazeOn() && !worldMode && demoTapWalk(e.clientX, e.clientY)) return;
+  if (mazeOn() && !worldMode && demoTapWalk(e.clientX, e.clientY)) { if (CITY_EDS.has(window.NSG_EDITION && window.NSG_EDITION.id) && !$('pxInfo').hidden && pxInfoReadOnly()) $('pxInfo').click(); return; }
   if (mazeOn() && !worldMode) {
     const px = (e.clientX - r.left) * dpr, py = (e.clientY - r.top) * dpr, now = performance.now(), inR = q => q && px >= q[0] && px <= q[2] && py >= q[1] && py <= q[3];
 

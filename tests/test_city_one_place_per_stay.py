@@ -359,3 +359,157 @@ class NishioUnchanged(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+EV = "{ clientX: %s, clientY: %s, target: base, isPrimary: true, pointerType: 'touch', button: 0, stopPropagation() { stopped++; } }"
+TODAY_EKI = 'store["anjo-go:nsg_gotouchi"] = JSON.stringify({ got: ["far_got.png"], when: {}, cert: 0, today: { day: DAY, files: ["eki11.png"], shown: true } });'
+
+
+class TapThatEarnsACardStillWalks(unittest.TestCase):
+    """カードを もらう タップ（はじめての 1枚・小さな 印）は、その タップで 出た 札が 指の 下に 来ても 地図の タップの まま（お米が 歩く・札は すぐ 消えない）。
+    指を 置いて から click まで に こまが 1つ 回る（本物の 指は 0.1秒 ほど）。止めて よい のは、指を 置いた とき もう 出て いた 札の 上の タップ だけ"""
+
+    def test_first_touch_gift_pop_under_the_finger_does_not_swallow_the_tap(self):
+        r = node('''
+          const sp = made.find(e => e.id === 'gcSpot'); if (sp) sp.rw = 0;   // 大きな カードは 出て いない もの と する（札 だけ を 見る）
+          let stopped = 0; const ev = ''' + EV % (50, 70) + ''';
+          for (const h of handlers.pointerdown || []) h(ev);
+          run(100); const n = gotN(), popOn = !!G().pop();   // 指を はなす までに こまが 回る：はじめての 1枚の 札が 指の 下に 出る
+          for (const h of handlers.click || []) h(ev);
+          run(50);
+          console.log(JSON.stringify({ n, popOn, stopped, popAfter: !!G().pop() }));''', got='[]')
+        self.assertEqual(r['n'], 1); self.assertTrue(r['popOn'])
+        self.assertEqual(r['stopped'], 0, 'はじめての タップは 地図の タップの まま（お米が 歩く）')
+        self.assertTrue(r['popAfter'], 'もらった 札を 同じ タップで 消さない')
+
+    def test_small_mark_tap_pop_under_the_finger_does_not_swallow_the_tap(self):
+        r = node('''
+          moveTo(45, 25); run(4000);
+          const ce = document.createElement; document.createElement = t => { const e = ce(t); e.rw = 2000; e.rh = 2000; return e; };   // 札は 画面 いっぱい（指の 下に 出る）
+          const p0 = made.find(e => e.id === 'gcGet'); if (p0) { p0.rw = 2000; p0.rh = 2000; }
+          const b = G().tapBoxes().find(m => /^eki/.test(m.file)).box; let stopped = 0; const ev = ''' + EV % ('(b[0] + b[2]) / 2', '(b[1] + b[3]) / 2') + ''';
+          for (const h of handlers.pointerdown || []) h(ev);
+          run(100); const eki = ekiGot(), popOn = !!G().pop();
+          for (const h of handlers.click || []) h(ev);
+          run(50);
+          console.log(JSON.stringify({ eki, popOn, stopped, popAfter: !!G().pop() }));''')
+        self.assertEqual(r['eki'], 1); self.assertTrue(r['popOn'])
+        self.assertEqual(r['stopped'], 0, '小さな 印の タップは 取って、そこへ 歩く'); self.assertTrue(r['popAfter'])
+
+    def test_first_tap_on_the_big_card_with_no_cards_is_the_gift_and_walks(self):
+        r = node('''
+          const ce = document.createElement; document.createElement = t => { const e = ce(t); e.rw = 0; e.rh = 0; return e; };   // 札は 指の 下に 無い（大きな カード だけ を 見る）
+          const p0 = made.find(e => e.id === 'gcGet'); if (p0) p0.rw = 0;
+          const spot = !!G().spot(); let stopped = 0; const ev = ''' + EV % (50, 70) + ''';
+          for (const h of handlers.pointerdown || []) h(ev);
+          run(100); const n = gotN();
+          for (const h of handlers.click || []) h(ev);
+          console.log(JSON.stringify({ spot, n, stopped }));''', got='[]')
+        self.assertTrue(r['spot'], '大きな カードが 出て いる'); self.assertEqual(r['n'], 1, 'もらう のは はじめての 1枚 だけ')
+        self.assertEqual(r['stopped'], 0, '大きな カードを 取らなかった タップは 止めない')
+
+    def test_stale_or_world_map_taps_are_never_swallowed(self):
+        r = node('''
+          G().take('eki11.png'); run(200); const popOn = !!G().pop();
+          let stopped = 0; const ev = ''' + EV % (50, 70) + ''';
+          window.nishioPixel.worldMode = true;   // せかいちずの 間
+          for (const h of handlers.pointerdown || []) h(ev);
+          for (const h of handlers.click || []) h(ev);
+          const world = stopped; window.nishioPixel.worldMode = false;
+          for (const h of handlers.pointerdown || []) h(ev);
+          for (const h of handlers.pointercancel || []) h(ev);   // 指が とり消された
+          for (const h of handlers.click || []) h(ev);
+          const cancelled = stopped - world, stillOn = !!G().pop();
+          for (const h of handlers.pointerdown || []) h(ev);
+          for (const h of handlers.click || []) h(ev);   // もう 出て いる 札の 上の タップ：とじる
+          const shut = stopped - world - cancelled, off = !G().pop();
+          for (const h of handlers.click || []) h(ev);   // 指を 置かない click（しるしは 1回 かぎり）
+          console.log(JSON.stringify({ popOn, world, cancelled, stillOn, shut, off, after: stopped - world - cancelled - shut }));''', pre=TODAY_EKI)
+        self.assertTrue(r['popOn']); self.assertEqual(r['world'], 0, 'せかいちずの 間は 止めない')
+        self.assertEqual(r['cancelled'], 0, 'とり消された 指の しるしは のこさない'); self.assertTrue(r['stillOn'])
+        self.assertEqual(r['shut'], 1); self.assertTrue(r['off']); self.assertEqual(r['after'], 0)
+
+
+class BigCardBarPlacement(unittest.TestCase):
+    """大きな カードの ✕ と 名前：✕ は カードの 四角の 外・説明の 窓に かぶらない・とじた あと はなれて もどれば また 出る"""
+
+    def test_close_button_sits_outside_the_card(self):
+        r = node('''
+          moveTo(90, 30); run(600);
+          const f = G().spotXAt, hit = (p, c) => !!p && p.x < c[2] && p.x + 44 > c[0] && p.y < c[3] && p.y + 44 > c[1];
+          const map = [0, 52, 390, 700], cases = { mid: [100, 100, 200, 240], right: [300, 100, 388, 220], top: [2, 200, 388, 500], full: [2, -200, 388, 400] }, out = {};
+          for (const k in cases) { const p = f ? f(cases[k], map, 44, 4) : null; out[k] = p && { x: p.x, y: p.y, over: p.over, hit: hit(p, cases[k]), inMap: p.x >= 4 && p.x + 44 <= 386 && p.y >= 56 && p.y + 44 <= 696 }; }
+          console.log(JSON.stringify({ bar: G().spotBar(), out, bad: f ? [f(null, map, 44, 4), f([0, 0, 10, 10], [0, 0, 30, 30], 44, 4)] : 0 }));''')
+        self.assertEqual(r['bar']['x'], [104, 4, False], 'にせの 画面：カード（0〜100px）の 右どなり')
+        o = r['out']
+        self.assertEqual([o['mid']['x'], o['mid']['y']], [204, 100]); self.assertEqual(o['right']['x'], 252); self.assertEqual(o['top']['y'], 152)
+        for k in ('mid', 'right', 'top'):
+            self.assertFalse(o[k]['hit'], k + '：✕ が カードの 上に 乗らない'); self.assertFalse(o[k]['over'])
+        self.assertTrue(o['full']['over'], '入る 所が 無い とき だけ 角に 重ねる')
+        for k in o:
+            self.assertTrue(o[k]['inMap'], k + '：地図の 中')
+        self.assertEqual(r['bad'], [None, None])
+
+    def test_bar_hides_under_the_spot_info_window_and_card_returns_after_leaving(self):
+        r = node('''
+          moveTo(90, 30); run(600);
+          const info = { hidden: false }, g0 = document.getElementById; document.getElementById = id => (id === 'pxInfo' ? info : g0(id));
+          run(100); const underInfo = !!G().spotBar(), cardStays = !!G().spot();
+          info.hidden = true; run(100); const back = !!G().spotBar();
+          const bar = made.find(e => e.id === 'gcSpotBar');
+          for (const h of bar.querySelector('.gs-x').handlers.click || []) h({});   // ✕
+          run(200); const closed = !G().spot();
+          moveTo(90, 36); run(300); const away = !!G().spot();
+          moveTo(90, 30); run(300);   // とじた 所へ もどった
+          console.log(JSON.stringify({ underInfo, cardStays, back, closed, away, again: !!G().spot(), css: (document.head.lastCss || '') }));''')
+        self.assertFalse(r['underInfo'], '説明の 窓が 出て いる 間は ✕ と 名前を 出さない'); self.assertTrue(r['cardStays']); self.assertTrue(r['back'])
+        self.assertTrue(r['closed']); self.assertTrue(r['away'])
+        self.assertTrue(r['again'], 'はなれて もどったら また 出る（前は とじた 所へ もどる たびに 消えた）')
+        css = ADDON.split('#gcSpotBar{')[1].split('}')[0]
+        self.assertNotIn('z-index', css, '説明の 窓より 上に 出さない')
+
+
+class SmallCityFixes(unittest.TestCase):
+    def test_blocked_tap_note_does_not_overwrite_an_arrival_toast(self):
+        r = node('''
+          run(600); tapEki(0); run(200);
+          const t = { textContent: '🏁 安城駅に 着いた！', classList: { contains: c => c === 'show' } }, g0 = document.getElementById; document.getElementById = id => (id === 'toast' ? t : g0(id));
+          tapEki(1); run(200); const during = env.toasts.filter(x => /^🎴/.test(x)).length;
+          t.textContent = '👣 歩いた道 100m'; tapEki(2); run(200);
+          console.log(JSON.stringify({ n: ekiGot(), during, after: env.toasts.filter(x => /^🎴/.test(x)).length }));''')
+        self.assertEqual(r['n'], 1); self.assertEqual(r['during'], 0, '「🏁 着いた」の 知らせを 上書き しない'); self.assertEqual(r['after'], 1)
+
+    def test_open_window_is_not_searched_every_frame_and_still_holds_the_gift(self):
+        r = node('''
+          let q = 0; const q0 = document.querySelector; document.querySelector = s => { q++; return q0(s); };
+          run(1000); const calls = q;   // 20こま
+          run(3600);   // まだ 5秒に ならない
+          const btn = { clientX: 50, clientY: 70, target: { closest: () => ({}) }, isPrimary: true, pointerType: 'touch', button: 0 };
+          for (const h of handlers.pointerdown || []) h(btn);   // ボタンを 押して 窓を 開いた
+          env.dialog = {}; run(4000);
+          console.log(JSON.stringify({ calls, n: gotN() }));''', got='[]')
+        self.assertLessEqual(r['calls'], 6, '窓を さがす のは 0.25秒に 1回 まで（前は 毎こま）'); self.assertGreaterEqual(r['calls'], 1)
+        self.assertEqual(r['n'], 0, '窓が 開いた つぎの こま から わたさない')
+
+    def test_album_back_returns_to_the_same_tile_count_and_scroll(self):
+        r = node('''
+          G().open(); const dex = made.find(e => e.id === 'gcDex'), grid = dex.querySelector('.gd-grid'), cells = () => (grid.innerHTML.match(/class="gd-cell/g) || []).length;
+          const click = (ds, cl) => { for (const h of dex.handlers.click || []) h({ target: { closest: () => ({ dataset: ds, classList: { contains: c => c === cl } }) } }); };
+          const foc = []; grid.querySelector('.gd-placeback').focus = () => foc.push('back');
+          grid.querySelectorAll = s => (s === '.gd-grp' ? [{ dataset: { place: 'ほか' }, focus() { foc.push('x'); } }, { dataset: { place: '安城駅' }, focus() { foc.push('tile'); } }] : []);
+          click({ tab: 'all' }); const first = cells();
+          click({}, 'gd-more'); const more = cells(); grid.scrollTop = 333;
+          click({ place: '安城駅' }); const inPlace = cells(), topIn = grid.scrollTop;
+          click({ place: '' });
+          console.log(JSON.stringify({ first, more, inPlace, topIn, back: cells(), top: grid.scrollTop, foc }));''',
+                 got='["far_got.png","eki00.png","eki01.png"]',
+                 pre="for (let i = 0; i < 70; i++) LIST.push({ file: 'p' + i + '.png', name: 'ばしょ' + i, lat: 300 + i * 9, lng: 300, license: 'CC0' });")
+        self.assertGreater(r['more'], r['first'], '「もっと 見る」で ふえる'); self.assertEqual(r['inPlace'], 12); self.assertEqual(r['topIn'], 0)
+        self.assertEqual(r['back'], r['more'], 'もどったら ひらく 前の 数の まま'); self.assertEqual(r['top'], 333, 'スクロールも もどす')
+        self.assertEqual(r['foc'], ['back', 'tile'], 'ひらいたら「もどる」へ・もどったら もとの ますへ フォーカス')
+
+    def test_city_tabs_wrap_only_when_they_do_not_fit(self):
+        rule = ADDON.split('#gcDex.gd-city .gd-tabs{flex-wrap:wrap}')[1].split('\n')[0]
+        self.assertIn('#gcDex.gd-city .gd-tabs .gd-btn{flex:1 1 auto}', rule, 'はばを 30% に 決めない（入る ときは 1段）')
+        name = ADDON.split('#gcSpotBar .gs-name{')[1].split('}')[0]
+        self.assertIn('width:max-content', name); self.assertIn('min-width:6em', name, '名前を 1字ずつ たてに 折らない')

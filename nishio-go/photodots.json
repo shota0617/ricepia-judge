@@ -31172,5 +31172,105 @@
   "license": "公共データ利用規約（第1.0版）",
   "artist": "国土地理院",
   "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/18/230910/104019.png"
+ },
+ {
+  "file": "18_230838_103955_dot.png",
+  "name": "平坂の十字路",
+  "subject": "平坂町の細長い建物と畑の十字路",
+  "category": "風景",
+  "caption": "灰色の長い屋根の北には、畑の筋がいくつも走っています。右下で細い道が交わります。 国土地理院の2022年度空中写真を、らいすぴあがドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/18/230838/103955.png"
+ },
+ {
+  "file": "18_230841_103980_dot.png",
+  "name": "こみの畑",
+  "subject": "巨海町の家並みと畑の畝",
+  "category": "風景",
+  "caption": "家々を囲むように畑が広がっています。右下には細い畝がずらりと並びます。 国土地理院の2022年度空中写真を、らいすぴあがドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/18/230841/103980.png"
+ },
+ {
+  "file": "18_230854_103999_dot.png",
+  "name": "一色の畑と家",
+  "subject": "一色町一色の水路沿いの畑と家並み",
+  "category": "風景",
+  "caption": "水路のそばに家が集まっています。畑を挟んだ南側にも、家が二軒並んでいます。 国土地理院の2022年度空中写真を、らいすぴあがドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/18/230854/103999.png"
+ },
+ {
+  "file": "18_230861_103985_dot.png",
+  "name": "市子のカーブ",
+  "subject": "市子町の大きく曲がる道と家並み",
+  "category": "風景",
+  "caption": "大きな道が家並みに沿ってカーブします。奥には、青い屋根と細長い灰色の屋根が見えます。 国土地理院の2022年度空中写真を、らいすぴあがドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/18/230861/103985.png"
+ },
+ {
+  "file": "17_115431_51995_dot.png",
+  "name": "市子の畑",
+  "subject": "市子町の家並みのそばに広がる畑",
+  "category": "風景",
+  "caption": "畑を横切るまっすぐな道。畑の向こうには家々が並び、その間から木々の緑がのぞく。 国土地理院の2022年度空中写真を、らいすぴあがドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/17/115431/51995.png"
+ },
+ {
+  "file": "17_115434_51998_dot.png",
+  "name": "笹曽根の鉄塔",
+  "subject": "笹曽根町の川沿いの畑と鉄塔の影",
+  "category": "風景",
+  "caption": "畑の中に立つ鉄塔から、長い影が斜めにのびる。道を挟んで、川べりには芝生が広がる。 国土地理院の2022年度空中写真を、らいすぴあがドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/17/115434/51998.png"
+ },
+ {
+  "file": "17_115461_51998_dot.png",
+  "name": "西幡豆の山道",
+  "subject": "西幡豆町の木々の間を曲がる山道",
+  "category": "風景",
+  "caption": "木々に囲まれた細い道。森の中を、ゆるやかなＳ字を描いて曲がっていく。 国土地理院の2022年度空中写真を、らいすぴあがドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/17/115461/51998.png"
+ },
+ {
+  "file": "18_230870_104076_dot.png",
+  "name": "佐久島の空地",
+  "subject": "一色町佐久島の北岸近くで木立が途切れる小さな空き地",
+  "category": "風景",
+  "caption": "緑の木々が広がる中に、ぽっかりと日なたが見える。木立の向こうには、海沿いを曲がる道がのぞく。 国土地理院の2022年度空中写真を、らいすぴあがドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/18/230870/104076.png"
+ },
+ {
+  "file": "18_230906_104025_dot.png",
+  "name": "鳥羽の三差路",
+  "subject": "鳥羽町の木立と家並みの間にある三差路",
+  "category": "風景",
+  "caption": "木立の脇を通って家々の間を抜ける細い道。赤茶色の屋根のそばで、二手に分かれる。 国土地理院の2022年度空中写真を、らいすぴあがドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/18/230906/104025.png"
+ },
+ {
+  "file": "18_230930_104021_dot.png",
+  "name": "東幡豆の里",
+  "subject": "東幡豆町の畑の間を通る細い道と家並み",
+  "category": "風景",
+  "caption": "畑の脇で道が交わり、東へ進むと家々がぎゅっと並ぶ。南には細い水路が通っている。 国土地理院の2022年度空中写真を、らいすぴあがドット絵に加工。",
+  "license": "公共データ利用規約（第1.0版）",
+  "artist": "国土地理院",
+  "source": "https://cyberjapandata.gsi.go.jp/xyz/nendophoto2022/18/230930/104021.png"
  }
 ]

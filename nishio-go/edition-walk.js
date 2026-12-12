@@ -70,10 +70,42 @@ window.nsgEditionWalk = (() => {
     return (spots || []).map(s => ({ s, d: dist(me, s), v: !!(visits && visits[s.id]) }))
       .sort((a, b) => (a.v - b.v) || (a.d - b.d));
   }
+  // えらんで いる 行き先の 行 だけ、いまの 場所からの 距離に 書き直す（並びは さわらない ので、開いて いる 間でも よい）。
+  // 下の 札（distBadge）と 同じ 場所・同じ はかり方・同じ 丸め方（distText）なので、2つの 数は いつも 同じ（2026-12-12 店主の 通し遊び：家康館が 札 230m・表 250m）
+  function goalText(select, spots, me, dist, visits) {
+    if (!select || !select.value) return '';
+    const s = (spots || []).find(x => x.id === select.value);
+    const o = s && Array.from(select.options || []).find(x => x.value === s.id);
+    if (!o) return '';
+    const t = goalLabel(s.name, dist(me, s), !!(visits && visits[s.id]));
+    if (o.textContent !== t) o.textContent = t;
+    return t;
+  }
+  // 表の「まだの 名所」と「めぐった 名所」の 間の 見出し（えらべない 1行）。まだの 名所も めぐった 名所も 近い 順 なので、
+  // 見出しが 無いと 下の「✓ 碧南駅（70m）」が 順に なって いない ように 見えた。どちらかが 無い ときは 出さない
+  const SEP = '-visited-';
+  function goalSep(select, visits) {
+    if (!select) return false;
+    const all = Array.from(select.options || []);
+    let sep = all.find(o => o.value === SEP);
+    if (sep && sep.parentNode) sep.parentNode.removeChild(sep);
+    const rows = all.filter(o => o.value && o.value !== SEP), first = rows.find(o => visits && visits[o.value]);
+    if (!first || first === rows[0] || !select.insertBefore) return false;
+    if (!sep) { if (!select.ownerDocument) return false; sep = select.ownerDocument.createElement('option'); }
+    sep.value = SEP; sep.disabled = true; sep.textContent = '── ✓ めぐった 名所（近い 順）──';
+    select.insertBefore(sep, first);
+    return true;
+  }
+  // 表で えらんだ だけで 着いた とき（もう 着いた あつかいの 中に いた）の 知らせの はじめ。うしろに arriveNote を つなぐ
+  function nearNote(name, m) {
+    const d = distText(m);
+    return `🏁 ${name}は すぐ そば${d ? '（' + d + '）' : ''}。もう ついて いたよ`;
+  }
   // select の 中身を 並べ直す（えらんで いる 行き先は そのまま）。開いて いる 間は さわらない
   function sortGoals(select, spots, me, dist, visits) {
     if (!select || !spots || !spots.length) return false;
     const keep = select.value;
+    for (const o of Array.from(select.options)) if (o.value === SEP && o.parentNode) o.parentNode.removeChild(o);   // 見出しは 並べ直しの 前に 外す（goalSep が 入れ直す）
     const byId = new Map(Array.from(select.options).map(o => [o.value, o]));
     for (const { s, d, v } of goalOrder(spots, me, dist, visits)) {
       const o = byId.get(s.id);
@@ -247,5 +279,5 @@ window.nsgEditionWalk = (() => {
     if (ok.focus) ok.focus();
     return true;
   }
-  return { FAR, FIRST_FAR, NEXT_FAR, POS_GAP, key, load, save, restore, firstGoal, shortName, arriveNote, distText, goalLabel, goalOrder, sortGoals, howtoExtras, TILT_LINE, TOWNS, distBadge, shopHref, pageHref, shareLinks, noAnalyticsKey, analyticsOff, setAnalyticsOff, aboutExtras, footerPrivacy, clearCard, clearButton };
+  return { FAR, FIRST_FAR, NEXT_FAR, POS_GAP, key, load, save, restore, firstGoal, shortName, arriveNote, nearNote, distText, goalLabel, goalText, goalOrder, goalSep, SEP, sortGoals, howtoExtras, TILT_LINE, TOWNS, distBadge, shopHref, pageHref, shareLinks, noAnalyticsKey, analyticsOff, setAnalyticsOff, aboutExtras, footerPrivacy, clearCard, clearButton };
 })();

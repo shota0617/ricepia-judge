@@ -17,9 +17,12 @@
 - `python3 -m pytest tests/test_hekinan_go.py`
 - `python3 -m http.server 8000` を動かしてから `node tests/test_hekinan_go.cjs`、`node tools/playtest-hekinan-photodots.js`
 
+## 共有用の画像
+
+`hekinan-go/ogp.png`（1200×630）。ページの `og:image` と `twitter:image` は `https://go.ricepia.jp/hekinan-go/ogp.png`。
+
 ## まだないもの
 
-- OGP の画像（`tools/make-ogp-city.py` が使う文字の形が作業場所になく、作れなかった。`og:image` は入れていない）
 - 写真ドット（0枚）
 
 ## 2026-12-02 に足した名所（5か所）

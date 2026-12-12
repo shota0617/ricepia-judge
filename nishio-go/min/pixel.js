@@ -7425,7 +7425,10 @@ function tapDemoTick() {
 
   const earlyWalkDemo = tapDemo.walkMoved && now - tapDemo.at >= DEMO_FIRST_WALK_MS && mzGoalsDone() < 1;
   const fresh = tapDemoFresh();
-  const ok = active && !meiroPause && !document.hidden && rp.x !== null && mazeOn() && howtoEl.hidden && !mapCovered() && !tapS.goal && !!path && path.length > 1 && (typeof mzGoalStop === 'undefined' || now >= mzGoalStop.until) && (fresh || earlyWalkDemo || now - tapDemo.at >= (first ? 0 : tapDemo.walked ? DEMO_TAP_MS : DEMO_IDLE_MS));
+
+
+  const edRead = typeof window !== 'undefined' && !!(window.NSG_EDITION && window.NSG_EDITION.id) && !$('pxInfo').hidden && pxInfoReadOnly();
+  const ok = active && !meiroPause && !document.hidden && rp.x !== null && mazeOn() && howtoEl.hidden && !mapCovered(false, edRead) && !tapS.goal && !!path && path.length > 1 && (typeof mzGoalStop === 'undefined' || now >= mzGoalStop.until) && (fresh || earlyWalkDemo || now - tapDemo.at >= (first ? 0 : tapDemo.walked ? DEMO_TAP_MS : DEMO_IDLE_MS));
   if (!ok && !moved) { demoLead.tx = demoLead.x; demoLead.ty = demoLead.y; }
   const mkEls = () => {
     if (tapDemo.el) return;

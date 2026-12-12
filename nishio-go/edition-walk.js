@@ -4,7 +4,8 @@
 // 純粋な 関数 だけ（画面は さわらない）。各版の game.js が 呼ぶ。読みこめなかった ときは game.js が 今まで どおりに 動く
 window.nsgEditionWalk = (() => {
   'use strict';
-  const FAR = 150;        // これより 近い 名所は 最初の 行き先に しない（m。着いたかの 判定 40＋34m より 十分 遠い）
+  const FAR = 150;        // 「あと ◯m」の 札を 近い 色に する 近さ（m）
+  const FIRST_FAR = 90;   // これより 近い 名所は 最初の 行き先に しない（m。着いたかの 判定 40＋34m の 外）。前は 150 で、はじまりの 駅・城（93〜104m）を とばし、安城は 1つめが 650m 先（着く まで 約 55秒）だった
   const NEXT_FAR = 80;    // 着いた あとの つぎの 行き先：これより 近い 名所は とばす（着いたかの 判定 40＋34m の すぐ 外。となりの 名所に 続けて 着いて しまわない・遠回りは させない）
   const POS_GAP = 3000;   // いた 場所を 残す 間隔（ms）
   const key = id => id + '-go:walk';
@@ -29,8 +30,8 @@ window.nsgEditionWalk = (() => {
     if (p && Number.isFinite(p.lat) && Number.isFinite(p.lng) && (!inPlay || inPlay(p.lat, p.lng))) out.pos = { lat: p.lat, lng: p.lng };
     return out;
   }
-  // 最初の 行き先：まだの 名所の うち、いまの 場所から FAR より 遠くて いちばん 近い 所。みんな 近ければ いちばん 遠い 所。ぜんぶ めぐって いたら ''
-  function firstGoal(spots, me, dist, visits, far = FAR) {
+  // 最初の 行き先：まだの 名所の うち、いまの 場所から FIRST_FAR より 遠くて いちばん 近い 所。みんな 近ければ いちばん 遠い 所。ぜんぶ めぐって いたら ''
+  function firstGoal(spots, me, dist, visits, far = FIRST_FAR) {
     const left = (spots || []).filter(s => !(visits && visits[s.id])).map(s => ({ s, d: dist(me, s) })).sort((a, b) => a.d - b.d);
     if (!left.length) return '';
     const pick = left.find(x => x.d > far) || left[left.length - 1];
@@ -246,5 +247,5 @@ window.nsgEditionWalk = (() => {
     if (ok.focus) ok.focus();
     return true;
   }
-  return { FAR, NEXT_FAR, POS_GAP, key, load, save, restore, firstGoal, shortName, arriveNote, distText, goalLabel, goalOrder, sortGoals, howtoExtras, TILT_LINE, TOWNS, distBadge, shopHref, pageHref, shareLinks, noAnalyticsKey, analyticsOff, setAnalyticsOff, aboutExtras, footerPrivacy, clearCard, clearButton };
+  return { FAR, FIRST_FAR, NEXT_FAR, POS_GAP, key, load, save, restore, firstGoal, shortName, arriveNote, distText, goalLabel, goalOrder, sortGoals, howtoExtras, TILT_LINE, TOWNS, distBadge, shopHref, pageHref, shareLinks, noAnalyticsKey, analyticsOff, setAnalyticsOff, aboutExtras, footerPrivacy, clearCard, clearButton };
 })();

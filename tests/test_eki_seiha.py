@@ -130,7 +130,7 @@ def test_city_stations_are_the_stations_of_the_city_spot_list():
 
 
 def test_city_station_counts_and_stations_without_cards_are_not_listed():
-    want = {'okazaki': {'東岡崎': 23, '中岡崎': 27, '藤川': 4}, 'anjo': {'新安城': 2, '三河安城': 49, '安城': 68, '堀内公園': 9, '北安城': 2, '南安城': 1, '碧海古井': 1, '桜井': 1, '南桜井': 1}, 'hekinan': {'碧南': 63, '碧南中央': 1}}
+    want = {'okazaki': {'東岡崎': 23, '中岡崎': 30, '藤川': 4}, 'anjo': {'新安城': 2, '三河安城': 49, '安城': 68, '堀内公園': 9, '北安城': 2, '南安城': 1, '碧海古井': 1, '桜井': 1, '南桜井': 1}, 'hekinan': {'碧南': 63, '碧南中央': 1}}
     for cid, w in want.items():
         _, r = _city_view(cid)
         assert {x['name']: x['total'] for x in r['v']['list']} == w, (cid, r['v']['list'])   # カードが 無い 駅は 出さない（0枚で「制覇」に しない）

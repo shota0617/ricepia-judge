@@ -7,6 +7,8 @@ window.HEKINAN_LINES = Object.freeze({
   loading: '地図を よみこんどるでね、ちいと まっとりん',
   goal: name => `🏁 ${name}へ のんびり いこまい`,
   arrive: name => `🏁 ${name}に ついたじゃん。ええ とこだのん`,
+  // 行き先の 表で えらんだ 名所が もう すぐ そば だった とき（うごかずに 着いた ことに なる。d は「60m」の 形）
+  arriveNear: (name, d) => `🏁 ${name}は すぐ そば（${d}）だったじゃん。もう ついとるでね`,
   done: '名所を ぜんぶ まわったじゃん。よう ころがったのん',
   failed: '名所が よみこめんかったわ',
   retry: 'もう一度 読みこむ',

@@ -7409,6 +7409,7 @@ function demoMissTap() {
   tapDemo.walked = true; tapDemo.missT = now;
 }
 function tapDemoHide() { tapDemo.sp = null; if (tapDemo.el && !tapDemo.el.hidden) tapDemo.el.hidden = true; if (tapDemo.ph && !tapDemo.ph.hidden) tapDemo.ph.hidden = true; }
+const CITY_EDS = new Set(['anjo', 'hekinan', 'okazaki']);
 function tapDemoTick() {
   tiltBtnSync();
   const now = performance.now();
@@ -7425,7 +7426,11 @@ function tapDemoTick() {
   // 最初の 行き先に 着く までは、タップや なぞりで 実際に 歩いた あとの 手本の 待ちを 短く する。
   const earlyWalkDemo = tapDemo.walkMoved && now - tapDemo.at >= DEMO_FIRST_WALK_MS && mzGoalsDone() < 1;
   const fresh = tapDemoFresh();   // サイクル210：まだ 何も して いない・お米が 出た 所に いる（上の tapDemo の 注）
-  const ok = active && !meiroPause && !document.hidden && rp.x !== null && mazeOn() && howtoEl.hidden && !mapCovered() && !tapS.goal && !!path && path.length > 1 && (typeof mzGoalStop === 'undefined' || now >= mzGoalStop.until) && (fresh || earlyWalkDemo || now - tapDemo.at >= (first ? 0 : tapDemo.walked ? DEMO_TAP_MS : DEMO_IDLE_MS));   // サイクル220：ゴールの 止めの 間は 出さない（typeof：tapDemoTick だけを 取りだす テストでも 止まらない）
+  // まちの 版（安城・碧南・岡崎）：読む だけ の 名所の 窓が 開いて いても、止まって いれば 手本を 出す（窓の 外の 地図の タップは 窓を とじて 歩く：サイクル232）。
+  //   手本の 手の まん中を 押す 人は、着いた 駅の 絵に 当たって 窓が 開き、その あと 手本が 二度と 出なかった（安城：駅に 着いた すぐ あと・40秒 見て 0回。2回中 2回）
+  //   西尾の edition.js も NSG_EDITION.id（'shop'・'city'）を 入れる ので、まちの 版の 名前 3つ で 見分ける（西尾は 変えない）
+  const edRead = typeof window !== 'undefined' && CITY_EDS.has(window.NSG_EDITION && window.NSG_EDITION.id) && !$('pxInfo').hidden && pxInfoReadOnly();
+  const ok = active && !meiroPause && !document.hidden && rp.x !== null && mazeOn() && howtoEl.hidden && !mapCovered(false, edRead) && !tapS.goal && !!path && path.length > 1 && (typeof mzGoalStop === 'undefined' || now >= mzGoalStop.until) && (fresh || earlyWalkDemo || now - tapDemo.at >= (first ? 0 : tapDemo.walked ? DEMO_TAP_MS : DEMO_IDLE_MS));   // サイクル220：ゴールの 止めの 間は 出さない（typeof：tapDemoTick だけを 取りだす テストでも 止まらない）
   if (!ok && !moved) { demoLead.tx = demoLead.x; demoLead.ty = demoLead.y; }   // サイクル207：手本を 出さない 間（窓・せかいちず・歩いて いる・さわった すぐ あと）は、寄せて いる 地図も その 場で 止める（お米が 動いたら 上で もどす）
   const mkEls = () => {
     if (tapDemo.el) return;
@@ -7480,6 +7485,7 @@ function tapDemoTick() {
   }
   const ph = tiltG.on;   // 傾きが 使えて いる 端末：傾ける 手本も（サイクル206：少し 傾いて いても、お米が 止まって いれば 出す）
   if (tapDemo.ph.hidden === ph) tapDemo.ph.hidden = !ph;
+  if (edRead && !tapDemo.ph.hidden) tapDemo.ph.hidden = true;   // まちの 版：窓が 開いて いる 間は 📱 を 窓の 字の 上に 出さない（同じ こまの 中で もどす ので 見えない）
 }
 document.addEventListener('pointerdown', tapDemoTouch, { capture: true, passive: true });
 window.addEventListener('keydown', tapDemoTouch, { passive: true });
@@ -11828,7 +11834,7 @@ cv.addEventListener('click', e => {
   if (swipeEats(e)) return;   // ほかの 指と 同時に ついて いた 指の click（置いた まま の 指を はなした など）
   // 傾きの 許可は、画面の どこでも 最初に さわった ときに 聞く（下の tiltFirstTouch。サイクル195）
   const r = cv.getBoundingClientRect(), dpr = cv.width / r.width;
-  if (mazeOn() && !worldMode && demoTapWalk(e.clientX, e.clientY)) return;   // サイクル206：ぎりぎりの 所を 指して いる 手本の そばの タップは、手本の マスへ 歩く
+  if (mazeOn() && !worldMode && demoTapWalk(e.clientX, e.clientY)) { if (CITY_EDS.has(window.NSG_EDITION && window.NSG_EDITION.id) && !$('pxInfo').hidden && pxInfoReadOnly()) $('pxInfo').click(); return; }   // まちの 版：手本の タップで 歩く ときも 読む だけ の 窓は とじる（開いた まま だと 着いた 判定が 止まる）   // サイクル206：ぎりぎりの 所を 指して いる 手本の そばの タップは、手本の マスへ 歩く
   if (mazeOn() && !worldMode) {   // 縁の 矢印を タップで せかいちず
     const px = (e.clientX - r.left) * dpr, py = (e.clientY - r.top) * dpr, now = performance.now(), inR = q => q && px >= q[0] && px <= q[2] && py >= q[1] && py <= q[3];
     // サイクル208（はじめの 1分）：1つめの ゴールへ 歩いて いる 間に ゴールを もう 1回 タップすると、ゴールが 上の 帯の 下に 入って 縁の 矢印が 出て いて、

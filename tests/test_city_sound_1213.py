@@ -1,10 +1,10 @@
 """まちの 版（岡崎・安城・碧南）の 音の 足し（2026-12-13）。docs/city-sound.md
 
-・着いた ときの 短い 音（名所の なかま ごとに 5つ）・カードの 音の あとの 足し（はじめての 1枚・そろった 1枚）・ぜんぶ めぐった ふし（まちに 1回）・
+・着いた ときの 短い 音（名所の なかま ごとに 5つ。寄り道では 鳴らさない）・ぜんぶ めぐった ふし（まちに 1回）・カードには 何も 足さない（もとの 音と 重ねない だけ）・
   音の かわりの 小さな 輪（0.6秒）・かくれて いる 間は 鳴らさない／並べた 音を 取り消す。
-・音の 出口は エンジンの ものを 借りる だけ（作らない・起こさない）。🔇・さわる 前・かくれて いる 間・出口が 止まって いる 間は 鳴らさない。
+・音の 出口は エンジンの ものを 借りる だけ（BGM が 動いて いる とき に だけ 聞く・起こさない）。🔇・さわる 前・かくれて いる 間・出口が 止まって いる 間は 鳴らさない。
 どれも node で 本物の ファイル（nishio-go/city-sound.js・city-cards.js・city-sets2.js）を 動かして 確かめる（ブラウザは 使わない）。
-音の 出口は まね（作った 音・止めた 音を 数える）。直す 前の ファイル（city-sound.js が 無い）では ぜんぶ 落ちる。
+音の 出口は まね（作った 音・止めた 音を 数える）。
 """
 import json
 import subprocess
@@ -33,7 +33,8 @@ function boot(opt) {
       audio.osc.push(o); return o;
     },
     createGain() {
-      const g = { peak: 0, cut: false, faded: null, gain: { setValueAtTime() {}, exponentialRampToValueAtTime(v) { g.peak = Math.max(g.peak, v); }, cancelScheduledValues() {}, setTargetAtTime(v, t) { g.faded = t; } }, connect() {}, disconnect() { g.cut = true; } };
+      const g = { peak: 0, cut: false, faded: null, held: null, cancelled: 0, gain: { setValueAtTime() {}, exponentialRampToValueAtTime(v) { g.peak = Math.max(g.peak, v); }, cancelScheduledValues() { g.cancelled++; }, setTargetAtTime(v, t) { g.faded = t; } }, connect() {}, disconnect() { g.cut = true; } };
+      if (opt.hold) g.gain.cancelAndHoldAtTime = t => { g.held = t; };
       audio.gains.push(g); return g;
     } };
   const document = { hidden: false, readyState: 'complete',
@@ -46,7 +47,8 @@ function boot(opt) {
   else if (opt.ls !== 'none') window.localStorage = { getItem: k => (store.has(k) ? store.get(k) : null), setItem: (k, v) => { store.set(k, String(v)); } };
   function AC() { audio.made++; return ac; }
   window.AudioContext = AC; window.webkitAudioContext = AC;
-  window.nishioPixel = { soundContext() { audio.asked++; return ac; }, roll: { x: 7, y: 9 }, toTile: (lat, lng) => ({ x: lng * 100, y: lat * 100 }), tileToClient: (x, y) => ({ x: 50 + x * 10, y: 20 + y * 10 }) };
+  if (opt.bgm !== 'none') window.nsgEditionMatsuri = { state: { running: opt.bgm !== false } };   // BGM の 部品の まね（音の 出口を 動かして いる）
+  window.nishioPixel = { soundContext() { audio.asked++; return opt.noCtx ? null : ac; }, roll: { x: 7, y: 9 }, toTile: (lat, lng) => ({ x: lng * 100, y: lat * 100 }), tileToClient: (x, y) => ({ x: 50 + x * 10, y: 20 + y * 10 }) };
   const visits = opt.visits || {}, spots = opt.spots || [];
   const calls = [];
   const hit = function (id) { calls.push(id); if (opt.refuse) return false; if (b.onCheck) b.onCheck(id); if (!visits[id]) visits[id] = { t: clk.d }; return true; };
@@ -60,11 +62,13 @@ function boot(opt) {
     fire(k) { for (const f of (lis[k] || []).slice()) f({ type: k, preventDefault() { b.prevented = (b.prevented || 0) + 1; } }); },
     wfire(k) { for (const f of (wlis[k] || []).slice()) f({ type: k }); },
     touch() { b.fire('pointerdown'); },
+    adv(sec) { audio.t += sec; clk.t += sec * 1000; clk.d += sec * 1000; },   // 音の 出口の 時計・ページの 時計・日づけの 時計を いっしょに 進める
     setState(s) { audio.state = s; for (const f of audio.sl.slice()) f({ type: 'statechange' }); },
     mine() { return audio.osc.filter(o => o.by === 'sound'); },
     freqs() { return b.mine().map(o => Math.round(o.f * 100) / 100); } };
   if (!opt.noSets2) run('nishio-go/city-sets2.js');
   if (!opt.noCards) run('nishio-go/city-cards.js');
+  if (opt.realSpots) run('nishio-go/city-spots.js');
   if (opt.before) opt.before(b);
   if (!opt.noSound) run('nishio-go/city-sound.js');
   b.S = window.nsgCitySound;
@@ -139,7 +143,7 @@ out({ w0, w1, once: b.window.nsgCityCards.took === f, took: b.window.nsgCityCard
 def test_tables_are_short_soft_and_all_different():
     r = node("""
 const b = boot({ spots: SPOTS }), S = b.S;
-out({ motif: S.MOTIF, coda: S.CODA, tune: S.TUNE, dur: Object.fromEntries(Object.keys(S.MOTIF).map(k => [k, S.dur(S.MOTIF[k])])), codaDur: [S.dur(S.CODA.first), S.dur(S.CODA.complete), S.dur(S.CODA.later)],
+out({ motif: S.MOTIF, tune: S.TUNE, dur: Object.fromEntries(Object.keys(S.MOTIF).map(k => [k, S.dur(S.MOTIF[k])])), wait: [S.WAIT, S.WAIT_TUNE, S.CARD_S], hasCoda: 'CODA' in S || 'situation' in S || 'took' in S,
   tuneDur: S.dur(S.TUNE), jingle: b.window.nsgCitySets2.NOTES, kinds: S.KINDS });
 """)
     assert sorted(r["motif"]) == sorted(r["kinds"]) == ["jisha", "kan", "other", "park", "station"]
@@ -153,12 +157,12 @@ out({ motif: S.MOTIF, coda: S.CODA, tune: S.TUNE, dur: Object.fromEntries(Object
         seqs.add(tuple(fs))
         shapes.add((m["wave"], tuple(round(b / a, 3) for a, b in zip(fs, fs[1:]))))
     assert len(seqs) == 5 and len(shapes) == 5   # 音の 高さの 並びも、形（音色と 音の 間）も 5つ とも ちがう
-    assert r["coda"]["later"] is None and len(r["coda"]["first"]["notes"]) == 2 and len(r["coda"]["complete"]["notes"]) == 3
-    assert all(0 <= d <= 0.9 for d in r["codaDur"]) and r["codaDur"][2] == 0
+    assert r["hasCoda"] is False                      # カードの 足しの 音は 無い
+    assert r["wait"] == [0.45, 2.5, 1.4]              # 着いた 音は 0.45秒 より 待つ なら 鳴らさない・カードの 音（1.36秒で 止まる）は 1.4秒と 見る
     assert 6 <= len(r["tune"]["notes"]) <= 9 and 0 < r["tuneDur"] <= 2.5 and r["tune"]["peak"] <= 0.05
     # もう ある 音（セットが そろった 音・カードを 取った 音・金の 米つぶ）と 同じ 並びに しない
     old = [tuple(round(f) for f in r["jingle"]), (784, 988, 1319), (784, 988, 1319, 1568), (1320, 1980)]
-    for spec in list(r["motif"].values()) + [r["coda"]["first"], r["coda"]["complete"], r["tune"]]:
+    for spec in list(r["motif"].values()) + [r["tune"]]:
         assert tuple(round(n[0]) for n in spec["notes"]) not in old
 
 
@@ -197,29 +201,70 @@ out(rows);
         assert row["n"]["motif"] == 1 and row["n"]["tune"] == 0 and row["resumed"] == 0 and row["made"] == 0
 
 
-def test_detour_arrival_and_revisit_play_but_same_spot_is_not_repeated_within_ten_seconds():
+def test_revisit_plays_but_same_spot_is_not_repeated_within_ten_seconds():
     r = node("""
 const b = boot({ spots: SPOTS, visits: { te: { t: 1 } } }), G = b.window.nishioGo;
 b.touch();
-G.checkinDetour('pa'); const a = b.mine().length;
-b.audio.t += 5; b.clk.d += 5000; G.checkinSpot('pa'); const again = b.mine().length;          // 5秒 あと に 同じ 名所：鳴らし直さない
-b.clk.d += 6000; b.audio.t += 6; G.checkinSpot('pa'); const later = b.mine().length;          // 11秒 あと：鳴る
-b.audio.t += 5; G.checkinSpot('te'); const back = b.mine().length;                              // 前に めぐった 名所へ もどった：鳴る
+G.checkinSpot('pa'); const a = b.mine().length;
+b.adv(5); G.checkinSpot('pa'); const again = b.mine().length;          // 5秒 あと に 同じ 名所：鳴らし直さない
+b.adv(6); G.checkinSpot('pa'); const later = b.mine().length;          // 11秒 あと：鳴る
+b.adv(5); G.checkinSpot('te'); const back = b.mine().length;           // 前に めぐった 名所へ もどった：鳴る
 out({ a, again, later, back, n: b.S.state().n });
 """)
     assert (r["a"], r["again"], r["later"], r["back"]) == (3, 3, 6, 8)
     assert r["n"]["motif"] == 3 and r["n"]["ripple"] == 3
 
 
+def test_detour_makes_no_motif_and_no_ripple():
+    r = node("""
+const b = boot({ spots: SPOTS }), G = b.window.nishioGo;
+b.touch();
+const ok = G.checkinDetour('pa'), ok2 = G.checkinDetour('st');
+const quiet = { osc: b.audio.osc.length, rip: b.S.state().ripples.length, n: b.S.state().n };
+b.adv(1); G.checkinSpot('te');                                          // ふつうに 着いた：鳴る（寄り道が 道を ふさいで いない）
+out({ ok, ok2, quiet, after: b.freqs(), visits: Object.keys(b.visits).sort() });
+""")
+    assert r["ok"] is True and r["ok2"] is True and r["visits"] == ["pa", "st", "te"]
+    assert r["quiet"]["osc"] == 0 and r["quiet"]["rip"] == 0 and r["quiet"]["n"]["motif"] == 0 and r["quiet"]["n"]["skip"] == 0
+    assert r["after"] == [440, 659.25]
+
+
+def test_real_city_spots_wrapper_and_this_wrapper_both_fire():
+    r = node("""
+const b = boot({ spots: SPOTS, realSpots: true }), G = b.window.nishioGo, X = b.window.nsgCitySpots;
+b.touch();
+const ok = G.checkinSpot('st'), st = X.state();
+const d = G.checkinDetour('pa'), st2 = X.state();
+out({ ed: st.ed, wrappedSpots: st.wrapped, wrapped: b.S.state().wrapped, ok, d, anim: st.anim && st.anim.id, anim2: st2.anim && st2.anim.id, counts: st2.counts, f: b.freqs(), calls: b.calls, rip: b.S.state().ripples.length });
+""")
+    assert r["ed"] == "okazaki" and r["wrappedSpots"] is True and r["wrapped"]["game"] is True
+    assert r["ok"] is True and r["d"] is True and r["calls"] == ["st", "pa"]            # もとの 関数は 1回ずつ
+    assert r["anim"] == "st" and r["anim2"] == "pa" and r["counts"] == {"st": 1, "pa": 1}   # 名所の かざり（city-spots.js）も 動いた
+    assert r["f"] == [783.99, 1046.5] and r["rip"] == 1                                 # 着いた 音は 1回 だけ・寄り道は 音なし
+
+
+def test_game_is_marked_wrapped_only_when_a_function_was_wrapped():
+    r = node("""
+const b = boot({ spots: SPOTS, before: x => { x.keep = { a: x.window.nishioGo.checkinSpot, d: x.window.nishioGo.checkinDetour }; x.window.nishioGo.checkinSpot = null; x.window.nishioGo.checkinDetour = undefined; } });
+const w0 = b.S.state().wrapped.game;
+b.window.nishioGo.checkinSpot = b.keep.a; b.window.nishioGo.checkinDetour = b.keep.d;
+b.wfire('load'); b.touch();
+const w1 = b.S.state().wrapped.game, ok = b.window.nishioGo.checkinSpot('st');
+out({ w0, w1, ok, f: b.freqs() });
+""")
+    assert r == {"w0": False, "w1": True, "ok": True, "f": [783.99, 1046.5]}
+
+
 # ---- 音を 出さない とき（🔇・さわる 前・止まった 出口・かくれて いる）と、音の かわりの 輪 ----
 @pytest.mark.parametrize("case,ripples", [
-    ("untouched", 1), ("flag", 1), ("bgm0", 1), ("sfxfalse", 1), ("suspended", 1), ("closed", 1), ("nopixel", 1), ("hidden", 0)])
+    ("untouched", 1), ("flag", 1), ("bgm0", 1), ("sfxfalse", 1), ("suspended", 1), ("closed", 1), ("nopixel", 1), ("hidden", 0),
+    ("bgmoff", 1), ("nomatsuri", 1), ("ctxnull", 1)])
 def test_silent_cases_never_ask_create_or_resume(case, ripples):
     r = node(f"""
 const store = new Map(), c = '{case}';
 if (c === 'bgm0') store.set('okazaki-go:bgm', '0');
 if (c === 'sfxfalse') store.set('okazaki-go:nsg_bgm', 'false');
-const b = boot({{ spots: SPOTS, store, state: c === 'suspended' ? 'suspended' : c === 'closed' ? 'closed' : 'running' }});
+const b = boot({{ spots: SPOTS, store, state: c === 'suspended' ? 'suspended' : c === 'closed' ? 'closed' : 'running', bgm: c === 'bgmoff' ? false : c === 'nomatsuri' ? 'none' : true, noCtx: c === 'ctxnull' }});
 if (c === 'flag') b.window.NSG_SFX_OFF = true;
 if (c === 'nopixel') b.window.nishioPixel.soundContext = null;
 if (c !== 'untouched') b.touch();
@@ -229,8 +274,8 @@ out({{ ok, osc: b.audio.osc.length, asked: b.audio.asked, resumed: b.audio.resum
 """)
     assert r["ok"] is True and r["osc"] == 0 and r["resumed"] == 0 and r["made"] == 0
     assert r["rip"] == ripples
-    if case in ("untouched", "flag", "bgm0", "sfxfalse", "hidden", "nopixel"):
-        assert r["asked"] == 0   # 音の 出口を 聞き も しない（聞くと 無い ときに 作られる）
+    if case in ("untouched", "flag", "bgm0", "sfxfalse", "hidden", "nopixel", "bgmoff", "nomatsuri"):
+        assert r["asked"] == 0   # 音の 出口を 聞き も しない（聞くと 無い ときに 作られる）。BGM が 動いて いない 間も 聞かない
     assert r["muted"] is (case in ("flag", "bgm0", "sfxfalse"))
 
 
@@ -252,7 +297,7 @@ def test_works_without_storage(ls):
 const b = boot({{ spots: SPOTS.slice(0, 2), ls: '{ls}' }}), G = b.window.nishioGo;
 b.touch();
 G.checkinSpot('st'); const first = b.freqs();
-b.audio.t += 5; G.checkinSpot('te'); const all = b.freqs().slice(first.length);
+b.adv(5); G.checkinSpot('te'); const all = b.freqs().slice(first.length);
 out({{ first, all, tune: b.S.TUNE.notes.map(n => n[0]), st: b.S.state() }});
 """)
     assert r["first"] == [783.99, 1046.5] and r["all"] == r["tune"]
@@ -275,55 +320,67 @@ out({ a, d, t, a2, a3, visits: Object.keys(b.visits).sort() });
 
 
 # ---- 重ねない：セットが そろった 音・カードの 音・自分の 音 ----
-def test_motif_waits_for_the_set_jingle_of_the_same_arrival():
+def test_motif_is_skipped_when_the_set_jingle_of_the_same_arrival_is_sounding():
     r = node("""
 const b = boot({ spots: SPOTS }), G = b.window.nishioGo;
 b.touch();
 b.onCheck = () => { b.audio.by = 'jingle'; b.rang = b.window.nsgCitySets2.jingle(); b.audio.by = 'sound'; };   // 着いた 中で そろった 音が 鳴った
 const ok = G.checkinSpot('st');
-const J = b.audio.osc.filter(o => o.by === 'jingle'), M = b.mine();
-out({ ok, rang: b.rang, j: J.length, m: M.length, jEnd: Math.max(...J.map(o => o.stops[0])), mStart: Math.min(...M.map(o => o.t0)), mEnd: Math.max(...M.map(o => o.stops[0])) });
+b.onCheck = null;
+const J = b.audio.osc.filter(o => o.by === 'jingle'), jEnd = Math.max(...J.map(o => o.stops[0]));
+const first = { m: b.mine().length, n: b.S.state().n, rip: b.S.state().ripples.length };
+b.adv(0.4); G.checkinSpot('pa'); const still = b.mine().length;       // そろった 音の のこり 0.53秒：待たずに やめる
+b.adv(0.2); G.checkinSpot('mu');                                       // のこり 0.33秒（＋ 間 0.08）：待って 鳴らす
+const M = b.mine();
+out({ ok, rang: b.rang, j: J.length, first, still, m: M.length, jEnd, mStart: Math.min(...M.map(o => o.t0)), now: b.audio.t, n: b.S.state().n });
 """)
-    assert r["ok"] is True and r["rang"] is True and r["j"] == 4 and r["m"] == 2
-    assert r["mStart"] >= r["jEnd"]            # そろった 音が 終わって から
-    assert r["mStart"] - 10 <= 1.6             # 待つ のは 1.6秒 まで
+    assert r["ok"] is True and r["rang"] is True and r["j"] == 4
+    assert r["first"]["m"] == 0 and r["first"]["n"]["skip"] == 1 and r["first"]["rip"] == 1   # 音は やめて 輪 だけ
+    assert r["still"] == 0 and r["m"] == 3 and r["n"]["skip"] == 2 and r["n"]["motif"] == 1
+    assert r["mStart"] >= r["jEnd"] and r["mStart"] - r["now"] <= 0.45 + 1e-9                 # そろった 音が 終わって から・待つ のは 0.45秒 まで
 
 
-def test_jingle_that_fires_while_the_motif_sounds_cuts_the_motif():
-    r = node("""
-const b = boot({ spots: SPOTS }), G = b.window.nishioGo;
+@pytest.mark.parametrize("hold", [True, False])
+def test_jingle_that_fires_while_the_motif_sounds_cuts_the_motif(hold):
+    r = node(f"""
+const b = boot({{ spots: SPOTS, hold: {str(hold).lower()} }}), G = b.window.nishioGo;
 b.touch();
 G.checkinSpot('ca');                       // 4音（0・0.11・0.22・0.33秒）
-b.audio.t += 0.15;                          // 2音が 鳴って いる・2音は まだ
+b.adv(0.15);                                // 2音が 鳴って いる・2音は まだ
 b.audio.by = 'jingle'; const rang = b.window.nsgCitySets2.jingle(); b.audio.by = 'sound';
 const tj = b.audio.t, M = b.mine();
-out({ rang, tj, m: M.map(o => ({ t0: o.t0, cut: !!(o.g && o.g.cut), faded: o.g ? o.g.faded : null, last: o.stops[o.stops.length - 1] })), st: b.S.state() });
+out({{ rang, tj, m: M.map(o => ({{ t0: o.t0, cut: !!(o.g && o.g.cut), faded: o.g.faded, held: o.g.held, cancelled: o.g.cancelled, last: o.stops[o.stops.length - 1] }})), st: b.S.state() }});
 """)
     assert r["rang"] is True and len(r["m"]) == 4
     for o in r["m"]:
+        assert o["cancelled"] == 0                                          # 予定を 消す だけ（大きさが 山へ もどる）は しない
         if o["t0"] > r["tj"]:
             assert o["cut"] is True and o["last"] == 0                      # まだの 音：鳴らさない
+        elif hold:
+            assert o["held"] == r["tj"] and o["faded"] == r["tj"] and o["last"] <= r["tj"] + 0.05 + 1e-9   # いまの 大きさ から 0.05秒で 消す
         else:
-            assert o["faded"] == r["tj"] and o["last"] <= r["tj"] + 0.05 + 1e-9   # 鳴って いる 音：0.05秒で 消す
+            assert o["cut"] is True and o["faded"] is None and o["last"] <= r["tj"] + 0.05 + 1e-9          # それが できない 出口：すぐ 外す
     assert r["st"]["live"] == 0 and r["st"]["n"]["cut"] == 1
 
 
-def test_own_sounds_queue_without_overlap_and_skip_when_the_wait_is_long():
+def test_own_sounds_do_not_overlap_and_skip_when_the_wait_is_over_045():
     r = node("""
 const b = boot({ spots: SPOTS }), G = b.window.nishioGo;
 b.touch();
-G.checkinSpot('te'); G.checkinDetour('sh'); G.checkinDetour('pa'); G.checkinDetour('mu');   // 同じ しゅんかん に 4か所
+G.checkinSpot('te');                        // 2音・0.88秒
+G.checkinSpot('pa'); const same = b.mine().length;          // 同じ しゅんかん：0.45秒 より 待つ ので 鳴らさない
+b.adv(0.4); G.checkinSpot('sh'); const mid = b.mine().length;   // のこり 0.51秒：鳴らさない
+b.adv(0.2); G.checkinSpot('mu');                              // のこり 0.31秒（＋ 間 0.08）：待って 鳴らす
 const M = b.mine();
-out({ n: M.length, spans: M.map(o => [o.t0, o.stops[0]]), st: b.S.state() });
+out({ same, mid, n: M.length, spans: M.map(o => [o.t0, o.stops[0]]), now: b.audio.t, st: b.S.state() });
 """)
-    # 1つめ（2音・0.86秒）→ 2つめ（2音）は 終わって から → 3つめ から は 1.6秒 より 待つ ので 鳴らさない（輪は 出る）
-    assert r["n"] == 4 and r["st"]["n"]["motif"] == 2 and r["st"]["n"]["skip"] == 2 and r["st"]["n"]["ripple"] == 4
+    assert r["same"] == 2 and r["mid"] == 2 and r["n"] == 5
+    assert r["st"]["n"]["motif"] == 2 and r["st"]["n"]["skip"] == 2 and r["st"]["n"]["ripple"] == 4   # 鳴らさなかった 着きにも 輪は 出る
     first_end = max(s[1] for s in r["spans"][:2])
-    assert min(s[0] for s in r["spans"][2:]) >= first_end
-    assert min(s[0] for s in r["spans"][2:]) - 10 <= 1.6
+    assert min(s[0] for s in r["spans"][2:]) >= first_end and min(s[0] for s in r["spans"][2:]) - r["now"] <= 0.45 + 1e-9
 
 
-# ---- B：カードの 音の あとの 足し ----
+# ---- B：カードには 何も 足さない（もとの 音と 重ねない だけ）----
 CARDS = """
 const CARDS = [{ file: 'e1.png', place: 'えき', meisho: 1, tile: { x: 12, y: 8 }, dx: 0.5, dy: 0.25 }, { file: 'e2.png', place: 'えき', meisho: 1, tile: { x: 12, y: 8 } },
   { file: 't1.png', place: 'おてら', meisho: 1, tile: { x: 3, y: 4 } }, { file: 'x1.png', place: '', tile: { x: 1, y: 1 } }, { file: 'y1.png', place: 'みち', tile: { x: 2, y: 2 } }];
@@ -331,65 +388,76 @@ const card = f => CARDS.find(c => c.file === f);
 """
 
 
-@pytest.mark.parametrize("take,got,opt,kind,notes", [
-    (["e1.png"], ["e1.png"], "{}", "first", [880, 1174.66]),
-    (["e2.png"], ["e1.png", "e2.png"], "{}", "complete", [880, 1174.66, 1479.98]),
-    (["t1.png"], ["t1.png"], "{}", "complete", [880, 1174.66, 1479.98]),           # 1枚 だけの 名所：はじめて で そろう
-    (["e2.png"], ["e2.png", "t1.png"], "{}", "first", [880, 1174.66]),
-    (["x1.png"], ["x1.png"], "{}", "", []),                                         # 名所の カードで ない
-    (["y1.png"], ["y1.png"], "{}", "", []),                                         # 名所の しるし（meisho）が 無い
-    (["e1.png"], ["e1.png"], "{ gift: true }", "", []),                             # ゲームが わたす 1枚
-    (["e1.png"], ["e1.png"], "{ walking: true }", "", []),                          # 歩いた ごほうび
+@pytest.mark.parametrize("take,got,opt", [
+    (["e1.png"], ["e1.png"], "{}"),                       # その 名所の はじめての 1枚
+    (["e2.png"], ["e1.png", "e2.png"], "{}"),             # その 名所の カードが そろった 1枚
+    (["t1.png"], ["t1.png"], "{}"),
+    (["x1.png"], ["x1.png"], "{}"),
+    (["e1.png"], ["e1.png"], "{ gift: true }"),
+    (["e1.png"], ["e1.png"], "{ walking: true }"),
 ])
-def test_card_coda_by_situation_after_the_existing_card_sound(take, got, opt, kind, notes):
+def test_card_pickup_adds_no_sound_and_no_ripple(take, got, opt):
     r = node(CARDS + f"""
 const b = boot({{ spots: SPOTS, cards: CARDS, got: {json.dumps(got)}, visits: {{ te: {{ t: 1 }} }} }});
 b.touch();
-const hits = {json.dumps(take)}.map(card), o = {opt};
-const pure = b.S.situation(hits, CARDS, {json.dumps(got)}, o).kind;
-const res = b.window.nsgCityCards.took(hits, null, o);
-const M = b.mine();
-out({{ pure, f: b.freqs(), t0: M.length ? Math.min(...M.map(x => x.t0)) : null, end: M.length ? Math.max(...M.map(x => x.stops[0])) : null, st: b.S.state(), resType: typeof res }});
+const res = b.window.nsgCityCards.took({json.dumps(take)}.map(card), null, {opt});
+b.adv(3);
+out({{ osc: b.audio.osc.length, asked: b.audio.asked, rip: b.S.state().ripples.length, n: b.S.state().n, resType: typeof res }});
 """)
-    assert r["pure"] == (kind or "later") and r["f"] == notes and r["resType"] == "string"
-    assert r["st"]["n"]["coda"] == (1 if kind else 0) and len(r["st"]["ripples"]) == (1 if kind else 0)
-    if kind:
-        assert r["t0"] >= 10 + 1.4 and r["t0"] - 10 <= 1.6 and r["end"] - r["t0"] <= 0.9   # もとの 音（1.4秒）の あと・0.9秒 まで
-        rp = r["st"]["ripples"][0]
-        assert (rp["x"], rp["y"]) == ((12.5, 8.25) if take == ["e1.png"] else (12, 8) if take == ["e2.png"] else (3, 4))
+    assert r["osc"] == 0 and r["asked"] == 0 and r["rip"] == 0 and r["resType"] == "string"
+    assert r["n"] == {"motif": 0, "tune": 0, "skip": 0, "cut": 0, "ripple": 0}
 
 
-def test_card_adds_nothing_before_the_first_arrival_and_nothing_when_muted_or_hidden():
-    r = node(CARDS + """
-const rows = {};
-for (const c of ['novisit', 'muted', 'hidden', 'untouched']) {
-  const b = boot({ spots: SPOTS, cards: CARDS, got: ['e1.png'], visits: c === 'novisit' ? {} : { te: { t: 1 } } });
-  if (c !== 'untouched') b.touch();
-  if (c === 'muted') b.window.NSG_SFX_OFF = true;
-  if (c === 'hidden') b.document.hidden = true;
-  b.window.nsgCityCards.took([card('e1.png')], null, {});
-  rows[c] = [b.audio.osc.length, b.S.state().ripples.length, b.audio.resumed];
-}
-out(rows);
-""")
-    assert r == {"novisit": [0, 0, 0], "muted": [0, 1, 0], "hidden": [0, 0, 0], "untouched": [0, 1, 0]}
-
-
-def test_card_pickup_cuts_a_sounding_motif_and_a_later_motif_waits_for_the_card_sound():
-    r = node(CARDS + """
-const b = boot({ spots: SPOTS, cards: CARDS, got: ['x1.png'] }), G = b.window.nishioGo;
+@pytest.mark.parametrize("hold", [True, False])
+def test_card_pickup_cuts_a_sounding_motif(hold):
+    r = node(CARDS + f"""
+const b = boot({{ spots: SPOTS, cards: CARDS, got: ['x1.png'], hold: {str(hold).lower()} }}), G = b.window.nishioGo;
 b.touch();
-G.checkinSpot('ca'); b.audio.t += 0.15;
-b.window.nsgCityCards.took([card('x1.png')], null, {});            // ほかの 1枚：もとの 音が 鳴りだす（足す 音は 無い）
-const tc = b.audio.t, A = b.mine().map(o => ({ t0: o.t0, cut: !!(o.g && o.g.cut), faded: o.g ? o.g.faded : null, last: o.stops[o.stops.length - 1] }));
-b.audio.t += 0.3; G.checkinDetour('pa');                            // カードの 音の 間に 着いた：終わって から
-const B = b.mine().slice(4).map(o => o.t0);
-out({ tc, A, B, n: b.S.state().n });
+G.checkinSpot('ca'); b.adv(0.15);
+b.window.nsgCityCards.took([card('x1.png')], null, {{}});            // もとの カードの 音が 鳴りだす
+const tc = b.audio.t, A = b.mine().map(o => ({{ t0: o.t0, cut: !!(o.g && o.g.cut), held: o.g.held, last: o.stops[o.stops.length - 1] }}));
+out({{ tc, A, n: b.S.state().n, live: b.S.state().live }});
 """)
-    assert len(r["A"]) == 4 and len(r["B"]) == 3
+    assert len(r["A"]) == 4 and r["n"]["cut"] == 1 and r["live"] == 0
     for o in r["A"]:
-        assert (o["cut"] and o["last"] == 0) if o["t0"] > r["tc"] else (o["faded"] == r["tc"] and o["last"] <= r["tc"] + 0.05 + 1e-9)
-    assert min(r["B"]) >= r["tc"] + 1.4 and r["n"]["cut"] == 1 and r["n"]["coda"] == 0
+        if o["t0"] > r["tc"]:
+            assert o["cut"] and o["last"] == 0
+        else:
+            assert (o["held"] == r["tc"] if hold else o["cut"]) and o["last"] <= r["tc"] + 0.05 + 1e-9
+
+
+@pytest.mark.parametrize("after,plays", [(0.0, False), (0.5, False), (0.9, False), (1.1, True), (1.5, True)])
+def test_arrival_after_a_card_pickup_plays_only_when_the_wait_is_at_most_045(after, plays):
+    # カードの 音は 取って から 1.4秒。着いた とき の のこり ＋ 間 0.08秒 が 0.45秒 より 長ければ 鳴らさない（輪 だけ）
+    r = node(CARDS + f"""
+const b = boot({{ spots: SPOTS, cards: CARDS, got: ['x1.png'] }}), G = b.window.nishioGo;
+b.touch();
+b.window.nsgCityCards.took([card('x1.png')], null, {{}});
+const tc = b.audio.t;
+b.adv({after}); const ok = G.checkinSpot('st');
+const M = b.mine();
+out({{ ok, tc, now: b.audio.t, f: b.freqs(), t0: M.length ? Math.min(...M.map(o => o.t0)) : null, n: b.S.state().n, rip: b.S.state().ripples.length }});
+""")
+    assert r["ok"] is True and r["rip"] == 1
+    if plays:
+        assert r["f"] == [783.99, 1046.5] and r["t0"] >= r["tc"] + 1.4 and r["t0"] - r["now"] <= 0.45 + 1e-9 and r["n"]["skip"] == 0
+    else:
+        assert r["f"] == [] and r["n"]["skip"] == 1 and r["n"]["motif"] == 0
+
+
+def test_first_tap_gift_card_is_remembered_before_the_bgm_runs():
+    # はじめの タップ：カードの 音が 先に 鳴りだし、BGM は その あと に 動きだす。0.5秒 あと に 着いても 重ねない
+    r = node(CARDS + """
+const b = boot({ spots: SPOTS, cards: CARDS, got: ['e1.png'], bgm: false }), G = b.window.nishioGo;
+b.touch();
+b.window.nsgCityCards.took([card('e1.png')], null, { gift: true });
+const asked = b.audio.asked;
+b.window.nsgEditionMatsuri.state.running = true;
+b.adv(0.5); G.checkinSpot('st'); const early = b.mine().length;
+b.adv(0.6); G.checkinSpot('pa');
+out({ asked, early, f: b.freqs(), n: b.S.state().n });
+""")
+    assert r["asked"] == 0 and r["early"] == 0 and r["f"] == [659.25, 783.99, 987.77] and r["n"]["skip"] == 1
 
 
 # ---- C：ぜんぶ めぐった ふし（まちに 1回）----
@@ -400,12 +468,12 @@ const store = new Map(), spots = real('{city}');
 let b = boot({{ ed: '{city}', spots, store }}), G = b.window.nishioGo;
 b.touch();
 const tunes = [];
-for (const s of spots) {{ b.audio.t += 30; b.clk.d += 30000; const k = b.mine().length; G.checkinSpot(s.id); tunes.push(b.S.state().n.tune); b.lastN = b.mine().length - k; }}
+for (const s of spots) {{ b.adv(30); const k = b.mine().length; G.checkinSpot(s.id); tunes.push(b.S.state().n.tune); b.lastN = b.mine().length - k; }}
 const M = b.mine().slice(-b.lastN), lastF = M.map(o => Math.round(o.f * 100) / 100);
 const saved = store.get('{city}-go:snd'), keys = [...store.keys()];
 // 開き直す：記録を 消して もう 1回 ぜんぶ めぐっても、ふしは 鳴らさない（まちに 1回）
 const b2 = boot({{ ed: '{city}', spots, store }}); b2.touch();
-for (const s of spots) {{ b2.audio.t += 30; b2.clk.d += 30000; b2.window.nishioGo.checkinSpot(s.id); }}
+for (const s of spots) {{ b2.adv(30); b2.window.nishioGo.checkinSpot(s.id); }}
 out({{ n: spots.length, tunes, lastF, want: b.S.TUNE.notes.map(x => x[0]), span: Math.max(...M.map(o => o.stops[0])) - Math.min(...M.map(o => o.t0)), motifs: b.S.state().n.motif,
   saved, keys, again: b2.S.state().n, all2: b2.S.state().all }});
 """)
@@ -416,19 +484,20 @@ out({{ n: spots.length, tunes, lastF, want: b.S.TUNE.notes.map(x => x[0]), span:
     assert r["again"]["tune"] == 0 and r["again"]["motif"] == r["n"] and r["all2"] is True
 
 
-@pytest.mark.parametrize("case", ["muted", "hidden", "suspended", "untouched"])
+@pytest.mark.parametrize("case", ["muted", "hidden", "suspended", "untouched", "bgmoff", "ctxnull"])
 def test_all_visited_moment_is_marked_even_when_silent_and_never_plays_late(case):
     r = node(f"""
 const store = new Map(), spots = SPOTS.slice(0, 3), c = '{case}';
-const b = boot({{ spots, store, visits: {{ st: {{ t: 1 }}, te: {{ t: 1 }} }}, state: c === 'suspended' ? 'suspended' : 'running' }}), G = b.window.nishioGo;
+const opt = {{ spots, store, visits: {{ st: {{ t: 1 }}, te: {{ t: 1 }} }}, state: c === 'suspended' ? 'suspended' : 'running', bgm: c !== 'bgmoff', noCtx: c === 'ctxnull' }};
+const b = boot(opt), G = b.window.nishioGo;
 if (c !== 'untouched') b.touch();
 if (c === 'muted') b.window.NSG_SFX_OFF = true;
 if (c === 'hidden') b.document.hidden = true;
 G.checkinSpot('sh');
 const at = {{ osc: b.audio.osc.length, saved: store.get('okazaki-go:snd'), all: b.S.state().all }};
 // あとで 音が 出せる ように なって から 着いても、ふしは 鳴らさない
-b.window.NSG_SFX_OFF = false; b.document.hidden = false; b.audio.state = 'running'; b.touch();
-b.audio.t += 60; b.clk.d += 60000; G.checkinSpot('st');
+b.window.NSG_SFX_OFF = false; b.document.hidden = false; b.audio.state = 'running'; b.window.nsgEditionMatsuri.state.running = true; opt.noCtx = false; b.touch();
+b.adv(60); G.checkinSpot('st');
 out({{ at, later: b.freqs(), n: b.S.state().n }});
 """)
     assert r["at"]["osc"] == 0 and json.loads(r["at"]["saved"]) == {"v": 1, "all": 1} and r["at"]["all"] is True
@@ -455,6 +524,69 @@ out({ rows, old: [b.S.state().n.tune, b.S.state().n.motif, store.size], parse: [
     assert r["old"] == [0, 1, 0]
     assert r["parse"] == [True, False, False, False]
     assert r["av"] == [False, False, True, False, False, False]
+
+
+@pytest.mark.parametrize("by", ["card", "jingle"])
+@pytest.mark.parametrize("hold", [True, False])
+def test_the_once_ever_tune_is_not_cut_by_a_card_pickup_or_a_set_jingle(by, hold):
+    r = node(CARDS + f"""
+const b = boot({{ spots: SPOTS, cards: CARDS, got: ['x1.png'], visits: Object.fromEntries(SPOTS.slice(1).map(s => [s.id, {{ t: 1 }}])), hold: {str(hold).lower()} }}), G = b.window.nishioGo;
+b.touch();
+G.checkinSpot(SPOTS[0].id);                                   // さいごの 1か所：ふし
+const k = b.mine().length; b.adv(0.4);
+if ('{by}' === 'card') b.window.nsgCityCards.took([card('x1.png')], null, {{}});
+else {{ b.audio.by = 'jingle'; b.window.nsgCitySets2.jingle(); b.audio.by = 'sound'; }}
+const M = b.mine();
+out({{ k, want: b.S.TUNE.notes.length, m: M.map(o => ({{ cut: !!o.cut || !!(o.g && o.g.cut), held: o.g.held, faded: o.g.faded, cancelled: o.g.cancelled, stops: o.stops.length }})), st: b.S.state() }});
+""")
+    assert r["k"] == r["want"] and r["st"]["n"]["tune"] == 1 and r["st"]["n"]["cut"] == 0
+    assert r["st"]["live"] >= r["want"] - 2 and r["st"]["all"] is True   # 鳴り おわった 音 だけ 片づいて いる
+    for o in r["m"]:
+        assert o["cut"] is False and o["held"] is None and o["faded"] is None and o["cancelled"] == 0 and o["stops"] == 1
+
+
+def test_tune_waits_for_a_card_sound_longer_than_a_motif_would():
+    r = node(CARDS + """
+const b = boot({ spots: SPOTS, cards: CARDS, got: ['x1.png'], visits: Object.fromEntries(SPOTS.slice(1).map(s => [s.id, { t: 1 }])) }), G = b.window.nishioGo;
+b.touch();
+b.window.nsgCityCards.took([card('x1.png')], null, {});
+const tc = b.audio.t; G.checkinSpot(SPOTS[0].id);
+const M = b.mine();
+out({ tc, n: M.length, want: b.S.TUNE.notes.length, t0: Math.min(...M.map(o => o.t0)), st: b.S.state().n });
+""")
+    assert r["n"] == r["want"] and r["st"]["tune"] == 1 and r["st"]["skip"] == 0
+    assert r["tc"] + 1.4 <= r["t0"] <= r["tc"] + 2.5
+
+
+def test_second_tab_does_not_replay_the_tune_after_the_first_tab_played_it():
+    # 2つの タブ：どちらも 鳴らす 前に 開いて いる。1つめで ふしが 鳴った あと、2つめで ぜんぶ めぐっても 鳴らさない（着いた ときに 記録を 読み直す）
+    r = node("""
+const store = new Map(), rest = Object.fromEntries(SPOTS.slice(1).map(s => [s.id, { t: 1 }]));
+const a = boot({ spots: SPOTS, store, visits: Object.assign({}, rest) }), b = boot({ spots: SPOTS, store, visits: Object.assign({}, rest) });
+a.touch(); b.touch();
+const before = b.S.state().all;
+a.window.nishioGo.checkinSpot(SPOTS[0].id);
+b.adv(20); const ok = b.window.nishioGo.checkinSpot(SPOTS[0].id);
+out({ before, ok, a: a.S.state().n, b: b.S.state().n, ball: b.S.state().all, f: b.audio.osc.map(o => o.f), saved: store.get('okazaki-go:snd') });
+""")
+    assert r["before"] is False and r["ok"] is True
+    assert r["a"]["tune"] == 1 and r["b"]["tune"] == 0 and r["b"]["motif"] == 1 and r["ball"] is True
+    assert json.loads(r["saved"]) == {"v": 1, "all": 1}
+
+
+def test_detour_that_completes_the_town_plays_the_tune_and_other_detours_stay_silent():
+    r = node("""
+const b = boot({ spots: SPOTS, visits: Object.fromEntries(SPOTS.slice(2).map(s => [s.id, { t: 1 }])) }), G = b.window.nishioGo;
+b.touch();
+G.checkinDetour(SPOTS[0].id); const one = { osc: b.audio.osc.length, rip: b.S.state().ripples.length };
+b.adv(5); G.checkinDetour(SPOTS[1].id);
+const st = b.S.state();
+b.adv(30); G.checkinDetour(SPOTS[0].id);
+out({ one, n: st.n, rip: st.ripples.length, m: b.mine().length, want: b.S.TUNE.notes.length, after: b.S.state().n });
+""")
+    assert r["one"] == {"osc": 0, "rip": 0}
+    assert r["n"]["tune"] == 1 and r["n"]["motif"] == 0 and r["rip"] == 1 and r["m"] == r["want"]
+    assert r["after"]["tune"] == 1 and r["after"]["motif"] == 0 and r["after"]["ripple"] == 1   # ふしの あとの 寄り道は また 静か
 
 
 # ---- E：かくれて いる 間 ----

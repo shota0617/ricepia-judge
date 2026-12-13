@@ -5858,6 +5858,7 @@ function frame(now) {
   rpVOn();
   if (mazeOn()) {
     drawMzFogTint(tx0, ty0, tx1, ty1, ox, oy, T);
+    if (!rec && typeof window !== 'undefined' && window.nsgCityTrail && typeof cityEd === 'function' && cityEd()) window.nsgCityTrail.frame(ctx, ox, oy, T, MZ_K, tx0, ty0, tx1, ty1, rp.x, rp.y, (a, b) => mzType(a, b) === 1 || mzSpotCell(a, b));
     drawMzPebs(tx0, ty0, tx1, ty1, ox, oy, T, now);
     drawMzTiles(tx0, ty0, tx1, ty1, ox, oy, T, now);
     drawMzTerritory(tx0, ty0, tx1, ty1, ox, oy, T);

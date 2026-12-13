@@ -1,0 +1,48 @@
+{
+ "note": "セットめぐり（nishio-go/city-sets.js が 読む）。名所は okazaki-go/spots.json に ある id だけ。分け方は spots.json の 分類（cat）と、出典つきの 説明（desc）に 書いて ある こと だけ（why に 書く）。1セット 3〜6か所。",
+ "sets": [
+  {
+   "id": "shrines",
+   "name": "神社 めぐり",
+   "spots": [
+    "okazaki-iga-hachimangu",
+    "okazaki-rokusho-jinja",
+    "okazaki-tatsuki-jinja",
+    "okazaki-sugo-jinja"
+   ],
+   "why": "名所の 表の 分類が shrine の 4か所"
+  },
+  {
+   "id": "temples",
+   "name": "お寺 めぐり",
+   "spots": [
+    "okazaki-daijuji",
+    "okazaki-takisanji",
+    "okazaki-ryukaiin",
+    "okazaki-shooji"
+   ],
+   "why": "名所の 表の 分類が temple の 4か所"
+  },
+  {
+   "id": "castle-side",
+   "name": "岡崎城の まわり",
+   "spots": [
+    "okazaki-castle",
+    "okazaki-park",
+    "okazaki-tatsuki-jinja"
+   ],
+   "why": "説明に「岡崎城を中心とした歴史公園」「岡崎城の隣に鎮座」と ある 3か所"
+  },
+  {
+   "id": "station-to-kagoda",
+   "name": "東岡崎駅 から 籠田公園",
+   "spots": [
+    "okazaki-higashi-okazaki-sta",
+    "okazaki-ieyasu-statue",
+    "okazaki-sakuranoshiro-bashi",
+    "okazaki-kagoda-park"
+   ],
+   "why": "説明に「東岡崎駅と…デッキの上」「東岡崎駅から籠田公園までをつなぐ」と ある 4か所"
+  }
+ ]
+}

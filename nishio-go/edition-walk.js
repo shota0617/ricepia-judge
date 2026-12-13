@@ -66,6 +66,13 @@ window.nsgEditionWalk = (() => {
     const d = distText(m);
     return (visited ? '✓ ' : '') + name + (d ? '（' + d + '）' : '');
   }
+  // セットめぐり（nishio-go/city-sets.js）：あと 1つで セットが そろう 名所の 行の はじめに ★（おわりに 置くと、とじた 表の せまい 幅で 切れて 見えない）。しるしを 決める 関数は city-sets.js が 入れる。
+  // 入って いない（西尾・セットの 無い 版・表が 来ない）ときは 何も 足さない ので、行の 字は 今までと 同じ
+  let goalMark = null;
+  function setGoalMark(f) { goalMark = typeof f === 'function' ? f : null; }
+  function marked(label, id, visited) {
+    try { return !visited && goalMark && goalMark(id) ? '★ ' + label : label; } catch { return label; }
+  }
   function goalOrder(spots, me, dist, visits) {
     return (spots || []).map(s => ({ s, d: dist(me, s), v: !!(visits && visits[s.id]) }))
       .sort((a, b) => (a.v - b.v) || (a.d - b.d));
@@ -77,7 +84,7 @@ window.nsgEditionWalk = (() => {
     const s = (spots || []).find(x => x.id === select.value);
     const o = s && Array.from(select.options || []).find(x => x.value === s.id);
     if (!o) return '';
-    const t = goalLabel(s.name, dist(me, s), !!(visits && visits[s.id]));
+    const t = marked(goalLabel(s.name, dist(me, s), !!(visits && visits[s.id])), s.id, !!(visits && visits[s.id]));
     if (o.textContent !== t) o.textContent = t;
     return t;
   }
@@ -110,7 +117,7 @@ window.nsgEditionWalk = (() => {
     for (const { s, d, v } of goalOrder(spots, me, dist, visits)) {
       const o = byId.get(s.id);
       if (!o) continue;
-      o.textContent = goalLabel(s.name, d, v);
+      o.textContent = marked(goalLabel(s.name, d, v), s.id, v);
       select.appendChild(o);   // 末尾へ 動かす ＝ 並べ直し
     }
     // ぜんぶ めぐって 行き先が 無い とき、えらぶ 所が 空白に ならない ように 1行 出す（指摘 #093）
@@ -280,5 +287,5 @@ window.nsgEditionWalk = (() => {
     if (ok.focus) ok.focus();
     return true;
   }
-  return { FAR, FIRST_FAR, NEXT_FAR, POS_GAP, key, load, save, restore, firstGoal, shortName, arriveNote, nearNote, distText, goalLabel, goalText, goalOrder, goalSep, SEP, sortGoals, howtoExtras, TILT_LINE, TOWNS, distBadge, shopHref, pageHref, shareLinks, noAnalyticsKey, analyticsOff, setAnalyticsOff, aboutExtras, footerPrivacy, clearCard, clearButton };
+  return { FAR, FIRST_FAR, NEXT_FAR, POS_GAP, key, load, save, restore, firstGoal, shortName, arriveNote, nearNote, distText, goalLabel, goalText, goalOrder, goalSep, SEP, sortGoals, howtoExtras, TILT_LINE, TOWNS, distBadge, shopHref, pageHref, shareLinks, noAnalyticsKey, analyticsOff, setAnalyticsOff, aboutExtras, footerPrivacy, clearCard, clearButton, setGoalMark };
 })();

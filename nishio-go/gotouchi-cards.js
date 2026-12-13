@@ -1567,6 +1567,8 @@
       if (now - noteAt < 3000) return;
       // 「🏁 着いた」の 知らせが 出て いる 間は 上書き しない（着いた ごほうびの 文を 消さない）
       try { const te = document.getElementById('toast'); if (te && te.classList.contains('show') && /^🏁/.test(te.textContent || '')) return; } catch (e) { /* 見られなくても 知らせる */ }
+      // セットが そろった 知らせ（nishio-go/city-sets.js の「✨ セット…」）も 同じ：出て いる 間は 上書き しない
+      try { const te = document.getElementById('toast'); if (te && te.classList.contains('show') && /^✨ セット/.test(te.textContent || '')) return; } catch (e) { /* 見られなくても 知らせる */ }
       noteAt = now;
       const text = '🎴 ' + (c.disp || 'ここ') + 'の カードは 1回に 1枚。ほかの 場所へ いって、また 来てね';
       try { const G = window.nishioGo, P = window.nishioPixel; if (G && typeof G.toast === 'function') G.toast(text); else if (P && typeof P.floatText === 'function') P.floatText(text); } catch (e) { /* 知らせられなくても 遊びは 止めない */ }
@@ -2319,6 +2321,10 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
       dex.querySelector('.gd-back').focus({ preventScroll: true });
     });
   }
+  // セットめぐりの 欄（中の 字は city-sets.js が ぜんぶ esc を 通す）。無い・こわれて いる ときは 何も 出さない
+  function citySetsHTML() {
+    try { const S = typeof window !== 'undefined' ? window.nsgCitySets : null; return S && typeof S.albumHTML === 'function' ? String(S.albumHTML() || '') : ''; } catch (e) { return ''; }
+  }
   function paintCount() {
     const el = document.getElementById('cardsName');
     const tv = cards ? todayNow() : null;
@@ -2377,6 +2383,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
         const byFile = new Map((cards || []).map(x => [x.file, x]));
         if (cb) {   // まちの 版：行き先の 表と 同じ 名所を spots.json の 順で。カードが まだ 無い 名所は 押せない ます（名前と 着いた しるし だけ）
           grid.innerHTML = `<div class="gd-note">行き先の 表と 同じ ${cb.n}か所。着くと 🏁、カードを 取ると ✓ が つきます${cb.noCardN ? '（カードが まだ 無い 名所が ' + cb.noCardN + 'か所）' : ''}</div>`
+            + citySetsHTML()   // セットめぐり（nishio-go/city-sets.js）の 小さな 欄。読みこんで いない 版・セットが 無い ときは ''
             + cb.rows.map(r => {
               const fc = r.file ? byFile.get(r.file) : null, cls = `gd-cell gd-place${r.on ? ' on' : ''}${r.done ? ' done' : ''}`, lab = `<div class="gc-no">${esc(r.place)}<br>${esc(cityBookLabel(r))}</div>`;
               return fc ? `<button type="button" class="${cls}" data-file="${esc(r.file)}">${cardFrontHTML(fc, !r.got)}${lab}</button>`

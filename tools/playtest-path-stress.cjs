@@ -33,8 +33,8 @@ async function run(browser,city) {
     });
     assert.ok(safe,label+' 案内の重なり');
     const text=await coach.innerText();
-    if(label==='first') assert.match(text,/タップ[\s\S]*3つで宝箱/);
-    if(label==='wrong') assert.match(text,/金の点をたどろう/);
+    if(label==='first') assert.match(text,/タップ[\s\S]*1組で宝箱/);
+    if(label==='held' || label==='wrong') assert.match(text,/穴をタップ/);
     if(label==='opened') assert.match(text,/門が開いた/);
     if(label==='win') assert.match(text,/宝箱ゲット/);
     await shot(label);
@@ -127,25 +127,30 @@ async function run(browser,city) {
     }
     assert.equal(key(await state()),key(held));
     await p.waitForTimeout(450);
-    assert.equal((await advance()).fitted,1);
-    await say('matched');
-    const next=await advance();
-    assert.ok(next.holding && next.decoy);
-    await say('choice');
-    for(let i=0;i<3;i++){
-      await tap(next.decoy);
-      await p.waitForTimeout(1500);
-      const s=await state();
-      if(/金の点をたどろう/.test(await p.locator('#pathCoach').innerText()) || !s.holding) break;
+    // 違う方向に歩いてもピースを失わず、正しい穴とそこへの案内だけが残る。
+    const next=await state();
+    assert.equal(next.decoy,null);
+    const away=await p.evaluate(()=>{
+      const [[x,y],toward]=nsgMazePuzzle.state().path;
+      const dir=[[1,0],[0,1],[-1,0],[0,-1]].find(([dx,dy])=>
+        (x+dx!==toward[0] || y+dy!==toward[1]) && nishioPixel.maze.open(x,y,dx,dy));
+      return dir && [x+dir[0],y+dir[1]];
+    });
+    if(away){
+      await tap(away);
+      await p.waitForFunction(cell=>String(nsgMazePuzzle.state().path[0])===String(cell),away);
     }
     const wrong=await state();
     await say('wrong');
     assert.equal(key(wrong),key(next));
     assert.equal(wrong.assist,'puzzle');
-    for(let i=0;i<6 && !(await state()).treasures;i++){
-      const t=await advance();
-      if(t.gate) await say('opened');
-    }
+    assert.deepEqual(wrong.target,next.target);
+    const matched=await advance();
+    assert.equal(matched.fitted,1);
+    assert.ok(matched.gate && !matched.holding && !matched.decoy);
+    assert.equal(matched.treasures,0);
+    await say('opened');
+    await advance();
     assert.equal((await state()).treasures,1);
     await say('win');
     await p.reload({waitUntil:'domcontentloaded'});await ready();

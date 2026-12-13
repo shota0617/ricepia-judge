@@ -22,6 +22,8 @@
   // ゴール までの 残りの 距離の 札（案内の 文の うしろ。動いたら 0.5秒 ごとに 直す）
   const distEl = WALK && WALK.distBadge ? WALK.distBadge(document) : null;
   let distAt = 0;
+  // はじめての 3か所：案内の 文の 右に「まず 3か所：1/3」（3か所めで 消えて もう 出ない。保存が 使えない 端末では 出さない。nishio-go/edition-walk.js の first3Badge）
+  const first3 = WALK && WALK.first3Badge ? WALK.first3Badge(document, 'anjo', store) : null;
   if (distEl) document.querySelector?.('label[for="destination"]')?.appendChild(distEl.el);   // 「行き先」の 字の 下（案内の 文を 2行に しない）
   // ぜんぶ めぐった あとの お祝い：着いた だけ では 開かない。「おいわいを 見る」を 押した とき だけ 開く
   const clearBtn = WALK && WALK.clearButton ? WALK.clearButton(document, status, '🎉 おいわいを 見る', () => WALK.clearCard(document, 'anjo', { total: spots.length, text: LINES.done, game: document.title.split('｜')[0], tag: '#あんじょうさんぽGO #安城市', townsLabel: 'つぎは となりの まちへ いこまい' })) : null;
@@ -60,6 +62,7 @@
     destination.disabled = !spots.length;   // ぜんぶ めぐった あとも 選びなおせる（碧南版と 同じ。名所が まだ 無い 間だけ 無効）
     status.textContent = state.guide ? LINES.goal(WALK && WALK.shortName ? WALK.shortName(state.guide.name, state.guide.short) : state.guide.name) : LINES.done;
     showDist();
+    if (first3 && spots.length) first3.show(status, spots.filter(x => state.visits[x.id]).length);   // 案内の 文を 書いた あと（textContent が 札を 消す ので 付け直す）
     if (clearBtn) clearBtn.hidden = !(spots.length && !state.guide && spots.every(x => state.visits[x.id]));   // ぜんぶ めぐった 間 だけ「おいわいを 見る」
     if (readBtn) readBtn.disabled = !state.guide;   // 行き先が無いときは説明ボタンも押せない
     if (spots.length) saveWalk();
@@ -271,6 +274,7 @@
         for (const spot of spots) destination.add(new Option(spot.name, spot.id));
         if (WALK) {   // 前の つづき から。はじめて なら、出発点から 少し はなれた いちばん 近い 名所へ（出発点と 同じ 名所だと 何も しないで 着いて いた）
           const back = WALK.restore(saved0, spots, inPlay);
+          if (WALK.resumeGuide) back.guide = WALK.resumeGuide(back, spots);   // 残して あった 行き先が もう めぐった 名所なら 使わない（下で いまの 場所から 近い まだの 名所に なる）
           Object.assign(state.visits, back.visits);
           selectGoal(back.guide || WALK.firstGoal(spots, position, dist, state.visits) || (Object.keys(state.visits).length ? '' : 'f-anjo-station'));   // ぜんぶ めぐった 人は「ぜんぶ まわった」の まま
         } else selectGoal('f-anjo-station');

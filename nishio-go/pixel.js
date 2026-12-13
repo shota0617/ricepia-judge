@@ -5847,6 +5847,7 @@ function frame(now) {
   rpVOn();   // めいろの 絵は 絵の 上の お米の 位置で 描く
   if (mazeOn()) {
     drawMzFogTint(tx0, ty0, tx1, ty1, ox, oy, T);
+    if (!rec && typeof window !== 'undefined' && window.nsgCityTrail && typeof cityEd === 'function' && cityEd()) window.nsgCityTrail.frame(ctx, ox, oy, T, MZ_K, tx0, ty0, tx1, ty1, rp.x, rp.y, (a, b) => mzType(a, b) === 1 || mzSpotCell(a, b));   // まちの 版（岡崎・安城・碧南）：前に 歩いた 道に うすい 色（nishio-go/city-trail.js。読みこんで いない 版・西尾では 何も しない）
     drawMzPebs(tx0, ty0, tx1, ty1, ox, oy, T, now);
     drawMzTiles(tx0, ty0, tx1, ty1, ox, oy, T, now);
     drawMzTerritory(tx0, ty0, tx1, ty1, ox, oy, T);

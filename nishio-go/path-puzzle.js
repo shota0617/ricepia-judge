@@ -29,7 +29,7 @@
     for(let n=node;n;n=n.parent) out.push(n.p);
     return out.reverse();
   }
-  function create(saved,save,display) {
+  function create(saved,save,display,float) {
     // 進捗だけを引き継ぎ、座標は再開した場所の迷路から選び直す。
     const number=(n,max)=>Number.isSafeInteger(n) && n>=0 && n<=max ? n : 0;
     // 旧版で1〜3組をはめた人は門から再開。お宝は実際に門を通った時だけ増やす。
@@ -135,6 +135,9 @@
           treasures++;
           fitted=0;
           say('win','お宝 ＋1！');
+          // 開けた瞬間に、迷路の中の小さな浮き表示でも「何をもらったか＋いまのお宝数」を出す（F3）。
+          // 帯（コーチ）は案内と兼用で見落としやすい。流れは止めない・窓は出さない。
+          if (typeof float==='function') float('🎁 お宝 ＋1！（お宝 '+treasures+'個）');
         } else if (holding) {
           if(choice==='intro' && !treasures && nearFlag) choice='flagFirst';
           fitted=1;
@@ -250,7 +253,9 @@
       window.dispatchEvent(new Event('path-goal'));
     }
   }
-  let game=create(read(),save,display);
+  // 浮き表示は pixel.js の floatText（金の宝箱と同じ置き場）。無い版では帯だけ（今までどおり）
+  const floatSay=text=>{ try { window.nishioPixel?.floatText?.(text); } catch { /* 出なくても遊びは続く */ } };
+  let game=create(read(),save,display,floatSay);
   const help=document.createElement('dialog');
   help.id='pathHelp';
   help.hidden=true;
@@ -290,7 +295,7 @@
     if(help.returnValue==='maze' || help.returnValue==='puzzle') game.hint(help.returnValue);
   };
   window.addEventListener('storage',e=>{
-    if(e.key===key || e.key===null) game=create(read(),save,display);
+    if(e.key===key || e.key===null) game=create(read(),save,display,floatSay);
   });
   // 1マスの中心を実際の曲がった道に寄せる。印を押したら背後の名所を開かず、従来のタップ移動を使う。
   const hits=[];
@@ -383,7 +388,7 @@
     reset(){
       try {localStorage.removeItem(key);} catch { /* メモリーだけリセット */ }
       hits.length=0;
-      game=create(null,save,display);
+      game=create(null,save,display,floatSay);
     }
   };
 })();

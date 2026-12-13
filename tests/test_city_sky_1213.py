@@ -48,7 +48,7 @@ function boot(city, o) {
     getElementById: id => (id === 'toast' ? toast : id === 'pxInfo' ? pxInfo : id === 'walkClear' ? (document.clear ? {} : null) : null),
     querySelector: q => (/role="dialog"/.test(q) ? (document.dialog ? {} : null) : null) };
   const used = [];   // 使っては いけない もの（タイマー・通信・音）を 使ったら ここに 入る
-  const window = { devicePixelRatio: 2, matchMedia: q => ({ matches: !!o.calm && /reduced-motion/.test(q) }) };
+  const window = { devicePixelRatio: 2, location: { search: o.search || '' }, matchMedia: q => ({ matches: !!o.calm && /reduced-motion/.test(q) }) };
   const good = { getItem: k => { reads++; return mem.has(k) ? mem.get(k) : null; }, setItem: (k, v) => { writes++; mem.set(k, String(v)); }, removeItem: k => mem.delete(k) };
   if (mode === 'throwstore') Object.defineProperty(window, 'localStorage', { get() { throw new Error('no storage'); } });
   else if (mode === 'nostore') window.localStorage = undefined;
@@ -65,20 +65,25 @@ function boot(city, o) {
     toast(m, ms) { said.push([m, ms]); toast.textContent = m; cls.add('show'); const my = ++tt; hide.push({ at: T + ms, f: () => { if (my === tt) cls.delete('show'); } }); } };
   class FakeDate extends Date { constructor(...a) { if (a.length) super(...a); else super(T); } static now() { return T; } }
   const trap = name => (...a) => { used.push(name); return 0; };
-  const ctx = vm.createContext({ window, document, console, Date: FakeDate, setTimeout: trap('setTimeout'), setInterval: trap('setInterval'), requestAnimationFrame: trap('rAF'),
+  const ctx = vm.createContext({ window, document, console, URLSearchParams, Date: FakeDate, setTimeout: trap('setTimeout'), setInterval: trap('setInterval'), requestAnimationFrame: trap('rAF'),
     fetch: trap('fetch'), XMLHttpRequest: function () { used.push('xhr'); }, AudioContext: function () { used.push('audio'); }, Audio: function () { used.push('audio'); }, Image: function () { used.push('image'); } });
   window.setTimeout = trap('setTimeout'); window.setInterval = trap('setInterval'); window.requestAnimationFrame = trap('rAF'); window.fetch = trap('fetch');
   window.addEventListener = trap('listener'); document.addEventListener = trap('listener'); document.createElement = t => { used.push('el:' + t); return {}; };
   vm.runInContext(fs.readFileSync('nishio-go/city-sky.js', 'utf8'), ctx);
   const S = window.nsgCitySky;
   const rects = [];
-  const g = { fillStyle: '', fillRect(x, y, w, h) { rects.push([this.fillStyle, x, y, w, h]); } };
+  const alphas = [];   // かいた 四角 ごとの こさ（globalAlpha）
+  const g = { fillStyle: '', globalAlpha: 1, fillRect(x, y, w, h) { rects.push([this.fillStyle, x, y, w, h]); alphas.push(this.globalAlpha); } };
   let clock = 1000;
   // 1こま（canvas 780×1688＝390×844 の 2倍）。ms だけ 時計を 進めて から かく
-  const draw = (ms, calm, slow) => { T += ms || 0; clock += ms || 0; for (const h of hide.filter(h => h.at <= T)) h.f(); hide = hide.filter(h => h.at > T); rects.length = 0; S.frame(g, 780, 1688, 2, clock, !!calm, !!slow); return rects.slice(); };
+  const draw = (ms, calm, slow) => { T += ms || 0; clock += ms || 0; for (const h of hide.filter(h => h.at <= T)) h.f(); hide = hide.filter(h => h.at > T); rects.length = 0; alphas.length = 0; S.frame(g, 780, 1688, 2, clock, !!calm, !!slow); return rects.slice(); };
+  // ページが かくれて いた（こま が 無い まま 時計 だけ 進む）
+  const skip = ms => { T += ms; clock += ms; for (const h of hide.filter(h => h.at <= T)) h.f(); hide = hide.filter(h => h.at > T); };
+  // つぶの 四角の こさ（地図 いっぱいの 色の 1枚は のぞく）
+  const pa = () => alphas.filter((a, i) => rects[i][3] !== 780).map(a => Math.round(a * 1000) / 1000);
   // ms の 間、0.25秒 ごとに こまを かく（エンジンが 回って いる つもり）
   const run = ms => { for (let t = 0; t < ms; t += 250) draw(250); };
-  return { S, window, document, pxInfo, toast, said, visits, spots, used, draw, run, shown: () => (cls.has('show') ? toast.textContent : '') };
+  return { S, window, document, pxInfo, toast, said, visits, spots, used, draw, run, skip, pa, g, shown: () => (cls.has('show') ? toast.textContent : '') };
 }
 const V = n => Object.fromEntries(Array.from({ length: n }, (_, i) => ['f-s' + i, { t: 1 }]));
 const jst = (h, m) => { T = Date.UTC(2026, (m || 12) - 1, 13, 0, 0, 0) - 9 * 3600000 + Math.round(h * 3600000); };   // 日本の 時刻に 合わせる
@@ -237,12 +242,13 @@ let b = boot(process.argv[1], { visits: V(1), calm: true }); b.draw(0); out.medi
 b = boot(process.argv[1], { visits: V(1) }); b.draw(0, true); out.engine = b.draw(16, true);            // エンジンが 見て いる「動きを へらす」
 b = boot(process.argv[1], { visits: V(1) }); b.draw(0, false, true); out.slow = b.draw(16, false, true);   // 絵が おそい 端末
 b = boot(process.argv[1], { visits: {} }); b.draw(0); out.first = b.draw(16);                            // まだ 1か所も 着いて いない
-b.visits['f-a'] = { t: 1 }; b.draw(1100); out.after = b.draw(16).length;                                  // 1か所めに 着いた あと
+b.visits['f-a'] = { t: T }; b.draw(1100); out.justAfter = b.draw(16);                                     // 1か所めに 着いた すぐ あと：まだ 出さない
+b.run(62000); out.after = b.draw(16).length;                                                             // 着いて から 1分 遊んだ あと
 b = boot(process.argv[1], { visits: V(1), nogame: true }); out.nogame = b.draw(16);                       // ゲームが まだ 無い
 """, city)
     wash = [["rgba(255,140,60,0.1)", 0, 0, 780, 1688]]
     assert r["media"] == wash and r["engine"] == wash and r["slow"] == wash and r["first"] == wash and r["nogame"] == wash   # 色 だけ（動く ものは 0）
-    assert r["after"] > 1
+    assert r["justAfter"] == wash and r["after"] > 1
 
 
 def test_engine_settings_for_dark_night_and_plain_screen_are_respected():
@@ -267,7 +273,7 @@ const b = boot('anjo', { visits: V(1) });
 const bad = { set fillStyle(v) { throw new Error('lost'); }, fillRect() { throw new Error('lost'); } };
 let threw = 0;
 for (const a of [[null, 780, 1688, 2], [bad, 780, 1688, 2], [{ fillRect() {} }, 0, 0, 2], [{ fillRect() {} }, NaN, NaN, NaN], [{ fillRect() {} }, 780, 1688, 0], [undefined]]) { try { b.S.frame(...a, 5000, false, false); } catch (e) { threw++; } }
-out.threw = threw; out.ok = b.draw(16).length > 1;
+out.threw = threw; b.draw(16); b.draw(16); out.ok = b.draw(16).length > 1;
 """)
     assert r == {"threw": 0, "ok": True}
 
@@ -324,10 +330,10 @@ def test_greeting_waits_for_windows_and_other_toasts_and_never_overwrites():
     r = page(r"""
 const open = () => { mem.clear(); const b = boot('hekinan', { visits: V(1) }); b.run(61000); return b; };
 let b;
-mem.clear(); b = boot('hekinan', { visits: V(1) }); b.document.dialog = true; b.run(300000); out.dialog = [b.said.length, mem.size]; b.document.dialog = false; b.run(1000); out.dialogAfter = b.said.length;
-mem.clear(); b = boot('hekinan', { visits: V(1) }); b.pxInfo.hidden = false; b.run(300000); out.info = b.said.length; b.pxInfo.hidden = true; b.run(1000); out.infoAfter = b.said.length;
-mem.clear(); b = boot('hekinan', { visits: V(1) }); b.document.clear = true; b.run(300000); out.clear = b.said.length; b.document.clear = false; b.run(1000); out.clearAfter = b.said.length;
-mem.clear(); b = boot('hekinan', { visits: V(1) }); b.document.hidden = true; b.run(300000); out.hid = b.said.length; b.document.hidden = false; b.run(1000); out.hidAfter = b.said.length;
+mem.clear(); b = boot('hekinan', { visits: V(1) }); b.document.dialog = true; b.run(300000); out.dialog = [b.said.length, mem.size]; b.document.dialog = false; b.run(1000); out.dialogSoon = b.said.length; b.run(61000); out.dialogAfter = b.said.length;
+mem.clear(); b = boot('hekinan', { visits: V(1) }); b.pxInfo.hidden = false; b.run(300000); out.info = b.said.length; b.pxInfo.hidden = true; b.run(1000); out.infoSoon = b.said.length; b.run(61000); out.infoAfter = b.said.length;
+mem.clear(); b = boot('hekinan', { visits: V(1) }); b.document.clear = true; b.run(300000); out.clear = b.said.length; b.document.clear = false; b.run(61000); out.clearAfter = b.said.length;
+mem.clear(); b = boot('hekinan', { visits: V(1) }); b.document.hidden = true; b.run(300000); out.hid = b.said.length; b.document.hidden = false; b.run(61000); out.hidAfter = b.said.length;
 // ほかの 知らせが 長く（2分）出て いても 上書き しない。消えたら 出す
 mem.clear(); b = boot('hekinan', { visits: V(1) }); b.run(50000); b.window.nishioGo.toast('べつの 知らせ', 120000); b.run(100000); out.busy = [b.said.length, b.shown(), mem.size]; b.run(22000); out.busyAfter = b.said.map(x => x[0]);
 // 出して 2秒 たつ 前に 着いた 知らせで 上書き された：その 知らせが 消えて から 1回 だけ 出し直す
@@ -337,8 +343,8 @@ b.run(500); b.window.nishioGo.toast('🏁 また ついたよ', 4500); b.run(600
 b = open(); const m2 = b.shown(); b.run(2600); b.window.nishioGo.toast('🏁 ついたよ', 4500); b.run(60000); out.late = b.said.filter(x => x[0] === m2).length;
 out.text = [b.S.TEXT === m2, boot('hekinan', { visits: V(1) }).S.TEXT];
 """)
-    assert r["dialog"] == [0, 0] and r["dialogAfter"] == 1
-    assert r["info"] == 0 and r["infoAfter"] == 1
+    assert r["dialog"] == [0, 0] and r["dialogSoon"] == 0 and r["dialogAfter"] == 1   # 窓が 開いて いた 間は 1分に 数えない
+    assert r["info"] == 0 and r["infoSoon"] == 0 and r["infoAfter"] == 1
     assert r["clear"] == 0 and r["clearAfter"] == 1
     assert r["hid"] == 0 and r["hidAfter"] == 1
     assert r["busy"] == [1, "べつの 知らせ", 0] and len(r["busyAfter"]) == 2 and "12月ですね" in r["busyAfter"][1]
@@ -441,6 +447,126 @@ b = await open(); b.window.nsgCitySky = { TEXT: '' }; b.G().toast('べつの 知
 """, "okazaki", "")
     assert r["sky"] == [["f-s1"], True]
     assert r["other"] == [] and r["empty"] == []
+
+
+# ---- レビューの 直し（2026-12-14）----
+@pytest.mark.parametrize("city", CITIES)
+def test_new_player_sees_no_particles_until_a_minute_of_play_after_the_first_arrival(city):
+    r = page(r"""
+jst(12, 1);
+const n = b => b.draw(250).length;
+let b = boot(process.argv[1], { visits: {} });
+let seen = 0; for (let t = 0; t < 5000; t += 250) seen += n(b);
+b.visits['f-s0'] = { t: T };                                      // 5秒で 1か所めに 着いた
+for (let t = 0; t < 58000; t += 250) seen += n(b);
+out.firstMinute = seen;                                           // 開いて 63秒・着いて 58秒：まだ 0
+b.run(3000); out.later = n(b);
+// 着いた あと かくれて いた（こま が 無い）・窓が 開いて いた 間は 数えない
+b = boot(process.argv[1], { visits: {} }); b.run(2000); b.visits['f-s0'] = { t: T }; b.run(10000); b.skip(600000); out.hidden = n(b);
+b.document.dialog = true; b.run(120000); b.document.dialog = false; out.dialog = n(b); b.run(49000); out.notYet = n(b); b.run(3000); out.then = n(b);
+// もどって きた 人（開く 前に めぐった 名所が ある）：はじめから 出る
+b = boot(process.argv[1], { visits: V(1) }); b.draw(0); b.draw(250); out.returning = n(b);
+// 名所の 表が まだ の 間は 決めない（前の 記録は 表の あとに 入る）
+b = boot(process.argv[1], { visits: {}, late: true }); b.run(3000); out.undecided = [n(b), b.S.state().ret]; b.visits['f-s0'] = { t: T - 86400000 }; b.spots.push({ id: 'f-s0' }); b.run(1500); out.lateOld = n(b);
+""", city)
+    assert r["firstMinute"] == 0 and r["later"] > 0
+    assert r["hidden"] == 0 and r["dialog"] == 0 and r["notYet"] == 0 and r["then"] > 0
+    assert r["returning"] > 0
+    assert r["undecided"] == [0, None] and r["lateOld"] > 0
+
+
+def test_particles_fade_in_when_they_start_and_when_the_month_changes():
+    r = page(r"""
+jst(12, 1);
+const b = boot('okazaki', { visits: V(1) });
+b.draw(0);
+const seq = []; for (let i = 0; i < 120; i++) { b.draw(16); const a = b.pa(); seq.push(a.length ? a[0] : 0); out.same = (out.same !== false) && new Set(a).size <= 1; }
+out.first = seq[0]; out.mid = seq[45]; out.end = seq[119]; out.up = seq.every((a, i) => !i || a >= seq[i - 1]); out.fullAt = seq.findIndex(a => a === 1) * 16; out.back = b.g.globalAlpha;
+b.S.force({ month: 4, hour: 12 }); b.draw(16); out.month = b.pa()[0]; b.run(2500); b.draw(16); out.monthEnd = b.pa()[0];
+// 動きを へらす 設定：うすく も 出さない
+const c = boot('okazaki', { visits: V(1), calm: true }); c.run(3000); out.calm = c.draw(16).length;
+""")
+    assert 0 < r["first"] < 0.05 and 0.3 < r["mid"] < 0.7 and r["end"] == 1 and r["up"] is True and r["same"] is True
+    assert 1400 <= r["fullAt"] <= 1600                # 1.5秒 ほど
+    assert r["back"] == 1                              # エンジンの こさ は もとに もどす
+    assert 0 < r["month"] < 0.05 and r["monthEnd"] == 1
+    assert r["calm"] == 0
+
+
+def test_greeting_minute_is_visible_frame_time_not_wall_clock():
+    r = page(r"""
+mem.clear();
+// 開いて すぐ かくした（10分）：時計は 進んだ が 遊んで いない。もどって すぐ には 出さない
+let b = boot('okazaki', { visits: V(1) }); b.run(5000); b.skip(600000); b.run(5000); out.afterHidden = b.said.length; b.run(49000); out.at59 = b.said.length; b.run(2000); out.at61 = b.said.length;
+// 📖 を 2分 読んで いた：その 間は 数えない
+mem.clear(); b = boot('okazaki', { visits: V(1) }); b.run(30000); b.pxInfo.hidden = false; b.run(120000); b.pxInfo.hidden = true; b.run(28000); out.read = b.said.length; b.run(3000); out.readAfter = b.said.length;
+// 時計が もどった（端末の 時刻 合わせ）：こま の 時間で 数える ので 止まらない
+mem.clear(); b = boot('okazaki', { visits: V(1) }); b.run(30000); T -= 3600000; b.run(31000); out.clockBack = b.said.length;
+""")
+    assert r["afterHidden"] == 0 and r["at59"] == 0 and r["at61"] == 1
+    assert r["read"] == 0 and r["readAfter"] == 1
+    assert r["clockBack"] == 1
+
+
+def test_no_second_greeting_when_the_saved_month_is_the_same_or_later():
+    r = page(r"""
+out.due = [b0('', '2026-12'), b0('2026-11', '2026-12'), b0('2026-12', '2026-12'), b0('2027-01', '2026-12'), b0('2025-12', '2026-01'), b0('2026-12', ''), b0('2026-12', 'x'), b0(null, '2026-12')];
+function b0(a, m) { return boot('okazaki', {}).S.greetDue(a, m); }
+for (const [k, v] of [['later', '2027-01'], ['same', '2026-12'], ['far', '2031-05'], ['before', '2026-11']]) {
+  mem.clear(); mem.set('okazaki-go:sky', JSON.stringify({ v: 1, m: v }));
+  const b = boot('okazaki', { visits: V(1) }); b.run(120000);
+  out[k] = [b.said.length, JSON.parse(mem.get('okazaki-go:sky')).m];
+}
+""")
+    assert r["due"] == [True, True, False, False, True, False, False, True]
+    assert r["later"] == [0, "2027-01"] and r["far"] == [0, "2031-05"]     # 時計が もどった：出さない・覚えた 月も 書きかえない
+    assert r["same"] == [0, "2026-12"] and r["before"] == [1, "2026-12"]
+
+
+def test_evening_wash_is_skipped_while_the_engine_night_is_set_by_query():
+    r = page(r"""
+jst(17.5, 7);
+let b = boot('okazaki', { visits: V(1), search: '?night=1' }); b.draw(0); out.q1 = b.draw(16).length;
+b = boot('okazaki', { visits: V(1), search: '?night=0.5&x=1' }); b.draw(0); out.q05 = b.draw(16).length;
+b = boot('okazaki', { visits: V(1), search: '?night=' }); b.draw(0); out.empty = b.draw(16).length;        // 空：エンジンも 見ない
+b = boot('okazaki', { visits: V(1), search: '?sky=1' }); b.draw(0); out.other = b.draw(16).length;
+b = boot('okazaki', { visits: V(1) }); delete b.window.location; b.draw(0); out.noloc = b.draw(16).length;
+out.level = [[12, ''], [18.5, ''], [19, ''], [23.9, ''], [4.99, ''], [5.5, ''], [6, ''], [12, '1'], [21, '0.5']].map(([h, q]) => b.S.nightOf(h, q));
+""")
+    assert r["q1"] == 0 and r["q05"] == 0 and r["empty"] == 1 and r["other"] == 1 and r["noloc"] == 1
+    assert r["level"] == [0, 0.5, 1, 1, 1, 0.5, 0, 1, 0.5]            # エンジンの nightLevel と 同じ 決まり
+
+
+def test_snow_is_dimmer_during_the_engine_night_and_other_particles_are_not():
+    r = page(r"""
+const a = (h, m, o) => { jst(h, m); const b = boot('okazaki', Object.assign({ visits: V(1) }, o || {})); b.run(3000); b.draw(16); return [...new Set(b.pa())].concat([b.g.globalAlpha]); };
+out.noon = a(12, 1); out.night = a(21, 1); out.small = a(3, 2); out.dusk = a(18.5, 12); out.petalNight = a(21, 4); out.leafNight = a(21, 11);
+out.query = a(12, 1, { search: '?night=1' }); out.cap = boot('okazaki', {}).S.NIGHT_SNOW;
+""")
+    assert r["cap"] == 0.55
+    assert r["noon"] == [1, 1] and r["dusk"] == [1, 1]
+    assert r["night"] == [0.55, 1] and r["small"] == [0.55, 1] and r["query"] == [0.55, 1]   # こさ 0.55・かき おわったら もどす
+    assert r["petalNight"] == [1, 1] and r["leafNight"] == [1, 1]
+
+
+def test_particle_size_stays_6_to_8_css_px_on_non_integer_screens():
+    r = node(PURE + r"""
+const res = {};
+for (const dpr of [1, 1.25, 1.5, 2, 2.625, 3]) {
+  const sizes = [];
+  for (const kind of ['petal', 'leaf', 'snow']) for (const v of S.scale(S.VAR[kind], dpr)) {
+    const w = Math.max(...v.map(b => b[1] + b[3])), h = Math.max(...v.map(b => b[2] + b[4]));
+    sizes.push(w / dpr, h / dpr);
+    if (v.some(b => !Number.isInteger(b[1]) || !Number.isInteger(b[2]) || !Number.isInteger(b[3]) || !Number.isInteger(b[4]) || b[3] < 1 || b[4] < 1)) res.bad = dpr;
+  }
+  res[dpr] = [Math.min(...sizes), Math.max(...sizes)];
+}
+console.log(JSON.stringify(res));
+""")
+    assert "bad" not in r
+    for dpr in ("1", "1.25", "1.5", "2", "2.625", "3"):
+        lo, hi = r[dpr]
+        assert 5.5 <= lo and hi <= 8.5, (dpr, lo, hi)
 
 
 # ---- 前から 守って いる こと（直す 前の ファイル でも 通る）----

@@ -1036,3 +1036,9 @@
 - グルメの参考は[蒲郡市観光協会](https://www.gamagori.jp/spot/739)、[高浜市観光協会](https://kankou-takahama.gr.jp/kankouoll/eat/)、[幸田町](https://www.town.kota.lg.jp/soshiki/13/764.html)。
 - 集めたカードの詳細か「ファイル」から絵パズルを開始。4または9ピースで2枚を選んで交換し、ヒントで左上からの番号を表示する。完成した絵は難易度を問わず1枚につき1回だけ数える。ファイルに完成マークを付け、パスポートに枚数を表示。保存は端末内の `nsg_puzzle_v1:<市町ID>` に完成した絵のファイル名のみ。記録を消すときは旅の記録と一緒にそのまちの分を消す。
 - 確認は `python3 -m pytest -q tests/test_seven_towns.py` と、ローカルのサーバーで `node tools/playtest-seven.cjs http://127.0.0.1:18746/`。新しい名所への移動は `node tools/playtest-city-reach.js http://127.0.0.1:18746/ --city=gamagori,takahama,kota --dirs=N`。竹島は水族館から渡る。
+
+### 名所パズル（2026-12-13）
+- 西尾・岡崎・安城・碧南の上の帯で「名所パズル」を開く。迷路を止めずに4つの絵をタップで右に回す。カードの所持は不要で、各市6問。絵は各市の `photodots.json` から選んだもの。西尾・岡崎では軽量版を使用。
+- 盤を開いている間、その問題で初めて進んだマス3つごとに、まだ合っていない絵を1つ正しい向きにする。最後の1つは自分で回す。同じマスの往復、初期配置、離れた地点への移動は数えない。
+- 各市の `nsg_landmark_v1:<市のID>` に完成した絵と途中の1問を保存。別の問題に切り替えると途中の盤は新しくなる。カード取得・来訪・ポイント・アルバムの絵パズルの記録とは独立。
+- 確認は `python3 -m pytest -q tests/test_maze_landmark_puzzle.py` と、ローカルサーバーを立てて `node tools/playtest-landmark-puzzle.cjs http://127.0.0.1:18761/`。

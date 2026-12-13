@@ -1392,10 +1392,12 @@
     }
     window.addEventListener('resize', resizePop);
     window.addEventListener('landmark-layout', resizePop);
+    window.addEventListener('path-goal', resizePop);
     // 取った ときの 音（店主 2026-12-07「とった時の音もついか」）：上がる 3音（2枚 以上は 4音）。その場で 作る。音の 設定が オフ・画面が かくれて いる ときは 鳴らさない。時間・動きは 変えない
     let popAc = null;
     // 音を 切って いるか（西尾：nsg_bgm が 'false'。まちの 版：<id>-go:bgm が '0'）
-    const muted = () => { try { return ED.id ? LS.getItem(ED.id + '-go:bgm') === '0' : LS.getItem('nsg_bgm') === 'false'; } catch (e) { return false; } };
+    const muted = () => { if (window.NSG_SFX_OFF === true) return true;   /* まちの 版の 🔇：保存が 使えない 端末でも 切る */
+      try { return ED.id ? LS.getItem(ED.id + '-go:bgm') === '0' : LS.getItem('nsg_bgm') === 'false'; } catch (e) { return false; } };
     // 変身の 音（下から 上へ かけ上がる 音 ＋ きらっと 2音）。音を 切って いる・画面が かくれて いる ときは 鳴らさない
     function henshinSound() {
       try {
@@ -1461,7 +1463,26 @@
       const rice = rb ? { x: mr.left + (rb[0] + rb[2]) / 2 / k, y: mr.top + (rb[1] + rb[3]) / 2 / k } : P.tileToClient(P.roll.x - 0.5, P.roll.y - 0.5);
       const ge = document.getElementById(ED.id ? 'sheet' : 'guide'), gr = ge && !ge.hidden ? ge.getBoundingClientRect() : null;   // 下の 案内（出て いる とき は その 上 まで）
       const te = document.getElementById('toast'), tb = te ? te.getBoundingClientRect() : null;
-      let place = getPopPlace(vw, popTopFor(mr.top, tb ? tb.top : -1, tb ? tb.height : 0, vh), Math.min(mr.bottom - 64, gr && gr.height ? gr.top - 20 : Infinity), rice, n, rb ? Math.max(rb[2] - rb[0], rb[3] - rb[1]) / 2 / k + 14 : 0);
+      const topEdge = popTopFor(mr.top, tb ? tb.top : -1, tb ? tb.height : 0, vh);
+      const bottomEdge = Math.min(mr.bottom - 64, gr && gr.height ? gr.top - 20 : Infinity);
+      const gap = rb ? Math.max(rb[2] - rb[0], rb[3] - rb[1]) / 2 / k + 14 : 0;
+      let place = getPopPlace(vw, topEdge, bottomEdge, rice, n, gap);
+      // 次に押すピース・穴・宝箱を覆う場合、空いている反対側にカードを出す。
+      const puzzle = window.nsgMazePuzzle?.state();
+      if (puzzle?.target && !puzzle.hidden && puzzle.assist !== 'maze' && P.maze?.on()) {
+        const [cx, cy] = puzzle.target, K = P.maze.K;
+        const point = P.maze.near((cx+.5)*K, (cy+.5)*K);
+        if (point) {
+          const q = P.tileToClient(point.x-.5, point.y-.5);
+          const covers = b => q.x >= b.left-26 && q.x <= b.left+b.fanW+26 && q.y >= b.top-26 && q.y <= b.top+b.h+26;
+          if (covers(place)) {
+            const other = q.y > rice.y
+              ? getPopPlace(vw, topEdge, rice.y, rice, n, gap)
+              : getPopPlace(vw, rice.y, bottomEdge, rice, n, gap);
+            if (other.w >= 50 && !covers(other)) place = other;
+          }
+        }
+      }
       // 横向きは通知の下に残る高さが数pxになる。中央の米つぶと左右の操作を避け、横の空きに置く。
       const compact = vw > vh && place.w < 86;
       if (compact) {
@@ -1777,6 +1798,7 @@
           ctx.fillRect(x0 + pad, y0 + h - pad * 1.7, w - pad * 2, pad * 0.8);
           if (dim) ctx.globalAlpha = 1;
         }
+        window.nsgMazePuzzle?.overCards(ctx);
         drawRiceTop(P);
         drawShatter(P, T, kx, ky, r);
         drawHenshin(P);

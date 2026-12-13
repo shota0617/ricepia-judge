@@ -35,16 +35,35 @@
     let fitted=number(saved?.fitted,3), holding=fitted<3 && saved?.holding===true;
     let treasures=number(saved?.treasures,Number.MAX_SAFE_INTEGER);
     let last=null, target=null, decoy=null, gate=null, path=[], retry=0, hidden=true;
+    // 案内はこの場だけ。名所の行き先が変わったら通常の表示に戻す。
+    let choice='', destination=null;
+    const firstPair=()=>treasures===0 && fitted===0;
+    function assist() {
+      if(choice==='maze') return 'maze';
+      return path.length>1 && (choice==='puzzle' || gate || (firstPair() && holding)) ? 'puzzle' : '';
+    }
+    function hint(mode) {
+      choice=mode;
+      notice='';
+      update();
+    }
     const phase=()=>fitted===3?'chest':holding?'fit':'pick';
     const shape=()=> (treasures+fitted)%3;
     const persist=()=>save({fitted,holding,treasures});
-    function clear() { target=decoy=gate=null; path=[]; retry=0; }
+    function clear() {
+      if (choice!=='maze') choice='';
+      target=decoy=gate=null;
+      path=[];
+      retry=0;
+    }
     // 旅コイン等の吹き出しで前の目標が遅れて出ないよう、帯でその場の結果を返す。
     let notice='', until=0;
     function update() {
       const mark=symbols[shape()];
-      const title=fitted===3 ? (gate?'宝箱へ':'門を探そう') : holding ? mark+'の穴へ' : mark+'を拾う';
-      display(title, notice || fitted+' / 3　宝'+treasures);
+      let title=holding ? mark+'の穴へ' : mark+'を拾う';
+      if(fitted===3) title=gate?'宝箱へ':'門を探そう';
+      if(choice==='maze') title='旗をめざす';
+      display(title, notice || fitted+' / 3　宝'+treasures, notice || fitted+'/3 ヒント');
     }
     function place(here,guide,map,avoid,previous) {
       const options=[];
@@ -54,12 +73,12 @@
       const ahead=guide?.slice(1,5) || [];
       const score=n=>Math.abs(n.d-2)*2 + (String(n.p)===avoid ? 12:0) +
         (previous && same(pathTo(n)[1],previous) ? 3:0) +
-        (ahead.some(p=>same(p,n.p)) ? (holding ? 4 : -2) : 0);
+        (ahead.some(p=>same(p,n.p)) ? (holding && !firstPair() ? 4 : -2) : 0);
       options.sort((a,b)=>score(a)-score(b));
       const best=options[0];
       target=best.p;
       path=pathTo(best);
-      if (holding) {
+      if (holding && !firstPair()) {
         // 行き止まりでも正解を先に確保する。違う形を通り抜けても持ち物は減らない。
         const other=options.find(n=>distance(n.p,target)>=2 && n.d>=2 && String(n.p)!==avoid);
         decoy=other?.p || null;
@@ -82,6 +101,11 @@
     function tick(x,y,guide,map,now,getAvoid) {
       const here=[x,y];
       hidden=false;
+      const end=guide?.[guide.length-1];
+      if(end && !same(destination,end)) {
+        if(choice==='maze' && destination) hint('');
+        destination=end;
+      }
       if (notice && now>=until) { notice=''; update(); }
       if (same(last,here) && (target || now<retry)) return;
       const say=text=>{ notice=text; until=now+1600; };
@@ -106,6 +130,7 @@
         persist();
         clear();
       } else if (walked && same(decoy,here)) {
+        if(choice!=='maze') choice='puzzle';
         say('別の形だよ');
       }
       if (target) {
@@ -127,9 +152,9 @@
       update();
     }
     function state() {
-      return {phase:phase(),fitted,holding,treasures,shape:shape(),target,decoy,gate,path,hidden};
+      return {assist:assist(),phase:phase(),fitted,holding,treasures,shape:shape(),target,decoy,gate,path,hidden};
     }
-    return {tick,state,pause(){last=null;hidden=true;}};
+    return {tick,state,hint,pause(){last=null;hidden=true;}};
   }
   if (typeof module!=='undefined' && module.exports) { module.exports={create}; return; }
 
@@ -137,9 +162,11 @@
   const header=document.querySelector('header.bar');
   if (!header || !['nishio','okazaki','anjo','hekinan'].includes(city)) return;
   const key='nsg_path_puzzle_v1:'+city;
-  const info=document.createElement('div');
+  const info=document.createElement('button');
+  info.type='button';
   info.id='pathQuest';
-  info.setAttribute('role','status');
+  info.setAttribute('aria-haspopup','dialog');
+  info.setAttribute('aria-controls','pathHelp');
   info.innerHTML='<span></span><small></small>';
   header.insertBefore(info,header.querySelector('.home-btn, #howtoOpen'));
   function read() {
@@ -148,11 +175,50 @@
   function save(v) {
     try { localStorage.setItem(key,JSON.stringify(v)); } catch { /* この回は続けられる */ }
   }
-  function display(title,progress) {
+  function display(title,progress,small) {
     if (info.firstChild.textContent!==title) info.firstChild.textContent=title;
-    if (info.lastChild.textContent!==progress) info.lastChild.textContent=progress;
+    if (info.lastChild.textContent!==small) info.lastChild.textContent=small;
+    info.setAttribute('aria-label',title+'、'+progress+'。ヒントを開く');
   }
   let game=create(read(),save,display);
+  const help=document.createElement('dialog');
+  help.id='pathHelp';
+  help.hidden=true;
+  help.setAttribute('role','dialog');
+  help.setAttribute('aria-labelledby','pathHelpTitle');
+  help.innerHTML=`
+    <form method="dialog">
+      <h2 id="pathHelpTitle">どこへ行く？</h2>
+      <p>道をタップすると、そこまで進むよ。<br>パズルはあとまわしでも大丈夫。</p>
+      <button value="maze"><b>旗までの道</b><span>水色の線をたどろう</span></button>
+      <button value="puzzle"><b>パズルのヒント</b><span></span></button>
+      <p class="path-count"></p>
+      <button value="close">とじる</button>
+    </form>`;
+  document.body.appendChild(help);
+  const mazeBtn=help.querySelector('[value="maze"]');
+  const puzzleBtn=help.querySelector('[value="puzzle"]');
+  info.onclick=()=>{
+    const s=game.state();
+    const mark=symbols[s.shape];
+    const tip=s.gate ? '門を通って宝箱を取ろう' : s.holding ? mark+'と同じ形の穴へ。まちがえても大丈夫' : mark+'を拾って、同じ形の穴にはめよう';
+    mazeBtn.disabled=!window.nishioPixel?.maze.routePath()?.[1] || s.hidden;
+    puzzleBtn.disabled=!s.path[1] || s.hidden;
+    const waiting=s.fitted===3 ? '3つそろったよ。道を進んで門を探そう' : '迷路の道に出ると遊べるよ';
+    puzzleBtn.lastElementChild.textContent=puzzleBtn.disabled ? waiting : '金の点をたどって、'+tip;
+    help.querySelector('.path-count').textContent='3つで門が開くよ　'+s.fitted+'/3　宝箱 '+s.treasures+'個';
+    help.returnValue='';
+    help.hidden=false;
+    help.showModal();
+  };
+  help.onkeydown=e=>{
+    // 窓の中で矢印を押しても、後ろの迷路を動かさない。
+    if(e.key.startsWith('Arrow')) e.stopPropagation();
+  };
+  help.onclose=()=>{
+    help.hidden=true;
+    if(help.returnValue==='maze' || help.returnValue==='puzzle') game.hint(help.returnValue);
+  };
   window.addEventListener('storage',e=>{
     if(e.key===key || e.key===null) game=create(read(),save,display);
   });
@@ -168,7 +234,7 @@
     };
     const size=Math.max(16*dpr,Math.min(30*dpr,T*K*.69));
     ctx.save();
-    if (s.gate) {
+    if (s.assist==='puzzle') {
       ctx.lineJoin='round'; ctx.lineCap='round';
       ctx.beginPath();
       s.path.forEach((p,i)=>{const q=pos(p); if(i)ctx.lineTo(...q);else ctx.moveTo(...q);});
@@ -209,6 +275,11 @@
   const coinChest=()=>window.nsgAdventure?.state().target;
   window.nsgMazePuzzle={
     tick:(...args)=>game.tick(...args,coinChest),
+    guide(){
+      const s=game.state();
+      if(s.hidden) return null;
+      return s.assist==='puzzle' ? s.path : s.assist==='maze' ? 'maze' : null;
+    },
     hit(x,y){
       return hits.find(m=>Math.abs(x-m.x)<=m.w && Math.abs(y-m.y)<=m.h)?.p;
     },

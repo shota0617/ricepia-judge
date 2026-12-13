@@ -7442,7 +7442,8 @@ function tapDemoTick() {
   if (moved) { tapDemo.at = now; tapDemo.walked = now - tapDemo.walkT < 700; }
   if (moved) tapDemo.walkMoved = tapDemo.walked;
   if (moved) demoLead.tx = demoLead.ty = 0;
-  const path = mzRt.path;
+  const trail = typeof window !== 'undefined' && window.nsgMazePuzzle?.guide();
+  const path = Array.isArray(trail) ? trail : mzRt.path;
 
 
   const first = tiltBtnWanted() && !tiltG.asked;
@@ -8320,7 +8321,9 @@ function mzRouteChevAngle(dx, dy) { return typeof dx !== 'number' || typeof dy !
 function drawMzHint(ox, oy, T, now) {
   mzHelp.dots = 0;
   if (!mzRt.path) return;
-  if (now >= mzRt.showUntil && mzHelpOn()) {
+  const trail = typeof window !== 'undefined' && window.nsgMazePuzzle?.guide();
+  if (Array.isArray(trail)) return;
+  if (trail === 'maze' || (now >= mzRt.showUntil && mzHelpOn())) {
 
     const S = MZ_K * T, pts = mzRt.path.slice(0, 17).map(([cx, cy]) => [ox + cx * S + S / 2, oy + cy * S + S / 2]);
     if (pts.length < 2) return;
@@ -12047,8 +12050,10 @@ const DEMO_TAP_R = 24, DEMO_TAP_KEEP = 1500;
 function demoTapWalk(cx, cy) {
   if (worldMode || !G.demo || driving || !howtoEl.hidden || rp.x === null) return false;
   let l = tapDemo.last && performance.now() - tapDemo.last.at <= DEMO_TAP_KEEP ? tapDemo.last : null;
-  if (!l && !tapS.goal && mzRt.path && mzRt.path.length > 1) {
-    const sp = tapDemoSpot(mzRt.path, tiltBtnWanted() && !tiltG.asked);
+  const trail = typeof window !== 'undefined' && window.nsgMazePuzzle?.guide();
+  const path = Array.isArray(trail) ? trail : mzRt.path;
+  if (!l && !tapS.goal && path && path.length > 1) {
+    const sp = tapDemoSpot(path, tiltBtnWanted() && !tiltG.asked);
     if (sp) l = { x: sp.q.x, y: sp.q.y };
     if (sp && tiltBtnWanted() && !tiltG.asked) { const H = sp.big ? DEMO_HAND1 : DEMO_HAND; Object.assign(l, { hand: H.h + H.move + H.pad, hw: H.w, dn: !!sp.up }); }
   }

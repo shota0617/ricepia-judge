@@ -33,11 +33,35 @@ async function run(browser,city) {
         return r.width>0 && r.left>=0 && r.right<=innerWidth && r.bottom<=bar.getBoundingClientRect().bottom+1 &&
           [...bar.querySelectorAll('a,button')].every(b=>{
             const q=b.getBoundingClientRect();
-            return !q.width || q.left>=r.right-1 || q.right<=r.left+1;
+            return b.id==='pathQuest' || !q.width || q.left>=r.right-1 || q.right<=r.left+1;
           });
       });
       assert.ok(fits,city+' '+width);
+      await p.locator('#pathQuest').tap();
+      await p.locator('#pathHelp').waitFor();
+      const valid=await p.evaluate(()=>[...document.querySelectorAll('#pathHelp button')].every(b=>{
+        const q=b.getBoundingClientRect();
+        return q.height>=44 && q.top>=0 && q.bottom<=innerHeight && q.left>=0 && q.right<=innerWidth &&
+          b.contains(document.elementFromPoint(q.x+q.width/2,q.y+q.height/2));
+      }));
+      await shot('help-'+width);
+      assert.ok(valid,city+' hint layout '+width);
+      const mode=width===320 ? 'maze' : width===390 ? 'puzzle' : 'close';
+      await p.locator('#pathHelp [value="'+mode+'"]').tap();
+      await p.waitForFunction(()=>!nsgMazePuzzle.state().hidden && document.querySelector('#pathHelp').hidden);
+      const guide=await state();
+      await p.waitForFunction(mode=>mode==='puzzle' ?
+        nishioPixel.maze.help().dots===0 : nishioPixel.maze.help().dots>0,mode);
+      assert.equal(guide.assist,mode==='puzzle'?'puzzle':'maze');
+      assert.equal(guide.fitted,0);
+      assert.equal(guide.holding,false);
     }
+    await p.locator('#pathQuest').focus();
+    await p.keyboard.press('Enter');
+    await p.locator('#pathHelp').waitFor();
+    await p.keyboard.press('Escape');
+    await p.waitForFunction(()=>document.querySelector('#pathHelp').hidden && !nsgMazePuzzle.state().hidden);
+    assert.equal((await state()).assist,'puzzle');
     const first=await state();
     assert.equal(first.phase,'pick');
     const point=await p.evaluate(()=>{
@@ -70,6 +94,10 @@ async function play(p,state,shot,city) {
   for(let step=0;step<75;step++) {
     const s=await state();
     if(s.treasures) break;
+    if (s.holding && !s.fitted) {
+      assert.equal(s.decoy,null);
+      assert.equal(s.assist,'puzzle');
+    }
     assert.ok(s.target,city+' '+JSON.stringify(s));
     if (!visited.has(s.phase)) {
       await shot(s.phase);

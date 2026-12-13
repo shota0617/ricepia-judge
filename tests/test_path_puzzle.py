@@ -111,3 +111,46 @@ now+=1100;
 assert.equal(at(0,0).phase,'chest');
 assert.equal(follow().treasures,1);
 """)
+
+def test_first_pair_and_guidance():
+    run_js("""
+const route=[[0,0],[1,0],[2,0],[3,0]];
+let s=at(0,0,route);
+assert.deepEqual(s.target,[2,0]);
+s=follow();
+assert.equal(s.decoy,null);
+assert.equal(s.assist,'puzzle');
+assert.ok(s.path.length<=3);
+s=follow();
+assert.equal(s.fitted,1);
+assert.equal(s.assist,'');
+s=follow();
+assert.ok(s.decoy);
+assert.equal(s.assist,'');
+const [x,y]=s.decoy;
+const near=[x-Math.sign(x),y-(x?0:Math.sign(y))];
+at(...near);
+s=at(x,y);
+assert.equal(s.assist,'puzzle');
+assert.equal(s.holding,true);
+assert.equal(s.fitted,1);
+assert.equal(follow().fitted,2);
+""")
+
+
+def test_choose_guide_without_collecting():
+    run_js("""
+const route=[[0,0],[1,0],[2,0],[3,0]];
+at(0,0,route);
+game.hint('maze');
+assert.equal(at(0,0,route).assist,'maze');
+game.hint('puzzle');
+assert.equal(at(0,0,route).assist,'puzzle');
+game.pause();
+assert.equal(game.state().hidden,true);
+assert.equal(at(0,0,route).assist,'puzzle');
+assert.equal(saves.length,0);
+game.hint('maze');
+assert.equal(at(0,0,[[0,0],[0,1]]).assist,'');
+assert.equal(saves.length,0);
+""")

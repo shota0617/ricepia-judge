@@ -7282,20 +7282,26 @@ const DEMO_SLOP = [[0, 0], [0, 1], [1, 0], [-1, 0], [0, -1]], DEMO_SLOP_PX = 18,
 
 
 const DEMO_FAR_MAX = 8;
+const DEMO_FAR_EDS = new Set(['anjo', 'hekinan', 'okazaki']);
+const demoFarEd = () => typeof window !== 'undefined' && DEMO_FAR_EDS.has(window.NSG_EDITION && window.NSG_EDITION.id);
 function demoFarPath(path) {
   if (typeof cityEd !== 'function' || !cityEd() || !path) return null;
+  if (!demoFarEd()) return null;
   const last = path.length - 1, g = G.guide, v = G.state && G.state.visits;
   if (last <= DEMO_AHEAD || !g || g.kind === 'npc' || !v || Object.keys(v).length) return null;
   const R = ((G.reachOf ? G.reachOf(g) : 40) || 40) + MZ_K * TILE_M * Math.SQRT2 - TILE_M;
   let i = 1;
   while (i < last && i <= DEMO_FAR_MAX && G.dist(toLatLng(path[i][0] * MZ_K + MZ_K / 2, path[i][1] * MZ_K + MZ_K / 2), g) > R) i++;
   if (i <= DEMO_AHEAD || i > DEMO_FAR_MAX) return null;
+  if (G.dist(toLatLng(path[i][0] * MZ_K + MZ_K / 2, path[i][1] * MZ_K + MZ_K / 2), g) > R) return null;
   return [path[0], path[Math.min(i + 2, last)], path[Math.min(i + 1, last)], path[i]];
 }
 
 function demoFarPick(path, first) {
   const fp = demoFarPath(path);
-  return fp && tapDemoSpot(fp, first) ? fp : path;
+  if (!fp || first === 'big') return path;
+  const sp = tapDemoSpot(fp, first);
+  return sp && sp.hand && !sp.goal ? fp : path;
 }
 function tapDemoWalks(q, slop, spots) {
   if (q.x < 24 || q.x > window.innerWidth - 24) return false;

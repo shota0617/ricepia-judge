@@ -266,6 +266,7 @@ const tapDemoLayout = (q, first, rc, box, upOk) => (q.x > EDGE ? null : { up: fa
 const tapDemoWalks = q => !WIN.has(cellOf(q));
 const tapDemoGoalSpot = () => null;
 const cityEd = () => CITY_EDS.has(ED);
+const demoFarEd = () => ['anjo', 'hekinan', 'okazaki'].includes(ED);
 """
 
 
@@ -282,6 +283,7 @@ const out = {};
 // 道すじ 10マス。行き先の マス g ごと：着く マスは g - 2（岡崎：8マスの 道すじの 5マスめ で 着く）
 out.cells = [4, 5, 6, 7, 8, 9, 10, 11, 12].map(g => goal(g, 10));
 out.short = [3, 4, 6].map(n => goal(n + 2, n));                           // 道すじが 着く マスで おわる とき
+out.unreached = [5, 6, 8].map(n => goal(30, n));                           // 行き先に とどかない 道すじ（形合わせの ピースへの 道すじ など）
 out.later = goal(7, 10, false);                                           // 2回めから の 手本も、まだ どこにも 着いて いなければ 同じ
 GOAL = 7; out.big = (tapDemoSpot(mk(10), true) || {}).big === true;       // 最初の 大きい 形の まま
 VISITS = { a: { t: 1 } }; out.visited = at(10); VISITS = {};              // 1か所 でも 着いた 人：3マス先
@@ -300,7 +302,8 @@ console.log(JSON.stringify(out));
     assert r["short"] == [3, 4, 6], r["short"]
     assert r["later"] == 5 and r["big"] is True
     assert r["visited"] == 3
-    assert r["towns"] == [5, 5, 5, 5, 5]
+    assert r["towns"] == [5, 5, 3, 3, 3]                           # 蒲郡・高浜・幸田は これまでどおり（遊んで 確かめて いない。レビュー 2026-12-13）
+    assert r["unreached"] == [3, 3, 3]                            # 道すじが 着かずに 終わる：着かない マスは 指さない
     assert r["nishio"] == [3, 3, 3]                               # 西尾は 変えない
     assert r["npc"] == 3 and r["none"] == 3 and r["nostate"] == 3
     assert r["offscreen"] == 3                                    # 置けない ときは これまでどおり（手本が 出ない 場面を ふやさない）
@@ -319,14 +322,15 @@ def test_demo_far_only_adds_lines_beside_the_old_ones():
         assert body.count("return ") == 4                                                       # 返す 所は ふやさない（tests/test_maze_loop4_198.py が 見て いる）
 
 
-# ---- 見た目（1行に おさめる）----
+# ---- 見た目（札は 1行・案内の 文は 切らない）----
 @pytest.mark.parametrize("css", ["nishio-go/style.css", "nishio-go/min/style.css"])
 def test_progress_stays_on_one_line(css):
     src = (ROOT / css).read_text(encoding="utf-8")
     m = re.search(r"#walkStatus\.has3\{([^}]*)\}", src)
     assert m, css
     rule = m.group(1)
-    assert "white-space:nowrap" in rule and "overflow:hidden" in rule and "text-overflow:ellipsis" in rule and "position:relative" in rule
+    assert "position:relative" in rule
+    assert "ellipsis" not in rule and "nowrap" not in rule       # 案内の 文は … で 切らない（長い ときは 2行に 折れる。レビュー 2026-12-13）
     pad = int(re.search(r"padding-right:(\d+)px", rule).group(1))
     b = re.search(r"\.walk-first3\{([^}]*)\}", src).group(1)
     assert "position:absolute" in b and "right:0" in b and "white-space:nowrap" in b

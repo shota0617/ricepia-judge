@@ -7282,20 +7282,26 @@ const DEMO_SLOP = [[0, 0], [0, 1], [1, 0], [-1, 0], [0, -1]], DEMO_SLOP_PX = 18,
 // どれも 着く マス。手前の マスは 指さない：着かずに 止まる）。ほかは null（西尾・2つめ から・遠い 行き先・人の 行き先は これまでどおり）。
 // 着いた あつかいの 近さ：各版の game.js は reach ＋ マス 1つの 対角（34m）。ここでは 1タイル（8m）内がわで 見る（手前で 止まらない ように）。道すじの おわり まで 歩かせない（行きすぎて つぎの 行き先から 遠ざかる）
 const DEMO_FAR_MAX = 8;
+const DEMO_FAR_EDS = new Set(['anjo', 'hekinan', 'okazaki']);
+const demoFarEd = () => typeof window !== 'undefined' && DEMO_FAR_EDS.has(window.NSG_EDITION && window.NSG_EDITION.id);
 function demoFarPath(path) {
   if (typeof cityEd !== 'function' || !cityEd() || !path) return null;
+  if (!demoFarEd()) return null;   // 岡崎・安城・碧南 だけ（蒲郡・高浜・幸田は 遊んで 確かめて いない ので これまでどおり）
   const last = path.length - 1, g = G.guide, v = G.state && G.state.visits;
   if (last <= DEMO_AHEAD || !g || g.kind === 'npc' || !v || Object.keys(v).length) return null;
   const R = ((G.reachOf ? G.reachOf(g) : 40) || 40) + MZ_K * TILE_M * Math.SQRT2 - TILE_M;
   let i = 1;
   while (i < last && i <= DEMO_FAR_MAX && G.dist(toLatLng(path[i][0] * MZ_K + MZ_K / 2, path[i][1] * MZ_K + MZ_K / 2), g) > R) i++;
   if (i <= DEMO_AHEAD || i > DEMO_FAR_MAX) return null;
+  if (G.dist(toLatLng(path[i][0] * MZ_K + MZ_K / 2, path[i][1] * MZ_K + MZ_K / 2), g) > R) return null;   // 道すじが 着かずに 終わる（形合わせの ピースへの 道すじ など）：着かない マスは 指さない
   return [path[0], path[Math.min(i + 2, last)], path[Math.min(i + 1, last)], path[i]];
 }
 // その 短い 道すじで 手本を 置ける とき だけ 使う（置けなければ もとの 道すじ）。短い 道すじは 3マス なので、中で 呼ぶ tapDemoSpot は もう 見立てない（くり返さない）
 function demoFarPick(path, first) {
   const fp = demoFarPath(path);
-  return fp && tapDemoSpot(fp, first) ? fp : path;
+  if (!fp || first === 'big') return path;   // 大きい 形の ためしでは 見立て直さない
+  const sp = tapDemoSpot(fp, first);
+  return sp && sp.hand && !sp.goal ? fp : path;   // 手の 絵が 歩ける 所に 置ける とき だけ（質の 落ちる 置き場 なら もとの 3マス先）
 }
 function tapDemoWalks(q, slop, spots) {   // 画面の この 点を タップすると 歩きだすか（窓が 開かない・地図に とどく）。人の 指は ずれるので、まわり slop px の 4点も 同じ こと
   if (q.x < 24 || q.x > window.innerWidth - 24) return false;

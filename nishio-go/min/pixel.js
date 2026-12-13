@@ -3725,6 +3725,7 @@ function openNpc(n, tapped) {
 const SIGHT = 4, SIGHT_WAIT = 650, SIGHT_STEP = 150;
 const sight = { n: null, t: 0, from: null, to: null, len: 0, opened: false, seen: new Set() };
 function sightCheck() {
+  if (mazeOn()) return false;
   if (sightBusy() || driving || worldMode || !$('pxInfo').hidden || (!G.demo && !G.me) || document.body.classList.contains('jump-open') || medashiShown()) return false;
   const t = targetTile(), hx = Math.floor(t.x), hy = Math.floor(t.y);
   for (const n of G.npcs || []) {
@@ -5770,7 +5771,12 @@ function frame(now) {
   last = tgt;
   if (G.demo && rollOn && !driving) {
     if (howtoEl.hidden && performance.now() >= mzHitStop) for (let rem = dt; rem > 1e-4;) { const h = Math.min(rem, 1 / 120); rollStep(h); rem -= h; if (rp.x !== null && mazeOn()) mzMvStep(mzMv, Math.floor(rp.x / MZ_K), Math.floor(rp.y / MZ_K), performance.now()); }
-    if (mazeOn()) { mzSpotUpdate(now); mzSnap(now); mzRoute(now); mzHintTick(now); mzTrailTick(); mzDeadTick(); mzGrainTick(); mzDotTick(); mzPebTick(); mzMichikusa(now); mzClock(now); mzCrowTick(now); mzSpringTick(now); mzArriveTick(now); mzFruitTick(now); mzPieceTick(now); mzViewTick(now); mzCacheTick(now); mzQuestTick(now); mzDinoTick(now); mzChaseTick(now); mzEnergyTick(now); mzMiniTick(); mzTorchTick(now); mzBrigadeTick(now); mzPurifyTick(now); mzRescueTick(now); mzCubeTick(now); mzTileTick(); } else if (mzFruit.sx >= 0) mzFruitReset(); if (!mazeOn() && mzPiece.sx >= 0) mzPieceReset(); if (!mazeOn() && mzView.sx >= 0) mzViewReset();
+
+    if (mazeOn()) {
+      mzSpotUpdate(now); mzSnap(now); mzRoute(now); mzHintTick(now); mzTrailTick(); mzDeadTick();
+      mzGrainTick(); mzDotTick(); mzPebTick(); mzMichikusa(now); mzClock(now); mzCrowTick(now); mzArriveTick(now);
+      mzMiniTick(); mzTileTick();
+    }
     if (mazeOn() && howtoEl.hidden) window.nsgAdventure?.step(rp.x, rp.y, MZ_K, mzRt.path, floatText);
   if (!mazeOn() && mzCache.sx >= 0) mzCacheReset();
   }
@@ -5825,7 +5831,7 @@ function frame(now) {
   if (rolling && !rollLineT0) rollLineT0 = now;
   { const RT = window.nishioRollTrail; if (RT && rolling) { if (!fpsMeter.slow) { rollPath.list = RT.push(rollPath.list, hp.x, hp.y, now); rollPath.list = RT.alive(rollPath.list, now); } if (RT.bloomPush && RT.bloomAlive) { rollBloom.list = RT.bloomPush(rollBloom.list, hp.x, hp.y, now); rollBloom.list = RT.bloomAlive(rollBloom.list, now); } } }
 
-  if (now - lastEnsure > 500) { lastEnsure = now; ensureVisible(w, h, T); snapDemoStart(); updateChests(); checkCar(); sightCheck(); updateCover(); loadTowns(); updateHere(); updateHarvestBtn(); updateDankyuBtn(); updateHiryoBtn(); }
+  if (now - lastEnsure > 500) { lastEnsure = now; ensureVisible(w, h, T); snapDemoStart(); updateChests(); checkCar(); sightCheck(); updateCover(); loadTowns(); updateHere(); }
 
   const f = Math.floor(now / 450) % 2;
   ctx.imageSmoothingEnabled = false;
@@ -5839,7 +5845,28 @@ function frame(now) {
   drawWaterCorners(tx0, ty0, tx1, ty1, ox, oy, T, f);
   if (!gbOn) drawContours(tx0, ty0, tx1, ty1, ox, oy, T);
   rpVOn();
-  if (mazeOn()) { drawMzFogTint(tx0, ty0, tx1, ty1, ox, oy, T); drawMzPebs(tx0, ty0, tx1, ty1, ox, oy, T, now); drawMzTiles(tx0, ty0, tx1, ty1, ox, oy, T, now); drawMzTerritory(tx0, ty0, tx1, ty1, ox, oy, T); drawMzTrail(tx0, ty0, tx1, ty1, ox, oy, T, now); drawMaze(tx0, ty0, tx1, ty1, ox, oy, T); drawRollPath(ox, oy, T, now); drawRollBloom(ox, oy, T, now); drawRollLine(ox, oy, T, now); drawMzGates(tx0, ty0, tx1, ty1, ox, oy, T, now); drawMzHalf(ox, oy, T, now); drawMzPads(tx0, ty0, tx1, ty1, ox, oy, T, now); drawMzGrains(tx0, ty0, tx1, ty1, ox, oy, T, now); drawMzFruit(ox, oy, T, now); drawMzPiece(ox, oy, T, now); drawMzView(ox, oy, T, now); drawMzCache(ox, oy, T, now); drawMzQuest(ox, oy, T, now); drawMzDino(ox, oy, T, now); drawMzDinoSonar(ox, oy, T, now); if (mzHelpOn()) drawMzDeadEnds(tx0, ty0, tx1, ty1, ox, oy, T); else mzHelp.dead = 0; drawMzHint(ox, oy, T, now); drawMzDots(tx0, ty0, tx1, ty1, ox, oy, T, now); drawMzCrows(ox, oy, T, now); drawMzSpring(ox, oy, T, now); drawMzCritters(tx0, ty0, tx1, ty1, ox, oy, T, now); drawMzTorch(ox, oy, T, now); drawMzBrigade(ox, oy, T, now); drawMzPurify(ox, oy, T, now); drawMzRescue(ox, oy, T, now); drawMzCube(ox, oy, T, now); drawMzFogVeil(tx0, ty0, tx1, ty1, ox, oy, T, now); drawMzTorchLight(ox, oy, T, now); drawMzSightRing(ox, oy, T, now); drawMzPulse(ox, oy, T, now); drawMzCacheGlow(ox, oy, T, now); drawMzGlide(ox, oy, T, now); drawMzChase(ox, oy, T, now); drawMzEnergyRing(ox, oy, T, now); drawMzEnergyAura(ox, oy, T, now); drawMzEnergyStars(ox, oy, T, now); drawMzTorchFlame(ox, oy, T, now); drawMzBrigadeMates(ox, oy, T, now); drawMzQuestCarry(ox, oy, T, now); drawMzPurifyPetals(ox, oy, T, now); drawMzRescueMate(ox, oy, T, now); drawMzRescueRing(ox, oy, T, now); drawMzCubeBig(ox, oy, T, now); }
+  if (mazeOn()) {
+    drawMzFogTint(tx0, ty0, tx1, ty1, ox, oy, T);
+    drawMzPebs(tx0, ty0, tx1, ty1, ox, oy, T, now);
+    drawMzTiles(tx0, ty0, tx1, ty1, ox, oy, T, now);
+    drawMzTerritory(tx0, ty0, tx1, ty1, ox, oy, T);
+    drawMzTrail(tx0, ty0, tx1, ty1, ox, oy, T, now);
+    drawMaze(tx0, ty0, tx1, ty1, ox, oy, T);
+    drawRollPath(ox, oy, T, now);
+    drawRollBloom(ox, oy, T, now);
+    drawRollLine(ox, oy, T, now);
+    drawMzGates(tx0, ty0, tx1, ty1, ox, oy, T, now);
+    drawMzHalf(ox, oy, T, now);
+    drawMzPads(tx0, ty0, tx1, ty1, ox, oy, T, now);
+    drawMzGrains(tx0, ty0, tx1, ty1, ox, oy, T, now);
+    if (mzHelpOn()) drawMzDeadEnds(tx0, ty0, tx1, ty1, ox, oy, T); else mzHelp.dead = 0;
+    drawMzHint(ox, oy, T, now);
+    drawMzDots(tx0, ty0, tx1, ty1, ox, oy, T, now);
+    drawMzCrows(ox, oy, T, now);
+    drawMzCritters(tx0, ty0, tx1, ty1, ox, oy, T, now);
+    drawMzFogVeil(tx0, ty0, tx1, ty1, ox, oy, T, now);
+    drawMzSightRing(ox, oy, T, now);
+  }
   if (mazeOn() && !rec) window.nsgAdventure?.draw(ctx, ox, oy, T, MZ_K, mzOn, rp.x, rp.y, nakama.n ? {} : critterSprites, calmMotion, now);
   rpVOff();
   if (!mazeOn()) drawRollPath(ox, oy, T, now); if (!mazeOn()) drawRollBloom(ox, oy, T, now); if (!mazeOn()) drawRollLine(ox, oy, T, now);
@@ -6261,7 +6288,7 @@ function frame(now) {
   if (mzFx.length || mzBanner.t0) drawMzFx(w, cy, Math.max(T, Math.round(16 * dpr)), now, Math.round(16 * dpr));
   if (mazeOn() && gt && (mzNext.want || mzNext.t0)) drawMzNext(w, cy, Math.round(16 * dpr), now);
   if (typeof cityEd === 'function' && cityEd() && mazeOn()) drawCityDetour(ox, oy, T, w, vh, dpr);
-  if (mazeOn() && gt) { drawMzGoal(gt, ox, oy, T, w, vh, cy, dpr, now); drawMzClock(w, dpr, now); drawMzShelf(w, dpr, now); drawMzViewPanorama(w, dpr, now); drawMzEnergyBar(w, dpr, now); drawMzCubeShelf(w, dpr, now); mzToastDodge(now); }
+  if (mazeOn() && gt) { drawMzGoal(gt, ox, oy, T, w, vh, cy, dpr, now); drawMzClock(w, dpr, now); mzToastDodge(now); }
   else if (gt || (aim && !G.selected)) {
     const p = toTile(aim.lat, aim.lng);
     const ex = ox + p.x * T, ey = oy + p.y * T;
@@ -6966,15 +6993,13 @@ function setWorld(on) {
   try { localStorage.setItem('nsg_world_on', on ? '1' : '0'); } catch (e) {  }
   firstWalkBtns();
   updatePad();
-  updateHarvestBtn();
-  updateDankyuBtn();
 }
 $('pxWorld').addEventListener('click', () => setWorld(!worldMode));
 function firstWalkBtns() {
   const fw = firstWalk();
 
 
-  for (const id of ['pxWorld', 'pxMeiro']) { const b = $(id); if (b) b.hidden = fw && !(id === 'pxWorld' && worldMode); }
+  for (const id of ['pxWorld']) { const b = $(id); if (b) b.hidden = fw && !(id === 'pxWorld' && worldMode); }
 }
 firstWalkBtns();
 
@@ -7278,6 +7303,32 @@ const DEMO_FIRST_WALK_MS = 300;
 
 const DEMO_MOVE = 0.05;
 const DEMO_SLOP = [[0, 0], [0, 1], [1, 0], [-1, 0], [0, -1]], DEMO_SLOP_PX = 18, DEMO_NEAR_PX = 40, DEMO_CELLS = [0, -1, 1, -2, 2, 3, 4], DEMO_TILES = [[1, 1], [1, 0], [0, 1], [2, 1], [1, 2], [0, 0], [2, 0], [0, 2], [2, 2]];
+
+
+
+
+const DEMO_FAR_MAX = 8;
+const DEMO_FAR_EDS = new Set(['anjo', 'hekinan', 'okazaki']);
+const demoFarEd = () => typeof window !== 'undefined' && DEMO_FAR_EDS.has(window.NSG_EDITION && window.NSG_EDITION.id);
+function demoFarPath(path) {
+  if (typeof cityEd !== 'function' || !cityEd() || !path) return null;
+  if (!demoFarEd()) return null;
+  const last = path.length - 1, g = G.guide, v = G.state && G.state.visits;
+  if (last <= DEMO_AHEAD || !g || g.kind === 'npc' || !v || Object.keys(v).length) return null;
+  const R = ((G.reachOf ? G.reachOf(g) : 40) || 40) + MZ_K * TILE_M * Math.SQRT2 - TILE_M;
+  let i = 1;
+  while (i < last && i <= DEMO_FAR_MAX && G.dist(toLatLng(path[i][0] * MZ_K + MZ_K / 2, path[i][1] * MZ_K + MZ_K / 2), g) > R) i++;
+  if (i <= DEMO_AHEAD || i > DEMO_FAR_MAX) return null;
+  if (G.dist(toLatLng(path[i][0] * MZ_K + MZ_K / 2, path[i][1] * MZ_K + MZ_K / 2), g) > R) return null;
+  return [path[0], path[Math.min(i + 2, last)], path[Math.min(i + 1, last)], path[i]];
+}
+
+function demoFarPick(path, first) {
+  const fp = demoFarPath(path);
+  if (!fp || first === 'big') return path;
+  const sp = tapDemoSpot(fp, first);
+  return sp && sp.hand && !sp.goal ? fp : path;
+}
 function tapDemoWalks(q, slop, spots) {
   if (q.x < 24 || q.x > window.innerWidth - 24) return false;
   const r = cv.getBoundingClientRect(), dpr = cv.width / r.width, a = mzMap.arrow;
@@ -7367,6 +7418,10 @@ function tapDemoGoalSpot(slop, first, rc, box, near) {
 }
 function tapDemoSpot(path, first) {
 
+
+
+  if (typeof demoFarPick === 'function') path = demoFarPick(path, first);
+
   if (first === true) { const sp = tapDemoSpot(path, 'big'); if (sp && sp.hand) return { ...sp, big: true }; }
   const last = path.length - 1, base = Math.min(DEMO_AHEAD, last), rc = tileClient(rp.x - 0.5, rp.y - 0.5);
   const c = camTile(), near = G.spots.filter(s => (p => Math.abs(p.x - c.x) < 30 && Math.abs(p.y - c.y) < 40)(toTile(s.lat, s.lng)));
@@ -7423,7 +7478,19 @@ function tapDemoFresh() {
   if (Math.hypot(rp.x - tapDemo.home.x, rp.y - tapDemo.home.y) > DEMO_MOVE || Math.hypot(rp.vx, rp.vy) >= DEMO_FRESH_V) tapDemo.fresh = false;
   return tapDemo.fresh;
 }
-function tapDemoTouch() {
+
+function demoLabelAt(el, x, y) {
+  if (!el.classList.contains('first')) return false;
+  const r = el.getBoundingClientRect(), label = el.classList.contains('big') ? DEMO_LAB1 : DEMO_LAB;
+  const left = tapDemo.side === 'lr' ? r.right + label.gap : tapDemo.side === 'll' ? r.left - label.gap - label.w : (r.left + r.right - label.w) / 2;
+  const top = tapDemo.up ? r.bottom - label.top - label.h : r.top + (tapDemo.side ? label.top : label.below);
+  return x >= left && x <= left + label.w && y >= top && y <= top + label.h;
+}
+function tapDemoTouch(e) {
+  if (tapDemo.last) delete tapDemo.last.label;
+  if (e && e.target === cv && tapDemo.sp && !tapDemo.el.hidden && demoLabelAt(tapDemo.el, e.clientX, e.clientY)) {
+    tapDemo.sp.label = [e.clientX, e.clientY];
+  }
   tapDemo.walkMoved = false;
   tapDemo.fresh = false;
   tapDemo.at = performance.now();
@@ -7523,6 +7590,11 @@ function tapDemoTick() {
   if (edRead && !tapDemo.ph.hidden) tapDemo.ph.hidden = true;
 }
 document.addEventListener('pointerdown', tapDemoTouch, { capture: true, passive: true });
+function forgetDemoTap() { tapDemo.last = null; }
+document.addEventListener('pointercancel', forgetDemoTap, true);
+document.addEventListener('visibilitychange', forgetDemoTap);
+window.addEventListener('blur', forgetDemoTap);
+window.addEventListener('resize', forgetDemoTap);
 window.addEventListener('keydown', tapDemoTouch, { passive: true });
 setInterval(tapDemoTick, 250);
 function tileClient(tx, ty) {
@@ -8024,7 +8096,12 @@ function mzArriveTick(now) {
   for (const c of cands) {
     if (!c || !c[0] || !c[1]) continue;
     const key = 's:' + c[0] + ':' + c[1];
-    if (mzArrive.done !== key && G.checkinSpot(c[0])) { mzArrive.done = key; return; }
+    if (mzArrive.done !== key && G.checkinSpot(c[0])) {
+      mzArrive.done = key;
+
+      if (typeof window !== 'undefined') window.nsgMazePuzzle?.arrive?.();
+      return;
+    }
   }
   const g = G.guide;
 
@@ -10704,7 +10781,7 @@ function mzHudRects(now) {
   mzHud.t = now;
   const c = cv.getBoundingClientRect(), k = c.width ? cv.width / c.width : 1;
   const box = e => { const b = e.getBoundingClientRect(); return [(b.left - c.left) * k, (b.top - c.top) * k, (b.right - c.left) * k, (b.bottom - c.top) * k]; }, shown = e => e && !e.hidden && e.getClientRects().length;
-  mzHud.r = ['.px-zoom', '#pxMeiro', '#koyomi'].map(q => document.querySelector(q)).filter(shown).map(box).filter(r => r[2] > r[0] && r[3] > r[1]);
+  mzHud.r = ['.px-zoom', '#koyomi'].map(q => document.querySelector(q)).filter(shown).map(box).filter(r => r[2] > r[0] && r[3] > r[1]);
   const gd = $('guide'), gr = shown(gd) ? box(gd) : null;
   mzHud.g = gr && gr[2] > gr[0] && gr[3] > gr[1] ? gr : null;
   return mzHud.r;
@@ -11476,50 +11553,13 @@ function checkCar() {
   if (c !== C.X && !CAR_OK.has(c)) setDriving(false, '🚶 道の外へ移動したので、車を降りました');
 }
 if ($('pxCar')) $('pxCar').addEventListener('click', toggleCar);
-
 const PADDY_CODES = new Set([C.U, C.F]);
+
 function onPaddy() {
   if (worldMode || driving || (!G.me && !G.demo)) return false;
   const t = targetTile(), x = Math.floor(t.x), y = Math.floor(t.y);
   return [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => PADDY_CODES.has(codeAt(x + dx, y + dy)));
 }
-function updateHarvestBtn() { const b = $('pxHarvest'), on = onPaddy(); if (b && b.hidden === on) b.hidden = !on; }
-$('pxHarvest').addEventListener('click', () => { if (window.NISHIO_HARVEST && onPaddy()) NISHIO_HARVEST.open(); });
-
-
-
-
-
-const HILLY = new Set([C.M, C.K]);
-const isSteep = r => { const sh = (r >> 5) & 7; return sh === 0 || sh === 4; };
-function steepAt(x, y) {
-  const r = rawAt(x, y), c = r & 31;
-  if (!isSteep(r) || HILLY.has(c) || c === C.A) return false;
-  let hills = 0, steep = 0;
-  for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
-    const v = rawAt(x + dx, y + dy);
-    if (HILLY.has(v & 31) && ++hills >= 8) return false;
-    if (isSteep(v) && ++steep >= 25) return false;
-  }
-  return true;
-}
-function onSlope() {
-  if (worldMode || driving || (!G.me && !G.demo)) return false;
-  const t = targetTile(), x = Math.floor(t.x), y = Math.floor(t.y);
-  return [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => steepAt(x + dx, y + dy));
-}
-function updateDankyuBtn() { const b = $('pxDankyu'), on = onSlope(); if (b && b.hidden === on) b.hidden = !on; }
-$('pxDankyu').addEventListener('click', () => { if (window.NISHIO_DANKYU && onSlope()) NISHIO_DANKYU.open(); });
-
-const HILL_CODES = new Set([C.K, C.M]);
-function onHill() {
-  if (worldMode || driving || (!G.me && !G.demo)) return false;
-  const t = targetTile(), x = Math.floor(t.x), y = Math.floor(t.y);
-  return [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => HILL_CODES.has(codeAt(x + dx, y + dy)));
-}
-function updateHiryoBtn() { const b = $('pxHiryo'), on = onHill(); if (b && b.hidden === on) b.hidden = !on; }
-$('pxHiryo').addEventListener('click', () => { if (window.NISHIO_HIRYO && onHill()) NISHIO_HIRYO.open(); });
-
 
 function exitDist(x, y) {
   if (!BLOCK.has(codeAt(x, y))) return 0;
@@ -11727,6 +11767,8 @@ function fieldHit(x, y, spots = G.spots) {
     const half = bigSpotSize(s, spriteOf(s), T, null) / 2 + 4 * dpr, d = Math.hypot(x - sx, y - sy);
     if (Math.abs(x - sx) <= half && Math.abs(y - sy) <= half && d < best) { hit = s; best = d; }
   }
+
+  if (hit && mazeOn()) return null;
   if (hit) return { spot: hit };
   let bp = null;
   for (let i = poiHits.length - 1; i >= 0 && !bp; i--) {
@@ -11950,17 +11992,31 @@ cv.addEventListener('pointerup', e => {
   swipeWalk(d, e.clientX, e.clientY);
 }, { passive: true });
 
+
 cv.addEventListener('click', e => {
   if (performance.now() - swipeS.at < 400) return;
   if (swipeEats(e)) return;
 
   const r = cv.getBoundingClientRect(), dpr = cv.width / r.width;
   if (mazeOn() && window.nsgMazePuzzle && howtoEl.hidden) {
-    const piece = window.nsgMazePuzzle.hit((e.clientX-r.left)*dpr, (e.clientY-r.top)*dpr);
+
+    const demo = tapDemo.last?.at === tapDemo.at ? tapDemo.last : null;
+    const label = demo?.label;
+    if (label) delete demo.label;
+    const onLabel = label && performance.now() - demo.at <= DEMO_TAP_KEEP &&
+      Math.hypot(e.clientX - label[0], e.clientY - label[1]) < SWIPE_MIN;
+    const x = onLabel ? demo.x : e.clientX, y = onLabel ? demo.y : e.clientY;
+
+    const firstSign = demo?.hand && performance.now() - demo.at <= DEMO_TAP_KEEP &&
+      (onLabel || Math.hypot(x - demo.x, y - demo.y) <= DEMO_TAP_R);
+    const guide = firstSign && window.nsgMazePuzzle.state();
+    const piece = guide && !guide.hidden && guide.assist === 'puzzle' && guide.path.length <= 4
+      ? guide.target : window.nsgMazePuzzle.hit((x-r.left)*dpr, (y-r.top)*dpr, x, y);
     if (piece) {
       tapWalk(piece[0]*MZ_K+1, piece[1]*MZ_K+1);
       return;
     }
+    if (onLabel) { tapWalk(...swipeTile(x, y)); return; }
   }
   if (mazeOn() && !worldMode && demoTapWalk(e.clientX, e.clientY)) { if (CITY_EDS.has(window.NSG_EDITION && window.NSG_EDITION.id) && !$('pxInfo').hidden && pxInfoReadOnly()) $('pxInfo').click(); return; }
   if (mazeOn() && !worldMode) {
@@ -11977,7 +12033,9 @@ cv.addEventListener('click', e => {
       if (inR(mzMap.arrow) && !arrowYields(px, py) && !(window.nsgCardTapped && window.nsgCardTapped(e.clientX, e.clientY) && !(pin && dPin <= pin[2]))) { if (!mzMap.tapped) { mzMap.tapped = true; try { localStorage.setItem('nsg_mz_arrow_tap', '1'); } catch (err) {  } } mzGoalWorld(); return; }
     }
   }
-  if (!(worldMode && dragMoved)) {
+
+  const pickedCard = mazeOn() && window.nsgCardTapped?.(e.clientX, e.clientY);
+  if (!mazeOn() && !(worldMode && dragMoved)) {
     const px = (e.clientX - r.left) * dpr, py = (e.clientY - r.top) * dpr;
     const sh = shopHits.find(([a, b, c2, d]) => px >= a && px <= c2 && py >= b && py <= d);
     if (sh) { $('pxInfoBody').innerHTML = G.popupHtml(sh[4]); $('pxInfo').hidden = false; return; }
@@ -12006,13 +12064,10 @@ cv.addEventListener('click', e => {
   if (G.demo && rp.x !== null && !driving && howtoEl.hidden && nazoTap(x, y, performance.now())) return;
   if (G.demo && rp.x !== null && !driving && howtoEl.hidden && Math.hypot(x - (cv.width / 2 + heroScr.x), y - (fieldCy + heroScr.y)) < T * 0.8 && tsunTap(performance.now())) { demoMissTap(); return; }
 
-
-  const cardTap = !!(window.nsgCardCover && window.nsgCardCover(e.clientX, e.clientY));
+  const cardTap = pickedCard || !!(window.nsgCardCover && window.nsgCardCover(e.clientX, e.clientY));
   const h = fieldHit(x, y);
   if (h && !cardTap) {
-
-
-    const poiWalk = !!(h.poi && !h.spot && !h.npc && !h.rival && window.NSG_EDITION && window.NSG_EDITION.id);
+    const poiWalk = !!(h.poi && !h.spot && !h.npc && !h.rival && (mazeOn() || (window.NSG_EDITION && window.NSG_EDITION.id)));
     if (poiWalk) { const lab = String(h.poi[3] || POI_LABEL[h.poi[2]] || '').slice(0, 24); if (lab) G.toast(lab); }
     else {
     if (h.npc) openNpc(h.npc, true);

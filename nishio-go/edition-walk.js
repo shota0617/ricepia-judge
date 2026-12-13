@@ -37,6 +37,39 @@ window.nsgEditionWalk = (() => {
     const pick = left.find(x => x.d > far) || left[left.length - 1];
     return pick.s.id;
   }
+  // はじめての 3か所（2026-12-13 店主「最初の 1分」）：案内の 文の 右に 小さな 進み「まず 3か所：1/3」。3か所めに 着いたら 消えて、その 端末では もう 出さない。
+  // 窓・始まりの 画面・着いた ときの カードは 足さない（字 だけ・音なし・動きなし）。保存が 無い・こわれて いる 端末では 出さない（出たり 消えたり しない）
+  const FIRST3 = 3;
+  const first3Key = id => id + '-go:walk3';
+  function first3Open(id, storage) { try { return !!storage && storage.getItem(first3Key(id)) !== '1'; } catch { return false; } }
+  function first3Close(id, storage) { try { storage.setItem(first3Key(id), '1'); return true; } catch { return false; } }
+  function first3Text(done) { return Number.isFinite(done) && done >= 0 && done < FIRST3 ? `まず ${FIRST3}か所：${done}/${FIRST3}` : ''; }
+  // game.js が 案内の 文を 書いた あと に 呼ぶ（status.textContent = … は 札を 消す ので、その たびに 付け直す）。done：めぐった 名所の 数
+  function first3Badge(doc, id, storage) {
+    let open = first3Open(id, storage), el = null;
+    return {
+      get open() { return open; },
+      show(status, done) {
+        if (!status) return '';
+        if (open && done >= FIRST3) { open = false; first3Close(id, storage); }   // 3か所め：もう 出さない（前に 3か所 めぐった 人にも 出さない）
+        const text = open ? first3Text(done) : '';
+        if (status.classList) status.classList.toggle('has3', !!text);
+        if (!text) { if (el && el.parentNode) el.parentNode.removeChild(el); return ''; }
+        if (!el) { el = doc.createElement('span'); el.className = 'walk-first3'; }
+        el.textContent = text;
+        if (el.parentNode !== status) status.appendChild(el);
+        return text;
+      },
+    };
+  }
+  // もどって きた 人の 行き先（前の つづき）：残して あった 行き先が もう めぐった 名所で、まだの 名所が 残って いる ときは 使わない（'' を 返す → game.js が いまの 場所から 近い まだの 名所を えらぶ）。
+  // めぐった 名所を 表で えらんだ まま 閉じた 人が、開く たびに 着いた ことの ある 名所へ 案内 されて いた
+  function resumeGuide(back, spots) {
+    const g = back && typeof back.guide === 'string' ? back.guide : '';
+    if (!g) return '';
+    const v = (back && back.visits) || {};
+    return v[g] && (spots || []).some(s => !v[s.id]) ? '' : g;
+  }
   // 下の 案内の 1行に 入る 短い 名前：うしろの（…）を 外す（「デンパーク（安城産業文化公園）」で 案内が 2行に なり、地図が せまく なって いた。実プレイ検証 #082）
   // 名所の 表に short が あれば それを 使う（（…）を 外すと ほかの 名所と まぎれる もの：「八丁味噌の蔵（カクキュー）」と「まるや八丁味噌」）
   function shortName(name, short) {
@@ -293,5 +326,5 @@ window.nsgEditionWalk = (() => {
     if (ok.focus) ok.focus();
     return true;
   }
-  return { FAR, FIRST_FAR, NEXT_FAR, POS_GAP, key, load, save, restore, firstGoal, shortName, arriveNote, nearNote, distText, goalLabel, goalText, goalOrder, goalSep, SEP, sortGoals, howtoExtras, TILT_LINE, TOWNS, distBadge, shopHref, pageHref, shareLinks, noAnalyticsKey, analyticsOff, setAnalyticsOff, aboutExtras, footerPrivacy, clearCard, clearButton, setGoalMark };
+  return { FAR, FIRST_FAR, NEXT_FAR, POS_GAP, key, load, save, restore, firstGoal, FIRST3, first3Key, first3Open, first3Close, first3Text, first3Badge, resumeGuide, shortName, arriveNote, nearNote, distText, goalLabel, goalText, goalOrder, goalSep, SEP, sortGoals, howtoExtras, TILT_LINE, TOWNS, distBadge, shopHref, pageHref, shareLinks, noAnalyticsKey, analyticsOff, setAnalyticsOff, aboutExtras, footerPrivacy, clearCard, clearButton, setGoalMark };
 })();

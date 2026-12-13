@@ -229,7 +229,7 @@ const localStorage = {
   if (document.addEventListener) document.addEventListener('pointerdown', ev => { if (picking && ev.target !== destination && !(destination.contains && destination.contains(ev.target))) { picking = false; showGoalDist(); } }, true);
   // キーで 開く とき（Space・Enter・Alt＋↑↓）は pointerdown も focus も 来ない ので、開く 前に 並べ直す
   destination.addEventListener('keydown', ev => { if (ev && (ev.key === ' ' || ev.key === 'Enter' || (ev.altKey && (ev.key === 'ArrowDown' || ev.key === 'ArrowUp')))) listGoals(ev); });
-  if (WALK && WALK.howtoExtras) WALK.howtoExtras(document, town, 'カードを あつめたら、アルバムで 絵パズルも やってみりん', 'ほかの まちも あるでね', 'iPhone は はじめの タップで「許可」を えらびん。かたむけて あそべるでね');
+  if (WALK && WALK.howtoExtras) WALK.howtoExtras(document, town, '水色の道で旗へ。金の点で同じ形を合わせると宝箱へ', 'ほかの まちも あるでね', 'iPhone は はじめの タップで「許可」を えらびん。かたむけて あそべるでね');
   if (WALK && WALK.aboutExtras) { WALK.aboutExtras(document, town, store); WALK.footerPrivacy(document); }
   destination.disabled = true;
   // 行き先の説明を読むボタン（2026-12-10 第2周 A2-4）：押したときだけ #pxInfo を開く。

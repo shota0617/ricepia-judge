@@ -139,3 +139,9 @@ header.bar button#pathQuest {
   #pathCoach { right:54px; font-size:11px }
   #pathCoach b { font-size:13px }
 }
+
+/* 横持ちではお米の真上にあるピースや門を見せる。 */
+@media (min-width:500px) and (max-height:480px) {
+  #pathCoach { left:auto; right:58px; width:min(180px,28vw); font-size:11px }
+  #pathCoach b { font-size:14px }
+}

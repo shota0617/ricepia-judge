@@ -31,7 +31,10 @@ for (const id of ["nishio","anjo","hekinan","okazaki","gamagori","takahama","kot
   const window = { NSG_EDITION:{id}, matchMedia:()=>({matches:false}), addEventListener(){} };
   vm.runInNewContext(src, {window});
   assert.equal(window.nsgAdventure.state().city,id);
-  assert.ok(fs.readFileSync(id+"-go.html","utf8").includes("nishio-go/card-puzzle.js"));
+  const html = fs.readFileSync(id+"-go.html","utf8");
+  assert.equal(html.match(/<script defer src="nishio-go\/path-puzzle\.js">/g)?.length, 1, id);
+  assert.ok(!html.includes("nishio-go/card-puzzle.js"), id);
+  assert.ok(html.includes("nishio-go/landmark-puzzle.css"), id);
 }
 """], cwd=ROOT, check=True)
 

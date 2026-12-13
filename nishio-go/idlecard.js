@@ -1,4 +1,4 @@
-/* 手が止まったら、穏やかに「お疲れ様です」のカードを出して、サイトへ戻れるようにする（第4弾サイクル90）。
+/* 休憩の操作は「きろく」の末尾に置く。旧画面の自動表示とは分ける。
    Coffee Talk の物差し: 急かさず、引き止めず、話が終われば客は自然に店を出る。いいねは任意で、押さなくても何も失わない。 */
 (function () {
   'use strict';
@@ -11,6 +11,7 @@
       s.moved === true && s.started === true && s.visible === true && s.covered === false && s.shown === false;
   }
 
+  var timed = false;
   var shown = false, liked = false, lastAct = Date.now();
 
   function track(name) {
@@ -66,9 +67,8 @@
   }
 
   function init() {
-    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (t) {
-      document.addEventListener(t, act, { capture: true, passive: true });
-    });
+    var card = $('idleCard');
+    if (!card) return;
     var like = $('idleLike'), site = $('idleSite'), keep = $('idleKeep');
     if (like) like.addEventListener('click', function () {
       if (liked) return;
@@ -78,6 +78,15 @@
       track('idle_card_like');
     });
     if (site) site.addEventListener('click', function () { track('idle_card_site'); });
+    // 記録欄にはタイマーも、ゲーム中の入力を監視する処理も付けない。
+    if (card.closest && card.closest('#panel-log')) {
+      if (keep) keep.addEventListener('click', function () { document.querySelector('.tabs [data-tab="map"]').click(); });
+      return;
+    }
+    timed = true;
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (t) {
+      document.addEventListener(t, act, { capture: true, passive: true });
+    });
     if (keep) keep.addEventListener('click', function () { lastAct = Date.now(); shown = false; hide(); });
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden) { lastAct = Date.now(); shown = false; hide(); }   // 離れていた時間は無操作に数えない（Codexレビュー）。戻ってから45秒で改めて出せる
@@ -90,6 +99,7 @@
   // お米を 転がす ほどの 傾き＝pixel.js の 0.08 より 大きい 力。机に おいた スマホの ゆれは とどかない）でも 無操作の 時計を もどす。45秒・moved の きまりは そのまま
   var playAt = 0;
   function play() {
+    if (!timed) return;
     var t = Date.now();
     if (t - playAt < 500) return;   // 転がす 間は 1こまに 何回も 来る
     playAt = t;

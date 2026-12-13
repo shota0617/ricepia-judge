@@ -1406,7 +1406,8 @@
         if (muted() || document.hidden) return;
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
-        popAc = popAc || new AC();
+        if (!popAc) popAc = window.nishioPixel?.soundContext ? window.nishioPixel.soundContext() : new AC();
+        if (!popAc) return;
         if (popAc.state === 'suspended') popAc.resume();
         const t = popAc.currentTime + 0.3, o = popAc.createOscillator(), g = popAc.createGain();
         o.type = 'sawtooth'; o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(1760, t + 0.45);
@@ -1425,7 +1426,8 @@
         if (muted() || document.hidden) return;
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
-        popAc = popAc || new AC();
+        if (!popAc) popAc = window.nishioPixel?.soundContext ? window.nishioPixel.soundContext() : new AC();
+        if (!popAc) return;
         if (popAc.state === 'suspended') popAc.resume();
         const t = popAc.currentTime;
         [784, 988, 1319].concat(n > 1 ? [1568] : []).forEach((f, i) => {
@@ -2419,6 +2421,10 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
   function citySetsHTML() {
     try { const S = typeof window !== 'undefined' ? window.nsgCitySets : null; return S && typeof S.albumHTML === 'function' ? String(S.albumHTML() || '') : ''; } catch (e) { return ''; }
   }
+  // 歩いた 道の 欄（nishio-go/city-trail.js。中の 字は きまった 文と 数 だけ）。無い・こわれて いる ときは 何も 出さない
+  function cityTrailHTML() {
+    try { const S = typeof window !== 'undefined' ? window.nsgCityTrail : null; return S && typeof S.albumHTML === 'function' ? String(S.albumHTML() || '') : ''; } catch (e) { return ''; }
+  }
   function paintCount() {
     const el = document.getElementById('cardsName');
     const tv = cards ? todayNow() : null;
@@ -2478,6 +2484,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
         if (cb) {   // まちの 版：行き先の 表と 同じ 名所を spots.json の 順で。カードが まだ 無い 名所は 押せない ます（名前と 着いた しるし だけ）
           grid.innerHTML = `<div class="gd-note">行き先の 表と 同じ ${cb.n}か所。着くと 🏁、カードを 取ると ✓ が つきます${cb.noCardN ? '（カードが まだ 無い 名所が ' + cb.noCardN + 'か所）' : ''}</div>`
             + citySetsHTML()   // セットめぐり（nishio-go/city-sets.js）の 小さな 欄。読みこんで いない 版・セットが 無い ときは ''
+            + cityTrailHTML()   // 歩いた 道（nishio-go/city-trail.js）の 小さな 欄。読みこんで いない 版・3か所 めぐる 前は ''
             + cb.rows.map(r => {
               const fc = r.file ? byFile.get(r.file) : null, cls = `gd-cell gd-place${r.on ? ' on' : ''}${r.done ? ' done' : ''}`, lab = `<div class="gc-no">${esc(r.place)}<br>${esc(cityBookLabel(r))}</div>`;
               return fc ? `<button type="button" class="${cls}" data-file="${esc(r.file)}">${cardFrontHTML(fc, !r.got)}${lab}</button>`

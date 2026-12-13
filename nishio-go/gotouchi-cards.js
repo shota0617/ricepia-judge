@@ -2032,15 +2032,19 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
 .gc-card .gc-photo .gc-prem-tag{position:absolute;left:6px;top:6px;background:linear-gradient(180deg,#ffe98a,#d4af37);color:#3a2a00;font-size:.56rem;font-weight:800;letter-spacing:.08em;padding:2px 7px;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.4);pointer-events:none}
 @keyframes gcKira{0%,55%{background-position:120% 0}100%{background-position:-60% 0}}
 #gcDex .gd-cell .gc-kira::after{animation:none;background-position:38% 0}
-#gcDex .gd-face.gd-rich-face{width:min(100%,360px);min-width:0;flex:0 1 360px;perspective:none}
+/* 一覧と同じ縦横比。裏面の長文や拡大文字は切らず、詳細欄でスクロールする。 */
+#gcDex .gd-face.gd-rich-face{width:min(100%,clamp(215px,calc(64vh - 262px),304px));min-width:0;flex:none;perspective:none;container-type:inline-size}
+#gcDex .gr-card{--gr:#183758}
 #gcDex .gr-card::before,#gcDex .gr-card::after{display:none}
-#gcDex .gr-card{aspect-ratio:auto;min-height:150px;border:0;--gr:#183758;display:block;box-sizing:border-box;width:100%;border-radius:10px;background:var(--gr);color:#fff;text-align:left;box-shadow:0 3px 10px #172d4030}
+#gcDex .gd-rich-face .gr-card{display:block;box-sizing:border-box;width:100%;aspect-ratio:auto;min-height:140cqw;overflow:visible;border:1px solid #152536;border-radius:13px;background:var(--gr);color:#fff;text-align:left;box-shadow:inset 0 0 0 3px var(--gr),inset 0 0 0 4px #e4be6e,0 5px 12px #142e4e38}
 #gcDex .gr-gamagori{--gr:#005965}#gcDex .gr-takahama{--gr:#783122}#gcDex .gr-kota{--gr:#803810}
 #gcDex .gr-anjo{--gr:#1e473e}#gcDex .gr-hekinan{--gr:#0b3557}#gcDex .gr-okazaki{--gr:#563a82}
-#gcDex .gr-front{padding:8px;display:grid;gap:5px}
-#gcDex .gr-top,#gcDex .gr-bottom,#gcDex .gr-backtop{display:flex;justify-content:space-between;align-items:center;gap:6px;letter-spacing:.035em;font-weight:700}
-#gcDex .gr-top,#gcDex .gr-bottom{padding:0 3px;font-size:.72rem}
-#gcDex .gr-code{border:1px solid #ffffffa0;border-radius:3px;padding:2px 5px;font-size:.68rem;white-space:nowrap}
+#gcDex .gd-rich-face .gr-front{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;align-items:center;gap:5px;padding:12px;background:linear-gradient(145deg,#ffffff14,transparent 45%,#0003),var(--gr)}
+#gcDex .gr-top,#gcDex .gr-bottom,#gcDex .gr-backtop{display:flex;justify-content:space-between;align-items:center;gap:5px;letter-spacing:.035em;font-weight:700;overflow-wrap:anywhere}
+#gcDex .gr-top{font-size:clamp(11px,4.9cqw,15px)}
+#gcDex .gr-bottom{font-size:clamp(10px,4cqw,12px);border-top:1px solid #e4be6e99;padding-top:5px;letter-spacing:.02em}
+#gcDex .gr-bottom span:last-child{color:#ffe090;white-space:nowrap;font-variant-numeric:tabular-nums}
+#gcDex .gr-code{border:1px solid #e4be6e;border-radius:4px;color:#ffe090;padding:1px 5px;font-size:.72rem;white-space:nowrap}
 /* カードの上端をそろえる。長い名前も番号も絵の外に収め、下には正式名を残す。 */
 #gcDex .gd-index{display:contents}
 #gcDex .gd-cell{display:flex;flex-direction:column;align-items:stretch;min-width:0}
@@ -2087,20 +2091,8 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
 }
 #gcDex.gd-in-detail:has(.gd-rich-face) .gd-tabs{display:none}
 #gcDex .gd-detail:has(.gd-rich-face) .gd-actions{position:static}
-#gcDex .gr-dot{padding:10px 12px;border:1px solid #09223f;box-shadow:inset 0 0 0 3px var(--gr),inset 0 0 0 4px #dcbc68,0 4px 10px #172d4033}
-#gcDex .gr-dot strong{color:#ffe08a;font-size:1.16rem;line-height:1.25;overflow-wrap:anywhere}
-#gcDex .gr-dot img{display:block;width:100%;max-height:clamp(110px,calc(85vh - 365px),310px);aspect-ratio:1;object-fit:contain;image-rendering:pixelated;background:#081f36;border-block:1px solid #dbbc6c}
-#gcDex .gr-dot .gr-bottom{font-size:.67rem;letter-spacing:.01em}
-@media (max-height:440px) and (min-width:520px){
-  #gcDex.gd-in-detail .gd-detail:has(.gd-rich-face){flex-direction:row;align-items:flex-start;padding:2px 10px 8px}
-  #gcDex.gd-in-detail .gd-go{padding-top:0}
-  #gcDex.gd-in-detail .gd-detail .gd-rich-face{width:62%}
-  #gcDex.gd-in-detail .gd-detail:has(.gd-rich-face) .gd-actions{width:34%;position:sticky;top:0}
-  #gcDex .gr-dot{grid-template-columns:48% 1fr;padding:9px;gap:4px 8px}
-  #gcDex .gr-dot img{grid-row:1/4;grid-column:1;max-height:clamp(98px,calc(100vh - 218px),156px);align-self:center}
-  #gcDex .gr-dot .gr-top,#gcDex .gr-dot .gr-bottom{flex-wrap:wrap;font-size:.61rem;gap:2px}
-  #gcDex .gr-dot strong{font-size:.94rem}
-}
+#gcDex .gd-rich-face~.gd-actions{flex:none}
+#gcDex .gd-rich-face~.gd-talk{flex:none}
 #gcSpot .gc-card,#gcGet .gc-card{background:linear-gradient(125deg,#132d56,#15437c 50%,#091d40);outline:1px solid #ecd180;outline-offset:-4px}
 #gcSpot .gc-name,#gcGet .gc-name{top:16px;left:9px;right:8px;white-space:nowrap;font-size:min(14px,calc(112px / var(--chars,8)));line-height:18px;color:#ffe17a}
 #gcSpot .gc-code,#gcGet .gc-code{top:5px;font-size:9px;color:#fff2c3}
@@ -2109,23 +2101,36 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
 #gcSpot .gc-photo,#gcGet .gc-photo{border-color:#edcd7a}
 #gcSpot .gc-ver,#gcGet .gc-ver{font-size:8px}
 #gcSpot .gc-num,#gcGet .gc-num{font-size:9px;color:#ffdf82;font-weight:700}
-#gcDex .gr-picture{position:relative;display:block;aspect-ratio:2/1;min-height:120px;overflow:hidden;border-radius:4px;background:#274456}
-#gcDex .gr-picture img{width:100%;height:100%;object-fit:cover;display:block}
+#gcDex .gr-picture{display:block;aspect-ratio:1;overflow:hidden;border-radius:4px;background:#0c2034;border:2px solid #ebce87;box-sizing:border-box;width:100%}
+#gcDex .gr-picture img{width:100%;height:100%;object-fit:contain;display:block}
+#gcDex .gr-dot img{image-rendering:pixelated}
 #gcDex .gr-picture img[hidden]{display:none}
-#gcDex .gr-picture:after{content:"";position:absolute;inset:auto 0 0;height:65%;background:linear-gradient(transparent,#061624ec);pointer-events:none}
-#gcDex .gr-title{position:absolute;inset:auto 10px 8px;z-index:1;display:block;color:#fff;overflow-wrap:anywhere;text-shadow:0 1px 3px #000}
-#gcDex .gr-title small{display:block;font-size:.65rem}
-#gcDex .gr-title strong{display:block;font-size:clamp(.93rem,5.2vw,1.25rem);line-height:1.15}
-#gcDex .gr-back{background:#fff;color:#172c40;border:3px solid var(--gr);padding:10px 12px}
+#gcDex .gr-title{display:block;overflow-wrap:anywhere}
+#gcDex .gr-title small{display:block;font-size:.67rem;color:#ffe090;letter-spacing:.08em}
+#gcDex .gr-title strong{display:block;font-size:clamp(16px,7.3cqw,23px);line-height:1.22}
+#gcDex .gd-rich-face .gr-back{display:flex;flex-direction:column;gap:4px;background:#fffdf5;color:#172c40;border:4px solid var(--gr);padding:12px;box-shadow:inset 0 0 0 1px #d5ac57,0 5px 12px #142e4e38}
+#gcDex .gr-back .gr-bottom{margin-top:auto;color:var(--gr)}
+#gcDex .gr-back .gr-bottom span:last-child{color:inherit}
 #gcDex .gr-backtop{border-bottom:2px solid var(--gr);padding-bottom:6px;align-items:baseline;overflow-wrap:anywhere}
 #gcDex .gr-backtop strong{font-size:1.05rem}#gcDex .gr-backtop small{font-size:.63rem;white-space:nowrap}
 #gcDex .gr-meta{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:6px 10px;background:#edf3f6;border-radius:4px;padding:6px 8px;margin:7px 0;font-size:.72rem;overflow-wrap:anywhere}
 #gcDex .gr-meta b,#gcDex .gr-fact b{display:block;color:var(--gr);font-size:.69rem}
 #gcDex .gr-fact{display:block;font-size:.9rem;line-height:1.42;margin:6px 0;overflow-wrap:anywhere}
 #gcDex .gd-rich-face~.gd-read{display:none}
-#gcDex .gd-detail:has(.gd-rich-face){flex-direction:column;align-items:center;justify-content:flex-start}
-#gcDex .gd-detail:has(.gd-rich-face) .gd-rich-face{flex:none}
-#gcDex .gd-detail:has(.gd-rich-face) .gd-actions{flex-direction:row;width:100%;top:auto}
+@media (max-height:440px) and (min-width:480px){
+  #gcDex.gd-in-detail .gd-detail:has(.gd-rich-face){display:grid;grid-template-columns:clamp(160px,48vh,205px) minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start;gap:6px 14px;padding:6px 12px 12px}
+  #gcDex .gd-face.gd-rich-face{grid-row:1/3;width:100%}
+  #gcDex .gd-rich-face~.gd-actions{flex-direction:row;width:100%;margin:0;padding:0}
+  #gcDex .gd-rich-face .gr-front{padding:9px;gap:3px}
+  #gcDex .gr-title strong{font-size:14px}
+  #gcDex .gd-rich-face .gr-bottom{font-size:9px}
+  #gcDex .gd-rich-face .gr-meta{grid-template-columns:1fr}
+  #gcDex.gd-in-detail .gd:has(.gd-rich-face){display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto;height:96vh}
+  #gcDex.gd-in-detail .gd:has(.gd-rich-face) .gd-index{display:none}
+  #gcDex.gd-in-detail .gd-detail:has(.gd-rich-face){grid-column:1/-1}
+  #gcDex.gd-in-detail .gd:has(.gd-rich-face) footer{grid-area:2/2;border:0}
+  #gcDex.gd-in-detail .gd-go{padding:2px 6px}
+}
 @media (prefers-reduced-motion:reduce){#gcDex .gd-face .gc-card{animation:none}#gcDex .gd-cell .gc-card{transition:none}.gc-card.gc-kira::after{animation:none;background-position:38% 0}}
 @media (max-height:440px){#gcDex .gd{max-height:96vh}#gcDex header{padding:8px 14px 6px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}#gcDex h3{margin:0;font-size:1rem}#gcDex .gd-bar{display:none}#gcDex .gd-tabs{margin-top:0;flex:1 1 220px}#gcDex .gd-themes{padding-top:6px}#gcDex footer{padding:6px 14px 8px}#gcDex footer span{font-size:.72rem}#gcDex .gd-today{display:flex;align-items:center;gap:8px;padding:3px 12px}#gcDex .gd-today b{flex:none;margin:0;font-size:.72rem;max-width:6em}#gcDex .gd-today .gd-trow{flex:1;min-width:0}#gcDex .gd-today button.gd-tcard{min-height:36px;padding:2px 8px;font-size:.68rem;line-height:1.2}#gcDex .gd-tcard small{font-size:.62rem}#gcDex.gd-in-detail .gd-tabs,#gcDex.gd-in-detail footer span{display:none}#gcDex.gd-in-detail footer{justify-content:flex-end}#gcDex .gd-detail{flex-direction:row;justify-content:center;align-items:flex-start;gap:14px}#gcDex .gd-actions{flex-direction:column;width:auto;top:0;bottom:auto;margin:0;padding:0}}`;
   document.head.appendChild(css);
@@ -2251,15 +2256,16 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
       const retry = light ? ` data-full="${esc(full)}" onerror="this.onerror=null;this.src=this.dataset.full"` : '';
       return `<span class="${look} gr-front gr-dot">
         <span class="gr-top"><span>${esc(ED.city)}${ED.id === 'kota' ? '町' : '市'}　／　${esc(theme.label)}</span><span class="gr-code">${esc(theme.code)}</span></span>
-        <strong>${esc(c.disp)}</strong>
-        <img alt="${esc(c.full || c.name)}" src="${esc(src)}"${retry}>
+        <span class="gr-picture"><img alt="${esc(c.full || c.name)}" src="${esc(src)}"${retry}></span>
+        <span class="gr-title"><strong>${esc(c.disp)}</strong></span>
         <span class="gr-bottom"><span>SANPO GO　／　${c.license === 'ゲームオリジナル' ? '絵はがき' : '写真ドット'}</span><span>${esc(c.noLabel)}</span></span></span>`;
     }
     if (!back) {
       const furi = furiganaOf(c.disp);
       const fallback = edSmall() ? ED.dir + 'photodots-s/' + encodeURIComponent(String(c.file).replace(/\.[^.]+$/, '')) + '.webp' : ED.dir + 'photodots/' + encodeURIComponent(c.file);
-      return `<span class="${look} gr-front"><span class="gr-top"><span>${esc(ED.city)}</span><span class="gr-code">${esc(feat ? feat[0] : theme.code)}</span></span>
-        <span class="gr-picture"><img alt="" src="${esc(premiumSrc(c))}" data-fallback="${esc(fallback)}"${edSmall() ? ' data-fallback2="' + esc(ED.dir + 'photodots/' + encodeURIComponent(c.file)) + '"' : ''} onerror="if(this.dataset.fallback){const s=this.dataset.fallback;delete this.dataset.fallback;this.src=s}else if(this.dataset.fallback2){const s=this.dataset.fallback2;delete this.dataset.fallback2;this.src=s}else{this.hidden=true}"><span class="gr-title">${furi ? '<small>' + esc(furi) + '</small>' : ''}<strong>${esc(c.disp)}</strong></span></span>
+      return `<span class="${look} gr-front"><span class="gr-top"><span>${esc(ED.city)}　／　${esc(theme.label)}</span><span class="gr-code">${esc(feat ? feat[0] : theme.code)}</span></span>
+        <span class="gr-picture"><img alt="" src="${esc(premiumSrc(c))}" data-fallback="${esc(fallback)}"${edSmall() ? ' data-fallback2="' + esc(ED.dir + 'photodots/' + encodeURIComponent(c.file)) + '"' : ''} onerror="if(this.dataset.fallback){const s=this.dataset.fallback;delete this.dataset.fallback;this.src=s}else if(this.dataset.fallback2){const s=this.dataset.fallback2;delete this.dataset.fallback2;this.src=s}else{this.hidden=true}"></span>
+        <span class="gr-title">${furi ? '<small>' + esc(furi) + '</small>' : ''}<strong>${esc(c.disp)}</strong></span>
         <span class="gr-bottom"><span>SANPO GO / ご当地カード</span><span>${esc(c.noLabel)}</span></span></span>`;
     }
     const fields = cardBackFields(c, when[c.file]).filter(([k]) => k === '所在地' || k === 'テーマ' || k === 'あつめた日');
@@ -2276,7 +2282,8 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
     const facts = (mid ? `<span class="gr-fact"><b>みどころ</b>${esc(mid)}</span>` : '')
       + (mame && mame !== mid ? `<span class="gr-fact"><b>${feat || premiumOf(c) ? 'まめちしき' : '絵の主題'}</b>${esc(mame)}</span>` : '');
     return `<span class="${look} gc-back gr-back"><span class="gr-backtop"><strong>${esc(c.name)}</strong><small>${esc(c.noLabel)}</small></span>
-      <span class="gr-meta">${rows}</span>${facts}</span>`;
+      <span class="gr-meta">${rows}</span>${facts}
+      <span class="gr-bottom"><span>SANPO GO</span><span>${esc(ED.city)}　／　${esc(theme.label)}</span></span></span>`;
   }
   function creditHTML(c) {   // カードの 下に 1行：写真の 作者（ライセンス）・もとの 写真・一覧。文字は ぜんぶ esc・リンクは safeSource を 通った もの だけ
     const k = creditOf(c);
@@ -2464,6 +2471,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
         ${has ? '<button type="button" class="gd-btn gd-flip">' + (detailBack ? '表を 見る' : '裏を 見る') + '</button>' : ''}
         ${has ? creditHTML(c) : ''}${rich && detailBack ? richCreditHTML(c) : ''}</div>
         ${has && detailBack ? readFaceHTML(c) : ''}`;
+      det.scrollTop = 0;
     } else {
       det.hidden = true; grid.style.display = ''; themesEl.hidden = !cards || v.tab === 'book' || v.tab === 'eki';
       dex.classList.remove('gd-in-detail');

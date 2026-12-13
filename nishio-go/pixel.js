@@ -6142,6 +6142,7 @@ function frame(now) {
 
   if (!rec) drawNight(w, h, ox, oy, T, cy, pois, now);   // 夜のさんぽ：明かりのまわりだけ見える
   if (!rec) drawMorning(w, h);   // 朝の ひかり
+  if (!rec && typeof window !== 'undefined' && window.nsgCitySky && typeof cityEd === 'function' && cityEd()) window.nsgCitySky.frame(ctx, w, h, dpr, now, calmMotion, fpsMeter.slow);   // まちの 版（岡崎・安城・碧南）：夕方の うすい 色と 季節の つぶ（nishio-go/city-sky.js。読みこんで いない 版・西尾では 何も しない）
   {   // 看板は人や建物の上に出す（主人公には重ねない）
     // 町名の札（青地に白い字。電柱の町名表示のように）・駅名標（白地に黒い字と青い線）・お店の看板（その店らしい色に白い字）
     // 重ならないように、町名 → 駅 → 大きなお店 → ほかのお店 の順に場所を取る

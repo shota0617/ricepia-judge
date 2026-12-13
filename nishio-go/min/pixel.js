@@ -6142,6 +6142,7 @@ function frame(now) {
 
   if (!rec) drawNight(w, h, ox, oy, T, cy, pois, now);
   if (!rec) drawMorning(w, h);
+  if (!rec && typeof window !== 'undefined' && window.nsgCitySky && typeof cityEd === 'function' && cityEd()) window.nsgCitySky.frame(ctx, w, h, dpr, now, calmMotion, fpsMeter.slow);
   {
 
 

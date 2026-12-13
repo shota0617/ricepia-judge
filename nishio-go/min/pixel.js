@@ -7261,6 +7261,26 @@ const DEMO_FIRST_WALK_MS = 300;
 
 const DEMO_MOVE = 0.05;
 const DEMO_SLOP = [[0, 0], [0, 1], [1, 0], [-1, 0], [0, -1]], DEMO_SLOP_PX = 18, DEMO_NEAR_PX = 40, DEMO_CELLS = [0, -1, 1, -2, 2, 3, 4], DEMO_TILES = [[1, 1], [1, 0], [0, 1], [2, 1], [1, 2], [0, 0], [2, 0], [0, 2], [2, 2]];
+
+
+
+
+const DEMO_FAR_MAX = 8;
+function demoFarPath(path) {
+  if (typeof cityEd !== 'function' || !cityEd() || !path) return null;
+  const last = path.length - 1, g = G.guide, v = G.state && G.state.visits;
+  if (last <= DEMO_AHEAD || !g || g.kind === 'npc' || !v || Object.keys(v).length) return null;
+  const R = ((G.reachOf ? G.reachOf(g) : 40) || 40) + MZ_K * TILE_M * Math.SQRT2 - TILE_M;
+  let i = 1;
+  while (i < last && i <= DEMO_FAR_MAX && G.dist(toLatLng(path[i][0] * MZ_K + MZ_K / 2, path[i][1] * MZ_K + MZ_K / 2), g) > R) i++;
+  if (i <= DEMO_AHEAD || i > DEMO_FAR_MAX) return null;
+  return [path[0], path[Math.min(i + 2, last)], path[Math.min(i + 1, last)], path[i]];
+}
+
+function demoFarPick(path, first) {
+  const fp = demoFarPath(path);
+  return fp && tapDemoSpot(fp, first) ? fp : path;
+}
 function tapDemoWalks(q, slop, spots) {
   if (q.x < 24 || q.x > window.innerWidth - 24) return false;
   const r = cv.getBoundingClientRect(), dpr = cv.width / r.width, a = mzMap.arrow;
@@ -7349,6 +7369,10 @@ function tapDemoGoalSpot(slop, first, rc, box, near) {
   return null;
 }
 function tapDemoSpot(path, first) {
+
+
+
+  if (typeof demoFarPick === 'function') path = demoFarPick(path, first);
 
   if (first === true) { const sp = tapDemoSpot(path, 'big'); if (sp && sp.hand) return { ...sp, big: true }; }
   const last = path.length - 1, base = Math.min(DEMO_AHEAD, last), rc = tileClient(rp.x - 0.5, rp.y - 0.5);

@@ -7261,6 +7261,26 @@ const DEMO_FIRST_WALK_MS = 300;
 // センサーの 値 そのもの では もどさない。ゆれる 📱 も、お米が 止まって いれば 傾きの 大きさに かかわらず 出す。傾きで 転がる 力・速さには さわらない
 const DEMO_MOVE = 0.05;   // マス。0.25秒で 0.05マス＝0.2マス/秒（傾きの 転がりは 動きだして すぐ これを こえる。生け垣に 押しつけた ままの ふるえ・じわっと した ずれは こえない）
 const DEMO_SLOP = [[0, 0], [0, 1], [1, 0], [-1, 0], [0, -1]], DEMO_SLOP_PX = 18, DEMO_NEAR_PX = 40, DEMO_CELLS = [0, -1, 1, -2, 2, 3, 4], DEMO_TILES = [[1, 1], [1, 0], [0, 1], [2, 1], [1, 2], [0, 0], [2, 0], [0, 2], [2, 2]];   // ためす 順：3マス先 → 2 → 4 → 1 → 5、マスの まん中 → まわり
+// まちの 版の はじめての 人（まだ どこにも 着いて いない）で、「着いた」に なる マス（道すじの 上で、行き先 までが 着いた あつかいの 近さに 入る はじめの マス）が
+// DEMO_AHEAD より 先・DEMO_FAR_MAX マス 以内の とき：その マスを「3マス先」に 見立てた 短い 道すじを 返す（tapDemoSpot は いつもの さがし方で、その マス → 1つ 先 → 2つ 先 の 順に 置き場を さがす。
+// どれも 着く マス。手前の マスは 指さない：着かずに 止まる）。ほかは null（西尾・2つめ から・遠い 行き先・人の 行き先は これまでどおり）。
+// 着いた あつかいの 近さ：各版の game.js は reach ＋ マス 1つの 対角（34m）。ここでは 1タイル（8m）内がわで 見る（手前で 止まらない ように）。道すじの おわり まで 歩かせない（行きすぎて つぎの 行き先から 遠ざかる）
+const DEMO_FAR_MAX = 8;
+function demoFarPath(path) {
+  if (typeof cityEd !== 'function' || !cityEd() || !path) return null;
+  const last = path.length - 1, g = G.guide, v = G.state && G.state.visits;
+  if (last <= DEMO_AHEAD || !g || g.kind === 'npc' || !v || Object.keys(v).length) return null;
+  const R = ((G.reachOf ? G.reachOf(g) : 40) || 40) + MZ_K * TILE_M * Math.SQRT2 - TILE_M;
+  let i = 1;
+  while (i < last && i <= DEMO_FAR_MAX && G.dist(toLatLng(path[i][0] * MZ_K + MZ_K / 2, path[i][1] * MZ_K + MZ_K / 2), g) > R) i++;
+  if (i <= DEMO_AHEAD || i > DEMO_FAR_MAX) return null;
+  return [path[0], path[Math.min(i + 2, last)], path[Math.min(i + 1, last)], path[i]];
+}
+// その 短い 道すじで 手本を 置ける とき だけ 使う（置けなければ もとの 道すじ）。短い 道すじは 3マス なので、中で 呼ぶ tapDemoSpot は もう 見立てない（くり返さない）
+function demoFarPick(path, first) {
+  const fp = demoFarPath(path);
+  return fp && tapDemoSpot(fp, first) ? fp : path;
+}
 function tapDemoWalks(q, slop, spots) {   // 画面の この 点を タップすると 歩きだすか（窓が 開かない・地図に とどく）。人の 指は ずれるので、まわり slop px の 4点も 同じ こと
   if (q.x < 24 || q.x > window.innerWidth - 24) return false;
   const r = cv.getBoundingClientRect(), dpr = cv.width / r.width, a = mzMap.arrow;
@@ -7349,6 +7369,10 @@ function tapDemoGoalSpot(slop, first, rc, box, near) {   // サイクル209（N1
   return null;
 }
 function tapDemoSpot(path, first) {   // 手本の 指先を 置く 点と 置き方 { q, up, side }。安全に 置ける 所が なければ null
+  // まちの 版・はじめての 人の 1つめの 行き先（2026-12-13「最初の 1分」）：「着いた」に なる マスが 4〜8マス先の ときは、その マスを 指す（demoFarPath）。
+  // はかった（390×844・手本どおりに タップ）：岡崎は 城まで 8マス・角が 1つ。3マス先を 2回 タップ して 着く まで 5〜7秒（安城・碧南は 3マス 以内で、1回の タップで 1〜2秒）。
+  // 置けない とき（画面の 外・窓が 開く 所）は これまでどおり 3マス先（demoFarPick が もとの 道すじを 返す）。typeof：tapDemoSpot だけを 取りだす テストでも 止まらない
+  if (typeof demoFarPick === 'function') path = demoFarPick(path, first);
   // サイクル209：最初の 手本は まず 大きい 形（first === 'big'）で さがし、置けなければ これまでの 大きさで さがす（大きく した ことで 手本が 出ない 場面を ふやさない）
   if (first === true) { const sp = tapDemoSpot(path, 'big'); if (sp && sp.hand) return { ...sp, big: true }; }   // 大きい 形は 手の 絵の 四角が ぜんぶ 歩ける 置き方 だけ（サイクル209 の 直し）
   const last = path.length - 1, base = Math.min(DEMO_AHEAD, last), rc = tileClient(rp.x - 0.5, rp.y - 0.5);

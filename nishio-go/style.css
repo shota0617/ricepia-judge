@@ -946,6 +946,9 @@ body.meet-flash #pxCanvas{animation:meetFlash .42s steps(1) 1}
 .walk-dist{display:block;margin-top:1px;padding:0 4px;border-radius:6px;background:rgba(255,255,255,.18);font-size:11px;line-height:1.4;font-weight:700;white-space:nowrap;text-align:center}
 .walk-dist.near{background:#ffd84a;color:#3a2a00}
 .walk-dist[hidden]{display:none}
+/* まちの 版：はじめての 3か所の 進み「まず 3か所：1/3」（edition-walk.js の first3Badge）。案内の 文と 同じ 1行に おさめる（320px でも 2行に しない：文が 長い ときは 文の うしろを … に する） */
+#walkStatus.has3{position:relative;padding-right:104px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.walk-first3{position:absolute;right:0;top:50%;transform:translateY(-50%);padding:0 6px;border-radius:6px;background:#ffd84a;color:#3a2a00;font-size:11px;line-height:1.6;font-weight:700;white-space:nowrap}
 .walk-clear{text-align:center}
 .walk-clear .btn.big{margin:0 0 10px}
 #walkClearOpen{grid-column:1 / -1;min-height:44px;margin-top:4px;font-size:15px;font-weight:700;border:0;border-radius:10px;background:#ffd84a;color:#3a2a00}

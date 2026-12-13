@@ -5919,6 +5919,7 @@ function frame(now) {
     const sx = ox + p.x * T - size / 2, sy = oy + p.y * T - size * (giant ? 0.72 : 0.5);   // 特大の絵は、地面が名所の場所にくるように上へずらす
     const cool = G.cooldownLeft(s) > 0;
     if (me && !cool) { const d = G.dist(me, s); if (d < nearestD) { nearest = s; nearestD = d; } }
+    if (!rec && (sx > w || sy > h || sx + size < 0 || sy + size < 0) && typeof window !== 'undefined' && window.nsgCitySpots && typeof window.nsgCitySpots.spot === 'function' && typeof cityEd === 'function' && cityEd()) window.nsgCitySpots.spot(ctx, s.id, sx, sy, size, T, dpr, giant ? 1 : 0, w, h);   // まちの 版：名所の 絵が 画面の 外でも、よこの かざりが 見えて いる 間は 描く（nishio-go/city-spots.js。西尾では 何も しない）
     if (sx > w || sy > h || sx + size < 0 || sy + size < 0) continue;
     if (s.shop) {   // 自店は 地図の目印：絵の下に 金色の 輪（ループ4サイクル111・点滅はやめて 目印だけ残す） //c17
       const rr = size * 0.62, rx = sx + size / 2, ry = sy + size * 0.6, lw = Math.max(2, Math.round(dpr * 2)); //c17
@@ -5931,7 +5932,7 @@ function frame(now) {
     if (s.shop) gbPause--;
     if (giant) { giantHits.push([sx, sy, size, s, giant[0]]); depthArt.push([spr[0], Math.round(sx), Math.round(sy), size, sy + size * 0.72, !!s.shop]); }   // タップは、描いた順の逆（手前の絵から）に調べる
     if (collectedOf(s, G.state && G.state.visits)) { if (giant) collectedMarks.push([sx, sy, size, dpr]); else drawCollectedMark(sx, sy, size, dpr, !s.shop); }
-    if (!rec && typeof window !== 'undefined' && window.nsgCitySpots && typeof cityEd === 'function' && cityEd()) window.nsgCitySpots.spot(ctx, s.id, sx, sy, size, T, dpr, giant ? 1 : 0);   // まちの 版（岡崎・安城・碧南）：行った 回数の 小さな かざり・着いた ときの 1.2秒の 動き（nishio-go/city-spots.js。読みこんで いない 版・西尾では 何も しない）
+    if (!rec && typeof window !== 'undefined' && window.nsgCitySpots && typeof window.nsgCitySpots.spot === 'function' && typeof cityEd === 'function' && cityEd()) window.nsgCitySpots.spot(ctx, s.id, sx, sy, size, T, dpr, giant ? 1 : 0, w, h);   // まちの 版（岡崎・安城・碧南）：行った 回数の 小さな かざり・着いた ときの 1.2秒の 動き（nishio-go/city-spots.js。読みこんで いない 版・西尾では 何も しない）
     if (s.featured && !cool && f) {   // 注目スポットはきらきら
       ctx.fillStyle = '#fff59d';
       const u = Math.min(size, 3 * T) / 16, kx = sx + size * 13 / 16, ky = sy + size / 16;   // 大きさは いつもの絵（3マス）まで。特大の絵の大きさに合わせると 1マスより大きな 十字になっていた

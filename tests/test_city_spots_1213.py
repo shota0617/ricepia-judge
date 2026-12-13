@@ -17,8 +17,10 @@ ROOT = Path(__file__).resolve().parents[1]
 CITIES = ("okazaki", "anjo", "hekinan")
 OTHERS = ("nishio", "gamagori", "takahama", "kota")
 MOD = ROOT / "nishio-go" / "city-spots.js"
-HOOK = ("if (!rec && typeof window !== 'undefined' && window.nsgCitySpots && typeof cityEd === 'function' && cityEd()) "
-        "window.nsgCitySpots.spot(ctx, s.id, sx, sy, size, T, dpr, giant ? 1 : 0);")
+GUARD = "typeof window !== 'undefined' && window.nsgCitySpots && typeof window.nsgCitySpots.spot === 'function' && typeof cityEd === 'function' && cityEd()"
+CALL = "window.nsgCitySpots.spot(ctx, s.id, sx, sy, size, T, dpr, giant ? 1 : 0, w, h);"
+HOOK = "if (!rec && " + GUARD + ") " + CALL
+EDGE = "if (!rec && (sx > w || sy > h || sx + size < 0 || sy + size < 0) && " + GUARD + ") " + CALL   # 名所の 絵が 画面の 外：かざり だけ
 
 
 def node(js, *args):
@@ -142,7 +144,8 @@ console.log(JSON.stringify({ seen, bad: bad.slice(0, 8), n: bad.length, minU }))
 
 def test_decorations_are_plain_shapes_without_words():
     src = MOD.read_text(encoding="utf-8")
-    assert "fillText" not in src and "strokeText" not in src and "drawImage" not in src and ".font" not in src
+    assert "fillText" not in src and "strokeText" not in src and ".font" not in src and "new Image" not in src
+    assert src.count("drawImage(") == 1 and "ctx.drawImage(c.cv," in src        # 絵を はる のは 自分で 作った 作りおき だけ
     r = node(PURE + r"""
 console.log(JSON.stringify(Object.fromEntries(Object.entries(S.ART).map(([k, a]) => [k, { rows: a.rows.length, w: Math.max(...a.rows.map(x => x.length)), ok: a.rows.every(x => /^[.A-Za-z]+$/.test(x) && [...x].every(c => c === '.' || a.pal[c])) }]))));
 """)
@@ -208,12 +211,12 @@ step('f-c', true, t0, t0 - 2 * M);      // 2分 前に はじめて 着いた：
 step('f-d', true, t0, NaN);             // さんぽの 記録の 時刻が こわれて いる：2回め
 m.set('f-e', [5, t0 - 99 * M]); step('f-e', false, t0);        // さんぽの 記録が 消えた あとの はじめて：1回 から
 m.set('f-f', [999, 0]); step('f-f', true, t0);                 // 上限
-m.set('f-g', [2, t0 + 99 * M]); step('f-g', true, t0);         // 時計が もどった（記録が 先の 時刻）：数える
+m.set('f-g', [2, t0 + 99 * M]); step('f-g', true, t0);         // 記録が 先の 時刻：数えずに 時刻を いまに 直す
 step('__proto__', false, t0); step('f-h', false, NaN); step(7, false, t0);
 console.log(JSON.stringify({ gap: S.GAP_MS, log, keys: [...m.keys()], count: [S.countOf(m, 'f-a', true), S.countOf(m, 'f-a', false), S.countOf(m, 'f-zz', true), S.countOf(m, 'f-zz', false)] }));
 """)
     assert r["gap"] == 600000
-    assert r["log"] == [[True, 1], [False, 1], [False, 1], [True, 2], [False, 2], [True, 3], [True, 2], [False, 1], [True, 2], [True, 1], [True, 999], [True, 3],
+    assert r["log"] == [[True, 1], [False, 1], [False, 1], [True, 2], [False, 2], [True, 3], [True, 2], [False, 1], [True, 2], [True, 1], [True, 999], [False, 2],
                         [False, 0], [False, 0], [False, 0]]
     assert "__proto__" not in r["keys"] and "f-h" not in r["keys"]
     assert r["count"] == [3, 0, 1, 0]                 # めぐって いない 名所は 0・めぐった 名所は 記録が 無くても 1
@@ -558,8 +561,11 @@ def test_module_keeps_to_itself():
 @pytest.mark.parametrize("path", ["nishio-go/pixel.js", "nishio-go/min/pixel.js"])
 def test_engine_calls_the_module_only_in_city_editions(path):
     src = (ROOT / path).read_text(encoding="utf-8")
-    assert src.count(HOOK) == 1 and src.count("nsgCitySpots") == 2           # つなぎは 1行 だけ
+    assert src.count(HOOK) == 1 and src.count(EDGE) == 1 and src.count("nsgCitySpots") == 6   # つなぎは 2行 だけ（1行に 3回 ずつ 名前が 出る）
     i = src.index(HOOK)
+    cull = "if (sx > w || sy > h || sx + size < 0 || sy + size < 0) continue;"
+    e = src.index(EDGE)
+    assert src[e + len(EDGE):src.index(cull, e)].split("\n", 1)[1].strip() == ""   # はしの つなぎは「画面の 外なら とばす」の すぐ 前
     mark = "if (collectedOf(s, G.state && G.state.visits)) { if (giant) collectedMarks.push([sx, sy, size, dpr]); else drawCollectedMark(sx, sy, size, dpr, !s.shop); }"
     j = src.rindex(mark, 0, i)
     assert src[j + len(mark):i].strip() == ""                                # 名所の 絵・✓ の 印の すぐ あと（画面に 入る 名所 だけ）
@@ -582,3 +588,138 @@ def test_doc_is_written():
     doc = (ROOT / "docs" / "city-spots.md").read_text(encoding="utf-8")
     for word in ("city-spots.js", "spotn", "実機では 未確認", "運営者の 判断", "名所の 説明の 出典"):
         assert word in doc
+
+
+# ---- 見直し（PR #1645）----
+def test_a_saved_time_in_the_future_does_not_switch_off_the_ten_minute_gap():
+    r = page(r"""
+const M = 60000;
+mem.set('okazaki-go:spotn', JSON.stringify({ v: 1, n: { 'f-x': [1, T + 365 * 24 * 60 * M] } }));   // 保存の 時刻が 1年 先
+const P = boot('okazaki', 'ok', { 'f-x': { t: T - 60 * M } });
+const seen = [];
+for (let i = 0; i < 4; i++) { P.go('f-x'); seen.push([P.S.state().counts['f-x'], JSON.parse(mem.get('okazaki-go:spotn')).n['f-x'][1] - T]); T += 1000; }   // つづけて 4回 着く
+out.seen = seen;
+T += 10 * M; P.go('f-x'); out.after = [P.S.state().counts['f-x'], JSON.parse(mem.get('okazaki-go:spotn')).n['f-x'][0]];
+// 開き直しても 直した 時刻の まま（先の 時刻に もどらない）
+const Q = boot('okazaki', 'ok', { 'f-x': { t: 1 } }); Q.go('f-x'); out.again = Q.S.state().counts['f-x'];
+""")
+    assert [x[0] for x in r["seen"]] == [1, 1, 1, 1]                        # 先の 時刻の 記録が あっても、つづけて 着いて ふえない
+    assert r["seen"][0][1] == 0 and all(x[1] <= 0 for x in r["seen"])       # 1回めで 時刻を いまに 直して 書く（保存の 先の 時刻が 勝たない）
+    assert r["after"] == [2, 2] and r["again"] == 2                         # 直した 時刻から 10分 で 数える
+
+
+def test_setting_the_clock_back_after_a_count_does_not_farm_visits():
+    r = page(r"""
+const M = 60000, P = boot('anjo', 'ok');
+P.go('f-x'); T += 11 * M; P.go('f-x');               // 2回
+const t2 = T;
+T -= 24 * 60 * M;                                    // 時計を 1日 もどす
+const seen = [];
+for (let i = 0; i < 4; i++) { P.go('f-x'); seen.push(P.S.state().counts['f-x']); T += 1000; }
+out.seen = seen; out.saved = JSON.parse(mem.get('anjo-go:spotn')).n['f-x']; out.back = out.saved[1] < t2;
+T += 10 * M; P.go('f-x'); out.later = P.S.state().counts['f-x'];
+""")
+    assert r["seen"] == [2, 2, 2, 2] and r["saved"][0] == 2 and r["back"] is True
+    assert r["later"] == 3
+
+
+def test_decorations_are_drawn_while_any_part_is_on_screen_even_if_the_picture_is_off():
+    r = page(r"""
+const P = boot('okazaki', 'ok', { 'f-x': { t: 1 } });
+mem.set('okazaki-go:spotn', '{"v":1,"n":{"f-x":[5,1]}}');
+const Q = boot('okazaki', 'ok', { 'f-x': { t: 1 } }), S = Q.S, W = 780, H = 1688, size = 96, TL = 32;
+const rects = [], g = { globalAlpha: 1, fillStyle: '', fillRect(x, y, w, h) { rects.push([x, y, w, h]); } };
+const at = (sx, sy) => { rects.length = 0; const n = S.spot(g, 'f-x', sx, sy, size, TL, 2, 0, W, H); return [n, rects.length, rects.some(r => r[0] < W && r[1] < H && r[0] + r[2] > 0 && r[1] + r[3] > 0)]; };
+const box = S.reach(0, 0, size, TL, 0, 2, false), boxA = S.reach(0, 0, size, TL, 0, 2, true);
+out.box = box; out.wider = boxA[0] <= box[0] && boxA[2] > box[2] && boxA[1] < box[1];
+out.mid = at(300, 300);
+out.left1 = at(-size - 1, 300);                       // 名所の 絵は 左の 外（エンジンは 絵を とばす）：右の 木は まだ 見える
+out.left2 = at(-box[2] - 1, 300);                     // 木も 外
+out.right1 = at(W + 1, 300);                          // 絵は 右の 外：左の 旗・あかりは まだ 見える
+out.right2 = at(W - box[0] + 1, 300);
+out.top = at(300, -size - 10); out.bottom1 = at(300, H - box[3] + 5); out.bottom2 = at(300, H - box[1] + 1);
+out.nobounds = at(-5000, -5000)[0] === 0 && (rects.length = 0, S.spot(g, 'f-x', -5000, -5000, size, TL, 2, 0) === 3);   // 画面の 大きさを もらわない ときは 自分では とばさない
+// 着いた ときの きらきらは もっと 広い
+Q.go('f-x'); const far = -boxA[2] + 5; out.sparkEdge = [at(far, 300)[0] > 0, far < -box[2]];
+out.seen = [S.seen([0, 0, 10, 10], 100, 100), S.seen([-20, 0, -1, 10], 100, 100), S.seen([100, 0, 120, 10], 100, 100), S.seen([0, 100, 10, 120], 100, 100), S.seen([0, -20, 10, 0], 100, 100), S.seen([500, 500, 600, 600], undefined, undefined)];
+""")
+    assert r["box"][0] < 0 and r["box"][2] > 96 and r["wider"] is True          # かざりは 絵の 左右の 外に 出る
+    assert r["mid"] == [3, r["mid"][1], True]
+    assert r["left1"][0] == 3 and r["left1"][2] is True and r["left2"] == [0, 0, False]
+    assert r["right1"][0] == 3 and r["right1"][2] is True and r["right2"] == [0, 0, False]
+    assert r["top"] == [0, 0, False]                                           # 上の 外：かざりは 絵の 足もと なので 見えない
+    assert r["bottom1"][0] == 3 and r["bottom2"] == [0, 0, False]
+    assert r["nobounds"] is True and r["sparkEdge"] == [True, True]
+    assert r["seen"] == [True, False, False, False, False, True]
+
+
+def test_drawing_never_leaks_colour_or_opacity_into_the_map():
+    r = page(r"""
+const P = boot('okazaki', 'ok', { 'f-x': { t: 1 } });
+const mk = boom => { const log = []; let depth = 0; return { log, get depth() { return depth; }, globalAlpha: 1, fillStyle: '#map', save() { depth++; log.push('save'); }, restore() { depth--; log.push('restore'); }, fillRect() { if (boom) throw new Error('ctx'); log.push('r'); } }; };
+const a = mk(false); out.ok = [P.S.spot(a, 'f-x', 200, 300, 96, 32, 2, 0, 780, 1688), a.log[0], a.log[a.log.length - 1], a.depth, a.log.filter(x => x === 'save').length];
+const b = mk(true); out.boom = [P.S.spot(b, 'f-x', 200, 300, 96, 32, 2, 0, 780, 1688), b.log, b.depth];           // 描く とちゅうで こけても もどす
+const c = mk(false); out.none = [P.S.spot(c, 'f-none', 200, 300, 96, 32, 2, 0, 780, 1688), c.log.length];          // 描かない 名所では save も しない
+const d = mk(false); out.off = [P.S.spot(d, 'f-x', -5000, 300, 96, 32, 2, 0, 780, 1688), d.log.length];
+P.go('f-x'); const e = mk(false); P.S.spot(e, 'f-x', 200, 300, 96, 32, 2, 0, 780, 1688); out.anim = [e.log[0], e.log[e.log.length - 1], e.depth];
+""")
+    assert r["ok"] == [1, "save", "restore", 0, 1]
+    assert r["boom"] == [0, ["save", "restore"], 0]
+    assert r["none"] == [0, 0] and r["off"] == [0, 0]
+    assert r["anim"] == ["save", "restore", 0]
+
+
+def test_still_decorations_are_pasted_from_a_made_once_picture():
+    r = node(PURE.replace("const window = {};", "const window = { NSG_EDITION: { id: 'okazaki' }, localStorage: { getItem: () => '{\"v\":1,\"n\":{' + [0,1,2,3,4,5,6,7].map(i => '\"f-s' + i + '\":[5,1]').join(',') + '}}', setItem() {} }, nishioGo: { state: { visits: Object.fromEntries([0,1,2,3,4,5,6,7].map(i => ['f-s' + i, { t: 1 }])) }, spots: [] } };") + r"""
+let made = 0, inner = 0;
+const count = () => { const c = { fill: 0, img: 0, imgs: [], globalAlpha: 1, fillStyle: '', save() {}, restore() {}, fillRect() { c.fill++; }, drawImage(cv, x, y) { c.img++; c.imgs.push([cv.width, cv.height, x, y]); } }; return c; };
+const frame = () => { const c = count(); let n = 0; for (let i = 0; i < 8; i++) n += S.spot(c, 'f-s' + i, 40.3 + i * 90, 300.7, i % 2 ? 96 : 192, 32, 2, i % 2 ? 0 : 1, 780, 1688); return [c.fill, c.img, n, c.imgs]; };
+const before = frame();                                            // 作りおき なし（じかに 描く）
+S.setCanvas((w, h) => { made++; return { width: w, height: h, getContext: () => ({ fillStyle: '', fillRect() { inner++; } }) }; });
+const first = frame(), again = frame(), third = frame();
+// 作りおきと じかに 描く 絵は 同じ 場所（左上の かど）
+const direct = (() => { S.setCanvas(null); const xs = []; const c = { globalAlpha: 1, fillStyle: '', fillRect(x, y) { xs.push([x, y]); } }; S.spot(c, 'f-s1', 130.3, 300.7, 96, 32, 2, 0, 780, 1688); return [Math.min(...xs.map(p => p[0])), Math.min(...xs.map(p => p[1]))]; })();
+// 動いて いる 間は じかに 描く
+S.setCanvas((w, h) => ({ width: w, height: h, getContext: () => ({ fillStyle: '', fillRect() {} }) }));
+S.arrived('f-s0', true); const mv = count(); S.spot(mv, 'f-s0', 40, 300, 192, 32, 2, 1, 780, 1688);
+// 作れない 画面：じかに 描く（止まらない）
+S.setCanvas(() => { throw new Error('no canvas'); }); const fb = count(); const fbn = S.spot(fb, 'f-s1', 130, 300, 96, 32, 2, 0, 780, 1688);
+S.setCanvas(() => ({ getContext: () => null })); const fb2 = count(); S.spot(fb2, 'f-s1', 130, 300, 96, 32, 2, 0, 780, 1688);
+// 大きさが つぎつぎ 変わっても 作りおきは ふえ つづけない
+S.setCanvas((w, h) => ({ width: w, height: h, getContext: () => ({ fillStyle: '', fillRect() {} }) })); for (let i = 0; i < 300; i++) S.spot(count(), 'f-s1', 130, 300, 40 + i, 32, 2, 0, 780, 1688);
+console.log(JSON.stringify({ before: before.slice(0, 3), first: first.slice(0, 3), again: again.slice(0, 3), third: third.slice(0, 3), made, inner, imgs: again[3].slice(0, 2), direct, mv: [mv.fill > 50, mv.img], fb: [fbn, fb.fill > 50, fb.img, fb2.fill > 50, fb2.img], cache: S.cacheSize() }));
+""")
+    assert r["before"][1] == 0 and r["before"][0] > 600 and r["before"][2] == 24     # 前：8か所で fillRect 600回 より 多い／こま
+    assert r["first"][:2] == [0, 8] and r["again"] == [0, 8, 24] and r["third"] == [0, 8, 24]   # 後：8か所で drawImage 8回・fillRect 0回
+    assert r["made"] == 2 and r["inner"] == r["before"][0] // 4                       # 絵の 大きさ 2とおり ぶん だけ 作る（1回 だけ）
+    assert r["imgs"][1][2:] == [r["direct"][0], r["direct"][1]]                       # はる 場所は じかに 描く ときの 左上と 同じ
+    assert r["mv"] == [True, 0]
+    assert r["fb"] == [3, True, 0, True, 0]
+    assert r["cache"] <= 24
+
+
+def test_saved_counts_reject_object_keys_cap_on_write_and_prune_unknown_places():
+    r = node(PURE + r"""
+const m = S.unpack('{"v":1,"n":{"constructor":[9,9],"prototype":[9,9],"__proto__":[9,9],"f-a":[1,1]}}');
+const big = new Map(Array.from({ length: 900 }, (_, i) => ['f-' + i, [1, i]]));
+const packed = JSON.parse(S.pack(big)).n, keys = Object.keys(packed);
+const map = new Map([['f-a', [2, 1]], ['f-gone', [3, 1]], ['constructor', [3, 1]]]);
+console.log(JSON.stringify({ keys: [...m.keys()], bump: [S.bump(new Map(), 'constructor', false, 5), S.bump(new Map(), 'prototype', false, 5)], n: keys.length, oldest: Math.min(...keys.map(k => packed[k][1])), 
+  packBad: Object.keys(JSON.parse(S.pack(map)).n), pruned: [...S.prune(map, [{ id: 'f-a' }, { id: 'f-b' }, null, { id: 7 }]).keys()], keep: [S.prune(map, []).size, S.prune(map, null).size, S.prune(map, 'x').size] }));
+""")
+    assert r["keys"] == ["f-a"] and r["bump"] == [False, False]
+    assert r["n"] == 400 and r["oldest"] == 500                              # 書く ときも 400か所 まで（新しい ほうを のこす）
+    assert r["packBad"] == ["f-a", "f-gone"]
+    assert r["pruned"] == ["f-a"] and r["keep"] == [3, 3, 3]                 # 表が 無い・空の ときは すてない
+
+
+def test_saving_drops_places_that_left_the_spot_table_once_it_is_known():
+    r = page(r"""
+mem.set('okazaki-go:spotn', '{"v":1,"n":{"f-old":[4,1],"f-keep":[2,1]}}');
+const P = boot('okazaki', 'ok', { 'f-keep': { t: 1 } });
+P.go('f-x'); out.unknown = Object.keys(JSON.parse(mem.get('okazaki-go:spotn')).n).sort();     // 名所の 表が まだ：すてない
+P.G.spots = [{ id: 'f-keep' }, { id: 'f-x' }, { id: 'f-y' }];
+P.go('f-y'); out.known = Object.keys(JSON.parse(mem.get('okazaki-go:spotn')).n).sort(); out.counts = P.S.state().counts;
+""")
+    assert r["unknown"] == ["f-keep", "f-old", "f-x"]
+    assert r["known"] == ["f-keep", "f-x", "f-y"] and r["counts"] == {"f-keep": 2, "f-x": 1, "f-y": 1}

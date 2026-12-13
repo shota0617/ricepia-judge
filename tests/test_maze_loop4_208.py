@@ -176,6 +176,7 @@ console.log(JSON.stringify({ html, hidden: s.hidden, button: /<button[^>]*id="ma
 
 # ---------- (C1) 地図の タップ：縁の 矢印の 分かれ道を そのまま 動かす（キャンバスの 点 = 画面の 点・dpr 1） ----------
 ARROW_STUB = r"""
+const window = {};
 let opened = 0; const worldMode = false, MZ_K = 3, cv = { width: 390, height: 734 };
 const mazeOn = () => true, arrowYields = () => false, mzGoalWorld = () => { opened++; };
 let FW = true, GOAL = [211, 105];
@@ -186,12 +187,13 @@ const localStorage = { setItem() {} };
 """
 
 
-def arrow_code(cases):
+def arrow_code(cases, card=False):
     br = block(PIX, "  if (mazeOn() && !worldMode) {   // 縁の 矢印を タップで せかいちず", "mzGoalWorld(); return; }")
     open_ = re.sub(r"//[^\n]*|'[^'\n]*'", "", br)   # 閉じて いない かっこの 数（コメント・文字列を のぞいて）
     click = "function click(x, y) {\n  const e = { clientX: x, clientY: y }, r = { left: 0, top: 0 }, dpr = 1;\n" + br + "}\n" * (open_.count("{") - open_.count("}")) + "}\n"
     run = "const out = [];\nfor (const [fw, walking, goal, x, y] of %s) { FW = fw; tapS.goal = walking ? {} : null; GOAL = goal; opened = 0; click(x, y); out.push(opened); }\nconsole.log(JSON.stringify(out));" % json.dumps(cases)
-    return ARROW_STUB + fn(PIX, "mzGoalOnCanvas", "") + click + run
+    stub = ARROW_STUB + ("window.nsgCardTapped = () => true;" if card else "")
+    return stub + fn(PIX, "mzGoalOnCanvas", "") + click + run
 
 
 class GoalTap208(unittest.TestCase):
@@ -204,6 +206,11 @@ class GoalTap208(unittest.TestCase):
             [False, True, [211, 105], 175, 50],    # もどって きた 人でも 歩いて いる さいちゅうは 余白で 開かない
         ]))
         self.assertEqual(o, [0, 0, 0, 0], "ゴールを ねらった タップ・余白の タップで せかいちずに 切りかわる")
+
+    def test_card_tap_yields_only_to_the_arrow_picture(self):
+        # カードと矢印の余白が重なるとき、せかいちずに飛ばない。矢印の中心は有効。
+        cases = [[False, False, [211, -40], 175, 50], [False, False, [211, -40], 204, 126]]
+        self.assertEqual(node(arrow_code(cases, card=True)), [0, 1])
 
     def test_arrow_picture_still_opens_world(self):
         """矢印の 絵 そのもの（ゴールが 画面の 外・ゴールが 遠い）・もどって きた 人の 余白 → これまでどおり せかいちず（サイクル206）"""

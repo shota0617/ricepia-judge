@@ -145,7 +145,7 @@ class MeiroBtn207(unittest.TestCase):
         self.assertIsNotNone(m, "低い 横向きの 🌀 の 置き方が ない（上の バーと 傾きの ボタンの 下に もぐる）")
         self.assertIn(".px-pad{top:max(0px,min(58px,calc(100% - var(--sheet-h,0px) - 46px)));bottom:auto}", m.group(1))
         self.assertIn(".px-pad{position:absolute;left:12px;bottom:max(176px,calc(var(--sheet-h,0px) + 48px));display:flex;align-items:flex-end;gap:8px}", CSS)   # ふだんは そのまま
-        self.assertIn("#pxTilt{position:absolute;left:10px;top:10px;z-index:2;height:40px;min-width:40px;", CSS)   # 傾きの ボタンは 動かさない
+        self.assertIn("#pxTilt{position:absolute;left:10px;top:10px;z-index:2;height:44px;min-width:44px;", CSS)   # 傾きの ボタンは 動かさない
 
 
 def mz_goal_code(goal_sec, tail):
@@ -234,7 +234,7 @@ class Rules207(unittest.TestCase):
         for k in ["lowDemoKept", "playAskLate"]:
             self.assertIn("\n  %s: '" % k, PLAY, k)
             self.assertIn("out.%s = {" % k, PLAY, k)
-        self.assertIn("...(await cycle207Checks(browser, R)), ...(await cycle206Checks(browser, R)), ...(await slowStartChecks(browser, R)) };", PLAY)
+        self.assertIn("...(await cycle207Checks(browser, R)), ...(await cycle206Checks(browser, R)), ...(await slowStartChecks(browser, R)), leafletCssNoBlock: await leafletCssCheck(browser, R) };", PLAY)
         self.assertIn("- サイクル207：", DOC)
         self.assertEqual(DOC.count("- サイクル207："), 1)
 

@@ -16,7 +16,8 @@
   /* ===== 版（店主 2026-12-08「安城・岡崎・碧南 なども 名所カードを 充実させる」） ===== */
   // 安城・碧南・岡崎の 版 でも 同じ しくみ で カードを あつめる。版の ちがい は 置き場・名前・保存の 名前 だけ（純粋関数）。
   // 写真は その 版に 登録ずみ の ドット絵（<版>-go/photodots.json）。置き場所は 版の 写真ドット（edition-photodots.js）と 同じ 決め方。西尾は これまでどおり
-  const EDITIONS = { anjo: ['あんじょうさんぽGO', '安城'], hekinan: ['へきなんさんぽGO', '碧南'], okazaki: ['おかざきさんぽGO', '岡崎'] };
+  const EDITIONS = { anjo: ['あんじょうさんぽGO', '安城'], hekinan: ['へきなんさんぽGO', '碧南'], okazaki: ['おかざきさんぽGO', '岡崎'],
+    gamagori: ['がまごおりさんぽGO', '蒲郡'], takahama: ['たかはまさんぽGO', '高浜'], kota: ['こうたさんぽGO', '幸田'] };
   function editionOf(id) {
     const e = typeof id === 'string' && Object.prototype.hasOwnProperty.call(EDITIONS, id) ? EDITIONS[id] : null;
     if (!e) return { id: '', dir: 'nishio-go/', key: 'nsg_gotouchi', app: 'にしおさんぽGO', city: '西尾', url: 'https://go.ricepia.jp/nishio-go.html', credit: 'nishio-go/photodot-credits.html' };
@@ -297,7 +298,7 @@
   function cardBackFields(card, day) {
     const rows = [
       ['名　所', card.name],
-      ['所在地', '愛知県' + ED.city + '市' + (card.area ? '（' + card.area + '）' : '')],
+      ['所在地', '愛知県' + ED.city + (ED.id === 'kota' ? '町' : '市') + (card.area ? '（' + card.area + '）' : '')],
       ['テーマ', THEME_OF[card.theme].label],
       ['ひとこと', card.caption || card.subject || ''],
     ];
@@ -480,6 +481,7 @@
     const c = card || {}, clean = v => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f\u00a0]+/g, ' ').replace(/\s+/g, ' ').trim();
     const lic = clean(c.license).slice(0, 40), href = safeSource(c.source), who = clean(c.artist).slice(0, 60) || (href ? 'もとの ページに 記載' : '');
     if (!lic) return { text: '', href: '', sa: false, ok: false };   // ライセンスが 分からない 写真：出す 文が 無い（絵も 出さない 側で 止める）
+    if (lic === 'ゲームオリジナル') return { text: '絵：' + who, href: '', sa: false, ok: true };
     return { text: '写真：' + (who || '作者 不明') + '（' + lic + '）', href, sa: /^CC BY-SA/.test(lic), ok: true };
   }
 
@@ -544,6 +546,19 @@
       { id: 'minamianjo', name: '南安城', lat: 34.951959, lng: 137.092513 }, { id: 'hekikaifurui', name: '碧海古井', lat: 34.937025, lng: 137.090756 },
       { id: 'horiuchikoen', name: '堀内公園', lat: 34.92745, lng: 137.089634 }, { id: 'sakurai', name: '桜井', lat: 34.918034, lng: 137.088267 },
       { id: 'minamisakurai', name: '南桜井', lat: 34.906199, lng: 137.077107 },
+    ],
+    gamagori: [
+      { id: 'gamagori-station', name: '蒲郡', lat: 34.82313, lng: 137.225906 },
+    ],
+    takahama: [
+      { id: 'takahama-minato-station', name: '高浜港', lat: 34.921182, lng: 136.98932 },
+      { id: 'takahama-mikawa-takahama-station', name: '三河高浜', lat: 34.930517, lng: 136.990096 },
+      { id: 'takahama-yoshihama-station', name: '吉浜', lat: 34.946399, lng: 136.989057 },
+    ],
+    kota: [
+      { id: 'kota-station', name: '幸田', lat: 34.86007, lng: 137.1644 },
+      { id: 'kota-sangane-station', name: '三ケ根', lat: 34.835689, lng: 137.177266 },
+      { id: 'kota-aimi-station', name: '相見', lat: 34.887686, lng: 137.16028 },
     ],
     hekinan: [{ id: 'kitashinkawa', name: '北新川', lat: 34.90605, lng: 136.99254 }, { id: 'hekinanchuo', name: '碧南中央', lat: 34.8871, lng: 136.98964 }, { id: 'hekinan', name: '碧南', lat: 34.873525, lng: 136.985377 }],
   };
@@ -1925,6 +1940,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
 #gcDex .gd-face.gd-rich-face{width:min(100%,360px);min-width:0;flex:0 1 360px;perspective:none}
 #gcDex .gr-card::before,#gcDex .gr-card::after{display:none}
 #gcDex .gr-card{aspect-ratio:auto;min-height:150px;border:0;--gr:#183758;display:block;box-sizing:border-box;width:100%;border-radius:10px;background:var(--gr);color:#fff;text-align:left;box-shadow:0 3px 10px #172d4030}
+#gcDex .gr-gamagori{--gr:#005965}#gcDex .gr-takahama{--gr:#783122}#gcDex .gr-kota{--gr:#803810}
 #gcDex .gr-anjo{--gr:#1e473e}#gcDex .gr-hekinan{--gr:#0b3557}#gcDex .gr-okazaki{--gr:#563a82}
 #gcDex .gr-front{padding:8px;display:grid;gap:5px}
 #gcDex .gr-top,#gcDex .gr-bottom,#gcDex .gr-backtop{display:flex;justify-content:space-between;align-items:center;gap:6px;letter-spacing:.035em;font-weight:700}
@@ -2139,10 +2155,10 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
       const src = light ? ED.dir + 'photodots-s/' + encodeURIComponent(c.file.replace(/\.[^.]+$/, '')) + '.webp' : full;
       const retry = light ? ` data-full="${esc(full)}" onerror="this.onerror=null;this.src=this.dataset.full"` : '';
       return `<span class="${look} gr-front gr-dot">
-        <span class="gr-top"><span>${esc(ED.city)}市　／　${esc(theme.label)}</span><span class="gr-code">${esc(theme.code)}</span></span>
+        <span class="gr-top"><span>${esc(ED.city)}${ED.id === 'kota' ? '町' : '市'}　／　${esc(theme.label)}</span><span class="gr-code">${esc(theme.code)}</span></span>
         <strong>${esc(c.disp)}</strong>
         <img alt="${esc(c.full || c.name)}" src="${esc(src)}"${retry}>
-        <span class="gr-bottom"><span>SANPO GO　／　写真ドット</span><span>${esc(c.noLabel)}</span></span></span>`;
+        <span class="gr-bottom"><span>SANPO GO　／　${c.license === 'ゲームオリジナル' ? '絵はがき' : '写真ドット'}</span><span>${esc(c.noLabel)}</span></span></span>`;
     }
     if (!back) {
       const furi = furiganaOf(c.disp);
@@ -2170,6 +2186,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
   function creditHTML(c) {   // カードの 下に 1行：写真の 作者（ライセンス）・もとの 写真・一覧。文字は ぜんぶ esc・リンクは safeSource を 通った もの だけ
     const k = creditOf(c);
     if (!k.ok) return '';
+    if (c.license === 'ゲームオリジナル') return `<p class="gd-credit">${esc(k.text)}・<a href="${esc(CREDIT_PAGE)}" target="_blank" rel="noopener">絵はがきと参考資料</a></p>`;
     return `<p class="gd-credit">${esc(k.text)}${k.href ? ` <a href="${esc(k.href)}" target="_blank" rel="noopener noreferrer">もとの 写真</a>` : ''}<br/>ドット絵に 加工${k.sa ? '（ドット絵も 同じ ライセンス）' : ''}・<a href="${esc(CREDIT_PAGE)}" target="_blank" rel="noopener">写真の 一覧</a></p>`;
   }
   // アルバム詳細で裏を見ているときだけ、カードの下に出す「読む面」（2026-12-10 第2周）。
@@ -2289,6 +2306,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
       det.innerHTML = `<button type="button" class="gd-face gd-flip${rich ? ' gd-rich-face' : ''}"${has ? (detailBack ? ' aria-label="カードの 表を 見る"' : ' aria-label="カードを 裏がえす"') : ' disabled aria-label="まだ あつめて いない カード"'}>${rich ? richDetailHTML(c, detailBack) : has ? (detailBack ? cardBackHTML(c) : cardFrontHTML(c, false)) : cardFrontHTML(c, true)}</button>
         <div class="gd-actions">${has && window.nsgAdventure ? window.nsgAdventure.badge(c) : ''}<button type="button" class="gd-btn gd-back">← もどる</button>
         ${has ? '<button type="button" class="gd-btn gd-flip">' + (detailBack ? '表を 見る' : '裏を 見る') + '</button>' : ''}
+        ${has && window.nsgCardPuzzle ? `<button type="button" class="gd-btn" data-puzzle="${esc(c.file)}">絵パズル</button>` : ''}
         ${has ? creditHTML(c) : ''}${rich && detailBack ? richCreditHTML(c) : ''}</div>
         ${has && detailBack ? readFaceHTML(c) : ''}`;
     } else {

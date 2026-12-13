@@ -1,7 +1,7 @@
 // さんぽの旅。お店のポイント・名所の位置・傾きの許可は変更しない。
 (() => {
   'use strict';
-  const names = { nishio: '西尾', okazaki: '岡崎', anjo: '安城', hekinan: '碧南' };
+  const names = { nishio: '西尾', okazaki: '岡崎', anjo: '安城', hekinan: '碧南', gamagori: '蒲郡', takahama: '高浜', kota: '幸田' };
   const cities = Object.keys(names);
   const edition = window.NSG_EDITION?.id;
   const city = cities.includes(edition) ? edition : 'nishio';
@@ -23,6 +23,7 @@
   let log = read(city);
   function reset(remove = true) {
     if (remove) {
+      window.nsgCardPuzzle?.reset(city);
       try { window.localStorage.removeItem(key(city)); temporary = false; } catch (_) { temporary = true; }
     }
     log = read(city);
@@ -240,7 +241,11 @@
     nishio: ['🍵 抹茶', '🍱 一色のうなぎ'],
     okazaki: ['🍲 八丁味噌', '🍚 額田のお米'],
     anjo: ['🍐 安城梨', '🍐 甘水'],
-    hekinan: ['🥕 碧南のにんじん', '🍶 本みりん']
+    hekinan: ['🥕 碧南のにんじん', '🍶 本みりん'],
+    // https://www.gamagori.jp/spot/739 ・ https://kankou-takahama.gr.jp/kankouoll/eat/ ・ https://www.town.kota.lg.jp/soshiki/13/764.html
+    gamagori: ['🍊 蒲郡みかん', '🍜 ガマゴリうどん'],
+    takahama: ['🍚 とりめし', '🥗 豆腐サラダ'],
+    kota: ['🟠 筆柿', '🍆 なす']
   };
   function taste(gold) {
     const before = log.menu;
@@ -254,20 +259,22 @@
   const perPage = 6;
   function binder(list, page, front) {
     const pages = Math.max(1, Math.ceil(list.length/perPage));
+    const completed = window.nsgCardPuzzle?.completed(city);
     let pockets = '';
     for (let i = 0; i < perPage; i++) {
       const n = page*perPage+i, c = list[n];
-      pockets += c ? `<button type="button" class="gd-cell" data-pocket="${n}">${front(c)}${badge(c)}</button>`
+      pockets += c ? `<button type="button" class="gd-cell" data-pocket="${n}">${front(c)}${badge(c)}${completed?.has(c.file) ? '<span class="puz-done">✓ 絵パズル完成</span>' : ''}</button>`
         : `<div class="trip-empty">${n+1}</div>`;
     }
     return `<div class="trip-nav"><button data-page="-1" ${page ? '' : 'disabled'}>← 前</button>
       <b aria-live="polite">${page+1} / ${pages} ページ</b>
       <button data-page="1" ${page+1 < pages ? '' : 'disabled'}>次 →</button></div>
+      ${list.length && window.nsgCardPuzzle ? '<button class="trip-play" data-puzzle="">最新のカードで絵パズル</button>' : ''}
       ${list.length ? '' : '<p>地図のカードまで転がって、最初の1枚を集めよう。</p>'}
       <div class="trip-sheet">${pockets}</div>`;
   }
 
-  // 9. 4市の保存を直接読む。別の市の記録には書き込まない。
+  // 9. 7市町の保存を直接読む。別の市の記録には書き込まない。
   function passport() {
     checkDay();
     const data = cities.map(id => id === city ? log : read(id));
@@ -281,27 +288,28 @@
     }));
     const total = data.reduce((n,s) => n + (s.menu & 1) + (s.menu >> 1), 0);
     return `<div class="trip-book">
-      <small>三河　／　さんぽGO</small><h2>旅のパスポート <small>${stamps} / 4市</small></h2>
+      <small>三河　／　さんぽGO</small><h2>旅のパスポート <small>${stamps} / ${cities.length}市町</small></h2>
       <div class="trip-seals">${cities.map((id,i) => `<b class="seal-${id} ${data[i].stamp ? 'earned' : ''}">${names[id]}<small>${data[i].stamp ? '散歩済' : '未踏'}</small></b>`).join('')}</div>
-      <p>${stamps === 4 ? '祝・四市めぐり達成！' : '各市のめいろを1マス進むと、旅の印が押されます。'}</p>
+      <p>${stamps === cities.length ? '祝・七市町めぐり達成！' : data.slice(0,4).every(s=>s.stamp) ? '祝・四市めぐり達成！ 次は七市町へ。' : 'それぞれの迷路を1マス進むと、旅の印が押されます。'}</p>
       <h3>${names[city]}の探索率　${pct}% <small>${visited} / ${areas.length}区画</small></h3>
       <progress max="100" value="${pct}"></progress>
       <p>せかいちずの雲は、その区画の名所を1か所訪ねると晴れます。</p>
       <h3>今日の旅コイン　${count()}枚</h3>
-      <p>${log.chest ? '金の宝箱を開けたよ！ ＋5枚' : '道の金の宝箱を探そう。各市で1日1回、＋5枚。'}<br>毎日0時にリセット。お店のポイントとは別です。</p>
+      <p>${log.chest ? '金の宝箱を開けたよ！ ＋5枚' : '道の金の宝箱を探そう。各市町で1日1回、＋5枚。'}<br>毎日0時にリセット。お店のポイントとは別です。</p>
+      ${window.nsgCardPuzzle ? `<h3>${names[city]}の絵パズル　${window.nsgCardPuzzle.count(city)}枚完成</h3><p>アルバムで集めたカードを開いて「絵パズル」を選ぼう。</p>` : ''}
       <h3>おともを選ぶ</h3>
       <div class="trip-buddies">${Object.entries(buddies).map(([id,label]) => `<button data-buddy="${id}" aria-pressed="${id===log.buddy}">${label}</button>`).join('')}</div>
-      <h3>ご当地グルメ　${total} / 8品</h3><ul>${menu.join('')}</ul>
-      <p>各市で同じ日に道のコインを3枚集めると1品、金の宝箱でもう1品。集めた料理や食材は翌日も残ります。</p>
+      <h3>ご当地グルメ　${total} / ${menu.length}品</h3><ul>${menu.join('')}</ul>
+      <p>各市町で同じ日に道のコインを3枚集めると1品、金の宝箱でもう1品。集めた料理や食材は翌日も残ります。</p>
       ${temporary ? '<p role="status">保存を確認できません。画面を離れると記録が消えることがあります。</p>' : ''}
       </div>`;
   }
 
-  // 10. 実在路線や現在地とは無関係な、ゲーム内の4市間移動。
+  // 10. 実在路線や現在地とは無関係な、ゲーム内の7市町間の移動。
   function station() {
     checkDay();
     return `<div class="trip-book"><small>さんぽGO　／　ゲーム内の列車</small><h2>${names[city]}発　さんぽ鉄道</h2>
-      <p>行き先を選ぶと、その市のゲームに移ります。</p>
+      <p>行き先を選ぶと、そのまちのゲームに移ります。</p>
       ${temporary ? '<p role="alert">今の記録を保存できないため、移動すると失うことがあります。</p>' : ''}
       ${cities.filter(id => id !== city).map(id => `<a class="trip-ticket seal-${id}" href="./${id}-go.html"><small>片道<br>無料</small><strong>${names[city]} → ${names[id]}</strong><span>乗る ›</span></a>`).join('')}
       <div class="trip-track" aria-hidden="true">🚃</div></div>`;
@@ -337,6 +345,7 @@
       if (!keep) selected.focus({ preventScroll: true });
       panel.scrollTop = top;
     }
+    let puzzleFromFile = false, savedTop = 0;
     function turn(delta) {
       if (page+delta < 0 || (page+delta)*perPage >= list.length) return;
       page += delta;
@@ -357,6 +366,31 @@
       const b = e.target.closest('button');
       if (!b) return;
       const d = b.dataset;
+      if (d.puzzle !== undefined && window.nsgCardPuzzle) {
+        const cards = owned();
+        const card = d.puzzle ? cards.find(c=>c.file === d.puzzle) : cards[0];
+        if (!card) return;
+        puzzleFromFile = tab === 'file';
+        savedTop = panel.scrollTop;
+        tab = 'puzzle';
+        panel.hidden = false;
+        dex.classList.add('trip-open');
+        window.nsgCardPuzzle.play(panel,city,card);
+        panel.scrollTop = 0;
+        return;
+      }
+      if (d.puzzleBack !== undefined) {
+        if (puzzleFromFile) {
+          show('file');
+          panel.scrollTop = savedTop;
+          panel.querySelector('[data-puzzle]')?.focus({ preventScroll:true });
+        } else {
+          hide();
+          dex.querySelector('.gd-actions [data-puzzle]')?.focus({ preventScroll:true });
+        }
+        return;
+      }
+      if (tab === 'puzzle') return;
       if (d.trip === 'album') { hide(); footer.querySelector('[data-trip="file"]').focus(); }
       else if (d.trip) show(d.trip);
       else if (d.page) turn(Number(d.page));

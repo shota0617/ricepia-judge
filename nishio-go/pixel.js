@@ -7422,8 +7422,8 @@ function demoMissTap() {
   tapDemo.walked = true; tapDemo.missT = now;
 }
 function tapDemoHide() { tapDemo.sp = null; if (tapDemo.el && !tapDemo.el.hidden) tapDemo.el.hidden = true; if (tapDemo.ph && !tapDemo.ph.hidden) tapDemo.ph.hidden = true; }
-const CITY_EDS = new Set(['anjo', 'hekinan', 'okazaki']);
-// まちの 版（安城・碧南・岡崎）か。window も CITY_EDS も 無い 所（関数 だけ 切りだす テスト）では false。西尾の edition.js の 'shop'・'city' は false
+const CITY_EDS = new Set(['anjo', 'hekinan', 'okazaki', 'gamagori', 'takahama', 'kota']);
+// まちの 版か。window も CITY_EDS も 無い 所（関数 だけ 切りだす テスト）では false。西尾の edition.js の 'shop'・'city' は false
 function cityEd() { return typeof window !== 'undefined' && typeof CITY_EDS !== 'undefined' && CITY_EDS.has(window.NSG_EDITION && window.NSG_EDITION.id); }
 function tapDemoTick() {
   tiltBtnSync();
@@ -7575,6 +7575,8 @@ function mzArea(cx, cy) {   // めいろの マス (cx, cy) を ふくむ 区域
   return a;
 }
 function mzCell(cx, cy) {   // マスの 種類 0 壁・1 通路・2 水 と、公園・境内の 広場か（その マスの 道で ない 地図の マスも 道あつかい）
+  // 市町の版で明示された歩道橋は、斜めの角でも途切れないよう通路にする。
+  if (G.CFG.bridgeCorner?.(cx, cy)) return { t: 1, plaza: false };
   let road = 0, water = 0, park = 0;
   for (let j = 0; j < MZ_K; j++) for (let i = 0; i < MZ_K; i++) {
     const c = codeAt(cx * MZ_K + i, cy * MZ_K + j);
@@ -10460,7 +10462,10 @@ let mzSnapT = 0;
 function mzSnap(now) {
   if (now - mzSnapT < 500 || rp.x === null) return;
   mzSnapT = now;
-  const go = (x, y) => mzType(x, y) === 1 || mzSpotCell(x, y), a = Math.floor(rp.x / MZ_K), b = Math.floor(rp.y / MZ_K), t0 = mzType(a, b);
+  // 高浜港駅の北など、周囲4方向すべてが壁の孤立マスへ吸着させない。
+  const go = (x, y) => (mzType(x, y) === 1 || mzSpotCell(x, y)) &&
+    (!G.CFG.avoidIsolated || MZ_DIRS.some(([dx,dy]) => mzOpen(x,y,dx,dy)));
+  const a = Math.floor(rp.x / MZ_K), b = Math.floor(rp.y / MZ_K), t0 = mzType(a, b);
   if (t0 < 0 || go(a, b)) return;
   const seen = new Set([a + ',' + b]), q = [[a, b]];
   for (let h = 0; h < q.length && h < 900; h++) {

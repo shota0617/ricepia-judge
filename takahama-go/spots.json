@@ -1,0 +1,92 @@
+{
+  "spots": [
+    {
+      "id": "takahama-minato-station",
+      "name": "高浜港駅",
+      "lat": 34.921182,
+      "lng": 136.98932,
+      "icon": "👹",
+      "cat": "station",
+      "desc": "名鉄三河線の駅で、散策路「鬼みち」の出発点。駅前のニコニコ鬼広場には、日本一大きいとされる古代鬼面の鬼瓦がある。",
+      "src": "https://tabi-mag.jp/ai0387/",
+      "approx": false
+    },
+    {
+      "id": "takahama-kawara-museum",
+      "name": "高浜市やきものの里 かわら美術館",
+      "lat": 34.923221,
+      "lng": 136.981749,
+      "icon": "🏛️",
+      "cat": "museum",
+      "desc": "三州瓦の中心的な産地・高浜にある、かわら美術館と市立図書館がいっしょになった施設。瓦の歴史や文様を紹介する。",
+      "src": "https://www.museum.or.jp/museum/4733",
+      "approx": false
+    },
+    {
+      "id": "takahama-kasuga",
+      "name": "春日神社",
+      "lat": 34.931,
+      "lng": 136.9905,
+      "icon": "⛩️",
+      "cat": "shrine",
+      "desc": "春日町にある神社。秋の「おまんと」や、夏の天王祭・茅の輪くぐりが行われる。三河高浜駅から歩いて約10分。",
+      "src": "https://www.aichinow.pref.aichi.jp/events/detail/4108/",
+      "approx": true
+    },
+    {
+      "id": "takahama-oyama",
+      "name": "大山緑地",
+      "lat": 34.933032,
+      "lng": 136.985598,
+      "icon": "🌸",
+      "cat": "park",
+      "desc": "衣浦湾や市街地を見わたせる高台の公園。約1,000本のソメイヨシノがさき、「千本桜の大山」と呼ばれる。",
+      "src": "https://aichinow.pref.aichi.jp/events/detail/2156/",
+      "approx": false
+    },
+    {
+      "id": "takahama-ningyo-koji",
+      "name": "人形小路",
+      "lat": 34.9405,
+      "lng": 136.9905,
+      "icon": "🎎",
+      "cat": "sight",
+      "desc": "吉浜細工人形の等身大の人形の舞台9つをめぐる、約800mの散歩道。名鉄吉浜駅から歩いて約3分。",
+      "src": "https://allabout.co.jp/gm/gc/66396/",
+      "approx": true
+    },
+    {
+      "id": "takahama-mikawa-takahama-station",
+      "name": "三河高浜駅",
+      "lat": 34.930517,
+      "lng": 136.990096,
+      "icon": "🚉",
+      "cat": "station",
+      "desc": "名鉄三河線の駅。散策路「鬼みち」のゴールで、大山緑地や春日神社へは歩いて約10分。",
+      "src": "https://tabi-mag.jp/ai0387/",
+      "approx": false
+    },
+    {
+      "id": "takahama-yoshihama-station",
+      "name": "吉浜駅",
+      "lat": 34.946399,
+      "lng": 136.989057,
+      "icon": "🚉",
+      "cat": "station",
+      "desc": "名鉄三河線の駅。吉浜細工人形が見られる人形小路まで、歩いて約3分。",
+      "src": "https://allabout.co.jp/gm/gc/66396/",
+      "approx": false
+    },
+    {
+      "id": "takahama-cityhall",
+      "name": "高浜市役所",
+      "lat": 34.927598,
+      "lng": 136.987297,
+      "icon": "🏢",
+      "cat": "townhall",
+      "desc": "高浜市の市役所。高浜市の面積は13.11km²で、愛知県の中でも小さな市のひとつ。",
+      "src": "https://www.seikatsu-guide.com/keyword/1100/23/23227/",
+      "approx": false
+    }
+  ]
+}

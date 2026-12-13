@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PIX = (ROOT / "nishio-go" / "pixel.js").read_text(encoding="utf-8")
 MIN = (ROOT / "nishio-go" / "min" / "pixel.js").read_text(encoding="utf-8")
-CITIES = ["okazaki", "anjo", "hekinan"]
+CITIES = ["okazaki", "anjo", "hekinan", "gamagori", "takahama", "kota"]
 
 
 def fn(src, name, missing=""):
@@ -48,7 +48,7 @@ function withEd(ed, f) {
 """
 
 
-def test_city_eds_are_the_three_towns():
+def test_city_eds_are_the_six_towns():
     out = node(CITY_EDS + "console.log(JSON.stringify([...CITY_EDS].sort()))")
     assert out == sorted(CITIES)
 
@@ -62,7 +62,7 @@ const fieldT = () => 32, camTile = () => ({ x: 100, y: 200 });
 """ + fn(PIX, "arrowYields") + """
 const at = ed => withEd(ed, () => ({ off: arrowYields(600, 500), pin: arrowYields(690, 210), route: arrowYields(600, 540) }));
 const out = {};
-for (const ed of ['okazaki', 'anjo', 'hekinan', 'shop', 'city', '']) out[String(ed)] = at(ed);
+for (const ed of ['okazaki', 'anjo', 'hekinan', 'gamagori', 'takahama', 'kota', 'shop', 'city', '']) out[String(ed)] = at(ed);
 mzRt.path = null; out.cityNoPath = withEd('anjo', () => arrowYields(600, 500)); out.nishioNoPath = withEd('shop', () => arrowYields(600, 500));
 out.noWindow = withEd(null, () => arrowYields(600, 500));   // window が 無い（関数 だけ 切りだす テスト）でも 止まらない
 console.log(JSON.stringify(out));
@@ -94,20 +94,20 @@ const diff = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 
 
 def test_city_ed_helper_is_safe_everywhere():
-    """cityEd：まちの 版の 3つ だけ true。window が 無い・CITY_EDS が 無い（関数 だけ 切りだす テスト）でも 止まらず false"""
+    """cityEd：まちの 版の 6つ だけ true。window が 無い・CITY_EDS が 無い（関数 だけ 切りだす テスト）でも 止まらず false"""
     js = WITH_ED + CITY_ED + """
 if (typeof cityEd !== 'function') { console.log(JSON.stringify({ missing: true })); process.exit(0); }
 const out = { noSet: withEd('okazaki', () => cityEd()), noWindow: withEd(null, () => cityEd()) };
 """ + CITY_EDS + """
-for (const ed of ['okazaki', 'anjo', 'hekinan', 'shop', 'city', '', null]) out[String(ed)] = withEd(ed, () => cityEd());
+for (const ed of ['okazaki', 'anjo', 'hekinan', 'gamagori', 'takahama', 'kota', 'shop', 'city', '', null]) out[String(ed)] = withEd(ed, () => cityEd());
 console.log(JSON.stringify(out));
 """
     # CITY_EDS は const なので、宣言より 前に 呼ぶと 止まる（TDZ）。無い 場合は 別の プロセスで 確かめる
     out = node(WITH_ED + CITY_ED + "console.log(JSON.stringify(typeof cityEd !== 'function' ? { missing: true } : { noSet: withEd('okazaki', () => cityEd()), noWindow: withEd(null, () => cityEd()) }))")
     assert not out.get("missing"), "cityEd が 無い（直す 前）"
     assert out == {"noSet": False, "noWindow": False}
-    out = node(CITY_EDS + WITH_ED + CITY_ED + "const out = {}; for (const ed of ['okazaki', 'anjo', 'hekinan', 'shop', 'city', '', null]) out[String(ed)] = withEd(ed, () => cityEd()); console.log(JSON.stringify(out));")
-    assert out == {"okazaki": True, "anjo": True, "hekinan": True, "shop": False, "city": False, "": False, "null": False}
+    out = node(CITY_EDS + WITH_ED + CITY_ED + "const out = {}; for (const ed of ['okazaki', 'anjo', 'hekinan', 'gamagori', 'takahama', 'kota', 'shop', 'city', '', null]) out[String(ed)] = withEd(ed, () => cityEd()); console.log(JSON.stringify(out));")
+    assert out == {"okazaki": True, "anjo": True, "hekinan": True, "gamagori": True, "takahama": True, "kota": True, "shop": False, "city": False, "": False, "null": False}
 
 
 def test_arrow_yields_alone_with_window_but_no_city_set():
@@ -151,7 +151,7 @@ def test_edge_arrow_aims_along_route_only_in_city_editions():
     """まちの 版：矢印の 向きは 道すじの 少し 先（ゴールは 上・道すじは 右へ 出る 形で 右を 指す）。西尾・道すじが 別の ゴールの もの・道すじ なし は null（＝ まっすぐ）"""
     js = WALK + """
 const out = {};
-for (const ed of ['okazaki', 'anjo', 'hekinan', 'shop', 'city', '', null]) out[String(ed)] = aimAt(10.5, 10.5, null, ed);
+for (const ed of ['okazaki', 'anjo', 'hekinan', 'gamagori', 'takahama', 'kota', 'shop', 'city', '', null]) out[String(ed)] = aimAt(10.5, 10.5, null, ed);
 gt.id = 'f-y'; out.otherGoal = aimAt(10.5, 10.5); gt.id = 'f-x';
 out.shortPath = (() => { aimAt(10.5, 10.5); mzRt.path = mzRt.path.slice(0, 2); return withEd('okazaki', () => (mzRouteAim.length <= 2 ? mzRouteAim(gt) : mzRouteAim(gt, 400, 300, 400 - 31.5 * 16, 300 - 31.5 * 16, 16))); })();
 out.noPath = (() => { mzRt.path = null; return withEd('okazaki', () => (mzRouteAim.length <= 2 ? mzRouteAim(gt) : mzRouteAim(gt, 400, 300, 400 - 31.5 * 16, 300 - 31.5 * 16, 16))); })();
@@ -248,7 +248,7 @@ const mzMap = { arrow: [500, 500, 700, 700] };   // キャンバスの 点（画
 """ + line(PIX, "const DEMO_SLOP = ") + fn(PIX, "tapDemoWalks") + """
 const at = (ed, q, slop) => withEd(ed, () => { if (globalThis.window) globalThis.window.innerWidth = 390; return tapDemoWalks(q, slop, []); });
 const out = {};
-for (const ed of ['okazaki', 'anjo', 'hekinan', 'shop', 'city', '']) out[ed] = { on: at(ed, { x: 300, y: 300 }, 18), edge: at(ed, { x: 240, y: 300 }, 18), off: at(ed, { x: 100, y: 100 }, 18) };
+for (const ed of ['okazaki', 'anjo', 'hekinan', 'gamagori', 'takahama', 'kota', 'shop', 'city', '']) out[ed] = { on: at(ed, { x: 300, y: 300 }, 18), edge: at(ed, { x: 240, y: 300 }, 18), off: at(ed, { x: 100, y: 100 }, 18) };
 mzMap.arrow = null; out.noArrow = at('shop', { x: 300, y: 300 }, 18);
 console.log(JSON.stringify(out));
 """
@@ -275,7 +275,8 @@ def test_route_end_cell_is_inside_arrival_radius():
     tile_m = float(re.search(r"\bTILE_M = ([\d.]+)", PIX).group(1))
     factor = float(re.search(r"near = rch \* ([\d.]+) / TILE_M", PIX).group(1))
     for city in CITIES:
-        game = (ROOT / (city + "-go") / "game.js").read_text(encoding="utf-8")
+        source = "nishio-go/town-walk.js" if city in ("gamagori", "takahama", "kota") else city + "-go/game.js"
+        game = (ROOT / source).read_text(encoding="utf-8")
         reach = float(re.search(r"const reach = ([\d.]+);", game).group(1))
         slack = float(re.search(r"const ARRIVE_SLACK = ([\d.]+);", game).group(1))
         assert "dist(position, spot) > reach + ARRIVE_SLACK" in game, city

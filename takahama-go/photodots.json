@@ -1,0 +1,82 @@
+[
+  {
+    "file": "takahama-minato-station_dot.png",
+    "name": "高浜港駅",
+    "subject": "高浜港駅",
+    "category": "乗り物",
+    "caption": "名鉄三河線の駅で、散策路「鬼みち」の出発点。駅前のニコニコ鬼広場には、日本一大きいとされる古代鬼面の鬼瓦がある。",
+    "license": "ゲームオリジナル",
+    "artist": "らいすぴあ",
+    "source": "https://tabi-mag.jp/ai0387/"
+  },
+  {
+    "file": "takahama-kawara-museum_dot.png",
+    "name": "高浜市やきものの里 かわら美術館",
+    "subject": "高浜市やきものの里 かわら美術館",
+    "category": "名所",
+    "caption": "三州瓦の中心的な産地・高浜にある、かわら美術館と市立図書館がいっしょになった施設。瓦の歴史や文様を紹介する。",
+    "license": "ゲームオリジナル",
+    "artist": "らいすぴあ",
+    "source": "https://www.museum.or.jp/museum/4733"
+  },
+  {
+    "file": "takahama-kasuga_dot.png",
+    "name": "春日神社",
+    "subject": "春日神社",
+    "category": "名所",
+    "caption": "春日町にある神社。秋の「おまんと」や、夏の天王祭・茅の輪くぐりが行われる。三河高浜駅から歩いて約10分。",
+    "license": "ゲームオリジナル",
+    "artist": "らいすぴあ",
+    "source": "https://www.aichinow.pref.aichi.jp/events/detail/4108/"
+  },
+  {
+    "file": "takahama-oyama_dot.png",
+    "name": "大山緑地",
+    "subject": "大山緑地",
+    "category": "名所",
+    "caption": "衣浦湾や市街地を見わたせる高台の公園。約1,000本のソメイヨシノがさき、「千本桜の大山」と呼ばれる。",
+    "license": "ゲームオリジナル",
+    "artist": "らいすぴあ",
+    "source": "https://aichinow.pref.aichi.jp/events/detail/2156/"
+  },
+  {
+    "file": "takahama-ningyo-koji_dot.png",
+    "name": "人形小路",
+    "subject": "人形小路",
+    "category": "名所",
+    "caption": "吉浜細工人形の等身大の人形の舞台9つをめぐる、約800mの散歩道。名鉄吉浜駅から歩いて約3分。",
+    "license": "ゲームオリジナル",
+    "artist": "らいすぴあ",
+    "source": "https://allabout.co.jp/gm/gc/66396/"
+  },
+  {
+    "file": "takahama-mikawa-takahama-station_dot.png",
+    "name": "三河高浜駅",
+    "subject": "三河高浜駅",
+    "category": "乗り物",
+    "caption": "名鉄三河線の駅。散策路「鬼みち」のゴールで、大山緑地や春日神社へは歩いて約10分。",
+    "license": "ゲームオリジナル",
+    "artist": "らいすぴあ",
+    "source": "https://tabi-mag.jp/ai0387/"
+  },
+  {
+    "file": "takahama-yoshihama-station_dot.png",
+    "name": "吉浜駅",
+    "subject": "吉浜駅",
+    "category": "乗り物",
+    "caption": "名鉄三河線の駅。吉浜細工人形が見られる人形小路まで、歩いて約3分。",
+    "license": "ゲームオリジナル",
+    "artist": "らいすぴあ",
+    "source": "https://allabout.co.jp/gm/gc/66396/"
+  },
+  {
+    "file": "takahama-cityhall_dot.png",
+    "name": "高浜市役所",
+    "subject": "高浜市役所",
+    "category": "名所",
+    "caption": "高浜市の市役所。高浜市の面積は13.11km²で、愛知県の中でも小さな市のひとつ。",
+    "license": "ゲームオリジナル",
+    "artist": "らいすぴあ",
+    "source": "https://www.seikatsu-guide.com/keyword/1100/23/23227/"
+  }
+]

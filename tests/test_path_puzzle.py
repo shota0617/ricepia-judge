@@ -254,6 +254,34 @@ for(const fitted of [1,2,3]) {
 """)
 
 
+def test_win_float_shows_what_was_got():
+    # 宝箱を開けた瞬間、流れを止めない小さな浮き表示で「何をもらったか＋いまのお宝数」を出す（F3）。
+    # 拾った・はめただけでは出さない。門を通ったそのときだけ、1回だけ。
+    run_js("""
+const floats = [];
+game = create(null, s=>saves.push(s), (_,line)=>messages.push(line), t=>floats.push(t));
+let s=at(0,0);
+s=follow();
+assert.equal(s.phase,'fit');
+assert.deepEqual(floats, []); // 拾っただけ
+s=follow();
+assert.equal(s.fitted,1);
+assert.deepEqual(floats, []); // はめただけ
+at(5,0); at(4,0); at(3,0);
+s=at(4,0);
+assert.equal(s.treasures,1);
+assert.deepEqual(floats, ['🎁 お宝 ＋1！（お宝 1個）']);
+opened=false;
+game = create({treasures:1}, s=>saves.push(s), (_,line)=>messages.push(line), t=>floats.push(t));
+at(0,0);
+follow();
+follow();
+at(5,0); at(4,0); at(3,0);
+assert.equal(at(4,0).treasures,2);
+assert.deepEqual(floats, ['🎁 お宝 ＋1！（お宝 1個）','🎁 お宝 ＋1！（お宝 2個）']);
+""")
+
+
 def test_distant_or_lost_flag_does_not_hold_up_the_chest():
     run_js("""
 for(const far of [true,false]){

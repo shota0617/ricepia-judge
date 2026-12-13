@@ -340,7 +340,8 @@ label.has-route .walk-dist{margin-top:0;line-height:1.15}
       // 窓（📖・あそびかた・アルバム）・ほかの 知らせ（行き先に 着いた 知らせ など）が 出て いる 間は 数えない（かぶせない）。
       // その 間に 着いた 名所は おぼえて おき（due）、消えた あと の 動き・見直しで、まだ 近く（行き先と 同じ ゆるめ の 中）に いれば 数える。
       // 自分が 出した「とちゅうに …」の 知らせ だけ は 上書き して よい（その 名所に 着いた 知らせ なので）
-      const el0 = toastEl(), wait = held() || (toastOn() && !(sgText && el0 && el0.textContent === sgText));
+      const el0 = toastEl(), restT = W && W.nsgCityTrail && W.nsgCityTrail.REST_TEXT;   // 「ひとやすみ」の 知らせ（city-trail.js）は 寄り道を 止めない（着いた 知らせで 上書き して よい）
+      const wait = held() || (toastOn() && !(sgText && el0 && el0.textContent === sgText) && !(restT && el0 && el0.textContent === restT));
       for (const d of list.slice()) {
         if (n) break;   // 1回に 1つ（知らせを 重ねない）
         const how = arrived(G, d, reach);

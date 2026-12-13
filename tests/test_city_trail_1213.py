@@ -551,3 +551,26 @@ def test_game_files_and_rules_are_untouched(city):
     game = (ROOT / f"{city}-go" / "game.js").read_text(encoding="utf-8")
     assert "nsgCityTrail" not in game                                # 着く・行き先・保存の 決まりは さわらない
     assert "ymd: () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' })" in game   # 日づけの もと（歩いた 道も 同じ G.ymd を 使う）
+
+
+# ---- レビューの 直し（2026-12-13）----
+def test_rest_waits_for_info_window():
+    """📖・名所の 窓（#pxInfo）が 開いて いる 間は「ひとやすみ」を 出さない"""
+    src = (ROOT / 'nishio-go' / 'city-trail.js').read_text(encoding='utf-8')
+    held = src[src.index('function held()'):src.index('function pump(')]
+    assert "getElementById('pxInfo')" in held and 'info.hidden === false' in held
+
+
+def test_rest_key_saved_when_shown_not_before():
+    """「もう 出した」は 出した ときに 覚える（出す 前に 覚えない）"""
+    src = (ROOT / 'nishio-go' / 'city-trail.js').read_text(encoding='utf-8')
+    tick = src[src.index('function restTick('):src.index('function start(')]
+    pump = src[src.index('function pump('):src.index('function keep(')]
+    assert 'setItem(REST_KEY' not in tick
+    assert pump.index('G.toast(text, REST_SHOW)') < pump.index('setItem(REST_KEY')
+
+
+def test_guide_detour_not_blocked_by_rest_toast():
+    """「ひとやすみ」が 出て いる 間も 寄り道は 数える"""
+    src = (ROOT / 'nishio-go' / 'city-guide.js').read_text(encoding='utf-8')
+    assert 'nsgCityTrail.REST_TEXT' in src and 'el0.textContent === restT' in src

@@ -294,6 +294,8 @@ window.nsgCityTrail = (() => {
       if (!doc) return false;
       if (doc.hidden) return true;
       if (doc.getElementById && doc.getElementById('walkClear')) return true;
+      const info = doc.getElementById && doc.getElementById('pxInfo');   // 📖・名所の 窓（読んで いる 間は 出さない）
+      if (info && info.hidden === false) return true;
       return !!(doc.querySelector && doc.querySelector('[role="dialog"]:not([hidden]):not(#a2hs)'));
     } catch (e) { return false; }
   }
@@ -305,6 +307,7 @@ window.nsgCityTrail = (() => {
     if (busy && n < WAIT_MAX) { setTimeout(() => pump(n + 1), WAIT_MS); return; }
     const G = game(), text = queue.shift();
     try { if (G && typeof G.toast === 'function') G.toast(text, REST_SHOW); } catch (e) { /* 知らせられなくても 遊びは つづく */ }
+    try { if (W.sessionStorage) W.sessionStorage.setItem(REST_KEY, '1'); } catch (e) { /* 開き直すと もう 1回 出る だけ */ }   // 出した ときに 覚える（出す 前に 開き直した 人には まだ 出して いない）
     setTimeout(() => keep(text, 1), WAIT_MS);
   }
   function keep(text, k) {
@@ -318,7 +321,6 @@ window.nsgCityTrail = (() => {
     restAt = now;
     const hit = restStep(rest, dt, !!moveAt && now - moveAt <= REST_ACTIVE, !!(doc && doc.hidden));
     if (!hit) return false;
-    try { if (W.sessionStorage) W.sessionStorage.setItem(REST_KEY, '1'); } catch (e) { /* 開き直すと もう 1回 出る だけ */ }
     queue.push(REST_TEXT);
     if (!waiting) { waiting = true; pump(0); }
     return true;

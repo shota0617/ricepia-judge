@@ -4252,11 +4252,22 @@ function riceFeel(dt, speed) {
   roll.dust = roll.dust.filter(p => p.t < 0.45);
 }
 let kotoCtx = null;
+// 音の出力を作る間はタップも描画も待たされる。転がり・カード・ご当地の曲で1つを使う。
+// 音を出すかどうかは各呼び出し元で決める。ページを開いただけでは作らない。
+let soundRetryAt = 0;
+function soundContext() {
+  if (kotoCtx) return kotoCtx;
+  // 音が使えないとき、同じタップの効果音ごとに作り直さない。次の操作で復帰できるようにする。
+  if (Date.now() < soundRetryAt) return null;
+  try { kotoCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+  catch { soundRetryAt = Date.now() + 2000; }
+  return kotoCtx;
+}
 function boingSound(v, hi) {   // やわらかい 生け垣で はね返った：ぽよん（低い 音から 上がって、少し ふるえる）。hi：ばねの わざ（高く のびる びよーん。れんぱつでは 高くならない：いつも 同じ 音程）
   try {
     if (typeof window !== 'undefined' && window.NSG_SFX_OFF === true) return;   // まちの 版の 🔇（edition-matsuri.js）：保存できない 端末でも 切った 音は 鳴らさない
     if (localStorage.getItem('nsg_bgm') === 'false' || document.hidden) return;
-    kotoCtx = kotoCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (!soundContext()) return;
     if (kotoCtx.state === 'suspended') kotoCtx.resume();
     const t = kotoCtx.currentTime, o = kotoCtx.createOscillator(), w = kotoCtx.createOscillator(), wg = kotoCtx.createGain(), g = kotoCtx.createGain();
     o.type = 'sine'; o.frequency.setValueAtTime(hi ? 240 : 170, t); o.frequency.exponentialRampToValueAtTime(hi ? 760 : 420, t + 0.16);
@@ -4269,7 +4280,7 @@ function kotoSound(v, low) {   // 木の小さな「コトン」（音の設定�
   try {
     if (typeof window !== 'undefined' && window.NSG_SFX_OFF === true) return;   // まちの 版の 🔇（edition-matsuri.js）：保存できない 端末でも 切った 音は 鳴らさない
     if (localStorage.getItem('nsg_bgm') === 'false' || document.hidden) return;
-    kotoCtx = kotoCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (!soundContext()) return;
     if (kotoCtx.state === 'suspended') kotoCtx.resume();
     const t = kotoCtx.currentTime, o = kotoCtx.createOscillator(), g = kotoCtx.createGain();
     o.type = 'triangle';
@@ -4312,7 +4323,7 @@ function sfxCtx() {
   try {
     if (typeof window !== 'undefined' && window.NSG_SFX_OFF === true) return null;   // まちの 版の 🔇
     if (localStorage.getItem('nsg_bgm') === 'false' || document.hidden) return null;
-    kotoCtx = kotoCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (!soundContext()) return null;
     if (kotoCtx.state === 'suspended') kotoCtx.resume();
     return kotoCtx;
   } catch (e) { return null; }
@@ -12268,7 +12279,7 @@ const meiroApi = {
   tilt: () => tiltG, tiltAsk, tiltReset, tiltNeedsPermission, koto: (v, low) => kotoSound(v, low), splash: v => splashSound(v), boing: (v, hi) => boingSound(v, hi), rumble: v => rumbleTick(v, GROUND.road),   // rumble：転がる音（速さは 地図の マス/秒）
   pause(on) { meiroPause = !!on; dirty = true; if (on && mzNext.hold) { mzNext.hold = false; if (G.toastFlush) G.toastFlush(); } },   // 止める ときは「つぎの ゴール」で 待たせた 知らせを 出す
 };
-window.nishioPixel = { get houseCut() { return houseCut; }, giantWashLayout, drawGiantWash, seimaiLayout, drawShopSeimai, riceJourneyLayout, drawRiceJourney, blinkOn, BLINK_MS, BLINK_SHUT_MS, get riceEye() { return riceEyeAt; }, grow: { stage: () => grow.stage, stageFor: growStageFor, TH: GROW_TH, popAt: () => grow.popT }, firstRoute: { shape: mzPathShape, simple: mzFirstSimple, LIM: MZ_FIRST_SIMPLE }, firstBest: mzFirstBest, get goalArrowRect() { return mzMap.arrow ? mzMap.arrow.slice(0, 4) : null; }, get goalArrowPin() { return mzMap.arrow && mzMap.pin ? mzMap.pin.slice(0, 3) : null; }, feel: { speed: feelSpeed, spring: squashSpring, V_MAX: FEEL_V_MAX, SQ_MAX }, fix206: { tapTiltOver: TAP_TILT_OVER, demoMove: DEMO_MOVE, demoTapR: DEMO_TAP_R, restMs: REST_MS, restPx: REST_PX, swipeOnPx: SWIPE_ON_PX, tiltKeepDeg: TILT_KEEP_DEG }, collected: { has: collectedOf }, roadShape: { of: roadShapeOf, corner: roadShapeCorner, missing: roadShapeMissing, end: roadShapeEndDir, straight: roadShapeStraightDir }, glanceShift, asleepShut, happyFace, meiroApi, heroGiant: () => heroGiantId, pickHeroGiant, HERO_GIANT_RANGE, maze: { half: () => ({ cell: mzHalf.cell ? [...mzHalf.cell] : null, passed: !!mzHalf.passed }), halfCell: mzHalfCell, halfPassed: mzHalfPassed, HALF_MIN: MZ_HALF_MIN, goalFxSpec: () => ({ ...MZ_GOAL_FX }), wallTheme: () => mzWallTheme(), on: () => mazeOn(), playing: () => active && mazeOn(), next: () => ({ want: mzNext.want, t0: mzNext.t0, on: mzNextOn(), labHide: !!mzNext.labHide, arrowDim: !!mzNext.arrowDim, box: mzNext.box || null }), goal: id => {   // id の 名所が いまの ゴール（か 2分 以内の 前の ゴール）なら、かかった 時間と めいろの 道のり
+window.nishioPixel = { soundContext, get houseCut() { return houseCut; }, giantWashLayout, drawGiantWash, seimaiLayout, drawShopSeimai, riceJourneyLayout, drawRiceJourney, blinkOn, BLINK_MS, BLINK_SHUT_MS, get riceEye() { return riceEyeAt; }, grow: { stage: () => grow.stage, stageFor: growStageFor, TH: GROW_TH, popAt: () => grow.popT }, firstRoute: { shape: mzPathShape, simple: mzFirstSimple, LIM: MZ_FIRST_SIMPLE }, firstBest: mzFirstBest, get goalArrowRect() { return mzMap.arrow ? mzMap.arrow.slice(0, 4) : null; }, get goalArrowPin() { return mzMap.arrow && mzMap.pin ? mzMap.pin.slice(0, 3) : null; }, feel: { speed: feelSpeed, spring: squashSpring, V_MAX: FEEL_V_MAX, SQ_MAX }, fix206: { tapTiltOver: TAP_TILT_OVER, demoMove: DEMO_MOVE, demoTapR: DEMO_TAP_R, restMs: REST_MS, restPx: REST_PX, swipeOnPx: SWIPE_ON_PX, tiltKeepDeg: TILT_KEEP_DEG }, collected: { has: collectedOf }, roadShape: { of: roadShapeOf, corner: roadShapeCorner, missing: roadShapeMissing, end: roadShapeEndDir, straight: roadShapeStraightDir }, glanceShift, asleepShut, happyFace, meiroApi, heroGiant: () => heroGiantId, pickHeroGiant, HERO_GIANT_RANGE, maze: { half: () => ({ cell: mzHalf.cell ? [...mzHalf.cell] : null, passed: !!mzHalf.passed }), halfCell: mzHalfCell, halfPassed: mzHalfPassed, HALF_MIN: MZ_HALF_MIN, goalFxSpec: () => ({ ...MZ_GOAL_FX }), wallTheme: () => mzWallTheme(), on: () => mazeOn(), playing: () => active && mazeOn(), next: () => ({ want: mzNext.want, t0: mzNext.t0, on: mzNextOn(), labHide: !!mzNext.labHide, arrowDim: !!mzNext.arrowDim, box: mzNext.box || null }), goal: id => {   // id の 名所が いまの ゴール（か 2分 以内の 前の ゴール）なら、かかった 時間と めいろの 道のり
     mzGoalAsk.id = '';   // 保留中の 着いた名所は 入口で 消す（失敗した goal で 前の id が 残らない。サイクル166 Codex指摘）
     if (!mazeOn()) return null;
     const now = performance.now(), pv = mzRt.prev, g = mzRt.gid === id ? { t0: mzRt.t0, len0: mzRt.len0, warp: mzRt.warp, moves: mzMv.n, run: { ...mzRt.run } } : pv && pv.id === id && now - pv.at < 120000 ? pv : null;

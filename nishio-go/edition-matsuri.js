@@ -221,7 +221,8 @@
 
     let ctx = null, master = null, base = null, fest = null, noise = null, timer = 0, nextAt = 0;
     function build() {
-      ctx = new AC();
+      ctx = window.nishioPixel?.soundContext ? window.nishioPixel.soundContext() : new AC();
+      if (!ctx) return;
       master = ctx.createGain(); master.gain.value = 0.16; master.connect(ctx.destination);
       base = ctx.createGain(); base.gain.value = 1; base.connect(master);
       fest = ctx.createGain(); fest.gain.value = 0; fest.connect(master);
@@ -286,7 +287,10 @@
     function apply() {
       const want = state.on && !document.hidden;
       if (want) {
-        if (!ctx) build();
+        if (!ctx) {
+          try { build(); } catch { ctx = null; }
+          if (!ctx) return;  // 音が使えなくてもタップで遊べる
+        }
         ctx.resume().then(() => { state.running = ctx.state === 'running'; }).catch(() => { /* 鳴らせない 端末では 音なしで 遊べる */ });
         if (!timer) timer = setInterval(schedule, 100);
       } else {

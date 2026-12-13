@@ -50,6 +50,14 @@ async function run(browser,city,mode) {
   try {
     await p.addInitScript(()=>{
       window.asks=[];
+      // 音は実際に鳴らす処理を通す。転がり・カード・ご当地BGMで音の初期化を重ねない。
+      window.audioStarts=0;
+      window.AudioContext=new Proxy(window.AudioContext,{
+        construct(AC,args){
+          window.audioStarts++;
+          return new AC(...args);
+        }
+      });
       Object.defineProperty(DeviceOrientationEvent,'requestPermission',{value:async()=>{
         window.asks.push(window.event?.type);return 'denied';
       }});
@@ -78,13 +86,14 @@ async function run(browser,city,mode) {
     await p.waitForFunction(()=>nsgMazePuzzle.state().holding || nsgMazePuzzle.state().fitted,null,{timeout:3000});
     const result=await p.evaluate(()=>{
       const s=nsgMazePuzzle.state();
-      return {got:nishioGotouchiCards.state().got.length,piece:s.holding||!!s.fitted,blocked:nishioPixel.mapCovered(),asks};
+      return {audioStarts,got:nishioGotouchiCards.state().got.length,piece:s.holding||!!s.fitted,blocked:nishioPixel.mapCovered(),asks};
     });
     console.log(JSON.stringify({city,mode,ready:Math.round(pos.ready),hint:pos.hint,moved,ms:Date.now()-start,...result,errors}));
     if (process.env.SHOTS && (city==='nishio'||!result.piece)) await p.screenshot({path:process.env.SHOTS+'/'+city+'-'+mode+'.png'});
     if(process.env.TRIP && mode==='tip') await follow(p,city,start,pos.goal);
     assert.deepEqual(errors,[]);
     assert.deepEqual(result.asks,['click']);
+    assert.equal(result.audioStarts,1,'音の初期化は初回タップに1回');
     assert.ok(result.got>=1,'最初のカード');
     assert.ok(moved!==null && moved<500 && result.piece && !result.blocked);
   } finally {await ctx.close()}

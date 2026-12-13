@@ -4252,11 +4252,22 @@ function riceFeel(dt, speed) {
   roll.dust = roll.dust.filter(p => p.t < 0.45);
 }
 let kotoCtx = null;
+// 音の出力を作る間はタップも描画も待たされる。転がり・カード・ご当地の曲で1つを使う。
+// 音を出すかどうかは各呼び出し元で決める。ページを開いただけでは作らない。
+let soundRetryAt = 0;
+function soundContext() {
+  if (kotoCtx) return kotoCtx;
+  // 音が使えないとき、同じタップの効果音ごとに作り直さない。次の操作で復帰できるようにする。
+  if (Date.now() < soundRetryAt) return null;
+  try { kotoCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+  catch { soundRetryAt = Date.now() + 2000; }
+  return kotoCtx;
+}
 function boingSound(v, hi) {   // やわらかい 生け垣で はね返った：ぽよん（低い 音から 上がって、少し ふるえる）。hi：ばねの わざ（高く のびる びよーん。れんぱつでは 高くならない：いつも 同じ 音程）
   try {
     if (typeof window !== 'undefined' && window.NSG_SFX_OFF === true) return;   // まちの 版の 🔇（edition-matsuri.js）：保存できない 端末でも 切った 音は 鳴らさない
     if (localStorage.getItem('nsg_bgm') === 'false' || document.hidden) return;
-    kotoCtx = kotoCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (!soundContext()) return;
     if (kotoCtx.state === 'suspended') kotoCtx.resume();
     const t = kotoCtx.currentTime, o = kotoCtx.createOscillator(), w = kotoCtx.createOscillator(), wg = kotoCtx.createGain(), g = kotoCtx.createGain();
     o.type = 'sine'; o.frequency.setValueAtTime(hi ? 240 : 170, t); o.frequency.exponentialRampToValueAtTime(hi ? 760 : 420, t + 0.16);
@@ -4269,7 +4280,7 @@ function kotoSound(v, low) {   // 木の小さな「コトン」（音の設定�
   try {
     if (typeof window !== 'undefined' && window.NSG_SFX_OFF === true) return;   // まちの 版の 🔇（edition-matsuri.js）：保存できない 端末でも 切った 音は 鳴らさない
     if (localStorage.getItem('nsg_bgm') === 'false' || document.hidden) return;
-    kotoCtx = kotoCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (!soundContext()) return;
     if (kotoCtx.state === 'suspended') kotoCtx.resume();
     const t = kotoCtx.currentTime, o = kotoCtx.createOscillator(), g = kotoCtx.createGain();
     o.type = 'triangle';
@@ -4312,7 +4323,7 @@ function sfxCtx() {
   try {
     if (typeof window !== 'undefined' && window.NSG_SFX_OFF === true) return null;   // まちの 版の 🔇
     if (localStorage.getItem('nsg_bgm') === 'false' || document.hidden) return null;
-    kotoCtx = kotoCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (!soundContext()) return null;
     if (kotoCtx.state === 'suspended') kotoCtx.resume();
     return kotoCtx;
   } catch (e) { return null; }
@@ -6288,6 +6299,7 @@ function frame(now) {
   drawTapRing(now);   // サイクル229：さわった 所の 輪
   if (mzFx.length || mzBanner.t0) drawMzFx(w, cy, Math.max(T, Math.round(16 * dpr)), now, Math.round(16 * dpr));
   if (mazeOn() && gt && (mzNext.want || mzNext.t0)) drawMzNext(w, cy, Math.round(16 * dpr), now);   // 文字は 画面の 大きさで（地図を 大きく しても 画面から はみ出さない）
+  if (typeof cityEd === 'function' && cityEd() && mazeOn()) drawCityDetour(ox, oy, T, w, vh, dpr);   // まちの 版：道すじの そばの まだの 名所に 小さな 札（寄り道。nishio-go/city-guide.js）。西尾では 描かない
   if (mazeOn() && gt) { drawMzGoal(gt, ox, oy, T, w, vh, cy, dpr, now); drawMzClock(w, dpr, now); mzToastDodge(now); }   // 文字の 常時表示は しない（サイクル25）：各種の 文章札（drawMz…Tag・drawMzCacheHint）は 未使用の まま 残す。めいろの ゴール（🏁 と 光る わ。画面の 外なら 縁に 大きな 矢印と 道のり）
   else if (gt || (aim && !G.selected)) {   // 行き先はいつも指す（ほかのスポットの範囲にいても）
     const p = toTile(aim.lat, aim.lng);
@@ -12268,7 +12280,7 @@ const meiroApi = {
   tilt: () => tiltG, tiltAsk, tiltReset, tiltNeedsPermission, koto: (v, low) => kotoSound(v, low), splash: v => splashSound(v), boing: (v, hi) => boingSound(v, hi), rumble: v => rumbleTick(v, GROUND.road),   // rumble：転がる音（速さは 地図の マス/秒）
   pause(on) { meiroPause = !!on; dirty = true; if (on && mzNext.hold) { mzNext.hold = false; if (G.toastFlush) G.toastFlush(); } },   // 止める ときは「つぎの ゴール」で 待たせた 知らせを 出す
 };
-window.nishioPixel = { get houseCut() { return houseCut; }, giantWashLayout, drawGiantWash, seimaiLayout, drawShopSeimai, riceJourneyLayout, drawRiceJourney, blinkOn, BLINK_MS, BLINK_SHUT_MS, get riceEye() { return riceEyeAt; }, grow: { stage: () => grow.stage, stageFor: growStageFor, TH: GROW_TH, popAt: () => grow.popT }, firstRoute: { shape: mzPathShape, simple: mzFirstSimple, LIM: MZ_FIRST_SIMPLE }, firstBest: mzFirstBest, get goalArrowRect() { return mzMap.arrow ? mzMap.arrow.slice(0, 4) : null; }, get goalArrowPin() { return mzMap.arrow && mzMap.pin ? mzMap.pin.slice(0, 3) : null; }, feel: { speed: feelSpeed, spring: squashSpring, V_MAX: FEEL_V_MAX, SQ_MAX }, fix206: { tapTiltOver: TAP_TILT_OVER, demoMove: DEMO_MOVE, demoTapR: DEMO_TAP_R, restMs: REST_MS, restPx: REST_PX, swipeOnPx: SWIPE_ON_PX, tiltKeepDeg: TILT_KEEP_DEG }, collected: { has: collectedOf }, roadShape: { of: roadShapeOf, corner: roadShapeCorner, missing: roadShapeMissing, end: roadShapeEndDir, straight: roadShapeStraightDir }, glanceShift, asleepShut, happyFace, meiroApi, heroGiant: () => heroGiantId, pickHeroGiant, HERO_GIANT_RANGE, maze: { half: () => ({ cell: mzHalf.cell ? [...mzHalf.cell] : null, passed: !!mzHalf.passed }), halfCell: mzHalfCell, halfPassed: mzHalfPassed, HALF_MIN: MZ_HALF_MIN, goalFxSpec: () => ({ ...MZ_GOAL_FX }), wallTheme: () => mzWallTheme(), on: () => mazeOn(), playing: () => active && mazeOn(), next: () => ({ want: mzNext.want, t0: mzNext.t0, on: mzNextOn(), labHide: !!mzNext.labHide, arrowDim: !!mzNext.arrowDim, box: mzNext.box || null }), goal: id => {   // id の 名所が いまの ゴール（か 2分 以内の 前の ゴール）なら、かかった 時間と めいろの 道のり
+window.nishioPixel = { soundContext, get houseCut() { return houseCut; }, giantWashLayout, drawGiantWash, seimaiLayout, drawShopSeimai, riceJourneyLayout, drawRiceJourney, blinkOn, BLINK_MS, BLINK_SHUT_MS, get riceEye() { return riceEyeAt; }, grow: { stage: () => grow.stage, stageFor: growStageFor, TH: GROW_TH, popAt: () => grow.popT }, firstRoute: { shape: mzPathShape, simple: mzFirstSimple, LIM: MZ_FIRST_SIMPLE }, firstBest: mzFirstBest, get goalArrowRect() { return mzMap.arrow ? mzMap.arrow.slice(0, 4) : null; }, get goalArrowPin() { return mzMap.arrow && mzMap.pin ? mzMap.pin.slice(0, 3) : null; }, feel: { speed: feelSpeed, spring: squashSpring, V_MAX: FEEL_V_MAX, SQ_MAX }, fix206: { tapTiltOver: TAP_TILT_OVER, demoMove: DEMO_MOVE, demoTapR: DEMO_TAP_R, restMs: REST_MS, restPx: REST_PX, swipeOnPx: SWIPE_ON_PX, tiltKeepDeg: TILT_KEEP_DEG }, collected: { has: collectedOf }, roadShape: { of: roadShapeOf, corner: roadShapeCorner, missing: roadShapeMissing, end: roadShapeEndDir, straight: roadShapeStraightDir }, glanceShift, asleepShut, happyFace, meiroApi, heroGiant: () => heroGiantId, pickHeroGiant, HERO_GIANT_RANGE, maze: { half: () => ({ cell: mzHalf.cell ? [...mzHalf.cell] : null, passed: !!mzHalf.passed }), halfCell: mzHalfCell, halfPassed: mzHalfPassed, HALF_MIN: MZ_HALF_MIN, goalFxSpec: () => ({ ...MZ_GOAL_FX }), wallTheme: () => mzWallTheme(), on: () => mazeOn(), playing: () => active && mazeOn(), next: () => ({ want: mzNext.want, t0: mzNext.t0, on: mzNextOn(), labHide: !!mzNext.labHide, arrowDim: !!mzNext.arrowDim, box: mzNext.box || null }), goal: id => {   // id の 名所が いまの ゴール（か 2分 以内の 前の ゴール）なら、かかった 時間と めいろの 道のり
     mzGoalAsk.id = '';   // 保留中の 着いた名所は 入口で 消す（失敗した goal で 前の id が 残らない。サイクル166 Codex指摘）
     if (!mazeOn()) return null;
     const now = performance.now(), pv = mzRt.prev, g = mzRt.gid === id ? { t0: mzRt.t0, len0: mzRt.len0, warp: mzRt.warp, moves: mzMv.n, run: { ...mzRt.run } } : pv && pv.id === id && now - pv.at < 120000 ? pv : null;
@@ -12292,4 +12304,28 @@ window.nishioPixel.goalArrowAngle = () => (mzMap.arrow && mzMap.pin ? mzMap.pin[
 window.nishioPixel.rollDyn = () => ({ cfg: { ...ROLL_DYN }, calm: !!calmMotion, kb: roll.kb || 0, kbA: roll.kbA || 0, kotoN: roll.kotoN || 0, st: roll.dynSt || 0, sq: roll.sq, dust: roll.dust.length, lift: (t, amp) => rollKotoLift(t, amp) });   // テスト用：ダイナミックな 転がりの いまの 値
 window.nishioPixel.riceTapUp = () => roll.tapUp || 0;   // サイクル231b：テスト用（タップの のびで お米の 上が 上がった 量・canvas の 点）
 { const rollGet = Object.getOwnPropertyDescriptor(window.nishioPixel, 'roll').get; Object.defineProperty(window.nishioPixel, 'roll', { configurable: true, enumerable: true, get() { const r = rollGet(), ra = rp.x === null ? '' : rollAreaAt(rp.x, rp.y), RSg = window.nishioRollSync; return { ...r, area: ra, feel: RSg && RSg.groundFeel ? RSg.groundFeel(ra) : { crr: 1, lin: 1 }, fps: fpsMeter.fps, shadow: RSg && RSg.shadowStretch ? RSg.shadowStretch(r.v) : 1 }; } }); }   // テスト用：いまの 地区と 地面の感じ（係数）を roll に足す
+// まちの 版（岡崎・安城・碧南）の 道案内（nishio-go/city-guide.js）に わたす もの。西尾では 作らない・描かない
+// ・cityRoute：いまの 行き先への めいろの 道すじ（マスの まん中の 緯度・経度。お米の いる マス から ゴールに 近い マス まで）。「道のり あと ◯m」と 寄り道 さがしに 使う
+// ・drawCityDetour：道すじの そばの まだの 名所（G.cityDetours。3つ まで）の 下に 小さな 札（黄色い ひし形 と 距離の 数字 だけ）。動かない・音なし・押せない
+if (typeof window !== 'undefined' && typeof cityEd === 'function' && cityEd()) window.nishioPixel.cityRoute = () => (mazeOn() && mzRt.path && mzRt.path.length ? { gid: mzRt.gid || '', pts: mzRt.path.map(p => toLatLng((p[0] + 0.5) * MZ_K, (p[1] + 0.5) * MZ_K)) } : null);
+function drawCityDetour(ox, oy, T, w, h, dpr) {
+  if (!(typeof window !== 'undefined' && typeof cityEd === 'function' && cityEd())) return;
+  const list = G && Array.isArray(G.cityDetours) ? G.cityDetours : null;
+  if (!list || !list.length) return;
+  ctx.save();
+  const fs = Math.round(11 * dpr), pad = Math.round(3 * dpr), u = Math.round(3 * dpr);
+  ctx.font = `${fs}px "DotGothic16", monospace`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  for (const o of list.slice(0, 3)) {
+    if (!o || !Number.isFinite(o.lat) || !Number.isFinite(o.lng)) continue;
+    const text = /^[0-9.]{1,5}k?m$/.test(String(o.text || '')) ? String(o.text) : '';   // 数字と 単位 だけ（名前・文は 地図に 書かない）
+    const p = toTile(o.lat, o.lng), tw = text ? Math.ceil(ctx.measureText(text).width) : 0;
+    const bw = pad * 2 + u * 2 + (tw ? tw + pad : 0), bh = fs + pad * 2, bx = Math.round(ox + p.x * T - bw / 2), by = Math.round(oy + p.y * T + T * 1.2);
+    if (bx > w || by > h || bx + bw < 0 || by + bh < 0) continue;
+    ctx.fillStyle = 'rgba(26,26,26,.86)'; ctx.fillRect(bx, by, bw, bh);
+    const mx = bx + pad + u, my = by + bh / 2;
+    ctx.fillStyle = '#ffd54f'; ctx.beginPath(); ctx.moveTo(mx, my - u); ctx.lineTo(mx + u, my); ctx.lineTo(mx, my + u); ctx.lineTo(mx - u, my); ctx.closePath(); ctx.fill();
+    if (text) { ctx.fillStyle = '#fff'; ctx.fillText(text, mx + u + pad, my + dpr * 0.5); }
+  }
+  ctx.restore();
+}
 })();

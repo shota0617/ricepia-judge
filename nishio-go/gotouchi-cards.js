@@ -1406,7 +1406,8 @@
         if (muted() || document.hidden) return;
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
-        popAc = popAc || new AC();
+        if (!popAc) popAc = window.nishioPixel?.soundContext ? window.nishioPixel.soundContext() : new AC();
+        if (!popAc) return;
         if (popAc.state === 'suspended') popAc.resume();
         const t = popAc.currentTime + 0.3, o = popAc.createOscillator(), g = popAc.createGain();
         o.type = 'sawtooth'; o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(1760, t + 0.45);
@@ -1425,7 +1426,8 @@
         if (muted() || document.hidden) return;
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
-        popAc = popAc || new AC();
+        if (!popAc) popAc = window.nishioPixel?.soundContext ? window.nishioPixel.soundContext() : new AC();
+        if (!popAc) return;
         if (popAc.state === 'suspended') popAc.resume();
         const t = popAc.currentTime;
         [784, 988, 1319].concat(n > 1 ? [1568] : []).forEach((f, i) => {

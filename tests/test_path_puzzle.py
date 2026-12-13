@@ -37,18 +37,16 @@ function follow() {
 """ + test], cwd=ROOT, check=True)
 
 
-def test_three_matches_and_gate():
+def test_one_match_and_gate():
     run_js("""
 let s=at(0,0);
-for(let i=0;i<3;i++) {
-  assert.equal(s.phase,'pick');
-  assert.equal(s.shape,i);
-  s=follow();
-  assert.equal(s.phase,'fit');
-  assert.equal(opened,false);
-  s=follow();
-  assert.equal(s.fitted,i+1);
-}
+assert.equal(s.phase,'pick');
+assert.equal(s.shape,0);
+s=follow();
+assert.equal(s.phase,'fit');
+assert.equal(opened,false);
+s=follow();
+assert.equal(s.fitted,1);
 assert.equal(opened,true);
 assert.deepEqual(s.gate,[3,0]);
 assert.deepEqual(s.target,[4,0]);
@@ -57,35 +55,33 @@ assert.equal(at(4,0).treasures,0); // 裏から
 assert.equal(at(3,0).treasures,0);
 assert.equal(at(4,0).treasures,1);
 assert.equal(at(4,0).fitted,0);
-assert.equal(saves.length,7);
+assert.equal(saves.length,3);
 assert.equal(saves.at(-1).holding,false);
 """)
 
 
-def test_wrong_shape_resume_and_pause():
+def test_wrong_turn_resume_and_pause():
     run_js("""
-game=start({holding:true,fitted:1,treasures:3});
+game=start({holding:true,fitted:0,treasures:3});
 let s=at(0,0,[[0,0],[1,0],[2,0]]);
-assert.notDeepEqual(s.target,[2,0]); // 行き先の道を進むだけではそろわない分岐
-assert.ok(s.decoy);
-const [x,y]=s.decoy;
-at(x-Math.sign(x),y-(x?0:Math.sign(y)));
-s=at(x,y);
+assert.deepEqual(s.target,[2,0]); // 分岐があっても道沿いの正解だけ
+assert.equal(s.decoy,null);
+s=at(0,1);
 assert.equal(s.holding,true);
-assert.equal(s.fitted,1);
-assert.match(messages.at(-1),/別の形/);
-now+=1700;
-at(x,y);
-assert.equal(messages.at(-1),'1 / 3　宝3');
+assert.equal(s.fitted,0);
+assert.equal(s.assist,'puzzle');
+assert.equal(messages.at(-1),'宝箱 3個');
 assert.equal(saves.length,0);
 s=follow();
-assert.deepEqual(saves.at(-1),{holding:false,fitted:2,treasures:3});
+assert.deepEqual(saves.at(-1),{holding:false,fitted:1,treasures:3});
+opened=false;
 game=start(saves.at(-1));
 s=at(1,0);
-assert.equal(s.fitted,2);
+assert.equal(s.fitted,1);
+assert.equal(s.phase,'chest');
 game.pause();
 assert.ok(game.state().hidden);
-assert.equal(at(...s.target).holding,false);
+assert.equal(at(...s.target).treasures,3);
 assert.equal(saves.length,1);
 """)
 
@@ -123,18 +119,14 @@ assert.equal(s.assist,'puzzle');
 assert.ok(s.path.length<=3);
 s=follow();
 assert.equal(s.fitted,1);
-assert.equal(s.assist,'');
-s=follow();
-assert.ok(s.decoy);
-assert.equal(s.assist,'');
-const [x,y]=s.decoy;
-const near=[x-Math.sign(x),y-(x?0:Math.sign(y))];
-at(...near);
-s=at(x,y);
+assert.equal(s.phase,'chest');
 assert.equal(s.assist,'puzzle');
-assert.equal(s.holding,true);
-assert.equal(s.fitted,1);
-assert.equal(follow().fitted,2);
+assert.equal(s.decoy,null);
+s=follow();
+assert.equal(s.treasures,1);
+assert.equal(s.toFlag,true);
+assert.equal(s.shape,1);
+assert.equal(s.fitted,0);
 """)
 
 
@@ -158,7 +150,7 @@ assert.equal(saves.length,0);
 def test_first_piece_has_a_trail_and_reward_stays_readable():
     run_js("""
 assert.equal(at(0,0).assist,'puzzle');
-for(let i=0;i<7;i++) follow();
+for(let i=0;i<3;i++) follow();
 assert.equal(game.state().treasures,1);
 assert.match(messages.at(-1),/お宝/);
 now+=2050;
@@ -166,7 +158,7 @@ at(...game.state().path[0]);
 assert.match(messages.at(-1),/お宝/);
 now+=1000;
 at(...game.state().path[0]);
-assert.equal(messages.at(-1),'0 / 3　宝1');
+assert.equal(messages.at(-1),'宝箱 1個');
 """)
 
 
@@ -179,21 +171,27 @@ for(let i=1;i<=6;i++) s=at(...route[i],route.slice(i));
 assert.equal(s.fitted,1);
 assert.equal(s.assist,'');
 assert.equal(s.toFlag,true);
+assert.equal(opened,false);
 game.hint('puzzle');
 assert.equal(game.state().toFlag,false);
+assert.equal(at(...route[6],route.slice(6)).assist,'puzzle');
+assert.equal(opened,true);
+assert.equal(follow().treasures,1);
 """)
 
 
-def test_accidental_decoy_on_flag_route():
+def test_accidental_pick_on_flag_route():
     run_js("""
-game=start({fitted:1,holding:true});
-const s=at(0,0,[[0,0],[1,0],[2,0],[3,0]]);
-const [x,y]=s.decoy;
-const near=[x-Math.sign(x),y-(x?0:Math.sign(y))];
-at(...near,[near,s.decoy,[3,0]]);
-const next=at(x,y,[s.decoy,[3,0]]);
+const route=[[0,0],[1,0],[2,0],[3,0]];
+at(0,0,route);
+game.hint('maze');
+at(1,0,route.slice(1));
+const next=at(2,0,route.slice(2));
+assert.equal(next.decoy,null);
 assert.equal(next.toFlag,true);
+assert.equal(next.assist,'maze');
 assert.equal(next.holding,true);
+assert.equal(saves.length,1);
 """)
 
 
@@ -202,17 +200,73 @@ def test_first_destination_leads_to_one_treasure_unless_flag_chosen():
 const route=[[0,0],[1,0],[2,0],[2,1],[2,2],[2,3],[2,4],[2,5]];
 for(let i=0;i<=6;i++) at(...route[i],route.slice(i));
 assert.equal(game.state().toFlag,true);
+assert.equal(opened,false);
 game.arrive();
-assert.equal(game.state().assist,'puzzle');
-for(let i=0;i<5;i++) follow();
+assert.equal(at(...route[7],route.slice(7)).assist,'puzzle');
+assert.equal(opened,true);
+follow();
 assert.equal(game.state().treasures,1);
 game.arrive();
 assert.equal(game.state().toFlag,true);
 
-game=start({fitted:1,holding:true});
+game=start({fitted:0,holding:true});
 at(0,0,route);
 game.hint('maze');
 game.arrive();
 assert.equal(game.state().assist,'maze');
 assert.equal(game.state().holding,true);
+""")
+
+
+def test_one_pair_per_chest_even_after_first_win():
+    run_js("""
+for(let i=0;i<4;i++) {
+  opened=false;
+  game=start({treasures:i});
+  let s=at(0,0);
+  assert.equal(s.shape,i%3);
+  s=follow();
+  assert.equal(s.phase,'fit');
+  assert.equal(s.decoy,null);
+  assert.equal(s.assist,'puzzle');
+  s=follow();
+  assert.equal(s.phase,'chest');
+  assert.equal(s.assist,'puzzle');
+  assert.equal(s.treasures,i);
+  assert.equal(follow().treasures,i+1);
+  assert.equal(saves.length,3*(i+1));
+}
+""")
+
+
+def test_old_matches_resume_at_the_gate_but_do_not_auto_collect():
+    run_js("""
+for(const fitted of [1,2,3]) {
+  opened=false;
+  game=start({fitted,holding:fitted!==3,treasures:4});
+  const s=at(0,0);
+  assert.equal(s.phase,'chest');
+  assert.equal(s.holding,false);
+  assert.equal(s.treasures,4);
+  assert.equal(saves.length,fitted-1);
+  assert.equal(follow().treasures,5);
+}
+""")
+
+
+def test_distant_or_lost_flag_does_not_hold_up_the_chest():
+    run_js("""
+for(const far of [true,false]){
+  opened=false;
+  game=start({holding:true});
+  const route=Array.from({length:far?40:8},(_,y)=>[0,y]);
+  for(let y=0;y<=3;y++) at(0,y,route.slice(y));
+  assert.equal(game.state().fitted,1);
+  if(!far){
+    assert.equal(game.state().flagFirst,true);
+    at(0,3,[]);
+  }
+  assert.equal(game.state().assist,'puzzle');
+  assert.equal(follow().treasures,1);
+}
 """)

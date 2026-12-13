@@ -19,7 +19,7 @@ def _html(c):
     return (ROOT / f"{c}-go.html").read_text(encoding="utf-8")
 
 
-@pytest.mark.parametrize("c", CITIES)
+@pytest.mark.parametrize("c", CITIES + ["gamagori", "takahama", "kota"])
 def test_city_page_has_canonical_site_name_and_structured_data(c):
     s = _html(c)
     assert f'<link rel="canonical" href="https://go.ricepia.jp/{c}-go.html"/>' in s
@@ -34,7 +34,7 @@ def test_city_page_has_canonical_site_name_and_structured_data(c):
     assert ld["offers"]["price"] == "0"
 
 
-@pytest.mark.parametrize("c", CITIES)
+@pytest.mark.parametrize("c", CITIES + ["gamagori", "takahama", "kota"])
 def test_city_page_can_be_added_to_home_screen(c):
     s = _html(c)
     assert f'<link rel="manifest" href="{c}-go.webmanifest"/>' in s
@@ -58,7 +58,7 @@ def test_go_sitemap_lists_each_page_once_and_is_served_on_go_host():
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     locs = [n.text for n in ET.fromstring((ROOT / "sitemap-go.xml").read_text()).findall("s:url/s:loc", ns)]
     assert len(locs) == len(set(locs))
-    for c in CITIES + ["nishio"]:
+    for c in CITIES + ["nishio", "gamagori", "takahama", "kota"]:
         assert f"https://go.ricepia.jp/{c}-go.html" in locs
     conf = json.loads((ROOT / "vercel.json").read_text())
     # 置いて ある ファイルが 書きかえ（rewrites）より 先に 出るので、案内（redirects）で 送る

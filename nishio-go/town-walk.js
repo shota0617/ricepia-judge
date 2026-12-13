@@ -1,0 +1,302 @@
+// 蒲郡・高浜・幸田で共用する地図と行き先。安城版と同じ三河弁の台詞と操作。
+const localStorage = {
+  getItem(key) {
+    if (key === 'nsg_world_on') return '0';
+    return window.localStorage.getItem(window.NSG_EDITION.id + '-go:' + key);
+  },
+  setItem(key, value) { window.localStorage.setItem(window.NSG_EDITION.id + '-go:' + key, value); },
+  removeItem(key) { window.localStorage.removeItem(window.NSG_EDITION.id + '-go:' + key); },
+};
+(() => {
+  'use strict';
+  const { center, region, bridgeCell, id: town, first: firstStation } = window.NSG_EDITION;
+  const LINES = window.ANJO_LINES;
+  const [lat, lng] = center;
+  let position = { lat, lng };
+  let spots = [];
+  const state = { visits: {}, guide: null };
+  // さんぽの 記録（めぐった 名所・行き先・いた 場所）を 端末に 残す（nishio-go/edition-walk.js。無い ときは 今まで どおり 残さない）
+  const WALK = window.nsgEditionWalk || null;
+  let store = null;
+  try { store = window.localStorage || null; } catch { store = null; }
+  const saved0 = WALK && store ? WALK.load(town, store) : null;
+  if (saved0 && saved0.pos && Number.isFinite(saved0.pos.lat) && Number.isFinite(saved0.pos.lng) && inPlay(saved0.pos.lat, saved0.pos.lng)) position = { lat: saved0.pos.lat, lng: saved0.pos.lng };   // 前に いた 場所から
+  let posSavedAt = 0;
+  function saveWalk() { if (WALK && store) WALK.save(town, store, { visits: state.visits, guide: state.guide ? state.guide.id : '', pos: position }); }
+  const destination = document.getElementById('destination');
+  const status = document.getElementById('walkStatus');
+  const toast = document.getElementById('toast');
+  let toastTimer;
+  // ゴール までの 残りの 距離の 札（案内の 文の うしろ。動いたら 0.5秒 ごとに 直す）
+  const distEl = WALK && WALK.distBadge ? WALK.distBadge(document) : null;
+  let distAt = 0;
+  if (distEl) document.querySelector?.('label[for="destination"]')?.appendChild(distEl.el);   // 「行き先」の 字の 下（案内の 文を 2行に しない）
+  // ぜんぶ めぐった あとの お祝い：着いた だけ では 開かない。「おいわいを 見る」を 押した とき だけ 開く
+  const clearBtn = WALK && WALK.clearButton ? WALK.clearButton(document, status, '🎉 おいわいを 見る', () => WALK.clearCard(document, town, { total: spots.length, text: LINES.done, game: document.title.split('｜')[0], tag: '#' + document.title.split('｜')[0] + ' #' + region.name, townsLabel: 'つぎは となりの まちへ いこまい' })) : null;
+  // 行き先の 表の えらんで いる 行も、札と 同じ 時に 同じ 数へ 書き直す（2026-12-12 店主の 通し遊び：札は「あと 230m」なのに 表は「（250m）」の まま。
+  // 矢印キーを 10回 押しても 表の 数が 変わらず、表を さわった とたん 250m → 280m に とんだ。表は 開く 前と 着いた あと しか 書き直して いなかった）。並びは さわらない
+  // 表を 開いて えらんで いる 間（picking）は 書き直さない（スマホの えらぶ 画面は 行を 書き直すと 開き直す ことが ある）。閉じたら すぐ 追いつく
+  let picking = false;
+  function showGoalDist() { if (!picking && WALK && WALK.goalText) WALK.goalText(destination, spots, position, dist, state.visits); }
+  function showDist() { if (distEl) distEl.set(state.guide ? dist(position, state.guide) : NaN); showGoalDist(); }
+  let distTimer = 0;   // 止まる 前の さいごの 1歩（0.5秒の 間引きで 落ちた ぶん）も、止まって から 書き直す
+
+  function inPlay(lat, lng) {
+    if (bridgeCell) {
+      // 竹島へ歩いて渡る橋の上も移動・記録の復帰を許可する。
+      const x = Math.floor((lng - 136.9) * 111320 * Math.cos(34.86 * Math.PI / 180) / 24);
+      const y = Math.floor((35 - lat) * 110950 / 24);
+      if (bridgeCell(x,y)) return true;
+    }
+    return region.rings.some(ring => {
+      let inside = false;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const [a, b] = ring[i], [c, d] = ring[j];
+        if ((a > lat) !== (c > lat) && lng < b + (d - b) * (lat - a) / (c - a)) inside = !inside;
+      }
+      return inside;
+    });
+  }
+
+  function dist(a, b) {
+    const rad = Math.PI / 180;
+    const dLat = (b.lat - a.lat) * rad;
+    const dLng = (b.lng - a.lng) * rad;
+    const h = Math.sin(dLat / 2) ** 2
+      + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2;
+    return 12742000 * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+
+  let readBtn = null;
+  function selectGoal(id) {
+    state.guide = spots.find(spot => spot.id === id) || null;
+    destination.value = state.guide?.id ?? '';
+    destination.disabled = !spots.length;   // ぜんぶ めぐった あとも 選びなおせる（碧南版と 同じ。名所が まだ 無い 間だけ 無効）
+    status.textContent = state.guide ? LINES.goal(WALK && WALK.shortName ? WALK.shortName(state.guide.name, state.guide.short) : state.guide.name) : LINES.done;
+    showDist();
+    if (clearBtn) clearBtn.hidden = !(spots.length && !state.guide && spots.every(x => state.visits[x.id]));   // ぜんぶ めぐった 間 だけ「おいわいを 見る」
+    if (readBtn) readBtn.disabled = !state.guide;   // 行き先が無いときは説明ボタンも押せない
+    if (spots.length) saveWalk();
+  }
+
+  const reach = 40;
+  let nearPick = '';   // 表で えらんだ とき、もう 着いた あつかいの 中に あった 名所の id（下の change で 入れる）
+  // 道すじは「ゴールに 近い マス」で おわる。マスは 24m 四方 なので、マスの 中の お米は 40m より 少し 遠い ことが ある（岡崎城で 44m の まま 着かなかった）。着いたかの 判定 だけ マス 1つ ぶん（対角 34m）ゆるめる
+  const ARRIVE_SLACK = 34;
+  window.nishioGo = {
+    CFG: {
+      // 出発点の周辺だけを先読みの矩形にする。残りは市町の輪郭で判定し、海上や市外を取りに行かない。
+      bridgeCorner: window.NSG_EDITION.bridgeCorner, avoidIsolated: true,
+      center, nishioBounds: [center, center], home: { lat, lng, r: 0 },
+      overpass: ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'],
+    },
+    REGION: [region],
+    cityAt: (lat, lng) => inPlay(lat, lng) ? region : null,
+    inPlay,
+    stateKey: 'nsg_state_' + town,
+    state,
+    get me() { return position; },
+    get guide() { return state.guide; },
+    get spots() { return spots; },
+    get spotsVersion() { return spots.length; },
+    areas: [],
+    glowNear: [],   // 時限の 光る 寄り道は 無い（pixel.js が 名所の 印を かく たびに 回す。無いと「is not iterable」で 絵が 止まる）
+    glowGoal: null,
+    npcs: [],
+    demo: true,
+    dist,
+    reachOf: () => reach,
+    guideRadius: () => reach,
+    guideKept: () => true,
+    cooldownLeft: () => 0,
+    liveChests: () => [],
+    meetCritter: () => null,   // 生きもの 手帳は 無い（pixel.js が 歩く たびに 呼ぶ。無いと エラーで 止まる）
+    ymd: () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' }),
+    refreshNearby() { /* 位置に応じて変わる店舗・宝箱の案内はない */ },
+    notePlayInput() { /* プレイ入力の計測は行わない */ },
+    onModeChange() { /* この版は操作モードのみ */ },
+    sound: { scene() { /* 店舗版のBGMは読み込まない */ } },
+    moveTo(lat, lng) {
+      if (!inPlay(lat, lng)) return;
+      position = { lat, lng };
+      if (distEl && Date.now() - distAt > 500) { distAt = Date.now(); showDist(); }
+      if (typeof setTimeout === 'function') { clearTimeout(distTimer); distTimer = setTimeout(showDist, 520); }
+      if (nearPick && state.guide && dist(position, state.guide) > reach + ARRIVE_SLACK) nearPick = '';   // はなれて から 自分で 着いた ときは ふつうの 知らせ
+      if (WALK && spots.length && Date.now() - posSavedAt > WALK.POS_GAP) { posSavedAt = Date.now(); saveWalk(); }   // spots.length：名所が 来る 前は 残さない（前の 記録を 空で 上書き しない）
+    },
+    toast(message, ms = 2500) {
+      clearTimeout(toastTimer);
+      toast.textContent = message;
+      toast.classList.add('show');
+      toastTimer = setTimeout(() => toast.classList.remove('show'), ms);
+    },
+    popupHtml(spot) {
+      // ページ内の固定データも HTML に直接連結しない（現行方針どおり textContent で組み立てる）。
+      // 名前＋説明（desc）＋出典リンクを、西尾の窓と同じ .popup の形で出す（2026-12-10 第2周 A2-1）。
+      // desc・src が無い spot では、ある要素だけ出す（名前だけの現行表示に倒れる）。
+      const wrap = document.createElement('div');
+      wrap.className = 'popup';
+      const name = document.createElement('h4');
+      name.textContent = spot.name;
+      wrap.appendChild(name);
+      if (spot.desc) {
+        const p = document.createElement('p');
+        p.textContent = spot.desc;
+        wrap.appendChild(p);
+      }
+      if (spot.src && spot.src.startsWith('https://')) {
+        try {
+          const p = document.createElement('p');
+          const a = document.createElement('a');
+          a.href = spot.src;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.textContent = '出典：' + new URL(spot.src).hostname;
+          p.appendChild(a);
+          wrap.appendChild(p);
+        } catch { /* URL として読めない src はリンクにしない */ }
+      }
+      return wrap.outerHTML;
+    },
+    checkinSpot(id) {
+      const spot = state.guide;
+      if (!spot || spot.id !== id || dist(position, spot) > reach + ARRIVE_SLACK) return false;
+      const first = !state.visits[id];
+      if (!state.visits[id]) {
+        state.visits[id] = { t: Date.now() };
+        // つぎは いちばん 近い まだの 名所。ただし 着いたかの 判定の 中（80m より 近い）の となりは とばす（続けて 着いて しまわない。実プレイ検証 #067・#074・#090）
+        const nextNear = () => spots.filter(s => !state.visits[s.id]).sort((a, b) => dist(position, a) - dist(position, b))[0]?.id;
+        selectGoal(WALK && WALK.NEXT_FAR ? WALK.firstGoal(spots, position, dist, state.visits, WALK.NEXT_FAR) : nextNear());
+      }
+      // めぐった名所へ もどって きた ときは 記録は 初回の まま、行き先も そのまま（碧南版と 同じ）
+      const doneN = spots.filter(s => state.visits[s.id]).length;
+      // 表で えらんだ だけで 着いた とき：「すぐ そば だった」と、つぎの 行き先を 長めに 知らせる（知らせは 1回 だけ 書く）
+      if (first && nearPick === id && WALK && WALK.nearNote) this.toast((LINES.arriveNear ? LINES.arriveNear(spot.name, WALK.distText(dist(position, spot))) : WALK.nearNote(spot.name, dist(position, spot))) + ' ' + WALK.arriveNote(doneN, spots.length, state.guide ? state.guide.name : ''), 6500);
+      else this.toast(LINES.arrive(spot.name) + (WALK ? ' ' + WALK.arriveNote(doneN, spots.length, first && state.guide ? state.guide.name : '') : ''), WALK ? 4500 : 2500);
+      nearPick = '';
+      saveWalk();
+      listGoals();
+      say(id);
+      return true;
+    },
+  };
+
+  // こめつぶの ひとこと：着いた ときと、20秒ごとに 1つ 出す（動き・時間・音は 変えない）
+  const talk = document.getElementById('komeTalk');
+  let talkAt = -1;
+  // おまつり：今月の ものは「今月は…」、ほかの 月は 時期を、ひとことの 回しに 1つずつ 足す（表は matsuri.js。出典つき）
+  const MATSURI = window.NSG_MATSURI?.list || [];
+  const month = +window.nishioGo.ymd().slice(5, 7);
+  const said = [...LINES.idle, ...MATSURI.map(f => (f.months.includes(month) ? LINES.festivalNow(f.name) : LINES.festival(f.name, f.when)))];
+  function say(spotId) {
+    if (!talk) return;
+    // 会場の 名所に 着いた ときは、その おまつりの ことを 言う
+    const here = spotId && MATSURI.find(f => 'f-' + f.spot === spotId);
+    if (here) { talk.textContent = LINES.festivalHere(here.name, here.when); return; }
+    talkAt = (talkAt + 1) % said.length;
+    talk.textContent = said[talkAt];
+  }
+  status.textContent = LINES.loading;
+  document.querySelectorAll('#howto .howto-list span').forEach((line, i) => { if (LINES.howto[i]) line.textContent = LINES.howto[i]; });
+  say();
+  setInterval(() => { if (!document.hidden) say(); }, 20000);
+
+  // 表で えらんだ 名所が、もう 着いた あつかいの 中（40＋34m 以内）に ある とき：0.3秒で 着いた ことに なり、行き先が つぎへ 変わる。
+  // だまって 変わると 押し まちがいに 見えた（2026-12-12 店主の 通し遊び：岡崎城の あと 龍城神社を えらんだ だけで つぎの 行き先に とんだ）。
+  // 着いた ことに する のは そのまま（道すじの おわりに もう いる ので、ほかに 行く 所が 無い）。知らせで「すぐ そば だった」と 分かる ように する
+  destination.addEventListener('change', () => {
+    picking = false;
+    if (WALK && destination.value === WALK.SEP) { destination.value = state.guide ? state.guide.id : ''; return; }   // 見出しの 行は 行き先に しない（ふつうは えらべない。念のため）
+    selectGoal(destination.value);
+    const g = state.guide;
+    nearPick = g && !state.visits[g.id] && dist(position, g) <= reach + ARRIVE_SLACK ? g.id : '';
+  });
+  // 行き先の 表を 近い 順に 並べ直す（開く 前・着いた あと）。あそびかた に カードの 行と ほかの まちへの 入口を 足す
+  // 表を 開いて いる 間（えらぶ 所に 的が ある 間）は 並べ直さない。閉じた とき・つぎに 開く 前に 直す
+  let goalsStale = false;
+  const listGoals = ev => {
+    if (!WALK || !WALK.sortGoals) return;
+    if (!ev && document.activeElement === destination) { goalsStale = true; return; }
+    goalsStale = false;
+    WALK.sortGoals(destination, spots, position, dist, state.visits);
+    if (WALK.goalSep) WALK.goalSep(destination, state.visits);   // まだの 名所（近い 順）と めぐった 名所（近い 順）の 間に 見出し（「距離の 順に なって いない」に 見えた）
+  };
+  for (const ev of ['pointerdown', 'focus']) destination.addEventListener(ev, listGoals);
+  destination.addEventListener('blur', ev => { if (goalsStale) listGoals(ev); });
+  // えらんで いる 間の しるし：表を 押したら 立て、えらんだ・的が 外れた・表の 外を 押した とき に 下ろす（PC は えらんだ あとも 的が 残る ので、的 では 見ない）
+  destination.addEventListener('pointerdown', () => { picking = true; });
+  destination.addEventListener('blur', () => { if (picking) { picking = false; showGoalDist(); } });
+  if (document.addEventListener) document.addEventListener('pointerdown', ev => { if (picking && ev.target !== destination && !(destination.contains && destination.contains(ev.target))) { picking = false; showGoalDist(); } }, true);
+  // キーで 開く とき（Space・Enter・Alt＋↑↓）は pointerdown も focus も 来ない ので、開く 前に 並べ直す
+  destination.addEventListener('keydown', ev => { if (ev && (ev.key === ' ' || ev.key === 'Enter' || (ev.altKey && (ev.key === 'ArrowDown' || ev.key === 'ArrowUp')))) listGoals(ev); });
+  if (WALK && WALK.howtoExtras) WALK.howtoExtras(document, town, 'カードを あつめたら、アルバムで 絵パズルも やってみりん', 'ほかの まちも あるでね', 'iPhone は はじめの タップで「許可」を えらびん。かたむけて あそべるでね');
+  if (WALK && WALK.aboutExtras) { WALK.aboutExtras(document, town, store); WALK.footerPrivacy(document); }
+  destination.disabled = true;
+  // 行き先の説明を読むボタン（2026-12-10 第2周 A2-4）：押したときだけ #pxInfo を開く。
+  // 選んだだけ・着いただけでは絶対に開かない。行き先を変えても窓は開き直さない。
+  readBtn = document.createElement('button');
+  readBtn.type = 'button';
+  readBtn.id = 'readGoal';
+  readBtn.textContent = '📖';
+  readBtn.setAttribute?.('aria-label', '行き先の説明を読む');
+  readBtn.disabled = true;
+  destination.after?.(readBtn);
+  readBtn.addEventListener('click', () => {
+    const spot = state.guide;
+    if (!spot) return;
+    document.getElementById('pxInfoBody').innerHTML = window.nishioGo.popupHtml(spot);
+    document.getElementById('pxInfo').hidden = false;
+  });
+  // 1回失敗した・応答が来ないだけで行き先を失わないよう、6秒で打ち切って間隔を空け、
+  // 合計3回まで静かに取り直す（2026-12-10）。取り直しの間は読み込み文のままで、
+  // 新しい文字やボタンは出さない。全部だめなときだけ今までの失敗文
+  // 全部 だめな ときだけ、その 場で 押せる「もう一度」ボタンを 出す（2026-12-11 第3周の 直し。
+  // ページを 開きなおさせない。取り直しの 間は 今まで どおり 静か）
+  const retryBtn = document.createElement('button');
+  retryBtn.type = 'button';
+  retryBtn.id = 'spotsRetry';
+  retryBtn.textContent = LINES.retry;
+  retryBtn.hidden = true;
+  status.after?.(retryBtn);
+  retryBtn.addEventListener('click', () => {
+    retryBtn.hidden = true;
+    status.textContent = LINES.loading;
+    loadSpots(0);
+  });
+  let spotsDone = false;
+  function loadSpots(attempt) {
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctrl && setTimeout(() => ctrl.abort(), 6000);
+    const opts = {};
+    if (ctrl) opts.signal = ctrl.signal;
+    if (attempt) opts.cache = 'reload';   // 壊れたキャッシュを掴み続けない
+    fetch(town + '-go/spots.json', opts)
+      .then(response => {
+        if (!response.ok) throw new Error('spots.json');
+        return response.json();
+      })
+      .then(data => {
+        clearTimeout(timer);
+        if (!data || !Array.isArray(data.spots) || !data.spots.length) throw new Error('spots.json');
+        if (spotsDone) return;   // 成功処理は1回だけ（行き先を二重に足さない）
+        spotsDone = true;
+        spots = data.spots.map(spot => ({
+          ...spot, id: 'f-' + spot.id, kind: 'spot', area: town, featured: true,
+        }));
+        for (const spot of spots) destination.add(new Option(spot.name, spot.id));
+        if (WALK) {   // 前の つづき から。はじめて なら、出発点から 少し はなれた いちばん 近い 名所へ（出発点と 同じ 名所だと 何も しないで 着いて いた）
+          const back = WALK.restore(saved0, spots, inPlay);
+          Object.assign(state.visits, back.visits);
+          selectGoal(back.guide || WALK.firstGoal(spots, position, dist, state.visits) || (Object.keys(state.visits).length ? '' : firstStation));   // ぜんぶ めぐった 人は「ぜんぶ まわった」の まま
+        } else selectGoal(firstStation);
+        listGoals();
+      })
+      .catch(() => {
+        clearTimeout(timer);
+        if (spotsDone) return;
+        if (attempt < 2) setTimeout(() => loadSpots(attempt + 1), attempt ? 2400 : 800);
+        else { status.textContent = LINES.failed; retryBtn.hidden = false; }
+      });
+  }
+  loadSpots(0);
+})();

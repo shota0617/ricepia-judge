@@ -147,6 +147,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" media="print" onload="this.media='all'"/>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" media="print" onload="this.media='all'"/><!-- サイクル206：字の スタイルシートは 待たずに 読む（この 相手の 返事が おそいと、下の スクリプトが その 間 ずっと 始まらなかった。字は 同じ・とどいたら 切りかわる） -->
 <link rel="stylesheet" href="nishio-go/min/style.css"/>
+<link rel="stylesheet" href="nishio-go/landmark-puzzle.css"/>
 <script>/* 文字を少なく（ふだん）。せってい の「文字を多めに出す」をオンにすると外す */try{if(localStorage.getItem('nsg_text_more')!=='1')document.body.classList.add('simple')}catch(e){document.body.classList.add('simple')}</script>
 
 <header class="bar">
@@ -478,7 +479,7 @@
       <li><span class="hi" aria-hidden="true">⭐</span><span><b>着いたら ポイントと ドット絵</b><small>名所ごとに ちがう絵が もらえる</small></span></li>
     </ol>
     <p class="howto-btns"><span>🌏 せかいちず</span><span>🌀 めいろ</span></p>
-    <p class="howto-towns"><span>ほかの まち</span><a href="hekinan-go.html">碧南</a><a href="okazaki-go.html">岡崎</a><a href="anjo-go.html">安城</a></p>
+    <p class="howto-towns"><span>ほかの まち</span><a href="hekinan-go.html">碧南</a><a href="okazaki-go.html">岡崎</a><a href="anjo-go.html">安城</a><a href="gamagori-go.html">蒲郡</a><a href="takahama-go.html">高浜</a><a href="kota-go.html">幸田</a></p>
     <button type="button" class="btn big" id="howtoOk">とじる</button>
   </div>
 </div>
@@ -570,7 +571,9 @@
 <script src="nishio-go/landmark-gen.js"></script>
 <script src="nishio-go/korostyle.js"></script>
 <script src="nishio-go/min/pixel.js"></script>
+<script defer src="nishio-go/card-puzzle.js"></script>
 <script defer src="nishio-go/adventure.js"></script>
+<script defer src="nishio-go/landmark-puzzle.js"></script>
 <script src="nishio-go/min/meiro.js"></script>
 <script src="nishio-go/share.js"></script>
 <script>

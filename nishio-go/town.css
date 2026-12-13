@@ -1,0 +1,8 @@
+/* 行き先と操作は安城版と共通。帯とボタンはまちの色で統一。 */
+body.town-gamagori { --green:#006578; --green2:#007889 }
+body.town-takahama { --green:#90402c; --green2:#a34e39 }
+body.town-kota { --green:#984212; --green2:#af511b }
+body.simple { --anjo-gold:var(--green); --anjo-ink:#fff }
+.bar h1.brand { font-weight:900; letter-spacing:.02em; color:white; line-height:1.2 }
+.bar h1.brand::before { content:'◆'; color:#ffda77; font-size:.78em }
+.howto-box .btn.big { box-shadow:0 3px #15313f }

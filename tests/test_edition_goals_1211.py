@@ -45,7 +45,7 @@ def test_dist_text_never_shows_zero_or_nan():
     assert r == ['10m', '10m', '990m', '1km', '']
 
 
-def test_howto_extras_links_only_to_the_other_three_towns():
+def test_howto_extras_links_only_to_the_other_six_towns():
     r = run('''
 function el(tag) { return { tag, children: [], textContent: '', className: '', href: '', appendChild(c) { this.children.push(c); }, insertBefore(c, b) { this.children.splice(this.children.indexOf(b), 0, c); },
   querySelector(q) { const all = []; (function walk(n) { for (const c of n.children) { all.push(c); walk(c); } })(this); return all.find(c => (q[0] === '.' ? c.className === q.slice(1) : q[0] === '#' ? c.id === q.slice(1) : false)) || null; } }; }
@@ -59,8 +59,8 @@ out.beforeOk = box.children.indexOf(p) < box.children.indexOf(ok); out.li = list
 console.log(JSON.stringify(out));
 ''')
     assert r['first'] is True and r['again'] is False
-    assert r['hrefs'] == ['nishio-go.html', 'okazaki-go.html', 'anjo-go.html']
-    assert r['names'] == ['西尾', '岡崎', '安城']
+    assert r['hrefs'] == ['nishio-go.html', 'okazaki-go.html', 'anjo-go.html', 'gamagori-go.html', 'takahama-go.html', 'kota-go.html']
+    assert r['names'] == ['西尾', '岡崎', '安城', '蒲郡', '高浜', '幸田']
     assert r['beforeOk'] is True and r['li'] == 1
 
 
@@ -72,9 +72,9 @@ def test_three_cities_sort_goals_and_show_towns():
         assert f"WALK.howtoExtras(document, '{c}'," in src, c
 
 
-def test_nishio_howto_links_to_three_towns():
+def test_nishio_howto_links_to_six_towns():
     page = (ROOT / 'nishio-go.html').read_text(encoding='utf-8')
-    for href in ('hekinan-go.html', 'okazaki-go.html', 'anjo-go.html'):
+    for href in ('hekinan-go.html', 'okazaki-go.html', 'anjo-go.html', 'gamagori-go.html', 'takahama-go.html', 'kota-go.html'):
         assert f'<a href="{href}">' in page
     for f in ('style.css', 'min/style.css'):
         assert '.howto-towns a{' in (ROOT / 'nishio-go' / f).read_text(encoding='utf-8')

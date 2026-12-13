@@ -117,7 +117,7 @@ async function check(browser, city, width, height, reducedMotion) {
     assert.equal((await state()).buddy,'kani');
     await button('train');
     await shot('train');
-    assert.equal(await p.locator('.trip-ticket').count(),3);
+    assert.equal(await p.locator('.trip-ticket').count(),6);
     assert.ok(await p.evaluate(() => {
       const box=document.querySelector('.trip-panel');
       return box.scrollWidth<=box.clientWidth+1;

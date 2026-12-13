@@ -1,0 +1,27 @@
+{
+  "id": "/gamagori-go.html?src=a2hs",
+  "name": "がまごおりさんぽGO",
+  "short_name": "がまごおりGO",
+  "description": "スマホを傾けると、お米がころころ進むゲーム。蒲郡市の地図が、本物の道でできた迷路に。ゴールは蒲郡市の名所。",
+  "lang": "ja",
+  "start_url": "/gamagori-go.html?src=a2hs",
+  "scope": "/gamagori-go",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#006578",
+  "theme_color": "#006578",
+  "icons": [
+    {
+      "src": "/gamagori-go/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/gamagori-go/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

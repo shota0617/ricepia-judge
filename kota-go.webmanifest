@@ -1,0 +1,27 @@
+{
+  "id": "/kota-go.html?src=a2hs",
+  "name": "こうたさんぽGO",
+  "short_name": "こうたGO",
+  "description": "スマホを傾けると、お米がころころ進むゲーム。幸田町の地図が、本物の道でできた迷路に。ゴールは幸田町の名所。",
+  "lang": "ja",
+  "start_url": "/kota-go.html?src=a2hs",
+  "scope": "/kota-go",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#984212",
+  "theme_color": "#984212",
+  "icons": [
+    {
+      "src": "/kota-go/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/kota-go/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

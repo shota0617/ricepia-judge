@@ -138,4 +138,4 @@ def test_city_station_counts_and_stations_without_cards_are_not_listed():
 
 
 def test_nishio_table_is_unchanged_by_the_city_tables():
-    assert len(_run('G.EKI')) == 11 and set(_run('Object.keys(G.EKI_ALL)')) == {'', 'okazaki', 'anjo', 'hekinan'}
+    assert len(_run('G.EKI')) == 11 and set(_run('Object.keys(G.EKI_ALL)')) == {'', 'okazaki', 'anjo', 'hekinan', 'gamagori', 'takahama', 'kota'}

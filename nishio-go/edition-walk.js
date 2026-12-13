@@ -122,8 +122,9 @@ window.nsgEditionWalk = (() => {
     select.value = keep;
     return true;
   }
-  // あそびかた に 足す（指摘 1・2）：カードの 1行と、ほかの まちへの 入口。文字は textContent、行き先は この サイトの 中の 決まった 4つ だけ
-  const TOWNS = [['', '西尾', 'nishio-go.html'], ['hekinan', '碧南', 'hekinan-go.html'], ['okazaki', '岡崎', 'okazaki-go.html'], ['anjo', '安城', 'anjo-go.html']];
+  // あそびかた に 足す（指摘 1・2）：カードの 1行と、ほかの まちへの 入口。文字は textContent、行き先は この サイトの 中の 決まった 7つ だけ
+  const TOWNS = [['', '西尾', 'nishio-go.html'], ['hekinan', '碧南', 'hekinan-go.html'], ['okazaki', '岡崎', 'okazaki-go.html'], ['anjo', '安城', 'anjo-go.html'],
+    ['gamagori', '蒲郡', 'gamagori-go.html'], ['takahama', '高浜', 'takahama-go.html'], ['kota', '幸田', 'kota-go.html']];
   // 許可は 最初の 本当の タップで 聞く（📱 を 押しても ことわった あとは 聞かない）ので、その とおりに 書く
   const TILT_LINE = 'iPhone は はじめの タップで「許可」を えらぶと、かたむけて あそべる';
   function howtoExtras(doc, id, cardLine, townsLabel, tiltLine) {

@@ -66,6 +66,7 @@
     status.textContent = state.guide ? LINES.goal(WALK && WALK.shortName ? WALK.shortName(state.guide.name, state.guide.short) : state.guide.name) : LINES.done;
     showDist();
     if (first3 && spots.length) first3.show(status, spots.filter(x => state.visits[x.id]).length);   // 案内の 文を 書いた あと（textContent が 札を 消す ので 付け直す）
+    window.nsgCitySets?.goalBadge?.(status, state.guide ? state.guide.id : '');   // セットめぐり：行き先が 入って いる まだの セットの 進み 1つ（3か所 めぐって から・入らない ときは 出さない。nishio-go/city-sets.js。無ければ 何も しない）
     if (clearBtn) clearBtn.hidden = !(spots.length && !state.guide && spots.every(x => state.visits[x.id]));   // ぜんぶ めぐった 間 だけ「おいわいを 見る」
     if (readBtn) readBtn.disabled = !state.guide;   // 行き先が無いときは説明ボタンも押せない
     if (spots.length) saveWalk();

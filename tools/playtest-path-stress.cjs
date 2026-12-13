@@ -77,6 +77,28 @@ async function run(browser,city) {
   try {
     await p.goto(base+city+'-go.html',{waitUntil:'domcontentloaded'});await ready();
     await p.waitForTimeout(1500);
+    // 別の新規プレイで、指が示す場所だけを押して最初の名所へ着くか確認する。
+    if(process.env.FOLLOW_HAND==='1'){
+      const goal=await p.evaluate(()=>nishioGo.guide.id);
+      const arrived=id=>!!nishioGo.state.visits[id] || +localStorage.getItem('nsg_mzgoals')>0;
+      const start=Date.now();
+      for(let taps=0;taps<=7;taps++){
+        await p.waitForFunction(id=>!!nishioGo.state.visits[id] || +localStorage.getItem('nsg_mzgoals')>0 ||
+          (nishioPixel.tapDemo.on && !nishioPixel.tapGoal),goal);
+        if(await p.evaluate(arrived,goal)){
+          assert.ok(taps>0);
+          assert.deepEqual(errors,[]);
+          console.log('OK',city,goal,taps,'taps',(Date.now()-start)/1000,'s');
+          await shot('arrival');
+          return;
+        }
+        if(taps===7) break;
+        const tip=await p.locator('#tapDemo').evaluate(el=>[parseFloat(el.style.left),parseFloat(el.style.top)]);
+        await p.touchscreen.tap(...tip);
+        await p.waitForTimeout(900);
+      }
+      throw Error('手本を7回押しても最初の名所に着かない '+goal);
+    }
     await say('first');
     const before=await state();
     // 2本指がキャンセルされたら、ピースも宝箱も増やさない。

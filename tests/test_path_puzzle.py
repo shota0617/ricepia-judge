@@ -182,3 +182,16 @@ assert.equal(s.toFlag,true);
 game.hint('puzzle');
 assert.equal(game.state().toFlag,false);
 """)
+
+
+def test_accidental_decoy_on_flag_route():
+    run_js("""
+game=start({fitted:1,holding:true});
+const s=at(0,0,[[0,0],[1,0],[2,0],[3,0]]);
+const [x,y]=s.decoy;
+const near=[x-Math.sign(x),y-(x?0:Math.sign(y))];
+at(...near,[near,s.decoy,[3,0]]);
+const next=at(x,y,[s.decoy,[3,0]]);
+assert.equal(next.toFlag,true);
+assert.equal(next.holding,true);
+""")

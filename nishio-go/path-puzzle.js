@@ -144,7 +144,8 @@
         }
         persist();
         clear();
-      } else if (walked && same(decoy,here)) {
+      } else if (walked && same(decoy,here) && !(toFlag() && guide?.length>1)) {
+        // 旗への道で偶然通った別の穴が、道案内をパズルへ引き戻さないようにする。
         if(choice!=='maze') choice='puzzle';
         say('wrong','別の形だよ');
       }

@@ -1396,7 +1396,8 @@
     // 取った ときの 音（店主 2026-12-07「とった時の音もついか」）：上がる 3音（2枚 以上は 4音）。その場で 作る。音の 設定が オフ・画面が かくれて いる ときは 鳴らさない。時間・動きは 変えない
     let popAc = null;
     // 音を 切って いるか（西尾：nsg_bgm が 'false'。まちの 版：<id>-go:bgm が '0'）
-    const muted = () => { try { return ED.id ? LS.getItem(ED.id + '-go:bgm') === '0' : LS.getItem('nsg_bgm') === 'false'; } catch (e) { return false; } };
+    const muted = () => { if (window.NSG_SFX_OFF === true) return true;   /* まちの 版の 🔇：保存が 使えない 端末でも 切る */
+      try { return ED.id ? LS.getItem(ED.id + '-go:bgm') === '0' : LS.getItem('nsg_bgm') === 'false'; } catch (e) { return false; } };
     // 変身の 音（下から 上へ かけ上がる 音 ＋ きらっと 2音）。音を 切って いる・画面が かくれて いる ときは 鳴らさない
     function henshinSound() {
       try {

@@ -1472,6 +1472,9 @@ const DECO_PADDY = {
   stubble: ['hazakake', 'warazuka', 'warazuka', 'karasu', 'sagi', 'kotori', 'tonbi'],
   soil: ['sagi', 'karasu', 'noufu', 'kotori', 'suimon', 'tractor', 'tractor', 'kiji'],
 };
+
+
+const DECO_NISHIO = new Set(['akauma', 'unaginobori', 'nodate', 'daichouchin', 'norihibi', 'carnation', 'chatsumi', 'suisha']);
 const DECO_ANIM = new Set(['sagi', 'kotori', 'kamo', 'kamome', 'neko', 'inu', 'kaeru', 'choucho', 'karasu', 'noufu', 'kodomo', 'tsuri', 'kiji', 'tsubame', 'usagi',
   'hotaru', 'koi', 'hakuchou', 'jogger', 'sanpo', 'risu', 'fukurou', 'cyclist', 'cart', 'randoseru', 'onigokko', 'tanukiy', 'itachi', 'kasahito', 'hiker', 'hatakehito',
   'kitsune', 'tonbi', 'niwatori', 'ushi', 'zarigani', 'taue', 'inekari', 'mushitori', 'yukata']);
@@ -1511,6 +1514,7 @@ function decoList(code) {
     if (e.endsWith('#rain')) return rain;
     const [, r] = e.split('@'); if (!r) return true; const [a, b] = r.split('-').map(Number); return inMonths(a, b);
   }).map(e => e.split(/[@#]/)[0])];
+  if (list && typeof DECO_NISHIO !== 'undefined' && typeof cityEd === 'function' && cityEd()) list[1] = list[1].filter(n => !DECO_NISHIO.has(n));
   decoLists.set(key, list);
   return list;
 }
@@ -1521,6 +1525,7 @@ function kabuseOn(t = Date.now()) {
   return md >= 415 && md <= 520;
 }
 function drawKabuse(tx, ty, X, Y, T) {
+  if (typeof cityEd === 'function' && cityEd()) return;
   const p = Math.max(1, Math.round(T / 16));
   ctx.fillStyle = 'rgba(38,42,46,0.68)'; ctx.fillRect(X, Y, T, T);
   ctx.fillStyle = 'rgba(120,128,134,0.35)';
@@ -4109,6 +4114,7 @@ function groundAt(x, y) {
   const c = codeAt(Math.floor(x), Math.floor(y));
   if (c === C.R || c === C.H || c === C.L || c === C.T || c === C.Q || c === C.I) return GROUND.road;
   if (c === C.S) return GROUND.sand;
+  if (c === C.F && typeof cityEd === 'function' && cityEd()) return GROUND.grass;
   if (c === C.F) return PADDY_TILE === 'flooded' ? GROUND.water : PADDY_TILE === 'soil' ? GROUND.mud : GROUND.grass;
   if (c === C.G || c === C.P || c === C.W || c === C.K || c === C.V || c === C.E || c === C.U || c === C.Y) return GROUND.grass;
   return GROUND.dirt;
@@ -4247,6 +4253,7 @@ function riceFeel(dt, speed) {
 let kotoCtx = null;
 function boingSound(v, hi) {
   try {
+    if (typeof window !== 'undefined' && window.NSG_SFX_OFF === true) return;
     if (localStorage.getItem('nsg_bgm') === 'false' || document.hidden) return;
     kotoCtx = kotoCtx || new (window.AudioContext || window.webkitAudioContext)();
     if (kotoCtx.state === 'suspended') kotoCtx.resume();
@@ -4259,6 +4266,7 @@ function boingSound(v, hi) {
 }
 function kotoSound(v, low) {
   try {
+    if (typeof window !== 'undefined' && window.NSG_SFX_OFF === true) return;
     if (localStorage.getItem('nsg_bgm') === 'false' || document.hidden) return;
     kotoCtx = kotoCtx || new (window.AudioContext || window.webkitAudioContext)();
     if (kotoCtx.state === 'suspended') kotoCtx.resume();
@@ -4291,6 +4299,7 @@ function rumbleTick(v, g) {
       src.connect(rumble.f); rumble.f.connect(rumble.g); rumble.g.connect(ctxA.destination); src.start();
     }
     let off = document.hidden; try { off = off || localStorage.getItem('nsg_bgm') === 'false'; } catch (e) {  }
+    if (typeof window !== 'undefined' && window.NSG_SFX_OFF === true) off = true;
     const t = ctxA.currentTime, vol = off || v < 0.3 ? 0 : Math.min(1, (v - 0.3) / 5) * 0.035 * (0.5 + g.snd / 2);
     rumble.g.gain.setTargetAtTime(vol, t, 0.05);
     const wx = WX_ROLL[wxKind()];
@@ -4300,6 +4309,7 @@ function rumbleTick(v, g) {
 
 function sfxCtx() {
   try {
+    if (typeof window !== 'undefined' && window.NSG_SFX_OFF === true) return null;
     if (localStorage.getItem('nsg_bgm') === 'false' || document.hidden) return null;
     kotoCtx = kotoCtx || new (window.AudioContext || window.webkitAudioContext)();
     if (kotoCtx.state === 'suspended') kotoCtx.resume();
@@ -4307,7 +4317,7 @@ function sfxCtx() {
   } catch (e) { return null; }
 }
 {
-  const unlock = () => { document.removeEventListener('pointerdown', unlock, true); document.removeEventListener('keydown', unlock, true); sfxCtx(); };
+  const unlock = () => { if (!sfxCtx()) return; document.removeEventListener('pointerdown', unlock, true); document.removeEventListener('keydown', unlock, true); };
   document.addEventListener('pointerdown', unlock, true); document.addEventListener('keydown', unlock, true);
 }
 function grainSound() {

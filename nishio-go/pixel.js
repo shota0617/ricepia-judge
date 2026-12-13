@@ -7576,7 +7576,7 @@ function mzArea(cx, cy) {   // めいろの マス (cx, cy) を ふくむ 区域
 }
 function mzCell(cx, cy) {   // マスの 種類 0 壁・1 通路・2 水 と、公園・境内の 広場か（その マスの 道で ない 地図の マスも 道あつかい）
   // 市町の版で明示された歩道橋は、斜めの角でも途切れないよう通路にする。
-  if (G.CFG.bridgeCell?.(cx, cy)) return { t: 1, plaza: false };
+  if (G.CFG.bridgeCorner?.(cx, cy)) return { t: 1, plaza: false };
   let road = 0, water = 0, park = 0;
   for (let j = 0; j < MZ_K; j++) for (let i = 0; i < MZ_K; i++) {
     const c = codeAt(cx * MZ_K + i, cy * MZ_K + j);

@@ -86,7 +86,7 @@ const localStorage = {
   window.nishioGo = {
     CFG: {
       // 出発点の周辺だけを先読みの矩形にする。残りは市町の輪郭で判定し、海上や市外を取りに行かない。
-      bridgeCell, avoidIsolated: true,
+      bridgeCorner: window.NSG_EDITION.bridgeCorner, avoidIsolated: true,
       center, nishioBounds: [center, center], home: { lat, lng, r: 0 },
       overpass: ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'],
     },

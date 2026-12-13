@@ -7576,7 +7576,7 @@ function mzArea(cx, cy) {
 }
 function mzCell(cx, cy) {
 
-  if (G.CFG.bridgeCell?.(cx, cy)) return { t: 1, plaza: false };
+  if (G.CFG.bridgeCorner?.(cx, cy)) return { t: 1, plaza: false };
   let road = 0, water = 0, park = 0;
   for (let j = 0; j < MZ_K; j++) for (let i = 0; i < MZ_K; i++) {
     const c = codeAt(cx * MZ_K + i, cy * MZ_K + j);

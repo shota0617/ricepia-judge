@@ -54,3 +54,22 @@ Object.defineProperty(window,"localStorage",{get(){throw new Error("保存不可
 assert.equal(p.count("gamagori"),1);
 assert.equal(p.count("anjo"),0);
 """], cwd=ROOT, check=True)
+
+
+def test_takeshima_bridge_and_landing():
+    """橋の曲がりと上陸地点を含む経路。隣の海は開けない。"""
+    subprocess.run(["node", "-e", r"""
+const assert = require("node:assert/strict");
+global.window = global;
+require("./nishio-go/region.js");
+require("./gamagori-go/edition.js");
+const {bridgeCell,bridgeCorner} = NSG_EDITION;
+const path = [[1270,856],[1270,857],[1270,858],[1269,858],[1269,859],[1269,860],
+  [1269,861],[1268,861],[1268,862],[1268,863],[1267,863],[1267,864],[1267,865],
+  [1266,865],[1266,866],[1266,867],[1265,867],[1265,868],[1265,869],[1264,869],
+  [1263,869],[1263,870],[1263,871],[1263,872],[1263,873],[1262,873],[1262,874]];
+for (const [x,y] of path) assert.ok(bridgeCell(x,y),x+','+y);
+assert.deepEqual(path.filter(([x,y])=>bridgeCorner(x,y)),[[1269,858]]);
+for (const x of [1268,1271]) assert.equal(bridgeCell(x,858),false);
+assert.equal(bridgeCell(1264,868),false);
+"""], cwd=ROOT, check=True)

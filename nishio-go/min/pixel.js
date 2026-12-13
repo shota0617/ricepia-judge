@@ -1472,7 +1472,7 @@ const DECO_PADDY = {
 };
 
 
-const DECO_NISHIO = new Set(['akauma', 'unaginobori', 'nodate', 'daichouchin', 'norihibi', 'carnation', 'chatsumi']);
+const DECO_NISHIO = new Set(['akauma', 'unaginobori', 'nodate', 'daichouchin', 'norihibi', 'carnation', 'chatsumi', 'suisha']);
 const DECO_ANIM = new Set(['sagi', 'kotori', 'kamo', 'kamome', 'neko', 'inu', 'kaeru', 'choucho', 'karasu', 'noufu', 'kodomo', 'tsuri', 'kiji', 'tsubame', 'usagi',
   'hotaru', 'koi', 'hakuchou', 'jogger', 'sanpo', 'risu', 'fukurou', 'cyclist', 'cart', 'randoseru', 'onigokko', 'tanukiy', 'itachi', 'kasahito', 'hiker', 'hatakehito',
   'kitsune', 'tonbi', 'niwatori', 'ushi', 'zarigani', 'taue', 'inekari', 'mushitori', 'yukata']);
@@ -4315,7 +4315,7 @@ function sfxCtx() {
   } catch (e) { return null; }
 }
 {
-  const unlock = () => { document.removeEventListener('pointerdown', unlock, true); document.removeEventListener('keydown', unlock, true); sfxCtx(); };
+  const unlock = () => { if (!sfxCtx()) return; document.removeEventListener('pointerdown', unlock, true); document.removeEventListener('keydown', unlock, true); };
   document.addEventListener('pointerdown', unlock, true); document.addEventListener('keydown', unlock, true);
 }
 function grainSound() {

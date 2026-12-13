@@ -1472,7 +1472,7 @@ const DECO_PADDY = {   // 田んぼは、こよみの田んぼのようすで置
 };
 // まちの 版（岡崎・安城・碧南・蒲郡・高浜・幸田）では 置かない 物：西尾の 事実に もとづく 小物（吉良の赤馬・一色の うなぎのぼり と 大ちょうちん・抹茶の 野点・茶つみ・
 // 海苔ひび・カーネーションの 温室）。ほかの まちに ある と いう 出典を 持って いない ので、季節の 小物（菜の花・ひまわり・彼岸花・鯉のぼり・門松 など）だけ 残す。西尾では いままで どおり
-const DECO_NISHIO = new Set(['akauma', 'unaginobori', 'nodate', 'daichouchin', 'norihibi', 'carnation', 'chatsumi']);
+const DECO_NISHIO = new Set(['akauma', 'unaginobori', 'nodate', 'daichouchin', 'norihibi', 'carnation', 'chatsumi', 'suisha']);
 const DECO_ANIM = new Set(['sagi', 'kotori', 'kamo', 'kamome', 'neko', 'inu', 'kaeru', 'choucho', 'karasu', 'noufu', 'kodomo', 'tsuri', 'kiji', 'tsubame', 'usagi',
   'hotaru', 'koi', 'hakuchou', 'jogger', 'sanpo', 'risu', 'fukurou', 'cyclist', 'cart', 'randoseru', 'onigokko', 'tanukiy', 'itachi', 'kasahito', 'hiker', 'hatakehito',
   'kitsune', 'tonbi', 'niwatori', 'ushi', 'zarigani', 'taue', 'inekari', 'mushitori', 'yukata']);
@@ -4315,7 +4315,7 @@ function sfxCtx() {
   } catch (e) { return null; }
 }
 {   // 転がる音が 初回から 鳴るように、最初の さわり・キーで 一度だけ 音を 解錠（音の設定オフ・画面が 隠れた ときは sfxCtx が 何もしない）
-  const unlock = () => { document.removeEventListener('pointerdown', unlock, true); document.removeEventListener('keydown', unlock, true); sfxCtx(); };
+  const unlock = () => { if (!sfxCtx()) return; document.removeEventListener('pointerdown', unlock, true); document.removeEventListener('keydown', unlock, true); };   // 音を 切って いる 間は 外さない：🔊 に もどした あとの さわり で 解錠する（iPhone は 指の 操作の 中で しか 音を 始められない）
   document.addEventListener('pointerdown', unlock, true); document.addEventListener('keydown', unlock, true);
 }
 function grainSound() {   // ちりん：金の米つぶを ひろった（高い 2音）

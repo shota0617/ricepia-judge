@@ -18,7 +18,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 CITIES = ("anjo", "hekinan", "okazaki", "gamagori", "takahama", "kota")
 SOUND_CITIES = ("anjo", "hekinan", "okazaki")   # 🔊／🔇（edition-matsuri.js）が ある 版
-NISHIO_ONLY = ("akauma", "unaginobori", "nodate", "daichouchin", "norihibi", "carnation", "chatsumi")
+NISHIO_ONLY = ("akauma", "unaginobori", "nodate", "daichouchin", "norihibi", "carnation", "chatsumi", "suisha")
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="node が 無い")
 
 # pixel.js から 使う 所 だけ を 切りだす（行は 書きかえない。無い 部品は 空に して、動きの 確かめで 落とす）

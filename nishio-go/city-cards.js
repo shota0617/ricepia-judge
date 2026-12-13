@@ -1,11 +1,11 @@
 // まちの 版（岡崎・安城・碧南）の「カード」の 足し（運営者の 500案の「カード」から 大きい もの 5つ：no.79・98・99・94・76）。
 // ・no.79 いつ・どこで・何枚め：大きな カードの 下に「◯枚め（ぜんぶで ◯枚）・取った 日・取った とき に いた 名所の ちかく」。
-//   日は カードの 記録（あつめた日）に ある もの だけ。場所は これから 取る カード から 記録する（前に 取った カードには 出さない・作らない）
+//   日は カードの 記録（あつめた日）に ある もの だけ。場所は これから 取る カード で、お米の いちばん 近い 名所が その カードの 名所の とき だけ 記録する（前に 取った カード・はじめの 1枚・歩いた ごほうび には 出さない・作らない）
 // ・no.98 めくる：大きな カードを 開いた まま、左右（‹ ›・スワイプ・矢印キー）で 取った 順の 前・つぎの カードへ
 // ・no.99 なかま：アルバムの ますの 名前の 所に 色と 小さな 絵（駅・寺社・公園・館・そのほかの 名所）。分け方は 名所の 表（spots.json）の 分類（cat）だけ。
 //   名所に 当たらない カードは 灰色の 点（中立）。まだの カードには 出さない
-// ・no.94 地図の しるし：カードを 取った 所に 小さな 札（字なし・動かない・近い 順に MARK_CAP こ まで）
-// ・no.76 はじめての 場所：まだ 1枚も 持って いない 名所の カードを 取った とき、いつもの「カード GET」の 札の リボンを「はじめての 場所！」に（長さ・大きさは そのまま）
+// ・no.94 地図の しるし：カードを 取った 所に うすい 丸に ✓ の 形（字なし・動かない・押せない・近い 順に MARK_CAP こ まで。名所・行き先の マスの となり には 出さない）
+// ・no.76 はじめての 場所：まだ 1枚も 持って いない 名所の カードを 取った とき、めいろの 間の 小さな 知らせ（#gcEarned）の 頭を「✨ はじめて！」に（知らせに 名前が 出る 1枚 が その カードの とき だけ。長さは そのまま。取った 札 #gcGet は さわらない）
 // カードの 大きさ・1回に 取る 枚数・区分・番号・もらえる 時と 場所は 変えない。窓・音・始まりの 画面は 足さない。通信は しない。
 // 保存（<版>-go:nsg_citycards）は 取った 場所 だけ。無い・こわれて いる・古い ときも 動く（その ときは 場所が 出ない だけ）。
 // 西尾・蒲郡・高浜・幸田 では 読みこまない（gotouchi-cards.js の つなぎは この 部品が 無ければ 何も しない）
@@ -15,10 +15,9 @@ window.nsgCityCards = (() => {
   const AT_M = 40;           // 着いた あつかいの 近さ（各版の game.js の reach と 同じ）。ここ まで なら「ちかく」を 付けない
   const WHERE_MAX = 3000;    // 記録の 上限（こわれた 保存で ふくらまない ように）
   const MARK_R = 30;         // 地図の しるし：お米から この 距離（マス）まで
-  const MARK_CAP = 8;        // 地図の しるし：同時に 出す 数（近い 順）
+  const MARK_CAP = 3;        // 地図の しるし：同時に 出す 数（近い 順）
   const SWIPE_MIN = 40, SWIPE_SLOPE = 1.8, SWIPE_MS = 800;   // スワイプ：横に 40px 以上・たての 1.8倍 以上・0.8秒 以内
-  const FIRST_RIBBON = '★ はじめての 場所！ ★';   // 取った 札（#gcGet）の リボン（めいろで ない とき）
-  const FIRST_NOTE = '✨ はじめての 場所！ ';       // めいろの 間の 小さな 知らせ（#gcEarned）の 頭（「🎴 」の かわり）
+  const FIRST_NOTE = '✨ はじめて！ ';       // めいろの 間の 小さな 知らせ（#gcEarned）の 頭（「🎴 」の かわり）
   // 分け方：名所の 表の 分類（cat）→ なかま（行き先の しぼり nishio-go/city-guide.js と 同じ 組）。ここに 無い 分類（castle・sight・historic・townhall など）は other
   const CATS = [
     { id: 'station', label: '駅', cats: ['station'], color: '#2a66a8' },
@@ -70,10 +69,11 @@ window.nsgCityCards = (() => {
     if (i < 0) return { no: 0, n: list.length, prev: '', next: '' };
     return { no: i + 1, n: list.length, prev: i > 0 ? list[i - 1] : '', next: i < list.length - 1 ? list[i + 1] : '' };
   }
-  // 日の 番号（日本時間で 数えた 日。カードの 記録と 同じ）→「2026年12月7日」。数で ない・0 以下 は ''
+  // 日の 番号（日本時間で 数えた 日。カードの 記録と 同じ）→「2026年12月7日」。数で ない・0 以下・2024〜2100年の 外（こわれた 記録）は ''
   function dayText(day) {
     if (typeof day !== 'number' || !isFinite(day) || day <= 0) return '';
-    const t = new Date(Math.floor(day) * 86400000);
+    const t = new Date(Math.floor(day) * 86400000), y = t.getUTCFullYear();
+    if (!(y >= 2024 && y <= 2100)) return '';
     return t.getUTCFullYear() + '年' + (t.getUTCMonth() + 1) + '月' + t.getUTCDate() + '日';
   }
   // 取った 場所の 文。記録が 無ければ ''（作らない）
@@ -98,15 +98,17 @@ window.nsgCityCards = (() => {
     }
     return best;
   }
-  // 保存の 中身を たしかめて 使える 形に（こわれて いる・古い ときは 空）。{ ファイル: { s: 名所, m: m } }
+  // 保存の 中身を たしかめて 使える 形に（こわれて いる・古い（v が 1 で ない）ときは 空）。{ ファイル: { s: 名所, m: m } }
+  const BAD_KEY = k => k === '__proto__' || k === 'constructor' || k === 'prototype';   // 物の しくみ の 名前は 鍵に しない
   function cleanWhere(raw) {
-    const out = {};
+    const out = Object.create(null);
     let v = null;
     try { v = typeof raw === 'string' ? JSON.parse(raw || '{}') : raw; } catch (e) { v = null; }
-    const at = v && typeof v === 'object' && v.at && typeof v.at === 'object' && !Array.isArray(v.at) ? v.at : null;
+    const at = v && typeof v === 'object' && v.v === 1 && v.at && typeof v.at === 'object' && !Array.isArray(v.at) ? v.at : null;
     if (!at) return out;
     let n = 0;
     for (const k of Object.keys(at)) {
+      if (BAD_KEY(k)) continue;
       const w = at[k];
       if (!w || typeof w !== 'object' || typeof w.s !== 'string' || !w.s.trim() || w.s.length > 60) continue;
       if (n++ >= WHERE_MAX) break;
@@ -114,8 +116,12 @@ window.nsgCityCards = (() => {
     }
     return out;
   }
-  // 2つの 記録を 合わせる（先に あった ほうを のこす：はじめて 取った 場所）
-  function mergeWhere(mine, other) { const out = Object.assign({}, other || {}); for (const k of Object.keys(mine || {})) out[k] = mine[k]; return out; }
+  // 2つの 記録を 合わせる（mine：いま 覚えて いる 分・stored：保存に 先に あった 分。同じ カードは 保存に 先に あった ほうを のこす：はじめて 取った 場所）
+  function mergeWhere(mine, stored) {
+    const out = Object.create(null);
+    for (const src of [mine, stored]) for (const k of Object.keys(src && typeof src === 'object' ? src : {})) if (!BAD_KEY(k) && src[k]) out[k] = src[k];
+    return out;
+  }
   // はじめての 場所か：取った カード（hits）の 中に、名所の カード で、その 名所の カードを 前に 1枚も 持って いなかった もの が ある
   function firstPlace(hits, before) {
     const had = new Set();
@@ -123,7 +129,9 @@ window.nsgCityCards = (() => {
     for (const c of Array.isArray(hits) ? hits : []) if (c && c.meisho && c.place && !had.has(c.place)) return c.place;
     return '';
   }
-  // めいろの 間の 小さな 知らせの 字：頭の「🎴 」を「✨ はじめての 場所！ 」に（ほかは そのまま。長さ・出て いる 時間は 変えない）
+  // 知らせに 名前が 出る 1枚（hits[0]）が「はじめての 場所」の カードか（そう なら 名所の 名前。ちがえば ''）。2枚め 以降 だけ が はじめて の ときは 出さない（名前と 合わなく なる）
+  function firstLead(hits, before) { const list = Array.isArray(hits) ? hits : []; return list.length ? firstPlace([list[0]], before) : ''; }
+  // めいろの 間の 小さな 知らせの 字：頭の「🎴 」を「✨ はじめて！ 」に（ほかは そのまま。出て いる 時間は 変えない）
   function firstNote(text) { const t = String(text == null ? '' : text); return t.indexOf(FIRST_NOTE) === 0 ? t : FIRST_NOTE + t.replace(/^🎴\s*/, ''); }
   // スワイプの 向き：+1 つぎ（左へ はらう）・-1 前（右へ はらう）・0 ちがう（たて・短い・おそい・2本指）
   function swipeDir(dx, dy, ms, multi) {
@@ -131,13 +139,18 @@ window.nsgCityCards = (() => {
     if (Math.abs(dx) < SWIPE_MIN || Math.abs(dx) < Math.abs(dy) * SWIPE_SLOPE) return 0;
     return dx < 0 ? 1 : -1;
   }
-  // 地図の しるし：取った カードの 所（同じ マスは 1つ）から、お米に 近い 順に cap こ まで（r マス 以内）
-  function pickMarks(list, rx, ry, r, cap) {
-    const seen = new Set(), near = [];
+  // 地図の しるし：取った カードの 所（同じ マスは 1つ）から、お米に 近い 順に cap こ まで（r マス 以内）。
+  // avoid（名所・行き先の マス）の 1マス 以内（となり・ななめ も）は 出さない（名所の 絵・行き先の 印に かぶせない）
+  function pickMarks(list, rx, ry, r, cap, avoid) {
+    const seen = new Set(), near = [], no = new Set();
+    for (const a of Array.isArray(avoid) ? avoid : []) {
+      if (!a || typeof a.x !== 'number' || typeof a.y !== 'number' || !isFinite(a.x) || !isFinite(a.y)) continue;
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) no.add((Math.round(a.x) + i) + ',' + (Math.round(a.y) + j));
+    }
     for (const m of Array.isArray(list) ? list : []) {
       if (!m || typeof m.x !== 'number' || typeof m.y !== 'number' || !isFinite(m.x) || !isFinite(m.y)) continue;
       const k = Math.round(m.x) + ',' + Math.round(m.y);
-      if (seen.has(k)) continue;
+      if (seen.has(k) || no.has(k)) continue;
       const d2 = (m.x - rx) * (m.x - rx) + (m.y - ry) * (m.y - ry);
       if (d2 > r * r) continue;
       seen.add(k); near.push([d2, m]);
@@ -164,7 +177,6 @@ window.nsgCityCards = (() => {
 #gcDex footer .cc-info{flex:1 1 auto;text-align:left;font-size:.72rem;line-height:1.3;margin-left:4px}
 #gcDex.gd-city .gd-detail{touch-action:pan-y pinch-zoom}
 @media (max-height:440px){#gcDex footer .cc-nav{flex:0 1 auto;min-width:0}#gcDex footer .cc-nav button{margin:-5px 0}}
-#gcGet.cc-first .gg-rib{background:#0d2b5c;color:#ffe17a;border-color:#f5c81e;box-shadow:0 0 0 2px #0d2b5c,0 2px 8px rgba(0,0,0,.45)}
 #gcEarned.cc-first{background:#ffe282;color:#142e46;border-color:#142e46}`;
 
   /* ===== ここから 画面（版の ページで だけ 動く）===== */
@@ -182,36 +194,34 @@ window.nsgCityCards = (() => {
     try { const s = store(); if (!s) return; where = mergeWhere(where, cleanWhere(s.getItem(KEY))); s.setItem(KEY, JSON.stringify({ v: 1, at: where })); } catch (e) { /* 保存 できなくても 遊びは つづく */ }
   }
 
-  // gotouchi-cards.js が、カードを 取った とき（札を 出した あと）に 呼ぶ。hits：取った カード（近い 順）・pop：取った 札（#gcGet。出て いない ときは null）
+  // gotouchi-cards.js が、カードを 取った とき（知らせを 出した あと）に 呼ぶ。hits：取った カード（近い 順。hits[0] が 知らせに 名前の 出る 1枚）。
+  // pop（取った 札 #gcGet）は さわらない（リボンの 字・×n の 数は カードの 部品の もの）
   function took(hits, pop, o) {
     try {
       const A = api(), list = Array.isArray(hits) ? hits.filter(c => c && typeof c.file === 'string') : [];
       if (!list.length) return '';
       markDirty = true;
-      // どこで：取った とき に いた 所の いちばん 近い 名所（NEAR_M 以内）。無ければ 記録しない
+      // どこで：お米の いちばん 近い 名所（NEAR_M 以内）が、その カードの 名所 の とき だけ 記録する（ちがう 名所の 名前を 書かない）。
+      // ゲームが わたす 1枚（gift）・歩いた ごほうび（walking）は、カードの 所で 取った のでは ない ので 記録しない
       const G = game();
-      const near = G ? nearestSpot(G.me, spotsNow(), G.dist, NEAR_M) : null;
-      if (near) { let add = false; for (const c of list) if (!where[c.file]) { where[c.file] = near; add = true; } if (add) saveWhere(); }
-      // はじめての 場所：前に 持って いた カード（いま 取った 分を のぞく）と くらべる
+      const near = G && !(o && (o.gift || o.walking)) ? nearestSpot(G.me, spotsNow(), G.dist, NEAR_M) : null;
+      if (near) { let add = false; for (const c of list) if (!where[c.file] && !BAD_KEY(c.file) && typeof c.place === 'string' && c.place === near.s) { where[c.file] = near; add = true; } if (add) saveWhere(); }
+      // はじめての 場所：前に 持って いた カード（いま 取った 分を のぞく）と くらべる。知らせに 名前が 出る 1枚（list[0]）が その カードの とき だけ
       if (!A) return '';
       const now = new Set(list.map(c => c.file)), all = A.list(), got = new Set(A.got());
-      const place = firstPlace(list, all.filter(c => got.has(c.file) && !now.has(c.file)));
+      const place = hits[0] === list[0] ? firstLead(list, all.filter(c => got.has(c.file) && !now.has(c.file))) : '';
       const note = o && o.note && o.note.classList ? o.note : null;   // めいろの 間の 小さな 知らせ（いま 出した もの）
-      if (note) note.classList.toggle('cc-first', !!place);   // 前の「はじめて」の 色を のこさない
+      const text = note && typeof note.textContent === 'string' ? note.textContent : '';
+      const fresh = !!note && !note.hidden && text.indexOf('🎴') === 0;   // いま 出た 知らせ だけ（かくれて いる・前の 字の まま の ときは さわらない）
+      if (note) note.classList.toggle('cc-first', !!place && fresh);   // 前の「はじめて」の 色を のこさない
       if (!place) return '';
-      firstN++;
-      if (note && !note.hidden && typeof note.textContent === 'string') note.textContent = firstNote(note.textContent);
-      if (pop && pop.classList && pop.classList.contains('on')) {
-        pop.classList.add('cc-first');
-        const rib = pop.querySelector ? pop.querySelector('.gg-rib') : null;
-        if (rib && !(o && o.walking)) rib.textContent = FIRST_RIBBON;   // 歩いた ごほうび の リボンは 書きかえない（色 だけ）
-      }
+      if (fresh) { note.textContent = firstNote(text); firstN++; }
       return place;
     } catch (e) { return ''; }
   }
 
   // 地図の しるし（gotouchi-cards.js の 重ね描きの こま から 呼ばれる。カードの 印 より 先＝下に 描く）
-  let markDirty = true, markAll = [], markSel = [], markAt = null, markTick = 0;
+  let markDirty = true, markAll = [], markSel = [], markAt = null, markTick = 0, markAvoid = null;
   function draw(ctx, P, r, kx, ky, T) {
     try {
       const A = api(), roll = P && P.roll;
@@ -219,26 +229,37 @@ window.nsgCityCards = (() => {
       if (markDirty || ++markTick > 240) {   // 取った とき と、4秒 ほど ごと（ほかの タブで 取った 分・あとから 場所が 決まった 分）
         const got = new Set(A.got());
         markAll = got.size ? A.list().filter(c => c.tile && got.has(c.file)).map(c => ({ x: c.tile.x + (c.dx || 0), y: c.tile.y + (c.dy || 0) })) : [];
+        // 名所の マス（しるし を となりに 出さない）。地図の 部品が マスを 出せない ときは しるし を 出さない（かぶるか どうか 分からない）
+        markAvoid = null;
+        if (typeof P.toTile === 'function') { markAvoid = []; for (const sp of spotsNow()) if (sp && typeof sp.lat === 'number' && typeof sp.lng === 'number') { const q = P.toTile(sp.lat, sp.lng); if (q) markAvoid.push({ x: q.x, y: q.y }); } }
         markDirty = false; markTick = 0; markAt = null;
       }
-      if (!markAll.length) return 0;
-      if (!markAt || Math.abs(roll.x - markAt.x) + Math.abs(roll.y - markAt.y) >= 1) { markSel = pickMarks(markAll, roll.x, roll.y, MARK_R, MARK_CAP); markAt = { x: roll.x, y: roll.y }; }
-      const s = Math.max(6, Math.min(13, T * 0.45)) * kx, h = s * 1.3;
+      if (!markAll.length || !markAvoid) { markSel = []; return 0; }
+      const G = game(), g = G && G.guide, gk = g && typeof g.lat === 'number' && typeof g.lng === 'number' ? g.lat + ',' + g.lng : '';
+      if (!markAt || gk !== markAt.g || Math.abs(roll.x - markAt.x) + Math.abs(roll.y - markAt.y) >= 1) {
+        const gt = gk ? P.toTile(g.lat, g.lng) : null;   // いまの 行き先（名所で ない 行き先も）
+        markSel = pickMarks(markAll, roll.x, roll.y, MARK_R, MARK_CAP, gt ? markAvoid.concat([{ x: gt.x, y: gt.y }]) : markAvoid);
+        markAt = { x: roll.x, y: roll.y, g: gk };
+      }
+      // うすい 丸に ✓ の 形（線で 描く。字では ない）。カードの 印（札の 形）とは ちがう 形・うすい 色に して、押せる 物に 見せない
+      const rad = Math.max(3, Math.min(5.5, T * 0.2)) * kx;
       let n = 0;
+      ctx.save();
       for (const m of markSel) {
         const q = P.tileToClient(m.x - 0.5, m.y - 0.5);
         const cx = (q.x - r.left) * kx, cy = (q.y - r.top) * ky;
-        if (cx < -s || cx > ctx.canvas.width + s || cy < -h || cy > ctx.canvas.height + h) continue;
-        const x0 = Math.round(cx - s / 2), y0 = Math.round(cy - h);
-        ctx.globalAlpha = 0.9;
-        ctx.fillStyle = '#0d2b5c'; ctx.fillRect(x0 - 1, y0 - 1, Math.round(s) + 2, Math.round(h) + 2);
-        ctx.fillStyle = '#f4ecd0'; ctx.fillRect(x0, y0, Math.round(s), Math.round(h));
-        ctx.fillStyle = '#c79a00'; ctx.fillRect(x0 + Math.round(s * 0.2), y0 + Math.round(h * 0.2), Math.round(s * 0.6), Math.max(1, Math.round(h * 0.34)));
+        if (cx < -rad || cx > ctx.canvas.width + rad || cy < -rad || cy > ctx.canvas.height + rad) continue;
+        ctx.globalAlpha = 0.5;
+        ctx.fillStyle = '#f4ecd0'; ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 0.6;
+        ctx.strokeStyle = '#4a5a4a'; ctx.lineWidth = Math.max(1, rad * 0.32); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(cx - rad * 0.5, cy + rad * 0.02); ctx.lineTo(cx - rad * 0.12, cy + rad * 0.42); ctx.lineTo(cx + rad * 0.52, cy - rad * 0.38); ctx.stroke();
         n++;
       }
+      ctx.restore();
       ctx.globalAlpha = 1;
       return n;
-    } catch (e) { try { ctx.globalAlpha = 1; } catch (e2) { /* noop */ } return 0; }
+    } catch (e) { try { ctx.restore(); } catch (e2) { /* noop */ } try { ctx.globalAlpha = 1; } catch (e2) { /* noop */ } return 0; }
   }
 
   /* ----- アルバム：ますの なかま（色と 小さな 絵）・大きな カードの めくり と「いつ・どこで・何枚め」 ----- */
@@ -291,6 +312,17 @@ window.nsgCityCards = (() => {
     const nb = navState(A), to = nb ? (dir > 0 ? nb.next : nb.prev) : '';
     if (!to) return false;
     A.show(to);
+    return true;
+  }
+  // キー・スワイプで めくった あと：めくった 向きの ボタン（はし まで 来て 押せない ときは「もどる」）へ フォーカスを もどす（作り直しで body に 落とさない）
+  function goFocus(dir) {
+    if (!go(dir)) return false;
+    try {
+      decorate(); if (dexMo) dexMo.takeRecords();   // ボタンの 押せる・押せない を いまの カードに 合わせて から
+      const b = navEl && navEl.parentNode ? navEl.querySelector(dir > 0 ? '.cc-next' : '.cc-prev') : null;
+      const t = b && !b.disabled ? b : dex.querySelector('.gd-detail .gd-back');
+      if (t && typeof t.focus === 'function') t.focus({ preventScroll: true });
+    } catch (e) { /* フォーカスが もどらない だけ */ }
     return true;
   }
   // 大きな カード：下の 帯（とじる の 左）に ‹ n/N ›、ボタンの 下に「◯枚め・日・場所」。まだの カード・一覧の 間は 出さない（帯は もとの 文に もどす）
@@ -372,9 +404,10 @@ window.nsgCityCards = (() => {
       if (!dex.classList.contains('cc-flip')) return;
       if (e.target && e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
       e.preventDefault(); e.stopPropagation();
-      go(e.key === 'ArrowRight' ? 1 : -1);
+      if (e.repeat) return;   // 押しっぱなし では めくり つづけない（お米も 動かさない）
+      goFocus(e.key === 'ArrowRight' ? 1 : -1);
     }, true);
-    // スワイプ：1本の 指（主の 指）だけ。2本め が 置かれたら その 回は 数えない。pointercancel・画面が かくれた ときは 捨てる
+    // スワイプ：指（pointerType が touch）の 1本（主の 指）だけ。マウス・ペンは 字を えらぶ 動きと まぎれる ので めくらない（‹ ›・← → を 使う）。2本め が 置かれたら その 回は 数えない。pointercancel・画面が かくれた ときは 捨てる
     const down = new Set();
     const stamp = e => (typeof e.timeStamp === 'number' && e.timeStamp > 0 ? e.timeStamp : performance.now());   // 指の 時刻（画面が 重くて 知らせが おくれても、はらった 速さで 見る）
     let sw = null;
@@ -383,7 +416,7 @@ window.nsgCityCards = (() => {
       down.add(e.pointerId);
       if (down.size > 1) { if (sw) sw.multi = true; return; }
       sw = null;
-      if (e.isPrimary === false || (e.pointerType === 'mouse' && e.button !== 0) || !inDetail(e.target)) return;
+      if (e.isPrimary === false || e.pointerType !== 'touch' || !inDetail(e.target)) return;
       if (e.target.closest('a,input,textarea,select,.gd-talk span')) return;   // リンク・字を えらぶ 所 から は 始めない
       sw = { id: e.pointerId, x: e.clientX, y: e.clientY, t: stamp(e), multi: false };
     }, { capture: true, passive: true });
@@ -394,7 +427,7 @@ window.nsgCityCards = (() => {
       sw = null;
       if (e.type !== 'pointerup') return;
       const dir = swipeDir(e.clientX - s.x, e.clientY - s.y, stamp(e) - s.t, s.multi);
-      if (dir && go(dir)) swipeAt = performance.now();
+      if (dir && goFocus(dir)) swipeAt = performance.now();
     };
     doc.addEventListener('pointerup', end, { capture: true, passive: true });
     doc.addEventListener('pointercancel', end, { capture: true, passive: true });
@@ -416,7 +449,7 @@ window.nsgCityCards = (() => {
     try { if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', watch); else watch(); } catch (e) { /* 足しが 出ない だけ */ }
   }
   start();
-  return { NEAR_M, AT_M, MARK_R, MARK_CAP, SWIPE_MIN, SWIPE_MS, FIRST_RIBBON, FIRST_NOTE, CATS, catOf, catOfPlace, iconSVG, takenOrder, neighbors, dayText, whereText, infoParts, nearestSpot, cleanWhere, mergeWhere, firstPlace, firstNote, swipeDir, pickMarks,
+  return { NEAR_M, AT_M, MARK_R, MARK_CAP, SWIPE_MIN, SWIPE_MS, FIRST_NOTE, CATS, catOf, catOfPlace, iconSVG, takenOrder, neighbors, dayText, whereText, infoParts, nearestSpot, cleanWhere, mergeWhere, firstPlace, firstLead, firstNote, swipeDir, pickMarks,
     took, draw, go, decorate, esc,
     state: () => ({ ed: ED, where: Object.assign({}, where), firstN, marks: markSel.length, markAll: markAll.length }) };
 })();

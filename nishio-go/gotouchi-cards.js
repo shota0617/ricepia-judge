@@ -1805,7 +1805,7 @@
         // まちの 版：いま 1枚 もらった 場所の カードは あとまわし（ほかの 場所の カードを 先に 見せる）。出す ときは うすく
         if (ED.id && stay.size) { const bl = new Map(near.map(m => [m[1].file, blocked(m[1]) ? 1 : 0])); near.sort((x, y) => bl.get(x[1].file) - bl.get(y[1].file) || x[0] - y[0]); }
         ctx.imageSmoothingEnabled = false;
-        if (ED.id && window.nsgCityCards) window.nsgCityCards.draw(ctx, P, r, kx, ky, T);   // まちの 版：カードを 取った 所の 小さな しるし（nishio-go/city-cards.js。カードの 印 より 下に 描く。無ければ 何も しない）
+        try { if (ED.id && window.nsgCityCards) window.nsgCityCards.draw(ctx, P, r, kx, ky, T); } catch (e) { /* まちの 版：カードを 取った 所の 小さな しるし（nishio-go/city-cards.js。カードの 印 より 下に 描く）。無くても・こけても、この こまの 残り（カードの 印・取る こと）は つづく */ }
         // きょうの 3枚は 枚数の 上限に 数えず、ほかの 印の 上に、少し 大きく 金の ふちで 描く
         const marks = near.filter(m => !m[2]).slice(0, onMaze() ? 3 : MARK_MAX).concat(near.filter(m => m[2]));
         let touchHit = '';

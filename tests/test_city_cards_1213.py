@@ -268,14 +268,14 @@ def test_saved_places_survive_missing_broken_and_stale_storage():
     r = pure("""
 out.ok = C.cleanWhere(JSON.stringify({ v: 1, at: { 'a.png': { s: '岡崎城', m: 12.4 }, 'b.png': { s: ' 大樹寺 ' }, 'c.png': { s: '' }, 'd.png': 'x', 'e.png': null, 'f.png': { s: 'x'.repeat(61) }, 'g.png': { s: 'ひ', m: -4 } } }));
 out.bad = [C.cleanWhere('{broken'), C.cleanWhere(''), C.cleanWhere(null), C.cleanWhere(undefined), C.cleanWhere('[]'), C.cleanWhere('7'), C.cleanWhere('{"at":[1,2]}'), C.cleanWhere('{"at":"x"}'), C.cleanWhere('{"where":{"a":{"s":"x"}}}')];
-const big = { at: {} }; for (let i = 0; i < 3200; i++) big.at['f' + i] = { s: 'x', m: 1 };
+const big = { v: 1, at: {} }; for (let i = 0; i < 3200; i++) big.at['f' + i] = { s: 'x', m: 1 };
 out.cap = Object.keys(C.cleanWhere(JSON.stringify(big))).length;
-out.merge = C.mergeWhere({ a: { s: 'じぶん', m: 1 } }, { a: { s: 'ほか', m: 2 }, b: { s: 'ほか', m: 3 } });
+out.merge = C.mergeWhere({ a: { s: 'じぶん', m: 1 }, c: { s: 'じぶん', m: 4 } }, { a: { s: 'ほか', m: 2 }, b: { s: 'ほか', m: 3 } });
 """)
     assert r["ok"] == {"a.png": {"s": "岡崎城", "m": 12}, "b.png": {"s": "大樹寺", "m": 200}, "g.png": {"s": "ひ", "m": 200}}
     assert all(x == {} for x in r["bad"])
     assert r["cap"] == 3000
-    assert r["merge"] == {"a": {"s": "じぶん", "m": 1}, "b": {"s": "ほか", "m": 3}}
+    assert r["merge"] == {"a": {"s": "ほか", "m": 2}, "b": {"s": "ほか", "m": 3}, "c": {"s": "じぶん", "m": 4}}, "同じ カードは 保存に 先に あった ほうを のこす（2026-12-13 の 見直しで 向きを 直した）"
 
 
 @pytest.mark.parametrize("mode", ["ok", "throwstore", "badstore", "nostore"])
@@ -311,8 +311,8 @@ const B2 = boot('ok'); out.stale = B2.C.state().where;
 B2.S.cards = [card('n.png', B2.spots[0].name)]; B2.S.got = ['n.png']; B2.C.took([B2.S.cards[0]], null, {});
 out.kept = Object.keys(JSON.parse(mem.get(CITY + '-go:nsg_citycards')).at).sort();
 """)
-    assert r["broken"] == {} and r["stale"] == {"old.png": {"s": "むかし", "m": 3}}
-    assert r["kept"] == ["n.png", "old.png"], "前の 記録は 消さない"
+    assert r["broken"] == {} and r["stale"] == {}, "v が 1 で ない 記録（古い 形）は 読まない（2026-12-13 の 見直し）"
+    assert r["kept"] == ["n.png"], "古い 形の 記録は 新しい 形で 書き直す"
 
 
 # ---------- no.98 めくる ----------
@@ -459,9 +459,9 @@ out.edge = C.pickMarks([{ x: 30, y: 0 }], 0, 0, C.MARK_R, C.MARK_CAP).length;
 out.bad = [C.pickMarks(null, 0, 0, 30, 8).length, C.pickMarks(list, 0, 0, 30, 0).length, C.pickMarks(list, 0, 0, 30, -2).length];
 out.c = [C.MARK_R, C.MARK_CAP];
 """)
-    assert r["n"] == 8 and r["xs"] == [0, 1, 2, 3, 4, 5, 6, 7]
+    assert r["n"] == 3 and r["xs"] == [0, 1, 2], "地図には 3こ まで（2026-12-13 の 見直しで 8 → 3）"
     assert r["far"] == 0 and r["edge"] == 1 and r["bad"] == [0, 0, 0]
-    assert r["c"] == [30, 8]
+    assert r["c"] == [30, 3]
 
 
 def test_marks_are_drawn_only_for_collected_cards_and_never_break_the_frame():
@@ -471,24 +471,25 @@ const cards = []; for (let i = 0; i < 20; i++) cards.push(card('c' + i + '.png',
 cards.push(card('notile.png', '', { tile: null }));
 B.S.cards = cards;
 const calls = [];
-const ctx = { canvas: { width: 2000, height: 1200 }, globalAlpha: 1, fillStyle: '', fillRect: (x, y, w, h) => calls.push([x, y, w, h]), fillText() { calls.push('text'); }, drawImage() { calls.push('img'); } };
-const P = { roll: { x: 10, y: 10 }, tileToClient: (x, y) => ({ x: x * 20, y: y * 20 }) };
+const ctx = { canvas: { width: 2000, height: 1200 }, globalAlpha: 1, fillStyle: '', depth: 0, save() { this.depth++; }, restore() { this.depth--; }, beginPath() {}, moveTo() {}, lineTo() { calls.push('line'); }, stroke() { calls.push('stroke'); }, fill() { calls.push('fill'); },
+  arc: (x, y, rad) => calls.push(['arc', x, y, rad]), fillRect() { calls.push('rect'); }, fillText() { calls.push('text'); }, strokeText() { calls.push('text'); }, drawImage() { calls.push('img'); } };
+const P = { roll: { x: 10, y: 10 }, tileToClient: (x, y) => ({ x: x * 20, y: y * 20 }), toTile: (lat, lng) => ({ x: 500 + lat, y: 500 + lng }) };
 const r = { left: 0, top: 0 };
 out.none = B.C.draw(ctx, P, r, 2, 2, 20); out.noneCalls = calls.length;
 B.S.got = cards.map(c => c.file); B.C.took([cards[0]], null, {});
-out.n = B.C.draw(ctx, P, r, 2, 2, 20); out.rects = calls.length; out.text = calls.includes('text') || calls.includes('img'); out.alpha = ctx.globalAlpha;
-out.maxW = Math.max(...calls.map(c => c[2])), out.maxH = Math.max(...calls.map(c => c[3]));
+out.n = B.C.draw(ctx, P, r, 2, 2, 20); out.arcs = calls.filter(c => c[0] === 'arc').length; out.strokes = calls.filter(c => c === 'stroke').length; out.text = calls.includes('text') || calls.includes('img') || calls.includes('rect'); out.alpha = ctx.globalAlpha; out.depth = ctx.depth;
+out.maxR = Math.max(...calls.filter(c => c[0] === 'arc').map(c => c[3]));
 out.state = [B.C.state().marks, B.C.state().markAll];
 calls.length = 0; P.roll = { x: 200, y: 200 }; out.away = B.C.draw(ctx, P, r, 2, 2, 20);
 out.tiny = B.C.draw(ctx, P, r, 2, 2, 1.5);
-out.broken = [B.C.draw(ctx, { roll: { x: 10, y: 10 }, tileToClient() { throw new Error('x'); } }, r, 2, 2, 20), B.C.draw(null, P, r, 2, 2, 20), B.C.draw(ctx, null, r, 2, 2, 20), B.C.draw(ctx, { roll: { x: null, y: null } }, r, 2, 2, 20)];
+out.broken = [B.C.draw(ctx, { roll: { x: 10, y: 10 }, toTile: P.toTile, tileToClient() { throw new Error('x'); } }, r, 2, 2, 20), B.C.draw(null, P, r, 2, 2, 20), B.C.draw(ctx, null, r, 2, 2, 20), B.C.draw(ctx, { roll: { x: null, y: null } }, r, 2, 2, 20)];
 out.alpha2 = ctx.globalAlpha;
 delete B.window.nishioGotouchiCards.cityCards; out.noApi = B.C.draw(ctx, { roll: { x: 10, y: 10 }, tileToClient: P.tileToClient }, r, 2, 2, 20);
 """)
     assert r["none"] == 0 and r["noneCalls"] == 0, "1枚も 無い 間は 何も 描かない"
-    assert r["n"] == 8 and r["rects"] == 24 and r["text"] is False and r["alpha"] == 1
-    assert r["maxW"] <= 2 * 13 + 2 and r["maxH"] <= 2 * 13 * 1.3 + 3, "小さな 札（画面の 13px まで）"
-    assert r["state"] == [8, 20]
+    assert r["n"] == 3 and r["arcs"] == 3 and r["strokes"] == 3 and r["text"] is False and r["alpha"] == 1 and r["depth"] == 0, "うすい 丸に ✓ の 線（字・絵・札の 四角は 描かない。2026-12-13 の 見直しで 札の 形 から 変えた）"
+    assert r["maxR"] <= 2 * 5.5, "小さな 丸（画面の 半径 5.5px まで）"
+    assert r["state"] == [3, 20]
     assert r["away"] == 0 and r["tiny"] == 0
     assert r["broken"] == [0, 0, 0, 0] and r["alpha2"] == 1 and r["noApi"] == 0
 
@@ -496,35 +497,47 @@ delete B.window.nishioGotouchiCards.cityCards; out.noApi = B.C.draw(ctx, { roll:
 # ---------- no.76 はじめての 場所 ----------
 
 def test_first_card_from_a_new_place_is_marked_on_the_existing_notice():
+    # 2026-12-13 の 見直し：頭は「✨ はじめて！」・知らせに 名前の 出る 1枚（list[0]）が はじめての 場所の とき だけ・取った 札（#gcGet）は さわらない
     r = page("""
 const B = boot('ok');
 const sp = B.spots;
-const A = card('a.png', sp[0].name), A2 = card('a2.png', sp[0].name), Bc = card('b.png', sp[1].name), N = card('n.png', ''), Cc = card('c.png', sp[2].name), D = card('d.png', sp[3].name);
-B.S.cards = [A, A2, Bc, N, Cc, D];
-const take = (c, o) => { B.S.got.push(c.file); const p = pop(!(o && o.maze)); const note = new El('div'); note.textContent = '🎴 ' + c.disp + '　' + B.S.got.length + '枚目'; if (o && o.stale) note.classList.add('cc-first');
-  const place = B.C.took([c], o && o.maze ? null : p, { walking: !!(o && o.walking), note: o && o.maze ? note : null });
-  return { place, first: p.has('cc-first'), rib: p.querySelector('.gg-rib').textContent, note: note.textContent, noteFirst: note.has('cc-first') }; };
-out.a = take(A); out.a2 = take(A2); out.n = take(N);
-out.walk = take(Bc, { walking: true });
-out.maze = take(Cc, { maze: true }); out.mazeOld = take(card('a3.png', sp[0].name), { maze: true, stale: true });
-out.popOff = (() => { B.S.got.push('d.png'); const p = pop(false); B.C.took([D], p, {}); return [p.has('cc-first'), p.querySelector('.gg-rib').textContent]; })();
-out.firstN = B.C.state().firstN; out.names = [sp[0].name, sp[1].name, sp[2].name];
-out.ribbon = B.C.FIRST_RIBBON; out.noteHead = B.C.FIRST_NOTE;
+const A = card('a.png', sp[0].name), A2 = card('a2.png', sp[0].name), Bc = card('b.png', sp[1].name), N = card('n.png', ''), Cc = card('c.png', sp[2].name), D = card('d.png', sp[3].name), E5 = card('e.png', sp[4].name), F6 = card('f.png', sp[5].name);
+B.S.cards = [A, A2, Bc, N, Cc, D, E5, F6];
+const take = (list, o) => { o = o || {}; for (const c of list) B.S.got.push(c.file); const p = pop(!o.maze); const note = new El('div');
+  note.textContent = o.text || ('🎴 ' + list[0].disp + (list.length > 1 ? ' ほか' + (list.length - 1) + '枚' : '　' + B.S.got.length + '枚目')); if (o.stale) note.classList.add('cc-first'); if (o.hidden) note.hidden = true;
+  const rib0 = p.querySelector('.gg-rib').textContent, cls0 = p.className;
+  const place = B.C.took(list, p, { walking: !!o.walking, note: o.maze ? note : null });
+  return { place, popSame: p.className === cls0 && p.querySelector('.gg-rib').textContent === rib0, note: note.textContent, noteFirst: note.has('cc-first') }; };
+out.off = take([A]);                                   // めいろで ない：札は さわらない
+out.a2 = take([A2], { maze: true });                   // 同じ 名所の 2枚め
+out.n = take([N], { maze: true });                     // 名所で ない カード
+out.maze = take([Cc], { maze: true });
+out.mazeOld = take([card('a3.png', sp[0].name)], { maze: true, stale: true });
+out.second = take([card('a4.png', sp[0].name), Bc], { maze: true });   // 2枚め だけ が はじめて：名前は 1枚め なので 出さない
+out.lead = take([D, card('a5.png', sp[0].name)], { maze: true });      // 1枚め が はじめて
+out.hidden = take([E5], { maze: true, hidden: true });               // かくれて いる 知らせ
+out.staleText = take([F6], { maze: true, text: 'まえの 字' });         // 前の 字の まま の 知らせ
+out.firstN = B.C.state().firstN; out.names = sp.slice(0, 6).map(x => x.name);
+out.ribbon = B.C.FIRST_RIBBON === undefined; out.noteHead = B.C.FIRST_NOTE;
 out.bad = [B.C.took(null, null, null), B.C.took([], null, {}), B.C.took([{}], null, {}), B.C.took([A], { classList: null }, {})];
 out.css = B.head.children[0].textContent;
 """)
     n = r["names"]
-    assert r["a"] == {"place": n[0], "first": True, "rib": "★ はじめての 場所！ ★", "note": f"🎴 {n[0]}　1枚目", "noteFirst": False}
-    assert r["a2"]["place"] == "" and not r["a2"]["first"] and r["a2"]["rib"] == "★ カード GET！ ★", "同じ 名所の 2枚めは いつもの まま"
-    assert r["n"]["place"] == "" and not r["n"]["first"], "名所で ない カードは いつもの まま"
-    assert r["walk"]["first"] and r["walk"]["rib"] == "★ カード GET！ ★", "歩いた ごほうび の リボンの 字は 書きかえない"
-    assert r["maze"]["place"] == n[2] and r["maze"]["noteFirst"] and r["maze"]["note"] == f"✨ はじめての 場所！ {n[2]}　5枚目"
+    assert r["off"] == {"place": n[0], "popSame": True, "note": f"🎴 {n[0]}　1枚目", "noteFirst": False}, "取った 札（#gcGet）は さわらない"
+    assert r["a2"]["place"] == "" and r["a2"]["note"].startswith("🎴 ") and not r["a2"]["noteFirst"], "同じ 名所の 2枚めは いつもの まま"
+    assert r["n"]["place"] == "" and r["n"]["note"].startswith("🎴 "), "名所で ない カードは いつもの まま"
+    assert r["maze"] == {"place": n[2], "popSame": True, "note": f"✨ はじめて！ {n[2]}　4枚目", "noteFirst": True}
     assert r["mazeOld"]["noteFirst"] is False and r["mazeOld"]["note"].startswith("🎴 "), "前の「はじめて」の 色を のこさない"
-    assert r["popOff"] == [False, "★ カード GET！ ★"], "札が 出て いない ときは さわらない"
-    assert r["firstN"] == 4 and r["bad"] == ["", "", "", ""]
-    assert r["ribbon"] == "★ はじめての 場所！ ★" and r["noteHead"] == "✨ はじめての 場所！ "
+    assert r["second"]["place"] == "" and r["second"]["note"] == f"🎴 {n[0]} ほか1枚" and not r["second"]["noteFirst"], "知らせに 名前の 出る 1枚 が はじめて で なければ 出さない"
+    assert r["lead"]["note"] == f"✨ はじめて！ {n[3]} ほか1枚" and r["lead"]["noteFirst"]
+    assert r["hidden"]["note"].startswith("🎴 ") and not r["hidden"]["noteFirst"], "かくれて いる 知らせは さわらない"
+    assert r["staleText"]["note"] == "まえの 字" and not r["staleText"]["noteFirst"], "前の 字の まま の 知らせは さわらない"
+    assert all(r[k]["popSame"] for k in ("off", "a2", "n", "maze", "mazeOld", "second", "lead", "hidden", "staleText"))
+    assert r["firstN"] == 2 and r["bad"] == ["", "", "", ""]
+    assert r["ribbon"] is True and r["noteHead"] == "✨ はじめて！ "
+    assert "#gcGet" not in r["css"], "取った 札の 見た目は さわらない"
     first = [ln for ln in r["css"].splitlines() if "cc-first" in ln]
-    assert len(first) == 2
+    assert len(first) == 1
     for ln in first:   # 色 だけ：大きさ・場所・動き・長さは 変えない
         assert not re.search(r"font-size|width|height|padding|zoom|transform|animation|transition|top:|left:", ln), ln
 
@@ -534,10 +547,173 @@ def test_first_place_rule_is_pure():
 const c = (f, p, m) => ({ file: f, place: p, meisho: m !== false && !!p });
 out.v = [C.firstPlace([c('a', 'しろ')], []), C.firstPlace([c('a', 'しろ')], [c('z', 'しろ')]), C.firstPlace([c('a', '')], []), C.firstPlace([c('a', 'しろ', false)], []),
   C.firstPlace([c('a', 'しろ'), c('b', 'てら')], [c('z', 'しろ')]), C.firstPlace(null, null), C.firstPlace([null, c('b', 'てら')], [null])];
-out.note = [C.firstNote('🎴 岡崎城　1枚目'), C.firstNote('✨ はじめての 場所！ 岡崎城　1枚目'), C.firstNote('なにか'), C.firstNote(null)];
+out.note = [C.firstNote('🎴 岡崎城　1枚目'), C.firstNote('✨ はじめて！ 岡崎城　1枚目'), C.firstNote('なにか'), C.firstNote(null)];
+out.lead = [C.firstLead([c('a', 'しろ'), c('b', 'てら')], []), C.firstLead([c('a', 'しろ'), c('b', 'てら')], [c('z', 'しろ')]), C.firstLead([c('n', ''), c('b', 'てら')], []), C.firstLead([], []), C.firstLead(null, null)];
 """)
     assert r["v"] == ["しろ", "", "", "", "てら", "", "てら"]
-    assert r["note"] == ["✨ はじめての 場所！ 岡崎城　1枚目", "✨ はじめての 場所！ 岡崎城　1枚目", "✨ はじめての 場所！ なにか", "✨ はじめての 場所！ "]
+    assert r["note"] == ["✨ はじめて！ 岡崎城　1枚目", "✨ はじめて！ 岡崎城　1枚目", "✨ はじめて！ なにか", "✨ はじめて！ "]
+    assert r["lead"] == ["しろ", "", "", "", ""], "1枚め（知らせに 名前の 出る カード）だけ を 見る"
+
+
+
+# ---------- 2026-12-13 の 見直し（PR #1640 の レビュー）で 足した 確かめ ----------
+
+def test_where_is_recorded_only_at_the_cards_own_place_and_never_for_gifts():
+    r = page("""
+const B = boot('ok');
+const sp = B.spots;
+const own = card('own.png', sp[0].name), other = card('other.png', sp[1].name), none = card('none.png', ''), gift = card('gift.png', sp[0].name), walk = card('walk.png', sp[0].name), two = card('two.png', sp[0].name);
+B.S.cards = [own, other, none, gift, walk, two]; B.S.got = B.S.cards.map(c => c.file);
+B.C.took([other], null, {});                 // お米は sp[0] に いる：sp[1] の カードには 書かない
+B.C.took([none], null, {});                  // 名所に 当たらない カード
+B.C.took([gift], null, { gift: true });      // ゲームが わたす 1枚
+B.C.took([walk], null, { walking: true });   // 歩いた ごほうび
+B.C.took([own, card('x.png', sp[1].name)], null, {});
+out.where = B.C.state().where; out.name = sp[0].name;
+B.window.nishioGo.me = { lat: sp[0].lat + 0.0003, lng: sp[0].lng }; B.C.took([two], null, {});   // 33m：まだ この 名所が いちばん 近い
+out.two = B.C.state().where['two.png'];
+B.S.file = 'other.png'; B.openDex(); B.repaint();
+out.info = B.det.querySelector('.cc-info').textContent;
+B.C.took([{ file: '__proto__', place: sp[0].name, meisho: true }], null, {}); out.proto = ({}).s === undefined && Object.keys(B.C.state().where).sort();
+""")
+    assert r["where"] == {"own.png": {"s": r["name"], "m": 0}}, "カードの 名所と ちがう 名所・はじめの 1枚・歩いた ごほうび には 書かない"
+    assert r["two"]["s"] == r["name"] and 0 < r["two"]["m"] <= 40
+    assert r["info"].startswith("2枚め（ぜんぶで 6枚）") and "で" not in r["info"].split("）", 1)[1], "記録が 無い カードは 何枚め（と 日）だけ"
+    assert r["proto"] == ["own.png", "two.png"]
+
+
+def test_mouse_and_pen_drags_do_not_flip_but_touch_does():
+    r = page("""
+const B = boot('ok');
+B.S.cards = ['a', 'b', 'c'].map(f => card(f + '.png', '')); B.S.got = ['a.png', 'b.png', 'c.png'];
+B.openDex(); B.S.file = 'b.png'; B.repaint();
+const drag = type => { T += 1000; const t = B.det.querySelector('.gd-face');
+  B.fire('pointerdown', { target: t, pointerId: 1, clientX: 200, clientY: 300, isPrimary: true, pointerType: type, button: 0 }); T += 150;
+  B.fire('pointerup', { target: t, pointerId: 1, clientX: 110, clientY: 302, pointerType: type }); return B.S.file; };
+out.mouse = drag('mouse'); out.pen = drag('pen'); out.blank = drag(''); out.none = drag(undefined);
+out.click = B.fire('click', { target: B.det.querySelector('.gd-face') }).stopped;   // マウスで 字を えらんだ あとの click は 止めない
+out.touch = drag('touch');
+// マウス・ペンは ボタン と ← → で めくれる
+B.foot.querySelector('.cc-prev').fire('click'); out.btn = B.S.file;
+B.fire('keydown', { key: 'ArrowRight', target: B.dex }); out.key = B.S.file;
+""")
+    assert [r["mouse"], r["pen"], r["blank"], r["none"]] == ["b.png"] * 4, "マウス・ペンの 引きずり（字を えらぶ 動き）では めくらない"
+    assert r["click"] is False and r["touch"] == "c.png"
+    assert r["btn"] == "b.png" and r["key"] == "c.png"
+
+
+def test_held_arrow_key_flips_once_and_focus_stays_on_a_button():
+    r = page("""
+const B = boot('ok');
+B.S.cards = ['a', 'b', 'c'].map(f => card(f + '.png', '')); B.S.got = ['a.png', 'b.png', 'c.png'];
+B.openDex(); B.S.file = 'a.png'; B.repaint();
+const cls = () => (B.document.activeElement ? B.document.activeElement.className : null);
+const k1 = B.fire('keydown', { key: 'ArrowRight', target: B.dex }); out.first = [B.S.file, cls()];
+const k2 = B.fire('keydown', { key: 'ArrowRight', target: B.dex, repeat: true }); out.repeat = [B.S.file, k2.prevented, k2.stopped];
+B.fire('keydown', { key: 'ArrowRight', target: B.dex }); out.end = [B.S.file, cls()];       // はし：› は 押せない → もどる
+B.fire('keydown', { key: 'ArrowLeft', target: B.dex }); out.back = [B.S.file, cls()];
+T += 1000; const t = B.det.querySelector('.gd-face');
+B.fire('pointerdown', { target: t, pointerId: 1, clientX: 200, clientY: 300 }); T += 150; B.fire('pointerup', { target: t, pointerId: 1, clientX: 290, clientY: 300 });
+out.swipe = [B.S.file, cls()];                                                              // 右へ はらう：前（a）。‹ は 押せない → もどる
+""")
+    assert r["first"] == ["b.png", "gd-btn cc-next"]
+    assert r["repeat"] == ["b.png", True, True], "押しっぱなし では めくり つづけない（お米へも 流さない）"
+    assert r["end"] == ["c.png", "gd-btn gd-back"] and r["back"] == ["b.png", "gd-btn cc-prev"]
+    assert r["swipe"] == ["a.png", "gd-btn gd-back"]
+
+
+def test_day_text_rejects_broken_days():
+    r = pure("""
+const d = (y, m, dd) => Date.UTC(y, m - 1, dd) / 86400000;
+out.v = [C.dayText(d(2024, 1, 1)), C.dayText(d(2100, 12, 31)), C.dayText(d(2023, 12, 31)), C.dayText(d(2101, 1, 1)), C.dayText(1), C.dayText(1e9), C.dayText(1e300), C.dayText(NaN), C.dayText(Infinity), C.dayText(-Infinity)];
+out.parts = C.infoParts(C.neighbors(['a'], 'a'), 1e12, null);
+""")
+    assert r["v"] == ["2024年1月1日", "2100年12月31日", "", "", "", "", "", "", "", ""]
+    assert "NaN" not in "".join(r["parts"]) and r["parts"][2] == ""
+
+
+def test_stored_places_ignore_other_versions_and_unsafe_keys():
+    r = pure("""
+const at = { 'a.png': { s: 'しろ', m: 3 } };
+out.v = [C.cleanWhere({ v: 1, at }), C.cleanWhere({ v: 2, at }), C.cleanWhere({ v: '1', at }), C.cleanWhere({ at }), C.cleanWhere(JSON.stringify({ v: 0, at }))];
+const evil = C.cleanWhere('{"v":1,"at":{"__proto__":{"s":"わる","m":1},"constructor":{"s":"わる","m":1},"prototype":{"s":"わる","m":1},"ok.png":{"s":"てら","m":2}}}');
+out.evil = [Object.keys(evil), ({}).s === undefined, Object.getPrototypeOf(evil) === null];
+const m = C.mergeWhere(JSON.parse('{"__proto__":{"s":"わる","m":1},"mine.png":{"s":"じぶん","m":1},"both.png":{"s":"あと","m":9}}'), JSON.parse('{"constructor":{"s":"わる","m":1},"both.png":{"s":"さき","m":2}}'));
+out.merge = [Object.keys(m).sort(), m['both.png'].s, Object.getPrototypeOf(m) === null, ({}).s === undefined];
+out.empty = [Object.keys(C.mergeWhere(null, undefined)).length, Object.keys(C.mergeWhere('x', 7)).length];
+""")
+    assert r["v"] == [{"a.png": {"s": "しろ", "m": 3}}, {}, {}, {}, {}], "v が 1 で ない 記録は 読まない"
+    assert r["evil"] == [["ok.png"], True, True]
+    assert r["merge"] == [["both.png", "mine.png"], "さき", True, True], "同じ カードは 保存に 先に あった ほうを のこす"
+    assert r["empty"] == [0, 0]
+
+
+def test_marks_keep_one_tile_away_from_spots_and_the_goal():
+    r = pure("""
+const list = [{ x: 10, y: 10 }, { x: 11, y: 11 }, { x: 12, y: 10 }, { x: 20, y: 20 }, { x: 21.4, y: 19.6 }, { x: 22, y: 20 }, { x: 30, y: 30 }];
+out.v = C.pickMarks(list, 10, 10, 60, 9, [{ x: 10.2, y: 9.8 }, { x: 20, y: 20 }, null, { x: 'x', y: 1 }]).map(m => m.x + ',' + m.y);
+out.none = C.pickMarks(list, 10, 10, 60, 9).length; out.bad = C.pickMarks(list, 10, 10, 60, 9, 'x').length;
+""")
+    assert r["v"] == ["12,10", "22,20", "30,30"], "名所・行き先の マスと その となり（ななめ も）には 出さない"
+    assert r["none"] == 7 and r["bad"] == 7
+
+
+def test_drawn_marks_skip_spot_and_goal_tiles_and_need_the_tile_function():
+    r = page("""
+const B = boot('ok');
+const sp = B.spots;
+const cards = [card('s.png', '', { tile: { x: 10, y: 10 } }), card('g.png', '', { tile: { x: 14, y: 10 } }), card('f.png', '', { tile: { x: 18, y: 10 } })];
+B.S.cards = cards; B.S.got = cards.map(c => c.file);
+const arcs = [];
+const ctx = { canvas: { width: 2000, height: 1200 }, globalAlpha: 1, save() {}, restore() {}, beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}, fill() {}, arc: (x, y) => arcs.push(Math.round(x / 40 + 0.5)) };
+const P = { roll: { x: 12, y: 10 }, tileToClient: (x, y) => ({ x: x * 20, y: y * 20 }), toTile: (lat, lng) => (lat === sp[0].lat && lng === sp[0].lng ? { x: 10, y: 11 } : lat === 1 && lng === 2 ? { x: 15, y: 10 } : { x: 900, y: 900 }) };
+const r = { left: 0, top: 0 };
+out.n1 = B.C.draw(ctx, P, r, 2, 2, 20); out.x1 = arcs.slice();          // sp[0] の マス（10,11）の となりの 10,10 は 出さない
+B.window.nishioGo.guide = { lat: 1, lng: 2 }; arcs.length = 0;
+out.n2 = B.C.draw(ctx, P, r, 2, 2, 20); out.x2 = arcs.slice();          // 行き先（15,10）の となりの 14,10 も 出さない（お米が 動かなくても すぐ）
+const B2 = boot('ok'); B2.S.cards = cards; B2.S.got = cards.map(c => c.file);
+out.noTile = B2.C.draw(ctx, { roll: P.roll, tileToClient: P.tileToClient }, r, 2, 2, 20);
+""")
+    assert r["n1"] == 2 and r["x1"] == [14, 18]
+    assert r["n2"] == 1 and r["x2"] == [18]
+    assert r["noTile"] == 0, "マスを 出せない 地図では 出さない（かぶるか 分からない）"
+
+
+def _stay_harness():
+    src = (ROOT / "tests" / "test_city_one_place_per_stay.py").read_text(encoding="utf-8")
+    i = src.index("HARNESS = r\'\'\'") + len("HARNESS = r\'\'\'")
+    return src[i:src.index("\'\'\'", i)]
+
+
+def _real(pre, body):
+    code = _stay_harness() + "\nseed([\"far_got.png\"]);\n" + pre + "\n" + GC + "\n(async () => { await tick(); run(300);\n" + body + "\nprocess.exit(0); })().catch(e => { console.error(e); process.exit(1); });"
+    return node(code)
+
+
+def test_real_card_part_still_awards_the_card_when_the_addon_throws():
+    """カードの 部品（gotouchi-cards.js）を にせの 画面で 本当に 動かす。足し（took・draw）が こけても、カードは 取れる・こまは 回り つづける"""
+    r = _real("const calls = { took: 0, draw: 0 }; window.nsgCityCards = { took() { calls.took++; throw new Error('took'); }, draw() { calls.draw++; throw new Error('draw'); } };", """
+      const n0 = gotN(), boxes0 = G().tapBoxes().length;
+      tapEki(0); run(4000); const n1 = gotN(), d1 = calls.draw;
+      moveTo(90, 25); run(4000); const den = G().state().got.includes('den.png');
+      run(1000);
+      console.log(JSON.stringify({ n0, boxes0, n1, eki: ekiGot(), den, calls, more: calls.draw > d1 }));""")
+    assert r["n0"] == 1 and r["boxes0"] >= 6, "カードの 印が 出て いる（draw が こけても 印は 描く）"
+    assert r["n1"] == 2 and r["eki"] == 1, "タップした カードは 取れる"
+    assert r["den"] is True, "つぎの カードも 取れる"
+    assert r["calls"]["took"] >= 2 and r["calls"]["draw"] >= 10 and r["more"], "足しは 呼ばれて いる（こけて いる）・こまは 回り つづける"
+
+
+def test_real_card_part_awards_the_same_with_the_real_addon_loaded():
+    mod = (ROOT / MOD).read_text(encoding="utf-8")
+    body = """
+      tapEki(0); run(4000); const n1 = gotN();
+      moveTo(90, 25); run(4000);
+      console.log(JSON.stringify({ n1, got: G().state().got.slice().sort(), cc: !!window.nsgCityCards && typeof window.nsgCityCards.state === 'function' ? window.nsgCityCards.state().where : null }));"""
+    a = _real(mod, body)
+    b = _real("", body)
+    assert a["n1"] == 2 and a["got"] == b["got"] and "den.png" in a["got"], "足しが あっても 無くても、取れる カードは 同じ"
+    assert a["cc"] == {} and b["cc"] is None, "名所の 表が 空の 間は 場所を 書かない"
 
 
 # ---------- つなぎ（ページ・カードの 部品）と、変えて いない こと ----------

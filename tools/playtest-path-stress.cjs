@@ -34,6 +34,7 @@ async function run(browser,city) {
     assert.ok(safe,label+' 案内の重なり');
     const text=await coach.innerText();
     if(label==='first') assert.match(text,/タップ[\s\S]*3つで宝箱/);
+    if(label==='wrong') assert.match(text,/金の点をたどろう/);
     if(label==='opened') assert.match(text,/門が開いた/);
     if(label==='win') assert.match(text,/宝箱ゲット/);
     await shot(label);
@@ -113,7 +114,7 @@ async function run(browser,city) {
       await tap(next.decoy);
       await p.waitForTimeout(1500);
       const s=await state();
-      if(s.assist==='puzzle'||!s.holding) break;
+      if(/金の点をたどろう/.test(await p.locator('#pathCoach').innerText()) || !s.holding) break;
     }
     const wrong=await state();
     await say('wrong');

@@ -168,3 +168,17 @@ now+=1000;
 at(...game.state().path[0]);
 assert.equal(messages.at(-1),'0 / 3　宝1');
 """)
+
+
+def test_follow_flag_after_intro():
+    run_js("""
+const route=[[0,0],[1,0],[2,0],[2,1],[2,2],[2,3],[2,4],[2,5]];
+let s=at(0,0,route);
+assert.deepEqual(s.target,route[3]);
+for(let i=1;i<=6;i++) s=at(...route[i],route.slice(i));
+assert.equal(s.fitted,1);
+assert.equal(s.assist,'');
+assert.equal(s.toFlag,true);
+game.hint('puzzle');
+assert.equal(game.state().toFlag,false);
+""")

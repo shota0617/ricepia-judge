@@ -36,11 +36,14 @@
     let treasures=number(saved?.treasures,Number.MAX_SAFE_INTEGER);
     let last=null, target=null, decoy=null, gate=null, path=[], retry=0, hidden=true;
     // 案内はこの場だけ。名所の行き先が変わったら通常の表示に戻す。
-    let choice=!treasures && !fitted ? 'puzzle' : '', destination=null;
+    let choice=!fitted ? 'intro' : '', destination=null;
+    // 手本だけを追っても名所へ着けるように、最初の1組のあと旗の道に戻す。
+    // ヒントで自分から形合わせを選んだ人は、宝箱までそのまま案内する。
+    const toFlag=()=>choice==='maze' || (!choice && !gate && !!destination);
     const firstPair=()=>treasures===0 && fitted===0;
     function assist() {
       if(choice==='maze') return 'maze';
-      return path.length>1 && (choice==='puzzle' || gate || (firstPair() && holding)) ? 'puzzle' : '';
+      return path.length>1 && (choice==='puzzle' || choice==='intro' || gate) ? 'puzzle' : '';
     }
     function hint(mode) {
       choice=mode;
@@ -51,7 +54,7 @@
     const shape=()=> (treasures+fitted)%3;
     const persist=()=>save({fitted,holding,treasures});
     function clear() {
-      if (choice!=='maze') choice='';
+      if (choice==='intro' && fitted) choice='';
       target=decoy=gate=null;
       path=[];
       retry=0;
@@ -62,8 +65,8 @@
       const mark=symbols[shape()];
       let title=holding ? mark+'の穴へ' : mark+'を拾う';
       if(fitted===3) title=gate?'宝箱へ':'門を探そう';
-      if(choice==='maze') title='旗をめざす';
-      const goal=choice==='maze' ? 'maze' : !target ? 'wait' : phase();
+      if(toFlag()) title='旗をめざす';
+      const goal=toFlag() ? 'maze' : !target ? 'wait' : phase();
       display(title,notice || fitted+' / 3　宝'+treasures,{goal,event,mark,fitted,treasures,shape:shape()});
     }
     function place(here,guide,map,avoid,previous) {
@@ -76,7 +79,12 @@
         (previous && same(pathTo(n)[1],previous) ? 3:0) +
         (ahead.some(p=>same(p,n.p)) ? (holding && !firstPair() ? 4 : -2) : 0);
       options.sort((a,b)=>score(a)-score(b));
-      const best=options[0];
+      // 旗に向かう手本は通常3マス先。初回のピースと穴をその道に置く。
+      const index=guide?.findIndex(p=>same(here,p)) ?? -1;
+      const forward=index<0 ? [] : guide.slice(index+1,index+4);
+      const along=choice==='intro' && forward.length===3 && guide.length>index+4 &&
+        options.find(n=>same(n.p,forward[2]) && n.d===3 && String(n.p)!==avoid);
+      const best=along || options[0];
       target=best.p;
       path=pathTo(best);
       if (holding && !firstPair()) {
@@ -115,12 +123,14 @@
         until=now+(kind==='win' || kind==='open' ? 2800 : 1600);
       };
       const previous=last;
+      if(choice==='intro' && previous && distance(previous,here)>1) choice='';
       last=here;
       // 初期配置・再開・ワープで取得しない。門は必ず入口から実際にまたぐ。
       const walked=previous && distance(previous,here)===1 &&
         map.open(...previous,x-previous[0],y-previous[1]);
       if (walked && same(target,here) && (!gate || same(previous,gate))) {
         if (gate) {
+          if(choice==='puzzle') choice='';
           treasures++;
           fitted=0;
           say('win','お宝 ＋1！');
@@ -157,7 +167,7 @@
       update();
     }
     function state() {
-      return {assist:assist(),phase:phase(),fitted,holding,treasures,shape:shape(),target,decoy,gate,path,hidden};
+      return {toFlag:toFlag(),assist:assist(),phase:phase(),fitted,holding,treasures,shape:shape(),target,decoy,gate,path,hidden};
     }
     return {tick,state,hint,pause(){last=null;hidden=true;}};
   }
@@ -196,7 +206,7 @@
   }
   let lastGoal='';
   function display(title,progress,{goal,event,mark,fitted,treasures,shape}) {
-    const line=goal==='maze'?'旗まで':fitted+' / 3';
+    const line=goal==='maze' && !fitted?'旗まで':fitted+' / 3';
     if(info.firstChild.textContent!==line) info.firstChild.textContent=line;
     if(!info.lastChild.textContent) info.lastChild.textContent='ヒント';
     info.setAttribute('aria-label',title+'、'+progress+'。ヒントを開く');
@@ -207,7 +217,7 @@
       sub=event==='wrong' ? '金の点をたどろう' : '同じ形をタップ';
     } else if(goal==='maze'){
       action='旗をめざそう';
-      sub='水色の線をたどる';
+      sub=fitted ? 'ヒントでパズルへ' : '水色の線をたどる';
     } else if(goal==='chest'){
       action=event==='open' ? '門が開いた！' : '宝箱まであと少し';
       sub='金の点で宝箱へ';
@@ -352,7 +362,7 @@
     guide(forHand=false){
       const s=game.state();
       if(s.hidden) return null;
-      if(s.assist==='maze') return 'maze';
+      if(s.toFlag) return 'maze';
       if(s.assist==='puzzle' || (forHand && s.path.length>1)) return s.path;
       return null;
     },

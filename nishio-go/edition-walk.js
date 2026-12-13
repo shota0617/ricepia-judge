@@ -103,7 +103,13 @@ window.nsgEditionWalk = (() => {
   // 入って いない（西尾・セットの 無い 版・表が 来ない）ときは 何も 足さない ので、行の 字は 今までと 同じ
   let goalMark = null;
   function setGoalMark(f) { goalMark = typeof f === 'function' ? f : null; }
-  function marked(label, id, visited) {
+  // きょうの 3か所（nishio-go/city-guide.js）：その 日の 3か所の うち まだの 名所の 行に ☀（★ の うしろ・名前の 前）。
+  // city-guide.js が 入って いない（西尾・ほかの まち）ときは 何も 足さない ので、行の 字は 今までと 同じ
+  function sunned(label, id, visited) {
+    try { const g = typeof window !== 'undefined' && window.nsgCityGuide; return !visited && g && typeof g.dayMark === 'function' && g.dayMark(id) ? '☀ ' + label : label; } catch { return label; }
+  }
+  function marked(label0, id, visited) {
+    const label = sunned(label0, id, visited);
     try { return !visited && goalMark && goalMark(id) ? '★ ' + label : label; } catch { return label; }
   }
   function goalOrder(spots, me, dist, visits) {

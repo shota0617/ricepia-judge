@@ -26,7 +26,7 @@
 南西 34.888, 137.010 〜 北東 35.011, 137.127。市の外へは転がれない。
 はじまりは安城駅（JR）の南がわ（駅の到着半径40mの外）。
 
-## 名所27か所
+## 名所28か所
 
 座標・説明・出典は、`nishio-go/spots.json` の安城の名所と同じ（`tests/test_anjo_go.py` がずれを見る）。
 名所のドット絵は、共通エンジンにすでにあるものを使う。
@@ -89,6 +89,13 @@
 - 碧海古井駅：https://en.wikipedia.org/wiki/Hekikai_Furui_Station
 - 堀内公園駅：https://en.wikipedia.org/wiki/Horiuchik%C5%8Den_Station
 - 蓮泉寺・円光寺・菩提寺：https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/2sakuraikohungun.pdf
+
+2026-12-13：運営者の 主な 名所の 表（駅が 多い という 声 #322 から）で、1か所（安城七夕神社）を足した。
+- 安城七夕神社：説明と座標は https://aichinow.pref.aichi.jp/spots/detail/206/ （愛知県の公式観光サイト。ページを開いて確かめた。座標はページの地図の 34.957532, 137.078942。リポジトリの OpenStreetMap のデータには無い）。安城市観光協会のページ（https://kanko.anjo-tanabata.jp/gosyuin/gosyuin-02/ ）にも載っている。
+- 名所の絵は新しく作っていない（専用の絵が無い名所の、共通の絵で出る。岡崎版の龍城神社などと同じ）。ご当地カードは 0枚。
+- 安城公園の印から約70m。着いたあとのつぎの行き先は、80m より近いとなりをとばす（`nishio-go/edition-walk.js` の `NEXT_FAR`）ので、続けては着かない。
+- 見送り：安城神社（座標は OpenStreetMap の n2388670306 にあるが、説明を確かめられる公式の観光ページが無い。安城七夕神社から約15m）、アンフォーレ（座標は n6455797835 にあるが、同じく公式の観光ページが無い）。
+- 見はり：`tests/test_anjo_spots_1213.py`
 
 ## 写真ドットの 重ね描きは 共通の 1本（2026-12-03）
 

@@ -176,9 +176,10 @@
       return true;
     },
     // 寄り道（nishio-go/city-guide.js が 呼ぶ）：行き先の とちゅうで、道すじの そばの まだの 名所に 着いた。めぐった ことに して 知らせる だけ（行き先は 変えない・窓も 音も 出さない）
-    checkinDetour(id) {
+    // slack：道すじの いちばん 近い 点に いる（行き先と 同じ ゆるめ ARRIVE_SLACK で 見る。道すじの そば 40m の 名所に 必ず 着ける ように）
+    checkinDetour(id, slack) {
       const spot = spots.find(s => s.id === id);
-      if (!spot || state.visits[id] || !state.guide || state.guide.id === id || dist(position, spot) > reach) return false;
+      if (!spot || state.visits[id] || !state.guide || state.guide.id === id || dist(position, spot) > reach + (slack ? ARRIVE_SLACK : 0)) return false;
       state.visits[id] = { t: Date.now() };
       const doneN = spots.filter(s => state.visits[s.id]).length;
       if (doneN >= spots.length) selectGoal('');   // これで ぜんぶ めぐった（行き先は 前に めぐった 名所 だった）：「ぜんぶ めぐった」に する
@@ -219,6 +220,7 @@
     picking = false;
     if (WALK && destination.value === WALK.SEP) { destination.value = state.guide ? state.guide.id : ''; return; }   // 見出しの 行は 行き先に しない（ふつうは えらべない。念のため）
     selectGoal(destination.value);
+    if (GUIDE && GUIDE.chosen) GUIDE.chosen();   // 遊ぶ 人が 自分で えらんだ 行き先（遠い とき の「とちゅうに …」は この とき だけ）
     const g = state.guide;
     nearPick = g && !state.visits[g.id] && dist(position, g) <= reach + ARRIVE_SLACK ? g.id : '';
   });

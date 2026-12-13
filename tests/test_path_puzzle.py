@@ -195,3 +195,24 @@ const next=at(x,y,[s.decoy,[3,0]]);
 assert.equal(next.toFlag,true);
 assert.equal(next.holding,true);
 """)
+
+
+def test_first_destination_leads_to_one_treasure_unless_flag_chosen():
+    run_js("""
+const route=[[0,0],[1,0],[2,0],[2,1],[2,2],[2,3],[2,4],[2,5]];
+for(let i=0;i<=6;i++) at(...route[i],route.slice(i));
+assert.equal(game.state().toFlag,true);
+game.arrive();
+assert.equal(game.state().assist,'puzzle');
+for(let i=0;i<5;i++) follow();
+assert.equal(game.state().treasures,1);
+game.arrive();
+assert.equal(game.state().toFlag,true);
+
+game=start({fitted:1,holding:true});
+at(0,0,route);
+game.hint('maze');
+game.arrive();
+assert.equal(game.state().assist,'maze');
+assert.equal(game.state().holding,true);
+""")

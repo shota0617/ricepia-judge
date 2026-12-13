@@ -170,7 +170,11 @@
     function state() {
       return {toFlag:toFlag(),assist:assist(),phase:phase(),fitted,holding,treasures,shape:shape(),target,decoy,gate,path,hidden};
     }
-    return {tick,state,hint,pause(){last=null;hidden=true;}};
+    // 1組目のあとは旗へ。到着後は最初のお宝まで、手本と金の点を同じ道にそろえる。
+    function arrive() {
+      if(!treasures && (choice==='intro' || !choice)) hint('puzzle');
+    }
+    return {tick,state,hint,arrive,pause(){last=null;hidden=true;}};
   }
   if (typeof module!=='undefined' && module.exports) { module.exports={create}; return; }
 
@@ -214,7 +218,7 @@
     let action=mark+' をタップ';
     let sub='3つで宝箱';
     if(goal==='fit'){
-      action=mark+' の穴へ';
+      action=event==='held'?mark+' ゲット！':event==='wrong'?'形がちがうよ':mark+' の穴へ';
       sub=event==='wrong' ? '金の点をたどろう' : '同じ形をタップ';
     } else if(goal==='maze'){
       action='旗をめざそう';
@@ -358,6 +362,7 @@
       game.tick(...args,coinChest);
       if(coach.hidden) coach.hidden=false;
     },
+    arrive(){game.arrive();},
     // 地図と同じ大きさのカード層の上にも印を描き、裏に隠れないようにする。
     overCards(ctx){ for(const hit of hits) paint(ctx,hit); },
     guide(forHand=false){
@@ -367,7 +372,12 @@
       if(s.assist==='puzzle' || (forHand && s.path.length>1)) return s.path;
       return null;
     },
-    hit(x,y){
+    hit(x,y,clientX,clientY){
+      // 上部の「◆ をタップ」を押した人も、道の同じ印へ。なぞりや長押しの判定は地図に任せる。
+      if(!coach.hidden && ['pick','fit','chest'].includes(coach.dataset.kind)) {
+        const r=coach.getBoundingClientRect();
+        if(clientX>=r.left && clientX<=r.right && clientY>=r.top && clientY<=r.bottom) return game.state().target;
+      }
       return hits.find(m=>Math.abs(x-m.x)<=m.w && Math.abs(y-m.y)<=m.h)?.p;
     },
     draw,state:()=>game.state(),pause(){if(!coach.hidden) coach.hidden=true;hits.length=0;game.pause();},

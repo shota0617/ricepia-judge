@@ -7447,7 +7447,19 @@ function tapDemoFresh() {
   if (Math.hypot(rp.x - tapDemo.home.x, rp.y - tapDemo.home.y) > DEMO_MOVE || Math.hypot(rp.vx, rp.vy) >= DEMO_FRESH_V) tapDemo.fresh = false;
   return tapDemo.fresh;
 }
-function tapDemoTouch() {
+
+function demoLabelAt(el, x, y) {
+  if (!el.classList.contains('first')) return false;
+  const r = el.getBoundingClientRect(), label = el.classList.contains('big') ? DEMO_LAB1 : DEMO_LAB;
+  const left = tapDemo.side === 'lr' ? r.right + label.gap : tapDemo.side === 'll' ? r.left - label.gap - label.w : (r.left + r.right - label.w) / 2;
+  const top = tapDemo.up ? r.bottom - label.top - label.h : r.top + (tapDemo.side ? label.top : label.below);
+  return x >= left && x <= left + label.w && y >= top && y <= top + label.h;
+}
+function tapDemoTouch(e) {
+  if (tapDemo.last) delete tapDemo.last.label;
+  if (e && e.target === cv && tapDemo.sp && !tapDemo.el.hidden && demoLabelAt(tapDemo.el, e.clientX, e.clientY)) {
+    tapDemo.sp.label = [e.clientX, e.clientY];
+  }
   tapDemo.walkMoved = false;
   tapDemo.fresh = false;
   tapDemo.at = performance.now();
@@ -7547,6 +7559,11 @@ function tapDemoTick() {
   if (edRead && !tapDemo.ph.hidden) tapDemo.ph.hidden = true;
 }
 document.addEventListener('pointerdown', tapDemoTouch, { capture: true, passive: true });
+function forgetDemoTap() { tapDemo.last = null; }
+document.addEventListener('pointercancel', forgetDemoTap, true);
+document.addEventListener('visibilitychange', forgetDemoTap);
+window.addEventListener('blur', forgetDemoTap);
+window.addEventListener('resize', forgetDemoTap);
 window.addEventListener('keydown', tapDemoTouch, { passive: true });
 setInterval(tapDemoTick, 250);
 function tileClient(tx, ty) {
@@ -8048,7 +8065,12 @@ function mzArriveTick(now) {
   for (const c of cands) {
     if (!c || !c[0] || !c[1]) continue;
     const key = 's:' + c[0] + ':' + c[1];
-    if (mzArrive.done !== key && G.checkinSpot(c[0])) { mzArrive.done = key; return; }
+    if (mzArrive.done !== key && G.checkinSpot(c[0])) {
+      mzArrive.done = key;
+
+      if (typeof window !== 'undefined') window.nsgMazePuzzle?.arrive?.();
+      return;
+    }
   }
   const g = G.guide;
 
@@ -11715,7 +11737,8 @@ function fieldHit(x, y, spots = G.spots) {
     if (Math.abs(x - sx) <= half && Math.abs(y - sy) <= half && d < best) { hit = s; best = d; }
   }
 
-  if (hit) return mazeOn() ? null : { spot: hit };
+  if (hit && mazeOn()) return null;
+  if (hit) return { spot: hit };
   let bp = null;
   for (let i = poiHits.length - 1; i >= 0 && !bp; i--) {
     const [gx, gy, gs, p, img] = poiHits[i];
@@ -11938,17 +11961,31 @@ cv.addEventListener('pointerup', e => {
   swipeWalk(d, e.clientX, e.clientY);
 }, { passive: true });
 
+
 cv.addEventListener('click', e => {
   if (performance.now() - swipeS.at < 400) return;
   if (swipeEats(e)) return;
 
   const r = cv.getBoundingClientRect(), dpr = cv.width / r.width;
   if (mazeOn() && window.nsgMazePuzzle && howtoEl.hidden) {
-    const piece = window.nsgMazePuzzle.hit((e.clientX-r.left)*dpr, (e.clientY-r.top)*dpr);
+
+    const demo = tapDemo.last?.at === tapDemo.at ? tapDemo.last : null;
+    const label = demo?.label;
+    if (label) delete demo.label;
+    const onLabel = label && performance.now() - demo.at <= DEMO_TAP_KEEP &&
+      Math.hypot(e.clientX - label[0], e.clientY - label[1]) < SWIPE_MIN;
+    const x = onLabel ? demo.x : e.clientX, y = onLabel ? demo.y : e.clientY;
+
+    const firstSign = demo?.hand && performance.now() - demo.at <= DEMO_TAP_KEEP &&
+      (onLabel || Math.hypot(x - demo.x, y - demo.y) <= DEMO_TAP_R);
+    const guide = firstSign && window.nsgMazePuzzle.state();
+    const piece = guide && !guide.hidden && guide.assist === 'puzzle' && guide.path.length <= 4
+      ? guide.target : window.nsgMazePuzzle.hit((x-r.left)*dpr, (y-r.top)*dpr, x, y);
     if (piece) {
       tapWalk(piece[0]*MZ_K+1, piece[1]*MZ_K+1);
       return;
     }
+    if (onLabel) { tapWalk(...swipeTile(x, y)); return; }
   }
   if (mazeOn() && !worldMode && demoTapWalk(e.clientX, e.clientY)) { if (CITY_EDS.has(window.NSG_EDITION && window.NSG_EDITION.id) && !$('pxInfo').hidden && pxInfoReadOnly()) $('pxInfo').click(); return; }
   if (mazeOn() && !worldMode) {

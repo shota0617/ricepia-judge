@@ -1720,6 +1720,9 @@
       if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;   // 地図の 外
       if (t && t.closest && t.closest('button,a,select,input,label,header,nav,[role="dialog"]')) return;   // ボタン・帯・札は 数えない
       if (!tapAllowed(t === base, !!(window.nishioPixel && window.nishioPixel.worldMode), doneRect(), e.clientX, e.clientY)) return;   // 地図 そのもの を 押した とき だけ
+      // カードより前に描いたピースや穴を押したとき、裏のカードの「1回に1枚」を出さない。
+      if (gotSet.size && onMaze() && r.width && r.height &&
+          window.nsgMazePuzzle?.hit?.((e.clientX-r.left)*base.width/r.width, (e.clientY-r.top)*base.height/r.height, e.clientX, e.clientY)) return;
       if (popHit(e.clientX, e.clientY)) { popTap = { x: e.clientX, y: e.clientY, t: performance.now() }; return; }   // まちの 版：もう 出て いる 札の 上の タップ では 取らない（札を とじる だけ）
       // まちの 版：取れる 印を 先に。重なった うすい 印（いま 1枚 もらった 場所）は、取れる 印が 無い とき だけ（わけを 知らせる）
       const f = tapPick(tapBoxes.filter(m => !m.dim), e.clientX, e.clientY) || tapPick(tapBoxes, e.clientX, e.clientY);
@@ -1869,6 +1872,7 @@
 @media (max-height:600px){#gcDone{padding:6px 10px 8px}#gcDone b{font-size:.95rem}#gcDone .gn-sub{display:none}#gcDone .gn-row{margin:4px 0 6px;gap:6px}#gcDone .gn-c{flex:0 0 44px;max-width:44px}#gcDone .gn-c span{display:none}}
 @media (max-height:440px){#gcDone{top:calc(env(safe-area-inset-top,0px) + 56px);padding:5px 8px;width:min(97vw,640px);display:flex;align-items:center;gap:8px}#gcDone .gn-head{order:2;flex:1 1 auto;min-width:0}#gcDone b{font-size:.84rem;white-space:nowrap}#gcDone .gn-sub{display:none}#gcDone .gn-row{order:1;margin:0;gap:4px;flex:0 0 auto}#gcDone .gn-c{flex:0 0 36px;max-width:36px}#gcDone .gn-c span{display:none}#gcDone .gn-btns{order:3;flex:0 0 auto;gap:6px}#gcDone .gn-btns>*{flex:0 0 auto;min-height:40px;padding:0 12px;font-size:.8rem}}
 #gcEarned{position:absolute;z-index:4;top:61px;left:50%;transform:translateX(-50%);padding:4px 10px;max-width:85%;box-sizing:border-box;background:#142e46;color:#ffe282;border:1px solid #ffe282;border-radius:16px;font:bold 13px/1.3 system-ui,sans-serif;pointer-events:none;white-space:normal;overflow-wrap:anywhere;text-align:center}
+@media(min-width:500px) and (max-height:480px){#gcEarned{left:auto;right:58px;transform:none;max-width:min(180px,28vw);font-size:12px}}
 #gcDex{position:fixed;inset:0;z-index:2000;background:rgba(8,16,40,.55);display:flex;align-items:flex-end;justify-content:center}
 #gcDex .gd-go{display:flex;gap:8px;justify-content:center;padding:6px 12px 0}#gcDex .gd-go .gd-goto{flex:1;min-height:40px;font-size:13px}
 #gcDex[hidden]{display:none}

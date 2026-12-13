@@ -2111,7 +2111,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
     if (locked) return `<div class="gc-card gc-locked"><div class="gc-name">？？？</div><div class="gc-code">${esc(THEME_OF[c.theme].code)}</div>
       <div class="gc-photo"><div class="q">？</div></div><div class="gc-ver">Ver1.0(2026.12)</div><div class="gc-num">${esc(c.noLabel)}</div></div>`;
     const furi = furiganaOf(c.disp);
-    return edImg(`<div class="gc-card${kiraClass(c)}"><div class="gc-furi" style="--chars:${Math.max(1, furi.length)}">${esc(furi)}</div><div class="gc-name" style="--chars:${Math.max(1, c.disp.length)}">${esc(c.disp)}</div><div class="gc-code">${esc(THEME_OF[c.theme].code)}</div>
+    return edImg(`<div class="gc-card${kiraClass(c)}"><div class="gc-furi" data-rank="${window.nsgAdventure ? window.nsgAdventure.rank(c.file) : ''}" style="--chars:${Math.max(1, furi.length)}">${esc(furi)}</div><div class="gc-name" style="--chars:${Math.max(1, c.disp.length)}">${esc(c.disp)}</div><div class="gc-code">${esc(THEME_OF[c.theme].code)}</div>
       ${photoHTML(c)}
       <div class="gc-mark">${esc(THEME_OF[c.theme].label)}</div><div class="gc-ver">Ver1.0(2026.12)</div><div class="gc-num">${esc(c.noLabel)}</div></div>`);
   }
@@ -2190,6 +2190,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
       <div class="gc-boxes"><div class="gc-box"><b>まめちしき</b>${esc(c.subject || '—')}</div>
       <div class="gc-box"><b>みどころ</b>${esc(c.desc || c.caption || '—')}</div></div></div></div>`;
   }
+  let resetTrip;
   function buildDex() {
     dex = document.createElement('div');
     dex.id = 'gcDex'; dex.hidden = true;
@@ -2240,6 +2241,13 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
     });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && dex && !dex.hidden) closeDex(); });
     document.body.appendChild(dex);
+    resetTrip = window.nsgAdventure?.mount(dex, () => {
+      const byFile = new Map((cards || []).map(c => [c.file, c]));
+      return [...gotSet].reverse().map(f => byFile.get(f)).filter(Boolean);
+    }, cardFrontHTML, file => {
+      detailFile = file; detailBack = false; paintDex();
+      dex.querySelector('.gd-back').focus({ preventScroll: true });
+    });
   }
   function paintCount() {
     const el = document.getElementById('cardsName');
@@ -2277,8 +2285,9 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
       dex.classList.add('gd-in-detail');
       const has = gotSet.has(c.file);
       const rich = has && (c.placed || premiumOf(c));
+      if (window.nsgAdventure) det.dataset.rank = has ? window.nsgAdventure.rank(c.file) : '';
       det.innerHTML = `<button type="button" class="gd-face gd-flip${rich ? ' gd-rich-face' : ''}"${has ? (detailBack ? ' aria-label="カードの 表を 見る"' : ' aria-label="カードを 裏がえす"') : ' disabled aria-label="まだ あつめて いない カード"'}>${rich ? richDetailHTML(c, detailBack) : has ? (detailBack ? cardBackHTML(c) : cardFrontHTML(c, false)) : cardFrontHTML(c, true)}</button>
-        <div class="gd-actions"><button type="button" class="gd-btn gd-back">← もどる</button>
+        <div class="gd-actions">${has && window.nsgAdventure ? window.nsgAdventure.badge(c) : ''}<button type="button" class="gd-btn gd-back">← もどる</button>
         ${has ? '<button type="button" class="gd-btn gd-flip">' + (detailBack ? '表を 見る' : '裏を 見る') + '</button>' : ''}
         ${has ? creditHTML(c) : ''}${rich && detailBack ? richCreditHTML(c) : ''}</div>
         ${has && detailBack ? readFaceHTML(c) : ''}`;
@@ -2412,7 +2421,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
   window.nishioGotouchiCards.certShow = certShow;
   window.nishioGotouchiCards.doneShow = doneShow;
   window.nishioGotouchiCards.doneHide = doneHide;
-  function openDex() { if (!dex) buildDex(); dex.hidden = false; dexPlace = ''; dexBack = null; detailFile = null; dexTab = ''; dexEki = ''; dexTheme = ''; dexLimit = ALBUM_PAGE; paintDex(true); const b = dex.querySelector('.gd-close'); if (b) b.focus(); }
+  function openDex() { if (!dex) buildDex(); resetTrip?.(); dex.hidden = false; dexPlace = ''; dexBack = null; detailFile = null; dexTab = ''; dexEki = ''; dexTheme = ''; dexLimit = ALBUM_PAGE; paintDex(true); const b = dex.querySelector('.gd-close'); if (b) b.focus(); }
   // 下の 帯の「アルバム」から ひらいた ときは、とじたら マップへ もどす（帯の しるしが アルバムの まま のこらない）
   function closeDex(stay) {
     if (dex) dex.hidden = true;

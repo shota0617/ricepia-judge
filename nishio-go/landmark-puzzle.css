@@ -109,3 +109,33 @@ header.bar button#pathQuest {
   #pathHelp h2, #pathHelp p, #pathHelp button[value=close] { grid-column:1/-1 }
   #pathHelp button { padding:5px }
 }
+
+/* 地図の上端の案内。タップ・なぞりは下の道へ通す。 */
+#pathCoach {
+  position:absolute; z-index:3; top:7px; left:var(--tilt-edge,64px); right:58px;
+  width:auto; max-width:196px; margin:auto; height:46px; box-sizing:border-box;
+  border:2px solid #fff6cc; border-radius:13px; pointer-events:none;
+  background:#122d40; color:#fff; text-align:center;
+  box-shadow:0 2px 0 #11253a,0 3px 7px #19304566;
+  font:bold 12px/1.3 system-ui,sans-serif; font-variant-numeric:tabular-nums;
+}
+#pathCoach:not([hidden]) { display:grid; align-content:center }
+#pathCoach b { font-size:16px; letter-spacing:.02em; line-height:1.35 }
+#pathCoach:is([data-kind=pick],[data-kind=fit]) b::first-letter { color:var(--piece) }
+#pathCoach span { color:#ffe496 }
+#pathCoach[data-kind=maze] { border-color:#8decff }
+#pathCoach[data-kind=match] { background:#135637; border-color:#a8ffc2 }
+#pathCoach:is([data-kind=chest],[data-kind=win]) {
+  background:linear-gradient(#fff4a3,#ffbf31); color:#492e0b; border-color:#653d13;
+  box-shadow:inset 0 0 0 2px #fff8cc,0 2px 0 #603318,0 4px 10px #66360055;
+}
+#pathCoach:is([data-kind=chest],[data-kind=win]) span { color:#593913 }
+#pathCoach[data-kind=win] b::before, #pathCoach[data-kind=win] b::after { content:'✦'; color:#914a0b }
+@media (prefers-reduced-motion:no-preference) {
+  #pathCoach:is([data-kind=match],[data-kind=chest],[data-kind=win]) { animation:questPop .38s ease-out }
+  @keyframes questPop { 0% { transform:scale(.9) } 50% { transform:scale(1.055) } }
+}
+@media (max-width:360px) {
+  #pathCoach { right:54px; font-size:11px }
+  #pathCoach b { font-size:13px }
+}

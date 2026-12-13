@@ -7442,7 +7442,7 @@ function tapDemoTick() {
   if (moved) { tapDemo.at = now; tapDemo.walked = now - tapDemo.walkT < 700; }   // 転がって いる・歩いて いる（walked：さいごに 動いたのは タップ・なぞりの 歩き。歩きの 1歩は 0.18秒おき）
   if (moved) tapDemo.walkMoved = tapDemo.walked;
   if (moved) demoLead.tx = demoLead.ty = 0;   // サイクル207：動いたら 道すじの 先を 見る 分は もどす   // 転がって いる・歩いて いる（walked：さいごに 動いたのは タップ・なぞりの 歩き。歩きの 1歩は 0.18秒おき）
-  const trail = typeof window !== 'undefined' && window.nsgMazePuzzle?.guide();
+  const trail = typeof window !== 'undefined' && window.nsgMazePuzzle?.guide(true);
   const path = Array.isArray(trail) ? trail : mzRt.path;
   // サイクル197（運営者の声 2026-11-10「最初の 1 タップを促す表示」「１タップを促すお手本」）：iPhone は 1回 タップしないと 傾きの 許可を 聞けない。
   // まだ 聞いて いない 間は、2秒 待たずに はじめから タップの 手本（指＋「タップ！」の 札）を 出す。タップすると 許可の 窓が 出て、手本は ふだんの 出かた（止まって 2秒）に もどる
@@ -12050,7 +12050,7 @@ const DEMO_TAP_R = 24, DEMO_TAP_KEEP = 1500;   // 24px：指の ずれ（DEMO_SL
 function demoTapWalk(cx, cy) {   // cx・cy：画面の 点。手本の マスへ 歩きだせたら true
   if (worldMode || !G.demo || driving || !howtoEl.hidden || rp.x === null) return false;
   let l = tapDemo.last && performance.now() - tapDemo.last.at <= DEMO_TAP_KEEP ? tapDemo.last : null;
-  const trail = typeof window !== 'undefined' && window.nsgMazePuzzle?.guide();
+  const trail = typeof window !== 'undefined' && window.nsgMazePuzzle?.guide(true);
   const path = Array.isArray(trail) ? trail : mzRt.path;
   if (!l && !tapS.goal && path && path.length > 1) {   // 手本が まだ 出て いない（歩いた すぐ あと など）：いま 出すなら どこを 指すか で 見る（前に 見た 所を 先に 押す 人）
     const sp = tapDemoSpot(path, tiltBtnWanted() && !tiltG.asked);

@@ -7442,7 +7442,7 @@ function tapDemoTick() {
   if (moved) { tapDemo.at = now; tapDemo.walked = now - tapDemo.walkT < 700; }
   if (moved) tapDemo.walkMoved = tapDemo.walked;
   if (moved) demoLead.tx = demoLead.ty = 0;
-  const trail = typeof window !== 'undefined' && window.nsgMazePuzzle?.guide();
+  const trail = typeof window !== 'undefined' && window.nsgMazePuzzle?.guide(true);
   const path = Array.isArray(trail) ? trail : mzRt.path;
 
 
@@ -12050,7 +12050,7 @@ const DEMO_TAP_R = 24, DEMO_TAP_KEEP = 1500;
 function demoTapWalk(cx, cy) {
   if (worldMode || !G.demo || driving || !howtoEl.hidden || rp.x === null) return false;
   let l = tapDemo.last && performance.now() - tapDemo.last.at <= DEMO_TAP_KEEP ? tapDemo.last : null;
-  const trail = typeof window !== 'undefined' && window.nsgMazePuzzle?.guide();
+  const trail = typeof window !== 'undefined' && window.nsgMazePuzzle?.guide(true);
   const path = Array.isArray(trail) ? trail : mzRt.path;
   if (!l && !tapS.goal && path && path.length > 1) {
     const sp = tapDemoSpot(path, tiltBtnWanted() && !tiltG.asked);

@@ -154,3 +154,17 @@ game.hint('maze');
 assert.equal(at(0,0,[[0,0],[0,1]]).assist,'');
 assert.equal(saves.length,0);
 """)
+
+def test_first_piece_has_a_trail_and_reward_stays_readable():
+    run_js("""
+assert.equal(at(0,0).assist,'puzzle');
+for(let i=0;i<7;i++) follow();
+assert.equal(game.state().treasures,1);
+assert.match(messages.at(-1),/お宝/);
+now+=2050;
+at(...game.state().path[0]);
+assert.match(messages.at(-1),/お宝/);
+now+=1000;
+at(...game.state().path[0]);
+assert.equal(messages.at(-1),'0 / 3　宝1');
+""")

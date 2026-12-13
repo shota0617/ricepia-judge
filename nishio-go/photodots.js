@@ -444,7 +444,8 @@
     if (!ctx) return;
     // 同じ場所の写真は、少しずつずらして並べる。地図に出すのは 1か所 STACK_MAX 枚まで（残りは 一覧で 見る）
     pins = layoutPins(pins, dayNumber());
-    const born = performance.now(), CARDS_WAIT_MS = 3000;
+    let born = -1;   // 待つ 時間は、見えて いる 最初の こま から 数える（うらの タブで 開いた ときは 絵が 動かない のに 時間 だけ 進み、もどった とたん 8枚 読んで いた）
+    const CARDS_WAIT_MS = 3000;
     const cardsComing = () => !!(window.nishioGotouchiCards || (window.__nsgWarm && !window.__nsgLazyDone));
     const imgs = new Map();
     const imgFor = p => {
@@ -479,6 +480,7 @@
         // この 層は 何も 描かない ので、新しく 読みはじめない（カードの 層が 自分で 近い 6枚を 読む）。出す 1枚の えらび方・場所・大きさは 変えない
         // カードの 部品（gotouchi-cards.js）が 来て いる・これから 来る（ページが 部品を 順に 読んで いる とちゅう）ときは、印が 出る（nsgCardsOn）まで
         // CARDS_WAIT_MS だけ 待つ：この 層の ほうが 先に 動きだし、すぐ 使わなく なる 8枚を 読んで いた。待っても 印が 出ない とき（カードが 動かない）は 今まで どおり 写真を 出す
+        if (born < 0) born = performance.now();
         const quiet = !!window.nsgCardsOn || (cardsComing() && performance.now() - born < CARDS_WAIT_MS);
         const ready = [];
         const nearPins = [];
@@ -487,7 +489,7 @@
           if (!p.tile) p.tile = P.toTile(p.lat, p.lng);
           const ddx = p.tile.x + p.dx - roll.x, ddy = p.tile.y + p.dy - roll.y;
           if (ddx * ddx + ddy * ddy > 80 * 80) continue;   // 遠い写真は まだ読み込まない
-          nearPins.push([ddx * ddx + ddy * ddy, p]);
+          if (!quiet) nearPins.push([ddx * ddx + ddy * ddy, p]);   // 読まない 間は ためない（こま ごとに 配列を 作って すてない）
         }
         if (!quiet) for (const p of preloadPick(nearPins)) {
           const im = imgFor(p);

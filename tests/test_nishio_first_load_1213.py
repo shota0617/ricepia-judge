@@ -126,3 +126,13 @@ def test_small_pictures_of_nishio_are_cached_for_a_day():
     assert _cache_for("/nishio-go/photodots/x_dot.png") is None
     for path in ("/nishio-go/photodots.json", "/nishio-go/photodot-pins.json", "/nishio-go/spots.json", "/nishio-go.html", "/nishio-go/min/game.js"):
         assert _cache_for(path) is None, path
+
+
+def test_wait_is_counted_from_the_first_visible_frame():
+    # うらの タブで 開いた とき：絵は 動かない のに 時計 だけ 進む。待つ 3秒は「見えて いる 最初の こま」から 数える
+    src = SRC.read_text(encoding="utf-8")
+    i = src.index("function frame() {", src.index("CARDS_WAIT_MS = 3000"))
+    body = src[i:src.index("const pick = nearestPin(", i)]
+    hidden = body.index("document.hidden) return;")
+    assert "const born = performance.now()" not in src
+    assert hidden < body.index("if (born < 0) born = performance.now();") < body.index("const quiet =")

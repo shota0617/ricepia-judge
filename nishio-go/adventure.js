@@ -24,6 +24,7 @@
   function reset(remove = true) {
     if (remove) {
       window.nsgCardPuzzle?.reset(city);
+      window.nsgLandmarkPuzzle?.reset();
       try { window.localStorage.removeItem(key(city)); temporary = false; } catch (_) { temporary = true; }
     }
     log = read(city);
@@ -117,6 +118,7 @@
     if (prevX === cx && prevY === cy && route === path) return;
     const here = cell(cx, cy);
     if (prevX !== null && Math.max(Math.abs(cx-prevX), Math.abs(cy-prevY)) === 1) {
+      window.nsgLandmarkPuzzle?.step(here);
       const gold = target?.id === here && !log.chest;
       const found = !gold && line.some(p => p.id === here) && !log.coins.has(here);
       if (found || gold || !log.stamp) {

@@ -1360,6 +1360,13 @@
       // ✕ は カードの 四角の 外（右どなり → 左どなり → 上）。入らない とき だけ 右上の 角に 重ねる（spotXAt）
       const xy = right - left < 56 || top > Math.min(sr.bottom, r.bottom) - 52 ? null : spotXAt([sr.left, sr.top, sr.right, sr.bottom], [r.left, r.top, r.right, r.bottom], SPOT_X, SPOT_X_GAP);
       if (!xy) return hide();   // 見えて いる 所が せまい：出さない
+      // 盤を開くと出発カードの右脇は最初の道と重なる。余白があるときは左寄りの上へ。
+      if (document.body.classList.contains('lm-open') && spot.classList.contains('gc-departure')) {
+        const tilt = document.getElementById('pxTilt');
+        const edge = tilt && !tilt.hidden ? tilt.getBoundingClientRect().bottom : r.top;
+        const y = sr.top - SPOT_X - SPOT_X_GAP;
+        if (y >= edge + SPOT_X_GAP) { xy.x = left; xy.y = y; xy.over = false; }
+      }
       const ne = spot.querySelector('.gc-name'), nr = ne ? ne.getBoundingClientRect() : null;
       const c = nr && nr.top < r.top + 2 ? cards.find(x => x.file === spotFile) : null;   // 名前の 行が 画面の 上に 切れて いる
       const text = c ? c.disp + '　' + c.noLabel : '', nm = spotBar.firstChild, xb = spotBar.querySelector('.gs-x');
@@ -1377,12 +1384,14 @@
     window.nishioGotouchiCards.spotBar = () => (spotBar && !spotBar.hidden ? { name: spotBar.firstChild.textContent, x: spotXY ? [spotXY.x, spotXY.y, spotXY.over] : null, box: (b => [b.left, b.top, b.right, b.bottom])(spotBar.querySelector('.gs-x').getBoundingClientRect()) } : null);
     let pop = null;
     let popTimer = 0;
-    window.addEventListener('resize', () => {
+    function resizePop() {
       requestAnimationFrame(() => {
         const P = window.nishioPixel;
         if (P && P.roll && pop && pop.classList.contains('on')) positionPop(P, popList.length);
       });
-    });
+    }
+    window.addEventListener('resize', resizePop);
+    window.addEventListener('landmark-layout', resizePop);
     // 取った ときの 音（店主 2026-12-07「とった時の音もついか」）：上がる 3音（2枚 以上は 4音）。その場で 作る。音の 設定が オフ・画面が かくれて いる ときは 鳴らさない。時間・動きは 変えない
     let popAc = null;
     // 音を 切って いるか（西尾：nsg_bgm が 'false'。まちの 版：<id>-go:bgm が '0'）
@@ -1446,8 +1455,8 @@
       } catch (e) { /* 出せなくても 遊びは 止めない */ }
     }
     function positionPop(P, n) {
-      const vw = window.innerWidth, vh = window.innerHeight;
       const mr = cv.getBoundingClientRect();
+      const vw = mr.width || window.innerWidth, vh = window.innerHeight;
       const rb = P.riceBox, k = cv.width / (mr.width || 1);
       const rice = rb ? { x: mr.left + (rb[0] + rb[2]) / 2 / k, y: mr.top + (rb[1] + rb[3]) / 2 / k } : P.tileToClient(P.roll.x - 0.5, P.roll.y - 0.5);
       const ge = document.getElementById(ED.id ? 'sheet' : 'guide'), gr = ge && !ge.hidden ? ge.getBoundingClientRect() : null;   // 下の 案内（出て いる とき は その 上 まで）

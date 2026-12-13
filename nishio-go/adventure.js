@@ -25,6 +25,7 @@
     if (remove) {
       window.nsgCardPuzzle?.reset(city);
       window.nsgLandmarkPuzzle?.reset();
+      window.nsgMazePuzzle?.reset();
       try { window.localStorage.removeItem(key(city)); temporary = false; } catch (_) { temporary = true; }
     }
     log = read(city);
@@ -273,6 +274,7 @@
       <button data-page="1" ${page+1 < pages ? '' : 'disabled'}>次 →</button></div>
       ${list.length && window.nsgCardPuzzle ? '<button class="trip-play" data-puzzle="">最新のカードで絵パズル</button>' : ''}
       ${list.length ? '' : '<p>地図のカードまで転がって、最初の1枚を集めよう。</p>'}
+      ${window.nsgLandmarkPuzzle ? '<button class="trip-play" data-rotate-landmark>名所の絵を回して遊ぶ</button>' : ''}
       <div class="trip-sheet">${pockets}</div>`;
   }
 
@@ -296,6 +298,7 @@
       <h3>${names[city]}の探索率　${pct}% <small>${visited} / ${areas.length}区画</small></h3>
       <progress max="100" value="${pct}"></progress>
       <p>せかいちずの雲は、その区画の名所を1か所訪ねると晴れます。</p>
+      ${window.nsgMazePuzzle ? '<h3>迷路の宝箱　'+window.nsgMazePuzzle.state().treasures+'個</h3><p>道でピースを拾い、同じ形の穴に転がろう。3つはめたら、金の点をたどって秘密の門の先へ！</p>' : ''}
       <h3>今日の旅コイン　${count()}枚</h3>
       <p>${log.chest ? '金の宝箱を開けたよ！ ＋5枚' : '道の金の宝箱を探そう。各市町で1日1回、＋5枚。'}<br>毎日0時にリセット。お店のポイントとは別です。</p>
       ${window.nsgCardPuzzle ? `<h3>${names[city]}の絵パズル　${window.nsgCardPuzzle.count(city)}枚完成</h3><p>アルバムで集めたカードを開いて「絵パズル」を選ぼう。</p>` : ''}
@@ -368,6 +371,13 @@
       const b = e.target.closest('button');
       if (!b) return;
       const d = b.dataset;
+      if (d.rotateLandmark !== undefined) {
+        window.nishioGotouchiCards.close();
+        const toggle = document.getElementById('lmToggle');
+        if (toggle?.hidden) toggle.click();
+        toggle?.focus();
+        return;
+      }
       if (d.puzzle !== undefined && window.nsgCardPuzzle) {
         const cards = owned();
         const card = d.puzzle ? cards.find(c=>c.file === d.puzzle) : cards[0];

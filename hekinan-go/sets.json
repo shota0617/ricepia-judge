@@ -1,0 +1,35 @@
+{
+ "note": "セットめぐり（nishio-go/city-sets.js が 読む）。名所は hekinan-go/spots.json に ある id だけ。分け方は spots.json の 分類（cat）と、出典つきの 説明（desc）に 書いて ある こと だけ（why に 書く）。1セット 3〜6か所。",
+ "sets": [
+  {
+   "id": "stations",
+   "name": "駅 めぐり",
+   "spots": [
+    "hekinan-station",
+    "hekinan-chuo-station",
+    "hekinan-kita-shinkawa-station"
+   ],
+   "why": "名所の 表の 分類が station の 3か所"
+  },
+  {
+   "id": "ohama-teramachi",
+   "name": "大浜てらまちの お寺",
+   "spots": [
+    "hekinan-shomyoji",
+    "hekinan-rinsenji",
+    "hekinan-hoshuji"
+   ],
+   "why": "説明に「大浜てらまちの」お寺と ある 3か所"
+  },
+  {
+   "id": "parks-aquarium",
+   "name": "公園と 水族館 めぐり",
+   "spots": [
+    "hekinan-rinkai-park",
+    "hekinan-aquarium",
+    "hekinan-akashi-park"
+   ],
+   "why": "名所の 表の 分類が park の 2か所と、説明に「碧南海浜水族館と一体で整備された」と ある 水族館"
+  }
+ ]
+}

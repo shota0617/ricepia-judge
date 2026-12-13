@@ -61,7 +61,7 @@ def test_new_spots_have_an_official_page_as_source():
     for sid in NEW:
         for key in ("name", "lat", "lng", "icon", "cat", "desc", "src"):
             assert nishio[sid][key] == by_id()[sid][key], (sid, key)
-        assert nishio[sid]["area"] == "anjo" and nishio[sid]["match"] == ["=" + NEW[sid]]   # 名前は ぴったり 同じ とき だけ 合わせる（部分一致で 広げない）
+        assert nishio[sid]["area"] == "anjo" and nishio[sid].get("normal") is True and "match" not in nishio[sid]   # 西尾版では 注目に しない・名前で さがさない（すぐ となりの 安城神社を 消さない・作りおきの 問い合わせを 変えない）
 
 
 def test_new_names_do_not_collide_with_other_places():

@@ -50,6 +50,23 @@ class El {
   querySelectorAll(sel) { return this.all(sel); }
   closest(sel) { for (let e = this; e; e = e.parentNode) if (e.match && e.match(sel)) return e; return null; }
 }
+// 本物の 部品が 作った HTML の 字を、にせの 部品の 木に する（タグ・class・ほかの 属性・字 だけ）
+const dec = t => String(t).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+function parseInto(parent, html) {
+  const re = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][\w-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>|([^<]+)/g, VOID = new Set(['br', 'img', 'input', 'hr', 'path', 'rect', 'circle', 'line', 'polygon', 'polyline', 'ellipse', 'use', 'stop']);
+  let cur = parent, m;
+  while ((m = re.exec(html))) {
+    if (m[4] !== undefined) { if (m[4].trim()) cur.nodes.push({ nodeType: 3, nodeValue: dec(m[4]) }); continue; }
+    if (!m[2]) continue;
+    const tag = m[2].toLowerCase();
+    if (m[1]) { let e = cur; while (e !== parent && e.tag !== tag) e = e.parentNode; if (e !== parent) cur = e.parentNode; continue; }
+    const e = new El(tag), ar = /([\w:-]+)(?:="([^"]*)")?/g; let a;
+    while ((a = ar.exec(m[3]))) { if (a[1] === 'class') e.className = a[2] || ''; else if (a[1] === 'hidden') e.hidden = true; else if (a[1] === 'disabled') e.disabled = true; else e.attrs[a[1]] = dec(a[2] || ''); }
+    cur.appendChild(e);
+    if (!VOID.has(tag) && !/\/\s*$/.test(m[3])) cur = e;
+  }
+  return parent;
+}
 """
 
 # 版の game.js・edition-walk.js・名所の 表（spots.json）を 本物の まま 動かし、アルバム（#gcDex）は 骨組み だけ まねる（paintDex の ように 塗り直す たびに 中身を 作り直す）
@@ -79,9 +96,10 @@ async function boot(mode, edition) {
   class FakeDate extends Date { static now() { return T; } }
   const fetch = () => (mode === 'nospots' ? Promise.reject(new Error('offline')) : Promise.resolve({ ok: true, json: () => Promise.resolve(JSON.parse(JSON.stringify(REAL))) }));
   let observers = [];
+  const frames = [];
   class MutationObserver { constructor(f) { this.f = f; observers.push(this); } observe() {} disconnect() { observers = observers.filter(o => o !== this); } takeRecords() { return []; } }
   const ctx = vm.createContext({ window, console, URL, document, AbortController, Date: FakeDate, fetch, MutationObserver,
-    Option: class extends El { constructor(name, id) { super('option'); this.textContent = name; this.value = id; } }, setInterval: () => 0, setTimeout: () => 0, clearTimeout() {} });
+    Option: class extends El { constructor(name, id) { super('option'); this.textContent = name; this.value = id; } }, setInterval: () => 0, setTimeout: () => 0, clearTimeout() {}, requestAnimationFrame: f => { frames.push(f); return frames.length; } });
   // カードの 部品（gotouchi-cards.js）の つなぎ の 代わり
   const S = { cards: [], got: [], when: {}, file: null, tab: 'book', closed: 0, drill: false, nocard: [] };
   window.nishioGotouchiCards = { cityCards: { list: () => S.cards, got: () => S.got.slice(), when: f => S.when[f], view: () => ({ file: dex.hidden ? null : S.file, back: false }) }, state: () => ({ tab: S.tab }), close: () => { S.closed++; dex.hidden = true; } };
@@ -113,13 +131,23 @@ async function boot(mode, edition) {
   }
   const open = () => { document.els.gcDex = dex; if (!dex.parentNode) body.appendChild(dex); dex.hidden = false; S.file = null; notify(); paint(); };
   // 押す：document の click（つかむ 段）を 起こす。返り値：ほかへ わたさなかった か
-  const click = target => { let stopped = false; const ev = { type: 'click', target, stopPropagation() { stopped = true; }, preventDefault() {} }; for (const f of lis.click || []) f(ev); return stopped; };
+  const click = (target, extra) => { let stopped = false; const ev = Object.assign({ type: 'click', target, defaultPrevented: false, stopPropagation() { stopped = true; }, preventDefault() {} }, extra || {}); for (const f of lis.click || []) f(ev); return stopped; };
+  const frame = () => { const fs2 = frames.splice(0); for (const f of fs2) f(0); return fs2.length; };   // つぎの こま
+  const key = (type, extra) => { for (const f of lis[type] || []) f(Object.assign({ type, key: 'Enter', repeat: false }, extra || {})); };
+  // 本物の 部品が 作った HTML で 塗る（paintDex の 中身 その まま）
+  const paintHTML = (gridHTML, detHTML) => {
+    for (const c of grid.children.slice()) grid.removeChild(c);
+    for (const c of det.children.slice()) det.removeChild(c);
+    grid.nodes = []; det.nodes = [];
+    if (detHTML) { grid.style.display = 'none'; det.hidden = false; parseInto(det, detHTML); } else { grid.style.display = ''; det.hidden = true; parseInto(grid, gridHTML); }
+    notify();
+  };
   const G = () => window.nishioGo;
   const top = () => grid.querySelector('.ca-top');
   const gos = root => (root || dex).querySelectorAll('.ca-go').map(b => ({ id: b.getAttribute('data-ca-spot'), t: b.textContent, label: b.getAttribute('aria-label'), type: b.type, tag: b.tag }));
-  return { window, document, destination, status, toast, head, body, dex, grid, det, S, G, A: window.nsgCityAlbum, open, paint, click, top, gos, lis, mem, observers: () => observers.length };
+  return { window, document, destination, status, toast, head, body, dex, grid, det, S, G, A: window.nsgCityAlbum, open, paint, paintHTML, frame, key, notify, click, top, gos, lis, mem, observers: () => observers.length };
 }
-const card = (file, place, extra) => Object.assign({ file, name: place || file, place: place || '', meisho: !!place }, extra || {});
+const card = (file, place, extra) => Object.assign({ file, name: place || file, place: place || '', meisho: !!place, tile: { x: 10, y: 10 } }, extra || {});
 // 名所 ごとに total 枚の カードを 作り、はじめの got 枚を 持って いる ことに する
 function deal(B, rows) {
   B.S.cards = []; B.S.got = []; B.S.when = {};
@@ -138,7 +166,7 @@ const window = {};
 eval(fs.readFileSync('nishio-go/city-album.js', 'utf8'));
 const A = window.nsgCityAlbum;
 const spots = ['いち', 'に', 'さん', 'よん', 'ご'].map((name, i) => ({ id: 'f-s' + (i + 1), name, lat: 1 + i * 0.001, lng: 1 }));
-const card = (file, place, extra) => Object.assign({ file, name: place || file, place: place || '', meisho: !!place }, extra || {});
+const card = (file, place, extra) => Object.assign({ file, name: place || file, place: place || '', meisho: !!place, tile: { x: 10, y: 10 } }, extra || {});
 const dist = (a, b) => Math.abs(a.lat - b.lat) * 111000;
 const out = {};
 SCENARIO
@@ -177,7 +205,7 @@ out.stopped = B.click(btn);
 out.after = G.guide ? G.guide.id : ''; out.sel = B.destination.value; out.fired = B.destination.fired || 0;
 out.status = B.status.textContent; out.name = target.name; out.closed = B.S.closed; out.hidden = B.dex.hidden;
 out.me = JSON.stringify(G.me) === me0; out.moved = moved; out.goN = B.A.state().goN;
-out.focus = B.document.activeElement === B.destination;
+out.focusNow = B.document.activeElement === B.destination; out.frames = B.frame(); out.focus = B.document.activeElement === B.destination;
 out.saved = JSON.parse(B.mem.get(CITY + '-go:walk') || '{}').guide || '';
 """, "ok")
     assert r["before"] != r["want"] and r["btn"] == r["want"]
@@ -185,6 +213,7 @@ out.saved = JSON.parse(B.mem.get(CITY + '-go:walk') || '{}').guide || '';
     assert r["status"].startswith("🏁 ") and "へ" in r["status"] and r["status"] != r["status0"]   # 案内の 文も 表で えらんだ とき と 同じに 変わる
     assert r["closed"] == 1 and r["hidden"] is True and r["stopped"] is True
     assert r["me"] is True and r["moved"] == 0, "お米を 動かして いる"
+    assert r["focusNow"] is False and r["frames"] == 1, "フォーカスは つぎの こま で 移す（すぐ には 移さない）"
     assert r["focus"] is True, "とじた あとの フォーカスが 行き先の 表に 無い"
     assert r["goN"] == 1 and r["saved"] == r["want"]            # さんぽの 記録にも 行き先が 残る（表で えらんだ とき と 同じ）
 
@@ -501,8 +530,9 @@ out.tags = [...new Set(all.filter(e => e.closest('.ca-top') || e.has('ca-go')).m
     assert r["tags"] == ["b", "button", "div", "p", "span"]            # リンク（a）・絵（img）・script は 作らない
     src = (ROOT / MOD).read_text(encoding="utf-8")
     code = "\n".join(line.split("//")[0] for line in src.splitlines())
-    for bad in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "createElement('a')", "href", "fetch(", "XMLHttpRequest", "sendBeacon", "new Image", "localStorage", "sessionStorage", "indexedDB", "setTimeout", "setInterval", "requestAnimationFrame"):
-        assert bad not in code, bad                                     # 字は textContent だけ・通信なし・保存なし・時計の 予約なし
+    for bad in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "createElement('a')", "href", "fetch(", "XMLHttpRequest", "sendBeacon", "new Image", "localStorage", "sessionStorage", "indexedDB", "setInterval"):
+        assert bad not in code, bad                                     # 字は textContent だけ・通信なし・保存なし・くり返しの 予約なし
+    assert code.count("requestAnimationFrame(") == 1 and code.count("setTimeout(") == 1   # フォーカスを つぎの こま で 移す 1か所 だけ（こま ごとの 仕事は 無い）
 
 
 @pytest.mark.parametrize("mode", ["throwstore", "junkstore", "nospots", "nogame"])
@@ -564,3 +594,196 @@ def test_real_spot_names_are_unique_so_a_card_place_maps_to_one_goal(city, _):
     spots = json.loads((ROOT / f"{city}-go" / "spots.json").read_text(encoding="utf-8"))["spots"]
     names = [s["name"] for s in spots]
     assert len(set(names)) == len(names)
+
+
+# ---- 2026-12-13 PR #1644 の レビューを うけた 直し ----
+def test_nearly_skips_places_whose_last_card_cannot_be_taken_on_the_map():
+    """のこりの 1枚が 地図に 置かれない カード（tile も lat・lng も 無い）の 名所は 出さない（行っても そろわない）。"""
+    r = pure(r"""
+const off = { tile: null }, ll = { tile: null, lat: 1.001, lng: 1 }, junk = { tile: { x: 'a', y: 2 } }, nul = { tile: null, lat: null, lng: null };
+const cards = [card('a0', 'いち'), card('a1', 'いち', off),          // のこり a1：置き場 なし → 出さない
+  card('b0', 'に', off), card('b1', 'に'),                             // のこり b1：取れる（持って いる b0 が 置き場 なし でも よい）
+  card('c0', 'さん'), card('c1', 'さん', ll),                          // のこり c1：まだ マスは 無い が 場所（lat・lng）が ある → 取れる
+  card('d0', 'よん'), card('d1', 'よん', junk),                        // のこり d1：こわれた 置き場 → 出さない
+  card('e0', 'ご'), card('e1', 'ご', nul)];                            // のこり e1：lat・lng が null（まだ 配置されて いない カード）→ 出さない
+out.near = A.nearly(cards, ['a0', 'b0', 'c0', 'd0', 'e0'], spots, 9).map(r => r.place);
+out.flip = A.nearly(cards, ['a1', 'b1', 'c1', 'd1', 'e1'], spots, 9).map(r => r.place);   // 逆：置き場の 無い ほうを 持って いる
+out.take = [A.takeable({ tile: { x: 1, y: 2 } }), A.takeable({ lat: 34.9, lng: 137.1 }), A.takeable({ tile: { x: NaN, y: 1 } }), A.takeable({ lat: '34', lng: 137 }), A.takeable({}), A.takeable(null)];
+out.miss = A.placeCounts(cards, ['a0']).find(r => r.place === 'いち').miss.file;
+""")
+    assert r["near"] == ["に", "さん"]
+    assert r["flip"] == ["いち", "さん", "よん", "ご"]   # に：のこりの b0 に 置き場が 無い
+    assert r["take"] == [True, True, False, False, False, False] and r["miss"] == "a1"
+
+
+def test_nearly_puts_places_without_a_distance_last_and_stays_in_table_order():
+    r = pure(r"""
+const cards = [], got = [];
+for (const s of spots) { cards.push(card(s.name + 0, s.name), card(s.name + 1, s.name)); got.push(s.name + 0); }
+// いち：分からない・に：300・さん：分からない・よん：100・ご：300
+const d = { 'f-s1': NaN, 'f-s2': 300, 'f-s3': undefined, 'f-s4': 100, 'f-s5': 300 };
+const run = sp => A.nearly(cards, got, sp, 9, { lat: 1, lng: 1 }, (a, b) => d[b.id]).map(r => [r.place, r.m]);
+out.a = run(spots);
+out.rev = run(spots.slice().reverse()).map(r => r[0]);                                 // 表の 順が 逆 でも、距離の ある ものが 先
+out.cap = A.nearly(cards, got, spots, 3, { lat: 1, lng: 1 }, (a, b) => d[b.id]).map(r => r.place);
+const th = { 'f-s2': 1 }; out.throwing = A.nearly(cards, got, spots, 9, { lat: 1, lng: 1 }, (a, b) => { if (!th[b.id]) throw new Error('x'); return 5; }).map(r => r.place);
+""")
+    assert r["a"] == [["よん", 100], ["に", 300], ["ご", 300], ["いち", -1], ["さん", -1]]
+    assert r["rev"] == ["よん", "ご", "に", "さん", "いち"]
+    assert r["cap"] == ["よん", "に", "ご"] and r["throwing"] == ["に", "いち", "さん", "よん", "ご"]
+
+
+def test_completion_date_in_the_future_is_not_shown():
+    r = pure(r"""
+const cards = [card('a', 'いち'), card('b', 'に')];
+out.future = A.complete(cards, ['a', 'b'], { a: 20790, b: 20801 }, 20800);
+out.today = A.complete(cards, ['a', 'b'], { a: 20790, b: 20800 }, 20800);
+out.noToday = A.complete(cards, ['a', 'b'], { a: 20790, b: 20801 });
+out.parts = A.certParts('てすと市', out.future);
+""")
+    assert r["future"] == {"done": True, "n": 2, "day": 0} and r["parts"][3] == "" and len(r["parts"]) == 4
+    assert r["today"]["day"] == 20800 and r["noToday"]["day"] == 20801
+    d = run("anjo", "ANJO_LINES", r"""
+const B = await boot(MODE), sp = B.G().spots;
+deal(B, [[sp[1].name, 2, 2, TODAY + 1]]); B.open();
+out.lines = B.grid.querySelector('.ca-cert').children.map(x => x.textContent);
+deal(B, [[sp[1].name, 2, 2, TODAY]]); B.paint(); out.ok = B.grid.querySelector('.ca-cert').children.length;
+""")
+    assert d["lines"] == ["🏅 ぜんぶ 集めた 証", "てすと市の ご当地カード", "ぜんぶで 2枚"] and d["ok"] == 4
+
+
+def test_click_already_cancelled_by_another_part_is_ignored():
+    r = run("okazaki", "", r"""
+const B = await boot(MODE), G = B.G(), sp = G.spots, g0 = G.guide.id, t = sp.find(s => s.id !== g0 && s !== sp[0]);
+deal(B, [[t.name, 2, 1]]); B.open();
+const btn = B.top().querySelector('.ca-go');
+out.stopped = B.click(btn, { defaultPrevented: true }); out.same = G.guide.id === g0; out.closed = B.S.closed; out.fired = B.destination.fired || 0; out.frames = B.frame();
+out.stopped2 = B.click(btn); out.changed = G.guide.id === t.id; out.closed2 = B.S.closed;
+""")
+    assert r == {"stopped": False, "same": True, "closed": 0, "fired": 0, "frames": 0, "stopped2": True, "changed": True, "closed2": 1}
+
+
+def test_focus_waits_for_the_key_to_be_released_and_skips_a_held_key():
+    """Enter で 押した：はなす まで フォーカスを 移さない。押しっぱなし（くり返し）で 押された ときは 移さない。また 開いて いたら 移さない。"""
+    r = run("hekinan", "HEKINAN_LINES", r"""
+const B = await boot(MODE), G = B.G(), sp = G.spots;
+const other = () => sp.find(s => s.id !== G.guide.id && s !== sp[0]);
+const on = () => B.document.activeElement === B.destination;
+const btnFor = () => { const t = other(); deal(B, [[t.name, 2, 1]]); B.open(); return B.top().querySelector('.ca-go'); };
+// 1) Enter を 押して（まだ はなして いない）click
+let b = btnFor(); B.key('keydown'); B.click(b); out.held = [B.S.closed, B.frame(), on()];
+B.key('keyup'); out.afterUpNow = on(); out.afterUp = [B.frame(), on()];
+// 2) 押しっぱなし：くり返しの keydown の あとの click
+El.active = null; b = btnFor(); B.key('keydown'); B.key('keydown', { repeat: true }); B.click(b); out.rep = [B.S.closed, B.frame(), on()];
+B.key('keyup'); out.repUp = [B.frame(), on()];
+// 3) Space（はなした ときに click）：ふつうに つぎの こま
+b = btnFor(); B.key('keydown', { key: ' ' }); B.key('keyup', { key: ' ' }); B.click(b); out.space = [on(), B.frame(), on()];
+// 4) こま の 前に アルバムが また 開いた
+El.active = null; b = btnFor(); B.click(b); B.dex.hidden = false; out.reopened = [B.frame(), on()];
+// 5) ほかの キー（矢印）は 数えない
+B.dex.hidden = true; b = btnFor(); B.key('keydown', { key: 'ArrowDown', repeat: true }); B.click(b); out.arrow = [B.frame(), on()];
+""")
+    assert r["held"] == [1, 0, False] and r["afterUpNow"] is False and r["afterUp"] == [1, True]
+    assert r["rep"] == [2, 0, False] and r["repUp"] == [0, False]
+    assert r["space"] == [False, 1, True]
+    assert r["reopened"] == [1, False] and r["arrow"] == [1, True]
+
+
+def test_one_paint_reads_the_album_state_once():
+    r = run("okazaki", "", r"""
+const B = await boot(MODE), sp = B.G().spots, C = B.window.nishioGotouchiCards;
+deal(B, [[sp[1].name, 2, 1, TODAY]]); B.S.nocard = [sp[2].name]; B.open();
+let nState = 0, nList = 0, nGot = 0; const st = C.state, li = C.cityCards.list, go = C.cityCards.got;
+C.state = () => { nState++; return st(); }; C.cityCards.list = () => { nList++; return li(); }; C.cityCards.got = () => { nGot++; return go(); };
+B.A.decorate(); out.list = [nState, nList, nGot];
+nState = nList = nGot = 0; B.S.file = 'c0-0.webp'; B.paint(); out.detail = [nState, nList, nGot]; out.btn = B.gos(B.det).length;
+""")
+    assert r["list"] == [1, 1, 1] and r["detail"] == [1, 1, 1] and r["btn"] == 1
+
+
+# 本物の カードの 部品（gotouchi-cards.js）を にせの 画面で 動かし、めぐり帳と 大きな カードの 本物の HTML を 取り出す（その まちの 本物の photodots.json・spots.json）
+REALGC = r"""
+async function realAlbum(city, pickGot) {
+  let CLOCK = 1000, RAF = null;
+  const made = [], store = {};
+  function Fake(tag) {
+    const kids = {}, cls = new Set(), hs = {};
+    const el = { tagName: tag, style: {}, dataset: {}, hidden: false, innerHTML: '', textContent: '', width: 2000, height: 2000, handlers: hs, kids,
+      classList: { add: c => cls.add(c), remove: c => cls.delete(c), contains: c => cls.has(c), toggle: (c, on) => (on ? cls.add(c) : cls.delete(c)) },
+      setAttribute() {}, appendChild() {}, after() {}, before() {}, remove() {}, focus() {}, click() {},
+      addEventListener: (t, f) => { (hs[t] = hs[t] || []).push(f); },
+      getContext: () => new Proxy({}, { get: (o, k) => (k in o ? o[k] : () => {}), set: (o, k, v) => { o[k] = v; return true; } }),
+      getBoundingClientRect: () => ({ left: 0, top: 0, right: 2000, bottom: 2000, width: 2000, height: 2000 }),
+      querySelector: s => (kids[s] = kids[s] || Fake(s)),
+      querySelectorAll: s => (s === '.gd-tab' ? ['got', 'meisho', 'book', 'eki', 'all'].map(t => { const k = el.querySelector('tab:' + t); k.dataset.tab = t; return k; }) : []),
+      get firstChild() { return el.querySelector(':first'); } };
+    return el;
+  }
+  const DATA = {};
+  for (const f of ['photodots.json', 'spots.json', 'photodot-places.json']) DATA[city + '-go/' + f] = JSON.parse(fs.readFileSync(city + '-go/' + f, 'utf8'));
+  const spotsJ = DATA[city + '-go/spots.json'], byName = new Map(spotsJ.spots.map(s => [s.name, s]));
+  const gspots = spotsJ.spots.map(s => Object.assign({}, s, { id: 'f-' + s.id }));
+  async function once(got) {
+    made.length = 0; for (const k of Object.keys(store)) delete store[k];
+    if (got) store[city + '-go:nsg_gotouchi'] = JSON.stringify({ got, when: {} });
+    const base = Fake('canvas');
+    const document = { readyState: 'complete', hidden: false, head: Fake('head'), body: Fake('body'), addEventListener() {}, createElement: t => { const e = Fake(t); made.push(e); return e; }, getElementById: id => (id === 'pxCanvas' ? base : null), querySelector: () => null };
+    const window = { addEventListener() {}, matchMedia: () => ({ matches: false }), innerWidth: 2000, innerHeight: 2000, NSG_EDITION: { id: city, center: [spotsJ.spots[0].lat, spotsJ.spots[0].lng] },
+      localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
+      nishioGo: { inPlay: () => true, toast() {}, spots: gspots, state: { visits: {} } },
+      // 置き場の 照合（edition-photodots.js）の 代わり：名所の 表と 同じ 名前の 写真を その 名所の 所に 置く
+      nsgEditionPhotoDots: { small: false, config: { citySuffix: '市' }, fileURL: (d, f) => d + 'photodots/' + f, nearestPin: () => null, photoPx: () => ({ w: 170, h: 170 }),
+        matchPhotos: (list, spots, inPlay, day, o) => (o && o.all ? list.filter(p => byName.has(p.name)).map(p => ({ file: p.file, lat: byName.get(p.name).lat, lng: byName.get(p.name).lng, name: p.name, dx: 0, dy: 0 })) : []) },
+      nishioPixel: { worldMode: false, roll: { x: 25, y: 25 }, riceBox: null, floatText() {}, tileToClient: (x, y) => ({ x: x * 20, y: y * 20 }), toTile: (lat, lng) => ({ x: Math.round(lng * 1e4), y: Math.round(lat * 1e4) }), toLatLng: (x, y) => ({ lat: y / 1e4, lng: x / 1e4 }) } };
+    const ctx = vm.createContext({ window, document, localStorage: window.localStorage, navigator: {}, console, performance: { now: () => CLOCK }, Image: class { set src(v) { this.complete = true; this.naturalWidth = 8; } },
+      requestAnimationFrame: f => { RAF = f; return 1; }, fetch: u => Promise.resolve({ ok: u in DATA, json: () => Promise.resolve(DATA[u]) }), setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, URL });
+    vm.runInContext(fs.readFileSync('nishio-go/gotouchi-cards.js', 'utf8'), ctx);
+    await flush();
+    for (let t = 0; t < 300; t += 50) { CLOCK += 50; if (RAF) RAF(CLOCK); }
+    return window.nishioGotouchiCards;
+  }
+  let G = await once(null);
+  const names = new Set(spotsJ.spots.map(s => s.name));
+  const mine = pickGot(G.cityCards.list().filter(c => c.meisho && names.has(c.place)));
+  G = await once([mine.file]);
+  G.open();
+  const dex = made.find(e => e.id === 'gcDex');
+  const click = ds => { const b = { dataset: ds, classList: { contains: () => false } }; for (const f of dex.handlers.click) f({ target: { closest: () => b } }); };
+  click({ tab: 'book' });
+  const gridHTML = dex.kids['.gd-grid'].innerHTML, tab = G.state().tab;
+  click({ file: mine.file });
+  const detHTML = dex.kids['.gd-detail'].innerHTML;
+  const cards = G.cityCards.list().map(c => ({ file: c.file, place: c.place, meisho: c.meisho, tile: c.tile || null, lat: c.lat, lng: c.lng }));
+  return { gridHTML, detHTML, tab, cards, got: G.cityCards.got(), mine: mine.file, place: mine.place };
+}
+"""
+
+
+@pytest.mark.parametrize("city,lines", CITIES)
+def test_real_album_html_from_the_card_part_gets_the_buttons(city, lines):
+    """gotouchi-cards.js が 本当に 作る めぐり帳と 大きな カードの HTML に、足しを かける。ますの 形（.gd-nocard・.gc-no）・ボタンの 列（.gd-actions・.gd-credit）が 変わったら ここで 落ちる。"""
+    r = node((HARNESS.replace("(async () => {", REALGC + "\n(async () => {", 1)).replace("SCENARIO", r"""
+const R = await realAlbum(CITY, list => list.find(c => list.filter(x => x.place === c.place).length >= 2));
+const B = await boot(MODE), sp = B.G().spots;
+out.tab = R.tab; out.raw = { nocard: (R.gridHTML.match(/gd-nocard/g) || []).length, place: (R.gridHTML.match(/gd-cell gd-place/g) || []).length, spots: sp.length,
+  actions: (R.detHTML.match(/class="gd-actions"/g) || []).length, credit: (R.detHTML.match(/class="gd-credit"/g) || []).length, flip: /gd-btn gd-flip/.test(R.detHTML) };
+B.S.cards = R.cards; B.S.got = R.got; B.S.tab = R.tab; B.S.file = null;
+B.document.els.gcDex = B.dex; B.body.appendChild(B.dex); B.dex.hidden = false; B.notify();
+B.paintHTML(R.gridHTML, '');
+const withCards = new Set(R.cards.filter(c => c.meisho && c.place).map(c => c.place));
+out.want = sp.filter(s => !withCards.has(s.name)).map(s => s.id);                       // カードが まだ 無い 名所
+out.cells = B.grid.querySelectorAll('.gd-nocard').map(c => B.gos(c).map(x => x.id).join('+'));
+out.last = B.grid.querySelectorAll('.gd-nocard').map(c => c.children[c.children.length - 1].has('ca-go') && c.has('ca-has'));
+out.inButtons = B.grid.querySelectorAll('button.gd-place').filter(c => c.querySelector('.ca-go')).length;   // ボタンの ますの 中には 置かない
+out.top = !B.top() || B.grid.firstElementChild === B.top(); out.placeId = sp.find(s => s.name === R.place).id;
+B.S.file = R.mine; B.paintHTML('', R.detHTML);
+const act = B.det.querySelector('.gd-actions'), kinds = act.children.map(c => (c.has('ca-go') ? 'go' : c.has('gd-credit') ? 'credit' : c.has('gd-back') ? 'back' : c.has('gd-flip') ? 'flip' : 'x'));
+out.kinds = kinds.filter(k => k !== 'x'); out.goId = B.gos(B.det).map(x => x.id);
+out.before = kinds[kinds.indexOf('go') + 1];
+""", 1), city, lines, "ok")
+    assert r["tab"] == "book"
+    assert r["raw"]["nocard"] == len(r["want"]) > 0 and r["raw"]["place"] == r["raw"]["spots"]   # 本物の めぐり帳：名所 ぜんぶ の ます
+    assert r["raw"]["actions"] == 1 and r["raw"]["credit"] == 1 and r["raw"]["flip"] is True
+    assert r["cells"] == r["want"] and all(r["last"]) and r["inButtons"] == 0
+    assert r["top"] is True
+    assert r["kinds"] == ["back", "flip", "go", "credit"] and r["before"] == "credit" and r["goId"] == [r["placeId"]]

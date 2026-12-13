@@ -38,31 +38,36 @@ window.nsgCityAlbum = (() => {
     if (!name) return null;
     return (Array.isArray(spots) ? spots : []).find(s => s && typeof s.id === 'string' && s.id && s.name === name) || null;
   }
-  // 名所 ごとの カードの 数（アルバムの めぐり帳と 同じ 数え方：名所カード だけ）。[{ place, total, got }]（カードの 表の 順）
+  // 地図で 取れる カードか：置き場（tile）が 決まって いる か、置く 場所（lat・lng）を 持って いる（gotouchi-cards.js は lat・lng の ある カード だけ を 地図に 置く。無い カードは アルバムに のる だけ で 取れない）
+  const fin = v => typeof v === 'number' && isFinite(v);
+  function takeable(c) { return !!c && ((!!c.tile && typeof c.tile === 'object' && fin(c.tile.x) && fin(c.tile.y)) || (fin(c.lat) && fin(c.lng))); }
+  // 名所 ごとの カードの 数（アルバムの めぐり帳と 同じ 数え方：名所カード だけ）。[{ place, total, got, miss }]（カードの 表の 順。miss：まだの カードの さいごの 1枚）
   function placeCounts(cards, got) {
     const has = new Set(Array.isArray(got) ? got : []), rows = new Map();
     for (const c of Array.isArray(cards) ? cards : []) {
       if (!okCard(c) || !c.meisho || typeof c.place !== 'string' || !c.place) continue;
       let r = rows.get(c.place);
-      if (!r) { r = { place: c.place, total: 0, got: 0 }; rows.set(c.place, r); }
+      if (!r) { r = { place: c.place, total: 0, got: 0, miss: null }; rows.set(c.place, r); }
       r.total++;
-      if (has.has(c.file)) r.got++;
+      if (has.has(c.file)) r.got++; else r.miss = c;
     }
     return [...rows.values()];
   }
   // あと 少し：カードが 2枚 以上 ある 名所で、あと 1枚で そろう もの（1枚も 持って いない 名所は 出さない）。行き先に できる 名所 だけ。
-  // 近い 順（me・dist が ある とき。無ければ 名所の 表の 順）に cap か所 まで。[{ id, place, got, total, m }]
+  // のこりの 1枚が 地図で 取れない カード（置き場が 無い）の 名所は 出さない（行っても そろわない）。
+  // 近い 順（距離が 分からない 名所は うしろ。同じ なら 名所の 表の 順）に cap か所 まで。[{ id, place, got, total, m }]（m：距離 m。分からなければ -1）
   function nearly(cards, got, spots, cap, me, dist) {
     const list = Array.isArray(spots) ? spots : [], out = [];
     for (const r of placeCounts(cards, got)) {
-      if (r.total < 2 || r.got !== r.total - 1) continue;
+      if (r.total < 2 || r.got !== r.total - 1 || !takeable(r.miss)) continue;
       const s = spotOf(r.place, list);
       if (!s) continue;
       let m = NaN;
       try { if (me && typeof dist === 'function') m = dist(me, s); } catch (e) { m = NaN; }
       out.push({ id: s.id, place: r.place, got: r.got, total: r.total, m: typeof m === 'number' && isFinite(m) ? Math.round(m) : -1, i: list.indexOf(s) });
     }
-    out.sort((a, b) => (a.m < 0 || b.m < 0 ? 0 : a.m - b.m) || a.i - b.i);
+    const far = r => (r.m < 0 ? Infinity : r.m);
+    out.sort((a, b) => (far(a) === far(b) ? 0 : far(a) < far(b) ? -1 : 1) || a.i - b.i);
     const n = typeof cap === 'number' && cap >= 0 ? cap : NEAR_CAP;
     return out.slice(0, n).map(r => ({ id: r.id, place: r.place, got: r.got, total: r.total, m: r.m }));
   }
@@ -102,8 +107,9 @@ window.nsgCityAlbum = (() => {
     if (!r || !(r.cardsWeek > 0 || r.placesWeek > 0)) return [];
     return ['きょう：カード ' + r.cardsToday + '枚・名所 ' + r.placesToday + 'か所', 'この ' + WEEK + '日：カード ' + r.cardsWeek + '枚・名所 ' + r.placesWeek + 'か所'];
   }
-  // ぜんぶ 集めたか：{ done, n, day }。day：そろった 日（持って いる カードの あつめた日の いちばん あと）。日の 記録が 1枚 でも 無い・こわれて いる ときは 0（日は 出さない・作らない）
-  function complete(cards, got, when) {
+  // ぜんぶ 集めたか：{ done, n, day }。day：そろった 日（持って いる カードの あつめた日の いちばん あと）。日の 記録が 1枚 でも 無い・こわれて いる ときは 0（日は 出さない・作らない）。
+  // today（きょうの 日の 番号）が あって、そろった 日が それ より 先（時計が ずれた 記録）の ときも 0
+  function complete(cards, got, when, today) {
     const list = (Array.isArray(cards) ? cards : []).filter(okCard), has = new Set(Array.isArray(got) ? got : []), w = whenFn(when);
     const files = [...new Set(list.map(c => c.file))];
     if (!files.length || !files.every(f => has.has(f))) return { done: false, n: files.length, day: 0 };
@@ -114,6 +120,7 @@ window.nsgCityAlbum = (() => {
       if (!dayText(d)) { day = 0; break; }
       if (d > day) day = Math.floor(d);
     }
+    if (fin(today) && day > today) day = 0;
     return { done: true, n: files.length, day };
   }
   // 証の 字（[見出し, まち, 枚数, 日]。日の 記録が 無ければ 日は ''）
@@ -187,12 +194,29 @@ window.nsgCityAlbum = (() => {
       goN++;
       const C = cardsApi();
       if (C && typeof C.close === 'function') C.close();
-      // とじた あとの フォーカスは 行き先の 表へ（かくれた ボタンに のこさない。運営者 2026-12-13）。表が 使えない・フォーカス できない ときは 何も しない
-      try { const s = selectEl(); if (s && !s.disabled && !s.hidden && typeof s.focus === 'function') s.focus({ preventScroll: true }); } catch (e) { /* フォーカスが 動かない だけ */ }
+      focusLater();
       return true;
     } catch (e) { return false; }
   }
 
+  // とじた あとの フォーカスは 行き先の 表へ（かくれた ボタンに のこさない。運営者 2026-12-13）。
+  // すぐ には 移さない：つぎの こま で 移す。キーを 押した まま の 間は はなす まで 待つ。押しっぱなし（くり返し）で 押された ときは 移さない（Enter が 表に 入らない ように）。
+  // 移す 時に アルバムが また 開いて いる・表が 使えない・フォーカス できない ときは 何も しない
+  let keyDown = false, keyRepeat = false, focusWait = false;
+  const later = f => { try { if (typeof requestAnimationFrame === 'function') requestAnimationFrame(f); else if (typeof setTimeout === 'function') setTimeout(f, 0); } catch (e) { /* 移さない だけ */ } };
+  function focusNow() {
+    try {
+      if (keyDown || keyRepeat || (dex && !dex.hidden)) return;
+      const s = selectEl();
+      if (s && !s.disabled && !s.hidden && typeof s.focus === 'function') s.focus({ preventScroll: true });
+    } catch (e) { /* フォーカスが 動かない だけ */ }
+  }
+  function focusLater() {
+    if (keyRepeat) return;
+    if (keyDown) { focusWait = true; return; }
+    later(focusNow);
+  }
+  const isPress = e => !!e && (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar');
   // いま 開いて いる 切りかえ（got・meisho・book・eki・all）。分からなければ ''
   function tabNow() { try { const C = cardsApi(); const t = C && typeof C.state === 'function' ? C.state().tab : ''; return typeof t === 'string' ? t : ''; } catch (e) { return ''; } }
   let dex = null, dexMo = null, painting = false, topEl = null, topKey = '', detBtn = null;
@@ -204,12 +228,12 @@ window.nsgCityAlbum = (() => {
   }
   const goLabel = name => name + 'を 行き先に して アルバムを とじる';
   // 上の 欄（証・あと 少し・きょう／この 7日）。出す ものが 無ければ null
-  function buildTop(A) {
-    const G = game(), cards = A.list(), got = A.got(), spots = spotsNow();
+  function buildTop(A, v) {
+    const G = game(), cards = v.cards, got = v.got, spots = v.spots, today = jstDay();
     if (!cards.length) return { key: '', node: null };
-    const cert = complete(cards, got, A.when), cp = certParts(cityName(), cert);
-    const near = !cert.done && canGo() ? nearly(cards, got, spots, NEAR_CAP, G && G.me, G && G.dist) : [];
-    const rp = recentParts(recent(cards, got, A.when, G && G.state && G.state.visits, spots, jstDay()));
+    const cert = complete(cards, got, A.when, today), cp = certParts(cityName(), cert);
+    const near = !cert.done && v.can ? nearly(cards, got, spots, NEAR_CAP, G && G.me, G && G.dist) : [];
+    const rp = recentParts(recent(cards, got, A.when, G && G.state && G.state.visits, spots, today));
     const key = JSON.stringify([cp, near.map(r => [r.id, r.got, r.total]), rp]);
     if (!cp.length && !near.length && !rp.length) return { key, node: null };
     if (key === topKey && topEl) return { key, node: topEl };
@@ -230,12 +254,12 @@ window.nsgCityAlbum = (() => {
     if (rp.length) { const p = el('p', 'ca-recent'); for (const t of rp) p.appendChild(el('span', '', t)); top.appendChild(p); }
     return { key, node: top };
   }
-  function decorateGrid(A) {
+  function decorateGrid(A, v) {
     const grid = dex.querySelector('.gd-grid');
     if (!grid || grid.style.display === 'none') return;
     // 上の 欄は めぐり帳 だけ（運営者 2026-12-13。ほかの 切りかえ では ますを 下へ 押さない）。1つの 場所・1つの 駅の 中を 見て いる 間も 出さない
-    const drill = tabNow() !== 'book' || !!grid.querySelector('.gd-ekiback');
-    const t = drill ? { key: topKey, node: null } : buildTop(A);
+    const drill = v.tab !== 'book' || !!grid.querySelector('.gd-ekiback');
+    const t = drill ? { key: topKey, node: null } : buildTop(A, v);
     if (!t.node) { if (topEl && topEl.parentNode) topEl.parentNode.removeChild(topEl); if (!drill) { topEl = null; topKey = t.key; } }
     else {
       if (t.node !== topEl) {   // 中身が 変わった：前の 欄と 入れかえる
@@ -247,8 +271,8 @@ window.nsgCityAlbum = (() => {
       if (grid.firstElementChild !== topEl) grid.insertBefore(topEl, grid.firstChild);
     }
     // めぐり帳の「カードが まだ 無い 名所」の ます（押せない ます）：ますの 中に「ここへ 行く」
-    if (!canGo()) return;
-    const spots = spotsNow();
+    if (!v.can) return;
+    const spots = v.spots;
     for (const cell of grid.querySelectorAll('.gd-cell.gd-nocard')) {
       if (cell.querySelector('.ca-go')) continue;
       const no = cell.querySelector('.gc-no');
@@ -261,12 +285,12 @@ window.nsgCityAlbum = (() => {
     }
   }
   // 大きな カード：ボタンの 列（もどる・裏を 見る の うしろ）に「ここへ 行く」
-  function decorateDetail(A) {
+  function decorateDetail(A, v) {
     const det = dex.querySelector('.gd-detail'), act = det && !det.hidden ? det.querySelector('.gd-actions') : null;
     let id = '', name = '';
-    if (act && canGo()) {
-      const v = A.view(), cards = A.list(), c = v && v.file ? cards.find(x => x.file === v.file) : null;
-      id = c ? showGo(c, cards, A.got(), spotsNow(), tabNow()) : '';
+    if (act && v.can) {
+      const w = A.view(), c = w && w.file ? v.cards.find(x => x.file === w.file) : null;
+      id = c ? showGo(c, v.cards, v.got, v.spots, v.tab) : '';
       name = id ? c.place : '';
     }
     if (!id) { if (detBtn && detBtn.parentNode) detBtn.parentNode.removeChild(detBtn); return; }
@@ -279,8 +303,12 @@ window.nsgCityAlbum = (() => {
     const A = api();
     if (!A) return;
     painting = true;
-    try { decorateGrid(A); } catch (e) { /* 足しが 出ない だけ */ }
-    try { decorateDetail(A); } catch (e) { /* 足しが 出ない だけ */ }
+    let v = null;   // 1回の 塗り で 1回 だけ 読む（切りかえ・カードの 表・持って いる カード・名所・行き先の 表が 使えるか）
+    try { v = { tab: tabNow(), cards: A.list(), got: A.got(), spots: spotsNow(), can: canGo() }; } catch (e) { v = null; }
+    if (v) {
+      try { decorateGrid(A, v); } catch (e) { /* 足しが 出ない だけ */ }
+      try { decorateDetail(A, v); } catch (e) { /* 足しが 出ない だけ */ }
+    }
     painting = false;
   }
   function watch() {
@@ -306,14 +334,22 @@ window.nsgCityAlbum = (() => {
     try {
       doc.addEventListener('click', e => {
         const t = e && e.target, b = t && t.closest ? t.closest('#gcDex .ca-go') : null;
-        if (!b) return;
+        if (!b || e.defaultPrevented) return;   // ほかの 部品が もう 止めた 押し方（めくった はらい の あとの click など）は 受けない
         e.stopPropagation(); e.preventDefault();
         goTo(b.getAttribute('data-ca-spot') || '');
       }, true);
     } catch (e) { /* 押せない だけ */ }
+    // Enter・Space を 押して いる 間・押しっぱなし の しるし（フォーカスを 移す 時を 決める）
+    try {
+      doc.addEventListener('keydown', e => { if (isPress(e)) { keyDown = true; if (e.repeat) keyRepeat = true; } }, true);
+      doc.addEventListener('keyup', e => { if (!isPress(e)) return; const move = focusWait && !keyRepeat; keyDown = false; keyRepeat = false; focusWait = false; if (move) later(focusNow); }, true);
+      const drop = () => { keyDown = false; keyRepeat = false; focusWait = false; };   // はなした 知らせを 取りこぼした（画面が かくれた・前面で なくなった）
+      doc.addEventListener('visibilitychange', drop);
+      if (W.addEventListener) W.addEventListener('blur', drop);
+    } catch (e) { /* フォーカスを 移さない だけ */ }
     try { if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', watch); else watch(); } catch (e) { /* 足しが 出ない だけ */ }
   }
   start();
-  return { CITIES, NEAR_CAP, WEEK, GO_TEXT, jstDay, dayText, spotOf, placeCounts, nearly, recent, recentParts, complete, certParts, showGo, pick, goTo, decorate,
+  return { CITIES, NEAR_CAP, WEEK, GO_TEXT, jstDay, dayText, spotOf, takeable, placeCounts, nearly, recent, recentParts, complete, certParts, showGo, pick, goTo, decorate,
     state: () => ({ ed: ED, goN, top: !!(topEl && topEl.parentNode) }) };
 })();

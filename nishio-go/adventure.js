@@ -291,7 +291,7 @@
       <h3>${names[city]}の探索率　${pct}% <small>${visited} / ${areas.length}区画</small></h3>
       <progress max="100" value="${pct}"></progress>
       <p>せかいちずの雲は、その区画の名所を1か所訪ねると晴れます。</p>
-      ${window.nsgMazePuzzle ? '<h3>迷路の宝箱　'+window.nsgMazePuzzle.state().treasures+'個</h3><p>道でピースを拾い、同じ形の穴に転がろう。3つはめたら、金の点をたどって秘密の門の先へ！</p>' : ''}
+      ${window.nsgMazePuzzle ? '<h3>迷路の宝箱　'+window.nsgMazePuzzle.state().treasures+'個</h3><p>ピースを拾って、同じ形の穴をタップ。1組で門が開くよ。金の点をたどって宝箱へ！</p>' : ''}
       <h3>今日の旅コイン　${count()}枚</h3>
       <p>${log.chest ? '金の宝箱を開けたよ！ ＋5枚' : '道の金の宝箱を探そう。各市町で1日1回、＋5枚。'}<br>毎日0時にリセット。お店のポイントとは別です。</p>
       <h3>おともを選ぶ</h3>

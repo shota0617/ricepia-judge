@@ -110,7 +110,7 @@ async function play(p,state,shot,city) {
     if(s.gate && s.path.length===2) {
       assert.deepEqual(from,s.gate);
       assert.deepEqual(to,s.target);
-      assert.equal(s.fitted,3);
+      assert.equal(s.fitted,1);
       assert.ok(await p.evaluate(([a,b])=>{
         const m=nishioPixel.maze;
         return m.gates().includes(Math.min(a[0],b[0])+','+Math.min(a[1],b[1])+(a[0]===b[0]?'d':'r'));

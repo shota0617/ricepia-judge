@@ -16,7 +16,9 @@ async function follow(p,city,start,goal) {
     },goal);
     if(s.flag && !flagMs){flagMs=Date.now()-start;flagTaps=taps;}
     if(s.treasure){
-      console.log('TRIP',city,flagMs,flagTaps,Date.now()-start,taps);
+      const chestMs=Date.now()-start;
+      console.log('TRIP',city,flagMs,flagTaps,chestMs,taps);
+      assert.ok(taps<=8 && chestMs<=20000,'1組で宝箱');
       if(process.env.SHOTS) await p.screenshot({path:process.env.SHOTS+'/'+city+'-win.png'});
       assert.ok(flagMs>0 && flagMs<=15000 && flagTaps<=7,'最初の旗');
       return;
@@ -68,7 +70,7 @@ async function run(browser,city,mode) {
     },mode);
     assert.ok(pos.x>=0 && pos.x<width && pos.y>=0 && pos.y<height,JSON.stringify(pos));
     assert.equal(pos.asks,0);
-    assert.match(pos.hint,/タップ[\s\S]*3つで宝箱/);
+    assert.match(pos.hint,/タップ[\s\S]*1組で宝箱/);
     const initial=await p.evaluate(()=>[nishioPixel.roll.x,nishioPixel.roll.y]);
     const start=Date.now();
     await p.touchscreen.tap(pos.x,pos.y);

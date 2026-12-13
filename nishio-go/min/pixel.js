@@ -3544,6 +3544,29 @@ function waterWatch(tgt, dt) {
   const m = G.watchWater();
   if (m) { critterS.show = { id: m.id, x: tx + wet[0], y: ty + wet[1], t: performance.now() }; dirty = true; }
 }
+
+
+
+const HINT_R = 120, HINT_GAP_MS = 20000;
+const hintS = { shown: new Set(), last: -1e9 };
+function hintStep() {
+  if (driving || worldMode || mapCovered() || sightBusy() || !G.me || !G.spots || !G.dist) return;
+  const now = performance.now();
+  if (now - hintS.last < HINT_GAP_MS) return;
+  let best = null, bestD = HINT_R;
+  for (const s of G.spots) {
+    if (!s || !s.hint || hintS.shown.has(s.id)) continue;
+    const d = G.dist(G.me, s);
+    if (d < bestD) { best = s; bestD = d; }
+  }
+  if (!best) return;
+  hintS.shown.add(best.id);
+  const reach = (G.reachOf ? G.reachOf(best) : 40) || 40;
+  if (bestD <= reach) return;
+  hintS.last = now;
+  floatText(best.hint);
+  dirty = true;
+}
 function critterStep(x, y) {
   if (driving) return;
   if (alleyEnd(x, y) && G.alleyFind && !mapCovered() && !sightBusy() && G.alleyFind(x, y, toLatLng(x + 0.5, y + 0.5))) { floatText('🔍 路地の奥'); dirty = true; }
@@ -7151,7 +7174,7 @@ function step(dir) {
   const ll = toLatLng(nx + 0.5, ny + 0.5);
   G.moveTo(ll.lat, ll.lng, 'step');
   sightCheck();
-  critterStep(nx, ny);
+  critterStep(nx, ny); hintStep();
   return true;
 }
 
@@ -11461,7 +11484,7 @@ function rollStep(dt) {
     if (npcBump.id && Math.abs(tx - npcBump.x) + Math.abs(ty - npcBump.y) >= 3) npcBump.id = '';
     const [px0, py0] = rp.tile.split(',').map(Number), wasRail = codeAt(px0, py0) === C.L;
     rp.tile = key;
-    sightCheck(); critterStep(tx, ty);
+    sightCheck(); critterStep(tx, ty); hintStep();
     const spd = Math.hypot(rp.vx, rp.vy);
     if (codeAt(tx, ty) === C.L && !wasRail && spd > 1.2 && roll.h <= 0) { roll.hv = 1.1 + spd * 0.12; roll.h = 0.001; clackSound(Math.min(1, spd / 5)); }
   }

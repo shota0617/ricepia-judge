@@ -18,6 +18,7 @@
       "icon": "🐟",
       "cat": "museum",
       "desc": "日本沿岸で見られる魚類を中心に約300種類を展示する水族館。絶滅の危機にある日本産の希少な淡水魚の保護・展示も行い、屋外のビオトープでは季節の植物や野鳥、トンボを観察できる。",
+      "hint": "🐠 水の 音が ぽこぽこ",
       "src": "https://aichinow.pref.aichi.jp/spots/detail/3073/"
     },
     {
@@ -28,6 +29,7 @@
       "icon": "🌳",
       "cat": "park",
       "desc": "碧南海浜水族館と一体で整備された運動公園。芝生広場や大噴水、じゃぶじゃぶ池があり、大人から子どもまで楽しめる。",
+      "hint": "⛵ 港の 潮の 香り、旗が ひらひら",
       "src": "https://www.hekinan-kanko.jp/highlight/detail/47/"
     },
     {
@@ -68,6 +70,7 @@
       "icon": "🍶",
       "cat": "sight",
       "desc": "安永元年（1772年）創業のみりんの蔵。「九重みりん時代館」では、みりん造りの道具や古文書を展示している。見学は予約がいる。",
+      "hint": "🍶 みりんの 甘い 香り",
       "src": "https://www.hekinan-kanko.jp/highlight/detail/39/"
     },
     {
@@ -98,6 +101,7 @@
       "icon": "🥕",
       "cat": "sight",
       "desc": "農業を元気にするための市の施設。野菜の直売所や、もぎとり体験ができる農園があり、にんじんの収穫体験もある。",
+      "hint": "🌱 畑の 風が すーっと",
       "src": "https://aichinow.pref.aichi.jp/spots/detail/1286/"
     },
     {

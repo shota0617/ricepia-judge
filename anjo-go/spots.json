@@ -29,6 +29,7 @@
       "icon": "🌷",
       "cat": "park",
       "desc": "「日本デンマーク」と呼ばれた歴史にちなむ花の公園。1997年開園、広さ13.1ha。高さ19mの風車や花の大温室がある。",
+      "hint": "🌷 花の 香りが ふわり",
       "src": "https://www.pref.aichi.jp/uploaded/attachment/554128.pdf"
     },
     {
@@ -39,6 +40,7 @@
       "icon": "🍁",
       "cat": "sight",
       "desc": "江戸時代のはじめの文人・石川丈山が生まれた和泉町につくられた日本庭園。京都の詩仙堂をモデルに1996年に開苑した。",
+      "hint": "🍃 庭の 静けさ、風の 音",
       "src": "https://aichinow.pref.aichi.jp/spots/detail/122/"
     },
     {
@@ -59,6 +61,7 @@
       "icon": "🏯",
       "cat": "castle",
       "desc": "安城松平家の四代が約50年のあいだ本拠にした、中世の平城のあと。いまは安祥城址公園になっている。",
+      "hint": "🏯 白壁の 蔵の そば、風の 音",
       "src": "https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/ieyasukankokaido.pdf"
     },
     {
@@ -69,6 +72,7 @@
       "icon": "🎡",
       "cat": "park",
       "desc": "入園無料の公園。高さ35mの大観覧車や電動汽車「メルヘン号」などの乗り物がある。名鉄の堀内公園駅のすぐそば。",
+      "hint": "🎡 観覧車が ゆっくり 回っとる",
       "src": "https://www.aichinow.pref.aichi.jp/spots/detail/2472/"
     },
     {

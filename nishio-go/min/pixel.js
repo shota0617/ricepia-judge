@@ -6260,6 +6260,7 @@ function frame(now) {
   drawTapRing(now);
   if (mzFx.length || mzBanner.t0) drawMzFx(w, cy, Math.max(T, Math.round(16 * dpr)), now, Math.round(16 * dpr));
   if (mazeOn() && gt && (mzNext.want || mzNext.t0)) drawMzNext(w, cy, Math.round(16 * dpr), now);
+  if (typeof cityEd === 'function' && cityEd() && mazeOn()) drawCityDetour(ox, oy, T, w, vh, dpr);
   if (mazeOn() && gt) { drawMzGoal(gt, ox, oy, T, w, vh, cy, dpr, now); drawMzClock(w, dpr, now); drawMzShelf(w, dpr, now); drawMzViewPanorama(w, dpr, now); drawMzEnergyBar(w, dpr, now); drawMzCubeShelf(w, dpr, now); mzToastDodge(now); }
   else if (gt || (aim && !G.selected)) {
     const p = toTile(aim.lat, aim.lng);
@@ -12236,4 +12237,28 @@ window.nishioPixel.goalArrowAngle = () => (mzMap.arrow && mzMap.pin ? mzMap.pin[
 window.nishioPixel.rollDyn = () => ({ cfg: { ...ROLL_DYN }, calm: !!calmMotion, kb: roll.kb || 0, kbA: roll.kbA || 0, kotoN: roll.kotoN || 0, st: roll.dynSt || 0, sq: roll.sq, dust: roll.dust.length, lift: (t, amp) => rollKotoLift(t, amp) });
 window.nishioPixel.riceTapUp = () => roll.tapUp || 0;
 { const rollGet = Object.getOwnPropertyDescriptor(window.nishioPixel, 'roll').get; Object.defineProperty(window.nishioPixel, 'roll', { configurable: true, enumerable: true, get() { const r = rollGet(), ra = rp.x === null ? '' : rollAreaAt(rp.x, rp.y), RSg = window.nishioRollSync; return { ...r, area: ra, feel: RSg && RSg.groundFeel ? RSg.groundFeel(ra) : { crr: 1, lin: 1 }, fps: fpsMeter.fps, shadow: RSg && RSg.shadowStretch ? RSg.shadowStretch(r.v) : 1 }; } }); }
+
+
+
+if (typeof window !== 'undefined' && typeof cityEd === 'function' && cityEd()) window.nishioPixel.cityRoute = () => (mazeOn() && mzRt.path && mzRt.path.length ? { gid: mzRt.gid || '', pts: mzRt.path.map(p => toLatLng((p[0] + 0.5) * MZ_K, (p[1] + 0.5) * MZ_K)) } : null);
+function drawCityDetour(ox, oy, T, w, h, dpr) {
+  if (!(typeof window !== 'undefined' && typeof cityEd === 'function' && cityEd())) return;
+  const list = G && Array.isArray(G.cityDetours) ? G.cityDetours : null;
+  if (!list || !list.length) return;
+  ctx.save();
+  const fs = Math.round(11 * dpr), pad = Math.round(3 * dpr), u = Math.round(3 * dpr);
+  ctx.font = `${fs}px "DotGothic16", monospace`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  for (const o of list.slice(0, 3)) {
+    if (!o || !Number.isFinite(o.lat) || !Number.isFinite(o.lng)) continue;
+    const text = /^[0-9.]{1,5}k?m$/.test(String(o.text || '')) ? String(o.text) : '';
+    const p = toTile(o.lat, o.lng), tw = text ? Math.ceil(ctx.measureText(text).width) : 0;
+    const bw = pad * 2 + u * 2 + (tw ? tw + pad : 0), bh = fs + pad * 2, bx = Math.round(ox + p.x * T - bw / 2), by = Math.round(oy + p.y * T + T * 1.2);
+    if (bx > w || by > h || bx + bw < 0 || by + bh < 0) continue;
+    ctx.fillStyle = 'rgba(26,26,26,.86)'; ctx.fillRect(bx, by, bw, bh);
+    const mx = bx + pad + u, my = by + bh / 2;
+    ctx.fillStyle = '#ffd54f'; ctx.beginPath(); ctx.moveTo(mx, my - u); ctx.lineTo(mx + u, my); ctx.lineTo(mx, my + u); ctx.lineTo(mx - u, my); ctx.closePath(); ctx.fill();
+    if (text) { ctx.fillStyle = '#fff'; ctx.fillText(text, mx + u + pad, my + dpr * 0.5); }
+  }
+  ctx.restore();
+}
 })();

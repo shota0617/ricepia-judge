@@ -2805,6 +2805,19 @@
       "src": "https://kanko.anjo-tanabata.jp/gosyuin/gosyuin-12/"
     },
     {
+      "id": "anjo-tanabata-jinja",
+      "area": "anjo",
+      "name": "安城七夕神社",
+      "icon": "⛩️",
+      "lat": 34.957532,
+      "lng": 137.078942,
+      "approx": false,
+      "normal": true,
+      "cat": "shrine",
+      "desc": "桜町の神社。商売繁盛・開運・縁結びにご利益があるといわれる。境内の笹に、願いごとを書いた短冊を奉納できる。",
+      "src": "https://aichinow.pref.aichi.jp/spots/detail/206/"
+    },
+    {
       "id": "hekinan-korinji",
       "area": "hekinan",
       "name": "光輪寺",

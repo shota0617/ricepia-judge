@@ -11,3 +11,13 @@
 ```sh
 OKAZAKI_TEST_URL=http://localhost:8000/okazaki-go.html node tests/test_okazaki_go.cjs
 ```
+
+## 2026-12-13：名所を 2か所 足した（18 → 20）
+
+運営者の 主な 名所の 表から。説明は、開いて 確かめた 岡崎市観光協会「岡崎おでかけナビ」の ページから。座標は リポジトリの OpenStreetMap の データ（`nishio-go/osm-spots.json`）から。
+
+- おかざき世界子ども美術博物館：説明 https://okazaki-kanko.jp/point/426 ／座標 OpenStreetMap n1423946666（34.926908, 137.213683。観光協会の ページの 地図と 約10m の ちがい）
+- 岡崎市美術博物館：説明 https://okazaki-kanko.jp/point/171 ／座標 OpenStreetMap w464916193（34.947475, 137.217116。西尾版の 名所の 表 `okazaki-museum` と 同じ 名前・座標）
+- どちらも はじまりの 場所から 5km より 遠い（いちばん 近い 名所は 藤川宿：1.6km・3.9km）。はじめの 行き先（岡崎城）と、近い 順の つぎの 行き先は 変わらない。
+- 名所の 絵は 新しく 作って いない（岡崎市美術博物館は 共通エンジンに 前から ある 絵。子ども美術博物館は 専用の 絵が 無い 名所の 共通の 絵）。ご当地カードは どちらも 0枚。
+- 見はり：`tests/test_okazaki_spots_1213.py`

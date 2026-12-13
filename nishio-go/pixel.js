@@ -119,6 +119,8 @@ afterLoad(() => fetch('nishio-go/landmarks.json').then(r => (r.ok ? r.json() : n
 let towns = [], townsLoad = null, townsRetry = 0;
 function loadTowns() {
   if (towns.length || townsLoad || Date.now() < townsRetry) return;
+  // まちの 版（安城・碧南・岡崎）は 町名の 表を 読まない：町名を 出す 所（こよみの 札・せかいちず・西尾の 名物の ひと言）が 無い のに、開く たびに world.json（417KB）を 取って いた（500件の 通し遊び #027）
+  if (typeof cityEd === 'function' && cityEd()) return;
   const use = l => {
     towns = (l || []).filter(x => x[4] === 'tw' && x[2]).map(x => { const ll = wToLL(x[0], x[1]), q = toTile(ll.lat, ll.lng), c = (G.placeAt || G.cityAt)(ll.lat, ll.lng); return [q.x, q.y, String(x[2]), c ? c.name : '']; });
     dirty = true;

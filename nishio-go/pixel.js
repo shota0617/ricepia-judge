@@ -1472,6 +1472,9 @@ const DECO_PADDY = {   // 田んぼは、こよみの田んぼのようすで置
   stubble: ['hazakake', 'warazuka', 'warazuka', 'karasu', 'sagi', 'kotori', 'tonbi'],
   soil: ['sagi', 'karasu', 'noufu', 'kotori', 'suimon', 'tractor', 'tractor', 'kiji'],
 };
+// まちの 版（岡崎・安城・碧南・蒲郡・高浜・幸田）では 置かない 物：西尾の 事実に もとづく 小物（吉良の赤馬・一色の うなぎのぼり と 大ちょうちん・抹茶の 野点・茶つみ・
+// 海苔ひび・カーネーションの 温室）。ほかの まちに ある と いう 出典を 持って いない ので、季節の 小物（菜の花・ひまわり・彼岸花・鯉のぼり・門松 など）だけ 残す。西尾では いままで どおり
+const DECO_NISHIO = new Set(['akauma', 'unaginobori', 'nodate', 'daichouchin', 'norihibi', 'carnation', 'chatsumi', 'suisha']);
 const DECO_ANIM = new Set(['sagi', 'kotori', 'kamo', 'kamome', 'neko', 'inu', 'kaeru', 'choucho', 'karasu', 'noufu', 'kodomo', 'tsuri', 'kiji', 'tsubame', 'usagi',
   'hotaru', 'koi', 'hakuchou', 'jogger', 'sanpo', 'risu', 'fukurou', 'cyclist', 'cart', 'randoseru', 'onigokko', 'tanukiy', 'itachi', 'kasahito', 'hiker', 'hatakehito',
   'kitsune', 'tonbi', 'niwatori', 'ushi', 'zarigani', 'taue', 'inekari', 'mushitori', 'yukata']);
@@ -1511,6 +1514,7 @@ function decoList(code) {
     if (e.endsWith('#rain')) return rain;
     const [, r] = e.split('@'); if (!r) return true; const [a, b] = r.split('-').map(Number); return inMonths(a, b);
   }).map(e => e.split(/[@#]/)[0])];
+  if (list && typeof DECO_NISHIO !== 'undefined' && typeof cityEd === 'function' && cityEd()) list[1] = list[1].filter(n => !DECO_NISHIO.has(n));   // typeof：decoList だけを 取りだす テストでも 止まらない
   decoLists.set(key, list);
   return list;
 }
@@ -1521,6 +1525,7 @@ function kabuseOn(t = Date.now()) {
   return md >= 415 && md <= 520;
 }
 function drawKabuse(tx, ty, X, Y, T) {
+  if (typeof cityEd === 'function' && cityEd()) return;   // まちの 版：「西尾の抹茶」の 栽培法の 絵 なので、ほかの まちの 茶畑には かけない
   const p = Math.max(1, Math.round(T / 16));
   ctx.fillStyle = 'rgba(38,42,46,0.68)'; ctx.fillRect(X, Y, T, T);   // 覆い（下の 茶の 列が うっすら すける）
   ctx.fillStyle = 'rgba(120,128,134,0.35)';
@@ -4109,6 +4114,7 @@ function groundAt(x, y) {
   const c = codeAt(Math.floor(x), Math.floor(y));
   if (c === C.R || c === C.H || c === C.L || c === C.T || c === C.Q || c === C.I) return GROUND.road;
   if (c === C.S) return GROUND.sand;
+  if (c === C.F && typeof cityEd === 'function' && cityEd()) return GROUND.grass;   // まちの 版：こよみは 田んぼの 見た目 だけ を 変える。転がり方（速さ・止まりやすさ）・音・よごれは 月で 変えない（めいろの 道が 5〜6月 だけ おそく ならない ように）
   if (c === C.F) return PADDY_TILE === 'flooded' ? GROUND.water : PADDY_TILE === 'soil' ? GROUND.mud : GROUND.grass;
   if (c === C.G || c === C.P || c === C.W || c === C.K || c === C.V || c === C.E || c === C.U || c === C.Y) return GROUND.grass;
   return GROUND.dirt;
@@ -4247,6 +4253,7 @@ function riceFeel(dt, speed) {
 let kotoCtx = null;
 function boingSound(v, hi) {   // やわらかい 生け垣で はね返った：ぽよん（低い 音から 上がって、少し ふるえる）。hi：ばねの わざ（高く のびる びよーん。れんぱつでは 高くならない：いつも 同じ 音程）
   try {
+    if (typeof window !== 'undefined' && window.NSG_SFX_OFF === true) return;   // まちの 版の 🔇（edition-matsuri.js）：保存できない 端末でも 切った 音は 鳴らさない
     if (localStorage.getItem('nsg_bgm') === 'false' || document.hidden) return;
     kotoCtx = kotoCtx || new (window.AudioContext || window.webkitAudioContext)();
     if (kotoCtx.state === 'suspended') kotoCtx.resume();
@@ -4259,6 +4266,7 @@ function boingSound(v, hi) {   // やわらかい 生け垣で はね返った�
 }
 function kotoSound(v, low) {   // 木の小さな「コトン」（音の設定がオフなら鳴らさない）
   try {
+    if (typeof window !== 'undefined' && window.NSG_SFX_OFF === true) return;   // まちの 版の 🔇（edition-matsuri.js）：保存できない 端末でも 切った 音は 鳴らさない
     if (localStorage.getItem('nsg_bgm') === 'false' || document.hidden) return;
     kotoCtx = kotoCtx || new (window.AudioContext || window.webkitAudioContext)();
     if (kotoCtx.state === 'suspended') kotoCtx.resume();
@@ -4291,6 +4299,7 @@ function rumbleTick(v, g) {
       src.connect(rumble.f); rumble.f.connect(rumble.g); rumble.g.connect(ctxA.destination); src.start();
     }
     let off = document.hidden; try { off = off || localStorage.getItem('nsg_bgm') === 'false'; } catch (e) { /* noop */ }
+    if (typeof window !== 'undefined' && window.NSG_SFX_OFF === true) off = true;   // まちの 版の 🔇
     const t = ctxA.currentTime, vol = off || v < 0.3 ? 0 : Math.min(1, (v - 0.3) / 5) * 0.035 * (0.5 + g.snd / 2);
     rumble.g.gain.setTargetAtTime(vol, t, 0.05);
     const wx = WX_ROLL[wxKind()];
@@ -4300,6 +4309,7 @@ function rumbleTick(v, g) {
 // 水に ぽちゃん・線路で ガタン の音（コトンと同じく Web Audio で作る。音の設定がオフなら鳴らさない）
 function sfxCtx() {
   try {
+    if (typeof window !== 'undefined' && window.NSG_SFX_OFF === true) return null;   // まちの 版の 🔇
     if (localStorage.getItem('nsg_bgm') === 'false' || document.hidden) return null;
     kotoCtx = kotoCtx || new (window.AudioContext || window.webkitAudioContext)();
     if (kotoCtx.state === 'suspended') kotoCtx.resume();
@@ -4307,7 +4317,7 @@ function sfxCtx() {
   } catch (e) { return null; }
 }
 {   // 転がる音が 初回から 鳴るように、最初の さわり・キーで 一度だけ 音を 解錠（音の設定オフ・画面が 隠れた ときは sfxCtx が 何もしない）
-  const unlock = () => { document.removeEventListener('pointerdown', unlock, true); document.removeEventListener('keydown', unlock, true); sfxCtx(); };
+  const unlock = () => { if (!sfxCtx()) return; document.removeEventListener('pointerdown', unlock, true); document.removeEventListener('keydown', unlock, true); };   // 音を 切って いる 間は 外さない：🔊 に もどした あとの さわり で 解錠する（iPhone は 指の 操作の 中で しか 音を 始められない）
   document.addEventListener('pointerdown', unlock, true); document.addEventListener('keydown', unlock, true);
 }
 function grainSound() {   // ちりん：金の米つぶを ひろった（高い 2音）

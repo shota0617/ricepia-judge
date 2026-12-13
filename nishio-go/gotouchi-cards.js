@@ -499,6 +499,27 @@
     }
     return [...rows.values()].map(r => ({ place: r.place, total: r.total, got: r.got, done: r.got >= r.total, file: r._p || r._g || r.file }));
   }
+  // まちの 版の めぐり帳（500件の 通し遊び #009）：行き先の 表（<版>-go/spots.json）と 同じ 名所を 同じ 順で 1ます ずつ。
+  // 前は カードの ある 名所 だけ を 数えて いた（岡崎 15・安城 16・碧南 17）ので、行き先の 数（18・27・24）と 合わず、ぜんぶ 着いた あとも「2/15」の まま だった。
+  // 着いた 名所（arrived）か カードを 1枚 でも 取った 名所に 印（on）。カードが まだ 無い 名所も 1ます（total 0・file ''）。カードの 数え方（placeBook・認定の 段）は 変えない
+  // spots：[{ id, name }]／visited(spot) → 着いたか。一覧に 無い 場所の カードが 万一 あっても ますを へらさない（うしろに 足す）
+  function cityBook(cards, got, spots, visited, isPrem) {
+    const by = new Map(placeBook(cards, got, isPrem).map(r => [r.place, r])), seen = new Set(), rows = [];
+    for (const s of Array.isArray(spots) ? spots : []) {
+      if (!s || !s.name || seen.has(s.name)) continue;
+      seen.add(s.name);
+      const r = by.get(s.name) || { place: s.name, total: 0, got: 0, done: false, file: '' };
+      let arrived = false;
+      try { arrived = !!(typeof visited === 'function' && visited(s)); } catch (e) { arrived = false; }
+      rows.push({ place: r.place, total: r.total, got: r.got, done: r.total > 0 && r.done, file: r.file, arrived, on: arrived || r.got > 0 });
+    }
+    for (const r of by.values()) if (!seen.has(r.place)) rows.push({ place: r.place, total: r.total, got: r.got, done: r.done, file: r.file, arrived: false, on: r.got > 0 });
+    return { rows, n: rows.length, onN: rows.filter(r => r.on).length, arrivedN: rows.filter(r => r.arrived).length, noCardN: rows.filter(r => !r.total).length };
+  }
+  // めぐり帳の ますの 下の 字：着いた しるし（🏁）と カードの 数。カードが 無い 名所は「カードは まだ」
+  function cityBookLabel(r) {
+    return (r.arrived ? '🏁 ' : '') + (r.total ? (r.got ? (r.done ? '🏅 ' : '✓ ') : '') + r.got + '/' + r.total + '枚' : 'カードは まだ');
+  }
   /* ===== 駅 ごとの 制覇（純粋関数。店主 2026-12-09「西尾の 駅 ごとの 制覇を 作って。」） ===== */
   // 2千枚を ぜんぶ あつめる 目当ては 遠い。駅の まわり（EKI_M メートル 以内。いちばん 近い 駅 1つ）の カードを ぜんぶ あつめたら、その 駅を「制覇」と する。
   // 小さな 完成が 11回 来る。カードの 置き場・取り方・番号は 変えない（数える だけ）。駅は 西尾市内の 名鉄 西尾線・蒲郡線の 11駅（北から 順）。
@@ -944,7 +965,7 @@
     const scale = d < 1 ? 2.6 - 1.6 * d * d : 1 + 0.22 * Math.exp(-6 * (t - 0.45)) * Math.cos((t - 0.45) * 26);
     return { scale, drop: (1 - d) * (1 - d), flash: Math.max(0, 1 - t / 0.35), ring: t, ring2: Math.max(0, (t - 0.2) / 0.8), rays: t < 0.75 ? 1 - t / 0.75 : 0, alpha: 1 - t };
   }
-  window.nishioGotouchiCards = { placeKey, stayLeft, stayNext, stayBlocks, movedSince, giftIdleDue, GIFT_IDLE, GIFT_READY_CAP, spotClosed, spotXAt, albumGroups, cityTabLabel, cityThemeFirst, cityThemePublic, onePerPlace, cardTapped, TAP_SAME_MS, TAP_SAME_PX, tapPick, TAP_MIN, TAP_PAD, boxesHit, SPOT_GAP, placeBook, riceTopBox, giftPick, GIFT_MOVE, editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, readFaceHTML, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, EKI, EKI_ALL, EKI_M, ekiOf, ekiView, ekiCrossed, ekiCertView, touchBox, markBox, touching, TOUCH_STEP, spreadPiles, SPREAD_NEAR, SPREAD_FAR, SPREAD_START, SPREAD_W, SPREAD_H, NISHIO_START, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
+  window.nishioGotouchiCards = { placeKey, stayLeft, stayNext, stayBlocks, movedSince, giftIdleDue, GIFT_IDLE, GIFT_READY_CAP, spotClosed, spotXAt, albumGroups, cityTabLabel, cityThemeFirst, cityThemePublic, onePerPlace, cardTapped, TAP_SAME_MS, TAP_SAME_PX, tapPick, TAP_MIN, TAP_PAD, boxesHit, SPOT_GAP, placeBook, cityBook, cityBookLabel, riceTopBox, giftPick, GIFT_MOVE, editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, readFaceHTML, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, EKI, EKI_ALL, EKI_M, ekiOf, ekiView, ekiCrossed, ekiCertView, touchBox, markBox, touching, TOUCH_STEP, spreadPiles, SPREAD_NEAR, SPREAD_FAR, SPREAD_START, SPREAD_W, SPREAD_H, NISHIO_START, certOf, certCrossed, certView, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
 
   /* ===== 記録（この端末だけ） ===== */
   const KEY = ED.key;
@@ -1655,6 +1676,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
 #gcDex .gd-themes .gd-btn{flex:none;padding:5px 10px;font-size:.78rem;min-height:36px;border-width:1px;white-space:nowrap}
 #gcDex .gd-empty{grid-column:1/-1;text-align:center;color:#6a6250;font-size:.9rem;line-height:1.8;padding:28px 8px}
 #gcDex .gd-note{grid-column:1/-1;font-size:.78rem;line-height:1.5;color:#5a5340;padding:0 2px}
+#gcDex .gd-nocard{cursor:default}
 #gcDex .gd-grp{position:relative}
 #gcDex .gd-grp .gc-card{box-shadow:3px 3px 0 #c9bf9c,6px 6px 0 #ddd5ba}
 #gcDex .gd-x{position:absolute;right:0;top:0;z-index:2;min-width:30px;box-sizing:border-box;padding:3px 7px;border-radius:999px;background:#c8321e;color:#fff;font-weight:800;font-size:.8rem;line-height:1.2;text-align:center;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4)}
@@ -2102,8 +2124,11 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
     const v = albumView(cards || [], [...gotSet], { tab: dexTab, theme: dexTab === 'eki' ? '' : dexTheme, limit: dexLimit, ekiOn: !!(ev && ev.n), eki: dexEki });
     dexTab = v.tab; dexTheme = v.theme;
     // 数え方：名所（場所の 数）を 先に。棒も 名所の 割合（2千枚の 中の 数枚 では 棒が 動かない）。名所が 無ければ これまでどおり
-    dex.querySelector('.gd-cnt').textContent = cards ? (v.placeN ? `名所 ${v.placeGot} / ${v.placeN}か所　` : '') + `あつめた ${v.gotN} / ${v.total}枚` + (certOf(v.placeGot).step ? `　🏅${certOf(v.placeGot).step}か所 認定` : '') : 'カードを 読みこみ中…';
-    const part = v.placeN ? v.placeGot / v.placeN : v.total ? v.gotN / v.total : 0;
+    // まちの 版：めぐり帳と 上の「名所 ○/○か所」は 行き先の 表と 同じ 名所の 数（着いた か カードを 取った 名所）。名所の 表が まだ 来て いない ときは これまでどおり
+    const G0 = ED.id && typeof window !== 'undefined' ? window.nishioGo : null;
+    const cb = G0 && cards && Array.isArray(G0.spots) && G0.spots.length ? cityBook(cards, [...gotSet], G0.spots, s => !!(G0.state && G0.state.visits && G0.state.visits[s.id]), premiumOf) : null;
+    dex.querySelector('.gd-cnt').textContent = cards ? (cb ? `名所 ${cb.onN} / ${cb.n}か所　` : v.placeN ? `名所 ${v.placeGot} / ${v.placeN}か所　` : '') + `あつめた ${v.gotN} / ${v.total}枚` + (certOf(v.placeGot).step ? `　🏅${certOf(v.placeGot).step}か所 認定` : '') : 'カードを 読みこみ中…';
+    const part = cb ? cb.onN / cb.n : v.placeN ? v.placeGot / v.placeN : v.total ? v.gotN / v.total : 0;
     dex.querySelector('.gd-bar i').style.width = Math.max(v.gotN ? 2 : 0, part * 100) + '%';
     for (const t of dex.querySelectorAll('.gd-tab')) {
       const on = t.dataset.tab === v.tab;
@@ -2113,6 +2138,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
       if (t.dataset.tab === 'meisho' || t.dataset.tab === 'book') t.hidden = !v.meishoN;
     }
     if (ED.id) for (const t of dex.querySelectorAll('.gd-tab')) { const lab = cityTabLabel(t.dataset.tab, v, ev); if (lab) t.textContent = lab; }   // まちの 版：数える もの が ちがう 切りかえ には 単位を 書く
+    if (cb) for (const t of dex.querySelectorAll('.gd-tab')) if (t.dataset.tab === 'book') t.textContent = `めぐり帳 ${cb.onN}/${cb.n}`;
     const c = detailFile ? (cards || []).find(x => x.file === detailFile) : null;
     const todayEl = dex.querySelector('.gd-today'), tv = todayNow();
     todayEl.hidden = !tv.n || !!c || v.tab === 'book' || v.tab === 'eki';   // めぐり帳 では ますを 広く 見せる（小さい 画面で ますが かくれない ように）
@@ -2137,6 +2163,16 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
         + v.themes.map(t => `<button type="button" class="gd-btn${v.theme === t.key ? ' on' : ''}" data-theme="${esc(t.key)}" aria-pressed="${v.theme === t.key ? 'true' : 'false'}">${esc(t.label)} ${t.got}/${t.total}</button>`).join('');
       if (v.tab === 'book') {   // 名所めぐり帳：名所 ごと に 1ます。押すと その 名所の 顔の カードが ひらく
         const byFile = new Map((cards || []).map(x => [x.file, x]));
+        if (cb) {   // まちの 版：行き先の 表と 同じ 名所を 同じ 順で。カードが まだ 無い 名所は 押せない ます（名前と 着いた しるし だけ）
+          grid.innerHTML = `<div class="gd-note">行き先の 表と 同じ ${cb.n}か所。着くと 🏁、カードを 取ると ✓ が つきます${cb.noCardN ? '（カードが まだ 無い 名所が ' + cb.noCardN + 'か所）' : ''}</div>`
+            + cb.rows.map(r => {
+              const fc = r.file ? byFile.get(r.file) : null, cls = `gd-cell gd-place${r.on ? ' on' : ''}${r.done ? ' done' : ''}`, lab = `<div class="gc-no">${esc(r.place)}<br>${esc(cityBookLabel(r))}</div>`;
+              return fc ? `<button type="button" class="${cls}" data-file="${esc(r.file)}">${cardFrontHTML(fc, !r.got)}${lab}</button>`
+                : `<div class="${cls} gd-nocard"><div class="gd-ekino" aria-hidden="true">${r.arrived ? '🏁' : '📍'}</div>${lab}</div>`;
+            }).join('');
+          if (toTop) grid.scrollTop = 0;
+          return;
+        }
         grid.innerHTML = placeBook(cards || [], [...gotSet], premiumOf).map(r => {
           const fc = byFile.get(r.file);
           return `<button type="button" class="gd-cell gd-place${r.got ? ' on' : ''}${r.done ? ' done' : ''}" data-file="${esc(r.file)}">${fc ? cardFrontHTML(fc, !r.got) : ''}<div class="gc-no">${r.got ? (r.done ? '🏅 ' : '✓ ') : ''}${esc(r.place)}<br>${r.got}/${r.total}枚</div></button>`;

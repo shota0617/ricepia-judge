@@ -119,6 +119,8 @@ afterLoad(() => fetch('nishio-go/landmarks.json').then(r => (r.ok ? r.json() : n
 let towns = [], townsLoad = null, townsRetry = 0;
 function loadTowns() {
   if (towns.length || townsLoad || Date.now() < townsRetry) return;
+
+  if (typeof cityEd === 'function' && cityEd()) return;
   const use = l => {
     towns = (l || []).filter(x => x[4] === 'tw' && x[2]).map(x => { const ll = wToLL(x[0], x[1]), q = toTile(ll.lat, ll.lng), c = (G.placeAt || G.cityAt)(ll.lat, ll.lng); return [q.x, q.y, String(x[2]), c ? c.name : '']; });
     dirty = true;

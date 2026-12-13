@@ -68,3 +68,13 @@ body.px.lm-open .toast { transition-property:opacity,transform }
   header.bar:has(#lmToggle) .pts b { font-size:14px }
   header.bar:has(#lmToggle) .brand .tx { font-size:12px }
 }
+
+/* 迷路の目標だけを帯に表示。以前の絵の回転はファイルから開ける。 */
+header.bar #lmToggle[hidden], body.lm-open #pathQuest { display:none }
+#pathQuest {
+  flex:none; display:grid; place-items:center; gap:2px; padding:3px 5px;
+  min-width:68px; border-radius:8px; color:#fff; background:#122d40;
+  border:1px solid #ffe899; font:bold 12px/1.4 system-ui,sans-serif;
+  font-variant-numeric:tabular-nums; white-space:nowrap;
+}
+#pathQuest small { color:#ffe38c; font-size:11px }

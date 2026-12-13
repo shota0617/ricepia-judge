@@ -5764,6 +5764,11 @@ function frame(now) {
     if (mazeOn() && howtoEl.hidden) window.nsgAdventure?.step(rp.x, rp.y, MZ_K, mzRt.path, floatText);
   if (!mazeOn() && mzCache.sx >= 0) mzCacheReset();
   }
+  if (window.nsgMazePuzzle) {
+    if (mazeOn() && !rec && howtoEl.hidden && rp.x !== null && !mapCovered(true)) {
+      window.nsgMazePuzzle.tick(Math.floor(rp.x/MZ_K), Math.floor(rp.y/MZ_K), mzRt.path, mzPuzzleMap, now);
+    } else window.nsgMazePuzzle.pause();
+  }
   if (!mazeOn() && mzPiece.sx >= 0) mzPieceReset();
   if (!mazeOn() && mzView.sx >= 0) mzViewReset();
   if (!mazeOn() && mzCache.sx >= 0) mzCacheReset();
@@ -6145,6 +6150,7 @@ function frame(now) {
 
 
 
+  if (mazeOn() && !rec) window.nsgMazePuzzle?.draw(ctx, ox, oy, T, MZ_K, mzOn, dpr);
   if (mazeOn()) drawRiceSay(w, cy, T, now, dpr);
   floatDrawn.length = 0;
   const floatHold = !!(mzBanner.t0 || mzNextOn());
@@ -7702,15 +7708,34 @@ function mzOpen(cx, cy, dx, dy) {
 const mzGate = new Map(), MZ_GATE_NEAR = 3, MZ_GATE_MAX = 3;
 mzGate.v = 0;
 function mzGateKey(cx, cy, dx, dy) { return dx + dy < 0 ? mzGateKey(cx + dx, cy + dy, -dx, -dy) : cx + ',' + cy + (dx ? 'r' : 'd'); }
+function mzGateRoad(x, y, dx, dy) {
+  if (mzType(x, y) !== 1 || mzType(x + dx, y + dy) !== 1) return false;
+  const lx = dx + dy < 0 ? x + dx : x, ly = dx + dy < 0 ? y + dy : y;
+  return mzLinkRaw(mzCell(lx, ly), mzCell(lx + Math.abs(dx), ly + Math.abs(dy)), lx, ly, Math.abs(dx), Math.abs(dy));
+}
+
+const mzPuzzleMap = {
+  open: mzOpen,
+  valid(x, y) {
+    if (mzType(x, y) !== 1) return false;
+    const p = toLatLng((x + .5) * MZ_K, (y + .5) * MZ_K);
+    return G.inPlay(p.lat, p.lng);
+  },
+  unlock(x, y, dx, dy) {
+    if (Math.abs(dx) + Math.abs(dy) !== 1 || mzOpen(x,y,dx,dy) ||
+        !this.valid(x,y) || !this.valid(x+dx,y+dy) || !mzGateRoad(x,y,dx,dy)) return false;
+    mzGate.set(mzGateKey(x,y,dx,dy), performance.now());
+    while (mzGate.size > 24) mzGate.delete(mzGate.keys().next().value);
+    mzGate.v++;
+    mzRt.key = '';
+    return true;
+  }
+};
 function mzGateTry(a, b, gc, gr, inReach, L) {
   const man = Math.abs(a - gc) + Math.abs(b - gr);
   if (Math.max(Math.abs(a - gc), Math.abs(b - gr)) > MZ_GATE_NEAR || L - 1 < man * 4 + 8) return false;
   const R = MZ_GATE_NEAR + 2, x0 = gc - R, y0 = gr - R, W = 2 * R + 1, N = W * W;
-  const road = (x, y, dx, dy) => {
-    if (mzType(x, y) !== 1 || mzType(x + dx, y + dy) !== 1) return false;
-    const lx = dx + dy < 0 ? x + dx : x, ly = dx + dy < 0 ? y + dy : y;
-    return mzLinkRaw(mzCell(lx, ly), mzCell(lx + Math.abs(dx), ly + Math.abs(dy)), lx, ly, Math.abs(dx), Math.abs(dy));
-  };
+  const road = mzGateRoad;
 
 
   const s0 = (b - y0) * W + a - x0, G1 = MZ_GATE_MAX + 1;
@@ -11916,6 +11941,13 @@ cv.addEventListener('click', e => {
   if (swipeEats(e)) return;
 
   const r = cv.getBoundingClientRect(), dpr = cv.width / r.width;
+  if (mazeOn() && window.nsgMazePuzzle && howtoEl.hidden) {
+    const piece = window.nsgMazePuzzle.hit((e.clientX-r.left)*dpr, (e.clientY-r.top)*dpr);
+    if (piece) {
+      tapWalk(piece[0]*MZ_K+1, piece[1]*MZ_K+1);
+      return;
+    }
+  }
   if (mazeOn() && !worldMode && demoTapWalk(e.clientX, e.clientY)) { if (CITY_EDS.has(window.NSG_EDITION && window.NSG_EDITION.id) && !$('pxInfo').hidden && pxInfoReadOnly()) $('pxInfo').click(); return; }
   if (mazeOn() && !worldMode) {
     const px = (e.clientX - r.left) * dpr, py = (e.clientY - r.top) * dpr, now = performance.now(), inR = q => q && px >= q[0] && px <= q[2] && py >= q[1] && py <= q[3];

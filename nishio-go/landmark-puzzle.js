@@ -43,6 +43,7 @@
   const toggle = document.createElement('button');
   toggle.type = 'button';
   toggle.id = 'lmToggle';
+  toggle.hidden = true;
   toggle.setAttribute('aria-expanded','false');
   toggle.setAttribute('aria-controls','lmPuzzle');
   toggle.innerHTML = '<span>名所パズル</span><small></small>';
@@ -172,6 +173,7 @@
   find('#lmNext').onclick = () => change(1);
   toggle.onclick = () => {
     panel.hidden = !panel.hidden;
+    toggle.hidden = panel.hidden;
     document.body.classList.toggle('lm-open',!panel.hidden);
     window.dispatchEvent(new Event('landmark-layout'));
     toggle.setAttribute('aria-expanded',String(!panel.hidden));

@@ -16,7 +16,15 @@ async function check(browser,city) {
       path:(process.env.LEAFLET_DIR || 'node_modules/leaflet/dist')+'/'+u.pathname.split('/dist/')[1]});
     return r.abort();
   });
-  const tap = s=>p.locator(s).tap();
+  const tap = async s=>{
+    if (s==='#lmToggle' && await p.locator(s).isHidden()) {
+      await p.waitForFunction(()=>!!window.nishioGotouchiCards?.open);
+      await p.evaluate(()=>nishioGotouchiCards.open());
+      await p.locator('[data-trip="file"]:visible').first().tap();
+      return p.locator('[data-rotate-landmark]:visible').tap();
+    }
+    return p.locator(s).tap();
+  };
   const ready = ()=>p.waitForFunction(()=>window.nishioPixel?.maze.routePath()?.length>1);
   const shot = name=>process.env.SHOTS && p.screenshot({path:process.env.SHOTS+'/'+city+'-'+name+'.png'});
   try {

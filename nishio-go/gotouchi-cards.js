@@ -1007,6 +1007,8 @@
   window.nishioGotouchiCards = { placeKey, stayLeft, stayNext, stayBlocks, movedSince, giftIdleDue, GIFT_IDLE, GIFT_READY_CAP, spotClosed, spotXAt, albumGroups, cityTabLabel, cityThemeFirst, cityThemePublic, onePerPlace, cardTapped, TAP_SAME_MS, TAP_SAME_PX, tapPick, TAP_MIN, TAP_PAD, boxesHit, SPOT_GAP, placeBook, cityBook, cityBookLabel, riceTopBox, giftPick, GIFT_MOVE, editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, readFaceHTML, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, EKI, EKI_ALL, EKI_M, ekiOf, ekiView, ekiCrossed, ekiCertView, touchBox, markBox, touching, TOUCH_STEP, spreadPiles, SPREAD_NEAR, SPREAD_FAR, SPREAD_START, SPREAD_W, SPREAD_H, NISHIO_START, certOf, certCrossed, certView, walkPick, walkStep, certStepsFor, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
 
   /* ===== 記録（この端末だけ） ===== */
+  // 迷路では小さな地図の印・音・浮き文字だけ。大きな札で道やタップをふさがない。
+  const onMaze = () => !!window.nishioPixel?.maze?.on?.();
   const KEY = ED.key;
   function cardStorage() {
     try { return window.localStorage || localStorage; } catch (_) { return null; }
@@ -1286,7 +1288,7 @@
       if (departure && (gotSet.has(departure.card.file) ||
           Math.hypot(roll.x - departure.x, roll.y - departure.y) > 5)) departure = null;
       const waiting = pop && pop.classList.contains('on');
-      const big = giftQuiet() || waiting ? null : departure ? departure.card : M && M.nearestPin && M.photoPx ? M.nearestPin(cards, roll.x, roll.y) : null;
+      const big = onMaze() || giftQuiet() || waiting ? null : departure ? departure.card : M && M.nearestPin && M.photoPx ? M.nearestPin(cards, roll.x, roll.y) : null;
       const c = big && !gotSet.has(big.file) ? cards.find(x => x.file === big.file) : null;
       spotBox = null;
       // まちの 版：いま 1枚 もらった 場所の カード・取った 札が 出て いる 間（大きな カードと 札の 2枚が 同時に 出て いた）・✕ で とじた あと は 出さない
@@ -1499,8 +1501,27 @@
       pop.style.cssText = `left:${place.left}px;top:${place.top}px;width:${place.fanW}px;height:${place.h}px;--w:${place.w}px;--k:${(place.w / 132).toFixed(3)};--tx:${to[0]}px;--ty:${to[1]}px;--ms:${SHOW_MS}ms`;
       return tab;
     }
+    // 帽子やお米に重ならず、直前の通知を置き換える。操作と読み上げのフォーカスは奪わない。
+    let earnedNote, earnedTimer;
+    function announceCard(message) {
+      const view = document.getElementById('pxView');
+      if (!view) return;
+      if (!earnedNote) {
+        earnedNote = document.createElement('div');
+        earnedNote.id = 'gcEarned';
+        earnedNote.setAttribute('role', 'status');
+        view.appendChild(earnedNote);
+      }
+      earnedNote.hidden = false;
+      earnedNote.textContent = message;
+      clearTimeout(earnedTimer);
+      earnedTimer = setTimeout(() => { earnedNote.hidden = true; }, 2400);
+    }
     function popCards(P, list0) {
       try {
+        getSound(list0.length);
+        try { if (!calm && !muted() && navigator.vibrate) navigator.vibrate(30); } catch (e) { /* ふるえなくて よい */ }
+        if (onMaze()) return;
         // つづけて 取った とき（前の カードが まだ 出て いる 間）は、前の カードも のこして ならべる（新しい のが 上。3枚 まで）
         const nowT = performance.now(), fresh = new Set(list0.map(c => c.file));
         const list = [...list0, ...(nowT - popAt < SHOW_MS ? popList.filter(c => !fresh.has(c.file)) : [])].slice(0, SHOW_MAX);
@@ -1516,8 +1537,6 @@
         popTimer = setTimeout(() => { pop.classList.remove('on'); pop.innerHTML = ''; }, SHOW_MS + POP_OUT);
         clearTimeout(landTimer); landN = (nowT - landAt < SHOW_MS + POP_OUT ? landN : 0) + list0.length; landAt = nowT;
         landTimer = setTimeout(() => { popLand(tab, landN); landN = 0; }, SHOW_MS + POP_OUT);   // 着いた しゅんかん（つづけて 取った 分は まとめて）
-        getSound(list0.length);
-        try { if (!calm && !muted() && navigator.vibrate) navigator.vibrate(30); } catch (e) { /* ふるえなくて よい */ }
       } catch (e) { /* 出せなくても 取る ことは 止めない */ }
     }
     window.nishioGotouchiCards.pop = () => (pop && pop.classList.contains('on') ? pop.getBoundingClientRect() : null);
@@ -1648,7 +1667,11 @@
       // きょうの 3枚に 入って いた ときは、何枚めかを 知らせる（流れは 止めない 浮き文字 だけ）
       const tv = today && hits.some(([, c]) => today.files.includes(c.file)) ? todayNow() : null;
       const text = gift && premiumOf(hits[0][1]) ? '🎁 リッチカード GET！' : tv && tv.n ? (tv.done ? '🎉 きょうの ' + tv.n + '枚 そろった！' : '⭐ きょうの カード ' + tv.gotN + '/' + tv.n) : (gift ? (premiumOf(hits[0][1]) ? '🎁 リッチカード GET！' : '🎁 はじめての カード GET！') : placeGotNow() > n0 ? '📍 名所 ' + placeGotNow() + 'か所め！' : hits.length > 1 ? '🎴 +' + hits.length : '🎴 カード GET！');
-      if (typeof P.floatText === 'function') { try { P.floatText(walking ? '🎴 歩いたごほうび' : text); } catch (e) { /* noop */ } }
+      const leadCard = hits[0][1];
+      const label = shortName(leadCard.disp || leadCard.name, 10);
+      const earned = hits.length === 1 ? label + '　' + gotSet.size + '枚目' : label + ' ほか' + (hits.length - 1) + '枚';
+      if (onMaze()) announceCard('🎴 ' + earned);
+      else if (typeof P.floatText === 'function') { try { P.floatText(walking ? '🎴 歩いたごほうび' : text); } catch (e) { /* noop */ } }
       if (tv && tv.n && window.nsgTrack) { try { window.nsgTrack('gotouchi_today', { n: tv.gotN, of: tv.n, done: tv.done ? 1 : 0 }); } catch (e) { /* noop */ } }
       if (tv && tv.done && today && !today.shown) { today.shown = true; saveState(); setTimeout(doneShow, DONE_DELAY); }   // きょうの おさんぽ おわり：その日 1回 だけ
       if (window.nsgTrack) { try { window.nsgTrack('gotouchi_get', { n: hits.length, total: gotSet.size, meisho: hits.filter(([, c]) => c.meisho).length, place: placeOfHits(hits.map(([, c]) => c)) }); } catch (e) { /* noop */ } }
@@ -1664,11 +1687,12 @@
     let spotTap = null, popTap = null;
     if (ED.id) document.addEventListener('click', e => {
       const st = spotTap, pt = popTap; spotTap = null; popTap = null;
+      if (onMaze()) return;
       if (e.target !== base || (window.nishioPixel && window.nishioPixel.worldMode)) return;   // せかいちずの 間は 止めない
       if (cardTapped(pt, e.clientX, e.clientY, performance.now())) { e.stopPropagation(); if (pop && pop.classList.contains('on')) popShut(); }
       else if (cardTapped(st, e.clientX, e.clientY, performance.now())) e.stopPropagation();
     }, true);
-    if (ED.id) document.addEventListener('pointercancel', () => { spotTap = null; popTap = null; }, { capture: true, passive: true });
+    document.addEventListener('pointercancel', () => { spotTap = null; popTap = null; tapAt = null; }, { capture: true, passive: true });
     // 窓が 開いて いるか（uiOpen）の おぼえ を、押した・キーを 打った ときに 捨てる
     if (ED.id) for (const t of ['pointerdown', 'click', 'keydown']) document.addEventListener(t, () => { uiAt = -1e9; }, { capture: true, passive: true });
     // 地図に さわった だけ でも わたす（運営者 2026-12-08「スタートすぐにカードがゲットできるように」）：
@@ -1691,7 +1715,7 @@
     window.nsgCardCover = (x, y) => !tapAllowed(true, false, doneRect(), x, y);
     document.addEventListener('pointerdown', e => {
       if (e.isPrimary === false || (e.pointerType === 'mouse' && e.button !== 0)) return;   // 2本め の 指・右クリック は 数えない
-      spotTap = null; popTap = null;   // 前の タップの しるしは のこさない
+      spotTap = null; popTap = null; tapAt = null;   // 前の タップの しるしは のこさない
       const r = base.getBoundingClientRect(), t = e.target;
       if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;   // 地図の 外
       if (t && t.closest && t.closest('button,a,select,input,label,header,nav,[role="dialog"]')) return;   // ボタン・帯・札は 数えない
@@ -1723,6 +1747,10 @@
       try {
         const P = window.nishioPixel;
         if (!P || !P.tileToClient || !P.toTile || document.hidden) { walk = null; return; }
+        if (onMaze()) {
+          if (pop && pop.classList.contains('on')) popShut();
+          if (doneEl && !doneEl.hidden) doneHide();
+        }
         const r = base.getBoundingClientRect();
         if (!r.width || !r.height) return;
         if (cv.width !== base.width || cv.height !== base.height) { cv.width = base.width; cv.height = base.height; }
@@ -1770,7 +1798,7 @@
         if (ED.id && stay.size) { const bl = new Map(near.map(m => [m[1].file, blocked(m[1]) ? 1 : 0])); near.sort((x, y) => bl.get(x[1].file) - bl.get(y[1].file) || x[0] - y[0]); }
         ctx.imageSmoothingEnabled = false;
         // きょうの 3枚は 枚数の 上限に 数えず、ほかの 印の 上に、少し 大きく 金の ふちで 描く
-        const marks = near.filter(m => !m[2]).slice(0, MARK_MAX).concat(near.filter(m => m[2]));
+        const marks = near.filter(m => !m[2]).slice(0, onMaze() ? 3 : MARK_MAX).concat(near.filter(m => m[2]));
         let touchHit = '';
         const tb = [];   // この こまで 画面に 出した 印の 四角（タップで 取る 用）
         for (const [, c, star] of marks) {
@@ -1840,6 +1868,7 @@
 #gcDone .gn-close{background:#fff;color:#0d2b5c;border:2px solid #0d2b5c}
 @media (max-height:600px){#gcDone{padding:6px 10px 8px}#gcDone b{font-size:.95rem}#gcDone .gn-sub{display:none}#gcDone .gn-row{margin:4px 0 6px;gap:6px}#gcDone .gn-c{flex:0 0 44px;max-width:44px}#gcDone .gn-c span{display:none}}
 @media (max-height:440px){#gcDone{top:calc(env(safe-area-inset-top,0px) + 56px);padding:5px 8px;width:min(97vw,640px);display:flex;align-items:center;gap:8px}#gcDone .gn-head{order:2;flex:1 1 auto;min-width:0}#gcDone b{font-size:.84rem;white-space:nowrap}#gcDone .gn-sub{display:none}#gcDone .gn-row{order:1;margin:0;gap:4px;flex:0 0 auto}#gcDone .gn-c{flex:0 0 36px;max-width:36px}#gcDone .gn-c span{display:none}#gcDone .gn-btns{order:3;flex:0 0 auto;gap:6px}#gcDone .gn-btns>*{flex:0 0 auto;min-height:40px;padding:0 12px;font-size:.8rem}}
+#gcEarned{position:absolute;z-index:4;top:61px;left:50%;transform:translateX(-50%);padding:4px 10px;max-width:85%;box-sizing:border-box;background:#142e46;color:#ffe282;border:1px solid #ffe282;border-radius:16px;font:bold 13px/1.3 system-ui,sans-serif;pointer-events:none;white-space:normal;overflow-wrap:anywhere;text-align:center}
 #gcDex{position:fixed;inset:0;z-index:2000;background:rgba(8,16,40,.55);display:flex;align-items:flex-end;justify-content:center}
 #gcDex .gd-go{display:flex;gap:8px;justify-content:center;padding:6px 12px 0}#gcDex .gd-go .gd-goto{flex:1;min-height:40px;font-size:13px}
 #gcDex[hidden]{display:none}
@@ -1890,6 +1919,13 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
 #gcDex .gd-tcard small{display:block;font-size:.66rem;color:#6a6250}
 #gcDex .gd-cell .gc-no{font-size:.68rem;color:#6a6250;margin-top:3px;text-align:center}
 #gcDex .gd-detail{overflow:auto;padding:10px 16px 18px;display:flex;flex-direction:column;align-items:center;gap:10px}
+#gcDex .gd-talk{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;width:100%;max-width:390px;padding:9px 12px;border:1px solid #dcc690;border-left:5px solid #e6af23;border-radius:10px;color:#142e4e;background:#fffbec;box-sizing:border-box}
+#gcDex .gd-talk div{flex:1 1 150px}
+#gcDex .gd-talk b{font-size:12px;color:#74501b}
+#gcDex .gd-talk p{font-size:15px;line-height:1.45;margin:2px 0 0}
+#gcDex .gd-talk button.gd-ask{min-height:44px;padding:6px 10px;color:#fff;background:#173b54;border-color:#173b54}
+#gcDex .gd-talk span{flex:1 0 100%;min-width:0;overflow-wrap:anywhere;white-space:pre-line;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
+@media(max-height:550px){#gcDex .gd-detail .gd-actions{position:static}}
 #gcDex .gd-detail[hidden]{display:none}
 #gcDex .gd-credit{flex:1 0 100%;margin:0;font-size:.68rem;line-height:1.5;color:#5a5340;text-align:center;overflow-wrap:anywhere;max-width:100%}
 #gcDex .gd-credit a{color:#1d5fb8}
@@ -2245,6 +2281,57 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
   // アルバム詳細で裏を見ているときだけ、カードの下に出す「読む面」（2026-12-10 第2周）。
   // カード裏の様式は変えず、既にある文（みどころ＝desc優先・無ければcaption、まめちしき＝subject）を
   // 読める大きさ（15px）でそのまま置く。新規の文は作らない。表向き・未収集では出さない。
+  // 位置情報や記録を入れず、カードに描かれた景色から話し始められる一言にする。
+  function townQuestion(c) {
+    const title = c.name || c.full || c.disp;
+    if (c.aerial) return '上から見てもわかる、いつもの目印はどこ？';
+    if (/八丁味噌|八丁みそ|カクキュー/.test(title)) return '家で八丁味噌を使うなら、何を作る？';
+    if (/かわら美術館/.test(title)) return '高浜を歩いていて、目に留まった屋根はある？';
+    if (/デンパーク/.test(title)) return 'デンパークで、友だちを最初に案内したいのはどこ？';
+    if (/竹島水族館|碧南海浜水族館/.test(title)) return 'この水族館で、また会いたい生き物はどれ？';
+    if (/竹島・八百富神社/.test(title)) return '竹島へ渡るとき、どんな景色が心に残った？';
+    if (/九重味淋/.test(title)) return 'みりんの香りで思い出す、わが家の料理は何？';
+    if (/筆柿の里/.test(title)) return '幸田の筆柿、誰に食べてもらいたい？';
+    if (/茶畑|茶園/.test(title)) return 'お茶畑の景色を見せるなら、どの季節がいい？';
+    if (/花火/.test(title)) return '花火を見るなら、どこがおすすめ？';
+    if (/祭|まつり/.test(title)) return 'このお祭りで、いちばん楽しみなのは何？';
+    if (/公園|緑地/.test(title)) return 'この公園で、ひと休みするならどこが好き？';
+    if (/川|橋/.test(title) && c.theme === 'machi') return 'この景色、朝と夕方ならどっちを見せたい？';
+    return ({
+      station: 'この駅から、どこへ出かけた？',
+      castle: 'お城を写真に撮るなら、どこからがおすすめ？',
+      matcha: '抹茶と一緒に、どんなおやつを食べたい？',
+      sea: '海を眺めるなら、何時ごろが好き？',
+      jinja: 'この場所に行くなら、どの季節が好き？',
+      shop: '初めて来た人に、何をすすめたい？',
+      food: '地元の味をひとつ紹介するなら、何を選ぶ？'
+    })[c.theme] || ED.city + 'で、友だちと歩きたい道はどこ？';
+  }
+  function townTalk(c) {
+    const label = window.navigator?.share ? '友だちに聞く' : '質問をコピー';
+    return `<div class="gd-talk"><div><b>${esc(ED.city)}の話をしよう</b><p>${esc(townQuestion(c))}</p></div>
+      <button type="button" class="gd-btn gd-ask">${label}</button><span role="status" hidden></span></div>`;
+  }
+  async function shareQuestion(b) {
+    const c = cards?.find(x => x.file === detailFile);
+    if (!c || !gotSet.has(c.file) || b.disabled) return;
+    const msg = ED.app + 'で「' + (c.disp || c.name) + '」を見つけたよ。\n' + townQuestion(c);
+    const status = b.nextElementSibling;
+    b.disabled = true;
+    try {
+      if (navigator.share) await navigator.share({ title: ED.app, text: msg, url: ED.url });
+      else {
+        await navigator.clipboard.writeText(msg + '\n' + ED.url);
+        status.textContent = 'コピーしました';
+        status.hidden = false;
+      }
+    } catch (error) {
+      if (error?.name !== 'AbortError') {
+        status.textContent = '長押しでコピーできます。\n' + msg + '\n' + ED.url;
+        status.hidden = false;
+      }
+    } finally { b.disabled = false; }
+  }
   function readFaceHTML(c) {
     const midokoro = c.desc || c.caption || '';
     const mame = c.subject || '';
@@ -2287,6 +2374,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
       const b = e.target.closest('button');
       if (e.target === dex || (b && b.classList.contains('gd-close'))) { closeDex(); return; }
       if (!b) return;
+      if (b.classList.contains('gd-ask')) { shareQuestion(b); return; }
       if (b.dataset.tab || b.dataset.theme != null || b.dataset.eki != null) { dexPlace = ''; dexBack = null; }
       if (b.dataset.place != null) {   // 場所の ますを ひらく／もどる：もどった ときは、ひらく 前の 所（見て いた 数・スクロール・ます）へ
         const g = dex.querySelector('.gd-grid'), foc = el => { if (el && el.focus) { try { el.focus({ preventScroll: true }); } catch (e2) { /* noop */ } } };
@@ -2361,9 +2449,9 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
       const rich = has && (c.placed || premiumOf(c));
       if (window.nsgAdventure) det.dataset.rank = has ? window.nsgAdventure.rank(c.file) : '';
       det.innerHTML = `<button type="button" class="gd-face gd-flip${rich ? ' gd-rich-face' : ''}"${has ? (detailBack ? ' aria-label="カードの 表を 見る"' : ' aria-label="カードを 裏がえす"') : ' disabled aria-label="まだ あつめて いない カード"'}>${rich ? richDetailHTML(c, detailBack) : has ? (detailBack ? cardBackHTML(c) : cardFrontHTML(c, false)) : cardFrontHTML(c, true)}</button>
+        ${has ? townTalk(c) : ''}
         <div class="gd-actions">${has && window.nsgAdventure ? window.nsgAdventure.badge(c) : ''}<button type="button" class="gd-btn gd-back">← もどる</button>
         ${has ? '<button type="button" class="gd-btn gd-flip">' + (detailBack ? '表を 見る' : '裏を 見る') + '</button>' : ''}
-        ${has && window.nsgCardPuzzle ? `<button type="button" class="gd-btn" data-puzzle="${esc(c.file)}">絵パズル</button>` : ''}
         ${has ? creditHTML(c) : ''}${rich && detailBack ? richCreditHTML(c) : ''}</div>
         ${has && detailBack ? readFaceHTML(c) : ''}`;
     } else {
@@ -2448,6 +2536,10 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
     const v = certNext || todayDoneView(todayNow(), DONE_URL);
     certNext = null;
     if (!v) return false;
+    if (onMaze()) {
+      window.nishioPixel.floatText?.(v.title);
+      return true;
+    }
     if (!doneEl) {
       doneEl = document.createElement('div'); doneEl.id = 'gcDone'; doneEl.setAttribute('aria-live', 'polite'); doneEl.hidden = true;
       doneEl.addEventListener('click', e => {

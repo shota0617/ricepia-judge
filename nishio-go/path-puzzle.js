@@ -176,7 +176,7 @@
 
   const city=window.nsgAdventure?.state().city;
   const header=document.querySelector('header.bar');
-  if (!header || !['nishio','okazaki','anjo','hekinan'].includes(city)) return;
+  if (!header || !city) return;
   const key='nsg_path_puzzle_v1:'+city;
   const info=document.createElement('button');
   info.type='button';

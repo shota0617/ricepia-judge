@@ -533,7 +533,6 @@ function popupHtml(s) {
     ${s.shop ? shopInfoHtml(s) : ''}
     ${s.shop ? `<p class="shop-links">${s.url ? `<a class="btn mini" href="${esc(s.url)}" target="_blank" rel="noopener">お店のサイト</a>` : ''}
       <a class="btn mini" href="https://www.google.com/maps/dir/?api=1&amp;destination=${s.lat},${s.lng}" target="_blank" rel="noopener">道案内（Googleマップ）</a></p>` : ''}
-    ${jumpHere(s) ? '<button type="button" class="btn mini" data-jump-open>🎮 ミニゲーム「にしおジャンプ」</button>' : ''}
     ${canSearch(s) ? `<button type="button" class="btn mini" data-search="${esc(s.id)}">🔍 しらべる（${esc(S.heard[s.id].by)}の手がかり）</button>` : ''}
     ${movieBtn(s, false)}
     ${demo ? `<button type="button" class="btn mini" data-move="${esc(s.id)}">ここへ移動（操作モード）</button>` : ''}
@@ -556,7 +555,6 @@ function popupPic(s, c, v, left, d) {
     ${s.shop ? shopInfoHtml(s) : ''}
     ${s.shop ? `<p class="shop-links">${s.url ? `<a class="btn mini" href="${esc(s.url)}" target="_blank" rel="noopener">お店のサイト</a>` : ''}
       <a class="btn mini" href="https://www.google.com/maps/dir/?api=1&amp;destination=${s.lat},${s.lng}" target="_blank" rel="noopener">道案内（Googleマップ）</a></p>` : ''}
-    ${jumpHere(s) ? `<button type="button" class="btn mini" data-jump-open>${PIA('jump', '')} ミニゲーム</button>` : ''}
     ${canSearch(s) ? `<button type="button" class="btn mini" data-search="${esc(s.id)}" aria-label="しらべる（${esc(S.heard[s.id].by)}の手がかり）">🔍 しらべる</button>` : ''}
     ${movieBtn(s, true)}
     ${demo ? `<button type="button" class="btn mini" data-move="${esc(s.id)}">${PIA('feet', '')} ここへ</button>` : ''}
@@ -1052,11 +1050,6 @@ function gainPoints(n) {
 
 
 const featuredToday = () => dayState().spots.some(id => { const x = spots.find(z => z.id === id); return x && x.featured && !x.shop; });
-const jumpHere = s => !!(s && s.featured && !s.shop && dayState().spots.includes(s.id));
-function openJump() {
-  if (!featuredToday()) { toast('名所（注目スポット）でチェックインすると、その日ミニゲームであそべます'); return; }
-  if (window.NISHIO_JUMP) NISHIO_JUMP.open();
-}
 
 function jumpReward(coins, cleared) {
   if (S.jumpDay === ymd() || !featuredToday()) return null;
@@ -1466,11 +1459,9 @@ function checkin() {
   S.visits[s.id] = { n: (v ? v.n : 0) + 1, first: v ? v.first : now, last: now, name: s.name, cat: s.kind || s.cat, icon: iconOf(s), featured: !!s.featured };
   if (!v) praiseCheck(s.area || areaNear(s));
   movieCheck(s);
-  const jumpNew = s.featured && !s.shop && !featuredToday();
   const day = dayState();
   day.checkins++;
   if (!day.spots.includes(s.id)) day.spots.push(s.id);
-  if (jumpNew) lines.push('🎮 名所でミニゲーム「にしおジャンプ」があそべる（スポットの窓・きろく から）');
   total += treasureCheckin(s.id, lines);
   total += glowCheckin(s.id, lines);
   total += mazeGoal(s.id, s.name, lines);
@@ -1881,8 +1872,6 @@ function sealCands(areaId) {
   while (out.length < 2 && pool.length) { const m = pool.splice(Math.floor(Math.random() * pool.length), 1)[0]; out.push(D.idOf(m, 4, Math.floor(Math.random() * 16), Math.floor(Math.random() * D.NCOMP))); }
   return out;
 }
-
-
 function sealPickCheck() {
   const p = (S.sealPicks || [])[0];
   if (!p || firstPick || !document.body.classList.contains('px') || !$('pxInfo').hidden || rewardBusy() || !window.NISHIO_DOTS) return;
@@ -1896,7 +1885,7 @@ function sealPickCheck() {
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pick-dot]'); if (b) finishFirst(Number(b.dataset.pickDot)); });
 
-new MutationObserver(() => { if (firstPick && $('pxInfo').hidden) finishFirst(firstPick.cands[0]); else if ((S.sealPicks || []).length && $('pxInfo').hidden) setTimeout(sealPickCheck, 500); }).observe($('pxInfo'), { attributes: true, attributeFilter: ['hidden'] });
+new MutationObserver(() => { if (firstPick && $('pxInfo').hidden) finishFirst(firstPick.cands[0]); }).observe($('pxInfo'), { attributes: true, attributeFilter: ['hidden'] });
 
 
 
@@ -2801,7 +2790,6 @@ function refreshNearby() {
   }
 
   renderGuide();
-  if ((S.sealPicks || []).length) sealPickCheck();
 
   const msgs = [];
   if (driving) msgs.push('🚗 軽トラで移動中（チェックインは降りてから）');
@@ -3000,7 +2988,7 @@ function sealGive(n) {
   save();
   badgesSoon();
   track('seal_get', { area: id, mode: demo ? 'play' : 'walk' });
-  return `🔖 ${n.name}「${a.name}を${sealGoal(id)}か所も歩いてくれたじゃん！ ${a.name}のしるし、持ってってちょう」`;
+  return `🔖 ${n.name}「${a.name}を${sealGoal(id)}か所も歩いてくれたじゃん！ ${a.name}のしるし、持ってってちょう」` + (cands.length === 2 ? ' きろくで 1枚えらべるよ' : '');
 }
 
 const SEAL_AT = 5, SEAL_BY = { nishio: 'castle-guide', isshiki: 'sakana-okami', kira: 'kira-history', hazu: 'sangane-hiker', sakushima: 'island-granny',
@@ -3489,37 +3477,6 @@ function renderKoroRec() {
   box.innerHTML = d ? `<p><b>🍙 ころころの きろく</b><small>${esc(`🍚 きょう ひろった つぶ ${d}`)}</small></p>` : '';
 }
 
-function renderPhotoQuiz() {
-  const box = $('pqBox');
-  if (!box) return;
-  box.hidden = true;
-  const PQ = window.nishioPhotoQuiz;
-  if (!PQ) return;
-  const list = spots.filter(s => s.featured && s.name).map(s => ({ id: s.id, name: s.name, area: s.area || '' })).sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
-  const day = ymd(), q = PQ.pick(list, day);
-  if (!q) return;
-  const byId = id => spots.find(x => x.id === id);
-  const art = spotThumb(byId(q.id)).replace('class="gthumb"', 'class="pq-art"').replace(/width="28" height="28"/, 'width="144" height="144"');
-  if (!art) return;
-  const pqCount = v => { try { const n = Number(v); return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0; } catch (e) { return 0; } };
-  const rec = store.get('nsg_pq', null) || {};
-  const n = pqCount(rec.n);
-  const done = rec.day === day && rec.done === true && rec.qid === q.id;
-  const res = ok => `<p class="pq-res">${ok ? '⭕' : `❌<small>${esc(byId(q.id).name)}</small>`}</p>`;
-  box.innerHTML = `<h3>📸 どこでしょう</h3>${art}`
-    + q.choices.map(id => `<button type="button" class="btn pq-choice" data-id="${esc(id)}"${done ? ' disabled' : ''}>${esc(byId(id).name)}</button>`).join('')
-    + (done ? res(rec.ok === true) : '') + (n ? `<p class="pq-n">🎯 ${n}</p>` : '');
-  box.hidden = false;
-  if (done) return;
-  box.querySelectorAll('.pq-choice').forEach(b => b.addEventListener('click', () => {
-    const cur = store.get('nsg_pq', null) || {};
-    if (cur.day === day && cur.done === true && cur.qid === q.id) return renderPhotoQuiz();
-    const ok = PQ.judge(q, b.dataset.id);
-    store.set('nsg_pq', { day, done: true, ok, qid: q.id, n: pqCount(cur.n) + (ok ? 1 : 0) });
-    renderPhotoQuiz();
-  }));
-}
-
 function renderDayStamps() {
   const box = $('dsBox');
   if (!box) return;
@@ -3565,15 +3522,29 @@ function renderVisitedGallery() {
   box.innerHTML = tiles.join('');
   box.hidden = !tiles.length;
 }
+
+function renderLogEvents() {
+  if (!$('logEvents')) return;
+  const p = S.sealPicks?.[0];
+  const seal = $('sealPickBtn');
+  seal.hidden = !(p && window.NISHIO_DOTS && document.body.classList.contains('px'));
+  if (!seal.hidden) seal.textContent = p.name + 'のしるしの1枚を えらぶ';
+  $('logEvents').hidden = seal.hidden;
+}
+$('sealPickBtn')?.addEventListener('click', async () => {
+  const p = S.sealPicks?.[0], D = window.NISHIO_DOTS;
+  if (!p || !D) return;
+  if (D.ready && !D.ready(p.cands)) await D.load(p.cands);
+  if ($('panel-log').hidden || p !== S.sealPicks?.[0]) return;
+  openTab('map');
+  sealPickCheck();
+});
 function renderLog() {
+  renderLogEvents();
   renderCourse();
   renderPostcards();
   renderVisitedGallery();
-  renderPhotoQuiz();
   renderDayStamps();
-  const jOk = featuredToday();
-  $('jumpBtn').style.opacity = jOk ? '' : '0.55';
-  $('jumpNote').textContent = jOk ? 'コインを集めて西尾城の旗をめざそう（ごほうびは1日1回）' : '名所（注目スポット）でチェックインすると、その日あそべます';
   renderTomorrow();
   renderKoroRec();
   renderBags();
@@ -4405,7 +4376,6 @@ $('codeLoad').addEventListener('click', async () => {
 $('anaToggle').addEventListener('change', e => { try { localStorage.setItem('nsg_noanalytics', e.target.checked ? '0' : '1'); } catch (err) {  } toast(e.target.checked ? '📊 アクセス解析をオンにしました（次に開いたときから）' : '📊 アクセス解析をオフにしました（次に開いたときから送りません）'); });
 sound.apply();
 
-$('jumpBtn').addEventListener('click', openJump);
 
 
 
@@ -4531,7 +4501,6 @@ $('courseNext').addEventListener('click', () => {
   setGuide({ kind: 'spot', id: s.id, name: s.name, lat: s.lat, lng: s.lng, why: `${c.name}の つぎ`, mine: true, alts: [] });
   toast(`🧭 行き先を「${s.name}」にした`);
 });
-document.addEventListener('click', e => { if (e.target.closest('[data-jump-open]')) openJump(); });
 $('textToggle').checked = !simple();
 $('textToggle').addEventListener('change', e => {
   document.body.classList.toggle('simple', !e.target.checked);
@@ -4887,12 +4856,10 @@ function begin(isDemo) {
     KT.say([{ t: 'はじめまして。あいちのかおりちゃん だよ。いっしょに 町を めぐろう！', mood: 'happy', pic: pics[0] }, { t: how, pic: pics[1] },
       () => (chest && welcomeDue() ? { t: 'まずは、すぐ近くの たからばこを あけに 行こう！', mood: 'excited' } : null)],
     { busy: () => ktBusy() || (px && !store.get('nsg_howto', 0)), key: 'hello', keep: true, onShow: () => store.set('nsg_kome_hello', true), then: () => { if (!chest) ktAskGuide([], 'smile'); } });
-    if (isDemo) { setTimeout(sealPickCheck, 3000); return; }
   }
   if (isDemo) toast(document.body.classList.contains('px')
     ? (welcomeDue() ? (simple() ? '🎁 すぐ近くに たからばこ！' : '🎁 すぐ近くに たからばこ！ スマホを傾けて（矢印キー・地図を タップでも）近づくと開きます') : '🌀 スマホを傾けて、迷路を 進もう（矢印キー・地図を タップでも）')
     : '🎮 地図をタップするとその場所へ移動します');
-  setTimeout(sealPickCheck, 3000);
 }
 document.addEventListener('click', e => {
   const a = e.target.closest && e.target.closest('[data-sponsor],[data-camp]');
@@ -4905,6 +4872,12 @@ renderHeader();
 loadSpots(false);
 loadAreas();
 if (ED.shops) { loadRewards(); loadCampaigns(); }
+
+$('meiroBtn').addEventListener('click', e => {
+  window.nishioPixel?.meiroApi?.tiltAsk(e);
+  window.nishioPixel?.setRoll(true);
+  $('demoBtn').click();
+});
 if (store.get('nsg_started', false)) {
 
   if (!store.get('nsg_first_day', '')) store.set('nsg_first_day', 'unknown');
@@ -4919,7 +4892,10 @@ else {
     track('intro_view', {});
     if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') $('iosTiltNote').hidden = false;
     document.addEventListener('DOMContentLoaded', introHero);
-  } else $('intro').hidden = true;
+  } else {
+    $('intro').hidden = true;
+    document.addEventListener('DOMContentLoaded', () => { if (!window.nishioGo.started) $('meiroBtn').click(); });
+  }
 }
 
 

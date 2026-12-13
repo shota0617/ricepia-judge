@@ -23,8 +23,6 @@
   let log = read(city);
   function reset(remove = true) {
     if (remove) {
-      window.nsgCardPuzzle?.reset(city);
-      window.nsgLandmarkPuzzle?.reset();
       window.nsgMazePuzzle?.reset();
       try { window.localStorage.removeItem(key(city)); temporary = false; } catch (_) { temporary = true; }
     }
@@ -119,7 +117,6 @@
     if (prevX === cx && prevY === cy && route === path) return;
     const here = cell(cx, cy);
     if (prevX !== null && Math.max(Math.abs(cx-prevX), Math.abs(cy-prevY)) === 1) {
-      window.nsgLandmarkPuzzle?.step(here);
       const gold = target?.id === here && !log.chest;
       const found = !gold && line.some(p => p.id === here) && !log.coins.has(here);
       if (found || gold || !log.stamp) {
@@ -130,7 +127,6 @@
         save();
         if (gold) say('金の宝箱！ ' + (gift || '旅コイン +5'));
         else if (gift) say(gift + ' を発見！');
-        else if (found && (log.coins.size === 1 || log.coins.size % 10 === 0)) say('旅コイン ' + count() + '枚');
       }
     }
     prevX = cx; prevY = cy;
@@ -262,19 +258,16 @@
   const perPage = 6;
   function binder(list, page, front) {
     const pages = Math.max(1, Math.ceil(list.length/perPage));
-    const completed = window.nsgCardPuzzle?.completed(city);
     let pockets = '';
     for (let i = 0; i < perPage; i++) {
       const n = page*perPage+i, c = list[n];
-      pockets += c ? `<button type="button" class="gd-cell" data-pocket="${n}">${front(c)}${badge(c)}${completed?.has(c.file) ? '<span class="puz-done">✓ 絵パズル完成</span>' : ''}</button>`
+      pockets += c ? `<button type="button" class="gd-cell" data-pocket="${n}">${front(c)}${badge(c)}</button>`
         : `<div class="trip-empty">${n+1}</div>`;
     }
     return `<div class="trip-nav"><button data-page="-1" ${page ? '' : 'disabled'}>← 前</button>
       <b aria-live="polite">${page+1} / ${pages} ページ</b>
       <button data-page="1" ${page+1 < pages ? '' : 'disabled'}>次 →</button></div>
-      ${list.length && window.nsgCardPuzzle ? '<button class="trip-play" data-puzzle="">最新のカードで絵パズル</button>' : ''}
       ${list.length ? '' : '<p>地図のカードまで転がって、最初の1枚を集めよう。</p>'}
-      ${window.nsgLandmarkPuzzle ? '<button class="trip-play" data-rotate-landmark>名所の絵を回して遊ぶ</button>' : ''}
       <div class="trip-sheet">${pockets}</div>`;
   }
 
@@ -301,7 +294,6 @@
       ${window.nsgMazePuzzle ? '<h3>迷路の宝箱　'+window.nsgMazePuzzle.state().treasures+'個</h3><p>道でピースを拾い、同じ形の穴に転がろう。3つはめたら、金の点をたどって秘密の門の先へ！</p>' : ''}
       <h3>今日の旅コイン　${count()}枚</h3>
       <p>${log.chest ? '金の宝箱を開けたよ！ ＋5枚' : '道の金の宝箱を探そう。各市町で1日1回、＋5枚。'}<br>毎日0時にリセット。お店のポイントとは別です。</p>
-      ${window.nsgCardPuzzle ? `<h3>${names[city]}の絵パズル　${window.nsgCardPuzzle.count(city)}枚完成</h3><p>アルバムで集めたカードを開いて「絵パズル」を選ぼう。</p>` : ''}
       <h3>おともを選ぶ</h3>
       <div class="trip-buddies">${Object.entries(buddies).map(([id,label]) => `<button data-buddy="${id}" aria-pressed="${id===log.buddy}">${label}</button>`).join('')}</div>
       <h3>ご当地グルメ　${total} / ${menu.length}品</h3><ul>${menu.join('')}</ul>
@@ -350,7 +342,6 @@
       if (!keep) selected.focus({ preventScroll: true });
       panel.scrollTop = top;
     }
-    let puzzleFromFile = false, savedTop = 0;
     function turn(delta) {
       if (page+delta < 0 || (page+delta)*perPage >= list.length) return;
       page += delta;
@@ -371,38 +362,6 @@
       const b = e.target.closest('button');
       if (!b) return;
       const d = b.dataset;
-      if (d.rotateLandmark !== undefined) {
-        window.nishioGotouchiCards.close();
-        const toggle = document.getElementById('lmToggle');
-        if (toggle?.hidden) toggle.click();
-        toggle?.focus();
-        return;
-      }
-      if (d.puzzle !== undefined && window.nsgCardPuzzle) {
-        const cards = owned();
-        const card = d.puzzle ? cards.find(c=>c.file === d.puzzle) : cards[0];
-        if (!card) return;
-        puzzleFromFile = tab === 'file';
-        savedTop = panel.scrollTop;
-        tab = 'puzzle';
-        panel.hidden = false;
-        dex.classList.add('trip-open');
-        window.nsgCardPuzzle.play(panel,city,card);
-        panel.scrollTop = 0;
-        return;
-      }
-      if (d.puzzleBack !== undefined) {
-        if (puzzleFromFile) {
-          show('file');
-          panel.scrollTop = savedTop;
-          panel.querySelector('[data-puzzle]')?.focus({ preventScroll:true });
-        } else {
-          hide();
-          dex.querySelector('.gd-actions [data-puzzle]')?.focus({ preventScroll:true });
-        }
-        return;
-      }
-      if (tab === 'puzzle') return;
       if (d.trip === 'album') { hide(); footer.querySelector('[data-trip="file"]').focus(); }
       else if (d.trip) show(d.trip);
       else if (d.page) turn(Number(d.page));

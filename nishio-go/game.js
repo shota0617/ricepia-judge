@@ -533,7 +533,6 @@ function popupHtml(s) {
     ${s.shop ? shopInfoHtml(s) : ''}
     ${s.shop ? `<p class="shop-links">${s.url ? `<a class="btn mini" href="${esc(s.url)}" target="_blank" rel="noopener">お店のサイト</a>` : ''}
       <a class="btn mini" href="https://www.google.com/maps/dir/?api=1&amp;destination=${s.lat},${s.lng}" target="_blank" rel="noopener">道案内（Googleマップ）</a></p>` : ''}
-    ${jumpHere(s) ? '<button type="button" class="btn mini" data-jump-open>🎮 ミニゲーム「にしおジャンプ」</button>' : ''}
     ${canSearch(s) ? `<button type="button" class="btn mini" data-search="${esc(s.id)}">🔍 しらべる（${esc(S.heard[s.id].by)}の手がかり）</button>` : ''}
     ${movieBtn(s, false)}
     ${demo ? `<button type="button" class="btn mini" data-move="${esc(s.id)}">ここへ移動（操作モード）</button>` : ''}
@@ -556,7 +555,6 @@ function popupPic(s, c, v, left, d) {
     ${s.shop ? shopInfoHtml(s) : ''}
     ${s.shop ? `<p class="shop-links">${s.url ? `<a class="btn mini" href="${esc(s.url)}" target="_blank" rel="noopener">お店のサイト</a>` : ''}
       <a class="btn mini" href="https://www.google.com/maps/dir/?api=1&amp;destination=${s.lat},${s.lng}" target="_blank" rel="noopener">道案内（Googleマップ）</a></p>` : ''}
-    ${jumpHere(s) ? `<button type="button" class="btn mini" data-jump-open>${PIA('jump', '')} ミニゲーム</button>` : ''}
     ${canSearch(s) ? `<button type="button" class="btn mini" data-search="${esc(s.id)}" aria-label="しらべる（${esc(S.heard[s.id].by)}の手がかり）">🔍 しらべる</button>` : ''}
     ${movieBtn(s, true)}
     ${demo ? `<button type="button" class="btn mini" data-move="${esc(s.id)}">${PIA('feet', '')} ここへ</button>` : ''}
@@ -1052,11 +1050,6 @@ function gainPoints(n) {
 
 // ミニゲーム「にしおジャンプ」（runner.js）：名所（注目スポット。当店はのぞく）でチェックインした日にあそべる
 const featuredToday = () => dayState().spots.some(id => { const x = spots.find(z => z.id === id); return x && x.featured && !x.shop; });
-const jumpHere = s => !!(s && s.featured && !s.shop && dayState().spots.includes(s.id));
-function openJump() {
-  if (!featuredToday()) { toast('名所（注目スポット）でチェックインすると、その日ミニゲームであそべます'); return; }
-  if (window.NISHIO_JUMP) NISHIO_JUMP.open();
-}
 // ごほうび：1日1回、コイン1まい1pt＋クリア10pt（30ptまで）。きょうはもうもらっていれば null
 function jumpReward(coins, cleared) {
   if (S.jumpDay === ymd() || !featuredToday()) return null;
@@ -1466,11 +1459,9 @@ function checkin() {
   S.visits[s.id] = { n: (v ? v.n : 0) + 1, first: v ? v.first : now, last: now, name: s.name, cat: s.kind || s.cat, icon: iconOf(s), featured: !!s.featured };
   if (!v) praiseCheck(s.area || areaNear(s));   // ふつうのスポットには地区がないので、いちばん近い注目スポットの地区で
   movieCheck(s);   // その名所の イベント「ドット絵ムービー」（まだ見ていなければ）
-  const jumpNew = s.featured && !s.shop && !featuredToday();   // きょう はじめての名所：ミニゲームがあそべるようになる
   const day = dayState();   // 今日のクエストの数え上げ
   day.checkins++;
   if (!day.spots.includes(s.id)) day.spots.push(s.id);
-  if (jumpNew) lines.push('🎮 名所でミニゲーム「にしおジャンプ」があそべる（スポットの窓・きろく から）');
   total += treasureCheckin(s.id, lines);   // きらきらお宝（湧いている 名所に 着いた）
   total += glowCheckin(s.id, lines);   // 光っている 寄り道
   total += mazeGoal(s.id, s.name, lines);   // 地図の めいろの ゴール（行き先の 名所）に 着いた：かかった 時間と めいろの 道のり、紙ふぶき
@@ -1870,7 +1861,7 @@ function finishFirst(id) {
   p.done(dot);
 }
 // しるしの2枚（昔のドット絵RPGの「2つのうち 1つだけ もらえる」）：地区のしるしを もらったら、その地区の題材の めずらしい天気（雪・満月・虹）の絵を
-// 2枚見せて、えらんだ1枚が キラで もらえる（もう1枚は もらえない）。人の話の窓を閉じてから出す。えらぶ前に閉じたアプリでも、次に開いたとき出す
+// 2枚見せて、えらんだ1枚が キラで もらえる（もう1枚は もらえない）。「きろく」で自分で開くまで候補を保存する。
 function sealCands(areaId) {
   const D = window.NISHIO_DOTS;
   if (!D) return [];
@@ -1881,8 +1872,6 @@ function sealCands(areaId) {
   while (out.length < 2 && pool.length) { const m = pool.splice(Math.floor(Math.random() * pool.length), 1)[0]; out.push(D.idOf(m, 4, Math.floor(Math.random() * 16), Math.floor(Math.random() * D.NCOMP))); }
   return out;
 }
-// えらぶ予定は 地区ごとに列（S.sealPicks）に積む（ふつうの地図では 窓が出せないので、歩く地図にしたとき 順に出す）。
-// 起動したとき・歩く地図にしたとき・位置が かわったとき（refreshNearby）・窓を閉じたときに 調べる
 function sealPickCheck() {
   const p = (S.sealPicks || [])[0];
   if (!p || firstPick || !document.body.classList.contains('px') || !$('pxInfo').hidden || rewardBusy() || !window.NISHIO_DOTS) return;
@@ -1896,7 +1885,7 @@ function sealPickCheck() {
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pick-dot]'); if (b) finishFirst(Number(b.dataset.pickDot)); });
 // えらばずに窓を閉じたら（とじる・まわりをタップ）、はじめの1枚にする
-new MutationObserver(() => { if (firstPick && $('pxInfo').hidden) finishFirst(firstPick.cands[0]); else if ((S.sealPicks || []).length && $('pxInfo').hidden) setTimeout(sealPickCheck, 500); }).observe($('pxInfo'), { attributes: true, attributeFilter: ['hidden'] });   // 人の話の窓を閉じたら、しるしの2枚
+new MutationObserver(() => { if (firstPick && $('pxInfo').hidden) finishFirst(firstPick.cands[0]); }).observe($('pxInfo'), { attributes: true, attributeFilter: ['hidden'] });
 
 /* ---------- みちしるべ（このゲームの面白さの核：docs/fun-core.md） ----------
    「人生は自分で決めるものではなく、まわりの環境や人の話を聞いて進んでいくもの」。
@@ -2801,7 +2790,6 @@ function refreshNearby() {
   }
 
   renderGuide();
-  if ((S.sealPicks || []).length) sealPickCheck();   // まだ えらんでいない しるしの2枚（起動したとき・歩く地図にしたときも ここで出る）
   // 画面をすっきりさせるため、案内パネルは1〜2行だけ：気をつけること（車・範囲外・GPS など）があればそれを、なければ まちメモ とクエストの数
   const msgs = [];
   if (driving) msgs.push('🚗 軽トラで移動中（チェックインは降りてから）');
@@ -2996,11 +2984,11 @@ function sealGive(n) {
   if (!a || (S.seals || []).includes(id) || !sealReady(id)) return '';
   S.seals = [...(S.seals || []), id];
   const cands = sealCands(id);
-  if (cands.length === 2) S.sealPicks = [...(S.sealPicks || []), { area: id, name: a.name, cands }];   // 話の窓を閉じたら 2枚から えらぶ（sealPickCheck）
+  if (cands.length === 2) S.sealPicks = [...(S.sealPicks || []), { area: id, name: a.name, cands }];   // きろくから 2枚のうち 1枚をえらぶ
   save();
   badgesSoon();   // バッジの知らせ
   track('seal_get', { area: id, mode: demo ? 'play' : 'walk' });
-  return `🔖 ${n.name}「${a.name}を${sealGoal(id)}か所も歩いてくれたじゃん！ ${a.name}のしるし、持ってってちょう」`;
+  return `🔖 ${n.name}「${a.name}を${sealGoal(id)}か所も歩いてくれたじゃん！ ${a.name}のしるし、持ってってちょう」` + (cands.length === 2 ? ' きろくで 1枚えらべるよ' : '');
 }
 // 地区のしるし：地区ごとに、しるしをくれる人（npcs.js の id）。昔のドット絵RPGの、町ごとに認めてもらって集める しくみ
 const SEAL_AT = 5, SEAL_BY = { nishio: 'castle-guide', isshiki: 'sakana-okami', kira: 'kira-history', hazu: 'sangane-hiker', sakushima: 'island-granny',
@@ -3488,37 +3476,6 @@ function renderKoroRec() {
   box.hidden = !d;
   box.innerHTML = d ? `<p><b>🍙 ころころの きろく</b><small>${esc(`🍚 きょう ひろった つぶ ${d}`)}</small></p>` : '';
 }
-// 絵あて（どこでしょう）：名所のドット絵を大きく出し、名前3つから1つ。その日の回答は nsg_pq に（S のセーブは かえない・ポイントなし）
-function renderPhotoQuiz() {
-  const box = $('pqBox');
-  if (!box) return;
-  box.hidden = true;
-  const PQ = window.nishioPhotoQuiz;
-  if (!PQ) return;
-  const list = spots.filter(s => s.featured && s.name).map(s => ({ id: s.id, name: s.name, area: s.area || '' })).sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);   // 並びが かわっても その日の 問題は 同じ
-  const day = ymd(), q = PQ.pick(list, day);
-  if (!q) return;
-  const byId = id => spots.find(x => x.id === id);
-  const art = spotThumb(byId(q.id)).replace('class="gthumb"', 'class="pq-art"').replace(/width="28" height="28"/, 'width="144" height="144"');
-  if (!art) return;
-  const pqCount = v => { try { const n = Number(v); return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0; } catch (e) { return 0; } };   // こわれた 保存値でも 止まらない
-  const rec = store.get('nsg_pq', null) || {};
-  const n = pqCount(rec.n);
-  const done = rec.day === day && rec.done === true && rec.qid === q.id;   // 問題が かわったら 回答ずみには しない
-  const res = ok => `<p class="pq-res">${ok ? '⭕' : `❌<small>${esc(byId(q.id).name)}</small>`}</p>`;
-  box.innerHTML = `<h3>📸 どこでしょう</h3>${art}`
-    + q.choices.map(id => `<button type="button" class="btn pq-choice" data-id="${esc(id)}"${done ? ' disabled' : ''}>${esc(byId(id).name)}</button>`).join('')
-    + (done ? res(rec.ok === true) : '') + (n ? `<p class="pq-n">🎯 ${n}</p>` : '');
-  box.hidden = false;
-  if (done) return;
-  box.querySelectorAll('.pq-choice').forEach(b => b.addEventListener('click', () => {
-    const cur = store.get('nsg_pq', null) || {};
-    if (cur.day === day && cur.done === true && cur.qid === q.id) return renderPhotoQuiz();
-    const ok = PQ.judge(q, b.dataset.id);
-    store.set('nsg_pq', { day, done: true, ok, qid: q.id, n: pqCount(cur.n) + (ok ? 1 : 0) });
-    renderPhotoQuiz();
-  }));
-}
 // 14日スタンプ：さんぽした日を 大きな マスに。日の 集合は nsg_days に 今日を 足して 保存（S のセーブ・ポイントは かえない）
 function renderDayStamps() {
   const box = $('dsBox');
@@ -3565,15 +3522,29 @@ function renderVisitedGallery() {
   box.innerHTML = tiles.join('');
   box.hidden = !tiles.length;
 }
+// 地区のしるしは、きろくから押したときだけ開く。
+function renderLogEvents() {
+  if (!$('logEvents')) return;
+  const p = S.sealPicks?.[0];
+  const seal = $('sealPickBtn');
+  seal.hidden = !(p && window.NISHIO_DOTS && document.body.classList.contains('px'));
+  if (!seal.hidden) seal.textContent = p.name + 'のしるしの1枚を えらぶ';
+  $('logEvents').hidden = seal.hidden;
+}
+$('sealPickBtn')?.addEventListener('click', async () => {
+  const p = S.sealPicks?.[0], D = window.NISHIO_DOTS;
+  if (!p || !D) return;
+  if (D.ready && !D.ready(p.cands)) await D.load(p.cands);
+  if ($('panel-log').hidden || p !== S.sealPicks?.[0]) return;
+  openTab('map');
+  sealPickCheck();
+});
 function renderLog() {
+  renderLogEvents();
   renderCourse();
   renderPostcards();
   renderVisitedGallery();
-  renderPhotoQuiz();
   renderDayStamps();
-  const jOk = featuredToday();   // ミニゲームは、きょう名所でチェックインしたら
-  $('jumpBtn').style.opacity = jOk ? '' : '0.55';   // 無効にはしない（押すと openJump が案内を出す）。色だけ薄くする
-  $('jumpNote').textContent = jOk ? 'コインを集めて西尾城の旗をめざそう（ごほうびは1日1回）' : '名所（注目スポット）でチェックインすると、その日あそべます';
   renderTomorrow();
   renderKoroRec();
   renderBags();
@@ -4405,7 +4376,6 @@ $('codeLoad').addEventListener('click', async () => {
 $('anaToggle').addEventListener('change', e => { try { localStorage.setItem('nsg_noanalytics', e.target.checked ? '0' : '1'); } catch (err) { /* noop */ } toast(e.target.checked ? '📊 アクセス解析をオンにしました（次に開いたときから）' : '📊 アクセス解析をオフにしました（次に開いたときから送りません）'); });
 sound.apply();
 // 文字を多めに出す（オフ＝文字を少なくしてドット絵。はじめはオフ）
-$('jumpBtn').addEventListener('click', openJump);   // ミニゲーム（runner.js）
 
 /* ---------- モデルコース（course.js） ---------- */
 // 順路を 案内して スタンプを 記録するだけ（ポイント・収集・行き先選び・道すじは かえない）。記録は S.course（こわれていても course.js の clean が 直す）
@@ -4531,7 +4501,6 @@ $('courseNext').addEventListener('click', () => {   // つぎの 名所を 行�
   setGuide({ kind: 'spot', id: s.id, name: s.name, lat: s.lat, lng: s.lng, why: `${c.name}の つぎ`, mine: true, alts: [] });
   toast(`🧭 行き先を「${s.name}」にした`);
 });
-document.addEventListener('click', e => { if (e.target.closest('[data-jump-open]')) openJump(); });   // スポットの窓の「ミニゲーム」
 $('textToggle').checked = !simple();
 $('textToggle').addEventListener('change', e => {
   document.body.classList.toggle('simple', !e.target.checked);
@@ -4887,12 +4856,10 @@ function begin(isDemo) {
     KT.say([{ t: 'はじめまして。あいちのかおりちゃん だよ。いっしょに 町を めぐろう！', mood: 'happy', pic: pics[0] }, { t: how, pic: pics[1] },
       () => (chest && welcomeDue() ? { t: 'まずは、すぐ近くの たからばこを あけに 行こう！', mood: 'excited' } : null)],   // もう あけていたら 言わない
     { busy: () => ktBusy() || (px && !store.get('nsg_howto', 0)), key: 'hello', keep: true, onShow: () => store.set('nsg_kome_hello', true), then: () => { if (!chest) ktAskGuide([], 'smile'); } });
-    if (isDemo) { setTimeout(sealPickCheck, 3000); return; }
   }
   if (isDemo) toast(document.body.classList.contains('px')
     ? (welcomeDue() ? (simple() ? '🎁 すぐ近くに たからばこ！' : '🎁 すぐ近くに たからばこ！ スマホを傾けて（矢印キー・地図を タップでも）近づくと開きます') : '🌀 スマホを傾けて、迷路を 進もう（矢印キー・地図を タップでも）')
     : '🎮 地図をタップするとその場所へ移動します');
-  setTimeout(sealPickCheck, 3000);   // えらぶ前に閉じた しるしの2枚
 }
 document.addEventListener('click', e => {
   const a = e.target.closest && e.target.closest('[data-sponsor],[data-camp]');
@@ -4905,6 +4872,12 @@ renderHeader();
 loadSpots(false);
 loadAreas();
 if (ED.shops) { loadRewards(); loadCampaigns(); }
+// 別画面の盤ではなく、初回から地図で転がす。傾き許可は従来どおり実際のクリックだけ。
+$('meiroBtn').addEventListener('click', e => {
+  window.nishioPixel?.meiroApi?.tiltAsk(e);
+  window.nishioPixel?.setRoll(true);
+  $('demoBtn').click();
+});
 if (store.get('nsg_started', false)) {
   // この計測より前から遊んでいる人：はじめて遊んだ日・はじめてのごほうびは「わからない」にしておく（数字にまぜない）
   if (!store.get('nsg_first_day', '')) store.set('nsg_first_day', 'unknown');
@@ -4913,13 +4886,16 @@ if (store.get('nsg_started', false)) {
 }
 else {
   // 運営者の声（2026-11-03）「開いたらすぐ始まる」：はじめの画面（intro）・転がるお米・8秒後のはね/ふきだしは出さない。
-  // intro を隠したまま、meiro.js が はじめての人も すぐ begin する。nsg_noauto（プレイテストの台本だけ）は 従来どおり はじめの画面から
+  // intro を隠したまま、地図の準備ができたら はじめての人も すぐ begin する。nsg_noauto（プレイテストの台本だけ）は 従来どおり はじめの画面から
   let noAuto = false; try { noAuto = localStorage.getItem('nsg_noauto') === '1'; } catch (e) { /* なしで続ける */ }
   if (noAuto) {
     track('intro_view', {});   // はじめての人は、遊びかたを選んだとき（begin）から1回に遊んだ時間を数える
     if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') $('iosTiltNote').hidden = false;
     document.addEventListener('DOMContentLoaded', introHero);
-  } else $('intro').hidden = true;
+  } else {
+    $('intro').hidden = true;
+    document.addEventListener('DOMContentLoaded', () => { if (!window.nishioGo.started) $('meiroBtn').click(); });
+  }
 }
 // 累計プレイ人数（nishio-go/stats.json：Google アナリティクスから毎日数える）。100人をこえたら、はじめの画面に出す。
 // にしおサイクル131：はじめの画面を 出す ときだけ 読む（開いたら すぐ 始まる 今は ほぼ 出ないのに、毎回 読みに いって 404 を 出していた）

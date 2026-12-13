@@ -159,6 +159,7 @@
       nearPick = '';
       saveWalk();
       listGoals();
+      if (first) window.nsgCitySets?.arrived?.(id);   // セットめぐり：この 名所で セットが そろったら、着いた 知らせが 消えた あとに 1行（nishio-go/city-sets.js。無ければ 何も しない）
       return true;
     },
   };

@@ -1,0 +1,47 @@
+{
+ "note": "セットめぐり（nishio-go/city-sets.js が 読む）。名所は anjo-go/spots.json に ある id だけ。分け方は spots.json の 分類（cat）と、出典つきの 説明（desc）に 書いて ある こと だけ（why に 書く）。1セット 3〜6か所。",
+ "sets": [
+  {
+   "id": "parks",
+   "name": "公園 めぐり",
+   "spots": [
+    "anjo-denpark",
+    "anjo-horiuchi-park",
+    "anjo-park"
+   ],
+   "why": "名所の 表の 分類が park の 3か所"
+  },
+  {
+   "id": "shrines",
+   "name": "神社 めぐり",
+   "spots": [
+    "anjo-meijigawa-jinja",
+    "anjo-sakurai-jinja",
+    "anjo-norazunomori-jinja"
+   ],
+   "why": "名所の 表の 分類が shrine の 3か所"
+  },
+  {
+   "id": "temples",
+   "name": "お寺 めぐり",
+   "spots": [
+    "anjo-honshoji",
+    "anjo-saishinji",
+    "anjo-rensenji",
+    "anjo-enkoji",
+    "anjo-bodaiji"
+   ],
+   "why": "名所の 表の 分類が temple の 5か所"
+  },
+  {
+   "id": "kofun-castle",
+   "name": "古墳と 城あと めぐり",
+   "spots": [
+    "anjo-futago-kofun",
+    "anjo-himeogawa-kofun",
+    "anjo-castle"
+   ],
+   "why": "名所の 表の 分類が historic（古墳）の 2か所と castle（安祥城址）"
+  }
+ ]
+}

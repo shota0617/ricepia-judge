@@ -1,6 +1,6 @@
 """まちの 版（岡崎・安城・碧南）の セットめぐりの 足し（2026-12-13）。docs/city-sets2.md
 
-・「まちの はし めぐり」：名所の 表の 緯度・経度 だけ から その場で 作る セット（北・東・南・西）。ふつうの セットと 同じ に 動く。
+・「地図の はし めぐり」：名所の 表の 緯度・経度 だけ から その場で 作る セット（北・東・南・西）。ふつうの セットと 同じ に 動く。
 ・下の 案内の 右の 小さな 進み（行き先が 入って いる まだの セット 1つ だけ・3か所 めぐって から・入らない ときは 出さない）。
 ・「つづけて 3つ」の 知らせ（その 回に 1回・着いた 知らせに かぶせない）。
 ・ぜんぶの セットが そろったら 👑（めぐり帳の 見出し だけ。知らせの 字は 変えない）。
@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 
 from test_city_sets_1213 import CITIES, GAME, OTHERS, PURE, node
+from test_city_guide_1213 import game as guide_game
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -60,7 +61,7 @@ def extremes(city):
     return out
 
 
-# ---- A：まちの はし めぐり ----
+# ---- A：地図の はし めぐり ----
 @pytest.mark.parametrize("city,_", CITIES)
 def test_edge_set_is_the_four_extreme_spots_of_the_real_table(city, _):
     r = node(PURE + f"""
@@ -75,7 +76,7 @@ console.log(JSON.stringify({{ e: e && {{ id: e.id, name: e.name, ids: e.members.
     assert None not in want
     uniq = list(dict.fromkeys(want))                         # 北・東・南・西の 順。同じ 名所は 1回 だけ
     assert len(uniq) >= 3
-    assert r["e"] == {"id": "auto-edges", "name": "まちの はし めぐり", "ids": ["f-" + x for x in uniq]}
+    assert r["e"] == {"id": "auto-edges", "name": "地図の はし めぐり", "ids": ["f-" + x for x in uniq]}
     assert r["n"] == r["json"] + 1 and r["last"] == "auto-edges"
 
 
@@ -118,7 +119,7 @@ console.log(JSON.stringify(out));
     assert r["junk"] == [None, None, None]
     assert r["skipBad"] == ["n", "e", "s", "w"]                                        # 場所の 無い 名所・同じ id の 2つめは 数えない
     assert r["clash"] == ["おなじ 名前"] and r["after"] == ["a", "auto-edges"] and r["noJson"] == ["auto-edges"]
-    assert "まちの はし めぐり 1/4" in r["html"] and "<b>e" not in r["html"] and "&lt;b&gt;e" in r["html"]
+    assert "地図の はし めぐり 1/4" in r["html"] and "<b>e" not in r["html"] and "&lt;b&gt;e" in r["html"]
 
 
 @pytest.mark.parametrize("city,lines", CITIES)
@@ -140,14 +141,14 @@ def test_edge_set_plays_like_any_set_star_album_toast_and_album_crown(city, line
   out.re = { toasts: c.seenToasts.slice(), album: c.S().albumHTML(), seen: c.S().state().seen.sort() };
 """)
     assert r["rows0"] == [["a", 0, 3], ["auto-edges", 0, 4]]
-    assert "セット めぐり 0/2</summary>" in r["album0"] and "まちの はし めぐり 0/4" in r["album0"] and "👑" not in r["album0"]
+    assert "セット めぐり 0/2</summary>" in r["album0"] and "地図の はし めぐり 0/4" in r["album0"] and "👑" not in r["album0"]
     assert r["first"] == ["✨ セット「てすと めぐり」が そろった！（3/3）"]           # ぜんぶ では ない：👑 なし
     assert any(t.startswith("★ にし") for t in r["rows3"]) and r["mark"] == [True, False]
-    assert "まちの はし めぐり 3/4" in r["album3"] and "★ にし" in r["album3"] and "👑" not in r["album3"] and r["n3"] == 1
+    assert "地図の はし めぐり 3/4" in r["album3"] and "★ にし" in r["album3"] and "👑" not in r["album3"] and r["n3"] == 1
     assert "にし" in r["arr5"] and "セット" not in r["arr5"] and r["mid"] == r["arr5"]      # 着いた 知らせに かぶせない
-    assert r["after"] == "✨ セット「まちの はし めぐり」が そろった！（4/4）"                 # 知らせの 字は 変えない（👑 は めぐり帳 だけ）
+    assert r["after"] == "✨ セット「地図の はし めぐり」が そろった！（4/4）"                 # 知らせの 字は 変えない（👑 は めぐり帳 だけ）
     assert r["sets"] == ["✨ セット「てすと めぐり」が そろった！（3/3）", r["after"]]
-    assert "セット めぐり 2/2 👑</summary>" in r["album5"] and "✓ まちの はし めぐり 4/4" in r["album5"]
+    assert "セット めぐり 2/2 👑</summary>" in r["album5"] and "✓ 地図の はし めぐり 4/4" in r["album5"]
     assert r["re"]["toasts"] == [] and "セット めぐり 2/2 👑</summary>" in r["re"]["album"] and r["re"]["seen"] == ["a", "auto-edges"]
 
 
@@ -440,3 +441,105 @@ def test_doc_matches_the_data():
         for sid in extremes(city):
             assert spots[sid] in doc
     assert "つづけて 3つ" in doc and "15分" in doc and "👑" in doc and "実機では 未確認" in doc
+
+
+# ---- 見直し（2026-12-13）----
+@pytest.mark.parametrize("city,lines", CITIES)
+def test_streak_toast_does_not_hold_back_a_detour(city, lines):
+    """「つづけて 3つ」が 出て いる 間も 寄り道は 数える（ほかの 知らせ なら 待つ）。"""
+    r = guide_game("""
+const open = async () => { const b = boot(); await flush(); b.tick(); b.pick('f-s4'); b.tick(); b.advance(8000); return b; };
+const real = () => { const w2 = {}; new Function('window', fs.readFileSync('nishio-go/city-sets2.js', 'utf8'))(w2); return w2.nsgCitySets2; };
+out.text = real().TEXT;
+let b = await open(); b.window.nsgCitySets2 = real(); b.G().toast(out.text, 4500); b.move(1.0018, 1); b.tick(); out.streak = b.visited();
+b = await open(); b.window.nsgCitySets2 = real(); b.G().toast(out.text + ' ', 4500); b.move(1.0018, 1); b.tick(); out.other = b.visited();
+b = await open(); b.G().toast(out.text, 4500); b.move(1.0018, 1); b.tick(); out.nomodule = b.visited();
+""", city, lines)
+    assert r["text"] == "👣 つづけて 3つ！"
+    assert r["streak"] == ["f-s1"]                 # 待たない
+    assert r["other"] == [] and r["nomodule"] == []   # 字が ちがう・モジュールが 無い：いつもどおり 待つ
+
+
+@pytest.mark.parametrize("city,lines", CITIES)
+@pytest.mark.parametrize("state", ["suspended", "closed", "interrupted"])
+def test_jingle_never_wakes_a_stopped_audio_context(city, lines, state):
+    r = game2(city, lines, r"""
+  SETS.sets = [{ id: 'a', name: 'てすと めぐり', spots: ['s1', 's2', 's3'] }];
+  const b = boot('ok'); await flush(); touch(b);
+  const made2 = { osc: 0, gain: 0, resumed: 0, asked: 0 };
+  b.window.nishioPixel = { soundContext() { made2.asked++; return { state: __STATE__, currentTime: 1, destination: {}, resume() { made2.resumed++; }, createOscillator() { made2.osc++; return {}; }, createGain() { made2.gain++; return {}; } }; } };
+  b.go('f-s1'); b.advance(9000); b.go('f-s2'); b.advance(9000); b.go('f-s3'); b.advance(40000);
+  out.made = made2; out.lines = b.seenToasts.filter(t => /セット/.test(t)).length; out.rang = b.window.nsgCitySets2.state().rang; out.direct = b.window.nsgCitySets2.jingle();
+""".replace("__STATE__", json.dumps(state)))
+    assert r["lines"] == 1 and r["rang"] == 0 and r["direct"] is False
+    assert r["made"]["osc"] == 0 and r["made"]["gain"] == 0 and r["made"]["resumed"] == 0
+
+
+@pytest.mark.parametrize("city,lines", CITIES)
+def test_running_context_is_used_without_resume_and_two_sets_ring_once(city, lines):
+    r = game2(city, lines, r"""
+  const b = boot('ok'); await flush(); touch(b);
+  b.go('f-s1'); b.advance(9000); b.go('f-s2'); b.advance(9000); b.go('f-s4'); b.advance(9000);
+  out.before = audio.osc.length;
+  b.go('f-s3'); b.advance(60000);                                     // セットが 2つ いっしょに そろう
+  out.lines = b.seenToasts.filter(t => /セット/.test(t)).length; out.osc = audio.osc.length; out.resumed = audio.resumed; out.rang = b.window.nsgCitySets2.state().rang;
+  out.span = Math.max(...audio.osc.map(o => o.t1)) - Math.min(...audio.osc.map(o => o.t0));
+""")
+    assert r["before"] == 0 and r["lines"] == 2
+    assert r["osc"] == 4 and r["rang"] == 1 and r["resumed"] == 0 and r["span"] < 1.2     # 知らせは 2行・音は 1回
+
+
+@pytest.mark.parametrize("city,lines", CITIES)
+def test_streak_is_remembered_when_shown_not_when_queued(city, lines):
+    r = game2(city, lines, r"""
+  const saved = () => JSON.parse(sess.get(CITY + '-go:streak') || '{}').done;
+  SETS.sets = [];                                                     // セットは 無し（「つづけて」だけ を 見る）
+  const b = boot('ok'); await flush();
+  b.go('f-s1'); b.advance(9000); b.go('f-s2'); b.advance(9000); b.go('f-s3');
+  out.queued = [b.S().state().queued, saved(), b.window.nsgCitySets2.state().said];   // 並べた だけ：まだ 覚えない
+  b.advance(2000); out.waiting = [b.shown().includes('つづけて'), saved()];
+  // 出る 前に 開き直した 人：まだ 見て いない ので、つぎに 着いた とき に 出る
+  const c = boot('ok'); await flush(); c.advance(3000);
+  out.re = [c.window.nsgCitySets2.state().done, c.window.nsgCitySets2.state().times.length, c.seenToasts.filter(t => /つづけて/.test(t)).length];
+  c.go('f-s4'); out.reQueued = saved(); c.advance(4000); out.reMid = saved(); c.advance(1500);
+  out.shown = [c.shown(), saved(), c.window.nsgCitySets2.state().said];
+  c.advance(60000);
+  const d = boot('ok'); await flush(); d.advance(3000); out.after = d.window.nsgCitySets2.state().done;
+  out.other = d.window.nsgCitySets2.shown('ほかの 知らせ');
+""")
+    assert r["queued"] == [1, 0, False] and r["waiting"] == [False, 0]
+    assert r["re"] == [False, 3, 0]
+    assert r["reQueued"] == 0 and r["reMid"] == 0
+    assert r["shown"] == ["👣 つづけて 3つ！", 1, True] and r["after"] is True and r["other"] is False
+
+
+@pytest.mark.parametrize("city,lines", CITIES)
+def test_set_line_waits_while_the_spot_window_is_open(city, lines):
+    r = game2(city, lines, r"""
+  SETS.sets = [{ id: 'a', name: 'てすと めぐり', spots: ['s1', 's2', 's3'] }];
+  globalThis.NO_SETS2 = true;
+  const b = boot('ok'); await flush();
+  const info = b.document.els.pxInfo; info.hidden = true; info.hasAttribute = k => k === 'hidden' && info.hidden === true;   // 本物の 部品の ように hidden の 属性を 聞ける
+  b.go('f-s1'); b.advance(9000); b.go('f-s2'); b.advance(9000); b.go('f-s3');
+  info.hidden = false; b.advance(30000); out.open = [b.shown(), b.S().state().queued];     // 📖 を 読んで いる 間：出さない（列に のこる）
+  info.hidden = true; b.advance(1000); out.closed = b.shown(); b.advance(3000); out.still = b.shown();
+""")
+    assert r["open"] == ["", 1]
+    assert r["closed"] == "✨ セット「てすと めぐり」が そろった！（3/3）" and r["still"] == r["closed"]
+
+
+@pytest.mark.parametrize("city,lines", CITIES)
+def test_status_badge_is_hidden_from_screen_readers(city, lines):
+    r = game2(city, lines, r"""
+  const b = boot('ok'); await flush();
+  b.go('f-s1'); b.advance(9000); b.go('f-s2'); b.advance(9000); b.go('f-s3'); b.advance(9000);
+  out.attrs = made.filter(e => e.className === 'walk-setp').map(e => e.attrs['aria-hidden']);
+""")
+    assert r["attrs"] == ["true"]
+
+
+def test_auto_set_is_named_after_the_map_not_the_town():
+    r = node(PURE + "console.log(JSON.stringify({ name: S.EDGE_NAME }));")
+    assert r["name"] == "地図の はし めぐり"
+    for f in ("nishio-go/city-sets.js", "nishio-go/city-sets2.js", "docs/city-sets2.md"):
+        assert "まちの はし" not in (ROOT / f).read_text(encoding="utf-8")

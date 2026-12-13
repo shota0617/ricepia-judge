@@ -5,7 +5,7 @@
 //   開いた ときに もう そろって いた セットは 知らせない（その 回の 中で そろった とき だけ 1回）
 // ・表が 来ない・おそい・こわれて いる ときは 何も 出さない（遊びは 今まで どおり）。西尾の 版では 読みこまない
 // 2026-12-13 の 足し（くわしくは docs/city-sets2.md）：
-// ・「まちの はし めぐり」：名所の 表の 中で いちばん 北・東・南・西の 名所（緯度・経度 だけ で その場で 決める。表 sets.json には 書かない）。2つの 向きが 同じ 名所なら 3か所
+// ・「地図の はし めぐり」：名所の 表の 中で いちばん 北・東・南・西の 名所（緯度・経度 だけ で その場で 決める。表 sets.json には 書かない）。2つの 向きが 同じ 名所なら 3か所
 // ・下の 案内の 文の 右に、いまの 行き先が 入って いる まだの セット 1つ だけ の 進み（「神社 めぐり 2/4」）。3か所 めぐって から・「まず 3か所」が 出て いる 間は 出さない・入らない ときは 出さない
 // ・ぜんぶの セットが そろったら、めぐり帳の 見出しに 👑（字 だけ。知らせの 字は 変えない）
 // ・「つづけて 3つ」の 知らせと そろった ときの 短い 音は nishio-go/city-sets2.js（ここは 知らせの 列を 貸す だけ）
@@ -16,7 +16,7 @@ window.nsgCitySets = (() => {
   const WAIT_MS = 500, WAIT_MAX = 40;   // 前の 知らせが 消える のを 待つ 間隔と 回数（20秒 待っても 消えなければ 出す）
   const KEEP_TICKS = 3;       // 出して から 2秒 より 前（0.5・1.0・1.5秒め）に 字が 変わって いたら、ほかの 知らせに 上書き された：1回 だけ 出し直す
   const RETRY_MS = 800;       // 表が 6秒で 来なかった とき、1回 だけ 静かに 取り直す までの 間
-  const EDGE_ID = 'auto-edges', EDGE_NAME = 'まちの はし めぐり';
+  const EDGE_ID = 'auto-edges', EDGE_NAME = '地図の はし めぐり';
   const EDGE_NEED = 3;        // 北・東・南・西の べつの 名所が 3か所 以上 の とき だけ 作る（2つの 向きが 同じ 名所なら 1つに 数える。同じ 緯度や 経度で 1つに 決まらない ときは 作らない）
   const BADGE_FROM = 3;       // 下の 案内の セットの 進みは 3か所 めぐって から（「まず 3か所」が 終わる まで、はじめての 人の 画面を 変えない）
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -46,7 +46,7 @@ window.nsgCitySets = (() => {
     }
     return out;
   }
-  // まちの はし めぐり：名所の 中で いちばん 北・東・南・西（この 順。同じ 名所は 1回 だけ）の 3〜4か所。緯度・経度 だけ で 決める（名所の 事実は 足さない）。作れない ときは null
+  // 地図の はし めぐり：名所の 中で いちばん 北・東・南・西（この 順。同じ 名所は 1回 だけ）の 3〜4か所。緯度・経度 だけ で 決める（名所の 事実は 足さない）。作れない ときは null
   function edges(spots) {
     const list = [], ids = new Set();
     for (const s of Array.isArray(spots) ? spots : []) {
@@ -61,7 +61,7 @@ window.nsgCitySets = (() => {
     if (uniq.length < EDGE_NEED) return null;
     return { id: EDGE_ID, name: EDGE_NAME, auto: true, members: uniq.map(s => ({ id: s.id, name: s.name, short: s.short || '' })) };
   }
-  // 表の セット ＋ まちの はし めぐり（表に 同じ id が あれば 表の ほう だけ）
+  // 表の セット ＋ 地図の はし めぐり（表に 同じ id が あれば 表の ほう だけ）
   function build(data, spots) {
     const out = clean(data, spots), e = edges(spots);
     if (e && !out.some(x => x.id === e.id)) out.push(e);
@@ -123,7 +123,7 @@ window.nsgCitySets = (() => {
   const ED = W && W.NSG_EDITION && typeof W.NSG_EDITION.id === 'string' ? W.NSG_EDITION.id : '';
   let raw = null, sets = [], based = false, open = false, waiting = false;   // open：欄を 開いて いるか（はじめは どの 画面でも 閉じる。見出しを 押した とき だけ 変える）
   const seen = {}, queue = [], again = {};   // again：上書き されて 出し直した 知らせ（1回 まで）
-  const ring = {};   // そろった 知らせの うち、まだ 音を 鳴らして いない もの（出た ときに 1回 だけ city-sets2.js へ 知らせる）
+  const ring = {};   // そろった 知らせ（1回の 着きに 1つ）の うち、まだ 音を 鳴らして いない もの（出た ときに 1回 だけ city-sets2.js へ 知らせる）
   const extra = () => { try { return (W && W.nsgCitySets2) || null; } catch (e) { return null; } };
   const game = () => (W && W.nishioGo) || null;
   const visits = () => { const G = game(); return (G && G.state && G.state.visits) || {}; };
@@ -151,6 +151,8 @@ window.nsgCitySets = (() => {
       if (!doc) return false;
       if (doc.hidden) return true;
       if (doc.getElementById && doc.getElementById('walkClear')) return true;
+      const info = doc.getElementById && doc.getElementById('pxInfo');   // 📖・名所の 窓（読んで いる 間は 出さない。city-guide.js・city-trail.js と 同じ）。本物の 部品（hidden の 属性を 聞ける もの）だけ 見る
+      if (info && info.hidden === false && typeof info.hasAttribute === 'function' && !info.hasAttribute('hidden')) return true;
       return !!(doc.querySelector && doc.querySelector('[role="dialog"]:not([hidden]):not(#a2hs)'));
     } catch (e) { return false; }
   }
@@ -163,6 +165,7 @@ window.nsgCitySets = (() => {
     const G = game(), text = queue.shift();
     try { if (G && typeof G.toast === 'function') G.toast(text, SHOW_MS); } catch (e) { /* 知らせられなくても 遊びは つづく */ }
     if (ring[text]) { delete ring[text]; try { const X = extra(); if (X && typeof X.jingle === 'function') X.jingle(); } catch (e) { /* 音が 無い だけ */ } }   // そろった 知らせが 出た とき（出し直し では 鳴らさない）
+    try { const X = extra(); if (X && typeof X.shown === 'function') X.shown(text); } catch (e) { /* 覚えない だけ */ }   // 本当に 出た 知らせを city-sets2.js へ（「つづけて 3つ」は 出た とき に 覚える）
     setTimeout(() => keep(text, 1), WAIT_MS);
   }
   // 出した 知らせが 2秒 たつ 前に ほかの 字に 変わって いたら（建物の 名前・カードの 知らせ）、列の 先に もどして 出し直す（1回 まで）
@@ -179,7 +182,7 @@ window.nsgCitySets = (() => {
       baseline(id);
       if (based) {
         const got = fresh(progress(sets, visits()), seen);
-        for (const r of got) { seen[r.id] = 1; const t = line(r); queue.push(t); ring[t] = 1; }
+        got.forEach((r, i) => { seen[r.id] = 1; const t = line(r); queue.push(t); if (!i) ring[t] = 1; });   // 音は 1回の 着きに 1回 まで（2つ いっしょに そろっても はじめの 知らせ だけ）
         n = got.length;
       }
     } catch (e) { n = 0; }
@@ -213,7 +216,7 @@ window.nsgCitySets = (() => {
       if (!G || !Array.isArray(G.spots) || G.spots.filter(s => v[s.id]).length < BADGE_FROM) return '';
       const row = goalSet(rows(), lastGoal);
       if (!row) return '';
-      if (!badge) { badge = doc.createElement('span'); badge.className = 'walk-setp'; }
+      if (!badge) { badge = doc.createElement('span'); badge.className = 'walk-setp'; if (badge.setAttribute) badge.setAttribute('aria-hidden', 'true'); }   // 読み上げには 入れない（案内の 文（role="status"）が 札の 付け直しの たびに 読み直されない ように）
       const h0 = status.offsetHeight;
       for (const text of [badgeText(row), badgeText(row, true)]) {
         badge.textContent = text;

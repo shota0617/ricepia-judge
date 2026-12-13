@@ -54,7 +54,7 @@ class FirstMinute200(unittest.TestCase):
         g = fn_src("mzGoalWorld")
         self.assertIn("setWorld(true);", g)
         self.assertIn("G.toast('🌏 ゴールは 🏁 の 所（👣 で めいろに もどる）');", g)
-        self.assertIn("if (inR(mzMap.arrow) && !arrowYields(px, py)) {", PIX)   # 縁の 矢印の タップは これまでどおり せかいちず（サイクル206：はんいに かぶった 道すじの マスは 歩きが 先）
+        self.assertIn("if (inR(mzMap.arrow) && !arrowYields(px, py) && !(window.nsgCardTapped && window.nsgCardTapped(e.clientX, e.clientY) && !(pin && dPin <= pin[2]))) {", PIX)   # 縁の 矢印の タップは これまでどおり せかいちず（サイクル206：はんいに かぶった 道すじの マスは 歩きが 先）
         self.assertIn("world: !!tapDemo.world, worldMs: DEMO_WORLD_MS,", PIX)
 
     def test_ok_badge_is_silent(self):
@@ -97,9 +97,9 @@ class FirstMinute200(unittest.TestCase):
         self.assertIn("r.rolled && r.stopped && r.apart && r.free", d)
 
     def test_full_run_time_limit(self):
-        """通しの 時間切れは 20分。時間切れで 止めた ときは そうと 分かる（「browser has been closed」を ゲームの 落ちと まちがえない）"""
+        """通しの 時間切れは 32分。時間切れで 止めた ときは そうと 分かる（「browser has been closed」を ゲームの 落ちと まちがえない）"""
         w = (ROOT / ".claude" / "skills" / "ricepia-flow" / "scripts" / "playtest.js").read_text(encoding="utf-8")
-        self.assertIn("const LIMIT_MIN = 26, t0 = Date.now();", w)   # サイクル214：20分 → 26分（確かめが 253項目に ふえて 通しが 19.7〜19.9分。20分 ちょうどで 止められた）
+        self.assertIn("const LIMIT_MIN = 32, t0 = Date.now();", w)   # サイクル241bで267項目に増えたため32分
         self.assertIn("timeout: LIMIT_MIN * 60 * 1000 });", w)
         self.assertIn("r.error.code === 'ETIMEDOUT'", w)
         self.assertNotIn("timeout: 15 * 60 * 1000", w)

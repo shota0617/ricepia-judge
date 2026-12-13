@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PIX = (ROOT / "nishio-go" / "pixel.js").read_text(encoding="utf-8")
 MIN = (ROOT / "nishio-go" / "min" / "pixel.js").read_text(encoding="utf-8")
 CARDS = (ROOT / "nishio-go" / "gotouchi-cards.js").read_text(encoding="utf-8")
-CITIES = {"okazaki": 18, "anjo": 27, "hekinan": 24}
+CITIES = {"okazaki": 20, "anjo": 28, "hekinan": 24}   # 2026-12-13：岡崎 18→20・安城 27→28（名所を 足した。tests/test_okazaki_spots_1213.py・tests/test_anjo_spots_1213.py）
 
 
 def fn(src, name):

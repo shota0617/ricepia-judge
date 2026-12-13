@@ -52,12 +52,12 @@ const asked = [];
 function boot(mode) {
   made.length = 0;
   const document = { title: 'T｜x', body: null, head: new El('head'), activeElement: null, els: {}, getElementById(id) { return this.els[id] || null; }, querySelectorAll: () => [], querySelector: () => null,
-    createElement: t => new El(t), createTextNode: t => ({ textContent: t }), addEventListener() {} };
+    createElement: t => new El(t), createTextNode: t => ({ textContent: t }), hidden: false, dialog: false, lis: {}, addEventListener(k, f) { (this.lis[k] = this.lis[k] || []).push(f); } };
   const destination = new El('select'); destination.ownerDocument = document; destination.value = ''; destination.after = () => {};
   const status = new El('p'); status.after = () => {};
   const toast = new El('div'), label = new El('label');
   Object.assign(document.els, { destination, walkStatus: status, toast, komeTalk: new El('p'), pxInfo: new El('div'), pxInfoBody: new El('div') });
-  document.querySelector = q => (/label/.test(q) ? label : null);
+  document.querySelector = q => (/label/.test(q) ? label : /role="dialog"/.test(q) ? (document.dialog ? {} : null) : null);
   const window = { innerHeight: 844 };
   if (mode === 'throwstore') Object.defineProperty(window, 'localStorage', { get() { throw new Error('no storage'); } });
   else if (mode === 'badstore') window.localStorage = { getItem() { throw new Error('x'); }, setItem() { throw new Error('x'); }, removeItem() { throw new Error('x'); } };
@@ -66,12 +66,16 @@ function boot(mode) {
   window.NSG_EDITION = { id: CITY, center: [1, 1], region: { rings: [[[0, 0], [0, 10], [10, 10], [10, 0]]], bbox: {} } };
   const timers = [];
   class FakeDate extends Date { static now() { return T; } }
-  const fetch = url => {
+  let setsAsked = 0;
+  const hang = o => new Promise((_, rej) => { if (o && o.signal) o.signal.addEventListener('abort', () => rej(new Error('abort'))); });
+  const fetch = (url, o) => {
     asked.push(String(url));
     if (/sets\.json/.test(url)) {
+      setsAsked++;
+      if (mode === 'slow1' && setsAsked === 1) return hang(o);
+      if (mode === 'never') return hang(o);
       if (mode === 'nosets') return Promise.resolve({ ok: false, status: 404, json: () => Promise.reject(new Error('404')) });
       if (mode === 'reject') return Promise.reject(new Error('offline'));
-      if (mode === 'never') return new Promise(() => {});
       if (mode === 'junk') return Promise.resolve({ ok: true, json: () => Promise.resolve({ sets: [{ id: 'x', name: 'ない めぐり', spots: ['s1', 's2', 'zz'] }, { id: 'y', name: '', spots: ['s1', 's2', 's3'] }, { id: 'z', name: 'すくない', spots: ['s1', 's2'] }, 7, null] }) });
       if (mode === 'html') return Promise.resolve({ ok: true, json: () => Promise.reject(new SyntaxError('<!doctype')) });
       return Promise.resolve({ ok: true, json: () => Promise.resolve(SETS) });
@@ -106,7 +110,9 @@ function boot(mode) {
     const r = G().checkinSpot(id); note(); return r;
   };
   const rows = () => destination.options.map(o => o.textContent);
-  return { window, document, destination, toast, status, advance, go, G, rows, seenToasts, S: () => window.nsgCitySets, shown: () => (toast.classList.contains('show') ? toast.textContent : '') };
+  const clickSummary = wasOpen => { const sm = { parentNode: { open: wasOpen } }; for (const f of document.lis.click || []) f({ target: { closest: q => (/summary/.test(q) ? sm : null) } }); };
+  const clickOther = () => { for (const f of document.lis.click || []) f({ target: { closest: () => null } }); };
+  return { clickSummary, clickOther, window, document, destination, toast, status, advance, go, G, rows, seenToasts, S: () => window.nsgCitySets, shown: () => (toast.classList.contains('show') ? toast.textContent : '') };
 }
 (async () => {
   const out = {};
@@ -313,12 +319,12 @@ def test_earlier_visits_count_at_once_and_last_missing_spot_gets_a_star(city, li
     assert r["rows"] == [["a", 2, 3, "f-s3"], ["b", 1, 3, ""]]
     assert "セット めぐり 0/2" in r["html"] and "てすと めぐり 2/3" in r["html"] and "★ さん" in r["html"]
     star = [t for t in r["list"] if "★" in t]
-    assert len(star) == 1 and re.fullmatch(r"さん（[\d.]+k?m） ★", star[0]), r["list"]
-    assert re.fullmatch(r"さん（[\d.]+k?m） ★", r["picked"]), r["picked"]
+    assert len(star) == 1 and re.fullmatch(r"★ さん（[\d.]+k?m）", star[0]), r["list"]
+    assert re.fullmatch(r"★ さん（[\d.]+k?m）", r["picked"]), r["picked"]
     # s3 に 着くと a が そろい、b は「よん」が あと 1つ
     assert r["toasts"] == ["✨ セット「てすと めぐり」が そろった！（3/3）"]
     star2 = [t for t in r["after"] if "★" in t]
-    assert len(star2) == 1 and star2[0].startswith("よん（"), r["after"]
+    assert len(star2) == 1 and star2[0].startswith("★ よん（"), r["after"]
     assert not any("★" in t for t in r["after"] if t.startswith("✓"))            # めぐった 名所に ★ は つけない
     assert "セット めぐり 1/2" in r["html2"] and "✓ てすと めぐり 3/3" in r["html2"]
 
@@ -401,8 +407,8 @@ console.log(JSON.stringify(out));
 """)
     plain = {"rows": ["う（50m）", "あ（100m）", "い（290m）"], "t": "い（290m）"}
     assert r["plain"] == plain == r["cleared"] == r["junk"] == r["thrown"]
-    assert r["marked"] == {"rows": ["う（50m） ★", "あ（100m）", "い（290m） ★"], "t": "い（290m） ★"}
-    assert r["visited"]["rows"] == ["あ（100m）", "い（290m） ★", "✓ う（50m）"]      # めぐった 名所には つけない
+    assert r["marked"] == {"rows": ["★ う（50m）", "あ（100m）", "★ い（290m）"], "t": "★ い（290m）"}
+    assert r["visited"]["rows"] == ["あ（100m）", "★ い（290m）", "✓ う（50m）"]      # めぐった 名所には つけない
 
 
 # ---- つなぎ方・ほかの 版 ----
@@ -456,3 +462,173 @@ console.log(JSON.stringify(out));
     j = cards.index("+ citySetsHTML()")
     assert cards.rindex("if (cb) {", 0, j) > cards.rindex("if (v.tab === 'book') {", 0, j)
     assert cards.count("+ citySetsHTML()") == 1
+
+
+# ---- レビューの 直し（2026-12-13）----
+CATS = {"神社 めぐり": "shrine", "お寺 めぐり": "temple", "公園 めぐり": "park", "駅 めぐり": "station"}
+
+
+@pytest.mark.parametrize("city,_", CITIES)
+def test_a_set_named_after_a_category_holds_every_spot_of_that_category(city, _):
+    """「神社 めぐり」と 名づけた なら、その まちの 神社（名所の 表の 分類）を ぜんぶ。名所が ふえた のに セットに 入って いないと 落ちる。"""
+    spots = json.loads((ROOT / f"{city}-go" / "spots.json").read_text(encoding="utf-8"))["spots"]
+    for s in json.loads((ROOT / f"{city}-go" / "sets.json").read_text(encoding="utf-8"))["sets"]:
+        if s["name"] in CATS:
+            want = sorted(x["id"] for x in spots if x["cat"] == CATS[s["name"]])
+            assert sorted(s["spots"]) == want, (city, s["name"])
+            assert "%dか所" % len(want) in s["why"], s["why"]
+
+
+def test_anjo_shrines_include_the_new_one_and_hekinan_temples_are_not_called_all():
+    anjo = {s["id"]: s for s in json.loads((ROOT / "anjo-go" / "sets.json").read_text(encoding="utf-8"))["sets"]}
+    assert "anjo-tanabata-jinja" in anjo["shrines"]["spots"] and len(anjo["shrines"]["spots"]) == 4
+    hek = {s["id"]: s for s in json.loads((ROOT / "hekinan-go" / "sets.json").read_text(encoding="utf-8"))["sets"]}
+    assert hek["ohama-teramachi"]["name"] == "大浜てらまちの お寺"
+    assert not any(s["name"] == "お寺 めぐり" for s in hek.values())
+
+
+def test_doc_numbers_match_the_data():
+    doc = (ROOT / "docs" / "city-sets.md").read_text(encoding="utf-8")
+    n = lambda c, cat: sum(1 for x in json.loads((ROOT / f"{c}-go" / "spots.json").read_text(encoding="utf-8"))["spots"] if x["cat"] == cat)
+    assert "安城の 駅は %d駅" % n("anjo", "station") in doc
+    assert "碧南の お寺は %dか所" % n("hekinan", "temple") in doc
+    assert "6か所 まで" not in doc and doc.count("3〜6か所") >= 3
+
+
+@pytest.mark.parametrize("city,lines", CITIES)
+def test_a_set_line_overwritten_within_two_seconds_comes_back_once(city, lines):
+    r = game(city, lines, r"""
+  const b = boot('ok'); await flush();
+  b.go('f-s1'); b.advance(9000); b.go('f-s2'); b.advance(9000);
+  b.go('f-s3'); b.advance(5200); out.first = b.shown();
+  b.G().toast('🏠 たてものの 名前', 2500); out.over = b.shown();            // 出て 1秒 たたない うちに 上書き
+  b.advance(2400); out.mid = b.shown();                                      // 上書きの 知らせが 出て いる 間は 待つ
+  b.advance(1300); out.again = b.shown();                                    // 消えた あと、もう 1回
+  b.G().toast('🏠 また たてもの', 2500); b.advance(30000);                    // 2回めの 上書き：もう 出し直さない
+  out.n = b.seenToasts.filter(t => /セット/.test(t)).length; out.q = b.S().state().queued;
+  // 2秒 より あとの 上書きは 出し直さない
+  const c = boot('ok'); await flush();
+  c.go('f-s4'); c.advance(9000);
+  out.c0 = c.seenToasts.filter(t => /セット/.test(t)).length;
+""")
+    line = "✨ セット「てすと めぐり」が そろった！（3/3）"
+    assert r["first"] == line and r["over"] == "🏠 たてものの 名前"
+    assert r["mid"] == "🏠 たてものの 名前" and r["again"] == line
+    assert r["n"] == 2 and r["q"] == 0
+
+
+@pytest.mark.parametrize("city,lines", CITIES)
+def test_a_set_line_left_alone_for_two_seconds_is_not_repeated(city, lines):
+    r = game(city, lines, r"""
+  const b = boot('ok'); await flush();
+  b.go('f-s1'); b.advance(9000); b.go('f-s2'); b.advance(9000);
+  b.go('f-s3'); b.advance(5200); b.advance(2300); out.still = b.shown();
+  b.G().toast('🏠 たてものの 名前', 2500); b.advance(30000);
+  out.n = b.seenToasts.filter(t => /セット/.test(t)).length;
+""")
+    assert r["still"].startswith("✨ セット") and r["n"] == 1
+
+
+@pytest.mark.parametrize("city,lines", CITIES)
+@pytest.mark.parametrize("why", ["dialog", "hidden", "clear"])
+def test_set_line_waits_while_a_window_is_open_or_the_page_is_hidden(city, lines, why):
+    r = game(city, lines, r"""
+  const WHY = process.argv[3];
+  const b = boot('ok'); await flush();
+  b.go('f-s1'); b.advance(9000); b.go('f-s2'); b.advance(9000);
+  const hold = on => { if (WHY === 'dialog') b.document.dialog = on; else if (WHY === 'hidden') b.document.hidden = on; else b.document.els.walkClear = on ? {} : null; };
+  hold(true);
+  b.go('f-s3'); b.advance(60000);                       // 待ち回数（20秒）を こえても 出さない
+  out.during = b.seenToasts.filter(t => /セット/.test(t)).length; out.q = b.S().state().queued;
+  hold(false); b.advance(1200); out.after = b.shown();
+  b.advance(30000); out.n = b.seenToasts.filter(t => /セット/.test(t)).length;
+""", why)
+    assert r["during"] == 0 and r["q"] == 1
+    assert r["after"] == "✨ セット「てすと めぐり」が そろった！（3/3）" and r["n"] == 1
+
+
+@pytest.mark.parametrize("city,lines", CITIES)
+def test_album_section_starts_closed_on_every_screen_and_remembers_only_real_taps(city, lines):
+    r = game(city, lines, r"""
+  out.start = [];
+  for (const h of [568, 844, 1180, 320]) { const b = boot('ok'); b.window.innerHeight = h; await flush(); out.start.push(b.S().albumHTML().slice(0, 44)); }
+  const b = boot('ok'); await flush();
+  for (const f of b.document.lis.toggle || []) f({ target: { open: true, classList: { contains: () => true } } });   // 塗り直しで 出る toggle では 覚えない
+  out.afterToggle = b.S().state().open;
+  b.clickOther(); out.afterOther = b.S().state().open;
+  b.clickSummary(false); out.opened = [b.S().state().open, b.S().albumHTML().slice(0, 44)];
+  b.clickSummary(true); out.closed = [b.S().state().open, b.S().albumHTML().slice(0, 44)];
+  out.sum = b.S().albumHTML();
+""")
+    shut = '<details class="gd-sets"><summary>セット めぐり 0/2</summary>'
+    assert r["start"] == [shut[:44]] * 4
+    assert r["afterToggle"] is False and r["afterOther"] is False
+    assert r["opened"] == [True, '<details class="gd-sets" open><summary>セット めぐり 0/2'[:44]]
+    assert r["closed"] == [False, shut[:44]]
+    assert r["sum"].startswith(shut)                                            # 見出し 1行に n/N
+
+
+@pytest.mark.parametrize("city,lines", CITIES)
+def test_slow_sets_file_is_asked_once_more_quietly(city, lines):
+    r = game(city, lines, r"""
+  const b = boot('slow1'); await flush();
+  out.r0 = b.S().state().ready; out.goal = b.G().guide.id;
+  b.advance(5900); await flush(); out.n1 = asked.filter(u => /sets/.test(u)).length;
+  b.advance(200); await flush(); b.advance(1000); await flush();
+  out.n2 = asked.filter(u => /sets/.test(u)).length; out.r2 = b.S().state().ready; out.toasts = b.seenToasts.slice();
+  b.go('f-s1'); b.go('f-s2'); b.go('f-s3'); b.advance(30000); out.sets = b.seenToasts.filter(t => /セット/.test(t)).length;
+  // ずっと 来ない：取り直しは 1回 だけ
+  asked.length = 0; const c = boot('never'); await flush();
+  for (let i = 0; i < 10; i++) { c.advance(7000); await flush(); }
+  out.never = asked.filter(u => /sets/.test(u)).length; out.nr = c.S().state().ready; out.ngo = c.go('f-s1');
+  // 返事が 来て 中身が だめ（404・こわれた 字）：取り直さない
+  out.bad = [];
+  for (const m of ['nosets', 'html', 'junk']) { asked.length = 0; const d = boot(m); await flush(); for (let i = 0; i < 4; i++) { d.advance(7000); await flush(); } out.bad.push(asked.filter(u => /sets/.test(u)).length); }
+  asked.length = 0; const e = boot('reject'); await flush(); for (let i = 0; i < 4; i++) { e.advance(7000); await flush(); } out.rej = asked.filter(u => /sets/.test(u)).length;
+""", "slow1")
+    assert r["r0"] is False and r["goal"] == "f-s1" and r["n1"] == 1
+    assert r["n2"] == 2 and r["r2"] is True and r["toasts"] == []               # 知らせは 出さない（静かに）
+    assert r["sets"] == 1
+    assert r["never"] == 2 and r["nr"] is False and r["ngo"] is True
+    assert r["bad"] == [1, 1, 1] and r["rej"] == 2
+
+
+def test_star_sits_before_the_name_and_both_writers_agree():
+    r = node(DOM + r"""
+const document = { createElement: t => new El(t) }; const window = {};
+eval(fs.readFileSync('nishio-go/edition-walk.js', 'utf8'));
+const W = window.nsgEditionWalk;
+const sel = new El('select'); sel.ownerDocument = document;
+const spots = [{ id: 'a', name: 'ながい ながい 名前の 名所', x: 100 }, { id: 'b', name: 'い', x: 300 }], dist = (m, s) => Math.abs(s.x - m.x);
+for (const s of spots) { const o = new El('option'); o.value = s.id; sel.appendChild(o); }
+W.setGoalMark(id => id === 'a');
+const out = [];
+for (const v of [{}, { a: { t: 1 } }]) for (const id of ['a', 'b']) {
+  sel.value = id; W.sortGoals(sel, spots, { x: 0 }, dist, v);
+  const listed = sel.options.find(o => o.value === id).textContent, t = W.goalText(sel, spots, { x: 0 }, dist, v);
+  out.push([listed, t, sel.options.find(o => o.value === id).textContent]);
+}
+console.log(JSON.stringify(out));
+""")
+    assert all(a == b == c for a, b, c in r), r                                 # 並べ直しと 書き直しで 字が 食いちがわない
+    assert r[0][0] == "★ ながい ながい 名前の 名所（100m）"                      # ★ は 名前の 前（とじた 表で 切れない）
+    assert r[1][0] == "い（300m）" and r[2][0] == "✓ ながい ながい 名前の 名所（100m）" and "★" not in r[2][0]
+
+
+def test_card_note_does_not_overwrite_the_set_line():
+    cards = (ROOT / "nishio-go" / "gotouchi-cards.js").read_text(encoding="utf-8")
+    i = cards.index("    const stayNote = c => {")
+    fn = cards[i:cards.index("\n    };\n", i) + 8]
+    assert fn.count("/^🏁/.test(te.textContent || '')") == 1                    # 前から ある 行は そのまま
+    r = node(r"""
+const out = [];
+for (const [show, text] of [[true, '✨ セット「駅 めぐり」が そろった！（3/3）'], [false, '✨ セット「駅 めぐり」が そろった！（3/3）'], [true, '🏁 ついたよ'], [true, '🏠 たてもの'], [true, 'セットの 話']]) {
+  let T = 1e6, noteAt = -1e9; const performance = { now: () => (T += 5000) }; const said = [];
+  const te = { textContent: text, classList: { contains: () => show } };
+  const document = { getElementById: () => te }, window = { nishioGo: { toast: t => said.push(t) } };
+  %s
+  stayNote({ disp: 'えき' }); out.push(said.length);
+}
+console.log(JSON.stringify(out));
+""" % fn)
+    assert r == [0, 1, 0, 1, 1]

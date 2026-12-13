@@ -1567,6 +1567,8 @@
       if (now - noteAt < 3000) return;
       // 「🏁 着いた」の 知らせが 出て いる 間は 上書き しない（着いた ごほうびの 文を 消さない）
       try { const te = document.getElementById('toast'); if (te && te.classList.contains('show') && /^🏁/.test(te.textContent || '')) return; } catch (e) { /* 見られなくても 知らせる */ }
+      // セットが そろった 知らせ（nishio-go/city-sets.js の「✨ セット…」）も 同じ：出て いる 間は 上書き しない
+      try { const te = document.getElementById('toast'); if (te && te.classList.contains('show') && /^✨ セット/.test(te.textContent || '')) return; } catch (e) { /* 見られなくても 知らせる */ }
       noteAt = now;
       const text = '🎴 ' + (c.disp || 'ここ') + 'の カードは 1回に 1枚。ほかの 場所へ いって、また 来てね';
       try { const G = window.nishioGo, P = window.nishioPixel; if (G && typeof G.toast === 'function') G.toast(text); else if (P && typeof P.floatText === 'function') P.floatText(text); } catch (e) { /* 知らせられなくても 遊びは 止めない */ }

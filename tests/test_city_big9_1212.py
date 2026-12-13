@@ -1,9 +1,8 @@
-"""まちの 版（岡崎・安城・碧南）：500件の 通し遊びの 指摘 #009・#024・#027（2026-12-12）。
+"""まちの 版（岡崎・安城・碧南）：500件の 通し遊びの 指摘 #009・#027（2026-12-12）。
 #027 町名の 表（world.json 417KB）を、町名を 出す 所が 無い まちの 版でも 開く たびに 取って いた → まちの 版では 取らない（西尾は これまでどおり）。
      街並みの 目印（landmarks.json）は まちの 版でも 地図に 建物として かいて いる ので、そのまま 読む。
 #009 めぐり帳の 数（カードの ある 名所 だけ：岡崎 15・安城 16・碧南 17）が 行き先の 数（18・27・24）と 合わず、ぜんぶ 着いても「2/15」だった
      → まちの 版の めぐり帳は 行き先の 表と 同じ 名所。着いた か カードを 取った 名所に 印。西尾の 数え方（placeBook・albumView）は 変えない。
-#024 プライバシーの 説明の「対象」に 3つの まちの 版の 名前が 無かった。
 どれも node で 関数を 動かして 確かめる（ブラウザは 使わない）。直す 前の ファイルでは ふるまいで 落ちる。"""
 import json
 import os
@@ -162,4 +161,8 @@ console.log(JSON.stringify({ placeN: v.placeN, rows: pb.length, edition: G.editi
     assert "t.dataset.tab === 'book' ? `めぐり帳 ${v.placeGot}/${v.placeN}`" in CARDS
 
 
-# ---- #024：プライバシーの 説明 ----
+def test_city_header_says_the_badge_counts_cards():
+    # まちの 版：左の「名所 N/M」は 着いた 名所も 数える。となりの 認定は カードの 数 なので「カード」と 書く（西尾は 前と 同じ 字）
+    src = (ROOT / "nishio-go" / "gotouchi-cards.js").read_text(encoding="utf-8")
+    assert "`　🏅${cb ? 'カード ' : ''}${certOf(v.placeGot).step}か所 認定`" in src
+    assert "const part = cb && cb.n ? cb.onN / cb.n :" in src

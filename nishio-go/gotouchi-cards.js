@@ -499,7 +499,7 @@
     }
     return [...rows.values()].map(r => ({ place: r.place, total: r.total, got: r.got, done: r.got >= r.total, file: r._p || r._g || r.file }));
   }
-  // まちの 版の めぐり帳（500件の 通し遊び #009）：行き先の 表（<版>-go/spots.json）と 同じ 名所を 同じ 順で 1ます ずつ。
+  // まちの 版の めぐり帳（500件の 通し遊び #009）：行き先の 表（<版>-go/spots.json）と 同じ 名所を spots.json の 順で 1ます ずつ。
   // 前は カードの ある 名所 だけ を 数えて いた（岡崎 15・安城 16・碧南 17）ので、行き先の 数（18・27・24）と 合わず、ぜんぶ 着いた あとも「2/15」の まま だった。
   // 着いた 名所（arrived）か カードを 1枚 でも 取った 名所に 印（on）。カードが まだ 無い 名所も 1ます（total 0・file ''）。カードの 数え方（placeBook・認定の 段）は 変えない
   // spots：[{ id, name }]／visited(spot) → 着いたか。一覧に 無い 場所の カードが 万一 あっても ますを へらさない（うしろに 足す）
@@ -2127,8 +2127,8 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
     // まちの 版：めぐり帳と 上の「名所 ○/○か所」は 行き先の 表と 同じ 名所の 数（着いた か カードを 取った 名所）。名所の 表が まだ 来て いない ときは これまでどおり
     const G0 = ED.id && typeof window !== 'undefined' ? window.nishioGo : null;
     const cb = G0 && cards && Array.isArray(G0.spots) && G0.spots.length ? cityBook(cards, [...gotSet], G0.spots, s => !!(G0.state && G0.state.visits && G0.state.visits[s.id]), premiumOf) : null;
-    dex.querySelector('.gd-cnt').textContent = cards ? (cb ? `名所 ${cb.onN} / ${cb.n}か所　` : v.placeN ? `名所 ${v.placeGot} / ${v.placeN}か所　` : '') + `あつめた ${v.gotN} / ${v.total}枚` + (certOf(v.placeGot).step ? `　🏅${certOf(v.placeGot).step}か所 認定` : '') : 'カードを 読みこみ中…';
-    const part = cb ? cb.onN / cb.n : v.placeN ? v.placeGot / v.placeN : v.total ? v.gotN / v.total : 0;
+    dex.querySelector('.gd-cnt').textContent = cards ? (cb ? `名所 ${cb.onN} / ${cb.n}か所　` : v.placeN ? `名所 ${v.placeGot} / ${v.placeN}か所　` : '') + `あつめた ${v.gotN} / ${v.total}枚` + (certOf(v.placeGot).step ? `　🏅${cb ? 'カード ' : ''}${certOf(v.placeGot).step}か所 認定` : '') : 'カードを 読みこみ中…';   // まちの 版：左の 数は 着いた 名所も 数える ので、認定は「カード」の 数と 分かる ように 書く
+    const part = cb && cb.n ? cb.onN / cb.n : v.placeN ? v.placeGot / v.placeN : v.total ? v.gotN / v.total : 0;
     dex.querySelector('.gd-bar i').style.width = Math.max(v.gotN ? 2 : 0, part * 100) + '%';
     for (const t of dex.querySelectorAll('.gd-tab')) {
       const on = t.dataset.tab === v.tab;
@@ -2163,7 +2163,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
         + v.themes.map(t => `<button type="button" class="gd-btn${v.theme === t.key ? ' on' : ''}" data-theme="${esc(t.key)}" aria-pressed="${v.theme === t.key ? 'true' : 'false'}">${esc(t.label)} ${t.got}/${t.total}</button>`).join('');
       if (v.tab === 'book') {   // 名所めぐり帳：名所 ごと に 1ます。押すと その 名所の 顔の カードが ひらく
         const byFile = new Map((cards || []).map(x => [x.file, x]));
-        if (cb) {   // まちの 版：行き先の 表と 同じ 名所を 同じ 順で。カードが まだ 無い 名所は 押せない ます（名前と 着いた しるし だけ）
+        if (cb) {   // まちの 版：行き先の 表と 同じ 名所を spots.json の 順で。カードが まだ 無い 名所は 押せない ます（名前と 着いた しるし だけ）
           grid.innerHTML = `<div class="gd-note">行き先の 表と 同じ ${cb.n}か所。着くと 🏁、カードを 取ると ✓ が つきます${cb.noCardN ? '（カードが まだ 無い 名所が ' + cb.noCardN + 'か所）' : ''}</div>`
             + cb.rows.map(r => {
               const fc = r.file ? byFile.get(r.file) : null, cls = `gd-cell gd-place${r.on ? ' on' : ''}${r.done ? ' done' : ''}`, lab = `<div class="gc-no">${esc(r.place)}<br>${esc(cityBookLabel(r))}</div>`;

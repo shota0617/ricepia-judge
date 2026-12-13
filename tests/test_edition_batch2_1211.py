@@ -66,11 +66,11 @@ let prevented = 0; d.ev.keydown({ key: 'Escape', preventDefault() { prevented++;
 W.clearCard(doc, 'hekinan', { total: 24 }); doc.getElementById('walkClear').all().find(c => c.tag === 'button').ev.click(); out.closed = !doc.getElementById('walkClear');
 console.log(JSON.stringify(out));""")
     assert r['first'] is True and r['again'] is False and r['role'] == 'dialog' and r['n'] == '24 / 24'
-    assert r['names'] == ['X で ポスト', 'LINE で おくる', '西尾', '岡崎', '安城', 'つくった お米屋さん らいすぴあ']
+    assert r['names'] == ['X で ポスト', 'LINE で おくる', '西尾', '岡崎', '安城', '蒲郡', '高浜', '幸田', 'つくった お米屋さん らいすぴあ']
     assert r['hrefs'][0].startswith('https://twitter.com/intent/tweet?text=') and 'go.ricepia.jp%2Fhekinan-go.html' in r['hrefs'][0]
     assert r['hrefs'][1].startswith('https://social-plugins.line.me/lineit/share?url=')
-    assert r['hrefs'][2:5] == ['nishio-go.html', 'okazaki-go.html', 'anjo-go.html']
-    assert r['hrefs'][5] == 'https://ricepia.jp/'
+    assert r['hrefs'][2:8] == ['nishio-go.html', 'okazaki-go.html', 'anjo-go.html', 'gamagori-go.html', 'takahama-go.html', 'kota-go.html']
+    assert r['hrefs'][8] == 'https://ricepia.jp/'
     assert r['blank'] is True and r['closed'] is True and r['esc'] is True
 
 

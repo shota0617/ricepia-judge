@@ -1,6 +1,6 @@
-// まちの 版（岡崎・安城・碧南）の 名所に 本当に 着けるか を ぜんぶの 名所で 確かめる（2026-12-12「ゴールに 着けない」の 指摘から）。
+// まちの 版（岡崎・安城・碧南・蒲郡・高浜・幸田）の 名所に 本当に 着けるか を ぜんぶの 名所で 確かめる（2026-12-12「ゴールに 着けない」の 指摘から）。
 // 使い方：リポジトリの いちばん 上で python3 -m http.server 8000 を 動かし、
-//   node tools/playtest-city-reach.js [http://localhost:8000/] [--city=okazaki,anjo,hekinan] [--dirs=NESW] [--only=castle] [--json=out.json] [--pixel=古い min/pixel.js]
+//   node tools/playtest-city-reach.js [http://localhost:8000/] [--city=okazaki,anjo,hekinan,gamagori,takahama,kota] [--dirs=NESW] [--only=castle] [--json=out.json] [--pixel=古い min/pixel.js]
 // やる こと（スマホの 形 390×844・本物に 近い 指の タップ。外の サイトへは つながない）：
 //   1. 縁の 矢印（ゴールが 画面の 外の とき の 黄色い 矢印）を タップしても めいろの まま か（まちの 版には せかいちずから もどる ボタンが 無い）
 //   2. 名所ごとに、北・東・南・西へ 約300m はなれた 所（まちの 外は とばす）に お米を 置き、その 名所を 行き先に えらぶ →
@@ -16,7 +16,7 @@ const { chromium } = require('playwright');
 const args = process.argv.slice(2);
 const opt = name => { const a = args.find(x => x.startsWith('--' + name + '=')); return a ? a.slice(name.length + 3) : ''; };
 const base = (args.find(a => /^https?:/.test(a)) || 'http://localhost:8000/').replace(/[^/]*$/, '');
-const cities = (opt('city') || 'okazaki,anjo,hekinan').split(',').filter(Boolean);
+const cities = (opt('city') || 'okazaki,anjo,hekinan,gamagori,takahama,kota').split(',').filter(Boolean);
 const dirs = (opt('dirs') || 'NESW').toUpperCase().split('').filter(d => 'NESW'.includes(d));
 const only = opt('only'), jsonOut = opt('json'), pixelFile = opt('pixel');
 const DIR = { N: [1, 0], E: [0, 1], S: [-1, 0], W: [0, -1] };
@@ -40,8 +40,8 @@ async function open(browser, city, viewport = { width: 390, height: 844 }) {
 async function arrowTap(browser, city) {
   const { page } = await open(browser, city);
   try {
-    await page.evaluate(() => {   // 5ばんめに 近い 名所（画面の 外）を 行き先に
-      const G = window.nishioGo, far = G.spots.map(s => [G.dist(G.me, s), s]).sort((a, b) => a[0] - b[0])[4][1];
+    await page.evaluate(() => {   // 5ばんめに 近い 名所（5か所未満は一番遠い名所）（画面の 外）を 行き先に
+      const G = window.nishioGo, far = G.spots.map(s => [G.dist(G.me, s), s]).sort((a, b) => a[0] - b[0])[Math.min(4, G.spots.length-1)][1];
       const d = document.getElementById('destination'); d.value = far.id; d.dispatchEvent(new Event('change'));
     });
     let rect = null;
@@ -108,9 +108,11 @@ async function reach(browser, city) {
     const spots = await page.evaluate(() => window.nishioGo.spots.map(s => ({ id: s.id, name: s.name, lat: s.lat, lng: s.lng })));
     for (const sp of spots) {
       if (only && !sp.id.includes(only)) continue;
-      for (const dn of dirs) {
-        const [dla, dln] = DIR[dn];
-        const o = { lat: sp.lat + dla * FROM_M / 111000, lng: sp.lng + dln * FROM_M / (111000 * Math.cos(sp.lat * Math.PI / 180)) };
+      // 竹島の周囲300mは海。4方向の試行に、陸側の竹島水族館から橋を渡る試行を加える。
+      const bridge = city === 'gamagori' && sp.id === 'f-gamagori-takeshima';
+      for (const dn of bridge ? [...dirs, '竹島水族館'] : dirs) {
+        const [dla, dln] = DIR[dn] || [0,0];
+        const o = dn === '竹島水族館' ? spots.find(s=>s.id === 'f-gamagori-aquarium') : { lat: sp.lat + dla * FROM_M / 111000, lng: sp.lng + dln * FROM_M / (111000 * Math.cos(sp.lat * Math.PI / 180)) };
         const row = { city, id: sp.id, spot: sp.name, dir: dn };
         rows.push(row);
         const other = spots.find(s => s.id !== sp.id).id;

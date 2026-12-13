@@ -1183,7 +1183,10 @@ body.pxw #pxTilt{display:none}
 #gcDex .trip-book small { font-size:12px; letter-spacing:.06em }
 #gcDex .trip-book p { margin:6px 0; text-align:left; color:#56564d }
 #gcDex .trip-book progress { width:100%; accent-color:#28756b; height:12px }
-#gcDex .trip-seals { display:flex; gap:6px; justify-content:space-between }
+#gcDex .trip-seals { display:flex; flex-wrap:wrap; gap:6px; justify-content:center }
+.seal-gamagori { --ink:#006578 }
+.seal-takahama { --ink:#90402c }
+.seal-kota { --ink:#984212 }
 .seal-nishio { --ink:#226346 }
 .seal-okazaki { --ink:#674399 }
 .seal-anjo { --ink:#995704 }
@@ -1219,4 +1222,44 @@ body:has(#gcDex.trip-open:not([hidden])) .toast.show {
 @media(prefers-reduced-motion:no-preference) {
   #gcDex .trip-track { animation:tripRide 2.2s ease-out both }
   @keyframes tripRide { from { text-indent:-72% } to { text-indent:0 } }
+}
+
+
+#gcDex .trip-panel .trip-play:not(.gd-cell), #gcDex .gd-actions button[data-puzzle] {
+  background:#ffdc78; border-color:#bb7919; color:#302305; font-weight:700;
+}
+#gcDex .trip-play { display:block; width:calc(100% - 24px); margin:0 auto 8px }
+#gcDex .trip-bar strong { color:white; margin:0 10px; white-space:nowrap }
+#gcDex .puz { padding:14px; text-align:center; background:#f7f3e6 }
+#gcDex .puz-done { color:#125242; font-size:clamp(9px,2.4vw,12px); font-weight:bold }
+#gcDex .puz-seal { color:#8b3d1b; font-size:13px; font-weight:700; letter-spacing:.06em }
+#gcDex .puz h2 { font-size:18px; margin:6px 0 12px; overflow-wrap:anywhere; line-height:1.25; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden }
+#gcDex .puz-tools { display:flex; justify-content:center; gap:6px }
+#gcDex .puz-tools button[aria-pressed=true]:not(.gd-cell) { color:white; background:#185570 }
+#gcDex .puz p { font-weight:bold; margin:8px 0; line-height:1.45; min-height:2.9em; display:grid; align-content:center }
+#gcDex .puz-board {
+  display:grid; grid-template-columns:repeat(var(--n),1fr); grid-template-rows:repeat(var(--n),1fr);
+  width:min(100%,max(186px,47dvh),396px); aspect-ratio:1; margin:0 auto; background:#173559;
+  border:4px solid #173559; box-sizing:border-box; box-shadow:0 3px 0 #cea14e; border-radius:5px;
+}
+#gcDex .puz-board button:not(.gd-cell) {
+  background-size:calc(var(--n)*100%) calc(var(--n)*100%); background-repeat:no-repeat;
+  image-rendering:pixelated; border:none; border-radius:0; box-shadow:inset 0 0 0 1px #fffbed;
+  padding:0; min-height:0; font-size:24px; color:white; text-shadow:0 1px 3px black,0 0 6px black;
+  touch-action:manipulation; scroll-margin-top:68px;
+}
+#gcDex .puz-board button[aria-pressed=true]:not(.gd-cell) { box-shadow:inset 0 0 0 5px #ffdb43,inset 0 0 0 8px #162b46 }
+#gcDex .puz-board button:focus-visible { outline:3px dashed #fff; outline-offset:-11px }
+#gcDex .puz-board.finished button:disabled { box-shadow:none; opacity:1; cursor:default }
+@media (orientation:portrait) and (max-height:680px) {
+  #gcDex .puz { padding:8px }
+  #gcDex .puz h2 { margin:4px 0 6px; font-size:16px }
+  #gcDex .puz p { margin:4px 0 }
+  #gcDex .puz-board { width:min(100%,max(158px,calc(100dvh - 328px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)))) }
+}
+@media (orientation:landscape) and (max-height:480px) {
+  #gcDex .puz { display:flex; padding:6px; align-items:center; gap:8px }
+  #gcDex .puz-controls { flex:1; min-width:0 }
+  #gcDex .puz-board { width:clamp(144px,calc(100dvh - 156px),44%) }
+  #gcDex .puz-tools { flex-wrap:wrap }
 }

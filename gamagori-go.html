@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>がまごおりさんぽGO｜蒲郡市の名所をめぐる お米のめいろ</title>
+<meta name="description" content="竹島と水族館へ、海辺のまちをめぐろう。 迷路で集めたカードで絵パズルも遊べます。"/>
+<link rel="canonical" href="https://go.ricepia.jp/gamagori-go.html"/>
+<link rel="manifest" href="gamagori-go.webmanifest"/>
+<link rel="apple-touch-icon" href="gamagori-go/icon-192.png"/>
+<link rel="icon" href="gamagori-go/icon-192.png"/>
+<meta name="apple-mobile-web-app-title" content="がまごおりGO"/>
+<meta name="theme-color" content="#006578"/>
+<meta property="og:site_name" content="らいすぴあ（近藤米穀店）"/>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": [
+  "VideoGame",
+  "WebApplication"
+ ],
+ "name": "がまごおりさんぽGO",
+ "url": "https://go.ricepia.jp/gamagori-go.html",
+ "description": "スマホを傾けると、お米がころころ進むゲーム。蒲郡市の地図が、本物の道でできた迷路に。ゴールは蒲郡市の名所。",
+ "image": "https://go.ricepia.jp/gamagori-go/ogp.png",
+ "inLanguage": "ja",
+ "genre": [
+  "迷路ゲーム",
+  "お散歩ゲーム",
+  "絵パズル",
+  "ドット絵"
+ ],
+ "gamePlatform": "Webブラウザ（スマートフォン・PC）",
+ "applicationCategory": "GameApplication",
+ "operatingSystem": "Web",
+ "isAccessibleForFree": true,
+ "offers": {
+  "@type": "Offer",
+  "price": "0",
+  "priceCurrency": "JPY"
+ },
+ "contentLocation": {
+  "@type": "Place",
+  "name": "愛知県蒲郡市"
+ },
+ "publisher": {
+  "@type": "Organization",
+  "name": "近藤米穀店 らいすぴあ",
+  "address": {
+   "@type": "PostalAddress",
+   "addressLocality": "西尾市",
+   "addressRegion": "愛知県",
+   "addressCountry": "JP"
+  }
+ }
+}
+</script>
+<meta property="og:image" content="https://go.ricepia.jp/gamagori-go/ogp.png"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta property="og:type" content="website"/>
+<meta property="og:locale" content="ja_JP"/>
+<meta property="og:title" content="がまごおりさんぽGO"/>
+<meta property="og:description" content="蒲郡駅のそばから、米つぶをころがして蒲郡市の名所へ。"/>
+<meta property="og:url" content="https://go.ricepia.jp/gamagori-go.html"/>
+<link rel="stylesheet" href="nishio-go/min/style.css"/>
+<link rel="stylesheet" href="anjo-go/style.css"/>
+<link rel="stylesheet" href="nishio-go/town.css"/>
+<script defer src="nishio-go/region.js"></script>
+<script defer src="nishio-go/min/landmark-art.js"></script>
+<script defer src="gamagori-go/edition.js"></script>
+<script defer src="anjo-go/lines.js"></script>
+<script defer src="nishio-go/edition-walk.js"></script>
+<script defer src="nishio-go/town-walk.js"></script>
+<script defer src="nishio-go/rollsync.js"></script>
+<script defer src="nishio-go/rolltrail.js"></script>
+<script defer src="nishio-go/min/pixel.js"></script>
+<script defer src="nishio-go/card-puzzle.js"></script>
+<script defer src="nishio-go/adventure.js"></script>
+<script defer src="nishio-go/edition-photodots.js"></script>
+<script defer src="nishio-go/town-dots.js"></script>
+<script defer src="nishio-go/gotouchi-cards.js"></script>
+<script defer src="nishio-go/analytics.js"></script>
+</head>
+<body class="simple town-gamagori">
+<header class="bar">
+  <h1 class="brand">がまごおりさんぽGO</h1>
+  <button type="button" id="howtoOpen">あそびかた</button>
+</header>
+
+<main id="pxView" aria-label="蒲郡市のドット絵の地図">
+  <canvas id="pxCanvas" aria-label="蒲郡市のめいろ"></canvas>
+  <button type="button" id="pxTilt" hidden><span class="ic" aria-hidden="true">📱</span><span class="tx">かたむけて ころがす</span></button>
+  <!-- 共通エンジンが参照するボタン。蒲郡市版の試作ではこれらの機能を画面に出さない。 -->
+  <div hidden>
+    <button type="button" id="pxWorld"></button>
+    <button type="button" id="pxZoomIn"></button>
+    <button type="button" id="pxZoomOut"></button>
+    <button type="button" id="pxHarvest"></button>
+    <button type="button" id="pxDankyu"></button>
+    <button type="button" id="pxHiryo"></button>
+    <div id="pxPad"></div>
+  </div>
+  <div class="dq px-msg" id="pxMsg" hidden></div>
+  <div class="px-info" id="pxInfo" hidden><div class="dq"><div id="pxInfoBody"></div><button type="button" class="dq-close" data-close>▶ とじる</button></div></div>
+</main>
+
+<section class="sheet" id="sheet" aria-label="さんぽの案内">
+  <label for="destination">行き先</label>
+  <select id="destination"></select>
+  <p id="walkStatus" role="status">地図を よみこんどるでね、ちいと まっとりん</p>
+  <p id="komeTalk" aria-label="あいちのかおりの こめつぶの ひとこと"></p>
+</section>
+<footer class="anjo-credit">試作版 · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a> · <a href="https://nlftp.mlit.go.jp/ksj/">国土数値情報</a>を加工</footer>
+
+<div class="howto" id="howto" hidden role="dialog" aria-modal="true" aria-labelledby="howtoT">
+  <div class="howto-box">
+    <h2 id="howtoT">あそびかた</h2>
+    <ol class="howto-list">
+      <li><span>スマホを かたむけるか、いきたい ほうを タップ しりん</span></li>
+      <li><span>キーボードなら 矢印キーで ころがるでね</span></li>
+      <li><span>黄色い▼と 水色の 道しるべを たどって いこまい</span></li>
+      <li><span>きそわんでも ええでね。じぶんの はやさで ころがりん</span></li>
+    </ol>
+    <button type="button" class="btn big" id="howtoOk">とじる</button>
+  </div>
+</div>
+<div id="toast" class="toast" role="status"></div>
+</body>
+</html>

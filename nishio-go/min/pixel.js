@@ -6096,6 +6096,7 @@ function frame(now) {
     kawabeStep(hx, by, u, now);
     chasetsuStep(hx, by, u, now);
     nedokoStep(hx, by, u, now, asleep);
+    let kg = null; if (!rec && typeof window !== 'undefined' && window.nsgCityKaori && typeof window.nsgCityKaori.hero === 'function' && typeof cityEd === 'function' && cityEd()) { try { kg = window.nsgCityKaori.hero(ctx, hx, by, ground - hop, u, dpr, now, roll.kind === 'stop' && roll.h <= 0 && roll.v < 0.2, roll.idle, asleep, calmMotion, fpsMeter.slow || (gbOn && !worldMode), roll.last.x, roll.last.y, tapRing.t0, mzRt.path); if (typeof kg === 'number' && kg === kg) roll.tapUp = (roll.tapUp || 0) + kg; else kg = null; } catch (e) { kg = null; } }
     if (riceBall.cv) {
       drawRiceBall(hx, by, u, th % (Math.PI * 2), sx, sy, roll.spin, ctx, gbOn && !worldMode, mood, roll.look, roll.dirt, roll.dirtCol, roll.pitch);
       drawSendArrow(hx, by, T, u);
@@ -6138,6 +6139,7 @@ function frame(now) {
       ctx.drawImage(cs < 0 && roll.back ? roll.back : img, -Math.round(sz / 2), -Math.round(sz / 2), sz, sz);
       ctx.restore();
     }
+    if (kg !== null) { try { window.nsgCityKaori.heroEnd(ctx); } catch (e) {  } }
     if (riceBall.cv && !rec) occludeRice(hx, by, hcy + T * 0.3, u, () => drawRiceBall(hx, by, u, th % (Math.PI * 2), sx, sy, roll.spin, ctx, gbOn && !worldMode, mood, roll.look, roll.dirt, roll.dirtCol, roll.pitch));
   } else if (me || G.demo) ctx.drawImage(heroSprites[facing][f], Math.round(w / 2 - T / 2), Math.round(cy - T * 0.75), T, T);
   for (const [mx, my, msize, mdpr] of collectedMarks) drawCollectedMark(mx, my, msize, mdpr, false);

@@ -6096,6 +6096,7 @@ function frame(now) {
     kawabeStep(hx, by, u, now);   // 川・池・用水の そばで じっと すると 水べの ひとこま（矢作川・メダカ・アカザ・ミサゴ・ニホンイシガメ。kawabe.js。ちゃせきに 先んじる）
     chasetsuStep(hx, by, u, now);   // 西尾地区で じっと すると 石臼で ひいて 抹茶を 点てる（chasetsu.js）
     nedokoStep(hx, by, u, now, asleep);   // ねむって いる あいだ、名物の ねどこを お米の 下に しく（nedoko.js）
+    let kg = null; if (!rec && typeof window !== 'undefined' && window.nsgCityKaori && typeof window.nsgCityKaori.hero === 'function' && typeof cityEd === 'function' && cityEd()) { try { kg = window.nsgCityKaori.hero(ctx, hx, by, ground - hop, u, dpr, now, roll.kind === 'stop' && roll.h <= 0 && roll.v < 0.2, roll.idle, asleep, calmMotion, fpsMeter.slow || (gbOn && !worldMode), roll.last.x, roll.last.y, tapRing.t0, mzRt.path); if (typeof kg === 'number' && kg === kg) roll.tapUp = (roll.tapUp || 0) + kg; else kg = null; } catch (e) { kg = null; } }   // まちの 版（岡崎・安城・碧南）：かおりちゃんの しぐさ（nishio-go/city-kaori.js。体の 上下・かたむき・のび だけ。顔は 変えない。箱 roll.box は 動かさない。頭の 上が 上がった 量は タップの のび と 同じ 口 tapUp に 足す。読みこんで いない 版・西尾では 何も しない）
     if (riceBall.cv) {
       drawRiceBall(hx, by, u, th % (Math.PI * 2), sx, sy, roll.spin, ctx, gbOn && !worldMode, mood, roll.look, roll.dirt, roll.dirtCol, roll.pitch);   // 光を当てなおして 丸く。表情つき・きょろきょろ
       drawSendArrow(hx, by, T, u);   // お米の まん中から
@@ -6138,6 +6139,7 @@ function frame(now) {
       ctx.drawImage(cs < 0 && roll.back ? roll.back : img, -Math.round(sz / 2), -Math.round(sz / 2), sz, sz);
       ctx.restore();
     }
+    if (kg !== null) { try { window.nsgCityKaori.heroEnd(ctx); } catch (e) { /* 絵は つづく */ } }   // しぐさの 動かし を もどす（お米と 持ち物を かいた すぐ あと）
     if (riceBall.cv && !rec) occludeRice(hx, by, hcy + T * 0.3, u, () => drawRiceBall(hx, by, u, th % (Math.PI * 2), sx, sy, roll.spin, ctx, gbOn && !worldMode, mood, roll.look, roll.dirt, roll.dirtCol, roll.pitch));
   } else if (me || G.demo) ctx.drawImage(heroSprites[facing][f], Math.round(w / 2 - T / 2), Math.round(cy - T * 0.75), T, T);
   for (const [mx, my, msize, mdpr] of collectedMarks) drawCollectedMark(mx, my, msize, mdpr, false);   // 特大絵の印（輪なし）：奥行きの描きなおしで隠れない

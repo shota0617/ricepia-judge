@@ -22,7 +22,15 @@ const TOKEN = process.env.LINE_CHANNEL_ACCESS_TOKEN || '';
 
 // 絵に 描いた マス（tools/make-promo.js の richMenu() の tileBox の 位置。x0, y0, x1, y1）。
 // 前の メニューの タップ範囲は、それぞれ 1つの マスを ぜんぶ ふくみ、ほかの マスに かからない こと（すきまの 白い ところで 区切る）。そうで なければ 止まる
-const TILES = [
+const decemberMenu = IMAGE === path.resolve('mkt/nishio-go/richmenu-20261214.png');
+const TILES = decemberMenu ? [
+  ['にしおさんぽGO', 0, 0, 833, 843],
+  ['のし餅予約', 833, 0, 1666, 843],
+  ['お米の価格表PDF', 1666, 0, 2500, 843],
+  ['PS純金の動画', 0, 843, 833, 1686],
+  ['灯油', 833, 843, 1666, 1686],
+  ['常連さまポイント', 1666, 843, 2500, 1686],
+] : [
   ['お米ころころ（左上）', 35, 21, 806, 815],
   ['店舗・営業時間（左下）', 35, 846, 806, 1650],
   ['新米 販売中（中央）', 844, 21, 1654, 1650],
@@ -105,6 +113,14 @@ const show = a => {
   for (const t of TILES) { const n = [...tileOf.values()].filter(x => x === t).length; if (n !== 1) bad.push(`${t[0]}：タップ範囲が ${n} こ`); }
   if (bad.length) throw new Error(`いまの タップ範囲が 新しい 絵の マスと 合いません（何も 変えて いません）：\n  ${bad.join('\n  ')}`);
 
+  if (decemberMenu) {
+    if (!KEEP || cur !== 'richmenu-9080624f67c5b11bb1188d50b8cff403') {
+      throw new Error('12月14日版は確認済みのメニューと既存のリンクが必要です');
+    }
+    for (const area of scaled) {
+      if (area.action.label !== tileOf.get(area)[0]) throw new Error('ボタン名が一致しません');
+    }
+  }
   const areas = scaled.map(a => KEEP || tileOf.get(a) !== GAME_TILE ? a : { bounds: a.bounds, action: { type: 'uri', label: 'お米ころころ', uri: GAME_URL } });
   const menu = { size: { width: w, height: h }, selected: old.selected, name: `${old.name.replace(/（\d{4}-\d{2}-\d{2}）$/, '')}（${new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10)}）`.slice(0, 300), chatBarText: old.chatBarText, areas };
   console.log(`新しい メニュー：${menu.name}`);

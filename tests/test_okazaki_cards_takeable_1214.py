@@ -249,18 +249,18 @@ def test_album_counts_only_cards_that_can_be_taken_or_are_already_held():
     r = node(r"""
 const A = loadAlbum(), cards = L.cards(), can = cards.filter(A.takeable).map(c => c.file), off = cards.filter(c => !A.takeable(c)).map(c => c.file);
 const spots = L.spots.map(s => ({ id: 'f-' + s.id, name: s.name, lat: s.lat, lng: s.lng }));
-const h0 = A.heldBack(cards, []), h1 = A.heldBack(cards, [off[0]]);
+const h0 = A.heldBack(cards, [], true), h1 = A.heldBack(cards, [off[0]], true);
 out.held = [h0.n, h0.can, h0.files.size, h1.n, h1.can, off.length];
-const row = (got, place) => { const x = A.placeCounts(cards, got).find(r => r.place === place); return [x.got, x.can, x.total, x.left ? 1 : 0]; };
+const row = (got, place) => { const x = A.placeCounts(cards, got, true).find(r => r.place === place); return [x.got, x.can, x.total, x.left ? 1 : 0]; };
 const castle = cards.filter(c => c.place === '岡崎城'), cCan = castle.filter(A.takeable).map(c => c.file), cOff = castle.filter(c => !A.takeable(c)).map(c => c.file);
 out.castle = [row([], '岡崎城'), row(cCan, '岡崎城'), row(cCan.concat(cOff), '岡崎城'), row(cCan.slice(1), '岡崎城')];
 out.daiju = row([], '大樹寺');
-out.near1 = A.nearly(cards, cCan.slice(1), spots, 9).map(r => [r.place, r.got, r.total]);       // あと 1枚（取れる）
-out.near0 = A.nearly(cards, cCan, spots, 9).map(r => r.place);                                   // 取れる 分は そろった：のこりは 取れない 1枚 → 出さない
+out.near1 = A.nearly(cards, cCan.slice(1), spots, 9, null, null, true).map(r => [r.place, r.got, r.total]);       // あと 1枚（取れる）
+out.near0 = A.nearly(cards, cCan, spots, 9, null, null, true).map(r => r.place);                                   // 取れる 分は そろった：のこりは 取れない 1枚 → 出さない
 const when = Object.fromEntries(can.map(f => [f, 20800]));
-out.done = A.complete(cards, can, when, 20801); out.short = A.complete(cards, can.slice(1), when, 20801).done;
-out.doneHeld = A.complete(cards, can.concat(off[0]), Object.assign({ [off[0]]: 20800 }, when), 20801);   // 取れない カードを 前から 持って いる 人：その 1枚も 数に 入る
-out.parts = A.certParts('岡崎市', out.done);
+out.done = A.complete(cards, can, when, 20801, true); out.short = A.complete(cards, can.slice(1), when, 20801, true).done;
+out.doneHeld = A.complete(cards, can.concat(off[0]), Object.assign({ [off[0]]: 20800 }, when), 20801, true);   // 取れない カードを 前から 持って いる 人：その 1枚も 数に 入る
+out.parts = A.certParts('岡崎市', out.done, h0.n); out.parts0 = A.certParts('岡崎市', out.done, 0);
 out.label = [A.bookLabel('✓ 131/134枚', { got: 131, can: 131, total: 134 }), A.bookLabel('🏁 ✓ 5/8枚', { got: 5, can: 6, total: 8 }), A.bookLabel('0/8枚', { got: 0, can: 6, total: 8 }),
   A.bookLabel('🏅 6/6枚', { got: 6, can: 6, total: 8 }), A.bookLabel('✓ 3/25枚', { got: 3, can: 25, total: 25 }), A.bookLabel('✓ 4/8枚', { got: 5, can: 6, total: 8 }), A.bookLabel('カードは まだ', { got: 0, can: 0, total: 2 }), A.bookLabel(null, null)];
 out.off = [A.offLabel('No.004'), A.offLabel(A.offLabel('No.004')), A.offLabel(null)];
@@ -270,12 +270,12 @@ out.text = [A.heldText(h0, 'book'), A.heldText(h0, 'all'), A.heldText({ n: 0, ca
     assert r["castle"] == [[0, 131, 134, 1], [131, 131, 134, 0], [134, 134, 134, 0], [130, 131, 134, 1]] and r["daiju"] == [0, 6, 8, 1]
     assert r["near1"] == [["岡崎城", 130, 131]] and r["near0"] == []
     assert r["done"] == {"done": True, "n": 239, "day": 20800} and r["short"] is False and r["doneHeld"]["done"] is True and r["doneHeld"]["n"] == 240
-    assert r["parts"][2] == "ぜんぶで 239枚"
+    assert r["parts"][2] == "いま 集められる 239枚 ぜんぶ" and r["parts0"][2] == "ぜんぶで 239枚"
     assert r["label"] == [{"text": "🏅 131/131枚", "done": True}, {"text": "🏁 ✓ 5/6枚", "done": False}, {"text": "0/6枚", "done": False},
                           {"text": "🏅 6/6枚", "done": True}, None, None, None, None]
-    assert r["text"][0].startswith("302枚の うち 63枚は まだ 地図に 出て いません") and "239枚" in r["text"][0] and "うすい" not in r["text"][0]
-    assert r["text"][1].startswith("302枚の うち 63枚は まだ 地図に 出て いません（うすい ます）") and r["text"][1].endswith("239枚") and r["text"][2:] == ["", ""]
-    assert r["off"] == ["No.004。まだ 地図に 出て いない カード（いまは 集められません）", "No.004。まだ 地図に 出て いない カード（いまは 集められません）", "まだ 地図に 出て いない カード（いまは 集められません）"]
+    assert r["text"][0].startswith("302枚の うち 63枚は 地図に 出て いません") and "239枚" in r["text"][0] and "うすい" not in r["text"][0]
+    assert r["text"][1].startswith("302枚の うち 63枚は 地図に 出て いません（うすい ます）") and r["text"][1].endswith("239枚") and r["text"][2:] == ["", ""]
+    assert r["off"] == ["No.004。地図に 出て いない カード（いまは 集められません）", "No.004。地図に 出て いない カード（いまは 集められません）", "地図に 出て いない カード（いまは 集められません）"]
 
 
 SCREEN = r"""
@@ -298,8 +298,15 @@ out.n = [cards.length, can.length, off.length];
 """
 
 
-def screen(city, lines, scenario):
-    js = album_base.HARNESS.replace("SCENARIO", SCREEN + scenario)
+PERF_ON = r"""
+globalThis.__PERF = { getEntriesByType: k => (k === 'resource' ? ['spots.json', 'photodot-places.json'].map(f => ({ name: 'https://go.ricepia.jp/' + CITY + '-go/' + f + '?v=1', responseStatus: 200 })) : []) };
+"""
+
+
+def screen(city, lines, scenario, perf=True):
+    harness = album_base.HARNESS.replace("const window = { innerHeight: 844 };", "const window = { innerHeight: 844, performance: globalThis.__PERF || null };")
+    assert harness != album_base.HARNESS
+    js = harness.replace("SCENARIO", (PERF_ON if perf else "") + SCREEN + scenario)
     done = subprocess.run(["node", "-e", js, city, lines, "ok", str(TOOL)], cwd=DATA, capture_output=True, text=True, timeout=120)
     assert done.returncode == 0, done.stderr[-3000:]
     return json.loads(done.stdout.strip().splitlines()[-1])
@@ -320,7 +327,7 @@ out.all = { cells: cs.length, dim: cs.filter(c => c.has('ca-off')).length,
   wrong: cs.filter(c => { const f = c.getAttribute('data-file'), p = c.getAttribute('data-place'); return c.has('ca-off') !== (f ? offSet.has(f) : allOff.get(p) === true); }).length,
   heldCell: cs.find(c => c.getAttribute('data-file') === off[0].file || c.getAttribute('data-place') === key(off[0])).has('ca-off'),
   print: cs.find(c => c.getAttribute('data-place') === '東海道の岡崎を描いた版画').has('ca-off'), castle: cs.find(c => c.getAttribute('data-place') === '岡崎城').has('ca-off'),
-  named: cs.filter(c => c.has('ca-off') !== (String(c.getAttribute('aria-label') || '').includes('まだ 地図に 出て いない') && c.getAttribute('title') === 'まだ 地図に 出て いない カード（いまは 集められません）')).length,
+  named: cs.filter(c => c.has('ca-off') !== (String(c.getAttribute('aria-label') || '').includes('地図に 出て いない') && c.getAttribute('title') === '地図に 出て いない カード（いまは 集められません）')).length,
   oneName: (cs.find(c => c.has('ca-off') && c.getAttribute('data-file')) || { getAttribute: () => '' }).getAttribute('aria-label'), grpName: cs.find(c => c.getAttribute('data-place') === '東海道の岡崎を描いた版画').getAttribute('aria-label'),
   note: notes(), last: B.grid.children[B.grid.children.length - 1].has('ca-held'), first: B.grid.children[0].has('ca-held') };
 const m1 = muts; B.notify(); out.allAgain = [muts - m1, notes().length];
@@ -341,7 +348,7 @@ B.S.tab = 'all'; B.S.file = can[0].file; B.paint(); out.detail = B.dex.querySele
     a = r["all"]
     assert a["cells"] > 30 and a["dim"] >= 20 and a["wrong"] == 0 and a["heldCell"] is False and a["print"] is True and a["castle"] is False
     assert len(a["note"]) == 1 and "うすい" in a["note"][0] and "302枚の うち 62枚" in a["note"][0] and "240枚" in a["note"][0] and a["last"] is True and a["first"] is False
-    assert a["named"] == 0 and a["oneName"].startswith("No.") and a["oneName"].endswith("（いまは 集められません）") and a["grpName"].startswith("まだの 場所 0/8枚。ひらく。まだ 地図に")
+    assert a["named"] == 0 and a["oneName"].startswith("No.") and a["oneName"].endswith("（いまは 集められません）") and a["grpName"].startswith("まだの 場所 0/8枚。ひらく。地図に")
     assert r["allAgain"] == [0, 1] and r["inside"] == [8, 2]
     assert r["got"] == [0, 0] and r["eki"] == [0, 0] and r["detail"] == 0
 
@@ -354,3 +361,68 @@ show('all', [], allHTML([], cards)); out.all = [notes().length, cellsOf().filter
 """)
     assert r["n"][0] == r["n"][1] > 200 and r["n"][2] == 0
     assert r["book"] == [0, 0] and r["all"][:2] == [0, 0] and r["all"][2] > 5
+
+
+# ---- 読めなかった ときは 何も しない（レビュー #1・#2） ----
+def test_nothing_changes_when_placements_were_not_loaded():
+    """置き場が 1枚も 決まらない（照合が こけた）・表が 読めた と 確かめられない ときは、前と 同じ 数え方（証は 出さない・ことわりも 無い）。"""
+    r = node(r"""
+const A = loadAlbum(), cards = L.cards(), can = cards.filter(A.takeable).map(c => c.file);
+// 照合が こけた 回：どの カードも 置き場が 無い（gotouchi-cards.js は pins=[] で 台帳 ぜんぶ を 作る）
+const bare = cards.map(c => Object.assign({}, c, { lat: null, lng: null, tile: null, placed: false }));
+const three = bare.slice(0, 3).map(c => c.file), when = Object.fromEntries(bare.map(c => [c.file, 20800]));
+const hb = A.heldBack(bare, three, true);
+out.bare = [hb.n, A.complete(bare, three, when, 20801, true).done, A.heldText(hb, 'all')];
+// 表が 読めた と 確かめられない（honest が true で ない）：取れる カードが あっても 前と 同じ
+const h = A.heldBack(cards, [], false), all = Object.fromEntries(cards.map(c => [c.file, 20800]));
+out.unsure = [h.n, A.complete(cards, can, all, 20801, false).done, A.complete(cards, can, all, 20801).done, A.placeCounts(cards, [], undefined).find(x => x.place === '岡崎城').can];
+// Resource Timing の 読み方
+const e = (f, x) => Object.assign({ name: 'https://go.ricepia.jp/okazaki-go/' + f + '?v=3' }, x);
+const P = list => ({ getEntriesByType: k => (k === 'resource' ? list : []) });
+out.loaded = [
+  A.tableLoaded(P([e('spots.json', { responseStatus: 200 }), e('photodot-places.json', { responseStatus: 200 })]), 'okazaki'),
+  A.tableLoaded(P([e('spots.json', { responseStatus: 200 }), e('photodot-places.json', { responseStatus: 304 })]), 'okazaki'),
+  A.tableLoaded(P([e('spots.json', { responseStatus: 200 }), e('photodot-places.json', { responseStatus: 404 })]), 'okazaki'),
+  A.tableLoaded(P([e('spots.json', { responseStatus: 200 })]), 'okazaki'),
+  A.tableLoaded(P([e('spots.json', { decodedBodySize: 900 }), e('photodot-places.json', { transferSize: 300 })]), 'okazaki'),
+  A.tableLoaded(P([e('spots.json', { decodedBodySize: 0 }), e('photodot-places.json', { transferSize: 0 })]), 'okazaki'),
+  A.tableLoaded(P([e('spots.json', { responseStatus: 200 }), e('photodot-places.json', { responseStatus: 200 })]), 'anjo'),
+  A.tableLoaded(P([]), 'okazaki'), A.tableLoaded(null, 'okazaki'), A.tableLoaded({}, 'okazaki'),
+  A.tableLoaded({ getEntriesByType() { throw new Error('x'); } }, 'okazaki')];
+""")
+    assert r["bare"] == [0, False, ""]
+    assert r["unsure"] == [0, False, False, 134]
+    assert r["loaded"] == [True, True, False, False, True, False, False, False, False, False, False]
+
+
+def test_screen_stays_as_before_when_the_table_was_not_confirmed():
+    """表が 読めた と 確かめられない 画面（記録が 無い）では、岡崎でも ますの 枚数は 台帳の まま・うすい ます も ことわりも 無い。"""
+    r = screen("okazaki", "", r"""
+show('book', [], bookHTML([])); out.book = [lab('岡崎城'), notes().length];
+show('all', [], allHTML([], cards)); out.all = [notes().length, cellsOf().filter(c => c.has('ca-off')).length];
+""", perf=False)
+    assert r["book"] == [["0/134枚", False], 0] and r["all"] == [0, 0]
+
+
+def test_cell_shapes_the_decorator_reads_are_still_in_the_cards_module():
+    """めぐり帳・ぜんぶ の ますの 形（足しが 読む 所）が カードの 部品に ある こと。形が 変わったら ここで 気づく。"""
+    src = (DATA / "nishio-go" / "gotouchi-cards.js").read_text(encoding="utf-8")
+    assert "cls = `gd-cell gd-place${r.on ? ' on' : ''}${r.done ? ' done' : ''}`, lab = `<div class=\"gc-no\">${esc(r.place)}<br>${esc(cityBookLabel(r))}</div>`" in src
+    assert "<div class=\"gc-no\">${r.got ? (r.done ? '🏅 ' : '✓ ') : ''}${esc(r.place)}<br>${r.got}/${r.total}枚</div>" in src
+    assert "class=\"gd-cell gd-grp\" data-place=\"${esc(g.key)}\"" in src
+    assert "function cityBookLabel(r)" in src and "function albumGroups(" in src
+
+
+def test_tool_refuses_a_broken_table_and_short_checks_when_writing(tmp_path):
+    """座標の 表が こわれて いたら 止まる（空の 表 と して 上書き しない）。--write の ときは 見る 日数を へらせない。"""
+    T = subprocess.run(["node", "-e", "const T=require(process.argv[1]);try{T.tableOf(process.argv[2]);console.log('read')}catch(e){console.log('threw')}", str(TOOL), str(tmp_path / "x.json")],
+                       capture_output=True, text=True, timeout=60)
+    assert T.stdout.strip() == "read"
+    (tmp_path / "x.json").write_text("{broken", encoding="utf-8")
+    T = subprocess.run(["node", "-e", "const T=require(process.argv[1]);try{T.tableOf(process.argv[2]);console.log('read')}catch(e){console.log('threw')}", str(TOOL), str(tmp_path / "x.json")],
+                       capture_output=True, text=True, timeout=60)
+    assert T.stdout.strip() == "threw"
+    path = DATA / "okazaki-go" / "photodot-places.json"
+    was = path.read_bytes()
+    done = subprocess.run(["node", str(TOOL), "--city=okazaki", "--root=" + str(DATA), "--days=1", "--write"], cwd=DATA, capture_output=True, text=True, timeout=120)
+    assert done.returncode == 1 and path.read_bytes() == was

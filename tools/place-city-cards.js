@@ -37,6 +37,15 @@ const REACH_PAD = 12;                // 着けるか を さがす 四角の ふ
 const line = (src, start) => { const i = src.indexOf('\n' + start); if (i < 0) throw new Error('pixel.js に ' + start + ' が 無い'); return src.slice(i + 1, src.indexOf('\n', i + 1)); };
 const block = (src, start, end) => { const i = src.indexOf('\n' + start); if (i < 0) throw new Error('pixel.js に ' + start + ' が 無い'); return src.slice(i + 1, src.indexOf(end, i) + end.length); };
 
+// 座標の 表を 読む。ファイルが 無ければ {}。ある のに 読めない・JSON で ない・{ 名前: [緯度, 経度] } の 形で ない ときは 止める（空の 表 と して 進めて、あとで 上書き しない ため）
+function tableOf(file) {
+  if (!fs.existsSync(file)) return {};
+  let t;
+  try { t = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { throw new Error('座標の 表が 読めない（こわれて いる）：' + file + '　' + e.message); }
+  if (!t || typeof t !== 'object' || Array.isArray(t)) throw new Error('座標の 表の 形が ちがう：' + file);
+  return t;
+}
+
 // 本物の 部品（地図の マス・めいろの マス・置き場の 照合・カードの 山を ほぐす）を root の ファイルから 読む
 function lib(root, city) {
   const read = f => fs.readFileSync(path.join(root, f), 'utf8');
@@ -74,7 +83,7 @@ function lib(root, city) {
   const sfx = /citySuffix:\s*(\/.*?\/)\s*[,}]/.exec(read(dir + 'photodots.js')), ctr = /center:\s*\[\s*([\d.]+)\s*,\s*([\d.]+)\s*\]/.exec(read(dir + 'edition.js'));
   if (!sfx || !ctr) throw new Error(dir + ' の 設定（citySuffix・center）が 読めない');
   const citySuffix = vm.runInContext(sfx[1], ctx), start = P.toTile(+ctr[1], +ctr[2]);
-  const list = J(dir + 'photodots.json') || [], spots = (J(dir + 'spots.json') || {}).spots || [], table0 = J(dir + 'photodot-places.json') || {};
+  const list = J(dir + 'photodots.json') || [], spots = (J(dir + 'spots.json') || {}).spots || [], table0 = tableOf(path.join(root, dir + 'photodot-places.json'));
   // 置けた 写真（file → { lat, lng }）。table：座標の 表（わたさなければ 今の 表）
   const pins = table => E.matchPhotos(list, spots, inPlay, 0, { citySuffix, places: table || table0, all: true });
   // その 日の 地図の 上の カードの 場所（file → { x, y, ox, oy }。ゲームの initCards と 同じ 順：照合 → その日 ならべる 写真 → 山を ほぐす）
@@ -173,13 +182,16 @@ function check(L, days) {
 
 function main(argv) {
   const opt = n => { const a = argv.find(x => x.startsWith('--' + n + '=')); return a ? a.slice(n.length + 3) : ''; };
-  const city = opt('city') || 'okazaki', root = path.resolve(opt('root') || path.join(__dirname, '..')), days = +opt('days') || DAYS;
+  const city = opt('city') || 'okazaki', root = path.resolve(opt('root') || path.join(__dirname, '..')), write = argv.includes('--write'), days = +opt('days') || DAYS;
   if (!Object.prototype.hasOwnProperty.call(RULES, city)) { console.error('版の 名前が ちがう：' + city); return 1; }
-  const L = lib(root, city);
+  // 書く ときは 見る 日数を へらさせない（少ない 日数で 見て 重なる 場所に 書かない ため）
+  if (write && days < DAYS) { console.error('--write の ときは --days を ' + DAYS + ' より 小さく できない（' + days + '）'); return 1; }
+  let L;
+  try { L = lib(root, city); } catch (e) { console.error(String(e && e.message || e)); return 1; }
   if (argv.includes('--check')) { const r = check(L, days); console.log(JSON.stringify(r, null, 1)); return r.ok ? 0 : 1; }
   const before = L.cards(), rows = plan(L, days), add = rows.filter(r => r.at);
   console.log(JSON.stringify({ city, cards: before.length, takeable: before.filter(c => c.placed).length, untakeable: before.filter(c => !c.placed).length, canPlace: add.length, noRoom: rows.length - add.length, rows }, null, 1));
-  if (argv.includes('--write') && add.length) {
+  if (write && add.length) {
     const table = Object.assign({}, L.table);   // 今 ある 行は その まま（順も 値も）。足す 行は うしろへ
     for (const r of add) table[r.file] = r.at;
     fs.writeFileSync(path.join(root, city + '-go/photodot-places.json'), JSON.stringify(table, null, 2) + '\n');
@@ -188,5 +200,5 @@ function main(argv) {
   return 0;
 }
 
-module.exports = { RULES, DAY0, DAYS, GAP_W, GAP_H, ROAD_MIN, lib, occupied, plan, check, reach, hit };
+module.exports = { main, tableOf, RULES, DAY0, DAYS, GAP_W, GAP_H, ROAD_MIN, lib, occupied, plan, check, reach, hit };
 if (require.main === module) process.exit(main(process.argv.slice(2)));

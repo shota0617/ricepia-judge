@@ -208,3 +208,26 @@ const q = M.planSteps(p.nextAt, 3, len);
 console.log(JSON.stringify({ first: q.at[0], n: q.at.length, max: Math.ceil(M.AHEAD / len) + 1, bad: M.planSteps(0, 0, 0).at.length }));
 """)
     assert abs(out["first"] - 3.05) < 1e-9 and out["n"] <= out["max"] and out["bad"] == 0
+
+
+def test_local_songs_play_each_phrase_and_loop():
+    out = node("""
+const songs = {};
+for (const id of ['anjo','okazaki','hekinan']) {
+  const {data:{tune},M} = load(id);
+  const len = M.STEPS * (1 + tune.more.length);
+  const events = Array.from({length:len*2}, (_,i) => M.songEvents(tune,i));
+  const notes = events.slice(0,len).flat().filter(x=>x.voice==='lead').map(x=>x.note);
+  songs[id] = [tune.title, len, notes.slice(0,8), notes.at(-1),
+    JSON.stringify(events.slice(0,len))===JSON.stringify(events.slice(len)),
+    M.validTune({...tune,more:[{lead:[],bass:tune.bass}]}),
+    events.every((s,i)=>JSON.stringify(s.filter(x=>!['lead','bass','fue'].includes(x.voice)))===
+      JSON.stringify(M.stepEvents(tune,i).filter(x=>!['lead','bass','fue'].includes(x.voice))))];
+}
+process.stdout.write(JSON.stringify(songs));
+""")
+    assert out == {
+        "okazaki": ["さくらさくら", 128, [69, 69, 71, 69, 69, 71, 69, 71], 64, True, False, True],
+        "anjo": ["たなばたさま", 64, [62, 62, 67, 69, 71, 71, 71, 71], 67, True, False, True],
+        "hekinan": ["夕焼小焼", 64, [67, 67, 67, 69, 67, 67, 67, 64], 72, True, False, True],
+    }

@@ -48,14 +48,14 @@ class PhotoQuizTests(unittest.TestCase):
         self.assertTrue(out[3])
         self.assertFalse(out[4])
 
-    def test_wiring(self):
+    def test_quiz_does_not_interrupt_walk(self):
         html = (ROOT / 'nishio-go.html').read_text(encoding='utf-8')
         js = (GO / 'game.js').read_text(encoding='utf-8')
         css = (GO / 'style.css').read_text(encoding='utf-8')
-        self.assertIn('id="pqBox"', html)
-        self.assertIn('nishio-go/photoquiz.js', html)
+        self.assertNotIn('id="pqBox"', html)
+        self.assertNotIn('nishio-go/photoquiz.js', html)
         for w in ('renderPhotoQuiz', 'nsg_pq', 'nishioPhotoQuiz'):
-            self.assertIn(w, js)
+            self.assertNotIn(w, js)
         for w in ('.pq-art', '.pq-choice', '.pq-card[hidden]'):
             self.assertIn(w, css)
 

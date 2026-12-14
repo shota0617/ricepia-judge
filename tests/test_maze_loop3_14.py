@@ -1,4 +1,5 @@
 # 第3弾サイクル14：迷路の中のかくし宝箱（Geocaching の「手がかりだけで隠された宝を探す」）
+from maze_frame import assert_inactive
 import json
 import shutil
 import subprocess
@@ -131,7 +132,7 @@ class Cycle14CacheTests(unittest.TestCase):
         self.assertEqual(r, {'done': False, 'cx': -1, 'cy': -1, 'sx': -1, 'sy': -1, 'next': 0, 'dist': -1, 'prev': -1, 'warm': 0})
         self.assertIn('if (!mazeOn() && mzCache.sx >= 0) mzCacheReset();', PIXEL)
         self.assertIn('mzCacheReset();   // かくし宝箱も 迷路（ゴール）ごとに はじめから', PIXEL)
-        self.assertIn('mzViewTick(now); mzCacheTick(now);', PIXEL)
+        assert_inactive(self, PIXEL, 'mzViewTick', 'mzCacheTick')
 
     def test_constants(self):
         self.assertEqual(self.run_js("return { ...MZ_CACHE };"), {'min': 8, 'reach': 18, 'pts': 20, 'show': 3})
@@ -150,8 +151,7 @@ class Cycle14CacheTests(unittest.TestCase):
         self.assertEqual((r['S']['points'], r['saved'], r['tracked']), (25, 1, [['maze_cache', {}]]))
 
     def test_draw_order_and_look(self):
-        self.assertLess(PIXEL.index('drawMzCache(ox, oy, T, now);'), PIXEL.index('drawMzFogVeil(tx0, ty0, tx1, ty1, ox, oy, T, now); drawMzTorchLight(ox, oy, T, now); drawMzSightRing(ox, oy, T, now); drawMzPulse(ox, oy, T, now); drawMzCacheGlow(ox, oy, T, now); drawMzGlide(ox, oy, T, now); drawMzChase(ox, oy, T, now); drawMzEnergyRing('))
-        self.assertLess(PIXEL.index('drawMzView(ox, oy, T, now); drawMzCache('), PIXEL.index('drawMzFogVeil(tx0, ty0, tx1, ty1, ox, oy, T, now); drawMzTorchLight(ox, oy, T, now); drawMzSightRing(ox, oy, T, now); drawMzPulse(ox, oy, T, now); drawMzCacheGlow(ox, oy, T, now); drawMzGlide(ox, oy, T, now); drawMzChase(ox, oy, T, now); drawMzEnergyRing('))
+        assert_inactive(self, PIXEL, 'drawMzView', 'drawMzCache')
         self.assertNotIn('drawMzCacheHint(w, dpr, now);', PIXEL)   # 常時描画しない（サイクル25）
         d = PIXEL[PIXEL.index('function drawMzCache('):PIXEL.index('function drawMzCacheHint(')]
         self.assertIn('170,120,235', d)   # うすい紫

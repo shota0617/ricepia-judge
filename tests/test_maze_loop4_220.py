@@ -130,6 +130,7 @@ console.log(JSON.stringify({ during, after: steps.map(s => s[0]) }));""")
         k = stub.index('STUB = """') + len('STUB = """')
         STUB = stub[k:stub.index('"""', k)]
         src = (STUB + "let mzHitStop = 0;\n" + line("const MZ_GOAL_STOP_MS", "") + line("const mzGoalStop = ", "")
+               + line("const DEMO_FIRST_WALK_MS = ") + "const mzGoalsDone = () => 1;\n"  # ゴール直後。初回の歩き出しは済んでいる
                + line("const DEMO_IDLE_MS = ") + line("const DEMO_WORLD_MS = ") + line("const DEMO_TAP_MS = ") + line("const DEMO_MOVE = ")
                + line("const tapDemo = {") + line("const DEMO_FAST_MS = ", "") + fn("tapDemoFresh", "") + fn("tapDemoHide") + fn("tapDemoTick"))
         o = node(src + """
@@ -186,6 +187,7 @@ console.log(JSON.stringify({ stop, same, during, after: steps.map(q => q[0] - 10
         k = stub.index('STUB = """') + len('STUB = """')
         STUB = stub[k:stub.index('"""', k)]
         src = (STUB + "let mzHitStop = 0;\n" + line("const MZ_GOAL_STOP_MS", "") + line("const mzGoalStop = ", "") + fn("mzGoalCredit", "")
+               + line("const DEMO_FIRST_WALK_MS = ") + "const mzGoalsDone = () => 1;\n"  # ゴール直後。初回の歩き出しは済んでいる
                + line("const DEMO_IDLE_MS = ") + line("const DEMO_WORLD_MS = ") + line("const DEMO_TAP_MS = ") + line("const DEMO_MOVE = ")
                + line("const tapDemo = {") + line("const DEMO_FAST_MS = ", "") + fn("tapDemoFresh", "") + fn("tapDemoHide") + fn("tapDemoTick"))
         o = node(src + """

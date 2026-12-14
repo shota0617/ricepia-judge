@@ -1,4 +1,5 @@
 """第4弾サイクル64：画面すっきり化（🔍ボタンとミニマップの廃止）。"""
+from maze_frame import cycle_files
 import re
 import subprocess
 import unittest
@@ -18,8 +19,9 @@ class ZoomButtonGone(unittest.TestCase):
     def test_html(self):
         self.assertNotIn('id="pxZoom"', HTML)
         self.assertNotIn("🔍 大きさ", HTML)
-        self.assertIn("🌏 せかいちず", HTML)
-        self.assertIn("🌀 めいろ", HTML)
+        self.assertIn('id="pxWorld" aria-label="せかいちず（西尾市と となりの市町）"', HTML)
+        self.assertIn('id="meiroBtn"', HTML)
+        self.assertNotIn('id="pxMeiro"', HTML)
 
     def test_js_css(self):
         self.assertNotIn("$('pxZoom')", PIXEL)
@@ -51,7 +53,7 @@ class Safety(unittest.TestCase):
             self.assertNotIn(w, added)
 
     def test_files_allowed(self):
-        files = git("diff", "--name-only", "origin/main").split()
+        files = cycle_files(__file__)
         for f in files:
             self.assertTrue(f.startswith(("nishio-go/", "tests/")) or f == "nishio-go.html", f)
 

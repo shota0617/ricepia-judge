@@ -210,6 +210,17 @@
       coach.style.setProperty('--tilt-edge',Math.max(8,tilt.offsetLeft+tilt.offsetWidth+6)+'px');
     }).observe(tilt);
   }
+  // 西尾は本体で案内帯を測る。ほかの版は行き先や名所の数で高さが変わる。
+  const sheet=document.getElementById('destination')?.closest('#sheet');
+  if(sheet && window.ResizeObserver) {
+    const measure=()=>{
+      const edge=Math.ceil(window.innerHeight-sheet.getBoundingClientRect().top);
+      document.body.style.setProperty('--walk-edge',Math.max(0,edge)+'px');
+    };
+    new ResizeObserver(measure).observe(sheet);
+    window.addEventListener('resize',measure);
+    measure();
+  }
   let lastGoal='';
   function display(title,progress,{goal,event,mark,fitted,treasures,shape,flagFirst}) {
     const line=goal==='maze'?'旗まで':fitted?'宝箱':goal==='fit'?'穴へ':'形合わせ';

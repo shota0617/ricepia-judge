@@ -59,7 +59,7 @@ console.log(JSON.stringify({ out, keys: Object.keys(ok), len: ok.a.say.length, b
         self.assertLess(html.index('nishio-go/postcard.js'), html.index('nishio-go/min/game.js'))
         self.assertIn('id="postcardList"', html)
         # きろくの描画から呼ばれ、チェックインで発行される
-        self.assertRegex(src, r"function renderLog\(\) \{\s*renderCourse\(\);\s*renderPostcards\(\);")
+        self.assertRegex(src, r"function renderLog\(\) \{\s*renderLogEvents\(\);\s*renderCourse\(\);\s*renderPostcards\(\);")
         self.assertIn('postcardCheckin(s, lines);', src)
         # 発行は注目スポットだけで、ポイント(total)・訪問(S.visits)には触れない
         fn = re.search(r"^(function postcardCheckin\(.*?\n\})", src, re.M | re.S).group(1)

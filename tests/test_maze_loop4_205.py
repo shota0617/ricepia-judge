@@ -1,4 +1,5 @@
 """第4弾サイクル205：下の札の 行き先は「場所（人）」の 順で 出す（最初の1分・狭い画面でも 場所が 読める）。"""
+from maze_frame import cycle_files
 import json
 import re
 import subprocess
@@ -66,9 +67,7 @@ class GuideDispName205(unittest.TestCase):
             self.assertNotIn(w, added)
 
     def test_scope(self):
-        out = subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True).stdout
-        files = {l[3:] for l in out.splitlines()}
-        files |= set(subprocess.run(["git", "diff", "--name-only", base()], cwd=ROOT, capture_output=True, text=True).stdout.split())
+        files = set(cycle_files(__file__))
         self.assertLessEqual(files, {"nishio-go/game.js", "tests/test_maze_loop4_205.py"})
 
 

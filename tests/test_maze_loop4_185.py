@@ -1,4 +1,5 @@
 """第4弾サイクル185：自店の特大絵の足元に「米の流れ」（稲→もみ→玄米→白米・副産物）を水彩の手描き風で置く。"""
+from maze_frame import cycle_files
 import json
 import re
 import subprocess
@@ -78,8 +79,7 @@ console.log(JSON.stringify({ n: calls.length, cols, text: calls.filter(c => c[0]
             self.assertNotIn(bad, body)
 
     def test_only_expected_files_changed(self):
-        out = subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True).stdout
-        files = {l[3:] for l in out.splitlines()}
+        files = set(cycle_files(__file__))
         self.assertLessEqual(files, {"nishio-go/pixel.js", "tests/test_maze_loop4_185.py"})
 
 

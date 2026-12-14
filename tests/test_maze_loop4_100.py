@@ -1,4 +1,5 @@
 """第4弾サイクル100：スタートの1分。止まっている間、目だけそっときょろきょろ、眠るときは目を閉じたまますやすや。"""
+from maze_frame import cycle_files
 import math
 import re
 import subprocess
@@ -44,7 +45,9 @@ class Glance100(unittest.TestCase):
         self.assertIn("blink: 'shut cheeks smile'", PIX)
 
     def test_exposed(self):
-        self.assertIn("get riceEye() { return riceEyeAt; }, glanceShift, asleepShut,", PIX)
+        api = PIX.split("window.nishioPixel = {", 1)[1].splitlines()[0]
+        self.assertIn("get riceEye() { return riceEyeAt; },", api)
+        self.assertIn("glanceShift, asleepShut,", api)
 
     def test_physics_unchanged(self):
         self.assertIn("ROLL_MAX = 4.2", PIX)
@@ -61,7 +64,7 @@ class Glance100(unittest.TestCase):
                     self.assertNotIn(b, line)
 
     def test_scope(self):
-        files = set(self._diff("--name-only").split())
+        files = set(cycle_files(__file__))
         self.assertLessEqual(files, {"nishio-go/pixel.js", "tests/test_maze_loop4_86.py", "tests/test_maze_loop4_105.py", "tests/test_maze_loop4_106.py", "tests/test_maze_loop4_101.py", "tests/test_maze_loop4_102.py", "tests/test_maze_loop4_103.py", "tests/test_maze_loop4_104.py", "tests/test_maze_loop4_100.py", "tests/test_maze_loop4_99.py", "tests/test_maze_loop4_95.py", "tests/test_maze_loop4_97.py", "tests/test_maze_loop4_98.py", "tests/test_maze_loop4_107.py", "tests/test_maze_loop4_108.py", "tests/test_maze_loop4_145.py", "nishio-go/game.js", "nishio-go.html", "tests/test_maze_loop4_146.py", "tests/test_maze_loop4_66.py", "tests/test_nishio_cycle126.py", "tests/test_maze_loop3_40.py", "tests/test_maze_loop3_41.py", "tests/test_maze_loop4_86.py", "nishio-go/style.css", "tests/test_maze_loop4_147.py", "tests/test_nishio_cycle144.py", "nishio-go/idlecard.js", "tests/test_maze_loop4_148.py", "tests/test_maze_loop4_90.py"})
 
 

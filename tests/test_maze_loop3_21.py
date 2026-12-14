@@ -1,4 +1,5 @@
 """第3弾サイクル21：迷路のたいまつ（Legend of Grimrock の明かりの輪。フォグの視界 +3マス・迷路の間ずっと。第4弾サイクル81で期限を廃止）。"""
+from maze_frame import assert_inactive
 import re
 import subprocess
 import unittest
@@ -20,7 +21,8 @@ class Torch(unittest.TestCase):
         for h in ("function mzTorchReset(", "function mzTorchPick(", "function mzTorchTick(", "function mzTorchBonus(",
                   "function mzTorchState(", "function drawMzTorch(", "function drawMzTorchFlame("):
             self.assertIn(h, PIXEL)
-        self.assertIn("mzMiniTick(); mzTorchTick(now); mzBrigadeTick(now);", PIXEL)
+        assert_inactive(self, PIXEL, 'mzTorchTick', 'mzBrigadeTick')
+        self.assertIn("mzMiniTick(); mzTileTick();", PIXEL)
 
     def test_placement_exclusions(self):
         pick = func_body("function mzTorchPick(")
@@ -87,10 +89,7 @@ class Torch(unittest.TestCase):
             self.assertIn(k, st)
 
     def test_draw_order(self):
-        line = next(l for l in PIXEL.splitlines() if "drawMzFogVeil(tx0" in l and "drawMzTorch(" in l)
-        self.assertLess(line.index("drawMzTorch("), line.index("drawMzFogVeil("))        # 立つたいまつは veil より前
-        self.assertGreater(line.index("drawMzTorchFlame("), line.index("drawMzFogVeil("))  # 炎は veil より後
-        self.assertGreater(line.index("drawMzTorchFlame("), line.index("drawMzChase("))    # 夕立雲と同じ側（もやの後）
+        assert_inactive(self, PIXEL, 'drawMzTorch', 'drawMzTorchFlame', 'drawMzChase')
         self.assertNotIn("drawMzTorchTag(w, dpr, now);", PIXEL)   # 文章札は 常時描画しない（サイクル25）
 
     def test_non_blocking(self):

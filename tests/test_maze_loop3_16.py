@@ -1,4 +1,5 @@
 # 第3弾サイクル16：迷路の中のきょうりゅうの足跡たどり（Jurassic World Alive の「恐竜との遭遇」）
+from maze_frame import assert_inactive
 import json
 import re
 import shutil
@@ -149,7 +150,7 @@ class Cycle16DinoTests(unittest.TestCase):
         self.assertEqual(r, {'cx': -1, 'cy': -1, 'sx': -1, 'sy': -1, 'trail': [], 'ang': [], 'found': False, 'foundAt': 0, 'next': 0})
         self.assertIn('if (!mazeOn() && mzDino.sx >= 0) mzDinoReset();', PIXEL)
         self.assertIn('mzDinoReset();   // きょうりゅうの あしあとも 迷路（ゴール）ごとに はじめから', PIXEL)
-        self.assertIn('mzQuestTick(now); mzDinoTick(now);', PIXEL)
+        assert_inactive(self, PIXEL, 'mzQuestTick', 'mzDinoTick')
         self.assertEqual(self.run_js("return { ...MZ_DINO };"), {'min': 10, 'reach': 18, 'pts': 20})
 
     def test_game_function_and_public_list(self):
@@ -168,8 +169,7 @@ class Cycle16DinoTests(unittest.TestCase):
         self.assertEqual(r['toasts'], ['⭐ レベル2！'])
 
     def test_draw_order_look_and_tag(self):
-        self.assertLess(PIXEL.index('drawMzDino(ox, oy, T, now);'), PIXEL.index('drawMzFogVeil(tx0, ty0, tx1, ty1, ox, oy, T, now); drawMzTorchLight(ox, oy, T, now); drawMzSightRing(ox, oy, T, now); drawMzPulse(ox, oy, T, now); drawMzCacheGlow(ox, oy, T, now); drawMzGlide(ox, oy, T, now); drawMzChase(ox, oy, T, now); drawMzEnergyRing('))
-        self.assertIn('drawMzQuest(ox, oy, T, now); drawMzDino(ox, oy, T, now);', PIXEL)
+        assert_inactive(self, PIXEL, 'drawMzQuest', 'drawMzDino')
         self.assertNotIn('drawMzDinoTag(w, dpr, now);', PIXEL)   # 常時描画しない（サイクル25）
         d = PIXEL[PIXEL.index('function drawMzDino('):PIXEL.index('function drawMzDinoTag(')]
         for c in ('#ff8c1a', '80,170,235', '255,224,102', '170,120,235'):

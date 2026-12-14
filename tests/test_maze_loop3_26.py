@@ -1,4 +1,5 @@
 """第3弾サイクル26：迷路の中の回転キューブ（FEZ。金のかけら4つで大きなキューブが組み上がり、視点が回って隠れていた印がミニマップに記録される）。"""
+from maze_frame import assert_inactive
 import re
 import subprocess
 import unittest
@@ -32,7 +33,7 @@ class Cube(unittest.TestCase):
         self.assertIn("mzCube.next = now + 500", tick)
 
     def test_tick_wiring_and_api(self):
-        self.assertIn("mzRescueTick(now); mzCubeTick(now); mzTileTick(); }", PIXEL)
+        assert_inactive(self, PIXEL, 'mzRescueTick', 'mzCubeTick')
         tick = func_body("function mzCubeTick(")
         self.assertIn("r = G.mzCube && G.mzCube(fin);\n  if (!r) return;", tick)
         self.assertIn("🎉 キューブ完成！ +${r.pts}pt", tick)
@@ -59,7 +60,8 @@ class Cube(unittest.TestCase):
         shelf = func_body("function drawMzCubeShelf(")
         self.assertIn("MZ_CUBE.n", shelf)
         self.assertIn("mzCube.got", shelf)
-        self.assertIn("drawMzCubeShelf(w, dpr, now); mzToastDodge(now); }", PIXEL)
+        assert_inactive(self, PIXEL, 'drawMzCubeShelf')
+        self.assertIn("mzToastDodge(now);", PIXEL)
         self.assertIn("mzCubeShelfH(dpr)", func_body("function mzViewShelfY("))   # ピース棚の下に置き、後ろの札はその下へ
 
     def test_poly_is_rotating_isometric(self):
@@ -83,9 +85,7 @@ class Cube(unittest.TestCase):
         self.assertNotIn("mzCache.cx", rev)   # 宝箱を条件なしで漏らさない
 
     def test_big_cube_after_veil(self):
-        line = next(l for l in PIXEL.splitlines() if "drawMzFogVeil(tx0" in l and "drawMaze(" in l)
-        self.assertLess(line.index("drawMzCube(ox"), line.index("drawMzFogVeil("))
-        self.assertGreater(line.index("drawMzCubeBig("), line.index("drawMzFogVeil("))
+        assert_inactive(self, PIXEL, 'drawMzCube', 'drawMzCubeBig')
         big = func_body("function drawMzCubeBig(")
         self.assertIn("MZ_CUBE.bigMs", big)
         self.assertIn("mzOn(rp.x, rp.y)", big)   # かおりちゃんの周り

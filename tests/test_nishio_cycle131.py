@@ -13,7 +13,7 @@ class Stats(unittest.TestCase):
 
     def test_after_start_decision(self):
         i = GAME.index("if (!$('intro').hidden) fetch('nishio-go/stats.json'")
-        self.assertLess(GAME.index("  } else $('intro').hidden = true;\n}\n"), i)   # はじめの 画面を 出すか 決めた あと
+        self.assertLess(GAME.index("  } else {\n    $('intro').hidden = true;", GAME.index("if (noAuto)")), i)   # はじめの 画面を 出すか 決めた あと
         self.assertLess(i, GAME.index('setInterval(() => { renderMarkers(); refreshNearby(); }, 10000);'))
         self.assertIn('👥 これまでに', GAME)   # 出す ときの 文は そのまま
 

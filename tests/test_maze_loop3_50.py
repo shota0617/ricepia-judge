@@ -1,4 +1,5 @@
 """第3弾サイクル50：生け垣の近道の戸が、柱と梁の「門」の形で大きく描かれる（未通過はクリーム、通過は金）。"""
+from maze_frame import cycle_files, maze_layers
 import re
 import subprocess
 import unittest
@@ -24,7 +25,7 @@ class Call(unittest.TestCase):
     def test_defined_and_order(self):
         self.assertIn("function drawMzGates(tx0, ty0, tx1, ty1, ox, oy, T, now) {", PIXEL)
         self.assertEqual(PIXEL.count("drawMzGates(tx0, ty0, tx1, ty1, ox, oy, T, now);"), 1)
-        line = next(l for l in PIXEL.splitlines() if "drawMzGates(tx0, ty0, tx1, ty1, ox, oy, T, now);" in l and "drawMaze(" in l)
+        line = maze_layers(PIXEL)
         self.assertTrue(line.index("drawMaze(") < line.index("drawMzGates(") < line.index("drawMzPads("))
 
 
@@ -86,7 +87,7 @@ class Diff(unittest.TestCase):
             self.assertNotIn(w, txt)
 
     def test_changed_files(self):
-        for f in git("diff", "--name-only", "origin/main").split():
+        for f in cycle_files(__file__):
             self.assertTrue(f in ("nishio-go/pixel.js", "nishio-go/game.js", "nishio-go/style.css", "nishio-go/postcard.js", "nishio-go/photoquiz.js", "nishio-go/daystamp.js", "nishio-go/picross.js", "nishio-go/shopmap.js", "nishio-go/bingo.js", "nishio-go/memory.js", "nishio-go/slidepuzzle.js", "nishio-go/janken.js", "nishio-go/rollsync.js", "nishio-go/landscape.js", "nishio-go/biglandmark.js", "nishio-go/rolltrail.js", "nishio-go/meiro.js", "nishio-go/share.js", "nishio-go/shomai.js", "nishio-go/art/shomai-cute.png", "nishio-go/art/rice-dot.png", "nishio-go/art/poi.png", "nishio-go/art/spots.png", "nishio-go/art/people.png", "nishio-go/art/cat-art.png", "nishio-go/art/cat-beach.png", "nishio-go/art/cat-castle.png", "nishio-go/art/cat-historic.png", "nishio-go/art/cat-library.png", "nishio-go/art/cat-museum.png", "nishio-go/art/cat-park.png", "nishio-go/art/cat-shrine.png", "nishio-go/art/cat-sight.png", "nishio-go/art/cat-station.png", "nishio-go/art/cat-temple.png", "nishio-go/art/cat-townhall.png", "nishio-go/art/cat-view.png", "nishio-go/art/cat-worship.png", "nishio-go/art/giant/nishio-castle.png", "nishio-go/art/giant/okazaki-castle.png", "nishio-go/art/giant/iwase-bunko.png", "nishio-go/art/giant/konrenji.png", "nishio-go/art/giant/nishio-station.png", "nishio-go/art/giant/daibutsu.png", "nishio-go/art/giant/ohirune.png", "nishio-go/art/giant/kurokabe.png", "nishio-go/art/giant/chaen.png", "nishio-go/art/giant/ricepia.png", "nishio-go/art/giant/kondo.png", "nishio-go/dankyu.js", "nishio-go/harvest.js", "nishio-go/hiryoyama.js", "nishio-go/idlecard.js", "nishio-go.html") or f.startswith("tests/"), f)
 
 

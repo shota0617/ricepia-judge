@@ -1,4 +1,5 @@
 # 第3弾サイクル15：迷路の中のどうぐクエスト（Orna: GPS RPG の「装備クエスト」）
+from maze_frame import assert_inactive
 import json
 import re
 import shutil
@@ -135,7 +136,7 @@ class Cycle15QuestTests(unittest.TestCase):
         self.assertEqual(r, {'got': 0, 'cx': -1, 'cy': -1, 'sx': -1, 'sy': -1, 'last': None, 'next': 0, 'doneAt': 0})
         self.assertIn('if (!mazeOn() && mzQuest.sx >= 0) mzQuestReset();', PIXEL)
         self.assertIn('mzQuestReset();   // どうぐクエストも 迷路（ゴール）ごとに はじめから', PIXEL)
-        self.assertIn('mzCacheTick(now); mzQuestTick(now);', PIXEL)
+        assert_inactive(self, PIXEL, 'mzCacheTick', 'mzQuestTick')
 
     def test_constants(self):
         self.assertEqual(self.run_js("return { ...MZ_QUEST };"), {'min': 8, 'reach': 18, 'pts': 5, 'done': 15})
@@ -159,8 +160,7 @@ class Cycle15QuestTests(unittest.TestCase):
         self.assertEqual(r['tracked'], [['maze_quest', {'done': False}], ['maze_quest', {'done': True}]])
 
     def test_draw_order_look_and_tag(self):
-        self.assertLess(PIXEL.index('drawMzQuest(ox, oy, T, now);'), PIXEL.index('drawMzFogVeil(tx0, ty0, tx1, ty1, ox, oy, T, now); drawMzTorchLight(ox, oy, T, now); drawMzSightRing(ox, oy, T, now); drawMzPulse(ox, oy, T, now); drawMzCacheGlow(ox, oy, T, now); drawMzGlide(ox, oy, T, now); drawMzChase(ox, oy, T, now); drawMzEnergyRing('))
-        self.assertIn('drawMzCache(ox, oy, T, now); drawMzQuest(ox, oy, T, now);', PIXEL)
+        assert_inactive(self, PIXEL, 'drawMzCache', 'drawMzQuest')
         self.assertNotIn('drawMzQuestTag(w, dpr, now);', PIXEL)   # 常時描画しない（サイクル25）
         d = PIXEL[PIXEL.index('function drawMzQuest('):PIXEL.index('function drawMzQuestTag(')]
         for c in ('#ff8c1a', '80,170,235', '255,224,102', '170,120,235'):

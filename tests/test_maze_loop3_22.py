@@ -1,4 +1,5 @@
 """第3弾サイクル22：迷路のおとも旅団（ルフランの地下迷宮と魔女ノ旅団。おとも米を集めて主人公の周りに編成）。"""
+from maze_frame import assert_inactive
 import re
 import subprocess
 import unittest
@@ -20,7 +21,7 @@ class Brigade(unittest.TestCase):
         for h in ("function mzBrigadeReset(", "function mzBrigadePick(", "function mzBrigadeTick(", "function mzBrigadeState(",
                   "function drawMzBrigade(", "function drawMzBrigadeMates(", "function drawMzBrigadeTag("):
             self.assertIn(h, PIXEL)
-        self.assertIn("mzTorchTick(now); mzBrigadeTick(now);", PIXEL)   # 既存 tick の並びの後ろ
+        assert_inactive(self, PIXEL, 'mzTorchTick', 'mzBrigadeTick')
 
     def test_placement_exclusions(self):
         pick = func_body("function mzBrigadePick(")
@@ -83,10 +84,7 @@ class Brigade(unittest.TestCase):
             self.assertIn(k, st)
 
     def test_draw_order(self):
-        line = next(l for l in PIXEL.splitlines() if "drawMzFogVeil(tx0" in l and "drawMzBrigade(" in l)
-        self.assertLess(line.index("drawMzBrigade("), line.index("drawMzFogVeil("))            # おとも米は veil より前
-        self.assertGreater(line.index("drawMzBrigadeMates("), line.index("drawMzFogVeil("))    # 編成おともは veil より後
-        self.assertGreater(line.index("drawMzBrigadeMates("), line.index("drawMzTorchFlame("))
+        assert_inactive(self, PIXEL, 'drawMzBrigade', 'drawMzBrigadeMates', 'drawMzTorchFlame')
         self.assertNotIn("drawMzBrigadeTag(w, dpr, now);", PIXEL)   # 文章札は 常時描画しない（サイクル25）
 
     def test_non_blocking(self):

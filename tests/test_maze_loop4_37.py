@@ -75,7 +75,7 @@ class Wiring(unittest.TestCase):
 
     def test_call_order(self):
         self.assertEqual(PIXEL.count('drawRollPath(ox, oy, T, now);'), 2)
-        maze = PIXEL.index('if (mazeOn()) { drawMzFogTint(')
+        maze = PIXEL.index('if (mazeOn()) {\n    drawMzFogTint(')
         call = PIXEL.index('drawRollPath(ox, oy, T, now);')
         self.assertLess(maze, call)
         self.assertLess(PIXEL.index('drawMaze(tx0, ty0, tx1, ty1, ox, oy, T);'), call)

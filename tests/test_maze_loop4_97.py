@@ -1,4 +1,5 @@
 """第4弾サイクル97：スタートの1分。意味の分からない数字（⚡ 0/36・🔍 15）を消し、ゲージと光だけで伝える。"""
+from maze_frame import cycle_files, assert_inactive
 import subprocess
 import unittest
 from pathlib import Path
@@ -31,7 +32,7 @@ class NoNumbers97(unittest.TestCase):
         for n in ("mzPulseSignal", "mzCacheGlow", "mzCacheTick", "mzCachePick", "drawMzCache"):
             self.assertIn(f"function {n}(", PIX)
         self.assertIn("mzCache.dist > MZ_CACHE.show", PIX)
-        self.assertIn("drawMzEnergyBar(w, dpr, now); drawMzCubeShelf(w, dpr, now);", PIX)
+        assert_inactive(self, PIX, "drawMzEnergyBar", "drawMzCubeShelf")
         self.assertIn("function mzEnergyTick(", PIX)
         self.assertIn("満タン！", PIX)
 
@@ -49,7 +50,7 @@ class NoNumbers97(unittest.TestCase):
                     self.assertNotIn(b, line)
 
     def test_scope(self):
-        files = set(self._diff("--name-only").split())
+        files = set(cycle_files(__file__))
         self.assertLessEqual(files, {"nishio-go/pixel.js", "tests/test_maze_loop4_86.py", "tests/test_maze_loop4_105.py", "tests/test_maze_loop4_106.py", "tests/test_maze_loop4_101.py", "tests/test_maze_loop4_102.py", "tests/test_maze_loop4_103.py", "tests/test_maze_loop4_104.py", "tests/test_maze_loop4_97.py", "tests/test_maze_loop3_18.py", "tests/test_maze_loop3_25.py", "tests/test_maze_loop3_26.py", "tests/test_maze_loop4_9.py", "tests/test_maze_loop4_95.py", "tests/test_maze_loop4_98.py", "tests/test_maze_loop4_99.py", "tests/test_maze_loop4_100.py", "tests/test_maze_loop4_16.py", "tests/test_maze_loop4_107.py", "tests/test_maze_loop4_108.py", "tests/test_maze_loop4_145.py", "nishio-go/game.js", "nishio-go.html", "tests/test_maze_loop4_146.py", "tests/test_maze_loop4_66.py", "tests/test_nishio_cycle126.py", "tests/test_maze_loop3_40.py", "tests/test_maze_loop3_41.py", "tests/test_maze_loop4_86.py", "nishio-go/style.css", "tests/test_maze_loop4_147.py", "tests/test_nishio_cycle144.py", "nishio-go/idlecard.js", "tests/test_maze_loop4_148.py", "tests/test_maze_loop4_90.py"})
 
 

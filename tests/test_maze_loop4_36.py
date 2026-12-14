@@ -87,7 +87,7 @@ class Wiring(unittest.TestCase):
     def test_draw_after_tiles(self):
         loop = PIXEL.index('drawTile(tx, ty, ox + tx * T')
         call = PIXEL.index('drawRollPath(ox, oy, T, now);')
-        maze = PIXEL.index('if (mazeOn()) { drawMzFogTint(')
+        maze = PIXEL.index('if (mazeOn()) {\n    drawMzFogTint(')
         traffic = PIXEL.index('updateTraffic(dt, now, tx0, ty0, tx1, ty1);')
         self.assertLess(loop, maze)
         self.assertLess(maze, call)

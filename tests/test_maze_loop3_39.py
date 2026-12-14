@@ -1,4 +1,5 @@
 """第3弾サイクル39：宝探しの探知リング（Geocaching）。"""
+from maze_frame import cycle_files, assert_inactive, maze_layers
 import re
 import subprocess
 import unittest
@@ -51,9 +52,9 @@ class Pulse(unittest.TestCase):
         t = body("drawMzPulse")
         self.assertIn("rec ||", t)
         self.assertIn("rp.x === null", t)
-        line = next(l for l in PIXEL.splitlines() if "if (mazeOn()) {" in l and "drawMzFogVeil(" in l)
+        line = maze_layers(PIXEL)
         self.assertLess(line.index("drawMzFogVeil("), line.index("drawMzSightRing("))
-        self.assertLess(line.index("drawMzSightRing("), line.index("drawMzPulse(ox, oy, T, now)"))
+        assert_inactive(self, PIXEL, 'drawMzPulse')
 
     def test_no_state_points_text(self):
         t = body("drawMzPulse")
@@ -71,8 +72,7 @@ class Diff(unittest.TestCase):
         self.assertNotRegex(added, r"約\s*20\s*[%％]")
 
     def test_only_pixel_changed(self):
-        names = subprocess.run(["git", "diff", "origin/main", "--name-only"], cwd=ROOT, check=True,
-                               capture_output=True, text=True, encoding="utf-8").stdout.split()
+        names = cycle_files(__file__)
         self.assertTrue(set(n for n in names if not n.startswith("tests/") and n not in ("nishio-go.html", "nishio-go/style.css", "nishio-go/game.js", "nishio-go/kometalk.js")) <= {"nishio-go/pixel.js", "nishio-go/postcard.js", "nishio-go/photoquiz.js", "nishio-go/daystamp.js", "nishio-go/picross.js", "nishio-go/shopmap.js", "nishio-go/bingo.js", "nishio-go/memory.js", "nishio-go/slidepuzzle.js", "nishio-go/janken.js", "nishio-go/rollsync.js", "nishio-go/landscape.js", "nishio-go/biglandmark.js", "nishio-go/rolltrail.js", "nishio-go/meiro.js", "nishio-go/share.js", "nishio-go/shomai.js", "nishio-go/art/shomai-cute.png", "nishio-go/art/rice-dot.png", "nishio-go/art/poi.png", "nishio-go/art/spots.png", "nishio-go/art/people.png", "nishio-go/art/cat-art.png", "nishio-go/art/cat-beach.png", "nishio-go/art/cat-castle.png", "nishio-go/art/cat-historic.png", "nishio-go/art/cat-library.png", "nishio-go/art/cat-museum.png", "nishio-go/art/cat-park.png", "nishio-go/art/cat-shrine.png", "nishio-go/art/cat-sight.png", "nishio-go/art/cat-station.png", "nishio-go/art/cat-temple.png", "nishio-go/art/cat-townhall.png", "nishio-go/art/cat-view.png", "nishio-go/art/cat-worship.png", "nishio-go/art/giant/nishio-castle.png", "nishio-go/art/giant/okazaki-castle.png", "nishio-go/art/giant/iwase-bunko.png", "nishio-go/art/giant/konrenji.png", "nishio-go/art/giant/nishio-station.png", "nishio-go/art/giant/daibutsu.png", "nishio-go/art/giant/ohirune.png", "nishio-go/art/giant/kurokabe.png", "nishio-go/art/giant/chaen.png", "nishio-go/art/giant/ricepia.png", "nishio-go/art/giant/kondo.png", "nishio-go/dankyu.js", "nishio-go/harvest.js", "nishio-go/hiryoyama.js", "nishio-go/idlecard.js"})   # 後のサイクルでは 吹き出し廃止の 4ファイルや ポストカードの ファイルも 差分に 入る
 
 

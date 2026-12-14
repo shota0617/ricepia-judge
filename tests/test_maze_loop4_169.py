@@ -1,4 +1,5 @@
 """第4弾サイクル169：差13 せかいちずでも道の形が読める"""
+from maze_frame import cycle_files
 import os
 import subprocess
 import unittest
@@ -46,7 +47,7 @@ class TestLinked(unittest.TestCase):
 
 class TestScope(unittest.TestCase):
     def test_files(self):
-        out = subprocess.run(["git", "diff", "--name-only", "origin/main"], cwd=ROOT, capture_output=True, text=True).stdout.split()
+        out = cycle_files(__file__)
         allowed = {"nishio-go/pixel.js", "tests/test_maze_loop4_169.py", "tests/test_maze_loop4_167.py", "tests/test_maze_loop4_168.py", "tests/test_maze_loop4_153.py", "tests/test_maze_loop4_160.py", "tests/test_maze_loop4_170.py", "tests/test_maze_loop4_150.py", "tests/test_maze_loop4_152.py", "tests/test_maze_loop4_158.py", "tests/test_maze_loop4_159.py", "tests/test_maze_loop4_162.py"}
         self.assertTrue(set(out) <= allowed, out)
 

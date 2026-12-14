@@ -38,7 +38,8 @@ class Removed(unittest.TestCase):
 
 class Kept(unittest.TestCase):
     def test_kept(self):
-        for w in ['exploreRing', 'renderPhotoQuiz', 'renderDayStamps']:
+        self.assertNotIn('renderPhotoQuiz', GAME)
+        for w in ['exploreRing', 'renderDayStamps']:
             self.assertIn(w, GAME, w)
         self.assertIn('id="exploreRing"', HTML)
         self.assertIn('shop-links', HTML + GAME)

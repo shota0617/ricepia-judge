@@ -1,6 +1,9 @@
 # お米の 変身（店主 2026-12-08「ご当地カードを ゲットすると、それに 応じて 米粒が 変身する…画像を 作成し 実装する」）
 import json
+import shutil
 import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -75,9 +78,27 @@ class RiceHenshin(unittest.TestCase):
         self.assertNotIn('addEventListener', sd); self.assertNotIn('createElement', sd)
 
     def test_picture_is_reproducible(self):
-        before = (ROOT / 'nishio-go' / 'rice-henshin.png').read_bytes()
-        subprocess.run(['python3', str(ROOT / 'tools' / 'make-rice-henshin.py')], check=True, capture_output=True)
-        self.assertEqual(before, (ROOT / 'nishio-go' / 'rice-henshin.png').read_bytes())
+        # 圧縮ライブラリによる差を除き、透過を含む全画素と再生成の再現性を検査する。
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / 'tools').mkdir()
+            (folder / 'nishio-go').mkdir()
+            script = folder / 'tools/make-rice-henshin.py'
+            shutil.copyfile(ROOT / 'tools/make-rice-henshin.py', script)
+            first = {}
+            for run in range(2):
+                subprocess.run([sys.executable, str(script)], check=True, capture_output=True)
+                for filename in ('rice-henshin.png', 'rice-henshin-city.png'):
+                    path = Path('nishio-go') / filename
+                    output = folder / path
+                    with Image.open(ROOT / path) as expected, Image.open(output) as actual:
+                        self.assertEqual(actual.size, expected.size)
+                        self.assertEqual(actual.convert('RGBA').tobytes(), expected.convert('RGBA').tobytes())
+                    data = output.read_bytes()
+                    if run == 0:
+                        first[path] = data
+                    else:
+                        self.assertEqual(data, first[path])
 
 
 if __name__ == '__main__':

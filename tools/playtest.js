@@ -794,7 +794,11 @@ async function cycle206Checks(browser, R) {
       await stopped(p); await close(p);
       const a0 = await geo(p);
       await p.evaluate(() => window.__tiltSet(1.5, 0));   // 1.5度（力 0.28）：平らな 所では お米は 動かない（坂では 少し 転がって 止まる）
-      await p.waitForFunction(() => nishioPixel.tapDemo.on && nishioPixel.tapDemo.phone, null, { timeout: 8000 }).catch(() => {});   // 止まって 2秒で 出る（坂で 少し 転がった ときは、止まって から）
+      // 手本が既に見えている場合も、30ms 周期の傾き入力が反映された後に測る。
+      await p.waitForFunction(() => {
+        const P = nishioPixel, t = P.meiroApi.tilt();
+        return Math.hypot(t.x, t.y) > 0.2 && P.tapDemo.on && P.tapDemo.phone;
+      }, null, { timeout: 8000 });
       const td = await p.evaluate(() => { const P = nishioPixel, t = P.meiroApi.tilt(); return { on: P.tapDemo.on, phone: P.tapDemo.phone, force: +Math.hypot(t.x, t.y).toFixed(2), at: [P.roll.x, P.roll.y] }; });
       out.tiltDemoShown = { ...td, moved: +Math.hypot(td.at[0] - a0.at[0], td.at[1] - a0.at[1]).toFixed(3), ok: td.on && td.phone && td.force > 0.2 };
       // ⑤ 4度（力 0.69）を 流した まま 道しるべの 3マス先を タップ（3回）：どの 歩きも 行き先まで 着く。歩いて いる 間、傾きで お米が すべらない（速さ 0.15マス/秒 まで）

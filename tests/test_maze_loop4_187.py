@@ -1,4 +1,5 @@
 """第4弾サイクル187：特大絵の足元の水彩のにじみの輪郭を、固定の揺らぎで手描き風にする。"""
+from maze_frame import cycle_files
 import json
 import re
 import subprocess
@@ -101,8 +102,7 @@ class GiantWash187(unittest.TestCase):
             self.assertNotIn(bad, body)
 
     def test_only_expected_files_changed(self):
-        out = subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True).stdout
-        files = {l[3:] for l in out.splitlines()}
+        files = set(cycle_files(__file__))
         self.assertLessEqual(files, {"nishio-go/pixel.js", "tests/test_maze_loop4_186.py", "tests/test_maze_loop4_187.py", "tests/test_maze_loop4_188.py"})
 
 

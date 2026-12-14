@@ -1,4 +1,5 @@
 # 第3弾サイクル17：迷路の中の夕立雲の にげきりラン（Zombies, Run! の「追いかけてくる何かから逃げきる」）
+from maze_frame import assert_inactive
 import json
 import re
 import shutil
@@ -108,7 +109,7 @@ class Cycle17ChaseTests(unittest.TestCase):
         self.assertEqual(r, {'sx': -1, 'sy': -1, 'cx': -1, 'cy': -1, 'fx': -1, 'fy': -1, 'moveAt': 0, 'next': 0, 'last': 0, 'caught': False, 'caughtAt': 0, 'rainAt': 0, 'paid': False, 'dist': -1, 'dkey': ''})
         self.assertIn('if (!mazeOn() && mzChase.sx >= 0) mzChaseReset();', PIXEL)
         self.assertIn('mzChaseReset();   // 夕立雲も 迷路（ゴール）ごとに はじめから', PIXEL)
-        self.assertIn('mzDinoTick(now); mzChaseTick(now);', PIXEL)
+        assert_inactive(self, PIXEL, 'mzDinoTick', 'mzChaseTick')
         # 転がすブロックの外（ブロック内の行とは別に）にも置く
         outer = [l for l in PIXEL.splitlines() if l.startswith('  if (!mazeOn() && mzChase.sx >= 0)')]
         self.assertEqual(len(outer), 1)

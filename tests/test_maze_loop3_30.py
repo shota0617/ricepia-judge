@@ -1,4 +1,5 @@
 """第3弾サイクル30：見える範囲の光の輪（DQウォーク）。"""
+from maze_frame import maze_layers
 import subprocess
 import unittest
 from pathlib import Path
@@ -15,7 +16,7 @@ def body(name):
 class SightRing(unittest.TestCase):
     def test_defined_and_called_after_veil(self):
         self.assertIn("function drawMzSightRing(ox, oy, T, now)", PIXEL)
-        line = next(l for l in PIXEL.splitlines() if "if (mazeOn()) {" in l and "drawMzFogVeil(" in l)
+        line = maze_layers(PIXEL)
         self.assertLess(line.index("drawMzFogVeil("), line.index("drawMzSightRing("))
 
     def test_radius_uses_sight_and_torch(self):

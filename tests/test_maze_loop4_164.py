@@ -1,4 +1,5 @@
 """第4弾サイクル164：差8 跡の花が時間で育つ（bloomStage）"""
+from maze_frame import cycle_files
 import json
 import os
 import re
@@ -62,12 +63,7 @@ class TestDraw(unittest.TestCase):
 
 class TestDiff(unittest.TestCase):
     def test_files_and_words(self):
-        try:
-            names = subprocess.run(["git", "diff", "--name-only", "main...HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.split()
-            wt = subprocess.run(["git", "diff", "--name-only", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.split()
-        except Exception:
-            self.skipTest("git unavailable")
-        # 本サイクルの触れる範囲（過去サイクルの差分は除く）：作業ツリー側だけ厳密に確認
+        wt = cycle_files(__file__)
         ok = {"nishio-go/rolltrail.js", "nishio-go/pixel.js", "tests/test_maze_loop4_164.py"}
         self.assertTrue(set(wt) <= ok, wt)
         diff = subprocess.run(["git", "diff", "HEAD", "--", "nishio-go"], cwd=ROOT, capture_output=True, text=True).stdout

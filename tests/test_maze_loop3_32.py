@@ -1,4 +1,5 @@
 """第3弾サイクル32：発見の波紋（Pokémon GO）。"""
+from maze_frame import assert_inactive, maze_layers
 import re
 import subprocess
 import unittest
@@ -16,9 +17,9 @@ def body(name):
 class Pulse(unittest.TestCase):
     def test_defined_and_called_after_ring(self):
         self.assertIn("function drawMzPulse(ox, oy, T, now)", PIXEL)
-        line = next(l for l in PIXEL.splitlines() if "if (mazeOn()) {" in l and "drawMzFogVeil(" in l)
+        line = maze_layers(PIXEL)
         self.assertLess(line.index("drawMzFogVeil("), line.index("drawMzSightRing("))
-        self.assertLess(line.index("drawMzSightRing("), line.index("drawMzPulse(ox, oy, T, now)"))
+        assert_inactive(self, PIXEL, 'drawMzPulse')
 
     def test_deterministic_time_based(self):
         t = body("drawMzPulse")

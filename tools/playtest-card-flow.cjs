@@ -4,6 +4,25 @@ const assert=require('node:assert/strict');
 const base=process.argv[2] || 'http://127.0.0.1:18764/';
 assert.ok(['localhost','127.0.0.1'].includes(new URL(base).hostname));
 
+// 表も裏も縦長。絵の上に名前をかぶせず、説明の長い裏面は縦に伸ばせる。
+async function portrait(p, city, back) {
+  const face=p.locator('#gcDex .gd-rich-face .gr-'+(back?'back':'front'));
+  await face.waitFor();
+  await face.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
+  const info=await face.evaluate(el=>{
+    const box=el.getBoundingClientRect(), panel=el.closest('.gd-detail');
+    const img=el.querySelector('img'), title=el.querySelector('strong');
+    return {w:box.width,h:box.height,overflow:el.scrollHeight-el.clientHeight,
+      side:panel.scrollWidth-panel.clientWidth,
+      within:box.top>=panel.getBoundingClientRect().top-1 && box.bottom<=panel.getBoundingClientRect().bottom+1,
+      clear:!img || img.getBoundingClientRect().bottom<=title.getBoundingClientRect().top+1,
+      fit:img && getComputedStyle(img).objectFit};
+  });
+  assert.ok(info.w>0 && info.h>=info.w*1.35 && info.side<=1 && info.overflow<=1,
+    city+' '+JSON.stringify(info));
+  if(!back) assert.ok(info.clear && info.fit==='contain' && info.within,city+' 絵と名前 '+JSON.stringify(info));
+}
+
 async function run(browser,city) {
   const ctx=await browser.newContext({viewport:{width:+process.env.WIDTH||390,height:+process.env.HEIGHT||844},hasTouch:true,isMobile:true,
     reducedMotion:city==='hekinan'?'reduce':'no-preference'});
@@ -59,6 +78,18 @@ async function run(browser,city) {
     await p.locator('#gcDex .gd-talk').waitFor();
     await p.waitForTimeout(400);
     await shot('detail');
+    await portrait(p,city,false);
+    const size=p.viewportSize();
+    for(const [width,height] of [[320,568],[568,320],[844,390],[820,1180]]) {
+      await p.setViewportSize({width,height});
+      await portrait(p,city,false);
+      await p.locator('#gcDex .gd-actions .gd-flip').tap();
+      await portrait(p,city,true);
+      await p.locator('#gcDex .gd-actions .gd-flip').tap();
+      await portrait(p,city,false);
+      if(city==='nishio') await shot('size-'+width);
+    }
+    await p.setViewportSize(size);
     const prompt=await p.locator('#gcDex .gd-talk p').innerText();
     assert.match(prompt,/？$/);
     assert.equal(await p.evaluate(()=>shares.length),0);
@@ -73,6 +104,8 @@ async function run(browser,city) {
       Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>window.copied=text}});
     });
     await p.locator('#gcDex .gd-actions .gd-flip').tap();
+    await portrait(p,city,true);
+    await shot('back');
     await p.locator('#gcDex .gd-ask').tap();
     assert.equal(await p.evaluate(()=>window.copied),data[0].text+'\n'+data[0].url);
     assert.equal(await p.locator('#jumpBtn,#meiroCardBtn,#pxHarvest,#pxHiryo,#pxDankyu,#pqBox,#lmToggle,[data-puzzle]').count(),0);

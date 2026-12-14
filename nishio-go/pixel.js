@@ -5802,6 +5802,8 @@ function frame(now) {
   shopHits = [];
   giantHits = [];
   poiHits = [];
+  // 4色や世界地図へ切り替えたら、前の道路地図のリンクを持ち越さない。
+  if (window.nsgMazePuzzle?.places) window.nsgMazePuzzle.places.length = 0;
   depthArt.length = 0;
   collectedMarks.length = 0;
   refreshSeason(now);
@@ -7635,9 +7637,9 @@ function tapDemoTick() {
   // サイクル206：お米が 動いたか は、前の 見回り（0.25秒 前）からの 動きが DEMO_MOVE マスより 大きいか で 決める（下の DEMO_MOVE）
   const moved = rp.x === null || tapDemo.x === null ? rp.x !== tapDemo.x : Math.hypot(rp.x - tapDemo.x, rp.y - tapDemo.y) > DEMO_MOVE;
   tapDemo.x = rp.x; tapDemo.y = rp.y;
-  if (moved) { tapDemo.at = now; tapDemo.walked = now - tapDemo.walkT < 700; }   // 転がって いる・歩いて いる（walked：さいごに 動いたのは タップ・なぞりの 歩き。迷路の通常の1歩は0.135秒おき）
+  if (moved) { tapDemo.at = now; tapDemo.walked = now - tapDemo.walkT < 700; }   // 転がって いる・歩いて いる（walked：さいごに 動いたのは タップ・なぞりの 歩き。迷路の通常の1歩は0.108秒おき）
   if (moved) tapDemo.walkMoved = tapDemo.walked;
-  if (moved) demoLead.tx = demoLead.ty = 0;   // サイクル207：動いたら 道すじの 先を 見る 分は もどす   // 転がって いる・歩いて いる（walked：さいごに 動いたのは タップ・なぞりの 歩き。迷路の通常の1歩は0.135秒おき）
+  if (moved) demoLead.tx = demoLead.ty = 0;   // サイクル207：動いたら 道すじの 先を 見る 分は もどす   // 転がって いる・歩いて いる（walked：さいごに 動いたのは タップ・なぞりの 歩き。迷路の通常の1歩は0.108秒おき）
   const trail = typeof window !== 'undefined' && window.nsgMazePuzzle?.guide(true);
   const far = Array.isArray(trail) && typeof demoFarOn === 'function' && demoFarOn(tiltBtnWanted() && !tiltG.asked);   // 2026-12-14：着く マスを 指せる 間は ピースへの 道すじに かえない（上の demoFarOn の 注。typeof：tapDemoTick だけを 取りだす テストでも 止まらない）
   const path = far ? mzRt.path : Array.isArray(trail) ? trail : mzRt.path;
@@ -7689,6 +7691,10 @@ function tapDemoTick() {
   const sp = tapDemoSpot(path, first);   // 道しるべの 3マス先（ゴールが 近ければ ゴールの マス。窓が 開く 所・地図に 収まらない 所は よける）
   tapDemo.sp = sp ? { x: sp.q.x, y: sp.q.y } : null;
   if (tapDemo.sp && typeof demoFarOn === 'function' && (far || demoFarOn(first))) tapDemo.sp.far = true;   // 2026-12-14：着く マスを 指して いる 手本（ピースが まだ 置かれて いない 間も 同じ しるし。click が ピースへ すりかえない）
+  // 再開直後の手本は旗への道を指す。途中のピースにタップを吸われないよう、指したマスを覚える。
+  if (tapDemo.sp && first && trail === 'maze' && typeof window !== 'undefined' && window.nsgMazePuzzle?.free?.()) {
+    tapDemo.sp.walkTile = swipeTile(sp.q.x, sp.q.y);
+  }
   if (tapDemo.sp && first) { const H = sp.big ? DEMO_HAND1 : DEMO_HAND; Object.assign(tapDemo.sp, { hand: H.h + H.move + H.pad, hw: H.w, dn: !!sp.up }); }   // サイクル209 の 直し：最初の 手本の 手の 絵の 四角（demoTapWalk の 助けの はんい）   // サイクル206：いま 指して いる 所（さわって 消える ときに tapDemo.last へ。demoTapWalk）
   if (!sp) demoLeadAim(path);   // サイクル207：置き場が ない：地図を 道すじの 先へ 寄せて、次の 見回りで 見える 所を さがす
   if (!sp) { if (!tapDemo.el.hidden) tapDemo.el.hidden = true; }   // 安全に 置ける 所が ない：指の 手本は 出さない（次の 見回りで さがし直す）。下の ゆれる 📱 は 出す
@@ -12153,6 +12159,7 @@ cv.addEventListener('click', e => {
     // 低い横画面では手本がピースの手前にずれる。最初の金の道ならピースまで案内する。
     const firstSign = demo?.hand && performance.now() - demo.at <= DEMO_TAP_KEEP &&
       (onLabel || Math.hypot(x - demo.x, y - demo.y) <= DEMO_TAP_R);
+    if (firstSign && demo.walkTile) { tapWalk(...demo.walkTile); return; }
     const guide = firstSign && !demo.far && window.nsgMazePuzzle.state();   // 2026-12-14：着く マスを 指して いる 手本の タップは、手本の 指す 所へ（ピースへ すりかえない。demoFarOn の 注）
     const piece = guide && !guide.hidden && guide.assist === 'puzzle' && guide.path.length <= 4
       ? guide.target : window.nsgMazePuzzle.hit((x-r.left)*dpr, (y-r.top)*dpr, x, y);
@@ -12337,8 +12344,8 @@ function tapWalk(gx, gy) {
   } else path = planPath(sx, sy, gx, gy, mazeOn() ? (mzType(Math.floor(gx / MZ_K), Math.floor(gy / MZ_K)) === 1 ? 0 : 2) : BLOCK.has(codeAt(gx, gy)) ? 1 : 0, avoid);   // 建物や水（めいろでは 壁の かたまり）をタップしたら、そのそばまで
   if (!path.length) { if (navigator.vibrate) navigator.vibrate(20); if (typeof demoMissTap === 'function') demoMissTap(); return false; }   // サイクル214：道の ない 所
   tapS.path = path; tapS.goal = path[path.length - 1]; tapS.due = performance.now();
-  // 迷路をタップ・なぞりで歩く時は間隔を3/4に。自動歩行と傾きの物理はそのまま。
-  tapS.pace = mazeOn() ? 0.75 : 1;
+  // 迷路をタップ・なぞりで歩く時は間隔を60%に。自動歩行と傾きの物理はそのまま。
+  tapS.pace = mazeOn() ? 0.6 : 1;
   if (Math.hypot(tiltG.x, tiltG.y) < TAP_TILT_OVER) {
     rp.vx = rp.vy = 0;   // サイクル209：転がって いる とちゅうの タップでも、歩きは のこりの いきおいを 持ちこさない（上の TAP_TILT_OVER の 注）
     // サイクル213：小さな 傾き（4度）で お米が やわらかい 生け垣に 押しつけられた まま タップすると、歩いて いる 間は 傾きを 入れない ので、

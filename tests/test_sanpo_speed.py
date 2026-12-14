@@ -39,6 +39,9 @@ class SanpoWalkSpeed(unittest.TestCase):
                 steps = walk(file)
                 self.assertEqual([x for x,t in steps],list(range(1,10)))
                 self.assertEqual(steps[0][1],100)
-                self.assertLessEqual(steps[-1][1]-100,8*135)
+                self.assertEqual(steps[-1][1]-100,8*108)
+                for base in (160,135):
+                    boosted = walk(file,interval=base)
+                    self.assertAlmostEqual(boosted[-1][1]-100,8*base*0.6)
                 self.assertLess(walk(file,interval=135)[-1][1],steps[-1][1])
                 self.assertEqual(walk(file,maze=False)[-1][1]-100,8*180)

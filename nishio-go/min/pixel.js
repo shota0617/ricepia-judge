@@ -5802,6 +5802,8 @@ function frame(now) {
   shopHits = [];
   giantHits = [];
   poiHits = [];
+
+  if (window.nsgMazePuzzle?.places) window.nsgMazePuzzle.places.length = 0;
   depthArt.length = 0;
   collectedMarks.length = 0;
   refreshSeason(now);
@@ -7689,6 +7691,10 @@ function tapDemoTick() {
   const sp = tapDemoSpot(path, first);
   tapDemo.sp = sp ? { x: sp.q.x, y: sp.q.y } : null;
   if (tapDemo.sp && typeof demoFarOn === 'function' && (far || demoFarOn(first))) tapDemo.sp.far = true;
+
+  if (tapDemo.sp && first && trail === 'maze' && typeof window !== 'undefined' && window.nsgMazePuzzle?.free?.()) {
+    tapDemo.sp.walkTile = swipeTile(sp.q.x, sp.q.y);
+  }
   if (tapDemo.sp && first) { const H = sp.big ? DEMO_HAND1 : DEMO_HAND; Object.assign(tapDemo.sp, { hand: H.h + H.move + H.pad, hw: H.w, dn: !!sp.up }); }
   if (!sp) demoLeadAim(path);
   if (!sp) { if (!tapDemo.el.hidden) tapDemo.el.hidden = true; }
@@ -12153,6 +12159,7 @@ cv.addEventListener('click', e => {
 
     const firstSign = demo?.hand && performance.now() - demo.at <= DEMO_TAP_KEEP &&
       (onLabel || Math.hypot(x - demo.x, y - demo.y) <= DEMO_TAP_R);
+    if (firstSign && demo.walkTile) { tapWalk(...demo.walkTile); return; }
     const guide = firstSign && !demo.far && window.nsgMazePuzzle.state();
     const piece = guide && !guide.hidden && guide.assist === 'puzzle' && guide.path.length <= 4
       ? guide.target : window.nsgMazePuzzle.hit((x-r.left)*dpr, (y-r.top)*dpr, x, y);
@@ -12338,7 +12345,7 @@ function tapWalk(gx, gy) {
   if (!path.length) { if (navigator.vibrate) navigator.vibrate(20); if (typeof demoMissTap === 'function') demoMissTap(); return false; }
   tapS.path = path; tapS.goal = path[path.length - 1]; tapS.due = performance.now();
 
-  tapS.pace = mazeOn() ? 0.75 : 1;
+  tapS.pace = mazeOn() ? 0.6 : 1;
   if (Math.hypot(tiltG.x, tiltG.y) < TAP_TILT_OVER) {
     rp.vx = rp.vy = 0;
 

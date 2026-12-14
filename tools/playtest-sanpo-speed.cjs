@@ -40,7 +40,12 @@ async function run(browser,city){
     ms.card=await elapsed();
     await p.waitForFunction(()=>nsgMazePuzzle.state().holding || nsgMazePuzzle.state().fitted);
     ms.piece=await elapsed();
-    await p.waitForFunction(()=>!nishioPixel.tapGoal);
+    // 最後の一歩を指示した時点では絵がまだ約1マス手前。描画位置が追いつくまで待つ。
+    await p.waitForFunction(()=>{
+      const r=nishioPixel.roll;
+      return !nishioPixel.tapGoal && Number.isFinite(r.drawX) && Number.isFinite(r.drawY) &&
+        Math.hypot(r.drawX-r.x,r.drawY-r.y)<.05;
+    });
     ms.walk=await elapsed();
     const tap=async(key,button,visible)=>{
       await p.locator(button).first().tap();

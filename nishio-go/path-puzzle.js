@@ -364,8 +364,16 @@
       return;
     }
     const busy=[String(s.gate),String(s.target),coinChest()];
-    if(side && (distance(here,side)>6 || busy.includes(String(side)))) side=null;
-    if(!side && now>=retrySide && !explained && coach.dataset.kind!=='win'){
+    // 選んだ★へ歩いている途中に旗への道が引き直されても、その一枚は残す。
+    if(side){
+      const pixel=window.nishioPixel, goal=pixel?.tapGoal, k=pixel?.maze?.K;
+      const chosen=goal && Math.floor(goal[0]/k)===side[0] && Math.floor(goal[1]/k)===side[1];
+      if(distance(here,side)>6 || busy.includes(String(side)) ||
+          (!chosen && walkRoute?.some(p=>same(p,side)))) side=null;
+    }
+    // ヒントの表示中も寄り道は続けられる。金の点で案内している道も空けておく。
+    if(!side && now>=retrySide && coach.dataset.kind!=='win'){
+      if(explained && s.assist==='puzzle') busy.push(...s.path.map(String));
       side=findDetour(here,walkRoute,map,busy,book.found());
       retrySide=now+1000;
     }
@@ -428,8 +436,16 @@
   };
   window.addEventListener('storage',e=>{
     if(e.key===book.key || e.key===null){
-      if(e.newValue==null){book=souvenirBook(city);side=null;}
+      if(e.newValue==null) book=souvenirBook(city);
       else book.sync();
+      // 別タブで獲得した★は、立ち止まっている時も当たり判定ごと消す。
+      const found=book.found();
+      if(e.newValue==null || found.length===3 || found.includes(String(side))){
+        side=null;
+        retrySide=0;
+        const index=hits.findIndex(hit=>hit.rare);
+        if(index>=0) hits.splice(index,1);
+      }
     }
     if(e.key===key || e.key===null) game=create(read(),save,display);
   });
@@ -598,10 +614,12 @@
   window.nsgMazePuzzle={
     drawStreetPlan, drawStreetNames, places:[],
     tick(x,y,guide,map,now){
+      // 立ち止まっていても名所データの到着で旗への道が変わる。
+      const routeChanged=guide!==walkRoute;
       walkRoute=guide;
       if(prizeUntil && now>=prizeUntil){prizeUntil=0;game.refresh();}
       game.tick(x,y,guide,map,now,coinChest);
-      if(!same(from,[x,y]) || (!side && now>=retrySide)){
+      if(!same(from,[x,y]) || (side && routeChanged) || (!side && now>=retrySide)){
         sideStep([x,y],map,now);
         if(!side) retrySide=Math.max(retrySide,now+750);
       }

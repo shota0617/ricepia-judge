@@ -130,12 +130,13 @@ console.log(JSON.stringify(out));
 
 @pytest.mark.parametrize("which", ["src", "min"])
 @pytest.mark.parametrize("base", [180, 160, 135])
-def test_faster_maze_steps_do_not_outrun_animation(which, base):
-    js = "walkGlide.pace = 0.75; let STEPS = 6;" + WALK.replace(
+@pytest.mark.parametrize("pace", [0.75, 0.6])
+def test_faster_maze_steps_do_not_outrun_animation(which, base, pace):
+    js = f"walkGlide.pace = {pace}; let STEPS = 6;" + WALK.replace(
         "next += walkGlideGap()", "next += walkGlideGap() * walkGlide.pace"
     )
     xs = run(which, js, base)
-    gap = base * 0.75 / 1000
+    gap = base * pace / 1000
     assert all(0 <= b - a < 2.1 / (60 * gap) for a, b in zip(xs, xs[1:]))
     assert max(10 + min(6, int((i / 60 + 1e-9) / gap) + 1) - x
                for i, x in enumerate(xs)) < 1.3

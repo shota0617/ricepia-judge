@@ -69,3 +69,33 @@ assert.equal(g.regions(G,tile).filter(a=>a.visited).length,0);
 visits[1]={n:1};
 assert.equal(g.regions(G,tile).filter(a=>a.visited).length,1);
 """], cwd=ROOT, check=True)
+
+
+def test_coin_hop_only_on_fresh_road_coins():
+    subprocess.run(['node', '-e', r"""
+const assert = require('node:assert/strict');
+const data = new Map();
+global.window = {
+  matchMedia:()=>({matches:false}), addEventListener(){},
+  localStorage:{getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)}
+};
+require('./nishio-go/adventure.js');
+const g = window.nsgAdventure;
+const route = Array.from({length:12}, (_,x)=>[x,0]);
+const walk = x => g.step(x*3+1.5,1.5,3,route.slice(x),()=>{});
+assert.ok(!walk(0));
+const chest = Number(g.state().target.split(',')[0]);
+let n = 0;
+for (let x=1; x<=7; x++) {
+  const pickup = walk(x);
+  if (x===chest) assert.ok(!pickup);
+  else assert.equal(pickup,++n);
+  assert.ok(!walk(x));
+}
+assert.equal(n,6);
+assert.equal(g.state().coins,11);
+g.reset(false);
+assert.ok(!walk(0));
+assert.ok(!walk(1));
+assert.ok(!walk(5));
+"""], cwd=ROOT, check=True)

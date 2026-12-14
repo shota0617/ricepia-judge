@@ -620,6 +620,12 @@ async function startSteadyChecks(browser, R) {
   } finally { R.errors.push(...v.errors); await v.ctx.close(); }
 }
 // サイクル202（おそい 回線・おそい スマホ）：pixel.js を 1.5秒 おくらせて「読みこみ中」を 作り、その 間に 画面を タップする。
+// 読み込み順だけでなく、地図・書体・ゲーム・パズルの4枚がそろっているかを見る。
+function bootStyles(sheets) {
+  const expected = ['leaflet.css', '/css2', 'nishio-go/min/style.css', 'nishio-go/landmark-puzzle.css'];
+  return sheets.length === expected.length && expected.every(file => sheets.some(url => new globalThis.URL(url).pathname.endsWith(file)));
+}
+
 // ①題字は スタイルシートより 前に 出て、下で 米つぶが 動く ②地図が 動きだす 前の タップでは 曲を 読みはじめない（動きだした あとの タップで 鳴る） ③家の 絵は 使う マスだけ 切りだす
 async function slowStartChecks(browser, R) {
   const v = await newPage(browser, { howto: true, auto: true, hasTouch: true }), p = v.page, out = {};
@@ -631,9 +637,9 @@ async function slowStartChecks(browser, R) {
     await p.waitForSelector('link[href$="nishio-go/min/style.css"]', { state: 'attached', timeout: 10000 }).catch(() => {});
     const cv = await p.evaluate(() => {
       const c = document.getElementById('bootCover'), i = c && c.querySelector('i'), cs = i && getComputedStyle(i), sheets = [...document.querySelectorAll('link[rel="stylesheet"]')];
-      return { cover: !!c, dot: !!i, anim: cs ? cs.animationName : '', pos: c ? getComputedStyle(c).position : '', sheets: sheets.length, inHead: sheets.filter(l => l.parentNode === document.head).length, after: !!c && sheets.every(l => !!(c.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING)) };
+      return { cover: !!c, dot: !!i, anim: cs ? cs.animationName : '', pos: c ? getComputedStyle(c).position : '', sheets: sheets.map(l => l.href), inHead: sheets.filter(l => l.parentNode === document.head).length, after: !!c && sheets.every(l => !!(c.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING)) };
     });
-    out.slowCover = { ...cv, ok: cv.cover && cv.dot && cv.anim === 'bootRoll' && cv.pos === 'fixed' && cv.sheets === 3 && cv.inHead === 0 && cv.after };
+    out.slowCover = { ...cv, ok: cv.cover && cv.dot && cv.anim === 'bootRoll' && cv.pos === 'fixed' && bootStyles(cv.sheets) && cv.inHead === 0 && cv.after };
     await p.waitForFunction(() => !!window.nishioGo, null, { timeout: 15000 }).catch(() => {});
     const early = await p.evaluate(() => ({ go: !!window.nishioGo, up: !!(window.nishioPixel && nishioPixel.roll.ready) }));
     await p.touchscreen.tap(195, 400);
@@ -718,7 +724,8 @@ async function cycle206Checks(browser, R) {
   const tap = async (v, x, y) => { await v.touch('touchStart', [[x, y]]); await v.page.waitForTimeout(70); await v.touch('touchEnd', []); };
   const close = p => p.evaluate(() => { document.getElementById('pxInfo').hidden = true; if (nishioPixel.worldMode) nishioPixel.setWorld(false); });
   {
-    const v = await open(), p = v.page;
+    // 現在の案内帯では高さ780pxだと駅の旗全体が収まり、矢印が出ない。道と矢印が重なる高さで試す。
+    const v = await open({ width: 390, height: 740 }), p = v.page;
     try {
       await demoReady(p, 9000);
       // ① こまごとに はねる 高さ（roll.h）と つぶれ（roll.sq）を 見る
@@ -844,10 +851,17 @@ async function cycle206Checks(browser, R) {
         await page.addInitScript(() => { const t = setInterval(() => { if (window.nishioPixel && window.nishioGo && nishioPixel.roll.ready) { window.__upAt = performance.now(); clearInterval(t); } }, 50); });   // お米が 地図に 出た 時刻（ページを 開きはじめて から）
       });
       const p = v.page, up = await p.evaluate(() => Math.round(window.__upAt || -1)), ms = Date.now() - t0;
-      const lk = await p.evaluate(() => { const l = document.querySelector('link[rel="stylesheet"][href*="fonts.googleapis.com"]'); return l ? { media: l.media, onload: !!l.getAttribute('onload'), n: document.querySelectorAll('link[rel="stylesheet"]').length } : null; });
-      out.fontNoBlock = { up, ms, link: lk, ok: up > 0 && up < 8000 && !!lk && lk.n === 3 };
+      const lk = await p.evaluate(() => { const l = document.querySelector('link[rel="stylesheet"][href*="fonts.googleapis.com"]'); return l ? { media: l.media, onload: !!l.getAttribute('onload'), sheets: [...document.querySelectorAll('link[rel="stylesheet"]')].map(s => s.href) } : null; });
+      out.fontNoBlock = { up, ms, link: lk, ok: up > 0 && up < 8000 && !!lk && lk.media === 'print' && lk.onload && bootStyles(lk.sheets) };
       await demoReady(p, 9000);
-      const opened = await p.evaluate(() => { const G = nishioGo, g = G.guide, s = g && G.spots.find(x => x.id === g.id); if (!s) return false; document.getElementById('pxInfoBody').innerHTML = G.popupHtml(s); document.getElementById('pxInfo').hidden = false; return true; });
+      // 最初の駅の説明は短くなった。店舗情報も載る実データで、スクロール時の閉じるボタンを検証。
+      const opened = await p.evaluate(() => {
+        const s = nishioGo.spots.find(x => x.shop);
+        if (!s) return false;
+        document.getElementById('pxInfoBody').innerHTML = nishioGo.popupHtml(s);
+        document.getElementById('pxInfo').hidden = false;
+        return true;
+      });
       await p.waitForTimeout(300);
       const ic = await p.evaluate(() => { const i = document.getElementById('pxInfo'), c = i.querySelector('[data-close]'), d = i.querySelector('.dq'), cr = c.getBoundingClientRect(), dr = d.getBoundingClientRect();
         let hit = 0, n = 0; for (let fy = 0.1; fy < 1; fy += 0.2) for (let fx = 0.1; fx < 1; fx += 0.2) { n++; const e = document.elementFromPoint(cr.left + cr.width * fx, cr.top + cr.height * fy); if (e === c || c.contains(e)) hit++; }
@@ -1043,7 +1057,17 @@ async function cycle208Checks(browser, R) {
     } catch (e) { fail(['arrowPinWorld'], e); }
     finally { if (v) { R.errors.push(...v.errors); await v.ctx.close(); } }
   }
-  {   // ④ 2つめの ゴールの 名所を タップして 窓が 開き、0.7秒 あとに 同じ 所を もう 1回 タップ：窓の ボタン（教える など）に 当たらない
+  // 迷路の旗を押すと歩く。説明を読む操作は、せかいちずに描画された名所を実際にタップする。
+  const worldSpotPoint = async p => {
+    await p.evaluate(() => nishioPixel.setWorld(true));
+    await p.waitForFunction(() => nishioPixel.maze.worldGoal, null, { timeout: 4000 });
+    return p.evaluate(() => {
+      const cv = document.getElementById('pxCanvas'), rect = cv.getBoundingClientRect();
+      const [x, y] = nishioPixel.maze.worldGoal;
+      return { x: rect.left + x * rect.width / cv.width, y: rect.top + y * rect.height / cv.height };
+    });
+  };
+  {   // ④ 2つめの ゴール付近の名所を タップして 窓が 開き、0.7秒 あとに 同じ 所を もう 1回 タップ：窓の ボタン（教える など）に 当たらない
     let v = null;
     try {
       v = await open();
@@ -1051,7 +1075,7 @@ async function cycle208Checks(browser, R) {
       const g0 = (await goalPt(p) || {}).goal;
       const moved = await follow(v, async () => { const g = await goalPt(p); return !!g && g.goal !== g0; }, 60000);
       await p.waitForTimeout(800);
-      const g = await goalPt(p), W = MOBILE.width, H = MOBILE.height;
+      const g = await worldSpotPoint(p), W = MOBILE.width, H = MOBILE.height;
       const o = { moved, g };
       if (g && g.x > 0 && g.x < W && g.y > 0 && g.y < H) {
         await p.evaluate(() => { window.__c208 = []; document.addEventListener('click', e => window.__c208.push(e.target.closest('#pxInfo button, #pxInfo a') ? 'info-btn' : e.target.id || e.target.tagName), true); });
@@ -1060,7 +1084,7 @@ async function cycle208Checks(browser, R) {
         await v.tap(g.x, g.y); await p.waitForTimeout(600);
         o.second = await p.evaluate(() => { const f = document.getElementById('fbSend'); return { form: !!f && f.getBoundingClientRect().width > 0, clicks: window.__c208.slice() }; });
       }
-      out.infoSecondTap = { ...o, ok: !!o.win && o.win.open && o.win.atTap !== 'info-btn' && !o.second.form && !o.second.clicks.includes('info-btn') };
+      out.infoSecondTap = { ...o, ok: moved && !!o.win && o.win.open && o.win.atTap !== 'info-btn' && !o.second.form && !o.second.clicks.includes('info-btn') };
     } catch (e) { fail(['infoSecondTap'], e); }
     finally { if (v) { R.errors.push(...v.errors); await v.ctx.close(); } }
   }
@@ -1072,9 +1096,9 @@ async function cycle208Checks(browser, R) {
       try {
         v = await open({ width: w0, height: h0 });
         const p = v.page, g0 = (await goalPt(p) || {}).goal;
-        await follow(v, async () => { const g = await goalPt(p); return !!g && g.goal !== g0; }, 60000);
+        const moved = await follow(v, async () => { const g = await goalPt(p); return !!g && g.goal !== g0; }, 60000);
         await p.waitForTimeout(800);
-        const g = await goalPt(p), o = { from: w0 + 'x' + h0, steps: [] };
+        const g = await worldSpotPoint(p), o = { moved, from: w0 + 'x' + h0, steps: [] };
         if (g && g.x > 0 && g.x < w0 && g.y > 0 && g.y < h0) {
           await v.tap(g.x, g.y); await p.waitForTimeout(700);
           const look = () => p.evaluate(() => { const el = document.getElementById('pxInfo'), dq = el.querySelector('.dq'), cl = el.querySelector('[data-close]'), c = cl.getBoundingClientRect(), x = c.left + c.width / 2, y = c.top + c.height / 2;
@@ -1089,7 +1113,7 @@ async function cycle208Checks(browser, R) {
       } catch (e) { runs.push({ from: w0 + 'x' + h0, crashed: String(e && e.message || e).split('\n')[0].slice(0, 200) }); }
       finally { if (v) { R.errors.push(...v.errors); await v.ctx.close(); } }
     }
-    out.infoRotate = { runs, ok: runs.length === 2 && runs.every(o => o.opened && o.opened.open && o.steps.length && o.steps.every(x => x.open && x.closeOk && x.allIn) && o.closed === true) };
+    out.infoRotate = { runs, ok: runs.length === 2 && runs.every(o => o.moved && o.opened && o.opened.open && o.steps.length && o.steps.every(x => x.open && x.closeOk && x.allIn) && o.closed === true) };
   }
   {   // ⑤ 「🎁 すぐ近くに たからばこ！」の 知らせが 最初の ゴールの 輪と 旗に 重ならない（知らせは 出る・おくれない）
     // ページの 中で、読みこみの はじめから こま ごとに 見る（ページの 時計）。前は open() の あとから 9秒（かべ時計）だけ 見て いて、こんで いると 知らせが 出て 消えた あとに 見はじめ、
@@ -1235,8 +1259,10 @@ async function cycle209Checks(browser, R) {
         await v.page.waitForTimeout(1500);
         const f = await v.page.evaluate(() => { const el = document.getElementById('tapDemo'), P = nishioPixel; if (!el || el.hidden || !P.demoHitAt) return null;
           const x = parseFloat(el.style.left), y = parseFloat(el.style.top), big = el.classList.contains('big'), s = el.classList.contains('dn') ? -1 : 1, len = big ? 56 : 38;
+          // 未取得のカードの当たりでは、下の名所を開かずカードを取る仕様。名所を直接押せる点を使う。
+          const cards = window.nishioGotouchiCards, boxes = cards.tapBoxes();
           let best = null;
-          for (let dx = -40; dx <= 40; dx += 3) for (let dy = -20; dy <= 100; dy += 3) { if (Math.hypot(dx, dy) <= 24) continue; const px = x + dx, py = y + s * dy; if (!P.demoHitAt(px, py)) continue;
+          for (let dx = -40; dx <= 40; dx += 3) for (let dy = -20; dy <= 100; dy += 3) { if (Math.hypot(dx, dy) <= 24) continue; const px = x + dx, py = y + s * dy; if (!P.demoHitAt(px, py) || cards.tapPick(boxes, px, py)) continue;
             const t = Math.max(0, Math.min(len, dy)), dl = Math.hypot(dx, dy - t), inPic = Math.abs(dx) <= (big ? 30 : 22) && dy >= 0 && dy <= len + 16;
             if ((dl <= 24 || inPic) && (!best || dl < best.dl)) best = { px, py, dl }; }
           return { tip: [x, y], big, pick: best }; });
@@ -1251,7 +1277,7 @@ async function cycle209Checks(browser, R) {
         rows.push({ mode, tip: f.tip, big: f.big, pick: [f.pick.px, f.pick.py], ...s });
       } catch (e) { rows.push({ mode, crashed: String(e && e.message || e).slice(0, 120) }); } finally { if (v) { R.errors.push(...v.errors); await v.ctx.close(); } }
     }
-    out.handHelpScope = { rows, ok: rows.length === 2 && rows.every(r => !r.none && !r.crashed && r.win && !r.world) };
+    out.handHelpScope = { rows, ok: rows.length === 2 && rows.every(r => !r.none && !r.crashed && r.win && !r.world && !r.walk) };
   }
   return out;
 }

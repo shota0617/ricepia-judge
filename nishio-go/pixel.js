@@ -7439,8 +7439,8 @@ function demoHandClear(q, up, H, near) {   // 手の 絵の 四角の 中の 点
   for (let k = 0; k <= 5; k++) { const y = q.y + (up ? -1 : 1) * r * k / 5; for (const x of xs) if (!tapDemoWalks({ x, y }, 0, near)) return false; }
   return true;
 }
-function tapDemoLayout(q, first, rc, box, upOk) {   // upOk(up)：その 向きを 使って よいか（なければ どちらも よい）。この 点を 指す ときの 向き（up：さかさ）と 札の 場所（''：指の 下・lr：右・ll：左）。地図の 中に 収まらなければ null
-  const big = first === 'big', H = big ? DEMO_HAND1 : DEMO_HAND, Lb = big ? DEMO_LAB1 : DEMO_LAB, reach = H.h + H.move + H.pad;   // サイクル209：最初の 手本の 大きい 形（first === 'big'）
+function tapDemoLayout(q, first, rc, box, upOk, compact) {   // upOk(up)：その 向きを 使って よいか（なければ どちらも よい）。この 点を 指す ときの 向き（up：さかさ）と 札の 場所（''：指の 下・lr：右・ll：左）。地図の 中に 収まらなければ null
+  const big = first === 'big', H = compact ? { w: 20, h: 20, move: 14, pad: 2 } : big ? DEMO_HAND1 : DEMO_HAND, Lb = big ? DEMO_LAB1 : DEMO_LAB, reach = H.h + H.move + H.pad;   // サイクル209：最初の 手本の 大きい 形（first === 'big'）
   const fits = b => b[0] >= box[0] && b[1] >= box[1] && b[2] <= box[2] && b[3] <= box[3] && !(box[4] && b[0] < box[4][2] && b[2] > box[4][0] && b[1] < box[4][3] && b[3] > box[4][1])   // box[4]：傾きの ボタン
     && !(box[5] || []).some(r => b[0] < r[2] && b[2] > r[0] && b[1] < r[3] && b[3] > r[1]);   // box[5]：地図の 上の ほかの ボタン（最初の 手本 だけ。サイクル209）
   const hitsRice = b => b[0] < rc.x + 20 && b[2] > rc.x - 20 && b[1] < rc.y + 14 && b[3] > rc.y - 26;   // 指も 札も お米に かぶせない
@@ -7515,6 +7515,18 @@ function tapDemoSpot(path, first) {   // 手本の 指先を 置く 点と 置�
         const hand = tapDemoLayout(q, first, rc, box, up => tapDemoWalks({ x: q.x, y: q.y + (up ? -DEMO_HAND_TAP : DEMO_HAND_TAP) }, 0, near));
         if (hand) return { q, up: hand.up, side: hand.side, hand: true };
         if (!plain) plain = { q, up: lay.up, side: lay.side, hand: false };
+      }
+    }
+    // 横向きで最後の1マスが24pxのときは、40px離して指すと穴から外れる。
+    // 許可を聞いたあとだけ、小さい手で印の端を指す。お米・欄・窓をよける判定は同じ。
+    if (!plain && !first && last > 0 && !slop && typeof window !== 'undefined' && window.nsgMazePuzzle?.state) {
+      const s = window.nsgMazePuzzle.state(), [x, y] = path[last];
+      if (!s.hidden && s.assist === 'puzzle' && s.target?.[0] === x && s.target[1] === y && Math.abs(x - path[0][0]) + Math.abs(y - path[0][1]) === 1) {
+        for (const [dx, dy] of DEMO_TILES) {
+          const q = tileClient(x * MZ_K + dx, y * MZ_K + dy);
+          const lay = tapDemoLayout(q, false, rc, box, null, true);
+          if (lay && tapDemoWalks(q, 0, near)) { plain = { q, ...lay, hand: false, compact: true }; break; }
+        }
       }
     }
     if (!plain) plain = tapDemoGoalSpot(slop, first, rc, box, near);   // サイクル209（N1b）：道すじの マスに 置けなければ ゴールの 着く 近さの 中の マス
@@ -7644,6 +7656,7 @@ function tapDemoTick() {
     tapDemo.noSp = 0;
     const q = sp.q;
     tapDemo.el.style.left = Math.round(q.x) + 'px'; tapDemo.el.style.top = Math.round(q.y) + 'px';
+    if (tapDemo.el.classList.contains('compact') !== !!sp.compact) tapDemo.el.classList.toggle('compact', !!sp.compact);
     if (tapDemo.el.classList.contains('wb')) tapDemo.el.classList.remove('wb');
   if (tapDemo.el.classList.contains('first') !== first) tapDemo.el.classList.toggle('first', first);
     if (tapDemo.el.classList.contains('big') !== !!sp.big) tapDemo.el.classList.toggle('big', !!sp.big);   // サイクル209：最初の 手本の 大きい 形
@@ -12261,9 +12274,20 @@ function tapWalk(gx, gy) {
   tapWalkStop();
   if (driving) { G.toast('🚗 車は スティックで うごかします'); return false; }
   const t = targetTile(), sx = Math.floor(t.x), sy = Math.floor(t.y);
-  if (sx === gx && sy === gy) { if (typeof demoMissTap === 'function') demoMissTap(); return false; }   // サイクル214：自分の マス（typeof：tapWalk だけを 取りだす テストでも 止まらない）
+  // 宝箱は門の側から入る。箱のマスのほうが近い道でも、箱の上で立ち往生しない。
+  const puzzle = typeof window !== 'undefined' && mazeOn() && window.nsgMazePuzzle?.state?.();
+  const gate = puzzle && !puzzle.hidden && puzzle.gate && puzzle.target &&
+    gx === puzzle.target[0] * MZ_K + 1 && gy === puzzle.target[1] * MZ_K + 1 ? puzzle.gate : null;
+  if (!gate && sx === gx && sy === gy) { if (typeof demoMissTap === 'function') demoMissTap(); return false; }   // サイクル214：自分の マス（typeof：tapWalk だけを 取りだす テストでも 止まらない）
   const avoid = new Set((G.npcs || []).map(n => { const q = npcTile(n); return q.x + ',' + q.y; }));   // 人のマスは通らない（ぶつかると話しかけてしまう）
-  const path = planPath(sx, sy, gx, gy, mazeOn() ? (mzType(Math.floor(gx / MZ_K), Math.floor(gy / MZ_K)) === 1 ? 0 : 2) : BLOCK.has(codeAt(gx, gy)) ? 1 : 0, avoid);   // 建物や水（めいろでは 壁の かたまり）をタップしたら、そのそばまで
+  let path;
+  if (gate) {
+    const ax = gate[0] * MZ_K + 1, ay = gate[1] * MZ_K + 1;
+    path = planPath(sx, sy, ax, ay, 0, avoid);
+    // 行けないときの探索結果は途中まで。離れたマスをつながず、通れるところまで歩く。
+    const end = path[path.length - 1] || [sx, sy];
+    if (end[0] === ax && end[1] === ay) path.push(...planPath(ax, ay, gx, gy, 0, avoid));
+  } else path = planPath(sx, sy, gx, gy, mazeOn() ? (mzType(Math.floor(gx / MZ_K), Math.floor(gy / MZ_K)) === 1 ? 0 : 2) : BLOCK.has(codeAt(gx, gy)) ? 1 : 0, avoid);   // 建物や水（めいろでは 壁の かたまり）をタップしたら、そのそばまで
   if (!path.length) { if (navigator.vibrate) navigator.vibrate(20); if (typeof demoMissTap === 'function') demoMissTap(); return false; }   // サイクル214：道の ない 所
   tapS.path = path; tapS.goal = path[path.length - 1]; tapS.due = performance.now();
   if (Math.hypot(tiltG.x, tiltG.y) < TAP_TILT_OVER) {

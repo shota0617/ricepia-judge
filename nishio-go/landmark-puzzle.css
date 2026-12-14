@@ -160,3 +160,7 @@ body.px:has(#destination):not(:has(#gcDex:not([hidden]))) .toast.wlow {
   bottom:calc(var(--walk-edge, 120px) + 10px);
   transition-property:opacity, transform;
 }
+/* 横向きの隣のマス。初回の手本と広域地図の手は元の大きさ。 */
+#tapDemo.compact:not(.wb):not(.first) { width:20px; margin-left:-10px; font-size:20px }
+#tapDemo.compact.dn:not(.wb):not(.first) { margin-top:-20px }
+#tapDemo.compact:not(.wb):not(.first)::before { width:18px; height:18px; margin:-9px 0 0 -9px }

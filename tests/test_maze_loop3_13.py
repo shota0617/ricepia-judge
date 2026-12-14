@@ -1,4 +1,5 @@
 # 第3弾サイクル13：迷路の中の見晴らし台（A Short Hike の「頂上の見晴らし台」）
+from maze_frame import assert_inactive
 import json
 import shutil
 import subprocess
@@ -157,9 +158,7 @@ class Cycle13ViewTests(unittest.TestCase):
         self.assertIn('mzFruit, mzPiece,', GAME)
 
     def test_drawn_before_fog_and_panorama_below_shelf(self):
-        self.assertIn('drawMzView(ox, oy, T, now);', PIXEL)
-        self.assertLess(PIXEL.index('drawMzView(ox, oy, T, now);'), PIXEL.index('drawMzFogVeil(tx0, ty0, tx1, ty1, ox, oy, T, now); drawMzTorchLight(ox, oy, T, now); drawMzSightRing(ox, oy, T, now); drawMzPulse(ox, oy, T, now); drawMzCacheGlow(ox, oy, T, now); drawMzGlide(ox, oy, T, now); drawMzChase(ox, oy, T, now); drawMzEnergyRing('))
-        self.assertIn('drawMzShelf(w, dpr, now); drawMzViewPanorama(w, dpr, now); drawMzEnergyBar(', PIXEL)
+        assert_inactive(self, PIXEL, 'drawMzView', 'drawMzShelf', 'drawMzViewPanorama', 'drawMzEnergyBar')
         self.assertNotIn('drawMzViewClearTag(w, dpr, now);', PIXEL)   # 文章札は 常時描画しない（サイクル25）
         self.assertIn("if (!mzViewClear(now)) mzFogFill(mzFogCells(tx0, ty0, tx1, ty1, ox, oy, T, 'veil'), S);", PIXEL)
         d = PIXEL[PIXEL.index('function drawMzView('):PIXEL.index('function mzViewShelfY(')]
@@ -174,7 +173,8 @@ class Cycle13ViewTests(unittest.TestCase):
     def test_reset_outside_roll_block(self):
         line = '  if (!mazeOn() && mzView.sx >= 0) mzViewReset();'
         self.assertIn(line, PIXEL)
-        self.assertGreater(PIXEL.count('mzViewReset();'), 2)
+        self.assertEqual(PIXEL.count('mzViewReset();'), 2)  # 迷路を離れる時とゴール変更時
+        assert_inactive(self, PIXEL, 'mzViewTick')
 
     def test_no_forbidden_words_in_diff(self):
         words = ('ぼく', 'だに', '約20%')   # このリスト自身は検査から除く

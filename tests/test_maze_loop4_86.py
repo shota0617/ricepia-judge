@@ -1,4 +1,5 @@
 """第4弾サイクル86：主人公かおりちゃんを手描きドット絵に作り直す（rice-dot.png とドット描き経路）"""
+from maze_frame import cycle_files
 import subprocess
 import unittest
 from pathlib import Path
@@ -97,8 +98,8 @@ class HeroRevert(unittest.TestCase):
                     self.assertNotIn(b, line)
 
     def test_scope(self):
-        files = set(subprocess.run(["git", "diff", "origin/main", "--name-only"], cwd=ROOT,
-                                   capture_output=True, text=True, check=True).stdout.split())
+        # 主人公を元に戻した回の範囲。絵を作った時の差分とは異なる。
+        files = set(cycle_files(__file__, "e1fa610ee13baa387f98d603d797eec271997364"))
         allowed = {"nishio-go/pixel.js", "nishio-go/style.css"} | {"tests/test_maze_loop4_%d.py" % n
                                             for n in (66, 86, 95, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 145, 146, 147, 148, 90)} \
             | {"tests/test_maze_loop4_hero_revert.py", "nishio-go/game.js", "nishio-go.html", "tests/test_nishio_cycle126.py", "tests/test_nishio_cycle144.py", "tests/test_maze_loop3_40.py", "tests/test_maze_loop3_41.py", "nishio-go/idlecard.js"}

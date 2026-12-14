@@ -357,6 +357,21 @@ class NishioUnchanged(unittest.TestCase):
         self.assertEqual(r['cells'], r['n'], '西尾：1枚 1ます'); self.assertFalse(r['grp']); self.assertTrue(r['chips'], '西尾：「すべて」は そのまま')
 
 
+class FirstThreeStamps(unittest.TestCase):
+    def test_only_first_card_from_each_place_gets_a_stamp(self):
+        for files, count in [('["eki00.png","eki01.png","unknown"]', 1), (CityAlbum.GOT, 2),
+                             ('["eki00.png","den.png","far_got.png","far_today.png"]', 3)]:
+            html = node(CityAlbum.OPEN + """
+              console.log(JSON.stringify(dex.querySelector('.gd-stamps').innerHTML));""", got=files,
+              pre="DATA['anjo-go/spots.json'].spots = LIST.map(p => ({name:p.name}));")
+            self.assertEqual(html.count('class="gd-ink"'), count)
+            self.assertEqual(html.count('class="gd-blank"'), 3-count)
+            self.assertIn('安城駅', html)
+            self.assertNotIn('eki01.png', html)
+            self.assertNotIn('far_today.png', html)
+            self.assertEqual('安城めぐり 達成！' in html, count == 3)
+
+
 if __name__ == '__main__':
     unittest.main()
 

@@ -1,4 +1,5 @@
 """第3弾サイクル29：歩いた道に 小さな 花が 咲く（ピクミン ブルーム）。"""
+from maze_frame import maze_layers
 import subprocess
 import unittest
 from pathlib import Path
@@ -26,7 +27,7 @@ class Flowers(unittest.TestCase):
     def test_flower_after_paint_before_veil(self):
         t = body("drawMzTrail")
         self.assertLess(t.index("rgba(255,250,232,.55)"), t.index("#ffd84a"))
-        line = next(l for l in PIXEL.splitlines() if "drawMzTrail(tx0" in l and "drawMzFogVeil(" in l)
+        line = maze_layers(PIXEL)
         self.assertLess(line.index("drawMzTrail("), line.index("drawMzFogVeil("))
 
     def test_no_new_labels_or_points(self):

@@ -1,3 +1,4 @@
+from maze_frame import assert_inactive, maze_layers
 import re
 import subprocess
 import unittest
@@ -12,7 +13,7 @@ class Cycle5FogOrderTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.line = re.search(r"^\s*if \(mazeOn\(\)\) \{ drawMzFogTint.*$", SRC, re.M).group(0)
+        cls.line = maze_layers(SRC)
 
     def pos(self, name):
         i = self.line.find(name + '(')
@@ -21,7 +22,8 @@ class Cycle5FogOrderTests(unittest.TestCase):
 
     def test_veil_after_items(self):
         v = self.pos('drawMzFogVeil')
-        for n in ('drawMzPebs', 'drawMaze', 'drawMzGates', 'drawMzPads', 'drawMzGrains', 'drawMzHint', 'drawMzDots', 'drawMzCrows', 'drawMzSpring', 'drawMzCritters'):
+        assert_inactive(self, SRC, 'drawMzSpring')
+        for n in ('drawMzPebs', 'drawMaze', 'drawMzGates', 'drawMzPads', 'drawMzGrains', 'drawMzHint', 'drawMzDots', 'drawMzCrows', 'drawMzCritters'):
             self.assertLess(self.pos(n), v, n)
         self.assertLess(self.pos('drawMzFogTint'), self.pos('drawMzPebs'))   # 色づけは地色なので早い
 

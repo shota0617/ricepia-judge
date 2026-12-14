@@ -55,7 +55,7 @@ class Start(unittest.TestCase):
     def test_intro_hidden_on_first_open(self):
         i = GAME.index("  // 運営者の声（2026-11-03）「開いたらすぐ始まる」")
         seg = GAME[i:i + 1200]
-        self.assertIn("else $('intro').hidden = true;", seg)
+        self.assertIn("else {\n    $('intro').hidden = true;", seg)
         self.assertNotIn("intro_nudge", GAME)
         self.assertNotIn("nudge-tip", GAME)
         self.assertNotIn('setTimeout(() => {\n    const b = $(\'meiroBtn\')', GAME)

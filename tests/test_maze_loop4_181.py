@@ -1,4 +1,5 @@
 """サイクル181（差25）: 芽は133600マスの先も育つ。GROW_TH 31件、段階30=つぼみの上に金の実、段階31=その上に小さな白い花。"""
+from maze_frame import cycle_files
 import re, subprocess, unittest
 from pathlib import Path
 
@@ -43,7 +44,7 @@ class Cycle181(unittest.TestCase):
 
     def test_scope_and_words(self):
         base = subprocess.run(["git", "merge-base", "HEAD", "origin/main"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-        out = subprocess.run(["git", "diff", "--name-only", base], cwd=ROOT, capture_output=True, text=True).stdout.split()
+        out = cycle_files(__file__)
         for f in out:
             self.assertTrue(f == "nishio-go/pixel.js" or f.startswith("tests/"), f)
         diff = subprocess.run(["git", "diff", base, "--", "nishio-go/pixel.js"], cwd=ROOT, capture_output=True, text=True).stdout

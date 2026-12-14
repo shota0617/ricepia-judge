@@ -45,15 +45,16 @@ class NishioMin215(unittest.TestCase):
         self.assertIn('<link rel="stylesheet" href="nishio-go/min/style.css"/>', HTML)
         self.assertNotIn('href="nishio-go/style.css"', HTML)
         tags = re.findall(r'<script src="([^"]+)"', HTML)
-        for n in ["game", "pixel", "meiro"]:
+        for n in ["game", "pixel"]:
             self.assertIn("nishio-go/min/%s.js" % n, tags, n)
             self.assertNotIn("nishio-go/%s.js" % n, tags, n)
-        # 読む 順は 前と 同じ（game → landmark-gen → korostyle → pixel → meiro → share）
+        # 読む 順は 前と 同じ（game → landmark-gen → korostyle → pixel → share）
         i = tags.index("nishio-go/min/game.js")
-        self.assertEqual(tags[i:i + 6], ["nishio-go/min/game.js", "nishio-go/landmark-gen.js", "nishio-go/korostyle.js",
-                                         "nishio-go/min/pixel.js", "nishio-go/min/meiro.js", "nishio-go/share.js"])
+        self.assertFalse(any(tag.endswith("/meiro.js") for tag in tags))
+        self.assertEqual(tags[i:i + 5], ["nishio-go/min/game.js", "nishio-go/landmark-gen.js", "nishio-go/korostyle.js",
+                                         "nishio-go/min/pixel.js", "nishio-go/share.js"])
         # 同期の まま（async・defer を 付けない）
-        for n in ["game", "pixel", "meiro"]:
+        for n in ["game", "pixel"]:
             self.assertIn('<script src="nishio-go/min/%s.js"></script>' % n, HTML)
 
     def test_c_smaller(self):

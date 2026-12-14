@@ -1,4 +1,5 @@
 """第3弾サイクル24：迷路の救助クエスト（ポケモン不思議のダンジョン 救助隊DX の救助依頼。迷子のお米をゴールまで連れて行く）。"""
+from maze_frame import assert_inactive
 import subprocess
 import unittest
 from pathlib import Path
@@ -32,7 +33,7 @@ class Rescue(unittest.TestCase):
         self.assertIn("mzRescue.next = now + 500", tick)
 
     def test_tick_wiring(self):
-        self.assertIn("mzPurifyTick(now); mzRescueTick(now); mzCubeTick(now); mzTileTick(); }", PIXEL)
+        assert_inactive(self, PIXEL, 'mzPurifyTick', 'mzRescueTick', 'mzCubeTick')
 
     def test_join_and_public_api(self):
         tick = func_body("function mzRescueTick(")
@@ -73,9 +74,7 @@ class Rescue(unittest.TestCase):
         self.assertIn("joined: false", func_body("function mzRescueReset("))
 
     def test_draw_order(self):
-        line = next(l for l in PIXEL.splitlines() if "drawMzFogVeil(tx0" in l and "drawMzRescue(" in l)
-        self.assertLess(line.index("drawMzRescue("), line.index("drawMzFogVeil("))        # 対象は veil より前
-        self.assertGreater(line.index("drawMzRescueMate("), line.index("drawMzFogVeil("))  # 追従は veil より後
+        assert_inactive(self, PIXEL, 'drawMzRescue', 'drawMzRescueMate')
         self.assertNotIn("drawMzRescueTag(w, dpr, now);", PIXEL)   # 文章札は 常時描画しない（サイクル25）
 
     def test_mate_uses_history(self):

@@ -1,4 +1,5 @@
 """サイクル170（差14）: 芽は420マスの先も育つ。GROW_TH 9件、段階8=左の花、段階9=金の実2つ。"""
+from maze_frame import cycle_files
 import re, subprocess, unittest
 from pathlib import Path
 
@@ -31,7 +32,7 @@ class Cycle170(unittest.TestCase):
         self.assertIn("const sh = 2 + Math.min(st, 4);", PIX)
 
     def test_scope_and_words(self):
-        out = subprocess.run(["git", "diff", "--name-only", "origin/main"], cwd=ROOT, capture_output=True, text=True).stdout.split()
+        out = cycle_files(__file__)
         for f in out:
             self.assertTrue(f == "nishio-go/pixel.js" or f.startswith("tests/"), f)
         diff = subprocess.run(["git", "diff", "origin/main", "--", "nishio-go/pixel.js"], cwd=ROOT, capture_output=True, text=True).stdout

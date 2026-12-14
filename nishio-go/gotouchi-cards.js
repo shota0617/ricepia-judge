@@ -1900,6 +1900,15 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
 #gcDex .gd-cell .gc-code{left:7%;right:auto;top:auto;bottom:4%;font-size:.58rem}
 #gcDex .gd-cell .gc-num{right:7%;bottom:4%}
 #gcDex .gd-cell .gc-mark{width:20px;height:20px;font-size:.62rem;bottom:20%}
+#gcDex .gd-stamps:not([hidden]){display:grid;grid-template-columns:minmax(115px,1.85fr) repeat(3,minmax(0,1fr));align-items:center;gap:5px;margin-top:6px}
+#gcDex .gd-stamp-title{color:#183654;line-height:1.35;font-size:12px}
+#gcDex .gd-stamp-title.done{color:#934314}
+#gcDex .gd-stamp-title small{display:block;font-size:11px;color:#625942}
+#gcDex .gd-stamps .gd-ink,#gcDex .gd-blank{box-sizing:border-box;display:grid;place-items:center;min-width:0;min-height:44px;border-radius:10px;background:#faf7eb;border:1px dashed #988c72;color:#746a54;font:bold 13px/1.2 system-ui}
+#gcDex .gd-stamps .gd-ink{padding:2px 3px;color:#9c351e;background:#fff7e8;border:3px double currentColor;cursor:pointer;font-size:11px}
+#gcDex .gd-ink span{max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+#gcDex .gd-ink:focus-visible{outline:3px solid #135c82}
+#gcDex .gd-stamp-title.done ~ .gd-ink{background:#ffe291;color:#77350a}
 #gcDex .gd-bar{height:8px;border-radius:999px;background:#ddd5ba;overflow:hidden;margin-top:6px}
 #gcDex .gd-bar i{display:block;height:100%;background:#f5c81e;border-right:2px solid #0d2b5c;box-sizing:border-box}
 #gcDex .gd-tabs{display:flex;gap:8px;margin-top:10px}
@@ -2372,6 +2381,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
     dex.setAttribute('role', 'dialog'); dex.setAttribute('aria-modal', 'true'); dex.setAttribute('aria-label', 'ご当地カード アルバム');
     dex.innerHTML = `<div class="gd"><div class="gd-index"><header><h3>🃏 ご当地カード アルバム</h3><div class="gd-cnt"></div>
       <div class="gd-bar" aria-hidden="true"><i></i></div>
+      <div class="gd-stamps" hidden></div>
       <div class="gd-tabs"><button type="button" class="gd-btn gd-tab" data-tab="got"></button><button type="button" class="gd-btn gd-tab" data-tab="meisho"></button><button type="button" class="gd-btn gd-tab" data-tab="book"></button><button type="button" class="gd-btn gd-tab" data-tab="eki" hidden></button><button type="button" class="gd-btn gd-tab" data-tab="all"></button></div>
       </header>
       <div class="gd-today" hidden></div>
@@ -2439,6 +2449,26 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
     if (el && ED.id) { el.textContent = cards ? String(gotSet.size) : '—'; return; }   // 版の 上の 帯は せまい：枚数 だけ
     if (el) el.textContent = cards ? gotSet.size + ' / ' + cards.length + '枚' + (av.placeN ? '・名所 ' + av.placeGot + '/' + av.placeN : '') + (tv && tv.n ? '・きょう ' + tv.gotN + '/' + tv.n : '') : '—';
   }
+  // 旅の始まりの3か所。認定証と同じ名所だけを数え、取得順から復元する。
+  // めぐり帳の「到着」だけでは押さない。保存項目や地図上の通知は増やさない。
+  function firstStamps(list, owned, limit) {
+    const index = new Map(list.map(c => [c.file, c])), first = new Map();
+    for (const f of owned) {
+      const c = index.get(f);
+      if (!c?.meisho || !c.place || first.has(c.place)) continue;
+      first.set(c.place, c);
+      if (first.size === limit) break;
+    }
+    const places = [...first.values()];
+    const done = places.length === limit;
+    const title = done ? ED.city + 'めぐり 達成！' : '名所カード あと' + (limit - places.length) + 'か所';
+    const slots = Array.from({length:limit}, (_, i) => {
+      const c = places[i];
+      return c ? `<button type="button" class="gd-ink" data-file="${esc(c.file)}" aria-label="${esc(c.place)}のカードを見る"><span>${esc(c.place)}</span></button>`
+        : `<span class="gd-blank" aria-hidden="true">${i+1}</span>`;
+    });
+    return `<div class="gd-stamp-title${done ? ' done' : ''}"><b>${title}</b><small>${done ? '記念のカード' : 'ちがう名所で集めよう'}</small></div>` + slots.join('');
+  }
   function paintDex(toTop) {
     if (!dex) return;
     const grid = dex.querySelector('.gd-grid'), det = dex.querySelector('.gd-detail'), themesEl = dex.querySelector('.gd-themes');
@@ -2463,6 +2493,10 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
     if (ED.id) for (const t of dex.querySelectorAll('.gd-tab')) { const lab = cityTabLabel(t.dataset.tab, v, ev); if (lab) t.textContent = lab; }   // まちの 版：数える もの が ちがう 切りかえ には 単位を 書く
     if (cb) for (const t of dex.querySelectorAll('.gd-tab')) if (t.dataset.tab === 'book') t.textContent = `めぐり帳 ${cb.onN}/${cb.n}`;
     const c = detailFile ? (cards || []).find(x => x.file === detailFile) : null;
+    const stamps = dex.querySelector('.gd-stamps');
+    stamps.hidden = !v.placeN || !!c || !!dexPlace || !!v.theme || (v.tab !== 'got' && v.tab !== 'all');
+    dex.querySelector('.gd-bar').hidden = !stamps.hidden;
+    if (!stamps.hidden) stamps.innerHTML = firstStamps(cards, gotSet, Math.min(3, v.placeN));
     const todayEl = dex.querySelector('.gd-today'), tv = todayNow();
     todayEl.hidden = !tv.n || !!c || v.tab === 'book' || v.tab === 'eki';   // めぐり帳 では ますを 広く 見せる（小さい 画面で ますが かくれない ように）
     todayEl.innerHTML = tv.n ? `<b>⭐ きょうの ${tv.n}枚　${tv.gotN}/${tv.n}${tv.done ? '　そろった！ あしたは べつの ' + TODAY_N + '枚' : ''}</b><div class="gd-trow">`

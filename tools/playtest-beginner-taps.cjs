@@ -18,6 +18,9 @@ async function follow(p,city,start,goal) {
     if(s.treasure){
       const chestMs=Date.now()-start;
       console.log('TRIP',city,flagMs,flagTaps,chestMs,taps);
+      assert.ok(await p.locator('#pathCoach[data-kind=win]').isVisible());
+      assert.equal(await p.locator('#gcEarned').isVisible(),false);
+      assert.equal(await p.locator('#toast.show[data-walk-reward]').isVisible(),false);
       assert.ok(taps<=8 && chestMs<=20000,'1組で宝箱');
       if(process.env.SHOTS) await p.screenshot({path:process.env.SHOTS+'/'+city+'-win.png'});
       assert.ok(flagMs>0 && flagMs<=15000 && flagTaps<=7,'最初の旗');
@@ -65,6 +68,15 @@ async function run(browser,city,mode) {
     await p.goto(base+city+'-go.html',{waitUntil:'domcontentloaded'});
     await p.waitForFunction(()=>window.nsgMazePuzzle?.state().target && window.nishioGotouchiCards?.layout?.().length &&
       window.nishioPixel?.tapDemo.on && document.querySelector('#tapDemo.first:not([hidden])'));
+    assert.equal(await p.locator('#pathCoach').isVisible(), false);
+    assert.equal(await p.locator('#pxTilt .tx').isVisible(), false);
+    assert.equal(await p.locator('#toast[data-walk-intro]').isVisible(), false);
+    assert.deepEqual(await p.evaluate(()=>window.asks),[]);
+    if(mode==='coach'){
+      await p.locator('#pathQuest').tap();
+      await p.locator('#pathHelp [value=puzzle]').tap();
+      await p.locator('#pathCoach').waitFor({state:'visible'});
+    }
     const pos=await p.evaluate(mode=>{
       const hand=document.querySelector('#tapDemo'),r=hand.getBoundingClientRect();
       const sign=getComputedStyle(hand,'::after');
@@ -74,11 +86,12 @@ async function run(browser,city,mode) {
       const coach=document.querySelector('#pathCoach'),b=coach.getBoundingClientRect();
       const x=mode==='coach'?b.left+b.width/2:(mode==='tip'||mode==='sideTip')?parseFloat(hand.style.left):r.left+px+w/2;
       const y=mode==='coach'?b.top+b.height/2:(mode==='tip'||mode==='sideTip')?parseFloat(hand.style.top):hand.classList.contains('dn')?r.bottom-py:r.top+py;
-      return {x,y,ready:performance.now(),hint:coach.innerText,asks:asks.length,goal:nishioGo.guide.id};
+      return {x,y,ready:performance.now(),hint:coach.hidden?sign.content:coach.innerText,asks:asks.length,goal:nishioGo.guide.id};
     },mode);
     assert.ok(pos.x>=0 && pos.x<width && pos.y>=0 && pos.y<height,JSON.stringify(pos));
-    assert.equal(pos.asks,0);
-    assert.match(pos.hint,/タップ[\s\S]*1組で宝箱/);
+    assert.equal(pos.asks,mode==='coach'?1:0);  // ヒントのボタンも本物の最初のタップ
+    if(mode==='coach') assert.match(pos.hint,/タップ[\s\S]*1組で宝箱/);
+    else assert.match(pos.hint,/タップ！/);
     const initial=await p.evaluate(()=>[nishioPixel.roll.x,nishioPixel.roll.y]);
     const start=Date.now();
     await p.touchscreen.tap(pos.x,pos.y);

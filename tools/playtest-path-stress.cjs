@@ -99,6 +99,10 @@ async function run(browser,city) {
       }
       throw Error('手本を7回押しても最初の名所に着かない '+goal);
     }
+    assert.equal(await p.locator('#pathCoach').isVisible(),false);
+    await p.locator('#pathQuest').tap();
+    await p.locator('#pathHelp [value=puzzle]').tap();
+    await p.locator('#pathCoach').waitFor({state:'visible'});
     await say('first');
     const before=await state();
     // 2本指がキャンセルされたら、ピースも宝箱も増やさない。

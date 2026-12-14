@@ -7400,6 +7400,18 @@ function demoFarPick(path, first) {
   const sp = tapDemoSpot(fp, first);
   return sp && sp.hand && !sp.goal ? fp : path;   // 手の 絵が 歩ける 所に 置ける とき だけ（質の 落ちる 置き場 なら もとの 3マス先）
 }
+// まちの 版・はじめての 人の 1つめ（2026-12-14「最初の 1分」）：上の「着く マスを 指す」手本は、形合わせ（path-puzzle.js）の ピースが 置かれた とたん 効かなく なって いた。
+// はかった（岡崎 390×844・origin/main）：ピースは お米が 出て 約0.9秒 あとに 置かれる（はじめの 1回は 地図が まだ 無くて 置けず、1秒 あとに やり直す）。
+//   それより 前の タップ：手本の 指す マス（着く マス）へ 歩いて 1回の タップ・約2.8秒で 着く。
+//   それより あとの タップ：手本は 同じ 所を 指した まま なのに、click が ピースの マス（2マス先）へ 行き先を すりかえ、つぎの 見回りで 手本も ピースへ 動く。3回の タップ・5.5〜8秒。
+// 直し：着く マスを 指せる 間（demoFarPick が 短い 道すじを 返す 間）は、手本も 手本の タップも ゴールへの 道すじ（mzRt.path）の まま に する。
+// ピースは その 道の とちゅうに 置かれる ので 歩いて 拾える（拾えなくても、着いた あと 形合わせの 案内に もどる：nsgMazePuzzle.arrive）。
+// ほか（西尾・蒲郡・高浜・幸田・2つめ から・着く マスが 3マス 以内 か 9マス より 先・置けない とき）は これまでどおり ピースへの 道すじ。歩いて いる 間は 見ない（軽く する）
+function demoFarOn(first) {
+  const p = mzRt.path;
+  if (!p || p.length < 2 || rp.x === null || tapS.goal || typeof demoFarPick !== 'function') return false;
+  return demoFarPick(p, first) !== p;
+}
 function tapDemoWalks(q, slop, spots) {   // 画面の この 点を タップすると 歩きだすか（窓が 開かない・地図に とどく）。人の 指は ずれるので、まわり slop px の 4点も 同じ こと
   if (q.x < 24 || q.x > window.innerWidth - 24) return false;
   const r = cv.getBoundingClientRect(), dpr = cv.width / r.width, a = mzMap.arrow;
@@ -7604,7 +7616,8 @@ function tapDemoTick() {
   if (moved) tapDemo.walkMoved = tapDemo.walked;
   if (moved) demoLead.tx = demoLead.ty = 0;   // サイクル207：動いたら 道すじの 先を 見る 分は もどす   // 転がって いる・歩いて いる（walked：さいごに 動いたのは タップ・なぞりの 歩き。歩きの 1歩は 0.18秒おき）
   const trail = typeof window !== 'undefined' && window.nsgMazePuzzle?.guide(true);
-  const path = Array.isArray(trail) ? trail : mzRt.path;
+  const far = Array.isArray(trail) && typeof demoFarOn === 'function' && demoFarOn(tiltBtnWanted() && !tiltG.asked);   // 2026-12-14：着く マスを 指せる 間は ピースへの 道すじに かえない（上の demoFarOn の 注。typeof：tapDemoTick だけを 取りだす テストでも 止まらない）
+  const path = far ? mzRt.path : Array.isArray(trail) ? trail : mzRt.path;
   // サイクル197（運営者の声 2026-11-10「最初の 1 タップを促す表示」「１タップを促すお手本」）：iPhone は 1回 タップしないと 傾きの 許可を 聞けない。
   // まだ 聞いて いない 間は、2秒 待たずに はじめから タップの 手本（指＋「タップ！」の 札）を 出す。タップすると 許可の 窓が 出て、手本は ふだんの 出かた（止まって 2秒）に もどる
   const first = tiltBtnWanted() && !tiltG.asked;
@@ -7649,6 +7662,7 @@ function tapDemoTick() {
   tapDemo.noSp = tapDemo.noSp || now;   // 手本を 出したい のに 置き場が 無い まま の 始まり（置き場が 見つかれば 下で 0 に もどす。mzArriveTick：ゴールの 人の 目の前で 止まった まま に しない）
   const sp = tapDemoSpot(path, first);   // 道しるべの 3マス先（ゴールが 近ければ ゴールの マス。窓が 開く 所・地図に 収まらない 所は よける）
   tapDemo.sp = sp ? { x: sp.q.x, y: sp.q.y } : null;
+  if (tapDemo.sp && typeof demoFarOn === 'function' && (far || demoFarOn(first))) tapDemo.sp.far = true;   // 2026-12-14：着く マスを 指して いる 手本（ピースが まだ 置かれて いない 間も 同じ しるし。click が ピースへ すりかえない）
   if (tapDemo.sp && first) { const H = sp.big ? DEMO_HAND1 : DEMO_HAND; Object.assign(tapDemo.sp, { hand: H.h + H.move + H.pad, hw: H.w, dn: !!sp.up }); }   // サイクル209 の 直し：最初の 手本の 手の 絵の 四角（demoTapWalk の 助けの はんい）   // サイクル206：いま 指して いる 所（さわって 消える ときに tapDemo.last へ。demoTapWalk）
   if (!sp) demoLeadAim(path);   // サイクル207：置き場が ない：地図を 道すじの 先へ 寄せて、次の 見回りで 見える 所を さがす
   if (!sp) { if (!tapDemo.el.hidden) tapDemo.el.hidden = true; }   // 安全に 置ける 所が ない：指の 手本は 出さない（次の 見回りで さがし直す）。下の ゆれる 📱 は 出す
@@ -12111,7 +12125,7 @@ cv.addEventListener('click', e => {
     // 低い横画面では手本がピースの手前にずれる。最初の金の道ならピースまで案内する。
     const firstSign = demo?.hand && performance.now() - demo.at <= DEMO_TAP_KEEP &&
       (onLabel || Math.hypot(x - demo.x, y - demo.y) <= DEMO_TAP_R);
-    const guide = firstSign && window.nsgMazePuzzle.state();
+    const guide = firstSign && !demo.far && window.nsgMazePuzzle.state();   // 2026-12-14：着く マスを 指して いる 手本の タップは、手本の 指す 所へ（ピースへ すりかえない。demoFarOn の 注）
     const piece = guide && !guide.hidden && guide.assist === 'puzzle' && guide.path.length <= 4
       ? guide.target : window.nsgMazePuzzle.hit((x-r.left)*dpr, (y-r.top)*dpr, x, y);
     if (piece) {
@@ -12219,7 +12233,8 @@ function demoTapWalk(cx, cy) {   // cx・cy：画面の 点。手本の マス�
   if (worldMode || !G.demo || driving || !howtoEl.hidden || rp.x === null) return false;
   let l = tapDemo.last && performance.now() - tapDemo.last.at <= DEMO_TAP_KEEP ? tapDemo.last : null;
   const trail = typeof window !== 'undefined' && window.nsgMazePuzzle?.guide(true);
-  const path = Array.isArray(trail) ? trail : mzRt.path;
+  const far = Array.isArray(trail) && !l && typeof demoFarOn === 'function' && demoFarOn(tiltBtnWanted() && !tiltG.asked);   // 2026-12-14：手本が まだ 出て いない ときも、出る はずの 手本（着く マス）と 同じ 道で 見る（demoFarOn の 注。typeof：demoTapWalk だけを 取りだす テストでも 止まらない）
+  const path = far ? mzRt.path : Array.isArray(trail) ? trail : mzRt.path;
   if (!l && !tapS.goal && path && path.length > 1) {   // 手本が まだ 出て いない（歩いた すぐ あと など）：いま 出すなら どこを 指すか で 見る（前に 見た 所を 先に 押す 人）
     const sp = tapDemoSpot(path, tiltBtnWanted() && !tiltG.asked);
     if (sp) l = { x: sp.q.x, y: sp.q.y };

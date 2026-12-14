@@ -5897,10 +5897,14 @@ function frame(now) {
   const shk = roll.shake > 0 ? Math.round(Math.sin(now / 18) * roll.shake * T * 0.12) : 0;
   const ox = Math.round(w / 2 - cam.x * T) + shk, oy = Math.round(cy - cam.y * T);
   const tx0 = Math.floor(-ox / T), ty0 = Math.floor(-oy / T), tx1 = Math.ceil((w - ox) / T), ty1 = Math.ceil((h - oy) / T);
-  for (let ty = ty0; ty < ty1; ty++) for (let tx = tx0; tx < tx1; tx++) drawTile(tx, ty, ox + tx * T, oy + ty * T, T, f, now);
+  const streetView = !rec && !gbOn && mazeOn() && typeof window !== 'undefined' && !!window.nsgMazePuzzle?.drawStreetPlan;
+  if (streetView) window.nsgMazePuzzle.drawStreetPlan(ctx, C, rawAt, MZ_K, mzCurves, tx0, ty0, tx1, ty1, ox, oy, T);
+  else {
+    for (let ty = ty0; ty < ty1; ty++) for (let tx = tx0; tx < tx1; tx++) drawTile(tx, ty, ox + tx * T, oy + ty * T, T, f, now);
 
-  drawWaterCorners(tx0, ty0, tx1, ty1, ox, oy, T, f);
-  if (!gbOn) drawContours(tx0, ty0, tx1, ty1, ox, oy, T);
+    drawWaterCorners(tx0, ty0, tx1, ty1, ox, oy, T, f);
+    if (!gbOn) drawContours(tx0, ty0, tx1, ty1, ox, oy, T);
+  }
   rpVOn();
   if (mazeOn()) {
     drawMzFogTint(tx0, ty0, tx1, ty1, ox, oy, T);
@@ -5909,7 +5913,7 @@ function frame(now) {
     drawMzTiles(tx0, ty0, tx1, ty1, ox, oy, T, now);
     drawMzTerritory(tx0, ty0, tx1, ty1, ox, oy, T);
     drawMzTrail(tx0, ty0, tx1, ty1, ox, oy, T, now);
-    drawMaze(tx0, ty0, tx1, ty1, ox, oy, T);
+    if (!streetView) drawMaze(tx0, ty0, tx1, ty1, ox, oy, T);
     drawRollPath(ox, oy, T, now);
     drawRollBloom(ox, oy, T, now);
     drawRollLine(ox, oy, T, now);
@@ -6194,7 +6198,9 @@ function frame(now) {
   } else if (me || G.demo) ctx.drawImage(heroSprites[facing][f], Math.round(w / 2 - T / 2), Math.round(cy - T * 0.75), T, T);
   for (const [mx, my, msize, mdpr] of collectedMarks) drawCollectedMark(mx, my, msize, mdpr, false);
 
+  if (streetView) { ctx.save(); ctx.globalAlpha=0.32; }
   if (!rec) drawNight(w, h, ox, oy, T, cy, pois, now);
+  if (streetView) ctx.restore();
   if (!rec) drawMorning(w, h);
   if (!rec && typeof window !== 'undefined' && window.nsgCitySky && typeof cityEd === 'function' && cityEd()) window.nsgCitySky.frame(ctx, w, h, dpr, now, calmMotion, fpsMeter.slow);
   {
@@ -6205,13 +6211,25 @@ function frame(now) {
     ctx.font = `${fs}px "DotGothic16", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const board = (X, Y, text, bg, fg, line) => {
       const tw = ctx.measureText(text).width, bx = Math.round(X - tw / 2 - pad), by = Math.round(Y), bwid = Math.round(tw + pad * 2), bh = fs + pad * 2;
-      const box = [bx - 1, by - 1, bx + bwid + 1, by + bh + 1];
+      const place = bg === null;
+      const box = [bx - (place ? 15 * dpr : 1), by - 1, bx + bwid + 1, by + bh + 1];
+      if (place && (box[0] < 0 || box[2] > w || box[1] < 6*dpr || box[3] > vh - 9*dpr)) return;
       if (box[2] < 0 || box[0] > w || box[1] > h || box[3] < 0 || labelBoxes.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) return;
       labelBoxes.push(box);
-      ctx.fillStyle = '#000'; ctx.fillRect(bx - bw, by - bw, bwid + bw * 2, bh + bw * 2);
-      ctx.fillStyle = bg; ctx.fillRect(bx, by, bwid, bh);
-      if (line) { ctx.fillStyle = line; ctx.fillRect(bx, by + bh - Math.round(3 * dpr), bwid, Math.round(3 * dpr)); }
+      if (place) {
+        const mid = by + bh / 2;
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 3*dpr;
+        ctx.strokeText(text, X, mid);
+        ctx.beginPath(); ctx.arc(bx - 6*dpr, mid, 5*dpr, 0, Math.PI*2); ctx.stroke();
+        ctx.fillStyle = fg; ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(bx - 6*dpr, mid, 2*dpr, 0, Math.PI*2); ctx.fill();
+      } else {
+        ctx.fillStyle = '#000'; ctx.fillRect(bx - bw, by - bw, bwid + bw * 2, bh + bw * 2);
+        ctx.fillStyle = bg; ctx.fillRect(bx, by, bwid, bh);
+        if (line) { ctx.fillStyle = line; ctx.fillRect(bx, by + bh - Math.round(3 * dpr), bwid, Math.round(3 * dpr)); }
+      }
       ctx.fillStyle = fg; ctx.fillText(text, X, by + bh / 2 - (line ? dpr : 0));
+      return true;
     };
     const short = (t, n) => (t.length > n ? t.slice(0, n - 1) + '…' : t);
     const hm = (me || G.demo) && !driving ? heightAt(cam.x, cam.y) : null;
@@ -6228,17 +6246,18 @@ function frame(now) {
       board(Math.round(w / 2 + heroScr.x + (cityEd ? T + hHalf : T * 1.9)), Math.round(cy + heroScr.y - T * 1.5), hLabel, '#fffbe8', '#5a3a18');
     }
 
-    if (!SIMPLE()) for (const x of towns) {
+    if (streetView) window.nsgMazePuzzle.drawStreetNames(ctx, toTile, toLatLng, spots, pois, board, ox, oy, T, w, vh, dpr);
+    if (!streetView && !SIMPLE()) for (const x of towns) {
       if (x[0] < tx0 - 4 || x[0] > tx1 + 4 || x[1] < ty0 - 2 || x[1] > ty1 + 2) continue;
       board(Math.round(ox + x[0] * T), Math.round(oy + x[1] * T), short(x[2], 10), '#1b4fa0', '#fff');
     }
-    if (!SIMPLE()) for (const sp of spots) {
+    if (!streetView && !SIMPLE()) for (const sp of spots) {
       if ((sp.kind || sp.cat) !== 'station') continue;
       const q = toTile(sp.lat, sp.lng);
       if (q.x < tx0 - 4 || q.x > tx1 + 4 || q.y < ty0 - 2 || q.y > ty1 + 2) continue;
       board(Math.round(ox + q.x * T), Math.round(oy + q.y * T + T * 0.7), short(sp.name.replace(/^名鉄\s*/, ''), 12), '#fff', '#111', '#1b4fa0');
     }
-    if (!SIMPLE()) for (const p of pois.filter(q => MAJOR_SIGN.has(q[2])).concat(pois.filter(q => !MAJOR_SIGN.has(q[2])))) {
+    if (!streetView && !SIMPLE()) for (const p of pois.filter(q => MAJOR_SIGN.has(q[2])).concat(pois.filter(q => !MAJOR_SIGN.has(q[2])))) {
       if (!p[3]) continue;
       board(Math.round(ox + p[0] * T), Math.round(oy + p[1] * T + T * 0.35), short(p[3], 12), signColor(p[2], p[3]), '#fff');
     }
@@ -7624,13 +7643,15 @@ function tapDemoTick() {
 
   const first = tiltBtnWanted() && !tiltG.asked;
 
-  const earlyWalkDemo = tapDemo.walkMoved && now - tapDemo.at >= DEMO_FIRST_WALK_MS && mzGoalsDone() < 1;
+
+  const exploring = !first && tapDemo.walkMoved && typeof window !== 'undefined' && window.nsgMazePuzzle?.free?.();
+  const earlyWalkDemo = !exploring && tapDemo.walkMoved && now - tapDemo.at >= DEMO_FIRST_WALK_MS && mzGoalsDone() < 1;
   const fresh = tapDemoFresh();
 
 
 
   const edRead = typeof window !== 'undefined' && CITY_EDS.has(window.NSG_EDITION && window.NSG_EDITION.id) && !$('pxInfo').hidden && pxInfoReadOnly();
-  const ok = active && !meiroPause && !document.hidden && rp.x !== null && mazeOn() && howtoEl.hidden && !mapCovered(false, edRead) && !tapS.goal && !!path && path.length > 1 && (typeof mzGoalStop === 'undefined' || now >= mzGoalStop.until) && (fresh || earlyWalkDemo || now - tapDemo.at >= (first ? 0 : tapDemo.walked ? DEMO_TAP_MS : DEMO_IDLE_MS));
+  const ok = active && !meiroPause && !document.hidden && rp.x !== null && mazeOn() && howtoEl.hidden && !mapCovered(false, edRead) && !tapS.goal && !!path && path.length > 1 && (typeof mzGoalStop === 'undefined' || now >= mzGoalStop.until) && (fresh || earlyWalkDemo || now - tapDemo.at >= (first ? 0 : tapDemo.walked ? DEMO_TAP_MS : DEMO_IDLE_MS)) && (!exploring || fresh || now - tapDemo.at >= 6000);
   if (!ok && !moved) { demoLead.tx = demoLead.x; demoLead.ty = demoLead.y; }
   const mkEls = () => {
     if (tapDemo.el) return;
@@ -8510,6 +8531,8 @@ function drawMzHint(ox, oy, T, now) {
   mzHelp.dots = 0;
   if (!mzRt.path) return;
   const trail = typeof window !== 'undefined' && window.nsgMazePuzzle?.guide();
+  if (typeof window !== 'undefined' && window.nsgMazePuzzle?.free?.() &&
+      (!tapDemo.el || tapDemo.el.hidden) && now >= mzRt.showUntil && lsGet('nsg_mzhelp','auto')!=='on') return;
   if (Array.isArray(trail)) return;
   if (trail === 'maze' || (now >= mzRt.showUntil && mzHelpOn())) {
 
@@ -8520,9 +8543,9 @@ function drawMzHint(ox, oy, T, now) {
     ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
     for (let i = 1; i < pts.length - 1; i++) { if (rec) ctx.lineTo(pts[i][0], pts[i][1]); else ctx.quadraticCurveTo(pts[i][0], pts[i][1], (pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2); }
     ctx.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
-    ctx.strokeStyle = 'rgba(10,30,45,.55)'; ctx.lineWidth = Math.max(4, T * 0.5); ctx.stroke();
+    ctx.strokeStyle = '#2357bd'; ctx.lineWidth = Math.max(4, T * 0.35); ctx.stroke();
     ctx.setLineDash([T * 0.7, T * 0.45]); ctx.lineDashOffset = -(now / 25) % (T * 1.15);
-    ctx.strokeStyle = '#7fe0ff'; ctx.lineWidth = Math.max(2, T * 0.3); ctx.stroke();
+    ctx.strokeStyle = '#79ddff'; ctx.lineWidth = Math.max(2, T * 0.21); ctx.stroke();
     ctx.restore();
     const [ex, ey] = pts[pts.length - 1], [px, py] = pts[pts.length - 2], a = Math.atan2(ey - py, ex - px), h = T * 0.6;
     ctx.fillStyle = '#7fe0ff'; ctx.strokeStyle = 'rgba(10,30,45,.8)'; ctx.lineWidth = Math.max(1, T / 8);

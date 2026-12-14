@@ -7410,7 +7410,38 @@ function demoFarPick(path, first) {
 function demoFarOn(first) {
   const p = mzRt.path;
   if (!p || p.length < 2 || rp.x === null || tapS.goal || typeof demoFarPick !== 'function') return false;
-  return demoFarPick(p, first) !== p;
+  return demoFarPick(p, first) !== p || (typeof demoNextOn === 'function' && demoNextOn());
+}
+
+
+
+
+
+
+
+
+const DEMO_NEXT_EDS = new Set(['anjo', 'hekinan']), DEMO_NEXT_GOALS = 3, DEMO_NEXT_AHEAD = [8, 6];
+function demoNextOn() {
+  if (typeof cityEd !== 'function' || !cityEd() || typeof window === 'undefined' || !DEMO_NEXT_EDS.has(window.NSG_EDITION && window.NSG_EDITION.id)) return false;
+  const g = G.guide, v = G.state && G.state.visits, n = v ? Object.keys(v).length : 0;
+  return !!g && g.kind !== 'npc' && n >= 1 && n < DEMO_NEXT_GOALS;
+}
+function demoNextPath(path, k0) {
+  if (!path || !demoNextOn()) return null;
+  const last = path.length - 1;
+  if (last <= DEMO_AHEAD) return null;
+  const k = Math.min(last, k0);
+  return [path[0], path[k - 2], path[k - 1], path[k]];
+}
+function demoNextPick(path, first) {
+  if (first === 'big' || typeof mzRt === 'undefined' || path !== mzRt.path) return path;
+  for (const k of DEMO_NEXT_AHEAD) {
+    const np = demoNextPath(path, k);
+    if (!np) return path;
+    const sp = tapDemoSpot(np, first);
+    if (sp && sp.hand && !sp.goal) return np;
+  }
+  return path;
 }
 function tapDemoWalks(q, slop, spots) {
   if (q.x < 24 || q.x > window.innerWidth - 24) return false;
@@ -7504,6 +7535,7 @@ function tapDemoSpot(path, first) {
 
 
   if (typeof demoFarPick === 'function') path = demoFarPick(path, first);
+  if (typeof demoNextPick === 'function') path = demoNextPick(path, first);
 
   if (first === true) { const sp = tapDemoSpot(path, 'big'); if (sp && sp.hand) return { ...sp, big: true }; }
   const last = path.length - 1, base = Math.min(DEMO_AHEAD, last), rc = tileClient(rp.x - 0.5, rp.y - 0.5);
@@ -7622,7 +7654,7 @@ function tapDemoTick() {
 
   const first = tiltBtnWanted() && !tiltG.asked;
 
-  const earlyWalkDemo = tapDemo.walkMoved && now - tapDemo.at >= DEMO_FIRST_WALK_MS && mzGoalsDone() < 1;
+  const earlyWalkDemo = tapDemo.walkMoved && now - tapDemo.at >= DEMO_FIRST_WALK_MS && (mzGoalsDone() < 1 || (typeof demoNextOn === 'function' && demoNextOn()));
   const fresh = tapDemoFresh();
 
 

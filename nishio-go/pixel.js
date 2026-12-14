@@ -7410,7 +7410,38 @@ function demoFarPick(path, first) {
 function demoFarOn(first) {
   const p = mzRt.path;
   if (!p || p.length < 2 || rp.x === null || tapS.goal || typeof demoFarPick !== 'function') return false;
-  return demoFarPick(p, first) !== p;
+  return demoFarPick(p, first) !== p || (typeof demoNextOn === 'function' && demoNextOn());   // 2026-12-14：安城・碧南の 2つめ・3つめ も ゴールへの 道すじ（8マス先に 置けない 近い 所でも。ピースへ もどると 行ったり 来たり した。下の demoNextPath）
+}
+// 安城・碧南の 2つめ・3つめ（2026-12-14「最初の 1分」・はかった 数は docs/city-first-minute.md）：1つめに 着いた あと、2つめに 着く まで 46〜64秒 かかって いた（岡崎は 7〜8秒）。
+// はかった（390×844・手本どおりに タップ・空の 保存）：
+//   ・めいろの 道のりが まっすぐの 2.4〜3.7倍（碧南駅 → 藤井達吉現代美術館：まっすぐ 224m・道のり 840m）。行き先の えらび方は edition-walk.js の routeGoal で 直した
+//   ・手本の 指は 形合わせ（path-puzzle.js）の ピースへの 道すじを 指す（2つめ の 間の 46%）。ピースを 取りに 寄って、歩いた 道は 道のりの 約 2倍（552m の 道のりで 1048m）
+//   ・手本は 3マス先（72m）を 指し、歩いて 止まって から 0.9秒 待って 出る（1つめ までは 0.3秒）
+// 直し：安城・碧南 だけ、1か所 以上 3か所 より 少なく めぐった 間は、手本の 指は 行き先への 道すじの 8マス先（置けなければ 6マス先・それも だめなら これまでどおり）を 指し、
+//   ピースへ すりかえない（demoFarOn）。歩いた あとの 次の 手本は 1つめ までと 同じ 0.3秒。ピース・宝箱は 地図に のこる（道の とちゅうの ものは 歩いて 拾える）。
+//   岡崎・西尾・蒲郡・高浜・幸田・1つめ・3つめに 着いた あと・人の 行き先・傾き・ピースの 決まりは これまでどおり
+const DEMO_NEXT_EDS = new Set(['anjo', 'hekinan']), DEMO_NEXT_GOALS = 3, DEMO_NEXT_AHEAD = [8, 6];
+function demoNextOn() {
+  if (typeof cityEd !== 'function' || !cityEd() || typeof window === 'undefined' || !DEMO_NEXT_EDS.has(window.NSG_EDITION && window.NSG_EDITION.id)) return false;
+  const g = G.guide, v = G.state && G.state.visits, n = v ? Object.keys(v).length : 0;
+  return !!g && g.kind !== 'npc' && n >= 1 && n < DEMO_NEXT_GOALS;
+}
+function demoNextPath(path, k0) {   // 道すじの k マス先 を「3マス先」に 見立てた 短い 道すじ（tapDemoSpot は k → k-1 → k-2 の 順に 置き場を さがす）。遠く ない・当てはまらない ときは null
+  if (!path || !demoNextOn()) return null;
+  const last = path.length - 1;
+  if (last <= DEMO_AHEAD) return null;
+  const k = Math.min(last, k0);
+  return [path[0], path[k - 2], path[k - 1], path[k]];
+}
+function demoNextPick(path, first) {   // 手の 絵が 歩ける 所に 置ける とき だけ 短い 道すじ。ほかは もとの 道すじ（ゴールへの 道すじ mzRt.path の とき だけ 見る）
+  if (first === 'big' || typeof mzRt === 'undefined' || path !== mzRt.path) return path;
+  for (const k of DEMO_NEXT_AHEAD) {
+    const np = demoNextPath(path, k);
+    if (!np) return path;
+    const sp = tapDemoSpot(np, first);
+    if (sp && sp.hand && !sp.goal) return np;
+  }
+  return path;
 }
 function tapDemoWalks(q, slop, spots) {   // 画面の この 点を タップすると 歩きだすか（窓が 開かない・地図に とどく）。人の 指は ずれるので、まわり slop px の 4点も 同じ こと
   if (q.x < 24 || q.x > window.innerWidth - 24) return false;
@@ -7504,6 +7535,7 @@ function tapDemoSpot(path, first) {   // 手本の 指先を 置く 点と 置�
   // はかった（390×844・手本どおりに タップ）：岡崎は 城まで 8マス・角が 1つ。3マス先を 2回 タップ して 着く まで 5〜7秒（安城・碧南は 3マス 以内で、1回の タップで 1〜2秒）。
   // 置けない とき（画面の 外・窓が 開く 所）は これまでどおり 3マス先（demoFarPick が もとの 道すじを 返す）。typeof：tapDemoSpot だけを 取りだす テストでも 止まらない
   if (typeof demoFarPick === 'function') path = demoFarPick(path, first);
+  if (typeof demoNextPick === 'function') path = demoNextPick(path, first);   // 2026-12-14：安城・碧南の 2つめ・3つめ は 8マス先（demoNextPath）
   // サイクル209：最初の 手本は まず 大きい 形（first === 'big'）で さがし、置けなければ これまでの 大きさで さがす（大きく した ことで 手本が 出ない 場面を ふやさない）
   if (first === true) { const sp = tapDemoSpot(path, 'big'); if (sp && sp.hand) return { ...sp, big: true }; }   // 大きい 形は 手の 絵の 四角が ぜんぶ 歩ける 置き方 だけ（サイクル209 の 直し）
   const last = path.length - 1, base = Math.min(DEMO_AHEAD, last), rc = tileClient(rp.x - 0.5, rp.y - 0.5);
@@ -7622,7 +7654,7 @@ function tapDemoTick() {
   // まだ 聞いて いない 間は、2秒 待たずに はじめから タップの 手本（指＋「タップ！」の 札）を 出す。タップすると 許可の 窓が 出て、手本は ふだんの 出かた（止まって 2秒）に もどる
   const first = tiltBtnWanted() && !tiltG.asked;
   // 最初の 行き先に 着く までは、タップや なぞりで 実際に 歩いた あとの 手本の 待ちを 短く する。
-  const earlyWalkDemo = tapDemo.walkMoved && now - tapDemo.at >= DEMO_FIRST_WALK_MS && mzGoalsDone() < 1;
+  const earlyWalkDemo = tapDemo.walkMoved && now - tapDemo.at >= DEMO_FIRST_WALK_MS && (mzGoalsDone() < 1 || (typeof demoNextOn === 'function' && demoNextOn()));   // 2026-12-14：安城・碧南は 3つめに 着く まで（demoNextPath の 注）
   const fresh = tapDemoFresh();   // サイクル210：まだ 何も して いない・お米が 出た 所に いる（上の tapDemo の 注）
   // まちの 版（安城・碧南・岡崎）：読む だけ の 名所の 窓が 開いて いても、止まって いれば 手本を 出す（窓の 外の 地図の タップは 窓を とじて 歩く：サイクル232）。
   //   手本の 手の まん中を 押す 人は、着いた 駅の 絵に 当たって 窓が 開き、その あと 手本が 二度と 出なかった（安城：駅に 着いた すぐ あと・40秒 見て 0回。2回中 2回）

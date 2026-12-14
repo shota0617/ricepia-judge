@@ -158,7 +158,10 @@
         state.visits[id] = { t: Date.now() };
         // つぎは いちばん 近い まだの 名所。ただし 着いたかの 判定の 中（80m より 近い）の となりは とばす（続けて 着いて しまわない。実プレイ検証 #067・#074・#090）
         const nextNear = () => spots.filter(s => !state.visits[s.id]).sort((a, b) => dist(position, a) - dist(position, b))[0]?.id;
-        selectGoal(WALK && WALK.NEXT_FAR ? WALK.firstGoal(spots, position, dist, state.visits, WALK.NEXT_FAR) : nextNear());
+        // めいろの 道のりで いちばん 近い まだの 名所（まっすぐ 近くても めいろ では 大回り の ことが ある。碧南駅 → 藤井達吉現代美術館 は 道のり 840m で 約 60秒。nishio-go/edition-walk.js の routeGoal）。
+        // めいろが 無い・読めて いない ときは 今まで どおり まっすぐ いちばん 近い 名所
+        const PX = window.nishioPixel;
+        selectGoal(WALK && WALK.NEXT_FAR ? (WALK.routeGoal ? WALK.routeGoal(spots, position, dist, state.visits, WALK.NEXT_FAR, PX && PX.maze, PX && PX.toTile, reach) : WALK.firstGoal(spots, position, dist, state.visits, WALK.NEXT_FAR)) : nextNear());
         // しぼって いる 間（駅・寺社 など）は、つぎの 行き先も その なかまの まだの 名所 から。なかまを ぜんぶ めぐったら 上の とおり ぜんぶ から
         const themed = GUIDE && WALK ? GUIDE.nextGoal(WALK, spots, position, dist, state.visits) : '';
         if (themed && (!state.guide || themed !== state.guide.id)) selectGoal(themed);

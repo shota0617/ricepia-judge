@@ -128,3 +128,21 @@ for (const hz of [30,60,120]){
  assert.equal(st.bend,0);
 }
 """)
+
+
+def test_discovery_text_starts_above_rolling_rice():
+    run_js(r"""
+const line = src.match(/(?:const rice = mazeOn\(\) && roll.box;[\s\S]*?)?const fy0 = .*?;/)[0];
+const y = new Function('cy','T','age','dpr','mazeOn','roll','window',line+'return fy0;');
+for (const scale of [1,2,3]) {
+  const head = 150 * scale, roll = {box:[0,head,40,210*scale]};
+  const pos = (age, maze, box=roll) => y(200*scale,24*scale,age,scale,()=>maze,box,{});
+  const window = {nishioGotouchiCards:{henshinBox:(rb,up)=>[0,rb[1]-20*scale-up]}};
+  const jumping = {...roll,tapUp:4*scale,poseUp:2*scale};
+  assert.equal(y(200*scale,24*scale,0,scale,()=>true,jumping,window),head-32*scale);
+  assert.ok(pos(0,true) <= head-6*scale);
+  assert.ok(pos(1,true) < pos(0,true));
+  assert.equal(pos(0,false),Math.round((200-24*1.15)*scale));
+  assert.equal(pos(0,true,{}),pos(0,false));
+}
+""")

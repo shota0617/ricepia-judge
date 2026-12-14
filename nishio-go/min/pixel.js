@@ -6282,7 +6282,11 @@ function frame(now) {
     ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.lineJoin = 'round';
     ctx.lineWidth = Math.max(3, Math.round(fz / 4)); ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.fillStyle = '#ffe27a';
     floatPx = Math.max(floatPx, fz / dpr);
-    const fy0 = Math.round(cy - T * 1.15 - age * T * 0.7);
+
+    const rice = mazeOn() && roll.box;
+    const hat = rice && window.nishioGotouchiCards?.henshinBox?.(rice, (roll.tapUp || 0) + (roll.poseUp || 0));
+    const floatFoot = rice ? (hat ? hat[1] : rice[1]) - 6 * dpr : cy - T * 1.15;
+    const fy0 = Math.round(Math.min(cy - T * 1.15, floatFoot) - age * T * 0.7);
 
 
     const A = mazeOn() && mzMap.arrow, m = 6 * dpr, lh = Math.round(fz * 1.1);
@@ -6298,7 +6302,7 @@ function frame(now) {
       const tries = [[fl.t]].concat(k ? [[fl.t.slice(0, k), fl.t.slice(k + 1)]] : []);
       const sideX = l => { const bw = wid(l); return (A[0] + A[2]) / 2 < w / 2 ? Math.min(w - m - bw / 2, A[2] + m + 1 + bw / 2) : Math.max(m + bw / 2, A[0] - m - 1 - bw / 2); };
       const top = mzClockFoot(dpr, now) + m, huds = mzHudRects(now);
-      const foot = roll.box ? roll.box[1] - m : Math.round(cy - T * 1.15);
+      const foot = rice ? floatFoot : Math.round(cy - T * 1.15);
       const under = l => top + lh * (l.length - 1) + fz;
       const place = d => d === 'side0' || d === 'side1' ? tries[+d[4]] && { ls: tries[+d[4]], fx: sideX(tries[+d[4]]), fy: Math.max(fy0, under(tries[+d[4]])) }
         : d === 'down' ? { ls: [fl.t], fx: w / 2, fy: Math.max(fy0, A[3] + m + fz) } : d === 'up' ? { ls: [fl.t], fx: w / 2, fy: Math.max(under([fl.t]), Math.min(fy0, A[1] - m)) } : null;
@@ -6322,7 +6326,7 @@ function frame(now) {
     if (floatToast) {
       const b = box(ls, fx, fy), Q = floatToast;
       if (b[0] < Q[2] + m && b[2] > Q[0] - m && b[1] < Q[3] + m && b[3] > Q[1] - m) {
-        const ny = Math.round(Q[3] + m + lh * (ls.length - 1) + fz), foot = roll.box ? roll.box[1] - m : Math.round(cy - T * 1.15);
+        const ny = Math.round(Q[3] + m + lh * (ls.length - 1) + fz), foot = rice ? floatFoot : Math.round(cy - T * 1.15);
         if (ny <= foot && !(A && hit(box(ls, fx, ny)))) { fy = Math.max(fy, ny); floatShift = [fx - w / 2, fy - fy0]; }
         else {
           floatDrawn.pop(); ctx.globalAlpha = 1;

@@ -1,5 +1,7 @@
 """開いてから遊べるまでの間、画面を切り替えない（遅い回線で 8〜14秒 かかるときの見え方）。"""
+import json
 import pathlib
+import subprocess
 import re
 import unittest
 
@@ -10,18 +12,42 @@ class TestTractorProgress(unittest.TestCase):
     def setUp(self):
         self.src = (ROOT / 'tractor.html').read_text(encoding='utf8')
 
+    def progress(self, season):
+        js = self.src[self.src.index('const LOADP ='):self.src.index('function load(url, key)')]
+        script = """
+const bar = {style:{}}, window = {}, $ = id => id === 'lwBar' ? bar : null;
+const season = process.argv[1], IMPL_ID = 'rotary', IS_HARROW = false;
+""" + js + """
+const widths = [];
+function receive(key, loaded, total) {
+    LOADP.on(key, {loaded, total, lengthComputable: total !== undefined});
+    widths.push(parseFloat(bar.style.width));
+}
+receive('t', 400000);
+receive('t', 200000, 0);
+receive('t', 523000, 523000);
+receive('f', LOADP.size.f);
+receive('h', LOADP.size.h);
+console.log(JSON.stringify({widths, size: LOADP.size}));
+"""
+        return json.loads(subprocess.check_output(['node', '-e', script, season], text=True))
+
     def test_bar_moves_without_total(self):
-        self.assertNotIn('if (e.total) {', self.src)
-        self.assertIn('e.total || PROG_SIZE[key]', self.src)
-        self.assertIn('Math.min(1,', self.src)
+        a, b, c, d, e = self.progress('haru')['widths']
+        self.assertGreater(a, 3)
+        self.assertEqual(a, b)
+        self.assertLess(b, c)
+        self.assertLess(c, d)
+        self.assertLess(d, e)
+        self.assertEqual(e, 97)
 
     def test_sizes_are_near_the_files(self):
-        m = re.search(r'PROG_SIZE = \{ t: ([\d.e]+), f: ([\d.e]+) \}', self.src)
-        t, f = float(m.group(1)), float(m.group(2))
-        real_t = (ROOT / 'tools/tractor/tractor_yt.glb').stat().st_size
-        real_f = (ROOT / 'tools/tractor/field_tanbo.glb').stat().st_size
-        self.assertLess(abs(t - real_t) / real_t, 0.2)
-        self.assertLess(abs(f - real_f) / real_f, 0.2)
+        for season, suffix in [('haru', ''), ('aki', '_aki'), ('shirokaki', '_shirokaki')]:
+            with self.subTest(season=season):
+                size = self.progress(season)['size']
+                for key, file in [('t', 'tractor_yt.glb'), ('f', f'field_tanbo{suffix}.glb')]:
+                    real = (ROOT / 'tools/tractor' / file).stat().st_size
+                    self.assertLess(abs(size[key] - real) / real, 0.2)
 
 
 class TestTractorAutoQuiet(unittest.TestCase):

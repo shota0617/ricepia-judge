@@ -1,4 +1,5 @@
 """第3弾サイクル25：文字を最小限に（常時表示の文章札を全廃し、エネルギーは ⚡＋数字だけのチップ）。"""
+from maze_frame import frame
 import subprocess
 import unittest
 from pathlib import Path
@@ -16,12 +17,12 @@ def func_body(head, src):
 
 class MinimalText(unittest.TestCase):
     def test_no_always_on_text_tags(self):
-        line = next(l for l in PIXEL.splitlines() if "drawMzEnergyBar(w, dpr, now);" in l and "drawMzCubeShelf(" in l)
+        line = frame(PIXEL)
         for t in TAGS:
             self.assertNotIn(f"drawMz{t}(", line)
             self.assertIn(f"function drawMz{t}(", PIXEL)   # 関数は 未使用のまま 残す
         for k in ("drawMzShelf(", "drawMzViewPanorama("):
-            self.assertIn(k, line)
+            self.assertNotIn(k, line)
         self.assertNotIn("drawMzMini(", line)   # サイクル64：ミニマップ廃止
 
     def test_no_tag_call_anywhere(self):

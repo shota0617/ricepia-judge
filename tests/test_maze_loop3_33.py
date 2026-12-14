@@ -1,4 +1,5 @@
 """第3弾サイクル33：駅印（駅メモ！）。"""
+from maze_frame import maze_layers
 import subprocess
 import unittest
 from pathlib import Path
@@ -41,7 +42,7 @@ class Station(unittest.TestCase):
             self.assertNotIn(bad, t)
 
     def test_order_unchanged(self):
-        line = next(l for l in PIXEL.splitlines() if "if (mazeOn()) {" in l and "drawMzFogVeil(" in l)
+        line = maze_layers(PIXEL)
         self.assertLess(line.index("drawMzTrail("), line.index("drawMzFogVeil("))
 
 

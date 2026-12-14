@@ -298,3 +298,31 @@ for(const far of [true,false]){
   assert.equal(follow().treasures,1);
 }
 """)
+
+
+def test_tapping_chest_uses_gate_even_when_chest_is_closer():
+    run_js(r"""
+const src = require('fs').readFileSync('nishio-go/pixel.js','utf8');
+const G={notePlayInput(){}}, idleTouch=()=>{}, tapWalkStop=()=>{}, tapWalkTick=()=>{};
+const mzType=()=>1, mazeOn=()=>true, MZ_K=3, driving=false, tapS={}, navigator={};
+const tiltG={x:0,y:0}, TAP_TILT_OVER=1, rp={}, mzSoft={on:false};
+const puzzle={gate:[0,-1],target:[0,0]}, window={nsgMazePuzzle:{state:()=>puzzle}};
+let startX=4, blocked=false;
+const targetTile=()=>({x:startX,y:1});
+function planPath(x,y,gx,gy) {
+  const steps=[];
+  while(x!==gx) steps.push([x+=Math.sign(gx-x),y]);
+  if(!blocked) while(y!==gy) steps.push([x,y+=Math.sign(gy-y)]);
+  return steps;
+}
+const walk=eval('('+src.match(/function tapWalk\(gx, gy\) \{[\s\S]*?\n\}/)[0]+')');
+assert.ok(walk(1,1));
+assert.deepEqual(tapS.path,[[3,1],[2,1],[1,1],[1,0],[1,-1],[1,-2],[1,-1],[1,0],[1,1]]);
+assert.ok(walk(2,1));
+assert.deepEqual(tapS.path,[[3,1],[2,1]]);
+startX=1;
+assert.ok(walk(1,1));
+assert.deepEqual(tapS.path,[[1,0],[1,-1],[1,-2],[1,-1],[1,0],[1,1]]);
+blocked=true;
+assert.equal(walk(1,1),false);
+""")

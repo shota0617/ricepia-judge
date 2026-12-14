@@ -1,4 +1,5 @@
 """第3弾サイクル34：駅と駅の光のリンク（Ingress Prime）。"""
+from maze_frame import cycle_files
 import subprocess
 import unittest
 from pathlib import Path
@@ -46,8 +47,7 @@ class StationLink(unittest.TestCase):
             self.assertNotIn(bad, t)
 
     def test_diff_scope_and_forbidden_words(self):
-        names = subprocess.run(["git", "diff", "--name-only", "origin/main"], cwd=ROOT, check=True,
-                               capture_output=True, text=True).stdout.split()
+        names = cycle_files(__file__)
         for n in names:
             self.assertTrue(n.startswith("nishio-go/") or n == "nishio-go.html" or n.startswith("tests/"), n)
         d = subprocess.run(["git", "diff", "origin/main", "--", "nishio-go/", "nishio-go.html"], cwd=ROOT,

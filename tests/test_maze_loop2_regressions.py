@@ -256,7 +256,7 @@ class Cycle11DeadEndRewardTests(unittest.TestCase):
         self.assertGreater(len(set(a)), 3)
 
     def test_tick_is_wired_and_guards_repeats(self):
-        self.assertRegex(self.src, r'mzTrailTick\(\); mzDeadTick\(\); mzGrainTick\(\);')
+        self.assertRegex(self.src, r'mzTrailTick\(\); mzDeadTick\(\);\s*mzGrainTick\(\);')
         body = grab(self.src, r'(?s)(function mzDeadTick\(\) \{.*?\n\})')
         for needle in ('mzDeadSeen.has(key)', 'MZ_DEAD_GAP', 'mzGrainAt(a, b)', 'mzIsDead(a, b)'):
             self.assertIn(needle, body)

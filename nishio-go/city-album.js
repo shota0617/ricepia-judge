@@ -7,6 +7,9 @@
 // ・no.118 きょう・この 7日：カードの 記録（あつめた日）と さんぽの 記録（着いた 時刻）から 数える 1行。新しい 保存は 持たない（日の 記録が 無い カードは 数えない）
 // ・no.123 ぜんぶ 集めた 証：その まちの カードを ぜんぶ 持って いる とき、アルバムの いちばん 上に 証の 欄（まちの 名前・そろった 日・枚数）。字は DOM（絵の 中に 字は 入れない・外の 絵なし・通信なし）。
 //   窓では ない・遊んで いる 間は 出さない（アルバムの 中 だけ）
+// ・地図に まだ 置いて いない カード（2026-12-14。岡崎：302枚の うち 63枚）：台帳には あるが 置き場が 無く、歩いても 取れない。アルバムには「？」で のって いた。
+//   数える のは「地図で 取れる か、もう 持って いる カード」だけ（あと 少し・証・めぐり帳の ますの 枚数）。取れない カードの ますは うすく して（読み上げ用の 名前も 付ける）、下に 1行 ことわる（上の 数との 差を 1行で 言う：「302枚の うち 63枚は まだ 地図に 出て いません」）。
+//   上の「あつめた ○ / ○枚」・切りかえ・分類の 数（カードの 部品が 書く。台帳の 枚数）は さわらない。持って いる カードは へらさない・そろって いた 名所は そろった まま
 // カードの 部品（gotouchi-cards.js）は さわらない：アルバム（#gcDex）が 塗り直された あとに 足す（city-cards.js と 同じ やり方）。読む のは nishioGotouchiCards.cityCards（カードの 表・取った 順・取った 日・開いて いる カード）だけ。
 // 保存は しない。カードの 記録・さんぽの 記録が 無い・こわれて いる・古い ときは、その 欄が 出ない だけ（遊びも アルバムも 今まで どおり）。
 // 西尾・蒲郡・高浜・幸田 では 読みこまない（読んでも この 3つの 版 で なければ 何も しない）
@@ -41,30 +44,62 @@ window.nsgCityAlbum = (() => {
   // 地図で 取れる カードか：置き場（tile）が 決まって いる か、置く 場所（lat・lng）を 持って いる（gotouchi-cards.js は lat・lng の ある カード だけ を 地図に 置く。無い カードは アルバムに のる だけ で 取れない）
   const fin = v => typeof v === 'number' && isFinite(v);
   function takeable(c) { return !!c && ((!!c.tile && typeof c.tile === 'object' && fin(c.tile.x) && fin(c.tile.y)) || (fin(c.lat) && fin(c.lng))); }
-  // 名所 ごとの カードの 数（アルバムの めぐり帳と 同じ 数え方：名所カード だけ）。[{ place, total, got, miss }]（カードの 表の 順。miss：まだの カードの さいごの 1枚）
+  // 数える カードか：地図で 取れる か、もう 持って いる（地図に 置いて いない カードは 歩いても 取れない ので 数えない。持って いる カードは へらさない）
+  const counted = (c, has) => takeable(c) || has.has(c.file);
+  // 名所 ごとの カードの 数（アルバムの めぐり帳と 同じ 数え方：名所カード だけ）。[{ place, total, got, miss, can, left }]（カードの 表の 順。miss：まだの カードの さいごの 1枚）
+  // can：数える カードの 枚数（取れる か 持って いる）。left：まだの カードの うち 地図で 取れる さいごの 1枚（無ければ null）。total は 台帳の 枚数の まま
   function placeCounts(cards, got) {
     const has = new Set(Array.isArray(got) ? got : []), rows = new Map();
     for (const c of Array.isArray(cards) ? cards : []) {
       if (!okCard(c) || !c.meisho || typeof c.place !== 'string' || !c.place) continue;
       let r = rows.get(c.place);
-      if (!r) { r = { place: c.place, total: 0, got: 0, miss: null }; rows.set(c.place, r); }
+      if (!r) { r = { place: c.place, total: 0, got: 0, miss: null, can: 0, left: null }; rows.set(c.place, r); }
       r.total++;
-      if (has.has(c.file)) r.got++; else r.miss = c;
+      if (counted(c, has)) r.can++;
+      if (has.has(c.file)) r.got++; else { r.miss = c; if (takeable(c)) r.left = c; }
     }
     return [...rows.values()];
   }
+  // 地図に まだ 置いて いない カード：{ n, can, files }。n：取れない・持って いない カードの 枚数。can：数える カードの 枚数。files：取れない カードの ファイル名（Set）
+  function heldBack(cards, got) {
+    const has = new Set(Array.isArray(got) ? got : []), files = new Set(), ok = new Set();
+    for (const c of Array.isArray(cards) ? cards : []) { if (!okCard(c)) continue; if (counted(c, has)) ok.add(c.file); else files.add(c.file); }
+    for (const f of ok) files.delete(f);   // 同じ ファイルが 2行 あって 片方が 取れる なら 取れる
+    return { n: files.size, can: ok.size, files };
+  }
+  // 1行の ことわり（めぐり帳 と ほかの 切りかえ）。取れない カードが 無ければ ''
+  function heldText(h, tab) {
+    if (!h || !(h.n > 0)) return '';
+    const head = (h.n + h.can) + '枚の うち ' + h.n + '枚は まだ 地図に 出て いません';   // 上の「あつめた ○ / ○枚」（台帳の 枚数）との 差を ここで 言う
+    return tab === 'book' ? head + '（名所の 枚数にも 数えて いません）。いま 集められる のは ' + h.can + '枚'
+      : head + '（うすい ます）。いま 集められる のは ' + h.can + '枚';
+  }
+  // うすい ますの 読み上げ用の 名前（前の 名前・カードの 番号の うしろに 付ける）
+  const OFF_LABEL = 'まだ 地図に 出て いない カード（いまは 集められません）';
+  function offLabel(before) { const b = typeof before === 'string' ? before.trim() : ''; return b.includes(OFF_LABEL) ? b : (b ? b + '。' : '') + OFF_LABEL; }
+  // めぐり帳の ますの 字（「🏁 ✓ 3/134枚」）を、数える 枚数で 書き直す：{ text, done }。変える 所が 無ければ null（字は その まま）
+  function bookLabel(text, r) {
+    if (typeof text !== 'string' || !r || !(r.can > 0) || !(r.can < r.total)) return null;
+    const m = /(\d+)\/(\d+)枚/.exec(text);
+    if (!m || +m[1] !== r.got || (+m[2] !== r.total && +m[2] !== r.can)) return null;   // カードの 部品の 数と 合わない ときは さわらない
+    const done = r.got >= r.can;
+    let t = text.slice(0, m.index) + r.got + '/' + r.can + '枚' + text.slice(m.index + m[0].length);
+    if (done) t = t.replace('✓ ', '🏅 ');
+    return { text: t, done };
+  }
   // あと 少し：カードが 2枚 以上 ある 名所で、あと 1枚で そろう もの（1枚も 持って いない 名所は 出さない）。行き先に できる 名所 だけ。
-  // のこりの 1枚が 地図で 取れない カード（置き場が 無い）の 名所は 出さない（行っても そろわない）。
+  // 数える のは 地図で 取れる か 持って いる カード だけ（置き場の 無い カードが まざる 名所も、のこりの 取れる 1枚で そろう なら 出す。n/N の N も 数える 枚数）。
+  // のこりが 地図で 取れない カード だけ の 名所は 出さない（行っても そろわない）。
   // 近い 順（距離が 分からない 名所は うしろ。同じ なら 名所の 表の 順）に cap か所 まで。[{ id, place, got, total, m }]（m：距離 m。分からなければ -1）
   function nearly(cards, got, spots, cap, me, dist) {
     const list = Array.isArray(spots) ? spots : [], out = [];
     for (const r of placeCounts(cards, got)) {
-      if (r.total < 2 || r.got !== r.total - 1 || !takeable(r.miss)) continue;
+      if (r.can < 2 || r.got !== r.can - 1 || !r.left) continue;
       const s = spotOf(r.place, list);
       if (!s) continue;
       let m = NaN;
       try { if (me && typeof dist === 'function') m = dist(me, s); } catch (e) { m = NaN; }
-      out.push({ id: s.id, place: r.place, got: r.got, total: r.total, m: typeof m === 'number' && isFinite(m) ? Math.round(m) : -1, i: list.indexOf(s) });
+      out.push({ id: s.id, place: r.place, got: r.got, total: r.can, m: typeof m === 'number' && isFinite(m) ? Math.round(m) : -1, i: list.indexOf(s) });
     }
     const far = r => (r.m < 0 ? Infinity : r.m);
     out.sort((a, b) => (far(a) === far(b) ? 0 : far(a) < far(b) ? -1 : 1) || a.i - b.i);
@@ -108,9 +143,11 @@ window.nsgCityAlbum = (() => {
     return ['きょう：カード ' + r.cardsToday + '枚・名所 ' + r.placesToday + 'か所', 'この ' + WEEK + '日：カード ' + r.cardsWeek + '枚・名所 ' + r.placesWeek + 'か所'];
   }
   // ぜんぶ 集めたか：{ done, n, day }。day：そろった 日（持って いる カードの あつめた日の いちばん あと）。日の 記録が 1枚 でも 無い・こわれて いる ときは 0（日は 出さない・作らない）。
-  // today（きょうの 日の 番号）が あって、そろった 日が それ より 先（時計が ずれた 記録）の ときも 0
+  // today（きょうの 日の 番号）が あって、そろった 日が それ より 先（時計が ずれた 記録）の ときも 0。
+  // 「ぜんぶ」は 数える カード（地図で 取れる か 持って いる）ぜんぶ。地図に 置いて いない カードは 入れない（入れると いつまでも そろわない）
   function complete(cards, got, when, today) {
-    const list = (Array.isArray(cards) ? cards : []).filter(okCard), has = new Set(Array.isArray(got) ? got : []), w = whenFn(when);
+    const has = new Set(Array.isArray(got) ? got : []), w = whenFn(when);
+    const list = (Array.isArray(cards) ? cards : []).filter(c => okCard(c) && counted(c, has));
     const files = [...new Set(list.map(c => c.file))];
     if (!files.length || !files.every(f => has.has(f))) return { done: false, n: files.length, day: 0 };
     let day = 0;
@@ -167,7 +204,9 @@ window.nsgCityAlbum = (() => {
 #gcDex button.ca-go{min-height:44px;min-width:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
 #gcDex .ca-near button.ca-go{flex:1 1 auto;text-align:left}
 #gcDex .gd-nocard.ca-has .gd-ekino{aspect-ratio:auto;flex:1 1 auto;min-height:56px}
-#gcDex .gd-nocard button.ca-go{width:100%;margin-top:4px;padding:2px 4px;font-size:.72rem}`;
+#gcDex .gd-nocard button.ca-go{width:100%;margin-top:4px;padding:2px 4px;font-size:.72rem}
+#gcDex .gd-cell.ca-off{opacity:.45}
+#gcDex .ca-held{grid-column:1/-1;min-width:0;margin:0;padding:0 2px;font-size:.78rem;line-height:1.5;color:#5a5340;overflow-wrap:anywhere}`;
 
   /* ===== ここから 画面（3つの 版の ページで だけ 動く）===== */
   const W = typeof window !== 'undefined' ? window : null, doc = typeof document !== 'undefined' ? document : null;
@@ -284,6 +323,46 @@ window.nsgCityAlbum = (() => {
       cell.appendChild(goButton(s.id, GO_TEXT, goLabel(s.name)));
     }
   }
+  // 地図に まだ 置いて いない カード：ますを うすく（ぜんぶ・名所 の 切りかえ）・めぐり帳の ますの 枚数を 数える 枚数に・ならびの 下に 1行（ますを 下へ 押さない）。
+  // あつめた・駅 の 切りかえ には 出さない（取れない カードは ならばない）。取れない カードが 無い まち（安城・碧南）では 何も 足さない
+  let heldEl = null;
+  function decorateHeld(v) {
+    const grid = dex.querySelector('.gd-grid');
+    const drop = () => { if (heldEl && heldEl.parentNode) heldEl.parentNode.removeChild(heldEl); };
+    if (!grid || grid.style.display === 'none' || !(v.tab === 'all' || v.tab === 'meisho' || v.tab === 'book')) { drop(); return; }
+    const h = heldBack(v.cards, v.got);
+    if (!h.n) { drop(); return; }
+    if (v.tab === 'book') {
+      const by = new Map(placeCounts(v.cards, v.got).map(r => [r.place, r]));
+      for (const cell of grid.querySelectorAll('.gd-cell.gd-place')) {
+        const no = cell.querySelector('.gc-no'), tx = [];
+        for (const n of no ? no.childNodes : []) if (n.nodeType === 3 && n.nodeValue) tx.push(n);
+        if (tx.length < 2) continue;
+        const b = bookLabel(tx[1].nodeValue, by.get(tx[0].nodeValue));
+        if (!b) continue;
+        if (tx[1].nodeValue !== b.text) tx[1].nodeValue = b.text;
+        if (b.done && !cell.classList.contains('done')) cell.classList.add('done');
+      }
+    } else {
+      const C = cardsApi(), key = c => { try { return C && typeof C.placeKey === 'function' ? C.placeKey(c) : String(c.full || c.name || c.file); } catch (e) { return ''; } };
+      const groups = new Map();   // ますの 山（同じ 名前）→ 取れる か 持って いる カードが 1枚 でも あるか
+      for (const c of v.cards) if (okCard(c)) { const k = key(c); groups.set(k, groups.get(k) || !h.files.has(c.file)); }
+      for (const cell of grid.querySelectorAll('.gd-cell')) {
+        const f = cell.getAttribute('data-file'), p = cell.getAttribute('data-place');
+        const off = f ? h.files.has(f) : !!p && groups.get(p) === false;
+        if (!off) continue;
+        if (!cell.classList.contains('ca-off')) cell.classList.add('ca-off');
+        const c = f ? v.cards.find(x => okCard(x) && x.file === f) : null;
+        const name = offLabel(cell.getAttribute('aria-label') || (c && typeof c.noLabel === 'string' ? c.noLabel : ''));
+        if (cell.getAttribute('aria-label') !== name) cell.setAttribute('aria-label', name);
+        if (cell.getAttribute('title') !== OFF_LABEL) cell.setAttribute('title', OFF_LABEL);
+      }
+    }
+    const text = heldText(h, v.tab);
+    if (!heldEl) heldEl = el('p', 'ca-held', text);
+    if (heldEl.textContent !== text) heldEl.textContent = text;
+    if (heldEl.parentNode !== grid) grid.appendChild(heldEl);
+  }
   // 大きな カード：ボタンの 列（もどる・裏を 見る の うしろ）に「ここへ 行く」
   function decorateDetail(A, v) {
     const det = dex.querySelector('.gd-detail'), act = det && !det.hidden ? det.querySelector('.gd-actions') : null;
@@ -308,6 +387,7 @@ window.nsgCityAlbum = (() => {
     if (v) {
       try { decorateGrid(A, v); } catch (e) { /* 足しが 出ない だけ */ }
       try { decorateDetail(A, v); } catch (e) { /* 足しが 出ない だけ */ }
+      try { decorateHeld(v); } catch (e) { /* 足しが 出ない だけ */ }
     }
     painting = false;
   }
@@ -350,6 +430,6 @@ window.nsgCityAlbum = (() => {
     try { if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', watch); else watch(); } catch (e) { /* 足しが 出ない だけ */ }
   }
   start();
-  return { CITIES, NEAR_CAP, WEEK, GO_TEXT, jstDay, dayText, spotOf, takeable, placeCounts, nearly, recent, recentParts, complete, certParts, showGo, pick, goTo, decorate,
+  return { CITIES, NEAR_CAP, WEEK, GO_TEXT, jstDay, dayText, spotOf, takeable, placeCounts, heldBack, heldText, offLabel, bookLabel, nearly, recent, recentParts, complete, certParts, showGo, pick, goTo, decorate,
     state: () => ({ ed: ED, goN, top: !!(topEl && topEl.parentNode) }) };
 })();

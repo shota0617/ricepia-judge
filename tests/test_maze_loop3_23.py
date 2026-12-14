@@ -1,4 +1,5 @@
 """第3弾サイクル23：迷路の浄化マス（Mary Skelter: Nightmares の穢れ。踏んで浄化し、進み具合が札で見える）。"""
+from maze_frame import assert_inactive
 import re
 import subprocess
 import unittest
@@ -20,7 +21,7 @@ class Purify(unittest.TestCase):
         for h in ("function mzPurifyReset(", "function mzPurifyPick(", "function mzPurifyTick(", "function mzPurifyState(",
                   "function drawMzPurify(", "function drawMzPurifyTag("):
             self.assertIn(h, PIXEL)
-        self.assertIn("mzBrigadeTick(now); mzPurifyTick(now);", PIXEL)   # 旅団 tick のあと
+        assert_inactive(self, PIXEL, 'mzBrigadeTick', 'mzPurifyTick')
 
     def test_placement_and_mutual_avoidance(self):
         pick = func_body("function mzPurifyPick(")
@@ -67,8 +68,7 @@ class Purify(unittest.TestCase):
             self.assertIn(k, st)
 
     def test_draw_order(self):
-        line = next(l for l in PIXEL.splitlines() if "drawMzFogVeil(tx0" in l and "drawMzPurify(" in l)
-        self.assertLess(line.index("drawMzPurify("), line.index("drawMzFogVeil("))   # けがれは veil より前（視界外はもや）
+        assert_inactive(self, PIXEL, 'drawMzPurify')
         self.assertNotIn("drawMzPurifyTag(w, dpr, now);", PIXEL)   # 文章札は 常時描画しない（サイクル25）
 
     def test_draw_uses_rects_and_calm(self):

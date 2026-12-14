@@ -1,4 +1,5 @@
 """第4弾サイクル166：差10 ゴール到着の区切りに、着いた名所の大きな絵を出す"""
+from maze_frame import cycle_files
 import os
 import re
 import subprocess
@@ -46,7 +47,7 @@ class TestGoalArt(unittest.TestCase):
         self.assertIn("const MZ_GOAL_FX = { n: 24, bannerSec: 1.6, fadeSec: 0.4, lifeMin: 0.7, lifeVar: 0.4, vMin: 1.2, vVar: 2.4, up: 2.2, happyMs: 1600 };", PIX)
 
     def test_diff_scope_and_words(self):
-        out = subprocess.run(["git", "diff", "HEAD", "--name-only"], cwd=ROOT, capture_output=True, text=True).stdout.split()
+        out = cycle_files(__file__)
         allowed = {"nishio-go/pixel.js", "tests/test_maze_loop4_166.py"}
         self.assertTrue(set(out) <= allowed, out)
         diff = subprocess.run(["git", "diff", "HEAD", "-U0", "nishio-go/pixel.js"], cwd=ROOT, capture_output=True, text=True).stdout

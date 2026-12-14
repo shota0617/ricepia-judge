@@ -1,4 +1,5 @@
 # 第4弾サイクル9：地図画面の文字をさらに削り、素朴に（運営者の声 2026-11-03「文字が多すぎる」「素朴な感じに」）
+from maze_frame import cycle_files
 import re
 import subprocess
 import unittest
@@ -86,7 +87,7 @@ class Scope(unittest.TestCase):
                 continue
             for w in ('\u307c\u304f', '\u3060\u306b', '\u7d0420%'):
                 self.assertNotIn(w, l)
-        files = subprocess.run(['git', 'diff', '--name-only', 'origin/main'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
+        files = cycle_files(__file__)
         for f in files:
             self.assertTrue(f.startswith('nishio-go/') or f == 'nishio-go.html' or f.startswith('tests/'), f)
 

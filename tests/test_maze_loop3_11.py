@@ -1,4 +1,5 @@
 # 第3弾サイクル11：迷路の中のくだものボーナス（ミズ・パックマンの「迷路に出るフルーツ」）
+from maze_frame import assert_inactive
 import json
 import shutil
 import subprocess
@@ -132,7 +133,7 @@ class Cycle11FruitTests(unittest.TestCase):
           return { had, state: { ...mzFruit } };""")
         self.assertTrue(r['had'])
         self.assertEqual((r['state']['left'], r['state']['cx'], r['state']['sx']), (3, -1, -1))
-        self.assertIn('else if (mzFruit.sx >= 0) mzFruitReset();', PIXEL)   # 迷路が終わったら捨てる
+        assert_inactive(self, PIXEL, 'mzFruitTick')
         self.assertIn('mzFruitReset();   // くだものは 迷路（ゴール）ごとに はじめから', PIXEL)
         a = GAME.index('function mzFruit()')
         fn = GAME[a:GAME.index('}\n', GAME.index('return { pts: MZ_FRUIT_PTS }', a))]
@@ -154,7 +155,7 @@ class Cycle11FruitTests(unittest.TestCase):
         self.assertIn('mzGrain, mzFruit,', GAME)   # pixel.js から呼べる
 
     def test_drawn_and_distinct_from_goal_ring(self):
-        self.assertIn('drawMzFruit(ox, oy, T, now);', PIXEL)
+        assert_inactive(self, PIXEL, 'drawMzFruit')
         d = PIXEL[PIXEL.index('function drawMzFruit('):PIXEL.index('// びゅんパネル（運営者の声')]
         self.assertIn('#ff8c1a', d)      # オレンジ
         self.assertIn('#2f7d32', d)      # はっぱ

@@ -145,3 +145,22 @@ header.bar button#pathQuest {
   #pathCoach { left:auto; right:58px; width:min(180px,28vw); font-size:11px }
   #pathCoach b { font-size:14px }
 }
+
+/* 地図の次の一手は手本の上だけ。ヒントの読み上げと44pxの押しやすさは残す。 */
+body:has(#pathCoach:not([hidden])) #pathQuest span { display:none }
+body:has(#pathCoach:not([hidden])) #pathQuest small { color:#fff; font-size:14px }
+body:has(#pathCoach:not([hidden])) header.bar button#pathQuest { min-width:54px }
+#pathCoach[data-kind=fit] span { display:none }
+#pathCoach[data-kind=fit] b { font-size:clamp(13px,4.3vw,18px) }
+/* 短い画面では行き先と手本の場所を確保。地図を閉じたら町のひとことも元通り。 */
+@media (max-height:700px) {
+  body:has(#pathCoach:not([hidden])) #sheet:has(#destination) #komeTalk { display:none }
+}
+body.px:has(#destination):not(:has(#gcDex:not([hidden]))) .toast.wlow {
+  bottom:calc(var(--walk-edge, 120px) + 10px);
+  transition-property:opacity, transform;
+}
+/* 横向きの隣のマス。初回の手本と広域地図の手は元の大きさ。 */
+#tapDemo.compact:not(.wb):not(.first) { width:20px; margin-left:-10px; font-size:20px }
+#tapDemo.compact.dn:not(.wb):not(.first) { margin-top:-20px }
+#tapDemo.compact:not(.wb):not(.first)::before { width:18px; height:18px; margin:-9px 0 0 -9px }

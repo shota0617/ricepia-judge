@@ -1,4 +1,5 @@
 """第3弾サイクル43：歩いて貯まるエネルギーを かおりちゃんの オーラと 光粒で 見せる。"""
+from maze_frame import assert_inactive
 import re
 import subprocess
 import unittest
@@ -57,10 +58,7 @@ class Aura(unittest.TestCase):
 
 class Order(unittest.TestCase):
     def test_after_veil_right_after_ring(self):
-        line = next(l for l in PIXEL.splitlines() if "drawMzFogVeil(tx0" in l and "drawMzEnergyRing(" in l)
-        self.assertLess(line.index("drawMzFogVeil("), line.index("drawMzEnergyRing("))
-        self.assertIn("drawMzEnergyRing(ox, oy, T, now); drawMzEnergyAura(ox, oy, T, now);", line)
-        self.assertEqual(PIXEL.count("drawMzEnergyAura(ox, oy, T, now);"), 1)
+        assert_inactive(self, PIXEL, 'drawMzEnergyAura', 'drawMzEnergyRing')
 
 
 class Diff(unittest.TestCase):

@@ -1,4 +1,5 @@
 """第3弾サイクル37：歩くと地図タイルがはまっていく（Carto）。画面の間だけ・見た目だけ。"""
+from maze_frame import assert_inactive, maze_layers
 import re
 import subprocess
 import unittest
@@ -29,11 +30,11 @@ class MapTiles(unittest.TestCase):
             self.assertNotIn(bad, t)
 
     def test_tick_wiring_at_end(self):
-        line = re.search(r"^.*mzCubeTick\(now\); mzTileTick\(\); \} else.*$", PIXEL, re.M)
-        self.assertIsNotNone(line)
+        self.assertRegex(PIXEL, r"mzMiniTick\(\); mzTileTick\(\);\s*\}")
+        assert_inactive(self, PIXEL, "mzCubeTick")
 
     def test_draw_order(self):
-        line = re.search(r"^\s*if \(mazeOn\(\)\) \{ drawMzFogTint.*$", PIXEL, re.M).group(0)
+        line = maze_layers(PIXEL)
         p = lambda n: line.index(n + "(")
         self.assertLess(p("drawMzPebs"), p("drawMzTiles"))
         self.assertLess(p("drawMzTiles"), p("drawMzTrail"))

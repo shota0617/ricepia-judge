@@ -4200,6 +4200,30 @@ function squashSpring(st, dt) {
   }
   if (!(Math.abs(st.sq) <= SQ_MAX)) { st.sq = st.sq > 0 ? SQ_MAX : st.sq < 0 ? -SQ_MAX : 0; st.sqv = 0; }
 }
+// 道のコインでぽん。3枚ごとに高くはずむ。地図上の位置・速度は変えない。
+function tripCoinHop(n, now) {
+  roll.happyT = Math.max(roll.happyT || 0, 0.6);
+  // 道の旅コインだけ、続けて取るとド・ミ・ソ。ひと息ついたらドから。
+  const gap = now - roll.coinAt;
+  roll.coinNote = gap >= 0 && gap < 1800 ? (roll.coinNote + 1) % 3 : 0;
+  roll.coinAt = now;
+  dotSound(0, [523.25, 659.26, 783.99][roll.coinNote]);
+  if (calmMotion) return;
+  const third = n % 3 === 0;
+  // riceFeel の重力は 22。走行中の跳ねに重なったら、頂点までの残りだけを補う。
+  const launch = third ? 3.9 : 3.2;
+  const v2 = (launch * launch - 2 * 22 * roll.h) * (KP.grav || 1);
+  if (v2 > 0) {
+    roll.hv = Math.max(roll.hv, Math.sqrt(v2));
+    roll.h = Math.max(roll.h, 0.001);
+    roll.kind = 'hop';
+  }
+  if (third) {
+    for (const vx of [-3, -1.5, 1.5, 3]) {
+      mzFx.push({ t0: now, vx, vy: Math.abs(vx) - 6, k: 'rice', ph: 0, spin: 10, c: '#ffdd69', life: 0.48 });
+    }
+  }
+}
 function riceFeel(dt, speed) {
   { const gs = growStageFor(roll.d); if (gs > grow.stage) { grow.stage = gs; grow.popT = performance.now(); dotSound(0); } }   // 段階が 上がる瞬間だけ（下がらない）
   if (combo.n) { combo.quietT = speed < 0.6 ? combo.quietT + dt : 0; if (combo.quietT > 0.7) comboEnd(); }   // 止まったら おしまい
@@ -4367,11 +4391,11 @@ function padSound(chain = 1) {   // びゅん：下から 上へ すべる 音�
     }
   } catch (e) { /* 音が出せない端末 */ }
 }
-function dotSound(i) {   // ぴっ：ごはんつぶを ひろう。Haven Park の ものさし：何個目でも 同じ 高さ（i は 互換で 残すだけ）
+function dotSound(i, f = 1046.5) {   // ぴっ：ごはんつぶを ひろう。Haven Park の ものさし：何個目でも 同じ 高さ（i は 互換で 残すだけ）。旅コインだけ別の音を指定
   const a = sfxCtx();
   if (!a) return;
   try {
-    const f = 1046.5, t = a.currentTime, o = a.createOscillator(), g = a.createGain();
+    const t = a.currentTime, o = a.createOscillator(), g = a.createGain();
     o.type = 'square'; o.frequency.setValueAtTime(f, t);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.018, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
     o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 0.08);
@@ -4519,7 +4543,25 @@ function feelSpeed(st, d, dt) {   // st.carry：まだ 速さに 数えて い�
   st.carry = left > 1e-9 ? left : 0;
   return v;
 }
+// 少し前の進行方向と今の向きが違うほど、カーブでむぎゅっと縮む。位置・当たり判定は変えない。
+function riceBend(st, dx, dy, dt, quiet) {
+  const d = Math.hypot(dx, dy);
+  if (quiet || d >= 3 || !(dt > 0) || dt > 0.15) {
+    st.bend = st.dirX = st.dirY = 0;
+    return;
+  }
+  const moving = d > dt * 0.6;
+  const x = moving ? dx / d : 0, y = moving ? dy / d : 0;
+  const px = st.dirX || 0, py = st.dirY || 0;
+  const turn = Math.abs(px * y - py * x) * Math.min(1, d / (3 * dt));
+  const follow = 1 - Math.exp(-dt / 0.11);
+  st.dirX = px + (x - px) * follow;
+  st.dirY = py + (y - py) * follow;
+  const prev = st.bend || 0;
+  st.bend = prev + (0.10 * Math.min(1, turn) - prev) * (1 - Math.exp(-dt / 0.055));
+}
 function riceSpin(dx, dy, dt) {
+  riceBend(roll, dx, dy, dt, calmMotion || !mazeOn());
   const d = Math.hypot(dx, dy), v = feelSpeed(roll, d, dt), ft = Math.max(dt, 1e-3, d < 3 ? d / FEEL_V_MAX : 0);   // ft：回る 速さを 出す 時間（1こまで とどいた 1歩も FEEL_V_MAX より 速く 回さない）
   riceFeel(dt, v);
   roll.v += ((d < 3 ? v : 0) - roll.v) * Math.min(1, dt * 8);   // 表情のための速さ（ならす）
@@ -5746,6 +5788,7 @@ let fpsMeter = { ema: 0, n: 0, fps: 0, slow: false }, fpsPrevT = 0;   // 重い 
 function frame(now) {
   if (!active) return;
   raf = requestAnimationFrame(frame);
+  if (typeof window !== 'undefined' && window.nsgCityKaori && typeof window.nsgCityKaori.heroEnd === 'function' && typeof cityEd === 'function' && cityEd()) { try { window.nsgCityKaori.heroEnd(ctx); } catch (e) { /* 絵は つづく */ } }   // まちの 版：前の こま が お米を かく とちゅう で こけて いたら、しぐさの 動かし を ここで もどす（つぎの こま の 地図が かたむかない。開いて いなければ 何も しない）
   { const RSf = window.nishioRollSync; if (RSf && RSf.fpsStep && fpsPrevT) fpsMeter = RSf.fpsStep(fpsMeter, now - fpsPrevT); fpsPrevT = now; }
   if (meiroPause) { lastT = 0; return; }
   if (tapS.timer && performance.now() >= tapS.due) { clearTimeout(tapS.timer); tapWalkTick(); }   // サイクル206：歩きの 次の 1歩の 時刻が 来て いたら、タイマーを 待たずに ここで ふむ（描くのに 手いっぱいだと タイマーは こまの あとまわしに なる）
@@ -5788,7 +5831,10 @@ function frame(now) {
       mzGrainTick(); mzDotTick(); mzPebTick(); mzMichikusa(now); mzClock(now); mzCrowTick(now); mzArriveTick(now);
       mzMiniTick(); mzTileTick();
     }
-    if (mazeOn() && howtoEl.hidden) window.nsgAdventure?.step(rp.x, rp.y, MZ_K, mzRt.path, floatText);
+    if (mazeOn() && howtoEl.hidden) {
+      const picked = window.nsgAdventure?.step(rp.x, rp.y, MZ_K, mzRt.path, floatText);
+      if (picked) tripCoinHop(picked, now);
+    }
   if (!mazeOn() && mzCache.sx >= 0) mzCacheReset();   // かくし宝箱も 同じく はじめから
   }
   if (window.nsgMazePuzzle) {
@@ -6066,6 +6112,10 @@ function frame(now) {
       if (horiz) { sx *= 1 + st; sy *= 1 - st * 0.5; } else { sy *= 1 + st; sx *= 1 - st * 0.5; }
       roll.dynSt = st;
     } else roll.dynSt = 0;
+    if (!calmMotion && roll.bend > 0.001 && roll.h <= 0) {
+      sx *= 1 + roll.bend;
+      sy /= 1 + roll.bend;
+    }
     const kbLift = roll.h <= 0 ? rollKotoLift(roll.kb || 0, roll.kbA || 0) * T : 0;   // コトンの はずみ（絵 だけ。箱 roll.box は 動かさない）
     const by = (sy !== 1 ? ground - low * sy - hop : mid) - kbLift;
     roll.by = by;   // テスト用（お米の まん中の 高さ。息で かわる）
@@ -6097,6 +6147,7 @@ function frame(now) {
     kawabeStep(hx, by, u, now);   // 川・池・用水の そばで じっと すると 水べの ひとこま（矢作川・メダカ・アカザ・ミサゴ・ニホンイシガメ。kawabe.js。ちゃせきに 先んじる）
     chasetsuStep(hx, by, u, now);   // 西尾地区で じっと すると 石臼で ひいて 抹茶を 点てる（chasetsu.js）
     nedokoStep(hx, by, u, now, asleep);   // ねむって いる あいだ、名物の ねどこを お米の 下に しく（nedoko.js）
+    let kg = null; roll.poseUp = 0; if (!rec && typeof window !== 'undefined' && window.nsgCityKaori && typeof window.nsgCityKaori.hero === 'function' && typeof cityEd === 'function' && cityEd()) { try { kg = window.nsgCityKaori.hero(ctx, hx, by, ground - hop, u, dpr, now, roll.kind === 'stop' && roll.h <= 0 && roll.v < 0.2, roll.idle, asleep, calmMotion, fpsMeter.slow || (gbOn && !worldMode), roll.last.x, roll.last.y, tapRing.t0, mzRt.path, fpsMeter.n, depthArt, hcy + T * 0.3); if (typeof kg === 'number' && kg === kg) roll.poseUp = kg; else kg = null; } catch (e) { kg = null; } }   // まちの 版（岡崎・安城・碧南）：かおりちゃんの しぐさ（nishio-go/city-kaori.js。体の 上下・かたむき・のび だけ。顔は 変えない。箱 roll.box は 動かさない。頭の 上が 上がった 量は roll.poseUp に 入れる（タップの のび roll.tapUp とは 別。riceTapUp が 2つを 足して 返す）。速さを はかった こま の 数・手前の 絵の 表 も わたす（おそい 端末か 分かる まで 始めない・絵の うしろ では 体を 動かさない）。読みこんで いない 版・西尾では 何も しない）
     if (riceBall.cv) {
       drawRiceBall(hx, by, u, th % (Math.PI * 2), sx, sy, roll.spin, ctx, gbOn && !worldMode, mood, roll.look, roll.dirt, roll.dirtCol, roll.pitch);   // 光を当てなおして 丸く。表情つき・きょろきょろ
       drawSendArrow(hx, by, T, u);   // お米の まん中から
@@ -6139,6 +6190,7 @@ function frame(now) {
       ctx.drawImage(cs < 0 && roll.back ? roll.back : img, -Math.round(sz / 2), -Math.round(sz / 2), sz, sz);
       ctx.restore();
     }
+    if (kg !== null) { try { window.nsgCityKaori.heroEnd(ctx); } catch (e) { /* 絵は つづく */ } }   // しぐさの 動かし を もどす（お米と 持ち物を かいた すぐ あと）
     if (riceBall.cv && !rec) occludeRice(hx, by, hcy + T * 0.3, u, () => drawRiceBall(hx, by, u, th % (Math.PI * 2), sx, sy, roll.spin, ctx, gbOn && !worldMode, mood, roll.look, roll.dirt, roll.dirtCol, roll.pitch));
   } else if (me || G.demo) ctx.drawImage(heroSprites[facing][f], Math.round(w / 2 - T / 2), Math.round(cy - T * 0.75), T, T);
   for (const [mx, my, msize, mdpr] of collectedMarks) drawCollectedMark(mx, my, msize, mdpr, false);   // 特大絵の印（輪なし）：奥行きの描きなおしで隠れない
@@ -6232,7 +6284,11 @@ function frame(now) {
     ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.lineJoin = 'round';
     ctx.lineWidth = Math.max(3, Math.round(fz / 4)); ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.fillStyle = '#ffe27a';
     floatPx = Math.max(floatPx, fz / dpr);
-    const fy0 = Math.round(cy - T * 1.15 - age * T * 0.7);   // お米の 頭より 上から（右よこの コンボの 数と 重ならない）
+    // 地図ではカードを取ると頭にかぶりものが付く。文字をよけるときも同じ上端を使う。
+    const rice = mazeOn() && roll.box;
+    const hat = rice && window.nishioGotouchiCards?.henshinBox?.(rice, (roll.tapUp || 0) + (roll.poseUp || 0));
+    const floatFoot = rice ? (hat ? hat[1] : rice[1]) - 6 * dpr : cy - T * 1.15;
+    const fy0 = Math.round(Math.min(cy - T * 1.15, floatFoot) - age * T * 0.7);   // お米の 頭より 上から（右よこの コンボの 数と 重ならない）
     // めいろの 縁の 矢印と 道のりの 札（前の こまの 場所。あとから 描く）に かかる ときは よける（自分で 遊んで 分かった：「おしい！ ベストまで…」が 西の ゴールの「2.4km」に 重なった）
     // まず 横へ。1行では はばが 足りない ときは 2行に 分けて 横へ。それでも だめなら 矢印の 下（お米に かかる ときは 上。上は 時計や ボタンに かかりやすい）
     const A = mazeOn() && mzMap.arrow, m = 6 * dpr, lh = Math.round(fz * 1.1);
@@ -6248,7 +6304,7 @@ function frame(now) {
       const tries = [[fl.t]].concat(k ? [[fl.t.slice(0, k), fl.t.slice(k + 1)]] : []);
       const sideX = l => { const bw = wid(l); return (A[0] + A[2]) / 2 < w / 2 ? Math.min(w - m - bw / 2, A[2] + m + 1 + bw / 2) : Math.max(m + bw / 2, A[0] - m - 1 - bw / 2); };   // 矢印と 反対の がわへ（画面の はしまで。+1 は 小数の 誤差で ぎりぎり かかる 判定に ならない ように）
       const top = mzClockFoot(dpr, now) + m, huds = mzHudRects(now);   // 上の 時計の 札（かかし・ばねの のこりの 札も）と ボタンにも かけない（Codex の 指摘）
-      const foot = roll.box ? roll.box[1] - m : Math.round(cy - T * 1.15);   // お米の 頭より 下へは 下げない
+      const foot = rice ? floatFoot : Math.round(cy - T * 1.15);   // お米の 頭より 下へは 下げない
       const under = l => top + lh * (l.length - 1) + fz;   // 浮いて いっても 時計の 札の 下で 止める（Codex の 指摘）
       const place = d => d === 'side0' || d === 'side1' ? tries[+d[4]] && { ls: tries[+d[4]], fx: sideX(tries[+d[4]]), fy: Math.max(fy0, under(tries[+d[4]])) }
         : d === 'down' ? { ls: [fl.t], fx: w / 2, fy: Math.max(fy0, A[3] + m + fz) } : d === 'up' ? { ls: [fl.t], fx: w / 2, fy: Math.max(under([fl.t]), Math.min(fy0, A[1] - m)) } : null;   // 上へ 浮いて いく ので、矢印の 下（上）で 止めて おけば つながって 見える
@@ -6272,7 +6328,7 @@ function frame(now) {
     if (floatToast) {   // 知らせに かかる ときは 知らせの すぐ 下へ（お米の 頭より 下に なる・縁の 矢印に かかる ときは 知らせが 消えるまで 待つ）
       const b = box(ls, fx, fy), Q = floatToast;
       if (b[0] < Q[2] + m && b[2] > Q[0] - m && b[1] < Q[3] + m && b[3] > Q[1] - m) {
-        const ny = Math.round(Q[3] + m + lh * (ls.length - 1) + fz), foot = roll.box ? roll.box[1] - m : Math.round(cy - T * 1.15);
+        const ny = Math.round(Q[3] + m + lh * (ls.length - 1) + fz), foot = rice ? floatFoot : Math.round(cy - T * 1.15);
         if (ny <= foot && !(A && hit(box(ls, fx, ny)))) { fy = Math.max(fy, ny); floatShift = [fx - w / 2, fy - fy0]; }
         else {
           floatDrawn.pop(); ctx.globalAlpha = 1;
@@ -7440,8 +7496,8 @@ function demoHandClear(q, up, H, near) {   // 手の 絵の 四角の 中の 点
   for (let k = 0; k <= 5; k++) { const y = q.y + (up ? -1 : 1) * r * k / 5; for (const x of xs) if (!tapDemoWalks({ x, y }, 0, near)) return false; }
   return true;
 }
-function tapDemoLayout(q, first, rc, box, upOk) {   // upOk(up)：その 向きを 使って よいか（なければ どちらも よい）。この 点を 指す ときの 向き（up：さかさ）と 札の 場所（''：指の 下・lr：右・ll：左）。地図の 中に 収まらなければ null
-  const big = first === 'big', H = big ? DEMO_HAND1 : DEMO_HAND, Lb = big ? DEMO_LAB1 : DEMO_LAB, reach = H.h + H.move + H.pad;   // サイクル209：最初の 手本の 大きい 形（first === 'big'）
+function tapDemoLayout(q, first, rc, box, upOk, compact) {   // upOk(up)：その 向きを 使って よいか（なければ どちらも よい）。この 点を 指す ときの 向き（up：さかさ）と 札の 場所（''：指の 下・lr：右・ll：左）。地図の 中に 収まらなければ null
+  const big = first === 'big', H = compact ? { w: 20, h: 20, move: 14, pad: 2 } : big ? DEMO_HAND1 : DEMO_HAND, Lb = big ? DEMO_LAB1 : DEMO_LAB, reach = H.h + H.move + H.pad;   // サイクル209：最初の 手本の 大きい 形（first === 'big'）
   const fits = b => b[0] >= box[0] && b[1] >= box[1] && b[2] <= box[2] && b[3] <= box[3] && !(box[4] && b[0] < box[4][2] && b[2] > box[4][0] && b[1] < box[4][3] && b[3] > box[4][1])   // box[4]：傾きの ボタン
     && !(box[5] || []).some(r => b[0] < r[2] && b[2] > r[0] && b[1] < r[3] && b[3] > r[1]);   // box[5]：地図の 上の ほかの ボタン（最初の 手本 だけ。サイクル209）
   const hitsRice = b => b[0] < rc.x + 20 && b[2] > rc.x - 20 && b[1] < rc.y + 14 && b[3] > rc.y - 26;   // 指も 札も お米に かぶせない
@@ -7516,6 +7572,18 @@ function tapDemoSpot(path, first) {   // 手本の 指先を 置く 点と 置�
         const hand = tapDemoLayout(q, first, rc, box, up => tapDemoWalks({ x: q.x, y: q.y + (up ? -DEMO_HAND_TAP : DEMO_HAND_TAP) }, 0, near));
         if (hand) return { q, up: hand.up, side: hand.side, hand: true };
         if (!plain) plain = { q, up: lay.up, side: lay.side, hand: false };
+      }
+    }
+    // 横向きで最後の1マスが24pxのときは、40px離して指すと穴から外れる。
+    // 許可を聞いたあとだけ、小さい手で印の端を指す。お米・欄・窓をよける判定は同じ。
+    if (!plain && !first && last > 0 && !slop && typeof window !== 'undefined' && window.nsgMazePuzzle?.state) {
+      const s = window.nsgMazePuzzle.state(), [x, y] = path[last];
+      if (!s.hidden && s.assist === 'puzzle' && s.target?.[0] === x && s.target[1] === y && Math.abs(x - path[0][0]) + Math.abs(y - path[0][1]) === 1) {
+        for (const [dx, dy] of DEMO_TILES) {
+          const q = tileClient(x * MZ_K + dx, y * MZ_K + dy);
+          const lay = tapDemoLayout(q, false, rc, box, null, true);
+          if (lay && tapDemoWalks(q, 0, near)) { plain = { q, ...lay, hand: false, compact: true }; break; }
+        }
       }
     }
     if (!plain) plain = tapDemoGoalSpot(slop, first, rc, box, near);   // サイクル209（N1b）：道すじの マスに 置けなければ ゴールの 着く 近さの 中の マス
@@ -7645,6 +7713,7 @@ function tapDemoTick() {
     tapDemo.noSp = 0;
     const q = sp.q;
     tapDemo.el.style.left = Math.round(q.x) + 'px'; tapDemo.el.style.top = Math.round(q.y) + 'px';
+    if (tapDemo.el.classList.contains('compact') !== !!sp.compact) tapDemo.el.classList.toggle('compact', !!sp.compact);
     if (tapDemo.el.classList.contains('wb')) tapDemo.el.classList.remove('wb');
   if (tapDemo.el.classList.contains('first') !== first) tapDemo.el.classList.toggle('first', first);
     if (tapDemo.el.classList.contains('big') !== !!sp.big) tapDemo.el.classList.toggle('big', !!sp.big);   // サイクル209：最初の 手本の 大きい 形
@@ -11347,6 +11416,13 @@ function tapWalkTilt() {
   tapWalkStop();
   return 1;
 }
+// 進む方向と逆に傾けた分だけ減速。横に曲がるときや、手ぶれでは効かせない。
+function tiltBrake(vx, vy, x, y) {
+  const speed = Math.hypot(vx, vy);
+  if (speed < 0.5) return 0;
+  const against = -(vx * x + vy * y) / speed;
+  return 3.2 * Math.max(0, Math.min(1, (against - 0.3) / 0.7));
+}
 function rollStep(dt) {
   mzDentStep(dt);
   const t = targetTile();
@@ -11373,6 +11449,11 @@ function rollStep(dt) {
   if (idl) { fx += idl.fx; fy += idl.fy; }
   const hr = typeof holdRollForce === 'function' ? holdRollForce() : null;   // 押して いる 間 ころがる（下の holdRoll。傾き・矢印キーと 同じ 力の 入り方）
   if (hr && (hr.x || hr.y)) { fx += hr.x * acc; fy += hr.y * acc; G.notePlayInput(); idleTouch(); }
+  if (tk && (ax || ay) && !hr && !rk.left && !rk.right && !rk.up && !rk.down && mazeOn()) {
+    const brake = tiltBrake(rp.vx, rp.vy, ax, ay);
+    fx -= rp.vx * brake;
+    fy -= rp.vy * brake;
+  }
   const fp = Math.hypot(fx, fy);
   let sp = Math.hypot(rp.vx, rp.vy);
   if (sp < (window.nishioRollSync && window.nishioRollSync.STOP_V || 0.05)) {   // 止まっている：押す力が ころがり抵抗より弱ければ 動かない（ゆるい坂では 止まっていられる）
@@ -11842,8 +11923,14 @@ function fieldHit(x, y, spots = G.spots) {   // spots：調べる 名所（手�
     const half = bigSpotSize(s, spriteOf(s), T, null) / 2 + 4 * dpr, d = Math.hypot(x - sx, y - sy);   // 描いた大きさの半分
     if (Math.abs(x - sx) <= half && Math.abs(y - sy) <= half && d < best) { hit = s; best = d; }
   }
-  // 迷路の金の点と名所が重なっても、そのまま進む。説明は本のボタンやせかいちずで読む。
-  if (hit && mazeOn()) return null;
+  // 旗・パズルへの道は歩く。道を外れた名所の絵だけ、手本の横からでも説明を読める。
+  if (hit && mazeOn()) {
+    if (!hit.featured) return null;
+    const mx = Math.floor((c.x + (x - cv.width / 2) / T) / MZ_K);
+    const my = Math.floor((c.y + (y - fieldCy) / T) / MZ_K);
+    const onPath = path => Array.isArray(path) && path.some(([a, b]) => a === mx && b === my);
+    if (onPath(mzRt.path) || onPath(window.nsgMazePuzzle?.guide(true))) return null;
+  }
   if (hit) return { spot: hit };
   let bp = null;
   for (let i = poiHits.length - 1; i >= 0 && !bp; i--) {   // 街の主な建物の特大の絵（6マス）は、絵のある所をタップしたかで
@@ -12247,9 +12334,20 @@ function tapWalk(gx, gy) {
   tapWalkStop();
   if (driving) { G.toast('🚗 車は スティックで うごかします'); return false; }
   const t = targetTile(), sx = Math.floor(t.x), sy = Math.floor(t.y);
-  if (sx === gx && sy === gy) { if (typeof demoMissTap === 'function') demoMissTap(); return false; }   // サイクル214：自分の マス（typeof：tapWalk だけを 取りだす テストでも 止まらない）
+  // 宝箱は門の側から入る。箱のマスのほうが近い道でも、箱の上で立ち往生しない。
+  const puzzle = typeof window !== 'undefined' && mazeOn() && window.nsgMazePuzzle?.state?.();
+  const gate = puzzle && !puzzle.hidden && puzzle.gate && puzzle.target &&
+    gx === puzzle.target[0] * MZ_K + 1 && gy === puzzle.target[1] * MZ_K + 1 ? puzzle.gate : null;
+  if (!gate && sx === gx && sy === gy) { if (typeof demoMissTap === 'function') demoMissTap(); return false; }   // サイクル214：自分の マス（typeof：tapWalk だけを 取りだす テストでも 止まらない）
   const avoid = new Set((G.npcs || []).map(n => { const q = npcTile(n); return q.x + ',' + q.y; }));   // 人のマスは通らない（ぶつかると話しかけてしまう）
-  const path = planPath(sx, sy, gx, gy, mazeOn() ? (mzType(Math.floor(gx / MZ_K), Math.floor(gy / MZ_K)) === 1 ? 0 : 2) : BLOCK.has(codeAt(gx, gy)) ? 1 : 0, avoid);   // 建物や水（めいろでは 壁の かたまり）をタップしたら、そのそばまで
+  let path;
+  if (gate) {
+    const ax = gate[0] * MZ_K + 1, ay = gate[1] * MZ_K + 1;
+    path = planPath(sx, sy, ax, ay, 0, avoid);
+    // 行けないときの探索結果は途中まで。離れたマスをつながず、通れるところまで歩く。
+    const end = path[path.length - 1] || [sx, sy];
+    if (end[0] === ax && end[1] === ay) path.push(...planPath(ax, ay, gx, gy, 0, avoid));
+  } else path = planPath(sx, sy, gx, gy, mazeOn() ? (mzType(Math.floor(gx / MZ_K), Math.floor(gy / MZ_K)) === 1 ? 0 : 2) : BLOCK.has(codeAt(gx, gy)) ? 1 : 0, avoid);   // 建物や水（めいろでは 壁の かたまり）をタップしたら、そのそばまで
   if (!path.length) { if (navigator.vibrate) navigator.vibrate(20); if (typeof demoMissTap === 'function') demoMissTap(); return false; }   // サイクル214：道の ない 所
   tapS.path = path; tapS.goal = path[path.length - 1]; tapS.due = performance.now();
   if (Math.hypot(tiltG.x, tiltG.y) < TAP_TILT_OVER) {
@@ -12365,7 +12463,7 @@ window.nishioPixel = { soundContext, get houseCut() { return houseCut; }, giantW
 window.nishioPixel.routeOf = () => (mazeOn() && mzRt.path ? mzRt.gid || '' : '');   // サイクル236b：めいろの 道すじ（route）が どの 行き先の ものか（game.js の 帯の 灯り）
 window.nishioPixel.goalArrowAngle = () => (mzMap.arrow && mzMap.pin ? mzMap.pin[3] : null);   // 確かめ用：縁の 矢印の 向き（ラジアン。右が 0・下が π/2。出て いなければ null）
 window.nishioPixel.rollDyn = () => ({ cfg: { ...ROLL_DYN }, calm: !!calmMotion, kb: roll.kb || 0, kbA: roll.kbA || 0, kotoN: roll.kotoN || 0, st: roll.dynSt || 0, sq: roll.sq, dust: roll.dust.length, lift: (t, amp) => rollKotoLift(t, amp) });   // テスト用：ダイナミックな 転がりの いまの 値
-window.nishioPixel.riceTapUp = () => roll.tapUp || 0;   // サイクル231b：テスト用（タップの のびで お米の 上が 上がった 量・canvas の 点）
+window.nishioPixel.riceTapUp = () => (roll.tapUp || 0) + (roll.poseUp || 0);   // サイクル231b：テスト用（タップの のびで お米の 上が 上がった 量・canvas の 点）。まちの 版の しぐさ で 頭が 上がった 量（roll.poseUp）も 足す（かぶりもの が 頭に ついて 来る。西尾では 0）
 { const rollGet = Object.getOwnPropertyDescriptor(window.nishioPixel, 'roll').get; Object.defineProperty(window.nishioPixel, 'roll', { configurable: true, enumerable: true, get() { const r = rollGet(), ra = rp.x === null ? '' : rollAreaAt(rp.x, rp.y), RSg = window.nishioRollSync; return { ...r, area: ra, feel: RSg && RSg.groundFeel ? RSg.groundFeel(ra) : { crr: 1, lin: 1 }, fps: fpsMeter.fps, shadow: RSg && RSg.shadowStretch ? RSg.shadowStretch(r.v) : 1 }; } }); }   // テスト用：いまの 地区と 地面の感じ（係数）を roll に足す
 // まちの 版（岡崎・安城・碧南）の 道案内（nishio-go/city-guide.js）に わたす もの。西尾では 作らない・描かない
 // ・cityRoute：いまの 行き先への めいろの 道すじ（マスの まん中の 緯度・経度。お米の いる マス から ゴールに 近い マス まで）。「道のり あと ◯m」と 寄り道 さがしに 使う

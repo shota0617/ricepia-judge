@@ -1,4 +1,5 @@
 """第3弾サイクル40：集めたどうぐが かおりちゃんの頭上に見える（Orna 装備コレクション）。"""
+from maze_frame import cycle_files, assert_inactive
 import re
 import subprocess
 import unittest
@@ -51,10 +52,7 @@ class Carry(unittest.TestCase):
             self.assertIn(r"fillText(?!\(QUEST_TOOLS\[i\]\.emoji, X, Y\))", s)
 
     def test_order(self):
-        line = next(l for l in PIXEL.splitlines() if "if (mazeOn()) {" in l and "drawMzFogVeil(" in l)
-        self.assertLess(line.index("drawMzFogVeil("), line.index("drawMzQuestCarry("))
-        self.assertIn("drawMzBrigadeMates(ox, oy, T, now); drawMzQuestCarry(ox, oy, T, now); drawMzPurifyPetals(ox, oy, T, now); drawMzRescueMate(", line)
-        self.assertEqual(PIXEL.count("drawMzQuestCarry(ox, oy, T, now);"), 1)
+        assert_inactive(self, PIXEL, 'drawMzQuestCarry', 'drawMzBrigadeMates', 'drawMzPurifyPetals', 'drawMzRescueMate')
 
     def test_pure(self):
         t = re.sub(r"//.*", "", body("drawMzQuestCarry"))
@@ -63,7 +61,7 @@ class Carry(unittest.TestCase):
 
 class Scope(unittest.TestCase):
     def test_files_and_words(self):
-        out = subprocess.run(["git", "diff", "--name-only", "origin/main"], cwd=ROOT, check=True, capture_output=True, text=True).stdout.split()
+        out = cycle_files(__file__)
         for f in out:
             self.assertRegex(f, r"^(nishio-go/pixel\.js|nishio-go/style\.css|nishio-go\.html|nishio-go/game\.js|nishio-go/postcard\.js|nishio-go/photoquiz\.js|nishio-go/daystamp\.js|nishio-go/picross\.js|nishio-go/shopmap\.js|nishio-go/bingo\.js|nishio-go/memory\.js|nishio-go/slidepuzzle\.js|nishio-go/janken\.js|nishio-go/rollsync\.js|nishio-go/landscape\.js|nishio-go/biglandmark\.js|nishio-go/rolltrail\.js|nishio-go/meiro\.js|nishio-go/share\.js|nishio-go/shomai\.js|nishio-go/art/shomai-cute\.png|nishio-go/art/rice-dot\.png|nishio-go/art/poi\.png|nishio-go/art/giant/[a-z-]+\.png|nishio-go/art/spots\.png|nishio-go/art/people\.png|nishio-go/art/cat-[a-z]+\.png|nishio-go/dankyu\.js|nishio-go/harvest\.js|nishio-go/hiryoyama\.js|nishio-go/idlecard\.js|nishio-go/kometalk\.js|tests/test_(maze_(loop3_\d+|loop4_\d+|fog|coverage)|nishio_cycle\d+|furusato|monosashi|nedoko|okaeri|reward_tip|shirushi|yume)\.py)$")
         d = subprocess.run(["git", "diff", "origin/main", "--", "nishio-go/pixel.js"], cwd=ROOT, check=True, capture_output=True, text=True).stdout

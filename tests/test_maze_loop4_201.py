@@ -1,4 +1,5 @@
 """第4弾サイクル201：米の流れの下地も、特大絵のにじみと同じ固定の揺らぎで手描き水彩らしくする。"""
+from maze_frame import cycle_files
 import json
 import subprocess
 import unittest
@@ -85,8 +86,7 @@ console.log(JSON.stringify({ same: a === b, q: calls.filter(c => c[0] === 'quadr
             self.assertNotIn(bad, body)
 
     def test_only_expected_files_changed(self):
-        out = subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True).stdout
-        files = {l[3:] for l in out.splitlines()}
+        files = set(cycle_files(__file__))
         self.assertLessEqual(files, {"nishio-go/pixel.js", "tests/test_maze_loop4_201.py"})
 
 

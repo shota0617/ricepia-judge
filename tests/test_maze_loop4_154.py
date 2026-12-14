@@ -56,7 +56,7 @@ class TestWiring(unittest.TestCase):
         calls = [m.start() for m in re.finditer(r"drawRollPath\(ox, oy, T, now\);", PIX)]
         self.assertEqual(len(calls), 2)
         for c in calls:
-            self.assertRegex(PIX[c:], r"^drawRollPath\(ox, oy, T, now\);(?: if \(!mazeOn\(\)\))? drawRollBloom\(ox, oy, T, now\);")
+            self.assertRegex(PIX[c:], r"^drawRollPath\(ox, oy, T, now\);(?: if \(!mazeOn\(\)\))?\s+drawRollBloom\(ox, oy, T, now\);")
 
     def test_api(self):
         self.assertIn("bloom: () => rollBloom.list.map(", PIX)

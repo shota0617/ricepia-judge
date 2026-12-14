@@ -208,3 +208,27 @@ const q = M.planSteps(p.nextAt, 3, len);
 console.log(JSON.stringify({ first: q.at[0], n: q.at.length, max: Math.ceil(M.AHEAD / len) + 1, bad: M.planSteps(0, 0, 0).at.length }));
 """)
     assert abs(out["first"] - 3.05) < 1e-9 and out["n"] <= out["max"] and out["bad"] == 0
+
+
+def test_town_pages_load_distinct_looping_music():
+    towns = ("takahama", "kota", "gamagori")
+    for town in towns:
+        page = (ROOT / f"{town}-go.html").read_text(encoding="utf-8")
+        scripts = re.findall(r'<script defer src="([^"]+)"', page)
+        assert scripts.index(f"{town}-go/edition.js") < scripts.index(f"{town}-go/matsuri.js")
+        assert scripts.index(f"{town}-go/matsuri.js") < scripts.index("nishio-go/edition-matsuri.js")
+        assert scripts.count("nishio-go/edition-matsuri.js") == 1
+
+    tracks = node("""
+const tracks = ['takahama', 'kota', 'gamagori'].map(id => {
+  const { data, M } = load(id);
+  const loop = Array.from({ length: M.STEPS }, (_, i) => M.stepEvents(data.tune, i));
+  const repeat = loop.every((events, i) =>
+    JSON.stringify(events) === JSON.stringify(M.stepEvents(data.tune, i + M.STEPS)));
+  return { id: data.id, valid: M.validTune(data.tune), lead: data.tune.lead, repeat };
+});
+process.stdout.write(JSON.stringify(tracks));
+""")
+    assert [track["id"] for track in tracks] == list(towns)
+    assert all(track["valid"] and track["repeat"] and any(track["lead"]) for track in tracks)
+    assert len({tuple(track["lead"]) for track in tracks}) == len(towns)

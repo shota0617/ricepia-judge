@@ -361,6 +361,11 @@
     // 前に 🔇 に した 人：名所の 読みこみ（下の fetch）を 待たずに、効果音も 切って おく（読みこみが おそい・来ない ときも）
     try { state.on = window.localStorage.getItem(config.id + '-go:bgm') !== '0'; } catch (error) { state.on = true; }
     syncSfx(config.id);
+    // 曲だけの版は、名所の通信を待たずに最初のタップを受け付ける。
+    if (!config.list?.length) {
+      startSound(config, []);
+      return;
+    }
     let spots = [];
     try {
       const response = await fetch(config.id + '-go/spots.json');

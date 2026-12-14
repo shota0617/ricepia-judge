@@ -1,0 +1,91 @@
+"""7市町共通のころがり。平地での切り返しと旅コインのはずみ。"""
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def run_js(code):
+    subprocess.run(['node', '-e', """
+const assert = require('node:assert/strict');
+const src = require('node:fs').readFileSync('nishio-go/pixel.js','utf8');
+""" + code], cwd=ROOT, check=True)
+
+
+def test_reverse_tilt_stops_sooner_without_assisting_other_inputs():
+    run_js(r"""
+// rollStep のうち、壁に当たる前までを同じ平地・同じ初速で比較する。
+const begin = src.indexOf('function rollStep(dt)');
+const end = src.indexOf('  const mz = mazeOn(), rb =',begin);
+assert.ok(begin>0 && end>begin);
+const window = {}, document = {body:{classList:{contains:()=>false}}};
+const rp={}, tiltG={}, rk={right:0,left:0,up:0,down:0}, KP={}, mzSoft={on:false};
+const G={notePlayInput(){}}, WX_ROLL={}, ROLL_CRR=.9, ROLL_ACC=7, ROLL_MAX=4.2, ROLL_LIN=.28, ROLL_AIR=.12;
+const mazeOn=()=>true, sightBusy=()=>false, mapCovered=()=>false, npcSend=false;
+const targetTile=()=>rp, idleTouch=()=>{}, mzDentStep=()=>{}, wxKind=()=>'';
+const groundAt=()=>({crr:1,drag:1}), slopeAt=()=>({x:0,y:0}), idleRollForce=()=>null;
+let walking=false, hold=null;
+const tapWalkTilt=()=>walking?0:1, holdRollForce=()=>hold;
+const brake=src.indexOf('function tiltBrake(');
+const step=eval((brake<0?'':src.slice(brake,begin)) + src.slice(begin,end)+'}\nrollStep');
+function distance(x,y,key,dt=1/120) {
+  Object.assign(rp,{x:0,y:0,vx:4,vy:0});
+  Object.assign(tiltG,{x,y});
+  rk.left=Math.max(0,key); rk.right=Math.max(0,-key);
+  let d=0;
+  for(let i=0;i<1/dt && rp.vx>0;i++){step(dt);d+=Math.max(0,rp.vx)*dt}
+  return d;
+}
+const manual=distance(0,0,1), reverse=distance(-1,0,0);
+assert.ok(reverse>0 && reverse<manual*.8,JSON.stringify({manual,reverse}));
+assert.ok(Math.abs(distance(-1,0,0,1/240)-reverse)<.02);
+assert.equal(distance(-1,0,1),manual);
+hold={x:-1,y:0};
+assert.equal(distance(0,0,0),manual);
+hold=null; walking=true;
+assert.equal(distance(-.5,0,0),distance(0,0,0));
+walking=false;
+assert.equal(distance(1,0,0),distance(0,0,-1));
+assert.equal(distance(0,1,0),distance(0,-1,0));
+""")
+
+
+def test_road_coin_hop_respects_motion_and_existing_flight():
+    run_js(r"""
+const roll = {h:0, hv:0, happyT:0}, mzFx = [], KP = {};
+let calmMotion = false, sounds = 0;
+function dotSound(){sounds++}
+const hop = eval('(' + src.slice(src.indexOf('function tripCoinHop('),src.indexOf('function riceFeel(')) + ')');
+hop(1,100);
+const low = roll.hv;
+assert.ok(low>0 && roll.h>0);
+assert.equal(mzFx.length,0);
+roll.h = .1; roll.hv = .9;
+hop(2,300);
+// 走行中の小さな跳ねと重なっても、地上からと同じ頂点を目指す。
+assert.ok(roll.hv>.9 && roll.hv<low);
+assert.ok(Math.abs(roll.hv**2+44*roll.h-low**2)<1e-6);
+assert.equal(roll.h,.1);
+roll.h = .5; roll.hv = -1;
+hop(3,400);
+assert.equal(roll.hv,-1);
+assert.equal(roll.h,.5);
+mzFx.length = 0;
+roll.h = 0;
+hop(3,500);
+const high = roll.hv;
+assert.ok(high>low && high<4);
+assert.equal(mzFx.length,4);
+KP.grav = .45;
+roll.h = roll.hv = 0;
+hop(4,700);
+assert.ok(Math.abs(roll.hv**2/KP.grav-low**2)<1e-6);
+calmMotion = true;
+roll.h = roll.hv = roll.happyT = 0;
+hop(6,900);
+assert.equal(roll.h,0);
+assert.equal(roll.hv,0);
+assert.ok(roll.happyT>0);
+assert.equal(mzFx.length,4);
+assert.equal(sounds,6);
+""")

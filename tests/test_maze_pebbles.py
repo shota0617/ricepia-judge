@@ -72,8 +72,14 @@ class Cycle16PebbleTests(unittest.TestCase):
         self.assertEqual(r, [False, False])
 
     def test_wired_only_in_maze(self):
-        self.assertRegex(self.src, r"if \(mazeOn\(\)\) \{ drawMzFogTint\([^)]*\); drawMzPebs\(")   # サイクル5：色づけは米粒ドットの下（もやは最後）
-        self.assertIn("if (mazeOn()) { mzSpotUpdate(now);", self.src)
+        # 迷路の中で、踏破の色 → まちの足あと → 米粒の順に描く。
+        self.assertRegex(self.src, (
+            r"if \(mazeOn\(\)\) \{\s+drawMzFogTint\([^)]*\);\s+"
+            r"if \(!rec && typeof window !== 'undefined' && window\.nsgCityTrail && "
+            r"typeof cityEd === 'function' && cityEd\(\)\) window\.nsgCityTrail\.frame\([^;]+\);"
+            r"[ \t]*(?://[^\n]*)?\s+drawMzPebs\("
+        ))
+        self.assertRegex(self.src, r"if \(mazeOn\(\)\) \{\s+mzSpotUpdate\(now\);")
         self.assertRegex(self.src, r"mzDotTick\(\); mzPebTick\(\);")
         # 金の米つぶの配置・回収は変えない
         self.assertIn("function mzGrainSet(a)", self.src)

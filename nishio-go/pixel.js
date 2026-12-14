@@ -5884,6 +5884,7 @@ function frame(now) {
   if (!mazeOn()) drawRollPath(ox, oy, T, now); if (!mazeOn()) drawRollBloom(ox, oy, T, now); if (!mazeOn()) drawRollLine(ox, oy, T, now);   // コロコロの跡（迷路のときは迷路ブロックの中で壁の後・小物ともやの前に描く。スポット・主人公より下）
   updateTraffic(dt, now, tx0, ty0, tx1, ty1);   // 町を走る電車・車・船
   drawTraffic(ox, oy, T, w, h);
+  if (!rec && typeof window !== 'undefined' && window.nsgCityLife && typeof window.nsgCityLife.frame === 'function' && typeof cityEd === 'function' && cityEd()) window.nsgCityLife.frame(ctx, ox, oy, T, w, vh, dpr, now, calmMotion, fpsMeter.slow, rp.x, rp.y);   // まちの 版（岡崎・安城・碧南）：みちびきの 鳥（nishio-go/city-life.js。絵 だけ。読みこんで いない 版・西尾では 何も しない）
 
   // 主要な建物（同じ場所にスポットがあるときはスポットを優先）
   const spots = G.spots;
@@ -5919,6 +5920,7 @@ function frame(now) {
     const sx = ox + p.x * T - size / 2, sy = oy + p.y * T - size * (giant ? 0.72 : 0.5);   // 特大の絵は、地面が名所の場所にくるように上へずらす
     const cool = G.cooldownLeft(s) > 0;
     if (me && !cool) { const d = G.dist(me, s); if (d < nearestD) { nearest = s; nearestD = d; } }
+    if (!rec && typeof window !== 'undefined' && window.nsgCityLife && typeof window.nsgCityLife.spot === 'function' && typeof cityEd === 'function' && cityEd()) window.nsgCityLife.spot(ctx, s.id, sx, sy, size, T, dpr, giant ? 1 : 0, w, h);   // まちの 版：名所の よこの 小さな どうぶつ（nishio-go/city-life.js。絵 だけ。名所の 絵 より 下・西尾では 何も しない）
     if (!rec && (sx > w || sy > h || sx + size < 0 || sy + size < 0) && typeof window !== 'undefined' && window.nsgCitySpots && typeof window.nsgCitySpots.spot === 'function' && typeof cityEd === 'function' && cityEd()) window.nsgCitySpots.spot(ctx, s.id, sx, sy, size, T, dpr, giant ? 1 : 0, w, h);   // まちの 版：名所の 絵が 画面の 外でも、よこの かざりが 見えて いる 間は 描く（nishio-go/city-spots.js。西尾では 何も しない）
     if (sx > w || sy > h || sx + size < 0 || sy + size < 0) continue;
     if (s.shop) {   // 自店は 地図の目印：絵の下に 金色の 輪（ループ4サイクル111・点滅はやめて 目印だけ残す） //c17

@@ -5884,6 +5884,7 @@ function frame(now) {
   if (!mazeOn()) drawRollPath(ox, oy, T, now); if (!mazeOn()) drawRollBloom(ox, oy, T, now); if (!mazeOn()) drawRollLine(ox, oy, T, now);
   updateTraffic(dt, now, tx0, ty0, tx1, ty1);
   drawTraffic(ox, oy, T, w, h);
+  if (!rec && typeof window !== 'undefined' && window.nsgCityLife && typeof window.nsgCityLife.frame === 'function' && typeof cityEd === 'function' && cityEd()) window.nsgCityLife.frame(ctx, ox, oy, T, w, vh, dpr, now, calmMotion, fpsMeter.slow, rp.x, rp.y);
 
 
   const spots = G.spots;
@@ -5919,6 +5920,7 @@ function frame(now) {
     const sx = ox + p.x * T - size / 2, sy = oy + p.y * T - size * (giant ? 0.72 : 0.5);
     const cool = G.cooldownLeft(s) > 0;
     if (me && !cool) { const d = G.dist(me, s); if (d < nearestD) { nearest = s; nearestD = d; } }
+    if (!rec && typeof window !== 'undefined' && window.nsgCityLife && typeof window.nsgCityLife.spot === 'function' && typeof cityEd === 'function' && cityEd()) window.nsgCityLife.spot(ctx, s.id, sx, sy, size, T, dpr, giant ? 1 : 0, w, h);
     if (!rec && (sx > w || sy > h || sx + size < 0 || sy + size < 0) && typeof window !== 'undefined' && window.nsgCitySpots && typeof window.nsgCitySpots.spot === 'function' && typeof cityEd === 'function' && cityEd()) window.nsgCitySpots.spot(ctx, s.id, sx, sy, size, T, dpr, giant ? 1 : 0, w, h);
     if (sx > w || sy > h || sx + size < 0 || sy + size < 0) continue;
     if (s.shop) {

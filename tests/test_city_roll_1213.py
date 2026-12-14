@@ -324,20 +324,54 @@ out({ slow, full, drawn, drawnFull, k: b.R.state().burst.k, max: [b.R.DRAW_MAX, 
     assert r["k"] <= 6 and r["cache"] == [1, 1], "絵は 作りおき 1枚を はる だけ"
 
 
-def test_only_grains_on_screen_are_drawn_and_none_near_the_tap_demo_hand():
+def test_only_grains_on_screen_are_drawn():
     r = node("""
 const b = boot({ calm: true }); b.R.force({ start: true }); const P = line(12);
 b.frame(31.5, 31.5, 'g', P, { w: 22 * 80, h: 22 * 40 });
 const all = b.last.n.img;
-b.frame(31.5, 31.5, 'g', P, { w: 22 * 80, h: 22 * 40, demo: { x: 37.5, y: 31.5 } });
-const demo = b.last.imgs.map(q => Math.round((q[0] + 3 * 2) / 22 * 2) / 2);
 b.frame(31.5, 31.5, 'g', P, { w: 22 * 50, h: 22 * 40 });
 const narrow = b.last.n.img;
 b.frame(31.5, 31.5, 'g', P, { w: 22 * 80, h: 22 * 20 });
 const offY = b.last.n.img;
-out({ all, demoN: demo.length, demoNear: demo.filter(x => Math.abs(x - 37.5) <= 1.6).length, narrow, offY, text: b.last.n.text, bal: b.last.n.save === b.last.n.restore });
+out({ all, narrow, offY, text: b.last.n.text, bal: b.last.n.save === b.last.n.restore });
 """)
-    assert r["all"] == 20 and r["demoNear"] == 0 and r["demoN"] == 18 and 0 < r["narrow"] < 20 and r["offY"] == 0 and r["text"] == 0 and r["bal"] is True
+    assert r["all"] == 20 and 0 < r["narrow"] < 20 and r["offY"] == 0 and r["text"] == 0 and r["bal"] is True
+
+
+def test_no_grain_is_drawn_under_the_tap_demo_hand_with_the_coordinates_the_engine_passes():
+    """手本の 指先は 画面の 点（CSS px。tileClient）。エンジンの 本物の 式（tileClient・地図の ox／oy・frame へ わたす demo）で 作って わたす。"""
+    pix = PIX.read_text(encoding="utf-8")
+    tile_client = pix[pix.index("function tileClient(tx, ty) {"):pix.index("\nfunction tiltAsk(")]
+    calls = [l for l in pix.splitlines() if "window.nsgCityRoll.frame(ctx, {" in l]
+    assert len(calls) == 1, "エンジンが 部品を 呼ぶ"
+    call = calls[0]
+    demo = re.search(r"demo: (.*?) \}\);", call).group(1)
+    oxy = "const ox = Math.round(w / 2 - cam.x * T) + shk, oy = Math.round(cy - cam.y * T);"
+    assert oxy in pix
+    r = node(f"""
+const run = (dpr, cssW, cssH, top, T, aheadCells, demoOn) => {{
+  const b = boot({{ calm: true }}); b.R.force({{ start: true }}); const P = line(14);
+  const cv = {{ width: cssW * dpr, height: cssH * dpr, getBoundingClientRect: () => ({{ left: 0, top, width: cssW, height: cssH, right: cssW, bottom: top + cssH }}) }};
+  const cam = {{ x: 31.5, y: 31.5 }}, fieldCy = Math.round(cssH * dpr * 0.45), window = {{ devicePixelRatio: dpr }}, fieldT = () => T, camTile = () => cam;
+  {tile_client}
+  const w = cv.width, cy = fieldCy, shk = 0;
+  {oxy}
+  const q = tileClient((10 + aheadCells) * 3 + 1, 10 * 3 + 1);   // 手本は 道すじの aheadCells マス先の まん中（tapDemoSpot と 同じ よび方）
+  const tapDemo = {{ el: {{ hidden: !demoOn }}, sp: {{ x: q.x, y: q.y }} }};
+  const d = {demo};
+  b.frame(31.5, 31.5, 'g', P, {{ ox, oy, T, w, h: cv.height, dpr, demo: d }});
+  const k = cv.width / cssW, gw = b.R.ART[0].length * Math.max(1, Math.round(T / 12)), gh = b.R.ART.length * Math.max(1, Math.round(T / 12));
+  const pts = b.last.imgs.map(m => [(m[0] + gw / 2) / k, top + (m[1] + gh / 2) / k]);   // 描いた つぶの まん中（画面の 点）
+  const near = pts.filter(p => Math.abs(p[0] - q.x) <= b.R.DEMO_PX && Math.abs(p[1] - q.y) <= b.R.DEMO_PY).length;
+  return {{ n: pts.length, near, minPx: Math.round(Math.min(...pts.map(p => Math.hypot(p[0] - q.x, p[1] - q.y)))), hand: [Math.round(q.x), Math.round(q.y)], d: d ? Object.keys(d) : null }};
+}};
+out({{ a: run(2, 390, 600, 56, 44, 3, true), aOff: run(2, 390, 600, 56, 44, 3, false), b: run(3, 390, 700, 0, 60, 4, true), c: run(2, 844, 300, 40, 40, 3, true), px: [run(2, 390, 600, 56, 44, 3, true).n] }});
+""")
+    for k in ("a", "b", "c"):
+        assert r[k]["near"] == 0, (k, r[k])
+        assert r[k]["n"] > 0, (k, r[k])
+    assert r["aOff"]["near"] > 0 and r["aOff"]["n"] > r["a"]["n"], "手本が 出て いない ときは かくさない（同じ 所に つぶが ある）"
+    assert r["a"]["d"] == ["x", "y", "rect", "cw"] and r["aOff"]["d"] is None
 
 
 def test_hidden_page_sweeps_nothing_starts_nothing_and_clears_effects():
@@ -469,9 +503,9 @@ def test_engine_calls_the_module_only_in_city_editions_and_served_copy_matches()
     calls = [l for l in pix.splitlines() if "nsgCityRoll." in l]
     assert len(calls) == 2
     for l in calls:
-        assert l.strip().startswith("if (!rec && typeof window !== 'undefined' && window.nsgCityRoll && typeof cityEd === 'function' && cityEd()) window.nsgCityRoll."), l[:120]
+        assert l.strip().startswith("if (!rec && typeof window !== 'undefined' && window.nsgCityRoll && typeof cityRollEd === 'function' && cityRollEd()) window.nsgCityRoll."), l[:120]
     assert "nsgCityRoll.frame(ctx, {" in calls[0] and "nsgCityRoll.over(ctx, ox, oy, T, dpr, now)" in calls[1]
-    for word in ("nsgCityRoll.frame(", "nsgCityRoll.over(", "cityRollCapAt", "cityRollHop", "cityRollBounce", "cityRollPad", "cityRollShakeHold"):
+    for word in ("nsgCityRoll.frame(", "nsgCityRoll.over(", "cityRollCapAt", "cityRollHop", "cityRollBounce", "cityRollPad", "cityRollShakeHold", "cityRollLand", "cityRollTiltBack", "CITY_ROLL_EDS", "rolltest=1"):
         assert word in mn, word
     # 傾きの 許可の 所・ゆする の 見分け方は さわって いない（新しく 聞かない）
     assert pix.count("requestPermission") == (ROOT / "nishio-go/min/pixel.js").read_text(encoding="utf-8").count("requestPermission")
@@ -488,16 +522,20 @@ const cut = (a, b) => { const i = PIX.indexOf(a); if (i < 0) throw new Error('�
 const lineOf = a => cut(a, '\n');
 const has = a => PIX.includes(a);
 // tiltBrake：あとから 入った 切り返しの 式（あれば いっしょに 動かす）
-const CODE = [lineOf('let mzHitStop = 0;'), lineOf('const MZ_HIT_STOP = 5'), lineOf('const ROLL_ACC = 7'), lineOf('const ROLL_CRR = 0.9'), lineOf('const MZ_TUBE = 0.45'), lineOf('const MZ_SOFT_K = 300'), lineOf('const MZ_SPRING_MS'),
+const CODE = [lineOf('const CITY_EDS = new Set('), lineOf('function cityEd() {'), lineOf('let mzHitStop = 0;'), lineOf('const MZ_HIT_STOP = 5'), lineOf('const ROLL_ACC = 7'), lineOf('const ROLL_CRR = 0.9'), lineOf('const MZ_TUBE = 0.45'), lineOf('const MZ_SOFT_K = 300'), lineOf('const MZ_SPRING_MS'),
   lineOf('const MZ_PAD_N = 5'), lineOf('const mzPad = {'),
   has('const CITY_ROLL =') ? cut('const CITY_ROLL =', 'function tiltCurve(') : '',
   cut('function ricePlayHop() {', '\nfunction riceTouchNear'),
   has('function tiltBrake(') ? cut('function tiltBrake(', 'function rollStep(dt) {') : '',
-  cut('function mzPadTick(ax, ay) {', '\nfunction drawMzPads'), cut('function rollStep(dt) {', '\nlet hedgeScrapeT'),
-  'return { rollStep, mzPadTick, ricePlayHop, mzPad, get mzHitStop() { return mzHitStop; }, ROLL_MAX, MZ_PAD_V, MZ_HIT_STOP, MZ_TUBE, MZ_SOFT_MAX, MZ_K: 3, CITY: typeof CITY_ROLL === "object" ? CITY_ROLL : null, cityRoll: typeof cityRoll === "object" ? cityRoll : null, capAt: typeof cityRollCapAt === "function" ? cityRollCapAt : null, hold: typeof cityRollShakeHold === "function" ? cityRollShakeHold : null };'].join('\n');
+  cut('function mzPadTick(ax, ay) {', '\nfunction drawMzPads'), cut('function drawMzPads(', '\n}\n') + '\n}', cut('function rollStep(dt) {', '\nlet hedgeScrapeT'),
+  // 直す 前の エンジン（まちの 版の 名前が 無い）でも 止まらずに、動きの 確かめで 落ちる ように：無い 名前は「これまで の 動き」と 同じ 値に する
+  'return { rollStep, mzPadTick, ricePlayHop, drawMzPads, cityEd, mzPad, get mzHitStop() { return mzHitStop; }, ROLL_MAX, MZ_PAD_V, MZ_HIT_STOP, MZ_TUBE, MZ_SOFT_MAX, MZ_K: 3, CITY: typeof CITY_ROLL === "object" ? CITY_ROLL : {}, cityRoll: typeof cityRoll === "object" ? cityRoll : { padAt: -1e9, padV: 0, hitAt: -1e9, hopAt: -1e9, tilt: [], hops: 0, pads: 0, hits: 0, cuts: 0 }, capAt: typeof cityRollCapAt === "function" ? cityRollCapAt : (t, st, C, max) => max, hold: typeof cityRollShakeHold === "function" ? cityRollShakeHold : () => false, land: typeof cityRollLand === "function" ? cityRollLand : v => v, note: typeof cityRollTiltNote === "function" ? cityRollTiltNote : () => {}, back: typeof cityRollTiltBack === "function" ? cityRollTiltBack : () => {}, test: () => window.nsgCityRollTest };'].join('\n');
+const MISSING = ['CITY_ROLL', 'cityRoll', 'CITY_ROLL_EDS', 'cityRollEd', 'cityRollOn', 'cityRollCapAt', 'cityRollCap', 'cityRollPad', 'cityRollBounce', 'cityRollHop', 'cityRollHopV', 'cityRollLand', 'cityRollShakeHold', 'cityRollTiltNote', 'cityRollTiltBack'];
 // まっすぐな 通路の まね：道すじは y＝1.5 の 線（x＝0 〜 END）。END の 先は 行き止まり。パネルは PAD の マス（右向き）
+// opt.ed：版の 名前（NSG_EDITION.id。null＝西尾の 地図だけ）。opt.city === false は 西尾（'shop'）。cityEd は エンジンの 本物（CITY_EDS：町の 版も 入る）
 function world(opt) {
   opt = opt || {};
+  const ed = opt.ed !== undefined ? opt.ed : opt.city === false ? 'shop' : 'okazaki';
   const END = opt.end === undefined ? 60 : opt.end, clk = { t: 5000 }, sandbox = vm.createContext({ console, Math, Number, Object, Array, JSON, Set, Map, Infinity, NaN, isFinite });
   vm.runInContext(fs.readFileSync('nishio-go/rollsync.js', 'utf8'), Object.assign(sandbox, { window: sandbox, self: sandbox, globalThis: sandbox }));
   const RS = sandbox.nishioRollSync;
@@ -506,16 +544,18 @@ function world(opt) {
     roll: { h: 0, hv: 0, dust: [], happyT: 0, sq: 0, shake: 0, kind: 'roll' }, tiltG: { x: 0, y: 0, t: 0 }, rk: { up: 0, down: 0, left: 0, right: 0 }, tapS: { goal: null }, riceTouch: { shakeAt: -Infinity },
     mzSoft: { on: false, x: 0, y: 0, ux: 0, uy: 0, pen: 0, vin: 0, dv: 0, boings: 0 }, mzSpring: { until: 0, boosts: 0 }, mzRt: { run: { dots: 0, pads: 0, combo: 0 } }, combo: { n: 0, quietT: 0 }, riceBub: { at: -1e9 }, npcBump: { id: '', met: new Set() },
     MZ_K: 3, KP: {}, G: { demo: true, notePlayInput() {}, moveTo(a, b) { w.sent.push([a, b]); } }, WX_ROLL: {}, C: { A: 1, L: 2 }, MZ_DIRS: [[1, 0], [-1, 0], [0, 1], [0, -1]], MZ_BITS: { ike: ['1', '2'] }, TILE_M: 8, facing: 'right', dirty: false, hedgeScrapeT: 0, npcSend: null, rollOn: true,
-    calmMotion: !!opt.calm, city: opt.city !== false,
-    cityEd: () => w.city, mazeOn: () => true, performance: { now: () => clk.t }, navigator: {},
-    window: { nishioRollSync: RS, matchMedia: () => ({ matches: false }) }, document: { hidden: false, body: { classList: { contains: () => false } }, addEventListener(k, f) { w.keys[k] = f; } },
-    localStorage: { getItem: () => '1', setItem() {} },
+    calmMotion: !!opt.calm,
+    mazeOn: () => true, performance: { now: () => clk.t }, navigator: {},
+    window: Object.assign({ nishioRollSync: RS, matchMedia: () => ({ matches: false }) }, ed ? { NSG_EDITION: { id: ed } } : {}, opt.win || {}), document: { hidden: false, body: { classList: { contains: () => false } }, addEventListener(k, f) { w.keys[k] = f; } },
+    localStorage: { getItem: () => (opt.fresh ? null : '1'), setItem() {} },
+    fills: [], ctx: { set fillStyle(v) { w.fills.push(v); }, get fillStyle() { return w.fills[w.fills.length - 1]; }, fillRect() {} }, MZ_R: 32, MZ_PAD_D: [[1, 0], [0, 1], [-1, 0], [0, -1]], mzArea: () => ({ x0: 0, y0: 0 }), mzPadSet: () => [[0, 0]], mzOn: (x, y) => [x, y],
     targetTile: () => ({ x: w.rp.sent.x, y: w.rp.sent.y }), tapWalkTilt: () => 1, toLatLng: (x, y) => ({ lat: y, lng: x }),
     slopeAt: () => ({ x: 0, y: 0 }), groundAt: () => ({ crr: 1, drag: 1 }), heightAt: () => null, wxKind: () => 'fine', rollAreaAt: () => '', codeAt: () => 0,
     mzNear: (x, y) => { const qx = Math.max(-200, Math.min(END, x)); return { d: Math.hypot(x - qx, y - 1.5), x: qx, y: 1.5 }; },
     mzPadAt: (cx, cy) => (opt.pad !== undefined && cx === opt.pad && cy === 0 ? 0 : -1),
     bumpFx: (v, h) => { w.hits.push(+v.toFixed(3)); }, riceSay: t => { w.says.push(t); }, floatText: t => { w.floats.push(t); }, boingSound: () => { w.boings++; },
     ricePlayReady: () => true };
+  for (const k of MISSING) if (!(k in w)) w[k] = undefined;
   const noop = () => undefined;
   for (const k of ['mzDentStep', 'sightBusy', 'mapCovered', 'npcSendOff', 'idleTouch', 'idleRollForce', 'holdRollForce', 'mzOpen', 'mzStyle', 'padSound', 'comboStep', 'comboEnd', 'mzSpringChain', 'mzNpcNear', 'npcMetSync', 'npcAt', 'sightCheck', 'critterStep', 'clackSound', 'kotoSound', 'walkGlideJump', 'hedgeSound', 'npcGreet']) if (!(k in w)) w[k] = noop;
   const known = new Set(Object.keys(w).concat(['undefined']));
@@ -649,20 +689,19 @@ const still = (() => { const w = world(); w.step(0.2); w.E.ricePlayHop(); const 
 const wall = (() => { const w = world({ end: 4 }); w.rp.x = 4.3; w.rp.sent = { x: 4.3, y: 1.5 }; w.tiltG.x = 1; w.step(0.5); let mx = 0; for (let i = 0; i < 6; i++) { w.E.ricePlayHop(); w.step(0.6, () => { mx = Math.max(mx, w.rp.x); }); } return +(mx - 4).toFixed(3); })();
 const wallHits = (() => { const w = world({ end: 8 }); w.tiltG.x = 1; w.step(1.4); for (let i = 0; i < 4; i++) { w.E.ricePlayHop(); w.step(0.7); } return w.E.cityRoll.hits; })();
 const W = world();
-out({ wallHits, hitStop: W.E.MZ_HIT_STOP, city: hop({}), walk: hop({}, w => { w.tapS.goal = [1, 1]; }), nishio: hop({ city: false }), calm: hop({ calm: true }), grav: hop({}, w => { w.KP.grav = 1.5; }), twice, still, wall, lim: W.E.MZ_TUBE + W.E.MZ_SOFT_MAX, C: W.E.CITY });
+out({ wallHits, hitStop: W.E.MZ_HIT_STOP, city: hop({}), walk: hop({}, w => { w.tapS.goal = [1, 1]; }), nishio: hop({ city: false }), calm: hop({ calm: true }), twice, still, wall, lim: W.E.MZ_TUBE + W.E.MZ_SOFT_MAX, C: W.E.CITY });
 """)
     c = r["city"]
     assert c["hv"] == 4.4 and 0.36 <= c["air"] <= 0.44 and 0.3 <= c["top"] <= 0.6, "0.4秒 ほど うかぶ"
     assert 0 < c["dv"] <= 1.2 + 1e-9 and c["jump"] == 0 and c["y"] == 1.5 and c["maxV"] < r["hitStop"], "進む 向きへ 少し 押す だけ（その場で とびこえない・ジャンプ だけ では 強い 当たり の 速さ に ならない）"
     assert r["wallHits"] == 0, "いちばん 速い 速さ から とんで 壁に 当たっても 強い 当たり（止まる・大きな はね返り）に ならない"
-    assert r["grav"]["air"] == c["air"], "転がり方（重さ）が ちがっても うかぶ 長さは 同じ"
     assert r["walk"]["dv"] == 0 and r["walk"]["hv"] == 4.4, "タップで 歩いて いる 間は 押さない"
     for k in ("nishio", "calm"):
         assert r[k]["dv"] == 0 and r[k]["hops"] == 0 and r[k]["happy"] >= 1.2 and r[k]["maxV"] <= 4.2, k
     assert r["nishio"]["hv"] == 1.8 and r["nishio"]["air"] < 0.2, "西尾は 今まで どおり の ちょこん（見た目 だけ）"
     assert r["calm"]["hv"] == 0 and r["calm"]["air"] == 0, "動きを へらす 設定：今まで どおり とばない"
     assert r["twice"] == {"same": True, "hops": 1}, "空中で もう 1回 は とばない"
-    assert r["still"]["v"][0] == 1.2 and r["still"]["v"][1] == 0 and 0 < r["still"]["moved"] < 1.5
+    assert r["still"]["v"] == [0, 0] and r["still"]["moved"] == 0, "止まって とんだ ときは 押さない（その場で とぶ）"
     assert r["wall"] <= r["lim"] + 1e-6, "行き止まりで 何回 とんでも 壁は こえない"
 
 
@@ -670,10 +709,12 @@ def test_space_key_hops_only_in_city_editions_and_not_on_buttons():
     r = engine("""
 const press = (o, ev) => { const w = world(o); const f = w.keys.keydown; let prevented = 0; if (!f) return { has: false };
   f(Object.assign({ code: 'Space', repeat: false, target: { closest: () => null }, preventDefault() { prevented++; } }, ev || {})); return { has: true, hv: +w.roll.hv.toFixed(2), prevented }; };
-out({ city: press({}), nishio: press({ city: false }), calm: press({ calm: true }), rep: press({}, { repeat: true }), btn: press({}, { target: { closest: s => (/button/.test(s) ? {} : null) } }), other: press({}, { code: 'KeyA' }), ctrl: press({}, { ctrlKey: true }) });
+out({ city: press({}), anjo: press({ ed: 'anjo' }), hekinan: press({ ed: 'hekinan' }), nishio: press({ city: false }), map: press({ ed: null }), gamagori: press({ ed: 'gamagori' }), takahama: press({ ed: 'takahama' }), kota: press({ ed: 'kota' }),
+  calm: press({ calm: true }), rep: press({}, { repeat: true }), btn: press({}, { target: { closest: s => (/button/.test(s) ? {} : null) } }), other: press({}, { code: 'KeyA' }), ctrl: press({}, { ctrlKey: true }) });
 """)
-    assert r["city"] == {"has": True, "hv": 4.4, "prevented": 1}
-    for k in ("nishio", "calm", "rep", "btn", "other", "ctrl"):
+    for k in ("city", "anjo", "hekinan"):
+        assert r[k] == {"has": True, "hv": 4.4, "prevented": 1}, k
+    for k in ("nishio", "map", "gamagori", "takahama", "kota", "calm", "rep", "btn", "other", "ctrl"):
         assert r[k] == {"has": True, "hv": 0, "prevented": 0}, k
 
 
@@ -686,7 +727,125 @@ out({ city: [0, 100, 249, 250, 2000].map(d => at({}, d)), never: world().E.hold(
     pix = PIX.read_text(encoding="utf-8")
     h = pix[pix.index("window.addEventListener('deviceorientation'"):pix.index("function tiltReset()")]
     assert h.count("cityRollShakeHold(") == 1 and h.index("tiltG.on = true;") < h.index("cityRollShakeHold(") < h.index("const x = tiltCurve(")
-    assert "if (typeof cityRollShakeHold === 'function' && cityRollShakeHold(performance.now())) { tiltG.t = te; return; }" in h, "止めて いる 間は 値を そのまま（0 に しない・基準も 動かさない）"
+    assert "if (typeof cityRollShakeHold === 'function' && cityRollShakeHold(performance.now())) { cityRollTiltBack(performance.now(), te); tiltG.t = te; return; }" in h, "読まない 間は ゆする 前の 力へ もどす（基準は 動かさない）"
+    assert h.count("cityRollTiltNote(performance.now())") == 1 and h.index("tiltG.y = y === 0 ? 0 :") < h.index("cityRollTiltNote(") < h.index("if (!G.demo && rollOn && !tiltG.walkTold")
+
+
+TOWNS = ["gamagori", "takahama", "kota"]
+
+
+@pytest.mark.parametrize("ed", TOWNS + ["shop", None])
+def test_towns_and_nishio_roll_exactly_as_before(ed):
+    """蒲郡・高浜・幸田（エンジンの cityEd() は true）と 西尾：速さの 上限・ジャンプ・スペース・びゅんパネルの 色と 字は 前と 同じ。"""
+    js_ed = "null" if ed is None else f"'{ed}'"
+    r = engine(f"""
+const ED = {js_ed};
+const pad = (() => {{ const w = world({{ ed: ED, pad: 3, fresh: true }}); w.tiltG.x = 1; const sp = []; w.step(4, () => sp.push(w.speed())); const i = sp.findIndex(v => v > 4.3);
+  return {{ hit: w.E.mzPad.hits, n: sp.filter(v => v > 4.2000001).length, next: i < 0 ? null : +sp[i + 1].toFixed(4), floats: w.floats, st: w.E.cityRoll.pads || 0 }}; }})();
+const hop = (() => {{ const w = world({{ ed: ED }}); w.tiltG.x = 1; w.step(1.5); const v0 = w.speed(); w.E.ricePlayHop(); return {{ hv: w.roll.hv, dv: +(w.speed() - v0).toFixed(4), hops: w.E.cityRoll.hops || 0 }}; }})();
+const space = (() => {{ const w = world({{ ed: ED }}); let n = 0; w.keys.keydown && w.keys.keydown({{ code: 'Space', repeat: false, target: {{ closest: () => null }}, preventDefault() {{ n++; }} }}); return {{ hv: w.roll.hv, prevented: n }}; }})();
+const cap = (() => {{ const w = world({{ ed: ED }}); w.E.cityRoll.padAt = w.clk.t; w.E.cityRoll.padV = 7.5; w.rp.vx = 7.5; w.step(1 / 120); return +w.speed().toFixed(4); }})();
+const fills = (() => {{ const w = world({{ ed: ED }}); w.E.drawMzPads(0, 0, 9, 9, 0, 0, 22, 0); return w.fills.slice(0, 3); }})();
+const hold = (() => {{ const w = world({{ ed: ED }}); w.riceTouch.shakeAt = w.clk.t - 10; return w.E.hold(w.clk.t); }})();
+const town = (() => {{ const w = world({{ ed: ED }}); return w.E.cityEd(); }})();
+out({{ pad, hop, space, cap, fills, hold, town, test: !!world({{ ed: ED, win: {{ NSG_ROLL_TEST: true }} }}).E.test() }});
+""")
+    assert r["town"] is (ed in TOWNS), "町の 版は エンジンの cityEd() が true（この 足しは それ に たよらない）"
+    assert r["pad"]["hit"] == 1 and r["pad"]["n"] == 1 and r["pad"]["next"] == 4.2 and r["pad"]["st"] == 0, r["pad"]
+    assert r["pad"]["floats"] == ["🍵 抹茶びゅん！ 矢印の 向きに のってみりん"], "はじめての 字は 前の まま"
+    assert r["cap"] <= 4.2, "速さの 上限は ROLL_MAX"
+    assert r["hop"] == {"hv": 1.8, "dv": 0, "hops": 0}, "ちょこん は 前の まま（見た目 だけ）"
+    assert r["space"] == {"hv": 0, "prevented": 0}, "スペース では 何も しない"
+    assert r["fills"][1] == "#7da83a", "パネルの 色は 抹茶色 の まま"
+    assert r["hold"] is False and r["test"] is False
+
+
+@pytest.mark.parametrize("ed", ["okazaki", "anjo", "hekinan"])
+def test_three_cities_get_the_gold_pad_and_the_plain_first_line(ed):
+    r = engine(f"""
+const w = world({{ ed: '{ed}', pad: 3, fresh: true }}); w.tiltG.x = 1; w.step(4);
+const d = world({{ ed: '{ed}' }}); d.E.drawMzPads(0, 0, 9, 9, 0, 0, 22, 0);
+out({{ floats: w.floats, pads: w.E.cityRoll.pads, fill: d.fills[1] }});
+""")
+    assert r == {"floats": ["💨 びゅん！ 矢印の 向きに のってみりん"], "pads": 1, "fill": "#e9d27a"}
+
+
+@pytest.mark.parametrize("grav", [0.45, 0.8, 1, 1.4])
+def test_hop_height_is_the_same_for_every_roll_style_and_the_landing_is_never_heavy(grav):
+    """転がり方（ふわふわ 0.45・ジャンプ名人 0.8・ふつう・どっしり 1.4）：高さは いつも 約 0.44 マス（浮いた つぶ の 0.25 を こえる）。着地は 強い ゆれ（4 より 上）に しない。"""
+    r = engine(f"""
+const w = world(); w.KP.grav = {grav}; w.tiltG.x = 1; w.step(1.5); w.E.ricePlayHop();
+let top = 0, above = 0, imp = 0, air = 0;
+w.step(1.2, () => {{ if (w.roll.h > 0) {{ air += 1 / 120; imp = Math.abs(w.roll.hv); }} top = Math.max(top, w.roll.h); if (w.roll.h > 0.25) above += 1 / 120; }});
+const landed = w.E.land(imp), again = w.E.land(imp);
+const n = world({{ city: false }}); n.KP.grav = {grav}; n.step(0.1); n.E.ricePlayHop(); const nh = n.roll.hv;
+out({{ top: +top.toFixed(3), above: +above.toFixed(3), imp: +imp.toFixed(2), landed: +landed.toFixed(2), again: +again.toFixed(2), air: +air.toFixed(2), nh, nLand: n.E.land(5.2) }});
+""")
+    assert 0.42 <= r["top"] <= 0.46, r
+    assert r["above"] >= 0.2, "浮いた つぶを ひろえる 長さ が ある"
+    assert r["landed"] <= 4 and r["again"] == r["imp"], "この ジャンプの 着地 だけ ふつうの 強さ まで（1回 だけ）"
+    assert r["nh"] == 1.8 and r["nLand"] == 5.2, "西尾の ちょこん・着地は 前の まま"
+
+
+def test_heavy_landing_line_in_ricefeel_uses_the_city_hop_cap():
+    pix = PIX.read_text(encoding="utf-8")
+    feel = pix[pix.index("function riceFeel(dt, speed) {"):pix.index("let kotoCtx = null;")]
+    assert "const imp = typeof cityRollLand === 'function' ? cityRollLand(Math.abs(roll.hv)) : Math.abs(roll.hv);" in feel
+    assert "if (imp > 4) roll.shake = Math.min(1, (imp - 4) * 0.12);" in feel and "kotoSound(Math.min(1, 0.5 + imp / 10) * g.snd, imp > 5);" in feel
+
+
+def test_mashing_hop_is_limited_to_once_a_second_and_cannot_hold_speed_above_roll_max():
+    r = engine("""
+const w = world({ end: 400 }); w.tiltG.x = 1; w.step(1.5); let over = 0, n = 0, sum = 0;
+w.step(4, t => { if (Math.round(t * 120) % 12 === 0) w.E.ricePlayHop(); const v = w.speed(); if (v > 4.2001) over += 1 / 120; sum += v; n++; });
+out({ hops: w.E.cityRoll.hops, over: +over.toFixed(2), mean: +(sum / n).toFixed(3), gap: w.E.CITY.hopGap === undefined ? null : w.E.CITY.hopGap });
+""")
+    assert r["gap"] == 1000 and 3 <= r["hops"] <= 5, r
+    assert r["over"] <= 0.5 * 4 and r["mean"] < 4.55, r
+
+
+def test_shake_eases_the_tilt_back_to_what_it_was_just_before_the_shake():
+    r = engine("""
+const run = (o, hist) => { const w = world(o); const t0 = w.clk.t;
+  for (const [dt, x] of hist) { w.clk.t = t0 + dt; w.tiltG.x = x; w.tiltG.y = 0; w.E.note(w.clk.t); }
+  w.riceTouch.shakeAt = t0 + 400; w.tiltG.x = -0.9;   // ゆれで くるった 値
+  const xs = []; for (let i = 1; i <= 15; i++) { w.clk.t = t0 + 400 + i * 16; const te = w.clk.t; if (w.E.hold(w.clk.t)) { w.E.back(w.clk.t, te); w.tiltG.t = te; } xs.push(+w.tiltG.x.toFixed(3)); }
+  return { xs, n: w.E.cityRoll.tilt.length }; };
+const H = [[0, 0.5], [100, 0.5], [200, 0.5], [290, 0.5], [340, 0.7], [380, -0.4]];   // 340〜：ゆれ が 入りはじめた 値
+out({ city: run({}, H), none: run({}, []), nishio: run({ city: false }, H) });
+""")
+    c = r["city"]["xs"]
+    assert c[-1] > 0.4 and abs(c[-1] - 0.5) < 0.1, "ゆする 100ms 前の 力（0.5）へ もどる（ゆれの −0.9 の ままで 止めない）"
+    assert c == sorted(c), "ゆっくり"
+    assert abs(r["none"]["xs"][-1]) < 0.1, "覚えが 無ければ 0 へ"
+    assert r["nishio"]["xs"] == [-0.9] * 15 and r["nishio"]["n"] == 0, "西尾：何も しない（覚え も しない）"
+
+
+def test_test_hook_ships_only_in_the_three_cities_with_the_test_flag():
+    r = engine("""
+const hook = o => !!world(o).E.test();
+out({ plain: hook({}), flag: hook({ win: { NSG_ROLL_TEST: true } }), query: hook({ win: { location: { search: '?a=1&rolltest=1' } } }), other: hook({ win: { location: { search: '?rolltest=10' } } }),
+  town: hook({ ed: 'kota', win: { NSG_ROLL_TEST: true } }), nishio: hook({ city: false, win: { location: { search: '?rolltest=1' } } }) });
+""")
+    assert r == {"plain": False, "flag": True, "query": True, "other": False, "town": False, "nishio": False}
+    tool = (ROOT / "tools/playtest-city-roll.js").read_text(encoding="utf-8")
+    assert "rolltest=1" in tool
+
+
+def test_route_grain_looks_different_from_the_dead_end_gold_grain_and_coins():
+    r = node("""
+const b = boot({ calm: true }); b.R.force({ start: true }); b.R.setCanvas(null); const P = line(8);
+b.frame(31.5, 31.5, 'g', P);
+const cols = [...new Set(b.last.rects.map(q => q[4]))];
+out({ cols, art: b.R.ART, col: b.R.COL });
+""")
+    cols = set(r["cols"])
+    assert "#ffc928" not in cols, "金の米つぶ（行き止まり）・旅コインの 金色 で ぬらない"
+    assert r["col"]["rice"] in cols and r["col"]["rim"] in cols, "白い 米つぶに 金の ふち"
+    assert len(r["art"][0]) != len(r["art"]) and all(len(row) == len(r["art"][0]) for row in r["art"]), "丸 でも 四角 でも ない 寝た 形"
+    pix = PIX.read_text(encoding="utf-8")
+    body = pix[pix.index("function drawMzGrains("):pix.index("function drawMzGrains(") + 600]
+    assert "if (typeof cityRollEd === 'function' && cityRollEd() && !G.mzGrain) return;" in body.splitlines()[1], "3つの まち では ひろえない 行き止まりの 金の米つぶ を 描かない"
 
 
 def test_engine_constants_and_pinned_lines_are_untouched():
@@ -705,14 +864,16 @@ def test_engine_constants_and_pinned_lines_are_untouched():
     ):
         assert pix.count(text) == 1, text
     # まちの 版 だけ の 足しは、どれも cityRollOn()（まちの 版 で、動きを へらす 設定で ない）を 通る
+    assert "const CITY_ROLL =" in pix
     block = pix[pix.index("const CITY_ROLL ="):pix.index("function tiltCurve(")]
-    assert "function cityRollOn() { return !calmMotion && typeof cityEd === 'function' && cityEd(); }" in block
+    assert "const CITY_ROLL_EDS = new Set(['okazaki', 'anjo', 'hekinan']);" in block
+    assert "function cityRollOn() { return !calmMotion && cityRollEd(); }" in block
     for fn in ("cityRollCap", "cityRollPad", "cityRollBounce", "cityRollHop", "cityRollShakeHold"):
         body = block[block.index(f"function {fn}("):]
         assert "cityRollOn()" in body[:body.index("\n}") if fn in ("cityRollCap", "cityRollBounce", "cityRollHop") else body.index("\n")], fn
     # びゅんパネルの 名前・色：西尾は 抹茶の まま、まちの 版は 名物の 名前を 使わない
-    assert "floatText(cityEd() ? '💨 びゅん！ 矢印の 向きに のってみりん' : '🍵 抹茶びゅん！ 矢印の 向きに のってみりん');" in pix
-    assert "ctx.fillStyle = cityEd() ? (lit ? '#fff3c0' : '#e9d27a') : lit ? '#cfe89a' : '#7da83a';" in pix
+    assert "floatText(typeof cityRollEd === 'function' && cityRollEd() ? '💨 びゅん！ 矢印の 向きに のってみりん' : '🍵 抹茶びゅん！ 矢印の 向きに のってみりん');" in pix
+    assert "ctx.fillStyle = typeof cityRollEd === 'function' && cityRollEd() ? (lit ? '#fff3c0' : '#e9d27a') : lit ? '#cfe89a' : '#7da83a';" in pix
 
 
 def test_docs_exist_and_say_what_is_not_checked_on_a_real_phone():

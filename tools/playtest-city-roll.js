@@ -1,10 +1,13 @@
 // まちの 版（岡崎・安城・碧南）の「ころがして ひろう」（nishio-go/city-roll.js・docs/city-roll.md）を、ブラウザで 遊んで 数を 出す（2026-12-14）。
 // 使い方：リポジトリの いちばん 上で python3 -m http.server 8080 を 動かし、
-//   node tools/playtest-city-roll.js [http://localhost:8080/] [--city=okazaki,anjo,hekinan] [--size=390x844] [--sec=90] [--json=out.json] [--shot=フォルダ] [--ref=origin/main] [--calm=1] [--mode=tap,tilt] [--nomod=1]
+//   node tools/playtest-city-roll.js [http://localhost:8080/] [--city=okazaki,anjo,hekinan] [--size=390x844] [--sec=90] [--json=out.json] [--shot=フォルダ] [--ref=origin/main] [--calm=1] [--mode=tap,tilt] [--nomod=1] [--grav=0.45]
+//   ページは ?rolltest=1 で 開く（エンジンの 確かめ用 nsgCityRollTest は 3つの まち で この 印が ある とき だけ 出る）。--grav：転がり方の 重さ（korostyle の grav。まちの 版は korostyle を 読まない ので、ページより 先に まねを 入れる）
 // やる こと（まち × 遊び方 ごとに 空の 保存・スマホの 形 isMobile/hasTouch・本物の タッチ（CDP）・外の サイトへは つながない）：
 //   tap：手本の 指（👆 #tapDemo）の 所を 人の 速さで タップして 2か所めに 着く まで。米つぶの 数・ひろった 数・はじけ・手本・下の 欄の 高さ・こまの 間隔
 //   tilt：はじめに 1回 タップ → 傾き（deviceorientation を まねて 送る）で 道すじを たどって 2か所めに 着く まで。うかぶ つぶの 手前で ゆする（devicemotion を まねて 送る）。
-//         その あと 確かめ用の nsgCityRollTest.pad(7.5)（びゅんパネルに のった とき と 同じ）で、いちばん 速い 速さ と 4.2 より 速かった 長さ を はかる
+//         その あと 確かめ用の nsgCityRollTest.pad(7.5)（びゅんパネルに のった とき と 同じ）で、いちばん 速い 速さ と 4.2 より 速かった 長さ を はかる。
+//         nsgCityRollTest が 無い とき（--ref・町の 版）は nishioPixel.rollPut で 同じ 向きに 速さ 7.5 を 入れる（エンジンの パネルと 同じ こと）
+//   どちらも：「タップ！」の 手本が 出て いる こま で、描いた つぶ（nsgCityRoll.frame の drawImage）と 指先 の 画面の 点（CSS px）の 近さ を はかる
 // --ref=コミット：直す 前と くらべる（字の ファイルを その コミットから 取りだして 開く。作業場は さわらない）。米つぶ・びゅんの 数は 無い（部品が 無い）ので、着く までの 秒と こまの 間隔 だけ
 // 本物の スマホでは ない（傾きの センサー・ゆする 強さ・本物の 指・回線の 速さは まね）。ページの エラーが 1つ でも あれば 0 で ない 番号で 終わる
 'use strict';
@@ -18,7 +21,7 @@ const opt = name => { const a = args.find(x => x.startsWith('--' + name + '='));
 const base = (args.find(a => /^https?:/.test(a)) || 'http://localhost:8080/').replace(/[^/]*$/, '');
 const cities = (opt('city') || 'okazaki,anjo,hekinan').split(',').filter(Boolean);
 const [W, H] = (opt('size') || '390x844').split(/[x×]/).map(Number);
-const SEC = Math.max(20, Number(opt('sec')) || 90), jsonOut = opt('json'), shotDir = opt('shot'), REF = opt('ref'), CALM = !!opt('calm');
+const SEC = Math.max(20, Number(opt('sec')) || 90), jsonOut = opt('json'), shotDir = opt('shot'), REF = opt('ref'), CALM = !!opt('calm'), GRAV = Number(opt('grav')) || 0;
 const MODES = (opt('mode') || 'tap,tilt').split(',');
 const ROOT = path.join(__dirname, '..');
 const TYPES = { js: 'text/javascript', css: 'text/css', html: 'text/html', json: 'application/json' };
@@ -30,7 +33,19 @@ function refFile(rel) {
 
 // ページの 中で 回る 記録（こま ごと。読む だけ）
 function probe() {
-  const pr = window.__cr = { t0: performance.now(), ready: null, arrive: [], dts: [], maxGrains: 0, maxDrawn: 0, grainsBeforeTouch: 0, touch1: null, bursts: [], sheet: [], demo1: null, speed: [], air: [], lastT: 0, floatSeen: 0 };
+  const pr = window.__cr = { t0: performance.now(), ready: null, arrive: [], dts: [], maxGrains: 0, maxDrawn: 0, grainsBeforeTouch: 0, touch1: null, bursts: [], sheet: [], demo1: null, speed: [], air: [], lastT: 0, floatSeen: 0,
+    drawnPts: [], handFrames: 0, handNear: 0, handMin: null, handStopped: 0, hits: 0 };
+  // 描いた つぶ の 場所（画面の 点）：エンジンが こま ごとに 呼ぶ nsgCityRoll.frame の 中の drawImage を 見る（読む だけ）
+  const wrapFrame = () => {
+    const R = window.nsgCityRoll;
+    if (!R || R.__wrapped) return;
+    const f = R.frame; R.__wrapped = true;
+    R.frame = function (ctx, v) {
+      const pts = [], di = ctx && ctx.drawImage;
+      if (di) ctx.drawImage = function (img, x, y) { pts.push([x + img.width / 2, y + img.height / 2]); return di.apply(this, arguments); };
+      try { return f.apply(this, arguments); } finally { if (di) delete ctx.drawImage; const cv = ctx && ctx.canvas, r = cv && cv.getBoundingClientRect(), k = r && r.width ? cv.width / r.width : 1; pr.drawnPts = pts.map(p => [r.left + p[0] / k, r.top + p[1] / k]); }
+    };
+  };
   addEventListener('pointerdown', e => { if (e.isTrusted && pr.touch1 === null) pr.touch1 = performance.now(); }, true);
   // 傾きの まね：左右 lr・前後 fb（度）を、いまの 画面の 向き（よこ持ち＝90度 など）に 合わせた beta・gamma に して 送る（エンジンの 読み方の 逆）
   window.__tilt = (gx, gy) => {
@@ -43,6 +58,7 @@ function probe() {
     requestAnimationFrame(tick);
     const P = window.nishioPixel, G = window.nishioGo, R = window.nsgCityRoll;
     if (!P || !G) return;
+    wrapFrame();
     const r = P.roll, dest = document.getElementById('destination');
     if (pr.ready === null && r && r.x != null && dest && !dest.disabled && G.guide) { pr.ready = now; const sh = document.getElementById('sheet'); pr.sheet.push(sh ? Math.round(sh.getBoundingClientRect().height) : null); const d = P.tapDemo; pr.demo1 = d ? { on: d.on, first: d.first } : null; }
     if (pr.ready !== null && pr.lastT) pr.dts.push(now - pr.lastT);
@@ -56,6 +72,18 @@ function probe() {
       if (s.burst && (!pr.bursts.length || pr.bursts[pr.bursts.length - 1].t0 !== s.burst.t0)) pr.bursts.push({ t0: s.burst.t0, n: s.burst.n, k: s.burst.k, gold: s.burst.gold, at: now });
     }
     if (pr.rec && r) { pr.speed.push([now, Math.hypot(r.vx, r.vy)]); pr.air.push([now, r.h]); }
+    // 強い 当たり：5 マス/秒 より 速い ところ から 0.1秒 の 中で 1 より おそく なった
+    if (r) { const v = Math.hypot(r.vx, r.vy); if (v > 5) pr.fastAt = now; else if (v < 1 && pr.fastAt && now - pr.fastAt < 100) { pr.hits++; pr.fastAt = 0; } }
+    // 「タップ！」の 手本：出て いる こま で、描いた つぶ と 指先 の 近さ（CSS px）
+    const el = document.getElementById('tapDemo');
+    if (el && !el.hidden && pr.touch1 !== null) {
+      const hx = parseFloat(el.style.left), hy = parseFloat(el.style.top);
+      if (isFinite(hx) && isFinite(hy)) {
+        pr.handFrames++; if (r && Math.hypot(r.vx, r.vy) < 0.05) pr.handStopped++;
+        let m = Infinity; for (const q of pr.drawnPts) m = Math.min(m, Math.hypot(q[0] - hx, q[1] - hy));
+        if (pr.drawnPts.length) { pr.handMin = pr.handMin === null ? m : Math.min(pr.handMin, m); if (m < 60) pr.handNear++; }
+      }
+    }
   };
   requestAnimationFrame(tick);
 }
@@ -72,10 +100,12 @@ async function play(browser, city, mode) {
     return b ? r.fulfill({ contentType: TYPES[rel.split('.').pop()], body: b }) : r.fulfill({ status: 404, body: '' });
   });
   if (opt('nomod')) await page.route(/\/city-roll\.js(\?|$)/, r => r.abort());   // くらべる 用：部品 だけ 読まない（エンジンの 足しは そのまま）
+  if (GRAV) await page.addInitScript(g => { window.NISHIO_KOROSTYLE = { current: () => ({ motion: { p: { grav: g } }, trail: null }), addDist() {} }; }, GRAV);   // 転がり方の 重さ だけ の まね
   await page.addInitScript(probe);
   const cdp = await ctx.newCDPSession(page);
-  const out = { city, mode, size: W + 'x' + H, ref: REF || '', calm: CALM, ok: false, errors };
-  const shot = async name => { if (!shotDir) return; fs.mkdirSync(shotDir, { recursive: true }); await page.screenshot({ path: path.join(shotDir, `${city}-${W}x${H}-${mode}-${name}.png`) }); };
+  const out = { city, mode, size: W + 'x' + H, ref: REF || '', calm: CALM, grav: GRAV || 1, ok: false, errors };
+  const tag = (REF ? 'ref-' : '') + (CALM ? 'calm-' : '') + (GRAV ? 'g' + GRAV + '-' : '');
+  const shot = async name => { if (!shotDir) return; fs.mkdirSync(shotDir, { recursive: true }); await page.screenshot({ path: path.join(shotDir, `${tag}${city}-${W}x${H}-${mode}-${name}.png`) }); };
   const tap = async (x, y) => {
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: Math.round(x), y: Math.round(y), id: 1, radiusX: 8, radiusY: 8, force: 0.5 }] });
     await page.waitForTimeout(70);
@@ -89,7 +119,7 @@ async function play(browser, city, mode) {
     return o;
   });
   try {
-    await page.goto(base + city + '-go.html');
+    await page.goto(base + city + '-go.html?rolltest=1');
     await page.waitForFunction(() => window.__cr && window.__cr.ready !== null, null, { timeout: 30000 });
     out.ok = true;
     await page.waitForTimeout(2200);
@@ -138,42 +168,47 @@ async function play(browser, city, mode) {
       return { ready: sec(pr.ready, pr.t0), arrive1: sec(pr.arrive[0], pr.touch1), arrive2: sec(pr.arrive[1], pr.touch1), leg2: sec(pr.arrive[1], pr.arrive[0]), arrivals: pr.arrive.length,
         frameMed: q(0.5), frameP95: q(0.95), frames: d.length, sheet: pr.sheet, sheetNow: sh ? Math.round(sh.getBoundingClientRect().height) : null, demo1: pr.demo1, demoEl: !!demo,
         grainsBeforeTouch: pr.grainsBeforeTouch, maxGrains: pr.maxGrains, maxDrawn: pr.maxDrawn, floatSeen: pr.floatSeen, bursts: pr.bursts.map(b => ({ n: b.n, k: b.k, gold: b.gold })),
-        roll: R ? R.state().n : null, engine: E ? E.state() : null, hopAirMs: Math.round(air) };
+        roll: R ? R.state().n : null, engine: E ? E.state() : null, hopAirMs: Math.round(air),
+        hand: { frames: pr.handFrames, stopped: pr.handStopped, near60: pr.handNear, minPx: pr.handMin === null ? null : Math.round(pr.handMin) }, strongHits: pr.hits };
     }));
     out.taps = taps; out.hopsSent = hops;
-    if (mode === 'tilt' && !REF) {   // びゅん：転がって いる とちゅうで パネルと 同じ いきおい
+    if (mode === 'tilt') {   // びゅん：転がって いる とちゅうで パネルと 同じ いきおい
       await page.waitForTimeout(1500);
-      const b = await page.evaluate(async () => {
+      const bp = page.evaluate(async () => {
         const P = window.nishioPixel, E = window.nsgCityRollTest, pr = window.__cr;
         const steer = () => { const r = P.roll, rt = P.cityRoute && P.cityRoute(); let gx = 0, gy = 0; if (rt && rt.pts.length > 1 && r.x != null) { const q = P.toTile(rt.pts[1].lat, rt.pts[1].lng), dx = q.x - r.x, dy = q.y - r.y, d = Math.hypot(dx, dy) || 1; gx = dx / d; gy = dy / d; } window.__tilt(gx, gy); };
         const wait = ms => new Promise(r => setTimeout(r, ms));
         for (let i = 0; i < 60 && Math.hypot(P.roll.vx, P.roll.vy) < 3; i++) { steer(); await wait(40); }
         const v0 = Math.hypot(P.roll.vx, P.roll.vy);
         pr.speed = []; pr.rec = true;
-        const hits0 = E ? E.state().hits : 0;
-        const ok = !!(E && E.pad(7.5));
-        const t0 = performance.now();
+        const hits0 = E ? E.state().hits : 0, sh0 = pr.hits;
+        let ok = false, how = '';
+        if (E) { ok = !!E.pad(7.5); how = 'nsgCityRollTest.pad'; }
+        else { const r = P.roll, v = Math.hypot(r.vx, r.vy); if (v >= 0.3 && typeof P.rollPut === 'function') { P.rollPut(r.x, r.y, r.vx * 7.5 / v, r.vy * 7.5 / v); ok = true; how = 'rollPut'; } }
+        const t0 = performance.now(); pr.padAt = t0;
         while (performance.now() - t0 < 3200) { steer(); await wait(40); }
         const sp = pr.speed.filter(s => s[0] >= t0);
         let over = 0; for (let i = 1; i < sp.length; i++) if (sp[i][1] > 4.21) over += sp[i][0] - sp[i - 1][0];
-        return { ok, v0: +v0.toFixed(2), peak: +Math.max(0, ...sp.map(s => s[1])).toFixed(2), overMs: Math.round(over), hits: E ? E.state().hits - hits0 : null, hitsBefore: hits0, end: sp.length ? +sp[sp.length - 1][1].toFixed(2) : null };
+        return { ok, how, v0: +v0.toFixed(2), peak: +Math.max(0, ...sp.map(s => s[1])).toFixed(2), overMs: Math.round(over), hits: E ? E.state().hits - hits0 : null, strongHits: pr.hits - sh0, hitsBefore: hits0, end: sp.length ? +sp[sp.length - 1][1].toFixed(2) : null };
       });
-      out.boost = b;
-      await shot('04-after-boost');
+      await page.waitForFunction(() => window.__cr.padAt, null, { timeout: 5000 }).catch(() => {}); await page.waitForTimeout(350); await shot('04-boost');   // いきおいの とちゅう
+      out.boost = await bp;
       // ジャンプ：転がって いる とちゅうで 1回 ゆする（うかぶ つぶの 手前で ゆすれなかった とき も、ここで 空中の 長さを はかる）
       await page.waitForTimeout(1700);
-      out.hop = await page.evaluate(async () => {
+      const hp = page.evaluate(async () => {
         const P = window.nishioPixel, E = window.nsgCityRollTest, pr = window.__cr;
         const steer = () => { const r = P.roll, rt = P.cityRoute && P.cityRoute(); let gx = 0, gy = 0; if (rt && rt.pts.length > 1 && r.x != null) { const q = P.toTile(rt.pts[1].lat, rt.pts[1].lng), dx = q.x - r.x, dy = q.y - r.y, d = Math.hypot(dx, dy) || 1; gx = dx / d; gy = dy / d; } window.__tilt(gx, gy); };
         const wait = ms => new Promise(r => setTimeout(r, ms));
         for (let i = 0; i < 40 && Math.hypot(P.roll.vx, P.roll.vy) < 2; i++) { steer(); await wait(40); }
         const h0 = E ? E.state().hops : 0; pr.air = []; pr.rec = true;
-        const t0 = performance.now();
+        const t0 = performance.now(); pr.shookAt = t0;
         window.dispatchEvent(new DeviceMotionEvent('devicemotion', { acceleration: { x: 0, y: 0, z: 15 }, accelerationIncludingGravity: { x: 0, y: 0, z: 24.8 }, interval: 16 }));
         while (performance.now() - t0 < 1200) await wait(30);   // ゆすった あとは 傾きを 送らない（0.25秒 は 読まれない きまり）
         let air = 0, from = null, peak = 0; for (const [t, h] of pr.air) { peak = Math.max(peak, h); if (h > 0) { if (from === null) from = t; air = Math.max(air, t - from); } else from = null; }
         return { hops: E ? E.state().hops - h0 : null, airMs: Math.round(air), peakH: +peak.toFixed(2) };
       });
+      await page.waitForFunction(() => window.__cr.shookAt, null, { timeout: 5000 }).catch(() => {}); await page.waitForTimeout(120); await shot('05-hop');   // とんで いる とちゅう
+      out.hop = await hp;
     }
   } catch (e) { out.fail = String(e && e.message || e).split('\n')[0]; }
   finally { await ctx.close(); }
@@ -189,7 +224,7 @@ async function play(browser, city, mode) {
     if (r.errors.length || !r.ok || r.fail) bad++;
     console.log(`\n## ${r.city}・${r.mode}（${r.size}${r.ref ? '・' + r.ref : ''}${r.calm ? '・動きを へらす' : ''}）${r.fail ? ' 失敗：' + r.fail : ''}`);
     console.log(`エラー ${r.errors.length}／遊べる まで ${r.ready}秒／1つめ ${r.arrive1}秒・2つめ ${r.arrive2}秒（1つめ → 2つめ ${r.leg2}秒）／こま 中央 ${r.frameMed}ms・95% ${r.frameP95}ms（${r.frames}こま）`);
-    console.log(`下の 欄の 高さ ${JSON.stringify(r.sheet)}／はじめの 手本 ${JSON.stringify(r.demo1)}／さわる 前の つぶ ${r.grainsBeforeTouch}`);
+    console.log(`下の 欄の 高さ ${JSON.stringify(r.sheet)}／はじめの 手本 ${JSON.stringify(r.demo1)}／さわる 前の つぶ ${r.grainsBeforeTouch}／手本の こま ${JSON.stringify(r.hand)}／強い 当たり ${r.strongHits}`);
     if (r.roll) console.log(`つぶ：ならんだ 最大 ${r.maxGrains}（うかぶ ${r.floatSeen}）・描いた 最大 ${r.maxDrawn}／ひろった ${r.roll.got}（とんで ${r.roll.air}）・ひとりでに ${r.roll.auto}／はじけ ${JSON.stringify(r.bursts)}／音 ${r.roll.blips}`);
     if (r.mode === 'tilt') console.log(`道で ゆすった ${r.hopsSent}回・ジャンプ ${r.engine ? r.engine.hops : '-'}回・空中 いちばん 長く ${r.hopAirMs}ms／びゅん ${JSON.stringify(r.boost || null)}／あとで 1回 ゆすった ${JSON.stringify(r.hop || null)}`);
     if (r.errors.length) console.log(r.errors.slice(0, 5).join('\n'));

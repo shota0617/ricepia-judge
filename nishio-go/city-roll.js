@@ -1,5 +1,5 @@
 // まちの 版（岡崎・安城・碧南）の「ころがして ひろう」（2026-12-14）。くわしくは docs/city-roll.md
-// ・道すじの 米つぶ：いまの 行き先への 道すじ（エンジンの mzRt.path）に そって、金色の 小さな 米つぶを ならべる（エンジンの 白い ごはんつぶ とは 色・形が ちがう）。
+// ・道すじの 米つぶ：いまの 行き先への 道すじ（エンジンの mzRt.path）に そって、白い 米つぶに 金の ふち の 小さな つぶを ならべる（ななめに 寝た 形。エンジンの 白い ごはんつぶ（たての 四角）・旅コイン（金の 丸）・行き止まりの 金の米つぶ（金の 丸）とは 形・色が ちがう）。
 //   マスの まん中（旅コイン nishio-go/adventure.js の 置き場）には 置かず、その 間に 2つ ずつ。転がる・タップで 歩く・押して 転がる、どれでも 上を 通ると ひろう（ぽん と 小さく はじける。字なし）。行き先を 変えたら 新しい 道すじに ならべ直す。ひろった つぶは 同じ 道では もう 出ない
 // ・うかぶ つぶ：ところどころ 高く うかんで いて（かげ つき）、とんで いる 間 だけ ひろえる。ひろえなかった うかぶ つぶは、着いた ときに ぜんぶ ひとりでに もらえる（とべない 人も 何も 失わない）。
 //   「動きを へらす」設定では うかぶ つぶは 出さない（ぜんぶ 地面）
@@ -16,7 +16,7 @@ window.nsgCityRoll = (() => {
   const START_MS = 3000;      // 開いて から 3秒は 出さない（はじめの 数秒を ちらかさない。1か所めに すぐ 着いた 人は 2か所めへの 道から）
   const START_MOVE = 1;       // お米が はじめの 場所から 1マス 動く までは 出さない（まだ さわって いない 人の 画面・「タップ！」の 手本は 今まで どおり）
   const R_GET = 0.95;         // ひろえる 近さ（地図の マス。道すじの 筒の 中を 通れば かならず とどく）
-  const AIR_H = 0.25;         // これより 高く うかんで いる 間は「とんで いる」（地図の マス）。ちょこん（いちばん 上で 0.44）は とどく・旅コインの はずみ（0.23）や 生け垣の ぽよん では とどかない
+  const AIR_H = 0.25;         // これより 高く うかんで いる 間は「とんで いる」（地図の マス）。どの はね でも この 高さを こえて いる 間は ひろえる：ちょこん（いちばん 上で 0.44・どの 重さでも）・旅コインの 3つめの はずみ（0.35）・強い 当たりの はね など。旅コインの ふつうの はずみ（0.23）・生け垣の ぽよん では とどかない
   const WARP = 4.5;           // 1こまで これより 動いたら ひとっとび（間の つぶは ひろわない）
   const FLOAT_MOD = 6;        // うかぶ つぶの わりあい（ならびの 6つに 1つ ほど。場所で 決まる）
   const FLOAT_FROM = 5;       // ならべた ときの 手前 5つは うかべない（目の 前に いきなり 出さない）
@@ -31,13 +31,15 @@ window.nsgCityRoll = (() => {
   const POP_MS = 240, POP_MAX = 12;
   const BURST_MS = 1200;      // 着いた ときの はじけ（「動きを へらす」でも 同じ 長さ）
   const BURST_N = 24, BURST_N_GOLD = 30, BURST_N_SLOW = 6;
-  const DEMO_PAD = 1.6;       // 「タップ！」の 手本の まわり（マス）には 描かない
+  const DEMO_PX = 76, DEMO_PY = 124;   // 「タップ！」の 手本の 指先（画面の 点・CSS px）から 横 76px・たて 124px の 中には 描かない（大きい 手の 絵 60×70px と 札「タップ！」146×58px が 上・下 どちらに 出ても 入る）
   const QUIET_MS = 1500;      // 着いて から 音を 鳴らさない 長さ（着いた 音に ゆずる）
   const BLIP = { wave: 'sine', len: 0.05, peak: 0.018, gap: 60, chain: 700, notes: [880, 987.77, 1108.73, 1318.51, 1479.98], air: 1760, airPeak: 0.024 };   // ひろった 音：つづけて ひろうと 1つずつ 上がる（5つめ から は 同じ 高さ）。うかぶ つぶは 高い 1音
-  const COL = { out: '#6b4300', gold: '#ffc928', hi: '#fff6c2', straw: '#f3e2a0', strawOut: '#7a6a3a', white: '#fffdf4', shade: 'rgba(0,0,0,.28)' };
-  // 米つぶの 絵（1字 ＝ 1つぶ。O＝ふち・Y＝色・W＝てかり）。ななめに 寝た 形（エンジンの 白い ごはんつぶ は たての 四角）
-  const ART = ['..OOO.', '.OYYYO', 'OYWYYO', 'OYYYO.', '.OOO..'];
-  const AW = 6, AH = 5;
+  const COL = { out: '#5a3a00', rim: '#f0b400', rice: '#fffaf0', gold: '#ffc928', hi: '#ffffff', straw: '#f3e2a0', strawOut: '#7a6a3a', white: '#fffdf4', shade: 'rgba(0,0,0,.28)' };
+  // 米つぶの 絵（1字 ＝ 1つぶ。O＝外の ふち・G＝金の ふち・Y＝中の 色・W＝てかり）。ななめに 寝た 白い 米つぶに 金の ふち（エンジンの 白い ごはんつぶ は たての 四角・金の米つぶ と 旅コイン は 金の 丸）
+  const ART = ['...OOO..', '..OGGGO.', '.OGWYYGO', 'OGYYYGO.', '.OGGGO..', '..OOO...'];
+  const AW = 8, AH = 6;
+  // 色の 組：r＝道の つぶ（白に 金の ふち）・s＝はじけ（わら色）・g＝きれいに 走れた ときの はじけ（金）
+  const PAL = { r: { O: COL.out, G: COL.rim, Y: COL.rice, W: COL.hi }, s: { O: COL.strawOut, G: '#d9c27a', Y: COL.straw, W: COL.white }, g: { O: COL.out, G: '#e09a00', Y: COL.gold, W: '#fff6c2' } };
 
   /* ===== ここから 計算 だけ（画面なしで 動く）===== */
   const fin = v => typeof v === 'number' && Number.isFinite(v);
@@ -128,8 +130,15 @@ window.nsgCityRoll = (() => {
     return { dx: Math.cos(th) * r, dy: Math.sin(th) * r * 0.8 - lift, a: q < 0.6 ? 1 : Math.max(0, 1 - (q - 0.6) / 0.4) };
   }
   const burstCount = (n, gold, slow) => Math.max(0, Math.min(n, slow ? BURST_N_SLOW : gold ? BURST_N_GOLD : BURST_N));
-  // 「タップ！」の 手本の そば か（つぶ (gx, gy)・手本 d：{ x, y }。マス）
-  const nearDemo = (gx, gy, d) => !!(d && fin(d.x) && fin(d.y) && Math.abs(gx - d.x) <= DEMO_PAD && Math.abs(gy - d.y) <= DEMO_PAD * 1.5);
+  // 「タップ！」の 手本の そば か。つぶ (cx, cy) と 手本の 指先 d：{ x, y } は どちらも 画面の 点（CSS px）
+  const nearDemo = (cx, cy, d) => !!(d && fin(d.x) && fin(d.y) && fin(cx) && fin(cy) && Math.abs(cx - d.x) <= DEMO_PX && Math.abs(cy - d.y) <= DEMO_PY);
+  // エンジンが わたす 手本 { x, y：画面の 点（CSS px）・rect：地図の キャンバスの 画面の 四角・cw：キャンバスの 幅（px）}。地図の 点 (gx, gy) を 同じ 画面の 点に して くらべる
+  function demoHides(gx, gy, v) {
+    const d = v.demo, r = d && d.rect;
+    if (!d || !r || !fin(r.left) || !fin(r.top) || !(r.width > 0) || !(d.cw > 0)) return false;
+    const k = d.cw / r.width;   // キャンバスの px ／ CSS px
+    return nearDemo(r.left + (v.ox + gx * v.T) / k, r.top + (v.oy + gy * v.T) / k, d);
+  }
 
   /* ===== ここから 画面（3つの まちの 版の ページで だけ 動く）===== */
   const W = typeof window !== 'undefined' ? window : null, doc = typeof document !== 'undefined' ? document : null;
@@ -182,29 +191,29 @@ window.nsgCityRoll = (() => {
   /* 絵（作りおき：色の 組 × つぶの 大きさ ごとに 1枚） */
   const CACHE_MAX = 12, cache = new Map();
   let makeCanvas = null;
-  function paintArt(g, X, Y, u, fill, out) {
+  function paintArt(g, X, Y, u, pal) {
     for (let y = 0; y < AH; y++) for (let x = 0; x < AW; x++) {
       const c = ART[y][x];
       if (c === '.') continue;
-      g.fillStyle = c === 'O' ? out : c === 'W' ? COL.hi : fill;
+      g.fillStyle = pal[c];
       g.fillRect(X + x * u, Y + y * u, u, u);
     }
   }
-  // つぶを 1つ 描く（左上 X, Y・つぶの 大きさ u）。作りおきが 使えれば 1回 はる だけ
-  function stamp(ctx, X, Y, u, straw) {
-    const fill = straw ? COL.straw : COL.gold, out = straw ? COL.strawOut : COL.out;
+  // つぶを 1つ 描く（左上 X, Y・つぶの 大きさ u・色の 組 kind：'r' 道の つぶ・'s' わら色・'g' 金）。作りおきが 使えれば 1回 はる だけ
+  function stamp(ctx, X, Y, u, kind) {
+    const pal = PAL[kind] || PAL.r;
     if (makeCanvas && typeof ctx.drawImage === 'function') {
-      const key = (straw ? 's' : 'g') + u;
+      const key = (PAL[kind] ? kind : 'r') + u;
       let c = cache.get(key);
       if (c === undefined) {
         c = null;
-        try { const cv = makeCanvas(AW * u, AH * u), g = cv && cv.getContext ? cv.getContext('2d') : null; if (g) { paintArt(g, 0, 0, u, fill, out); c = cv; } } catch (e) { c = null; }
+        try { const cv = makeCanvas(AW * u, AH * u), g = cv && cv.getContext ? cv.getContext('2d') : null; if (g) { paintArt(g, 0, 0, u, pal); c = cv; } } catch (e) { c = null; }
         if (cache.size >= CACHE_MAX) cache.clear();
         cache.set(key, c);
       }
       if (c) { ctx.drawImage(c, X, Y); return; }
     }
-    paintArt(ctx, X, Y, u, fill, out);
+    paintArt(ctx, X, Y, u, pal);
   }
   function spark(ctx, x, y, k) {   // 小さな 十字（字なし）
     ctx.fillStyle = COL.out; ctx.fillRect(x - k - 1, y - 2 * k - 1, k + 2, 3 * k + 2); ctx.fillRect(x - 2 * k - 1, y - k - 1, 3 * k + 2, k + 2);
@@ -221,7 +230,7 @@ window.nsgCityRoll = (() => {
     while (legs.size > LEG_MAX) legs.delete(legs.keys().next().value);
     return leg;
   }
-  // エンジンが こま ごとに 呼ぶ（めいろの 床の 絵の あと・お米の 絵の 前）。v：{ ox, oy, T, w, h, dpr, now, x, y, air, path, gid, K, on, calm, slow, walk, demo }。描いた つぶの 数を 返す
+  // エンジンが こま ごとに 呼ぶ（めいろの 床の 絵の あと・お米の 絵の 前）。v：{ ox, oy, T, w, h, dpr, now, x, y（お米の 絵の 場所・地図の マス）, air, path, gid, K, on, calm, slow, walk, demo（demoHides）}。描いた つぶの 数を 返す
   function frame(ctx, v) {
     if (!ED || !v) return 0;
     let saved = false;
@@ -254,14 +263,14 @@ window.nsgCityRoll = (() => {
       // 描く
       if (!ctx || !(v.T > 2)) return 0;
       if (typeof ctx.save === 'function' && typeof ctx.restore === 'function') { ctx.save(); saved = true; }
-      const T = v.T, u = Math.max(1, Math.round(T / 11)), gw = AW * u, gh = AH * u, max = slow ? DRAW_MAX_SLOW : DRAW_MAX, ga = fin(ctx.globalAlpha) ? ctx.globalAlpha : 1;
+      const T = v.T, u = Math.max(1, Math.round(T / 12)), gw = AW * u, gh = AH * u, max = slow ? DRAW_MAX_SLOW : DRAW_MAX, ga = fin(ctx.globalAlpha) ? ctx.globalAlpha : 1;
       let k = 0;
       if (cur && cur.grains.size) {
         const list = [];
         for (const g of cur.grains.values()) {
           const X = v.ox + g.x * T, Y = v.oy + g.y * T;
           if (X < -gw || Y < -T || X > v.w + gw || Y > v.h + T) continue;
-          if (nearDemo(g.x, g.y, v.demo)) continue;
+          if (demoHides(g.x, g.y, v)) continue;
           list.push(g);
         }
         if (list.length > max) { list.sort((a, b) => a.i - b.i); list.length = max; }
@@ -271,8 +280,8 @@ window.nsgCityRoll = (() => {
           if (g.fl) {
             const bob = calm ? 0 : Math.round(Math.sin(now / 240 + g.x * 1.7 + g.y) * u);
             ctx.fillStyle = COL.shade; ctx.fillRect(X + u, Y0 + gh - u, gw - 2 * u, u);   // 地面の かげ
-            stamp(ctx, X, Y0 - Math.round(FLOAT_UP * T) + bob, u, false);
-          } else stamp(ctx, X, Y0, u, false);
+            stamp(ctx, X, Y0 - Math.round(FLOAT_UP * T) + bob, u, 'r');
+          } else stamp(ctx, X, Y0, u, 'r');
           k++;
         }
       }
@@ -283,7 +292,7 @@ window.nsgCityRoll = (() => {
           const q = (now - p.t0) / POP_MS, up = (p.fl ? FLOAT_UP * T : 0) + (p.calm ? 0 : ease(q) * T * 0.5);
           ctx.globalAlpha = ga * (1 - q);
           const x = Math.round(v.ox + p.x * T), y = Math.round(v.oy + p.y * T - up);
-          if (p.calm) stamp(ctx, x - (gw >> 1), y - (gh >> 1), u, false); else spark(ctx, x, y, u);
+          if (p.calm) stamp(ctx, x - (gw >> 1), y - (gh >> 1), u, 'r'); else spark(ctx, x, y, u);
         }
       }
       n.drawn = k;
@@ -301,13 +310,13 @@ window.nsgCityRoll = (() => {
       if (!(p >= 0) || p >= 1 || hiddenNow()) { burst = null; return 0; }
       if (!(T > 2)) return 0;
       if (typeof ctx.save === 'function' && typeof ctx.restore === 'function') { ctx.save(); saved = true; }
-      const u = Math.max(1, Math.round(T / 11)) * (burst.gold ? 2 : 1), ga = fin(ctx.globalAlpha) ? ctx.globalAlpha : 1, cx = ox + burst.x * T, cy = oy + burst.y * T - T * 0.4;
+      const u = Math.max(1, Math.round(T / 12)) * (burst.gold ? 2 : 1), ga = fin(ctx.globalAlpha) ? ctx.globalAlpha : 1, cx = ox + burst.x * T, cy = oy + burst.y * T - T * 0.4;
       for (let i = 0; i < burst.k; i++) {
         const b = burstAt(i, burst.k, p, burst.gold, burst.calm);
         if (!(b.a > 0.02)) continue;
         ctx.globalAlpha = ga * b.a;
         const x = Math.round(cx + b.dx * T), y = Math.round(cy + b.dy * T);
-        if (burst.gold && i % 5 === 4) spark(ctx, x, y, Math.max(1, u >> 1)); else stamp(ctx, x - ((AW * u) >> 1), y - ((AH * u) >> 1), u, !burst.gold);
+        if (burst.gold && i % 5 === 4) spark(ctx, x, y, Math.max(1, u >> 1)); else stamp(ctx, x - ((AW * u) >> 1), y - ((AH * u) >> 1), u, burst.gold ? 'g' : 's');
       }
       return burst.k;
     } catch (e) { return 0; }
@@ -367,8 +376,8 @@ window.nsgCityRoll = (() => {
   start();
   // 確かめ用（画面には 出ない）：force({ start: true })＝はじめの 3秒・1マスを 待たない。{ calm, slow } も 決められる。force(null) で もどす
   function force(o) { forced = o && typeof o === 'object' ? o : null; if (forced && fin(forced.t0)) t0 = forced.t0; }
-  return { VER, START_MS, START_MOVE, R_GET, AIR_H, WARP, FLOAT_MOD, FLOAT_FROM, FLOAT_UP, SKIP_END, NEAR_KEEP, LEFT_MAX, GRAIN_MAX, DRAW_MAX, DRAW_MAX_SLOW, POP_MS, BURST_MS, BURST_N, BURST_N_GOLD, BURST_N_SLOW, QUIET_MS, BLIP, COL, ART,
-    points, floaty, newLeg, sync, segDist, sweep, finish, burstAt, burstCount, nearDemo, frame, over, arrived, wrap, force, muted,
+  return { VER, START_MS, START_MOVE, R_GET, AIR_H, WARP, FLOAT_MOD, FLOAT_FROM, FLOAT_UP, SKIP_END, NEAR_KEEP, LEFT_MAX, GRAIN_MAX, DRAW_MAX, DRAW_MAX_SLOW, DEMO_PX, DEMO_PY, POP_MS, BURST_MS, BURST_N, BURST_N_GOLD, BURST_N_SLOW, QUIET_MS, BLIP, COL, ART,
+    points, floaty, newLeg, sync, segDist, sweep, finish, burstAt, burstCount, nearDemo, demoHides, frame, over, arrived, wrap, force, muted,
     setCanvas: f => { makeCanvas = typeof f === 'function' ? f : null; cache.clear(); }, cacheSize: () => cache.size,
     state: () => ({ ed: ED, started, wrapped, gid: cur ? cur.gid : '', legs: legs.size, swept: cur ? cur.n : 0, n: Object.assign({}, n), pops: pops.length, touched,
       grains: cur ? [...cur.grains.values()].map(g => ({ k: g.k, x: g.x, y: g.y, fl: g.fl, on: g.on, passed: g.passed, i: g.i })) : [],

@@ -6257,7 +6257,9 @@ function frame(now) {
   if (mazeOn() && !rec) window.nsgMazePuzzle?.draw(ctx, ox, oy, T, MZ_K, mzOn, dpr);
   if (mazeOn()) drawRiceSay(w, cy, T, now, dpr);
   floatDrawn.length = 0;
-  const floatHold = !!(mzBanner.t0 || mzNextOn());
+
+  const floatHold = !!(mzBanner.t0 || mzNextOn() ||
+    (floaters.length && typeof window !== 'undefined' && window.nsgMazePuzzle?.noticeActive?.()));
   if (floatHold) { floaters.forEach((fl, k) => { fl.at = now + k * 1300; }); floatQEnd = floaters.length ? now + floaters.length * 1300 : 0; if (floaters.length) floatLast = now + (floaters.length - 1) * 1300; }
   let floatWait = -1;
 

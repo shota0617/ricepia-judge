@@ -6257,7 +6257,9 @@ function frame(now) {
   if (mazeOn() && !rec) window.nsgMazePuzzle?.draw(ctx, ox, oy, T, MZ_K, mzOn, dpr);
   if (mazeOn()) drawRiceSay(w, cy, T, now, dpr);   // お米の 吹き出し（めいろの 中だけ）
   floatDrawn.length = 0;
-  const floatHold = !!(mzBanner.t0 || mzNextOn());
+  // 獲得の帯が消えてから、待っている発見の文字を順番に出す。
+  const floatHold = !!(mzBanner.t0 || mzNextOn() ||
+    (floaters.length && typeof window !== 'undefined' && window.nsgMazePuzzle?.noticeActive?.()));
   if (floatHold) { floaters.forEach((fl, k) => { fl.at = now + k * 1300; }); floatQEnd = floaters.length ? now + floaters.length * 1300 : 0; if (floaters.length) floatLast = now + (floaters.length - 1) * 1300; }   // 1つ 1.2秒で 消える。すこし あけて 次を（ちょうど 1.2秒だと 消える こまと 出る こまが 重なる）
   let floatWait = -1;   // よける 所が なくて 待っている 文字の 番号
   // 上に 出て いる 知らせ（DOM）の わく（キャンバスの 画素）。浮かぶ 文字は 知らせの うしろに かくれるので よける（自分で 遊んで 分かった：320×568 で 4行の「🌙 夜のさんぽ…」が「おしい！ ベストまで…」の 1行目を かくした）

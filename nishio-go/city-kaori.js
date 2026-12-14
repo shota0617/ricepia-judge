@@ -2,13 +2,14 @@
 // ・226 止まって いる と 小さな しぐさ（見回す・のび・足ぶみ・花を 見る・あくび）。1か所 以上 めぐった 人に だけ（はじめての 人の 手本の じゃまを しない）
 // ・227 着いた とき、名所の なかま（spots.json の cat）で しぐさ：寺・神社＝おじぎ／公園＝深呼吸／駅＝手を ふる／城・史跡・名所＝見上げる／資料館＝うなずく
 // ・248 着いた とき・カードを 取った ときの よろこび：ぴょん・大きく ぴょーん・手を ふる（1.2秒 まで。順に 変わる）
-// ・234 進めない とき（さわって いる・転がして いる のに 3.5秒 ほぼ 動かない）：首を かしげて、道すじの 先へ 体を むける（絵 だけ。お米の 場所・道すじは 変えない）。向きは 道すじの 3マス先
-// ・250 はじめて 開いた 人に 1回 だけ 手を ふる（字なし。<版>-go:kaori に 覚える。読めない・書けない ときは ふらない）
+// ・234 進めない とき（3.5秒の 間に 3回 さわった のに ほぼ 動かない）：首を かしげて、道すじの 先へ 体を むける（絵 だけ。お米の 場所・道すじは 変えない）。向きは 手本と 同じ 道すじの 3マス先。向きが 分からない ときは 出さない
+// ・250 はじめての 人に 1回 だけ 手を ふる：はじめて 名所に 着いた すぐ あと（その とき の 着いた しぐさ の かわり。字なし。開いた とき には 出さない＝最初の「タップ！」の 手本と かさねない）。
+//   手本の 指が 出て いる 間・窓が 地図を おおって いる 間は 始めない（止まる のを 6秒 まで 待つ）。見える 地図の 上で 0.7秒 見えた とき に だけ <版>-go:kaori に 覚える（すぐ 歩き だして 切れた ときは、つぎの 名所に 着いた とき に もう 1回）。前から めぐった 名所が ある 人は 出さずに 覚える だけ
 // ・238 この 回に 3か所 めぐると 足もとに 小さな 花（6か所で 5つ）
 // きまり：
 // ・顔は 変えない（いつも 笑顔。顔は エンジンの riceMood が 決めた まま。ここは 体の 場所・かたむき・のび ちぢみ と、まわりの 小物 だけ）
 // ・字・窓・札・音は 出さない。自分の 時計（予約・くり返し）・通信・入力の 受け口は 持たない。エンジンが お米を かく こま で だけ 動く（ページが かくれて いる 間は 止まる）
-// ・「動きを へらす」設定：体は 動かさない。小物 だけ を 同じ 場所で こさ だけ（長さは 同じ）。おそい 端末・白黒の 画面：何も 出さない
+// ・「動きを へらす」設定：体は 動かさない。小物 だけ を 同じ 場所で こさ だけ（長さは 同じ）。おそい 端末・白黒の 画面：何も 始めない（出て いた ものは 0.12秒で もどす・花は うすく 消える）。速さ が まだ 分からない 間（はじめの 90こま）も 始めない
 // ・転がり だした ら すぐ やめる（0.12秒で もどす）。ねむって いる 間（止まって 12秒 から）は 何も 始めない。こま が 0.25秒 より あいた（かくれて いた・回した）ときは やり直さずに 消す
 // 西尾・蒲郡・高浜・幸田 では 読みこまない（読みこまれても 何も しない）
 window.nsgCityKaori = (() => {
@@ -30,13 +31,19 @@ window.nsgCityKaori = (() => {
   const CUT_MS = 120;           // 転がり だした とき、しぐさを もどす 長さ
   const GAP_MAX = 250;          // こま が これ より あいたら（かくれて いた・回した）しぐさを 消す
   const TICK = 300;             // カードの 知らせ・めぐった 数の 見直しの 間隔（エンジンの こま の 時間）
-  const HELLO_AFTER = 500;      // はじめての あいさつ：お米が 見えて から これ だけ たって から
-  const BLOCK = { win: 3500, taps: 3, mov: 2500, far: 0.9, cool: 8000 };   // 進めない：3.5秒の 間に 3回 さわった か 2.5秒 転がした のに、0.9マス より 動いて いない。1回 出したら 8秒 あける
+  const FPS_MIN = 90;           // 速さ（おそい 端末か）が 分かる まで の こま の 数（rollsync.js の FPS_MIN が あれば そちら）。それまで は 何も 始めない
+  const HELLO_WAIT = 6000;      // はじめての あいさつ：着いて から 止まる のを 待つ 長さ（着いた あと も タップの 歩きで 2.5秒 より 長く 転がり つづける ことが 多い。待つ のは あいさつ 1つ だけ）
+  const HELLO_BESIDE_DEMO = false;   // true：手本の 指が 出て いても あいさつ を 始める・とちゅうで 指が 出ても つづける（運営者 2026-12-14 の 決め：false。はかった ところ、タップで 歩く 人は お米が 止まり きる 前に 指が もどる ので、false だと あいさつ は ほとんど 出ない。docs/city-kaori.md）
+  const HELLO_SEEN = 700;       // はじめての あいさつ：これ だけ 見えて から「すんだ」と 覚える（着いて すぐ また 歩いて 0.1秒で 切れた とき は、つぎに 着いた とき に もう 1回）
+  const TAP_KEEP = 300;         // さわった 輪が これ より 早く 消えた（2本指に なった・なぞった・とりけし）：タップ と 数えない（輪は ふつう 0.35秒）
+  const BED_IN = 400, BED_OUT = 200;   // 足もとの 花：出る 長さ・消える 長さ（こさ だけ）
+  const COVER = '.panel:not([hidden]), #intro:not([hidden]), [role="dialog"]:not([hidden])';   // 地図を おおう 窓（pixel.js の mapCovered と 同じ。行き先の 札 #pxInfo は 入れない）
+  const BLOCK = { win: 3500, taps: 3, mov: 2500, far: 0.9, cool: 8000 };   // 進めない：3.5秒の 間に 3回 さわった（か 2.5秒 転がって いた）のに、0.9マス より 動いて いない。1回 出したら 8秒 あける
   const FLOWER_STEPS = [[3, 3], [6, 5]];   // この 回に めぐった 数 → 足もとの 花の 数
   const HAND = true;            // 手を ふる とき に 小さな 白い 手を 出す（false：体を ゆらす だけ）
   const PROP_K = 1.25;          // 小物の 1つぶ の 大きさ（お米の 1つぶ の 何倍か。390×844 で 星は 15px・手は 18px ほど）
   const OUT = 'rgba(26,26,26,.82)';   // 小物の ふち（地図の 上で 見分けられる ように。city-spots.js と 同じ）
-  const LIM = { d: 8, s0: 0.7, s1: 1.3, r: 0.2 };   // 体の 上下（つぶ）・のび ちぢみ・かたむき（rad）の はば
+  const LIM = { d: 8, s0: 0.9, s1: 1.3, r: 0.2 };   // 体の 上下（つぶ）・のび ちぢみ・かたむき（rad）の はば。ちぢみ は 0.9 まで（顔が つぶれて 見えない ように）
   const NECK = 21;              // かたむき の 中心：足もと から この つぶ だけ 上（かぶりもの の 下の はし。頭は よこへ 動かない）
 
   /* ===== ここから 計算 だけ（画面なしで 動く）===== */
@@ -69,12 +76,14 @@ window.nsgCityKaori = (() => {
     } catch (e) { return { x: 0, y: 0 }; }
   }
   // 進めない かの 見はり。b：{ t0, x0, y0, taps, last, mov, cool }。tapT＝さいごに さわった 時刻（0＝なし。変わったら 1回）・moving＝転がって いる。進めない と 決めた こま で true
-  function blockNew() { return { t0: -1, x0: 0, y0: 0, taps: 0, last: 0, mov: 0, cool: -1e15 }; }
-  function blockStep(b, now, dt, x, y, tapT, moving) {
+  // real＝こまの 本当の 時刻（tapT と 同じ 時計）。さわった 輪が TAP_KEEP より 早く 消えた ときは、その 1回を 数から ひく（2本指に なった・なぞった）
+  function blockNew() { return { t0: -1, x0: 0, y0: 0, taps: 0, last: 0, mov: 0, cool: -1e15, live: false }; }
+  function blockStep(b, now, dt, x, y, tapT, moving, real) {
     if (!b || !Number.isFinite(now) || !Number.isFinite(x) || !Number.isFinite(y)) return false;
-    const anchor = () => { b.t0 = now; b.x0 = x; b.y0 = y; b.taps = 0; b.mov = 0; };
+    const anchor = () => { b.t0 = now; b.x0 = x; b.y0 = y; b.taps = 0; b.mov = 0; b.live = false; };
     if (b.t0 < 0 || now < b.t0) { anchor(); b.last = tapT || 0; return false; }
-    if (tapT && tapT !== b.last) b.taps++;
+    if (tapT && tapT !== b.last) { b.taps++; b.live = true; }
+    else if (!tapT && b.last && b.live && Number.isFinite(real) && real - b.last < TAP_KEEP) { b.taps = Math.max(0, b.taps - 1); b.live = false; }
     b.last = tapT || 0;
     if (moving) b.mov += clamp(dt || 0, 0, 100);
     if (Math.hypot(x - b.x0, y - b.y0) > BLOCK.far) { anchor(); return false; }   // 進んで いる
@@ -83,6 +92,21 @@ window.nsgCityKaori = (() => {
     anchor();
     if (hit) b.cool = now;
     return hit;
+  }
+  // お米が 手前の 絵（大きな 名所の 絵）の うしろ に いるか。pixel.js の occludeRice と 同じ 決め方（art：[[絵, x, y, 大きさ, 手前に なる 高さ], …]・footY：足の 高さ）。
+  // うしろ に いる こま は、pixel.js が 動かして いない お米を うすく かき直す ので、体は 動かさない（頭が 2つに 見えない ように）
+  function hidden(art, hx, by, footY, u) {
+    try {
+      if (!Array.isArray(art) || !(u > 0) || !Number.isFinite(footY)) return false;
+      const r = 17 * u;
+      for (const a of art) {
+        if (!Array.isArray(a)) continue;
+        const x = a[1], y = a[2], size = a[3], gy = a[4];
+        if (footY >= gy - u * 4 || hx + r < x || hx - r > x + size || by + r < y || by - r > y + size) continue;
+        return true;
+      }
+      return false;
+    } catch (e) { return false; }
   }
   // しぐさの 形（p：0〜1）。dir：{ x, y }（花・かしげ の 向き）。返す もの：体の 上下 dy（つぶ。上が −）・のび sx・sy（足もとを 動かさない）・かたむき rot（rad。頭の 下 NECK を 動かさずに ゆれる）・小物 props [[名前, x, y, こさ, 大きさ]]（x・y は 足もと から の つぶ）
   // よこ へは ずらさない・回さない：カードで かわった すがた（かぶりもの。gotouchi-cards.js が 別の 絵に かく）は 上下に しか ついて 来られない ので、頭の 場所を よこへ 動かさない
@@ -98,7 +122,7 @@ window.nsgCityKaori = (() => {
       const e = env(q, 0.35, 0.7); rot = -0.08 * e; sy = 1 + 0.09 * e; sx = 1 + 0.03 * e;
       for (let i = 0; i < 3; i++) { const t = (q - 0.3 - i * 0.14) / 0.4; if (t > 0 && t < 1) props.push(['puff', 15 + i * 2 + 3 * t, -15 - 8 * t, Math.sin(Math.PI * t), 0.7 + 0.5 * t]); }
     }
-    else if (kind === 'bow') { const e = env(q, 0.3, 0.7); sy = 1 - 0.2 * e; sx = 1 + 0.05 * e; }
+    else if (kind === 'bow') { const e = env(q, 0.3, 0.7); sy = 1 - 0.1 * e; sx = 1 + 0.04 * e; rot = 0.13 * e; }   // 前へ かたむいて 少し ちぢむ（顔は つぶさない）
     else if (kind === 'breath') {
       const e = env(q, 0.45, 0.6); sx = 1 + 0.1 * e - 0.03 * bump(q, 0.7, 1); sy = 1 + 0.1 * e - 0.03 * bump(q, 0.7, 1);
       const t = (q - 0.58) / 0.4; if (t > 0 && t < 1) { const a = Math.sin(Math.PI * t); props.push(['puff', 14 + 6 * t, -12 - 2 * t, a, 0.7 + 0.4 * t], ['puff', -14 - 6 * t, -12 - 2 * t, a, 0.7 + 0.4 * t]); }
@@ -116,14 +140,13 @@ window.nsgCityKaori = (() => {
     }
     else if (kind === 'jump') {
       const c = bump(q, 0, 0.25), a = bump(q, 0.2, 0.82), land = bump(q, 0.78, 1);
-      dy = -7.5 * a; sy = 1 - 0.12 * c + 0.1 * a - 0.12 * land; sx = 1 + 0.06 * c - 0.05 * a + 0.07 * land;
+      dy = -7.5 * a; sy = 1 - 0.1 * c + 0.1 * a - 0.1 * land; sx = 1 + 0.06 * c - 0.05 * a + 0.07 * land;
       props.push(['star', 19, -24, bump(q, 0.25, 0.9), 0.5 + 0.5 * a], ['star', -19, -19, bump(q, 0.35, 1), 0.5 + 0.4 * a]);
     }
     else if (kind === 'tilt') {
       const a = bump(q, 0, 0.4), e = q < 0.45 ? 0 : env((q - 0.45) / 0.55, 0.27, 0.73), v = dir && dir.y ? (dir.y < 0 ? -1 : 1) : 0, side = dir && dir.x ? 1 : 0.3;
       rot = -d * 0.16 * a + d * 0.14 * e * side;
       if (v) { sy = 1 - v * 0.06 * e; if (v < 0 && !(dir && dir.x)) dy = -1 * e; }
-      for (let i = 0; i < 3; i++) props.push(['dot', 15 + i * 3.5, -20 - i * 3, clamp((q - 0.05 - i * 0.1) / 0.08, 0, 1) * (q > 0.4 ? clamp((0.5 - q) / 0.1, 0, 1) : 1), 1]);
     }
     else return null;
     return { dy: clamp(dy, -LIM.d, LIM.d), sx: clamp(sx, LIM.s0, LIM.s1), sy: clamp(sy, LIM.s0, LIM.s1), rot: clamp(rot, -LIM.r, LIM.r), props: props.filter(r => r[3] > 0.02) };
@@ -143,8 +166,7 @@ window.nsgCityKaori = (() => {
     flowerY: { rows: ['.PP.PP.', '.PPYPP.', '..YYY..', '.PPYPP.', '.PP.PP.', '...G...', '..GG...', '...G...'], pal: { P: '#ffd54f', Y: '#e8523a', G: '#3f9a4a' } },
     puff: { rows: ['.WW.', 'WWWW', 'WWWW', '.WW.'], pal: { W: '#ffffff' } },
     hand: { rows: ['..WW..', '.WWWW.', 'WWWWWW', 'WWWWWW', '.WWWW.', '..WW..'], pal: { W: '#fffdf4' } },
-    star: { rows: ['..Y..', '..Y..', 'YYWYY', '..Y..', '..Y..'], pal: { Y: '#ffd54f', W: '#fffdf4' } },
-    dot: { rows: ['WW', 'WW'], pal: { W: '#ffffff' } },
+    star: { rows: ['..Y..', '.YWY.', 'YWWWY', '.YWY.', '..Y..'], pal: { Y: '#ffd54f', W: '#fffdf4' } },   // ひし形の きらめき（字・記号に 見えない 形）
   };
   // 絵を よこの 並び [x, y, 長さ, 色] に（こま ごとに 字を 読まない）
   const RUNS = {}, SIZE = {};
@@ -182,19 +204,36 @@ window.nsgCityKaori = (() => {
   const ED = W && W.NSG_EDITION && typeof W.NSG_EDITION.id === 'string' && CITIES.includes(W.NSG_EDITION.id) ? W.NSG_EDITION.id : '';
   const KEY = ED + '-go:kaori';
   let cur = null;        // いまの しぐさ { kind, t0, dur, dir, cut, force }
-  let queue = [];        // 待って いる しぐさ [{ kind, until }]（着いた・カード・進めない。止まる のを 待つ）
+  let queue = [];        // 待って いる しぐさ [{ kind, until }]（着いた・カード・進めない・あいさつ。止まる のを 待つ）
   let open = false;      // 体の 動かし（ctx.save）が 開いた まま か
-  let prev = 0, clock = 0, tickAt = 0, heroMs = 0;
+  let prev = 0, clock = 0, tickAt = 0;
   let idleI = 0, joyI = 0, idleNext = IDLE_FIRST, idlePrev = 0, visited = 0, session = 0, forcedN = null, forcedCalm = null, forcedFast = false;
-  let wrapped = false, cardText = '', cardOn = false, acted = false, x0 = null, y0 = null;
-  let bedN = 0, bedAt = 0;
-  let hello = 'new';     // はじめての あいさつ：new（まだ 見て いない）→ due（出す）→ done
+  let wrapped = false, cardText = '', cardOn = false;
+  let bedN = 0, bedA = 0;
+  let hello = 'new';     // はじめての あいさつ：new（まだ 見て いない）→ due（はじめて 着いた ときに 出す）→ done
   const block = blockNew();
-  const stat = { frames: 0, props: 0, moved: 0, up: 0, log: [], bed: 0 };
+  const stat = { frames: 0, props: 0, moved: 0, up: 0, log: [], bed: 0, hid: false, ready: false };
   let makeCanvas = null; // (w, h) => canvas。画面が ある とき だけ（下の start で 入れる。テストは setCanvas で 入れる）
   const bedCache = new Map();
   const game = () => (W && W.nishioGo) || null;
   const visitN = () => { try { const G = game(); return G && G.state && G.state.visits ? Object.keys(G.state.visits).length : 0; } catch (e) { return 0; } };
+  const fpsMin = () => { try { const n = W && W.nishioRollSync ? W.nishioRollSync.FPS_MIN : 0; return n > 0 ? n : FPS_MIN; } catch (e) { return FPS_MIN; } };
+  // 道すじ：手本（タップ！の 指）が 使う もの と 同じ（道の しかけ nsgMazePuzzle.guide が 道を 返す 間は それ・ほかは めいろの 道すじ）
+  function guidePath(path) {
+    try { const M = W && W.nsgMazePuzzle, g = M && typeof M.guide === 'function' ? M.guide(true) : null; return Array.isArray(g) ? g : path; } catch (e) { return path; }
+  }
+  // 地図が 見えて いて、何も かぶって いない か。demoToo：手本の 指（#tapDemo）も 出て いない か（はじめての あいさつ を 始めて よいか）。分からない ときは false
+  function demoOn() {
+    try { const d = doc && typeof doc.getElementById === 'function' ? doc.getElementById('tapDemo') : null; return !!(d && d.hidden === false); } catch (e) { return true; }
+  }
+  function mapClear(demoToo) {
+    try {
+      if (!doc || doc.hidden === true || doc.visibilityState === 'hidden') return false;
+      if (doc.body && doc.body.classList && doc.body.classList.contains('jump-open')) return false;
+      if (typeof doc.querySelector === 'function' && doc.querySelector(COVER)) return false;
+      return !(demoToo && demoOn());
+    } catch (e) { return false; }
+  }
   function begin(kind, now, dir) {
     if (!DUR[kind]) return false;
     cur = { kind, t0: now, dur: DUR[kind], dir: dir || { x: 0, y: 0 }, cut: 0 };
@@ -205,15 +244,35 @@ window.nsgCityKaori = (() => {
   function push(kind, now) { if (queue.length < 3 && DUR[kind]) queue.push({ kind, until: now + WAIT_MS + queue.length * 1300 }); }
   const idleNow = () => !!cur && IDLE.indexOf(cur.kind) >= 0;
   const yieldIdle = now => { if (idleNow() && !cur.cut) cur.cut = now; };   // 止まって いる 間の しぐさ は、着いた・カード の しぐさ に ゆずる（0.12秒で もどす）
-  // 着いた（各版の game.js の checkinSpot・checkinDetour が true を 返した あと）。was＝着く 前から めぐった 名所 だったか
-  function arrived(id, was) {
+  function helloSave() {
+    try { const s = W.localStorage; if (!s) return false; s.setItem(KEY, pack()); return parse(s.getItem(KEY)); } catch (e) { return false; }
+  }
+  // はじめての あいさつ を 出す 人か 決める。n＝めぐった 名所の 数（着いた ときは 着く 前の 数）
+  // 読めない 端末：出さない（何回も 出さない ため）。もう 覚えて いる：出さない。前から めぐった 名所が ある 人：出さずに 覚える だけ（おくれた あいさつ は しない）
+  function helloResolve(n) {
+    let seen = true;
+    try { const s = W.localStorage; seen = s ? parse(s.getItem(KEY)) : true; } catch (e) { seen = true; }
+    if (seen) { hello = 'done'; return; }
+    if (n > 0) { hello = 'done'; helloSave(); return; }
+    hello = 'due';
+  }
+  // 名所の 表が 来て から 見る（前の 記録は 表の あとに 入る）
+  function helloCheck() {
+    const G = game();
+    if (!G || !G.state || !Array.isArray(G.spots) || !G.spots.length) return;
+    helloResolve(visitN());
+  }
+  // 着いた（各版の game.js の checkinSpot・checkinDetour が true を 返した あと）。was＝着く 前から めぐった 名所 だったか・n0＝着く 前に めぐって いた 数
+  function arrived(id, was, n0) {
     if (!ED) return '';
     try {
       const G = game(), s = G && Array.isArray(G.spots) ? G.spots.find(v => v && v.id === id) : null;
       const g = catGesture(s && s.cat), now = prev;
       if (!was) session++;
+      if (hello === 'new') helloResolve(Number.isFinite(n0) ? n0 : Math.max(0, visitN() - (was ? 0 : 1)));
       queue = [];   // 前の 待ち は すてる（着いた しぐさを 先に）
       yieldIdle(now);
+      if (hello === 'due' && !was) { queue.push({ kind: 'hello', until: now + HELLO_WAIT, t: now, alt: [g, joyKind(joyI, g)] }); return g; }   // 止まった とき に 始められ なければ（手本が 出て いる・おおわれて いる）、ふつうの 着いた しぐさ（alt）に もどす   // はじめての あいさつ：この 回の 着いた しぐさ の かわり に 1つ だけ（長く 待たせない）
       if (g) push(g, now);
       push(joyKind(joyI++, g), now);
       return g;
@@ -233,18 +292,6 @@ window.nsgCityKaori = (() => {
       cardOn = on; cardText = text;
       if (fresh) card();
     } catch (e) { /* よろこびが 出ない だけ */ }
-  }
-  // はじめての あいさつ を 出して よいか 決める（名所の 表が 来て から。前の 記録は 表の あとに 入る）
-  function helloCheck() {
-    const G = game();
-    if (!G || !G.state || !Array.isArray(G.spots) || !G.spots.length) return;
-    if (visitN() > 0) { hello = 'done'; return; }   // もう めぐった 名所が ある 人：はじめて では ない
-    let seen = true;
-    try { const s = W.localStorage; seen = s ? parse(s.getItem(KEY)) : true; } catch (e) { seen = true; }   // 読めない 端末：出さない（何回も 出さない ため）
-    hello = seen ? 'done' : 'due';
-  }
-  function helloSave() {
-    try { const s = W.localStorage; if (!s) return false; s.setItem(KEY, pack()); return parse(s.getItem(KEY)); } catch (e) { return false; }
   }
   function bed(ctx, hx, foot, u, o, n, a) {
     const k = Math.max(1, Math.round(u * 1.1)), ga = ctx.globalAlpha;
@@ -268,41 +315,59 @@ window.nsgCityKaori = (() => {
   }
   // pixel.js が お米を かく すぐ 前に 呼ぶ。hx・by：お米の まん中（canvas の px）・foot：足もとの 高さ・u：1つぶ・now：こまの 時刻
   // stop：止まって いる・idle：止まって から の 秒・asleep：ねむって いる・calm：動きを へらす・skip：おそい 端末 か 白黒・x・y：お米の マス・tapT：さいごに さわった 時刻・path：道すじ
-  // 体を 動かす ときは ctx.save して 動かし、頭の 上が 上がった 量（数）を 返す（pixel.js は お米を かいた あと heroEnd を 呼ぶ）。動かさない こま は null
-  function hero(ctx, hx, by, foot, u, dpr, now, stop, idle, asleep, calm, skip, x, y, tapT, path) {
+  // fpsN：速さを はかった こま の 数（足りない 間は 何も 始めない）・art・footY：手前の 絵の 表 と 足の 高さ（お米が 絵の うしろ に いるか。pixel.js の occludeRice と 同じ もの）
+  // 体を 動かす ときは ctx.save して 動かし、頭の 上が 上がった 量（数）を 返す（pixel.js は お米を かいた あと heroEnd を 呼ぶ。こまの はじめ にも 呼ぶ）。動かさない こま は null
+  function hero(ctx, hx, by, foot, u, dpr, now, stop, idle, asleep, calm, skip, x, y, tapT, path, fpsN, art, footY) {
     if (!ED || !ctx) return null;
-    if (open) { open = false; try { ctx.restore(); } catch (e) { /* もどせなくても つづく */ } }   // 前の こま が とちゅうで 止まった：動かし を のこさない
+    heroEnd(ctx);   // 前の こま が とちゅうで 止まった：動かし を のこさない（ふつうは pixel.js が こまの はじめに もどして いる）
+    const ga0 = typeof ctx.globalAlpha === 'number' ? ctx.globalAlpha : 1;
     let saved = false;
     try {
       const dt = prev && now > prev ? now - prev : 0;
-      prev = now; stat.frames++; stat.props = 0; stat.moved = 0; stat.bed = 0; stat.up = 0;
+      prev = now; stat.frames++; stat.props = 0; stat.moved = 0; stat.bed = 0; stat.up = 0; stat.hid = false;
       if (!wrapped) wrap();   // 読む 順が ちがって ゲームが あとから 来た とき
       if (dt > GAP_MAX) cur = null;   // かくれて いた・回した・こま が とんだ：とちゅう から やり直さない（待って いる しぐさ は のこす。待ち の 時間が 切れて いれば 下で すてる）
       const step = Math.min(dt, GAP_MAX);
-      clock += step; heroMs += step;
-      if (!(u > 0) || !Number.isFinite(hx) || !Number.isFinite(by) || !Number.isFinite(foot)) { reset(); return null; }
+      clock += step;
+      if (!(u > 0) || !Number.isFinite(hx) || !Number.isFinite(by) || !Number.isFinite(foot)) { reset(); bedA = 0; return null; }
       if (typeof forcedCalm === 'boolean') calm = forcedCalm;
-      if (forcedFast) skip = false;
-      // さわった・動いた（はじめての あいさつ は その 前に だけ）
-      if (x0 === null && Number.isFinite(x)) { x0 = x; y0 = y; }
-      if (!acted && (tapT || (x0 !== null && Math.hypot(x - x0, y - y0) > 0.3))) acted = true;
+      let ready = Number.isFinite(fpsN) && fpsN >= fpsMin();   // 速さ が 分かった か（分かる まで は 何も 始めない：おそい 端末で はじめの 1〜2秒 だけ 出て 消える のを ふせぐ）
+      if (forcedFast) { skip = false; ready = true; }
+      skip = !!skip; stat.ready = ready;
       if (clock - tickAt >= TICK || !tickAt) { tickAt = clock || 1; visited = visitN(); pollCard(); if (hello === 'new') helloCheck(); }
-      if (hello !== 'done' && acted) hello = 'done';
-      if (skip) { reset(); return null; }   // おそい 端末・白黒の 画面：何も 出さない
-      if (blockStep(block, clock, step, x, y, tapT, !stop) && !cur && !queue.length) push('tilt', now);
-      // いまの しぐさ：終わった・転がり だした
+      const hit = blockStep(block, clock, step, x, y, tapT, !stop, now);
+      if (hit && !skip && ready && !cur && !queue.length) { const d = dirOf(guidePath(path), x, y); if (d.x || d.y) push('tilt', now); }   // 向きが 分からない（道すじ なし・ま上）：出さない
+      // いまの しぐさ：終わった・転がり だした・おそい 端末 と 分かった（どれも 0.12秒で もどす）
       if (cur && asleep && !cur.force) cur = null;   // ねむった（エンジンの ねむり を じゃま しない）
       if (cur) {
         if (now - cur.t0 >= cur.dur || now < cur.t0) cur = null;
-        else if (!stop && !cur.cut) cur.cut = now;
+        else if ((!stop || skip) && !cur.cut) cur.cut = now;
         if (cur && cur.cut && now - cur.cut >= CUT_MS) cur = null;
       }
-      // つぎの しぐさ（止まって いる とき だけ 始める）
+      // はじめての あいさつ：見える 地図の 上で HELLO_SEEN だけ 見えたら「すんだ」と 覚える（それ より 前に 切れたら 覚えない＝つぎに 着いた とき に もう 1回）
+      if (cur && cur.kind === 'hello' && !cur.force && !cur.cut) {
+        if (hello === 'due' && now - cur.t0 >= HELLO_SEEN && mapClear(false)) { hello = 'done'; helloSave(); }
+        if (!HELLO_BESIDE_DEMO && demoOn()) cur.cut = now;   // とちゅうで 手本の 指が 出た：0.12秒で もどして ゆずる
+      }
+      // つぎの しぐさ（止まって いる とき だけ 始める。おそい 端末・白黒：待ち も すてる。速さ が まだ 分からない：待ち は のこして 始めない）
       while (queue.length && now > queue[0].until) queue.shift();   // 待ち が 切れた（止まらなかった）
-      if (!cur && stop) {
-        if (queue.length && (!asleep || queue[0].force)) { const q = queue.shift(); begin(q.kind, now, q.kind === 'tilt' ? dirOf(path, x, y) : null); if (cur && q.force) cur.force = true; }   // ねむって いる 間は 始めない（待ち が 切れたら すてる）
-        else if (hello === 'due' && heroMs >= HELLO_AFTER) { hello = 'done'; if (helloSave()) begin('hello', now, null); }   // 覚えられた とき だけ ふる
-        else if (!asleep && visited >= IDLE_NEEDS && idle >= idleNext && idle + DUR[idleKind(idleI)] / 1000 <= IDLE_END) {
+      if (skip) queue = [];
+      if (!cur && stop && !skip && ready) {
+        if (queue.length && (!asleep || queue[0].force)) {   // ねむって いる 間は 始めない（待ち が 切れたら すてる）
+          const q = queue[0];
+          if (q.kind === 'hello' && !q.force) {
+            queue.shift();
+            if (hello === 'due' && mapClear(!HELLO_BESIDE_DEMO)) begin('hello', now, null);
+            else if (Array.isArray(q.alt)) {   // いま は 始められない（手本の 指が 出て いる・おおわれて いる・もう すんだ）：ふつうの 着いた しぐさ に もどす（待ち の 長さ は ふつう と 同じ。あいさつ は つぎの 新しい 名所で）
+              if (q.alt[0]) queue.push({ kind: q.alt[0], until: q.t + WAIT_MS });
+              if (q.alt[1]) { queue.push({ kind: q.alt[1], until: q.t + WAIT_MS + queue.length * 1300 }); joyI++; }
+            }
+          } else {
+            queue.shift();
+            const d = q.kind === 'tilt' ? dirOf(guidePath(path), x, y) : null;
+            if (q.kind !== 'tilt' || q.force || d.x || d.y) { begin(q.kind, now, d); if (cur && q.force) cur.force = true; }
+          }
+        } else if (!queue.length && !asleep && visited >= IDLE_NEEDS && idle >= idleNext && idle + DUR[idleKind(idleI)] / 1000 <= IDLE_END) {
           const kind = idleKind(idleI++);
           begin(kind, now, kind === 'flower' ? { x: idleI % 2 ? 1 : -1, y: 0 } : null);
           idleNext = idle + DUR[kind] / 1000 + IDLE_GAP;
@@ -310,11 +375,13 @@ window.nsgCityKaori = (() => {
       }
       if (idle < idlePrev) idleNext = IDLE_FIRST;   // 動いて 止まり直した
       idlePrev = idle;
-      const o = Math.max(1, Math.round((dpr > 0 ? dpr : 1) * 0.75)), ga0 = typeof ctx.globalAlpha === 'number' ? ctx.globalAlpha : 1;
-      // 足もとの 花（止まって 0.6秒 から 0.4秒で うっすら 出る。こさ だけ）
+      const o = Math.max(1, Math.round((dpr > 0 ? dpr : 1) * 0.75));
+      // 足もとの 花（止まって 0.6秒 から 0.4秒で うっすら 出る。動き だした・おそい 端末 と 分かった：0.2秒で うすく 消える。こさ だけ）
       const nf = flowersFor(typeof forcedN === 'number' ? forcedN : session);
-      if (nf !== bedN) { bedN = nf; bedAt = clock; }   // 数が ふえた：その 分も うっすら から
-      if (nf && stop && idle > 0.6) bed(ctx, hx, foot, u, o, nf, Math.min(clamp((idle - 0.6) / 0.4, 0, 1), clamp((clock - bedAt) / 400, 0, 1)));
+      if (nf !== bedN) { bedN = nf; bedA = 0; }   // 数が ふえた：その 分も うっすら から
+      const want = nf && stop && idle > 0.6 && !skip && ready;
+      bedA = clamp(bedA + (want ? step / BED_IN : -step / BED_OUT), 0, 1);
+      if (nf && bedA > 0.02) bed(ctx, hx, foot, u, o, nf, bedA);
       if (!cur) return null;
       const p = (now - cur.t0) / cur.dur, P = calm ? calmPose(cur.kind, p) : pose(cur.kind, p, cur.dir);
       if (!P) { cur = null; return null; }
@@ -323,21 +390,22 @@ window.nsgCityKaori = (() => {
       ctx.globalAlpha = ga0;
       const dy = P.dy * u * k, sx = 1 + (P.sx - 1) * k, sy = 1 + (P.sy - 1) * k, rot = P.rot * k;
       if (calm || (!dy && sx === 1 && sy === 1 && !rot)) return null;
+      if (hidden(art, hx, by, footY, u)) { stat.hid = true; return null; }   // 手前の 絵の うしろ：体は 動かさない・頭の 上がり も 0（小物 だけ）
       if (![dy, sx, sy, rot].every(Number.isFinite) || typeof ctx.save !== 'function' || typeof ctx.restore !== 'function') return null;
       const neck = foot - NECK * u;   // 頭の 下（ここを よこへ 動かさずに かたむく）。のび ちぢみ は 足もとを 動かさない
       ctx.save(); saved = true;
       ctx.translate(hx, neck + dy); if (rot) ctx.rotate(rot); ctx.translate(0, foot - neck); if (sx !== 1 || sy !== 1) ctx.scale(sx, sy); ctx.translate(-hx, -foot);
       open = true; stat.moved = 1;
-      const up = -dy + (sy - 1) * 2 * Math.max(0, foot - by);   // 頭の 上が 上がった 量（px）。pixel.js が タップの のび（riceTapUp）に 足す：かぶりもの が 頭に ついて 来る
+      const up = -dy + (sy - 1) * 2 * Math.max(0, foot - by);   // 頭の 上が 上がった 量（px）。pixel.js が roll.poseUp に 入れ、riceTapUp が タップの のび に 足して 返す：かぶりもの が 頭に ついて 来る
       stat.up = Number.isFinite(up) ? up : 0;
       return stat.up;
     } catch (e) {
-      if (saved && !open) { try { ctx.restore(); } catch (e2) { /* のこっても つぎの こま で もどす */ } }
-      if (open) { open = false; try { ctx.restore(); } catch (e2) { /* 同じ */ } }
+      if (saved || open) { open = false; try { ctx.restore(); } catch (e2) { /* のこっても つぎの こま の はじめ に もどす */ } }
+      try { ctx.globalAlpha = ga0; } catch (e2) { /* 同じ */ }   // 小物の とちゅう で こけた：こさ を のこさない
       return null;   // しぐさが 出ない だけ（地図は つづく）
     }
   }
-  // pixel.js が お米を かいた すぐ あとに 呼ぶ（hero が 数を 返した こま だけ）
+  // pixel.js が お米を かいた すぐ あと と、こまの はじめ に 呼ぶ。開いて いる とき だけ もどす（こまの とちゅう で 絵が こけても、つぎの こま の 地図が かたむかない）
   function heroEnd(ctx) {
     if (!open) return false;
     open = false;
@@ -352,10 +420,10 @@ window.nsgCityKaori = (() => {
       const orig = G[name];
       if (typeof orig !== 'function') continue;
       G[name] = function (id) {
-        let was = false;
-        try { was = !!(G.state && G.state.visits && Object.prototype.hasOwnProperty.call(G.state.visits, id)); } catch (e) { was = false; }
+        let was = false, n0 = NaN;
+        try { was = !!(G.state && G.state.visits && Object.prototype.hasOwnProperty.call(G.state.visits, id)); n0 = Object.keys(G.state.visits).length; } catch (e) { was = false; n0 = NaN; }
         const r = orig.apply(this, arguments);
-        if (r === true) { try { arrived(id, was); } catch (e) { /* しぐさが 出ない だけ */ } }
+        if (r === true) { try { arrived(id, was, n0); } catch (e) { /* しぐさが 出ない だけ */ } }
         return r;
       };
     }
@@ -377,9 +445,9 @@ window.nsgCityKaori = (() => {
     if (doc && typeof doc.createElement === 'function') makeCanvas = (cw, ch) => { const c = doc.createElement('canvas'); c.width = cw; c.height = ch; return c; };
   }
   start();
-  return { VER, CITIES, DUR, IDLE, JOY, BY_CAT, IDLE_FIRST, IDLE_GAP, IDLE_END, IDLE_NEEDS, WAIT_MS, CUT_MS, GAP_MAX, HELLO_AFTER, BLOCK, FLOWER_STEPS, HAND, LIM, NECK, ART, SIZE, BED,
-    parse, pack, catGesture, idleKind, joyKind, flowersFor, dirOf, blockNew, blockStep, pose, calmPose, hero, heroEnd, arrived, card, wrap, force,
+  return { VER, CITIES, DUR, IDLE, JOY, BY_CAT, IDLE_FIRST, IDLE_GAP, IDLE_END, IDLE_NEEDS, WAIT_MS, CUT_MS, GAP_MAX, HELLO_WAIT, HELLO_SEEN, HELLO_BESIDE_DEMO, FPS_MIN, TAP_KEEP, BED_IN, BED_OUT, COVER, BLOCK, FLOWER_STEPS, HAND, LIM, NECK, ART, SIZE, BED,
+    parse, pack, catGesture, idleKind, joyKind, flowersFor, dirOf, hidden, blockNew, blockStep, pose, calmPose, hero, heroEnd, arrived, card, wrap, force,
     setCanvas: f => { makeCanvas = typeof f === 'function' ? f : null; bedCache.clear(); },
-    state: () => ({ ed: ED, key: KEY, cur: cur ? cur.kind : '', p: cur ? (prev - cur.t0) / cur.dur : 0, queue: queue.map(q => q.kind), open, hello, acted, visited, session, wrapped,
+    state: () => ({ ed: ED, key: KEY, cur: cur ? cur.kind : '', p: cur ? (prev - cur.t0) / cur.dur : 0, queue: queue.map(q => q.kind), open, hello, visited, session, wrapped, ready: stat.ready, hid: stat.hid, bedA,
       frames: stat.frames, props: stat.props, moved: stat.moved, up: stat.up, bed: stat.bed, log: stat.log.slice(), cache: bedCache.size }) };
 })();

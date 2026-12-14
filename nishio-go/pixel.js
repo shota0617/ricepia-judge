@@ -5746,6 +5746,7 @@ let fpsMeter = { ema: 0, n: 0, fps: 0, slow: false }, fpsPrevT = 0;   // 重い 
 function frame(now) {
   if (!active) return;
   raf = requestAnimationFrame(frame);
+  if (typeof window !== 'undefined' && window.nsgCityKaori && typeof window.nsgCityKaori.heroEnd === 'function' && typeof cityEd === 'function' && cityEd()) { try { window.nsgCityKaori.heroEnd(ctx); } catch (e) { /* 絵は つづく */ } }   // まちの 版：前の こま が お米を かく とちゅう で こけて いたら、しぐさの 動かし を ここで もどす（つぎの こま の 地図が かたむかない。開いて いなければ 何も しない）
   { const RSf = window.nishioRollSync; if (RSf && RSf.fpsStep && fpsPrevT) fpsMeter = RSf.fpsStep(fpsMeter, now - fpsPrevT); fpsPrevT = now; }
   if (meiroPause) { lastT = 0; return; }
   if (tapS.timer && performance.now() >= tapS.due) { clearTimeout(tapS.timer); tapWalkTick(); }   // サイクル206：歩きの 次の 1歩の 時刻が 来て いたら、タイマーを 待たずに ここで ふむ（描くのに 手いっぱいだと タイマーは こまの あとまわしに なる）
@@ -6096,7 +6097,7 @@ function frame(now) {
     kawabeStep(hx, by, u, now);   // 川・池・用水の そばで じっと すると 水べの ひとこま（矢作川・メダカ・アカザ・ミサゴ・ニホンイシガメ。kawabe.js。ちゃせきに 先んじる）
     chasetsuStep(hx, by, u, now);   // 西尾地区で じっと すると 石臼で ひいて 抹茶を 点てる（chasetsu.js）
     nedokoStep(hx, by, u, now, asleep);   // ねむって いる あいだ、名物の ねどこを お米の 下に しく（nedoko.js）
-    let kg = null; if (!rec && typeof window !== 'undefined' && window.nsgCityKaori && typeof window.nsgCityKaori.hero === 'function' && typeof cityEd === 'function' && cityEd()) { try { kg = window.nsgCityKaori.hero(ctx, hx, by, ground - hop, u, dpr, now, roll.kind === 'stop' && roll.h <= 0 && roll.v < 0.2, roll.idle, asleep, calmMotion, fpsMeter.slow || (gbOn && !worldMode), roll.last.x, roll.last.y, tapRing.t0, mzRt.path); if (typeof kg === 'number' && kg === kg) roll.tapUp = (roll.tapUp || 0) + kg; else kg = null; } catch (e) { kg = null; } }   // まちの 版（岡崎・安城・碧南）：かおりちゃんの しぐさ（nishio-go/city-kaori.js。体の 上下・かたむき・のび だけ。顔は 変えない。箱 roll.box は 動かさない。頭の 上が 上がった 量は タップの のび と 同じ 口 tapUp に 足す。読みこんで いない 版・西尾では 何も しない）
+    let kg = null; roll.poseUp = 0; if (!rec && typeof window !== 'undefined' && window.nsgCityKaori && typeof window.nsgCityKaori.hero === 'function' && typeof cityEd === 'function' && cityEd()) { try { kg = window.nsgCityKaori.hero(ctx, hx, by, ground - hop, u, dpr, now, roll.kind === 'stop' && roll.h <= 0 && roll.v < 0.2, roll.idle, asleep, calmMotion, fpsMeter.slow || (gbOn && !worldMode), roll.last.x, roll.last.y, tapRing.t0, mzRt.path, fpsMeter.n, depthArt, hcy + T * 0.3); if (typeof kg === 'number' && kg === kg) roll.poseUp = kg; else kg = null; } catch (e) { kg = null; } }   // まちの 版（岡崎・安城・碧南）：かおりちゃんの しぐさ（nishio-go/city-kaori.js。体の 上下・かたむき・のび だけ。顔は 変えない。箱 roll.box は 動かさない。頭の 上が 上がった 量は roll.poseUp に 入れる（タップの のび roll.tapUp とは 別。riceTapUp が 2つを 足して 返す）。速さを はかった こま の 数・手前の 絵の 表 も わたす（おそい 端末か 分かる まで 始めない・絵の うしろ では 体を 動かさない）。読みこんで いない 版・西尾では 何も しない）
     if (riceBall.cv) {
       drawRiceBall(hx, by, u, th % (Math.PI * 2), sx, sy, roll.spin, ctx, gbOn && !worldMode, mood, roll.look, roll.dirt, roll.dirtCol, roll.pitch);   // 光を当てなおして 丸く。表情つき・きょろきょろ
       drawSendArrow(hx, by, T, u);   // お米の まん中から
@@ -12307,7 +12308,7 @@ window.nishioPixel = { soundContext, get houseCut() { return houseCut; }, giantW
 window.nishioPixel.routeOf = () => (mazeOn() && mzRt.path ? mzRt.gid || '' : '');   // サイクル236b：めいろの 道すじ（route）が どの 行き先の ものか（game.js の 帯の 灯り）
 window.nishioPixel.goalArrowAngle = () => (mzMap.arrow && mzMap.pin ? mzMap.pin[3] : null);   // 確かめ用：縁の 矢印の 向き（ラジアン。右が 0・下が π/2。出て いなければ null）
 window.nishioPixel.rollDyn = () => ({ cfg: { ...ROLL_DYN }, calm: !!calmMotion, kb: roll.kb || 0, kbA: roll.kbA || 0, kotoN: roll.kotoN || 0, st: roll.dynSt || 0, sq: roll.sq, dust: roll.dust.length, lift: (t, amp) => rollKotoLift(t, amp) });   // テスト用：ダイナミックな 転がりの いまの 値
-window.nishioPixel.riceTapUp = () => roll.tapUp || 0;   // サイクル231b：テスト用（タップの のびで お米の 上が 上がった 量・canvas の 点）
+window.nishioPixel.riceTapUp = () => (roll.tapUp || 0) + (roll.poseUp || 0);   // サイクル231b：テスト用（タップの のびで お米の 上が 上がった 量・canvas の 点）。まちの 版の しぐさ で 頭が 上がった 量（roll.poseUp）も 足す（かぶりもの が 頭に ついて 来る。西尾では 0）
 { const rollGet = Object.getOwnPropertyDescriptor(window.nishioPixel, 'roll').get; Object.defineProperty(window.nishioPixel, 'roll', { configurable: true, enumerable: true, get() { const r = rollGet(), ra = rp.x === null ? '' : rollAreaAt(rp.x, rp.y), RSg = window.nishioRollSync; return { ...r, area: ra, feel: RSg && RSg.groundFeel ? RSg.groundFeel(ra) : { crr: 1, lin: 1 }, fps: fpsMeter.fps, shadow: RSg && RSg.shadowStretch ? RSg.shadowStretch(r.v) : 1 }; } }); }   // テスト用：いまの 地区と 地面の感じ（係数）を roll に足す
 // まちの 版（岡崎・安城・碧南）の 道案内（nishio-go/city-guide.js）に わたす もの。西尾では 作らない・描かない
 // ・cityRoute：いまの 行き先への めいろの 道すじ（マスの まん中の 緯度・経度。お米の いる マス から ゴールに 近い マス まで）。「道のり あと ◯m」と 寄り道 さがしに 使う

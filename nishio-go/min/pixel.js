@@ -4254,11 +4254,14 @@ function riceFeel(dt, speed) {
       roll.h = 0; roll.hv = 0; roll.sq = Math.min(0.3, 0.1 + imp * 0.03); roll.sqv = 0; roll.sqx = false;
       if (imp > 4) roll.shake = Math.min(1, (imp - 4) * 0.12);
       kotoSound(Math.min(1, 0.5 + imp / 10) * g.snd, imp > 5);
+      if (imp > 3) riceThud(imp * 0.6, 0, 1, groundBit(g));
       for (let i = 0; i < 3; i++) roll.dust.push({ x: roll.last ? roll.last.x : 0, y: roll.last ? roll.last.y : 0, t: 0, s: 0.5 + Math.random() * 0.5, vx: (i - 1) * 0.9, c: groundBit(g), bit: g.bit && (KOYO || SAKURA) });
     }
   }
   if (KP.trip && speed > 2 && roll.h <= 0 && Math.random() < KP.trip * dt) { roll.hv = 1.8; roll.h = 0.001; roll.dizzyT = 0.8; kotoSound(0.6, true); }
   koroTrail(dt, speed);
+  if (roll.h <= 0 && speed > 1.2) roll.mvPk = Math.max(roll.mvPk || 0, speed);
+  else if (roll.h <= 0 && speed < 0.15 && (roll.mvPk || 0) > 1.6) { riceSettle(roll.mvPk, g); roll.mvPk = 0; }
   if (roll.kb > 0) { roll.kb += dt; if (roll.kb >= ROLL_DYN.kbMs || speed < 0.3) roll.kb = 0; }
   squashSpring(roll, dt);
   if (Math.abs(roll.sq) < 0.002 && Math.abs(roll.sqv) < 0.02) { roll.sq = 0; roll.sqv = 0; }
@@ -4274,6 +4277,18 @@ function riceFeel(dt, speed) {
   }
   for (const p of roll.dust) p.t += dt;
   roll.dust = roll.dust.filter(p => p.t < 0.45);
+}
+
+function riceSettle(pk, g) {
+  roll.sq = Math.max(roll.sq, (calmMotion ? 0.5 : 1) * (0.05 + Math.min(0.06, pk * 0.012))); roll.sqv = 0; roll.sqx = false;
+  if (!calmMotion && roll.last) for (const vx of [-0.7, 0.7]) roll.dust.push({ x: roll.last.x, y: roll.last.y, t: 0, s: 0.7 + Math.random() * 0.3, vx, c: groundBit(g), bit: false });
+  roll.settleN = (roll.settleN || 0) + 1;
+}
+
+function ricePhysStart(fx, fy, f) {
+  if (!((roll.idle || 0) > 0.15) || !(f > 0)) return;
+  roll.sq = Math.max(roll.sq, (calmMotion ? 0.5 : 1) * Math.min(0.12, 0.05 + f * 0.01)); roll.sqv = 0; roll.sqx = Math.abs(fx) >= Math.abs(fy);
+  roll.startN = (roll.startN || 0) + 1;
 }
 let kotoCtx = null;
 
@@ -4300,13 +4315,20 @@ function boingSound(v, hi) {
     o.connect(g); g.connect(kotoCtx.destination); o.start(t); w.start(t); o.stop(t + 0.26); w.stop(t + 0.26);
   } catch (e) {  }
 }
-function kotoSound(v, low) {
+function kotoSound(v, low, thud) {
   try {
     if (typeof window !== 'undefined' && window.NSG_SFX_OFF === true) return;
     if (localStorage.getItem('nsg_bgm') === 'false' || document.hidden) return;
     if (!soundContext()) return;
     if (kotoCtx.state === 'suspended') kotoCtx.resume();
     const t = kotoCtx.currentTime, o = kotoCtx.createOscillator(), g = kotoCtx.createGain();
+    if (thud) {
+      o.type = 'sine'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06 + 0.16 * Math.max(0, Math.min(1, v)), t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+      o.connect(g); g.connect(kotoCtx.destination); o.start(t); o.stop(t + 0.2);
+      window.__riceThudN = (window.__riceThudN || 0) + 1;
+      return;
+    }
     o.type = 'triangle';
     o.frequency.setValueAtTime(low ? 170 : 620 + Math.random() * 120, t);
     o.frequency.exponentialRampToValueAtTime(low ? 90 : 330, t + 0.08);
@@ -4314,6 +4336,7 @@ function kotoSound(v, low) {
     o.connect(g); g.connect(kotoCtx.destination); o.start(t); o.stop(t + 0.2);
   } catch (e) {  }
 }
+function thudSound(v) { kotoSound(v, true, true); }
 
 
 
@@ -5895,8 +5918,9 @@ function frame(now) {
   ctx.imageSmoothingEnabled = false;
   const vh = h - Math.round(cover * dpr), cy = Math.round(vh / 2);
   fieldCy = cy;
-  const shk = roll.shake > 0 ? Math.round(Math.sin(now / 18) * roll.shake * T * 0.12) : 0;
-  const ox = Math.round(w / 2 - cam.x * T) + shk, oy = Math.round(cy - cam.y * T);
+  const shk = roll.shake > 0 && !calmMotion ? Math.round(Math.sin(now / 18) * roll.shake * T * 0.12) : 0;
+  const ndg = riceNudgeAt(now);
+  const ox = Math.round(w / 2 - cam.x * T) + shk + Math.round(ndg.x * T), oy = Math.round(cy - cam.y * T) + Math.round(ndg.y * T);
   const tx0 = Math.floor(-ox / T), ty0 = Math.floor(-oy / T), tx1 = Math.ceil((w - ox) / T), ty1 = Math.ceil((h - oy) / T);
   for (let ty = ty0; ty < ty1; ty++) for (let tx = tx0; tx < tx1; tx++) drawTile(tx, ty, ox + tx * T, oy + ty * T, T, f, now);
 
@@ -6083,12 +6107,15 @@ function frame(now) {
     {
       const wv = Math.sqrt((A * Math.cos(th)) ** 2 + (B * Math.sin(th)) ** 2), shw = wv * 1.8 / (1 + roll.h * 3), q = Math.max(1, Math.round(u)), sy0 = Math.round(hcy + T * 0.3);
       const RSs = window.nishioRollSync, st = RSs && RSs.shadowStretch ? RSs.shadowStretch(roll.v) : 1, tl = roll.trail, tp = tl[tl.length - 1], tq = tl[tl.length - 3], rot = st > 1.02 && tp && tq && Math.hypot(tp.x - tq.x, tp.y - tq.y) > 0.01 ? Math.atan2(tp.y - tq.y, tp.x - tq.x) : 0;
-      ctx.fillStyle = 'rgba(0,0,0,.28)';
+      ctx.fillStyle = 'rgba(0,0,0,.34)';
       if (gbOn && !worldMode) {
         ctx.fillRect(Math.round(hx - shw * st * 0.36), sy0 - q, Math.round(shw * st * 0.72), q);
         ctx.fillRect(Math.round(hx - shw * st / 2), sy0, Math.round(shw * st), 2 * q);
         ctx.fillRect(Math.round(hx - shw * st * 0.36), sy0 + 2 * q, Math.round(shw * st * 0.72), q);
-      } else { ctx.beginPath(); ctx.ellipse(hx, hcy + T * 0.3 + u, (shw / 2) * st, (2 * u) / Math.sqrt(st), rot, 0, Math.PI * 2); ctx.fill(); }
+      } else {
+        ctx.beginPath(); ctx.ellipse(hx, hcy + T * 0.3 + u, (shw / 2) * st, (2 * u) / Math.sqrt(st), rot, 0, Math.PI * 2); ctx.fill();
+        if (roll.h < 0.3) { ctx.fillStyle = `rgba(0,0,0,${(0.22 * (1 - roll.h / 0.3)).toFixed(3)})`; ctx.beginPath(); ctx.ellipse(hx, hcy + T * 0.3 + u, shw * 0.28, 1.2 * u, rot, 0, Math.PI * 2); ctx.fill(); }
+      }
       kageDraw(hx, hcy + T * 0.3 + u, shw, u, now, roll.kind === 'stop' && roll.h <= 0 && roll.v < 0.2);
     }
     const sq = roll.sq;
@@ -7256,6 +7283,21 @@ const mzGoalStop = { at: 0, until: 0 };
 const ROLL_ACC = 7, ROLL_MAX = 4.2, ROLL_BOUNCE = 0.25, ROLL_STICK = 0.6;
 
 const ROLL_CRR = 0.9, ROLL_LIN = 0.28, ROLL_AIR = 0.12;
+
+
+
+
+
+
+
+
+const RICE_PHYS = { g: 9.8, kRoll: 5 / 7, coast: 0.5, air: 0.6, muG: 7, eHedge: 0.3, muWall: 0.25 };
+
+function ricePhysTurn(v) { return v > 0 ? RICE_PHYS.muG / v : Infinity; }
+
+
+function riceHedgeOut(vin) { return Math.max(RICE_PHYS.eHedge * (vin > 0 ? vin : 0), 0.5); }
+function ricePhysSlide(vt, vn, e) { const d = RICE_PHYS.muWall * (1 + e) * Math.abs(vn); return Math.abs(vt) <= d ? 0 : vt - Math.sign(vt) * d; }
 
 
 
@@ -11464,17 +11506,18 @@ function rollStep(dt) {
   let sp = Math.hypot(rp.vx, rp.vy);
   if (sp < (window.nishioRollSync && window.nishioRollSync.STOP_V || 0.05)) {
     const c0 = cr;
-    if (fp > c0) { rp.vx += fx / fp * (fp - c0) * dt; rp.vy += fy / fp * (fp - c0) * dt; }
+    if (fp > c0) { rp.vx += fx / fp * (fp - c0) * dt; rp.vy += fy / fp * (fp - c0) * dt; if (typeof ricePhysStart === 'function') ricePhysStart(fx, fy, fp - c0); }
     else if (!mzSoft.on) { rp.vx = rp.vy = 0; return; }
   } else {
-    const pvx = rp.vx, pvy = rp.vy;
+    const pvx = rp.vx, pvy = rp.vy, PH = typeof RICE_PHYS === 'object' ? RICE_PHYS : { coast: 1, air: 1 };
     rp.vx += fx * dt; rp.vy += fy * dt;
     sp = Math.hypot(rp.vx, rp.vy);
-    const RSg = window.nishioRollSync, linK = ROLL_LIN * gnd.drag * (wxr ? wxr.lin : 1) * feel.lin * (KP.lin || 1), airK = ROLL_AIR * (KP.air || 1);
+    const RSg = window.nishioRollSync, linK = ROLL_LIN * gnd.drag * (wxr ? wxr.lin : 1) * feel.lin * (KP.lin || 1) * PH.coast, airK = ROLL_AIR * (KP.air || 1) * PH.air;
     const ns = Math.max(0, Math.min(ROLL_MAX, RSg && RSg.glideSpeed ? RSg.glideSpeed(sp, dt, cr, linK, airK) : sp - (cr + linK * sp + airK * sp * sp) * dt));
     if (sp > 0) { rp.vx *= ns / sp; rp.vy *= ns / sp; }
     const RS = window.nishioRollSync;
     if (RS && RS.limitTurn) { const lt = RS.limitTurn(rp.vx, rp.vy, pvx, pvy, RS.TURN_PER_SEC * dt); rp.vx = lt.vx; rp.vy = lt.vy; }
+    if (RS && RS.limitTurn && typeof ricePhysTurn === 'function') { const lt = RS.limitTurn(rp.vx, rp.vy, pvx, pvy, ricePhysTurn(Math.hypot(rp.vx, rp.vy)) * dt); rp.vx = lt.vx; rp.vy = lt.vy; }
   }
   const mz = mazeOn(), rb = mz ? (x, y) => mzBlocked(rp.x, rp.y, x, y) : rollBlocked;
   const tube = mz ? mzNear(rp.x, rp.y) : null, inTube = !!tube && tube.d <= MZ_TUBE + 0.35;
@@ -11535,9 +11578,14 @@ function rollStep(dt) {
       const push = MZ_SOFT_K * pen * dt + (vn > 0 ? MZ_SOFT_C * vn * dt : 0);
       const vtx = rp.vx - vn * ux, vty = rp.vy - vn * uy, vt = Math.hypot(vtx, vty), f = vt > 0 ? Math.max(0, 1 - MZ_RUB * MZ_SOFT_K * pen * dt / vt) : 1;
       let vn2 = vn - push;
+      if (vn2 < 0 && typeof RICE_PHYS === 'object') vn2 = Math.max(vn2, -riceHedgeOut(mzSoft.vin));
       if (over > MZ_SOFT_MAX) { nx = q.x + ux * (MZ_TUBE + MZ_SOFT_MAX); ny = q.y + uy * (MZ_TUBE + MZ_SOFT_MAX); if (vn2 > 0) vn2 = 0; }
       rp.vx = vtx * f + vn2 * ux; rp.vy = vty * f + vn2 * uy;
     } else {
+      if (mzSoft.on && typeof RICE_PHYS === 'object') {
+        const vo = -(rp.vx * mzSoft.ux + rp.vy * mzSoft.uy), lim = riceHedgeOut(mzSoft.vin);
+        if (vo > lim) { rp.vx += (vo - lim) * mzSoft.ux; rp.vy += (vo - lim) * mzSoft.uy; }
+      }
       if (mzSoft.on && mzSpring.until > performance.now() && mzSoft.vin > 1.5) {
         const vo = -(rp.vx * mzSoft.ux + rp.vy * mzSoft.uy), want = Math.min(ROLL_MAX, mzSoft.vin * MZ_SPRING_E);
         if (vo < want) { rp.vx -= (want - vo) * mzSoft.ux; rp.vy -= (want - vo) * mzSoft.uy; mzSpring.boosts++; mzSpringChain(performance.now()); }
@@ -11553,7 +11601,7 @@ function rollStep(dt) {
   const xa = rb(ex, rp.y - RSY), xb = rb(ex, rp.y + RSY);
   if (rp.vx && (rb(ex, rp.y) || (xa && xb))) {
     rp.x = rp.vx > 0 ? Math.floor(ex) - RX - 1e-3 : Math.floor(ex) + 1 + RX + 1e-3;
-    const k = hit(Math.abs(rp.vx), true, wetAt(ex, [rp.y, rp.y - RSY, rp.y + RSY])); rp.vx *= k; if (k) rp.vy *= 0.85;
+    const vin = Math.abs(rp.vx), k = hit(vin, true, wetAt(ex, [rp.y, rp.y - RSY, rp.y + RSY])); rp.vx *= k; if (k) rp.vy = ricePhysSlide(rp.vy, vin, -k);
   }
   else {
     rp.x = nx;
@@ -11563,7 +11611,7 @@ function rollStep(dt) {
   const ya = rb(rp.x - RSX, ey), yb = rb(rp.x + RSX, ey);
   if (rp.vy && (rb(rp.x, ey) || (ya && yb))) {
     rp.y = rp.vy > 0 ? Math.floor(ey) - RD - 1e-3 : Math.floor(ey) + 1 + RU + 1e-3;
-    const k = hit(Math.abs(rp.vy), false, wetAt(0, [ey], [rp.x, rp.x - RSX, rp.x + RSX])); rp.vy *= k; if (k) rp.vx *= 0.85;
+    const vin = Math.abs(rp.vy), k = hit(vin, false, wetAt(0, [ey], [rp.x, rp.x - RSX, rp.x + RSX])); rp.vy *= k; if (k) rp.vx = ricePhysSlide(rp.vx, vin, -k);
   }
   else {
     rp.y = ny;
@@ -11653,7 +11701,7 @@ function bumpFx(hard = 1, horiz = true, wet = false, hedge = false) {
     const bits = MZ_BITS[mzStyle(Math.floor(rp.x / MZ_K), Math.floor(rp.y / MZ_K))] || MZ_BITS.ike;
     for (let i = 0; i < Math.min(9, 3 + Math.round(hard * 1.4)); i++) roll.dust.push({ x: rp.x - sx * 0.1 * (1 - i % 2) + sx, y: rp.y + sy, t: 0, s: 0.9 + Math.random() * 0.6, vx: (Math.random() - 0.5) * 2.2, c: bits[i % 3 ? 0 : 1], bit: true });
     hedgeSound(Math.min(1, hard / 4));
-    if (navigator.vibrate) navigator.vibrate(Math.round(5 + hard * 2));
+    riceThud(hard, horiz ? Math.sign(rp.vx) : 0, horiz ? 0 : Math.sign(rp.vy), groundBit(roll.gnd || GROUND.dirt));
     return;
   }
   if (wet) {
@@ -11662,14 +11710,40 @@ function bumpFx(hard = 1, horiz = true, wet = false, hedge = false) {
     const sx = Math.sign(rp.vx) * (horiz ? 0.35 : 0), sy = Math.sign(rp.vy) * (horiz ? 0 : 0.35);
     for (let i = 0; i < 7; i++) roll.dust.push({ x: rp.x + sx, y: rp.y + sy, t: 0, s: 0.6 + Math.random() * 0.6, vx: (Math.random() - 0.5) * 2.4, c: '150,200,240', bit: true });
     splashSound(Math.min(1, hard / 4));
-    if (navigator.vibrate) navigator.vibrate(6);
+    if (navigator.vibrate && !calmMotion) navigator.vibrate(6);
     return;
   }
   roll.sq = Math.min(0.32, 0.1 + hard * 0.06); roll.sqv = 0; roll.sqx = horiz;
   roll.ouchT = 0.7;
   roll.shake = Math.min(1, 0.3 + hard * 0.15);
   kotoSound(Math.min(1, hard / 4), true);
-  if (navigator.vibrate) navigator.vibrate(Math.round(8 + hard * 4));
+  riceThud(hard, horiz ? Math.sign(rp.vx) : 0, horiz ? 0 : Math.sign(rp.vy), groundBit(roll.gnd || GROUND.dirt));
+}
+
+
+
+
+const RICE_HIT = { min: 1.2, strong: 2.4, nudge: 0.035, nudgeMax: 0.16, tau: 0.04, stopMs: 40 };
+const riceNudge = { x: 0, y: 0, t0: -1e9 };
+function riceThud(hard, dx, dy, c) {
+  if (!(hard > RICE_HIT.min)) return;
+  const k = Math.min(1, (hard - RICE_HIT.min) / 3);
+  thudSound(k);
+  if (roll.last) for (let i = 0; i < 2 + Math.round(k * 3); i++) roll.dust.push({ x: roll.last.x + dx * 0.3, y: roll.last.y + dy * 0.3, t: 0, s: 0.8 + k * 0.6 + Math.random() * 0.4, vx: (Math.random() - 0.5) * 1.6 - dx * 0.6, c, bit: false });
+  if (calmMotion) return;
+  const a = Math.min(RICE_HIT.nudgeMax, hard * RICE_HIT.nudge);
+  riceNudge.x = dx * a; riceNudge.y = dy * a; riceNudge.t0 = performance.now();
+  if (hard > RICE_HIT.strong) {
+    if (typeof mzHitStop === 'number') mzHitStop = Math.max(mzHitStop, performance.now() + RICE_HIT.stopMs);
+    if (navigator.vibrate) navigator.vibrate(Math.round(10 + Math.min(10, (hard - RICE_HIT.strong) * 5)));
+  }
+}
+
+function riceNudgeAt(now) {
+  const t = (now - riceNudge.t0) / 1000;
+  if (!(t >= 0 && t < 0.2) || calmMotion) return { x: 0, y: 0 };
+  const f = (t / RICE_HIT.tau) * Math.exp(1 - t / RICE_HIT.tau);
+  return { x: riceNudge.x * f, y: riceNudge.y * f };
 }
 function setRoll(on) {
   rollOn = !!on;

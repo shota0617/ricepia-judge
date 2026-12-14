@@ -5874,6 +5874,7 @@ function frame(now) {
     if (mzHelpOn()) drawMzDeadEnds(tx0, ty0, tx1, ty1, ox, oy, T); else mzHelp.dead = 0;
     drawMzHint(ox, oy, T, now);
     drawMzDots(tx0, ty0, tx1, ty1, ox, oy, T, now);
+    if (!rec && typeof window !== 'undefined' && window.nsgCityRoll && typeof cityEd === 'function' && cityEd()) window.nsgCityRoll.frame(ctx, { ox, oy, T, w, h: vh, dpr, now, x: rp.x, y: rp.y, air: roll.h, path: mzRt.path, gid: mzRt.gid || '', K: MZ_K, on: mzOn, calm: calmMotion, slow: fpsMeter.slow, walk: !!tapS.goal, demo: tapDemo.el && !tapDemo.el.hidden ? tapDemo.sp : null });   // まちの 版（岡崎・安城・碧南）：行き先への 道すじに ならぶ 金色の 小さな 米つぶ（nishio-go/city-roll.js。読みこんで いない 版・西尾では 何も しない）
     drawMzCrows(ox, oy, T, now);
     drawMzCritters(tx0, ty0, tx1, ty1, ox, oy, T, now);
     drawMzFogVeil(tx0, ty0, tx1, ty1, ox, oy, T, now);
@@ -6145,6 +6146,7 @@ function frame(now) {
   if (!rec) drawNight(w, h, ox, oy, T, cy, pois, now);   // 夜のさんぽ：明かりのまわりだけ見える
   if (!rec) drawMorning(w, h);   // 朝の ひかり
   if (!rec && typeof window !== 'undefined' && window.nsgCitySky && typeof cityEd === 'function' && cityEd()) window.nsgCitySky.frame(ctx, w, h, dpr, now, calmMotion, fpsMeter.slow);   // まちの 版（岡崎・安城・碧南）：夕方の うすい 色と 季節の つぶ（nishio-go/city-sky.js。読みこんで いない 版・西尾では 何も しない）
+  if (!rec && typeof window !== 'undefined' && window.nsgCityRoll && typeof cityEd === 'function' && cityEd()) window.nsgCityRoll.over(ctx, ox, oy, T, dpr, now);   // まちの 版：着いた ときに、その 道で ひろった 米つぶが お米の まわりへ はじける（1.2秒 まで・字なし。nishio-go/city-roll.js）
   {   // 看板は人や建物の上に出す（主人公には重ねない）
     // 町名の札（青地に白い字。電柱の町名表示のように）・駅名標（白地に黒い字と青い線）・お店の看板（その店らしい色に白い字）
     // 重ならないように、町名 → 駅 → 大きなお店 → ほかのお店 の順に場所を取る
@@ -7051,6 +7053,7 @@ function ricePlayReady() {
     && howtoEl.hidden && !mapCovered() && !!roll.last && !!roll.box;
 }
 function ricePlayHop() {
+  if (typeof cityRollHop === 'function' && cityRollHop()) return;   // まちの 版（岡崎・安城・碧南）：本当の ジャンプ（下の cityRollHop。西尾・動きを へらす 設定では false で、これまで どおり）
   roll.happyT = Math.max(roll.happyT, 1.2);
   if (!calmMotion && roll.h <= 0) { roll.hv = 1.8; roll.h = 0.001; }
   dirty = true;
@@ -7197,6 +7200,59 @@ const mzGoalStop = { at: 0, until: 0 };   // いちばん 新しい ゴールの
 const ROLL_ACC = 7, ROLL_MAX = 4.2, ROLL_BOUNCE = 0.25, ROLL_STICK = 0.6;   // サイクル68・のんびり転がる：ACC 13→7・MAX 8→4.2・BOUNCE 0.42→0.25。 マス/秒²・いちばん速い速さ（下り坂でも これまで）・はね返り・これより おそく当たったら はねずに ぴたっと止まる
 // へり方：ころがり抵抗（いつも同じだけ へる。止まる所で ぴたっと止まる）＋ 速さに比べて へる分 ＋ 空気（速いほど強い。サイクル68以降はいちばん速い速さは ROLL_MAX=4.2 で決まる）
 const ROLL_CRR = 0.9, ROLL_LIN = 0.28, ROLL_AIR = 0.12;   // サイクル68・のんびり転がる：惰性は 長く、そっと 止まる（0.35→0.28・0.2→0.12）
+// まちの 版（岡崎・安城・碧南）だけ の 転がり（docs/city-roll.md・nishio-go/city-roll.js）。西尾・ほかの 町・「動きを へらす」設定では 何も 変えない（cityRollOn が false）
+// ・びゅんパネルの いきおいが つづく：のって から padHold ms は パネルの 速さ まで、その あと padEase ms かけて ROLL_MAX へ もどる（その 間 だけ 空気の へり を 入れない）。ふつうの 傾きの いちばん 速い 速さ（ROLL_MAX）は そのまま
+//   padHold 1.2秒の わけ：パネルの 先は まっすぐ 4マス（12マス ぶん）あいて いる。押しつづけた 人が その つきあたりに MZ_HIT_STOP より 速く とどく 長さ（押さなければ ころがり抵抗で 1.3秒 ほどで ROLL_MAX に もどる）
+// ・強く 当たった とき（MZ_HIT_STOP より 速い）：当たった 速さの bounceK 倍 まで 大きく はね返る（ふだんの 生け垣の ばね だけ だと 7わり ほど）・高く はねる
+// ・ちょこん（ゆする・お米を 2回 タップ・スペース）が 本当の ジャンプに：airS 秒 うかぶ・進む 向きへ 少し 押す。壁・道すじ・着いた 判定は 変えない（地面の 当たりは そのまま）
+// ・ゆすった すぐ あと shakeHold ms は 傾きの 値を 止める（ゆれで お米が ふらつかない）
+const CITY_ROLL = { padHold: 1200, padEase: 1000, bounceK: 0.85, bounceMs: 500, airS: 0.4, hopNudge: 1.2, hopCap: 0.7, hopCapMs: 450, shakeHold: 250, against: 0.3 };
+const cityRoll = { padAt: -1e9, padV: 0, hitAt: -1e9, hitV: 0, hopAt: -1e9, hops: 0, pads: 0, hits: 0, cuts: 0, peak: 0 };
+function cityRollOn() { return !calmMotion && typeof cityEd === 'function' && cityEd(); }
+function cityRollCapAt(now, st, C, max) {   // いま 出して よい いちばん 速い 速さ（計算 だけ。st：cityRoll・C：CITY_ROLL・max：ROLL_MAX）
+  let cap = max;
+  const a = now - st.padAt, b = now - st.hitAt, c = now - st.hopAt;
+  if (a >= 0 && a < C.padHold + C.padEase && st.padV > max) { const q = a <= C.padHold ? 0 : (a - C.padHold) / C.padEase; cap = Math.max(cap, max + (st.padV - max) * (1 - q * q)); }   // はじめは ゆっくり、おわりに 向けて 早く へる
+  if (b >= 0 && b < C.bounceMs && st.hitV * C.bounceK > max) cap = Math.max(cap, max + (st.hitV * C.bounceK - max) * (1 - b / C.bounceMs));
+  if (c >= 0 && c < C.hopCapMs) cap = Math.max(cap, max + C.hopCap * (1 - c / C.hopCapMs));
+  return cap;
+}
+function cityRollCap(now, fx, fy, vx, vy) {   // fx・fy：いま 押して いる 力／vx・vy：いまの 速さ（rollStep から。無くても よい）
+  if (!cityRollOn()) return ROLL_MAX;
+  // 進む 向きと 反対へ 押して いる（もどりたい・止まりたい）：パネルの いきおい は そこで おわり（はね返り の 分は のこす）。パネルの 矢印が 行きたい 向きと ちがっても 遠くへ はこばれない
+  if (fx * vx + fy * vy < -CITY_ROLL.against * Math.hypot(fx, fy) * Math.hypot(vx, vy)) { cityRoll.padAt = -1e9; cityRoll.cuts++; }
+  return cityRollCapAt(now, cityRoll, CITY_ROLL, ROLL_MAX);
+}
+function cityRollPad(now, v) { if (!cityRollOn()) return; cityRoll.padAt = now; cityRoll.padV = v; cityRoll.pads++; }   // びゅんパネルに のった（mzPadTick から）
+function cityRollBounce(vin, ux, uy) {   // 強く 当たって はなれる とき（rollStep から）：外へ 大きく はね返す
+  if (!cityRollOn()) return;
+  const now = performance.now(), want = Math.min(MZ_PAD_V, vin * CITY_ROLL.bounceK), vo = -(rp.vx * ux + rp.vy * uy);
+  if (vo < want) { rp.vx -= (want - vo) * ux; rp.vy -= (want - vo) * uy; }
+  cityRoll.hitAt = now; cityRoll.hitV = Math.min(MZ_PAD_V, vin); cityRoll.hits++;
+  roll.hv = Math.max(roll.hv, Math.min(3.8, 1 + vin * 0.36)); if (roll.h <= 0) roll.h = 0.001;
+}
+function cityRollHop() {   // ricePlayHop から。true：ここで あつかった（まちの 版の めいろ）
+  if (!cityRollOn() || !mazeOn() || rp.x === null) return false;
+  roll.happyT = Math.max(roll.happyT, 1.2); dirty = true;
+  if (roll.h > 0 && (roll.hv <= 0 || roll.h > 0.2 || roll.hv >= CITY_ROLL.airS * 11 * (KP.grav || 1))) return true;   // もう 空中：2段は とばない（小さな はずみの 上がりはじめ だけ は、この ジャンプに 乗りかえる）
+  roll.hv = CITY_ROLL.airS * 11 * (KP.grav || 1); roll.h = Math.max(roll.h, 0.001); cityRoll.hops++;   // 落ちる 速さは 22×grav マス/秒²：airS 秒で 地面へ もどる
+  if (!tapS.goal) {   // タップで 歩いて いる 間は 押さない（歩きの 道すじから 外さない）
+    const now = performance.now(), sp = Math.hypot(rp.vx, rp.vy), F = { right: [1, 0], left: [-1, 0], down: [0, 1], up: [0, -1] }[facing] || [0, 0];
+    const ux = sp > 0.3 ? rp.vx / sp : F[0], uy = sp > 0.3 ? rp.vy / sp : F[1], ns = Math.min(Math.max(sp, cityRollCapAt(now, cityRoll, CITY_ROLL, ROLL_MAX), ROLL_MAX + CITY_ROLL.hopCap), sp + CITY_ROLL.hopNudge);
+    rp.vx = ux * ns; rp.vy = uy * ns; cityRoll.hopAt = now;
+  }
+  return true;
+}
+// 確かめ用（画面には 出ない・保存も 点も 無い）：state＝いまの ようす。pad(v)＝びゅんパネルに のった とき と 同じ こと（進んで いる 向きへ 速さ v。tools/playtest-city-roll.js が 使う）
+if (typeof window !== 'undefined') window.nsgCityRollTest = { state: () => ({ ...cityRoll, on: cityRollOn(), cap: cityRollCap(performance.now()), h: roll.h, speed: Math.hypot(rp.vx, rp.vy), hitStop: mzHitStop }),
+  pad: v => { const sp = Math.hypot(rp.vx, rp.vy); if (!cityRollOn() || rp.x === null || sp < 0.3 || !(v > 0)) return false; const s = Math.min(MZ_PAD_V, v); rp.vx *= s / sp; rp.vy *= s / sp; cityRollPad(performance.now(), s); return true; } };
+function cityRollShakeHold(now) { return cityRollOn() && now - riceTouch.shakeAt >= 0 && now - riceTouch.shakeAt < CITY_ROLL.shakeHold; }
+document.addEventListener('keydown', e => {   // スペース：ちょこん（まちの 版 だけ。ボタン・入力の 上では 何も しない）
+  if (e.code !== 'Space' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !cityRollOn() || !G.demo || !rollOn || !ricePlayReady()) return;
+  const t = e.target;
+  if (t && typeof t.closest === 'function' && t.closest('input,textarea,select,button,a,summary,[contenteditable],[role="button"]')) return;
+  e.preventDefault(); ricePlayHop();
+});
 // 運営者の声「傾けた時の反応をよく」：静かな 中心は 残し、少しの 傾きでも 抵抗を こえる。
 // 最大の 力・速さ・ころがり抵抗は 変えず、中央の 手ぶれは 力を 0 に もどす。
 // 運営者の声「転がりの感度を上げる」（2026-10-31）：中心の 無力は 0.08→0.05 に せばめ、小さい 傾きの 力は 0.45→0.55 に。
@@ -7232,6 +7288,7 @@ window.addEventListener('deviceorientation', e => {
     tiltG.base.lr += tiltDelta(lr, tiltG.base.lr) / 2; tiltG.base.fb += tiltDelta(fb, tiltG.base.fb) / 2;
     tiltG.n++; tiltG.t = te; return;
   }
+  if (typeof cityRollShakeHold === 'function' && cityRollShakeHold(performance.now())) { tiltG.t = te; return; }   // まちの 版：ゆすった すぐ あとは 傾きの 値を 止めて おく（西尾では いつも false）
   const x = tiltCurve(tiltDelta(lr, tiltG.base.lr)), y = tiltCurve(tiltDelta(fb, tiltG.base.fb));
   const k = 1 - Math.exp(-Math.min(0.1, Math.max(0.004, (te - tiltG.t) / 1000)) / 0.022);
   tiltG.t = te;
@@ -10456,7 +10513,8 @@ function mzPadTick(ax, ay) {   // パネルの マスに いる 間 しらべる
   mzPad.cell = key; mzPad.hits++; mzRt.run.pads++; mzPad.fx = key; mzPad.fxT = now;
   if (mzPad.chain >= 2) riceSay('びゅーん💨', 1200, 'happy');   //c82 吹き出し：💨 は いつも 1つ
   padSound(mzPad.chain); roll.happyT = Math.max(roll.happyT || 0, 0.8); dirty = true;
-  try { if (!localStorage.getItem('nsg_pad_seen')) { localStorage.setItem('nsg_pad_seen', '1'); floatText('🍵 抹茶びゅん！ 矢印の 向きに のってみりん'); } } catch (e) { /* noop */ }   // はじめて のった ときだけ
+  if (typeof cityRollPad === 'function') cityRollPad(now, s);   // まちの 版：いきおいが 1秒 ほど つづく（西尾では 何も しない）
+  try { if (!localStorage.getItem('nsg_pad_seen')) { localStorage.setItem('nsg_pad_seen', '1'); floatText(cityEd() ? '💨 びゅん！ 矢印の 向きに のってみりん' : '🍵 抹茶びゅん！ 矢印の 向きに のってみりん'); } } catch (e) { /* noop */ }   // はじめて のった ときだけ
   combo.n++; combo.quietT = 0; comboStep();   // ころころコンボも つづく
   for (let i = 0; i < 6; i++) roll.dust.push({ x: rp.x - dx * (0.4 + i * 0.25) + (Math.random() - 0.5) * 0.5 * Math.abs(dy), y: rp.y - dy * (0.4 + i * 0.25) + (Math.random() - 0.5) * 0.5 * Math.abs(dx), t: 0, s: 0.7 + Math.random() * 0.4, c: '190,240,255' });   // うしろに 風の すじ
 }
@@ -10472,7 +10530,7 @@ function drawMzPads(tx0, ty0, tx1, ty1, ox, oy, T, now) {   // びゅんパネ�
       const on = mzOn((cx + 0.5) * MZ_K, (cy + 0.5) * MZ_K), X = Math.round(ox + on[0] * T), Y = Math.round(oy + on[1] * T), [dx, dy] = MZ_PAD_D[d];   // 道すじの 上に
       const lit = mzPad.fx === cx + ',' + cy ? Math.max(0, 1 - (now - mzPad.fxT) / 400) : 0;
       ctx.fillStyle = '#1a1a1a'; ctx.fillRect(X - P - b, Y - P - b, 2 * P + 2 * b, 2 * P + 2 * b);
-      ctx.fillStyle = lit ? '#cfe89a' : '#7da83a'; ctx.fillRect(X - P, Y - P, 2 * P, 2 * P);   // 抹茶色（運営者の声「西尾らしく」。生け垣の こい 緑より 明るい 黄みどり）
+      ctx.fillStyle = cityEd() ? (lit ? '#fff3c0' : '#e9d27a') : lit ? '#cfe89a' : '#7da83a'; ctx.fillRect(X - P, Y - P, 2 * P, 2 * P);   // 抹茶色（運営者の声「西尾らしく」。生け垣の こい 緑より 明るい 黄みどり）
       ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(X - P, Y - P, 2 * P, b);   // 上の へりに てかり
       const put = (u, v) => ctx.fillRect(X + (dx ? u * dx : -v * dy) - b / 2 | 0, Y + (dy ? u * dy : v * dx) - b / 2 | 0, b, b);   // 板の 中の (u 矢印の 向き, v 横) に 点
       const ph = Math.floor(now / 160 + cx + cy) % 3;   // 「＞＞」が うしろから 前へ 順に 光る（電光の 矢印）
@@ -11326,7 +11384,8 @@ function rollStep(dt) {
     rp.vx += fx * dt; rp.vy += fy * dt;
     sp = Math.hypot(rp.vx, rp.vy);
     const RSg = window.nishioRollSync, linK = ROLL_LIN * gnd.drag * (wxr ? wxr.lin : 1) * feel.lin * (KP.lin || 1), airK = ROLL_AIR * (KP.air || 1);
-    const ns = Math.max(0, Math.min(ROLL_MAX, RSg && RSg.glideSpeed ? RSg.glideSpeed(sp, dt, cr, linK, airK) : sp - (cr + linK * sp + airK * sp * sp) * dt));   // 慣性：刻みをそろえた 減衰。低速は 定数摩擦を 弱めて そっと 止まる（rollsync.js glideSpeed）
+    const cCap = typeof cityRollCap === 'function' ? cityRollCap(performance.now(), fx, fy, pvx, pvy) : ROLL_MAX, airC = cCap > ROLL_MAX ? 0 : airK;   // まちの 版：びゅんパネル・強い はね返り・ジャンプの あと だけ ROLL_MAX より 速く（西尾・ふだんは cCap＝ROLL_MAX・airC＝airK で これまでと 同じ 式）
+    const ns = Math.max(0, Math.min(cCap, RSg && RSg.glideSpeed ? RSg.glideSpeed(sp, dt, cr, linK, airC) : sp - (cr + linK * sp + airC * sp * sp) * dt));   // 慣性：刻みをそろえた 減衰。低速は 定数摩擦を 弱めて そっと 止まる（rollsync.js glideSpeed）
     if (sp > 0) { rp.vx *= ns / sp; rp.vy *= ns / sp; }
     const RS = window.nishioRollSync;
     if (RS && RS.limitTurn) { const lt = RS.limitTurn(rp.vx, rp.vy, pvx, pvy, RS.TURN_PER_SEC * dt); rp.vx = lt.vx; rp.vy = lt.vy; }   // 方向転換：向きは 1秒に TURN_PER_SEC rad まで。速さは そのまま 弧を描いて 曲がる（rollsync.js）
@@ -11399,6 +11458,7 @@ function rollStep(dt) {
         const v = Math.hypot(rp.vx, rp.vy); if (v > ROLL_MAX) { rp.vx *= ROLL_MAX / v; rp.vy *= ROLL_MAX / v; }   // 横向きの 速さと あわせても いちばん速い 速さまで
       }
       if (mzSoft.on && mzSoft.vin > 2.5 && roll.h <= 0 && !calmMotion) { roll.hv = Math.min(2.6, 0.8 + mzSoft.vin * 0.25); roll.h = 0.001; }   // ぽよんぽよん：はね返る ときに お米が ちょこんと とびはねる（見た目だけ。動きを へらす 人には しない）
+      if (mzSoft.on && mzSoft.vin > MZ_HIT_STOP && typeof cityRollBounce === 'function') cityRollBounce(mzSoft.vin, mzSoft.ux, mzSoft.uy);   // まちの 版：強く 当たった あとは 大きく はね返る（西尾では 何も しない）
       if (mzSoft.on && mzSoft.vin > 1.5) { boingSound(Math.min(1, mzSoft.vin / 8), mzSpring.until > performance.now() ? 1 : 0); mzSoft.boings++; }   // はなれた：ぽよん（はね返った ことを 音でも）
       mzSoft.on = false; mzSoft.vin = 0;
     }

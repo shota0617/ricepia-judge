@@ -5874,6 +5874,7 @@ function frame(now) {
     if (mzHelpOn()) drawMzDeadEnds(tx0, ty0, tx1, ty1, ox, oy, T); else mzHelp.dead = 0;
     drawMzHint(ox, oy, T, now);
     drawMzDots(tx0, ty0, tx1, ty1, ox, oy, T, now);
+    if (!rec && typeof window !== 'undefined' && window.nsgCityRoll && typeof cityEd === 'function' && cityEd()) window.nsgCityRoll.frame(ctx, { ox, oy, T, w, h: vh, dpr, now, x: rp.x, y: rp.y, air: roll.h, path: mzRt.path, gid: mzRt.gid || '', K: MZ_K, on: mzOn, calm: calmMotion, slow: fpsMeter.slow, walk: !!tapS.goal, demo: tapDemo.el && !tapDemo.el.hidden ? tapDemo.sp : null });
     drawMzCrows(ox, oy, T, now);
     drawMzCritters(tx0, ty0, tx1, ty1, ox, oy, T, now);
     drawMzFogVeil(tx0, ty0, tx1, ty1, ox, oy, T, now);
@@ -6145,6 +6146,7 @@ function frame(now) {
   if (!rec) drawNight(w, h, ox, oy, T, cy, pois, now);
   if (!rec) drawMorning(w, h);
   if (!rec && typeof window !== 'undefined' && window.nsgCitySky && typeof cityEd === 'function' && cityEd()) window.nsgCitySky.frame(ctx, w, h, dpr, now, calmMotion, fpsMeter.slow);
+  if (!rec && typeof window !== 'undefined' && window.nsgCityRoll && typeof cityEd === 'function' && cityEd()) window.nsgCityRoll.over(ctx, ox, oy, T, dpr, now);
   {
 
 
@@ -7051,6 +7053,7 @@ function ricePlayReady() {
     && howtoEl.hidden && !mapCovered() && !!roll.last && !!roll.box;
 }
 function ricePlayHop() {
+  if (typeof cityRollHop === 'function' && cityRollHop()) return;
   roll.happyT = Math.max(roll.happyT, 1.2);
   if (!calmMotion && roll.h <= 0) { roll.hv = 1.8; roll.h = 0.001; }
   dirty = true;
@@ -7202,6 +7205,59 @@ const ROLL_CRR = 0.9, ROLL_LIN = 0.28, ROLL_AIR = 0.12;
 
 
 
+
+const CITY_ROLL = { padHold: 1200, padEase: 1000, bounceK: 0.85, bounceMs: 500, airS: 0.4, hopNudge: 1.2, hopCap: 0.7, hopCapMs: 450, shakeHold: 250, against: 0.3 };
+const cityRoll = { padAt: -1e9, padV: 0, hitAt: -1e9, hitV: 0, hopAt: -1e9, hops: 0, pads: 0, hits: 0, cuts: 0, peak: 0 };
+function cityRollOn() { return !calmMotion && typeof cityEd === 'function' && cityEd(); }
+function cityRollCapAt(now, st, C, max) {
+  let cap = max;
+  const a = now - st.padAt, b = now - st.hitAt, c = now - st.hopAt;
+  if (a >= 0 && a < C.padHold + C.padEase && st.padV > max) { const q = a <= C.padHold ? 0 : (a - C.padHold) / C.padEase; cap = Math.max(cap, max + (st.padV - max) * (1 - q * q)); }
+  if (b >= 0 && b < C.bounceMs && st.hitV * C.bounceK > max) cap = Math.max(cap, max + (st.hitV * C.bounceK - max) * (1 - b / C.bounceMs));
+  if (c >= 0 && c < C.hopCapMs) cap = Math.max(cap, max + C.hopCap * (1 - c / C.hopCapMs));
+  return cap;
+}
+function cityRollCap(now, fx, fy, vx, vy) {
+  if (!cityRollOn()) return ROLL_MAX;
+
+  if (fx * vx + fy * vy < -CITY_ROLL.against * Math.hypot(fx, fy) * Math.hypot(vx, vy)) { cityRoll.padAt = -1e9; cityRoll.cuts++; }
+  return cityRollCapAt(now, cityRoll, CITY_ROLL, ROLL_MAX);
+}
+function cityRollPad(now, v) { if (!cityRollOn()) return; cityRoll.padAt = now; cityRoll.padV = v; cityRoll.pads++; }
+function cityRollBounce(vin, ux, uy) {
+  if (!cityRollOn()) return;
+  const now = performance.now(), want = Math.min(MZ_PAD_V, vin * CITY_ROLL.bounceK), vo = -(rp.vx * ux + rp.vy * uy);
+  if (vo < want) { rp.vx -= (want - vo) * ux; rp.vy -= (want - vo) * uy; }
+  cityRoll.hitAt = now; cityRoll.hitV = Math.min(MZ_PAD_V, vin); cityRoll.hits++;
+  roll.hv = Math.max(roll.hv, Math.min(3.8, 1 + vin * 0.36)); if (roll.h <= 0) roll.h = 0.001;
+}
+function cityRollHop() {
+  if (!cityRollOn() || !mazeOn() || rp.x === null) return false;
+  roll.happyT = Math.max(roll.happyT, 1.2); dirty = true;
+  if (roll.h > 0 && (roll.hv <= 0 || roll.h > 0.2 || roll.hv >= CITY_ROLL.airS * 11 * (KP.grav || 1))) return true;
+  roll.hv = CITY_ROLL.airS * 11 * (KP.grav || 1); roll.h = Math.max(roll.h, 0.001); cityRoll.hops++;
+  if (!tapS.goal) {
+    const now = performance.now(), sp = Math.hypot(rp.vx, rp.vy), F = { right: [1, 0], left: [-1, 0], down: [0, 1], up: [0, -1] }[facing] || [0, 0];
+    const ux = sp > 0.3 ? rp.vx / sp : F[0], uy = sp > 0.3 ? rp.vy / sp : F[1], ns = Math.min(Math.max(sp, cityRollCapAt(now, cityRoll, CITY_ROLL, ROLL_MAX), ROLL_MAX + CITY_ROLL.hopCap), sp + CITY_ROLL.hopNudge);
+    rp.vx = ux * ns; rp.vy = uy * ns; cityRoll.hopAt = now;
+  }
+  return true;
+}
+
+if (typeof window !== 'undefined') window.nsgCityRollTest = { state: () => ({ ...cityRoll, on: cityRollOn(), cap: cityRollCap(performance.now()), h: roll.h, speed: Math.hypot(rp.vx, rp.vy), hitStop: mzHitStop }),
+  pad: v => { const sp = Math.hypot(rp.vx, rp.vy); if (!cityRollOn() || rp.x === null || sp < 0.3 || !(v > 0)) return false; const s = Math.min(MZ_PAD_V, v); rp.vx *= s / sp; rp.vy *= s / sp; cityRollPad(performance.now(), s); return true; } };
+function cityRollShakeHold(now) { return cityRollOn() && now - riceTouch.shakeAt >= 0 && now - riceTouch.shakeAt < CITY_ROLL.shakeHold; }
+document.addEventListener('keydown', e => {
+  if (e.code !== 'Space' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !cityRollOn() || !G.demo || !rollOn || !ricePlayReady()) return;
+  const t = e.target;
+  if (t && typeof t.closest === 'function' && t.closest('input,textarea,select,button,a,summary,[contenteditable],[role="button"]')) return;
+  e.preventDefault(); ricePlayHop();
+});
+
+
+
+
+
 function tiltCurve(degrees) {
   const v = Math.min(1, Math.abs(degrees) / tiltG.deg);
   if (v <= 0.03) return 0;
@@ -7232,6 +7288,7 @@ window.addEventListener('deviceorientation', e => {
     tiltG.base.lr += tiltDelta(lr, tiltG.base.lr) / 2; tiltG.base.fb += tiltDelta(fb, tiltG.base.fb) / 2;
     tiltG.n++; tiltG.t = te; return;
   }
+  if (typeof cityRollShakeHold === 'function' && cityRollShakeHold(performance.now())) { tiltG.t = te; return; }
   const x = tiltCurve(tiltDelta(lr, tiltG.base.lr)), y = tiltCurve(tiltDelta(fb, tiltG.base.fb));
   const k = 1 - Math.exp(-Math.min(0.1, Math.max(0.004, (te - tiltG.t) / 1000)) / 0.022);
   tiltG.t = te;
@@ -10456,7 +10513,8 @@ function mzPadTick(ax, ay) {
   mzPad.cell = key; mzPad.hits++; mzRt.run.pads++; mzPad.fx = key; mzPad.fxT = now;
   if (mzPad.chain >= 2) riceSay('びゅーん💨', 1200, 'happy');
   padSound(mzPad.chain); roll.happyT = Math.max(roll.happyT || 0, 0.8); dirty = true;
-  try { if (!localStorage.getItem('nsg_pad_seen')) { localStorage.setItem('nsg_pad_seen', '1'); floatText('🍵 抹茶びゅん！ 矢印の 向きに のってみりん'); } } catch (e) {  }
+  if (typeof cityRollPad === 'function') cityRollPad(now, s);
+  try { if (!localStorage.getItem('nsg_pad_seen')) { localStorage.setItem('nsg_pad_seen', '1'); floatText(cityEd() ? '💨 びゅん！ 矢印の 向きに のってみりん' : '🍵 抹茶びゅん！ 矢印の 向きに のってみりん'); } } catch (e) {  }
   combo.n++; combo.quietT = 0; comboStep();
   for (let i = 0; i < 6; i++) roll.dust.push({ x: rp.x - dx * (0.4 + i * 0.25) + (Math.random() - 0.5) * 0.5 * Math.abs(dy), y: rp.y - dy * (0.4 + i * 0.25) + (Math.random() - 0.5) * 0.5 * Math.abs(dx), t: 0, s: 0.7 + Math.random() * 0.4, c: '190,240,255' });
 }
@@ -10472,7 +10530,7 @@ function drawMzPads(tx0, ty0, tx1, ty1, ox, oy, T, now) {
       const on = mzOn((cx + 0.5) * MZ_K, (cy + 0.5) * MZ_K), X = Math.round(ox + on[0] * T), Y = Math.round(oy + on[1] * T), [dx, dy] = MZ_PAD_D[d];
       const lit = mzPad.fx === cx + ',' + cy ? Math.max(0, 1 - (now - mzPad.fxT) / 400) : 0;
       ctx.fillStyle = '#1a1a1a'; ctx.fillRect(X - P - b, Y - P - b, 2 * P + 2 * b, 2 * P + 2 * b);
-      ctx.fillStyle = lit ? '#cfe89a' : '#7da83a'; ctx.fillRect(X - P, Y - P, 2 * P, 2 * P);
+      ctx.fillStyle = cityEd() ? (lit ? '#fff3c0' : '#e9d27a') : lit ? '#cfe89a' : '#7da83a'; ctx.fillRect(X - P, Y - P, 2 * P, 2 * P);
       ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(X - P, Y - P, 2 * P, b);
       const put = (u, v) => ctx.fillRect(X + (dx ? u * dx : -v * dy) - b / 2 | 0, Y + (dy ? u * dy : v * dx) - b / 2 | 0, b, b);
       const ph = Math.floor(now / 160 + cx + cy) % 3;
@@ -11326,7 +11384,8 @@ function rollStep(dt) {
     rp.vx += fx * dt; rp.vy += fy * dt;
     sp = Math.hypot(rp.vx, rp.vy);
     const RSg = window.nishioRollSync, linK = ROLL_LIN * gnd.drag * (wxr ? wxr.lin : 1) * feel.lin * (KP.lin || 1), airK = ROLL_AIR * (KP.air || 1);
-    const ns = Math.max(0, Math.min(ROLL_MAX, RSg && RSg.glideSpeed ? RSg.glideSpeed(sp, dt, cr, linK, airK) : sp - (cr + linK * sp + airK * sp * sp) * dt));
+    const cCap = typeof cityRollCap === 'function' ? cityRollCap(performance.now(), fx, fy, pvx, pvy) : ROLL_MAX, airC = cCap > ROLL_MAX ? 0 : airK;
+    const ns = Math.max(0, Math.min(cCap, RSg && RSg.glideSpeed ? RSg.glideSpeed(sp, dt, cr, linK, airC) : sp - (cr + linK * sp + airC * sp * sp) * dt));
     if (sp > 0) { rp.vx *= ns / sp; rp.vy *= ns / sp; }
     const RS = window.nishioRollSync;
     if (RS && RS.limitTurn) { const lt = RS.limitTurn(rp.vx, rp.vy, pvx, pvy, RS.TURN_PER_SEC * dt); rp.vx = lt.vx; rp.vy = lt.vy; }
@@ -11399,6 +11458,7 @@ function rollStep(dt) {
         const v = Math.hypot(rp.vx, rp.vy); if (v > ROLL_MAX) { rp.vx *= ROLL_MAX / v; rp.vy *= ROLL_MAX / v; }
       }
       if (mzSoft.on && mzSoft.vin > 2.5 && roll.h <= 0 && !calmMotion) { roll.hv = Math.min(2.6, 0.8 + mzSoft.vin * 0.25); roll.h = 0.001; }
+      if (mzSoft.on && mzSoft.vin > MZ_HIT_STOP && typeof cityRollBounce === 'function') cityRollBounce(mzSoft.vin, mzSoft.ux, mzSoft.uy);
       if (mzSoft.on && mzSoft.vin > 1.5) { boingSound(Math.min(1, mzSoft.vin / 8), mzSpring.until > performance.now() ? 1 : 0); mzSoft.boings++; }
       mzSoft.on = false; mzSoft.vin = 0;
     }

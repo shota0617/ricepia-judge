@@ -4200,6 +4200,26 @@ function squashSpring(st, dt) {
   }
   if (!(Math.abs(st.sq) <= SQ_MAX)) { st.sq = st.sq > 0 ? SQ_MAX : st.sq < 0 ? -SQ_MAX : 0; st.sqv = 0; }
 }
+
+function tripCoinHop(n, now) {
+  roll.happyT = Math.max(roll.happyT || 0, 0.6);
+  dotSound(0);
+  if (calmMotion) return;
+  const third = n % 3 === 0;
+
+  const launch = third ? 3.9 : 3.2;
+  const v2 = (launch * launch - 2 * 22 * roll.h) * (KP.grav || 1);
+  if (v2 > 0) {
+    roll.hv = Math.max(roll.hv, Math.sqrt(v2));
+    roll.h = Math.max(roll.h, 0.001);
+    roll.kind = 'hop';
+  }
+  if (third) {
+    for (const vx of [-3, -1.5, 1.5, 3]) {
+      mzFx.push({ t0: now, vx, vy: Math.abs(vx) - 6, k: 'rice', ph: 0, spin: 10, c: '#ffdd69', life: 0.48 });
+    }
+  }
+}
 function riceFeel(dt, speed) {
   { const gs = growStageFor(roll.d); if (gs > grow.stage) { grow.stage = gs; grow.popT = performance.now(); dotSound(0); } }
   if (combo.n) { combo.quietT = speed < 0.6 ? combo.quietT + dt : 0; if (combo.quietT > 0.7) comboEnd(); }
@@ -5788,7 +5808,10 @@ function frame(now) {
       mzGrainTick(); mzDotTick(); mzPebTick(); mzMichikusa(now); mzClock(now); mzCrowTick(now); mzArriveTick(now);
       mzMiniTick(); mzTileTick();
     }
-    if (mazeOn() && howtoEl.hidden) window.nsgAdventure?.step(rp.x, rp.y, MZ_K, mzRt.path, floatText);
+    if (mazeOn() && howtoEl.hidden) {
+      const picked = window.nsgAdventure?.step(rp.x, rp.y, MZ_K, mzRt.path, floatText);
+      if (picked) tripCoinHop(picked, now);
+    }
   if (!mazeOn() && mzCache.sx >= 0) mzCacheReset();
   }
   if (window.nsgMazePuzzle) {
@@ -11289,6 +11312,13 @@ function tapWalkTilt() {
   tapWalkStop();
   return 1;
 }
+
+function tiltBrake(vx, vy, x, y) {
+  const speed = Math.hypot(vx, vy);
+  if (speed < 0.5) return 0;
+  const against = -(vx * x + vy * y) / speed;
+  return 3.2 * Math.max(0, Math.min(1, (against - 0.3) / 0.7));
+}
 function rollStep(dt) {
   mzDentStep(dt);
   const t = targetTile();
@@ -11315,6 +11345,11 @@ function rollStep(dt) {
   if (idl) { fx += idl.fx; fy += idl.fy; }
   const hr = typeof holdRollForce === 'function' ? holdRollForce() : null;
   if (hr && (hr.x || hr.y)) { fx += hr.x * acc; fy += hr.y * acc; G.notePlayInput(); idleTouch(); }
+  if (tk && (ax || ay) && !hr && !rk.left && !rk.right && !rk.up && !rk.down && mazeOn()) {
+    const brake = tiltBrake(rp.vx, rp.vy, ax, ay);
+    fx -= rp.vx * brake;
+    fy -= rp.vy * brake;
+  }
   const fp = Math.hypot(fx, fy);
   let sp = Math.hypot(rp.vx, rp.vy);
   if (sp < (window.nishioRollSync && window.nishioRollSync.STOP_V || 0.05)) {

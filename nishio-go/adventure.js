@@ -116,12 +116,16 @@
     const cx = Math.floor(rx/K), cy = Math.floor(ry/K);
     if (prevX === cx && prevY === cy && route === path) return;
     const here = cell(cx, cy);
+    let picked = 0;
     if (prevX !== null && Math.max(Math.abs(cx-prevX), Math.abs(cy-prevY)) === 1) {
       const gold = target?.id === here && !log.chest;
       const found = !gold && line.some(p => p.id === here) && !log.coins.has(here);
       if (found || gold || !log.stamp) {
         log.stamp = true;
-        if (found) log.coins.add(here);
+        if (found) {
+          log.coins.add(here);
+          picked = log.coins.size;   // 道のコインだけ。金の宝箱の5枚は数えない
+        }
         if (gold) log.chest = true;
         const gift = taste(gold);
         save();
@@ -131,6 +135,7 @@
     }
     prevX = cx; prevY = cy;
     if (route !== path) { plan(path); placeChest(path); }
+    return picked;
   }
   const count = () => log.coins.size + (log.chest ? 5 : 0);
   function draw(ctx, ox, oy, T, K, snap, rx, ry, sprites, calm, now) {

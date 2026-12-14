@@ -4250,7 +4250,7 @@ function riceFeel(dt, speed) {
   if (roll.h > 0) {
     roll.hv -= 22 * (KP.grav || 1) * dt; roll.h += roll.hv * dt;
     if (roll.h <= 0) {
-      const imp = Math.abs(roll.hv);
+      const imp = typeof cityRollLand === 'function' ? cityRollLand(Math.abs(roll.hv)) : Math.abs(roll.hv);
       roll.h = 0; roll.hv = 0; roll.sq = Math.min(0.3, 0.1 + imp * 0.03); roll.sqv = 0; roll.sqx = false;
       if (imp > 4) roll.shake = Math.min(1, (imp - 4) * 0.12);
       kotoSound(Math.min(1, 0.5 + imp / 10) * g.snd, imp > 5);
@@ -5920,6 +5920,7 @@ function frame(now) {
     if (mzHelpOn()) drawMzDeadEnds(tx0, ty0, tx1, ty1, ox, oy, T); else mzHelp.dead = 0;
     drawMzHint(ox, oy, T, now);
     drawMzDots(tx0, ty0, tx1, ty1, ox, oy, T, now);
+    if (!rec && typeof window !== 'undefined' && window.nsgCityRoll && typeof cityRollEd === 'function' && cityRollEd()) window.nsgCityRoll.frame(ctx, { ox, oy, T, w, h: vh, dpr, now, x: roll.last ? roll.last.x : rp.x, y: roll.last ? roll.last.y : rp.y, air: roll.h, path: mzRt.path, gid: mzRt.gid || '', K: MZ_K, on: mzOn, calm: calmMotion, slow: fpsMeter.slow, walk: !!tapS.goal, demo: tapDemo.el && !tapDemo.el.hidden && tapDemo.sp ? { x: tapDemo.sp.x, y: tapDemo.sp.y, rect: cv.getBoundingClientRect(), cw: cv.width } : null });
     drawMzCrows(ox, oy, T, now);
     drawMzCritters(tx0, ty0, tx1, ty1, ox, oy, T, now);
     drawMzFogVeil(tx0, ty0, tx1, ty1, ox, oy, T, now);
@@ -6197,6 +6198,7 @@ function frame(now) {
   if (!rec) drawNight(w, h, ox, oy, T, cy, pois, now);
   if (!rec) drawMorning(w, h);
   if (!rec && typeof window !== 'undefined' && window.nsgCitySky && typeof cityEd === 'function' && cityEd()) window.nsgCitySky.frame(ctx, w, h, dpr, now, calmMotion, fpsMeter.slow);
+  if (!rec && typeof window !== 'undefined' && window.nsgCityRoll && typeof cityRollEd === 'function' && cityRollEd()) window.nsgCityRoll.over(ctx, ox, oy, T, dpr, now);
   {
 
 
@@ -7107,6 +7109,7 @@ function ricePlayReady() {
     && howtoEl.hidden && !mapCovered() && !!roll.last && !!roll.box;
 }
 function ricePlayHop() {
+  if (typeof cityRollHop === 'function' && cityRollHop()) return;
   roll.happyT = Math.max(roll.happyT, 1.2);
   if (!calmMotion && roll.h <= 0) { roll.hv = 1.8; roll.h = 0.001; }
   dirty = true;
@@ -7258,6 +7261,82 @@ const ROLL_CRR = 0.9, ROLL_LIN = 0.28, ROLL_AIR = 0.12;
 
 
 
+
+const CITY_ROLL = { padHold: 1200, padEase: 1000, bounceK: 0.85, bounceMs: 500, hopH: 0.44, hopGap: 1000, landMax: 4, hopNudge: 1.2, hopCap: 0.7, hopCapMs: 450, shakeHold: 250, shakeBack: 100, against: 0.3 };
+const cityRoll = { padAt: -1e9, padV: 0, hitAt: -1e9, hitV: 0, hopAt: -1e9, jumpAt: -1e9, land: false, tilt: [], hops: 0, pads: 0, hits: 0, cuts: 0, peak: 0 };
+const CITY_ROLL_EDS = new Set(['okazaki', 'anjo', 'hekinan']);
+function cityRollEd() { return typeof window !== 'undefined' && !!window.NSG_EDITION && CITY_ROLL_EDS.has(window.NSG_EDITION.id); }
+function cityRollOn() { return !calmMotion && cityRollEd(); }
+function cityRollCapAt(now, st, C, max) {
+  let cap = max;
+  const a = now - st.padAt, b = now - st.hitAt, c = now - st.hopAt;
+  if (a >= 0 && a < C.padHold + C.padEase && st.padV > max) { const q = a <= C.padHold ? 0 : (a - C.padHold) / C.padEase; cap = Math.max(cap, max + (st.padV - max) * (1 - q * q)); }
+  if (b >= 0 && b < C.bounceMs && st.hitV * C.bounceK > max) cap = Math.max(cap, max + (st.hitV * C.bounceK - max) * (1 - b / C.bounceMs));
+  if (c >= 0 && c < C.hopCapMs) cap = Math.max(cap, max + C.hopCap * (1 - c / C.hopCapMs));
+  return cap;
+}
+function cityRollCap(now, fx, fy, vx, vy) {
+  if (!cityRollOn()) return ROLL_MAX;
+
+  if (fx * vx + fy * vy < -CITY_ROLL.against * Math.hypot(fx, fy) * Math.hypot(vx, vy)) { cityRoll.padAt = -1e9; cityRoll.cuts++; }
+  return cityRollCapAt(now, cityRoll, CITY_ROLL, ROLL_MAX);
+}
+function cityRollPad(now, v) { if (!cityRollOn()) return; cityRoll.padAt = now; cityRoll.padV = v; cityRoll.pads++; }
+function cityRollBounce(vin, ux, uy) {
+  if (!cityRollOn()) return;
+  const now = performance.now(), want = Math.min(MZ_PAD_V, vin * CITY_ROLL.bounceK), vo = -(rp.vx * ux + rp.vy * uy);
+  if (vo < want) { rp.vx -= (want - vo) * ux; rp.vy -= (want - vo) * uy; }
+  cityRoll.hitAt = now; cityRoll.hitV = Math.min(MZ_PAD_V, vin); cityRoll.hits++;
+  roll.hv = Math.max(roll.hv, Math.min(3.8, 1 + vin * 0.36)); if (roll.h <= 0) roll.h = 0.001;
+}
+const cityRollHopV = () => Math.sqrt(2 * 22 * (KP.grav || 1) * CITY_ROLL.hopH);
+function cityRollHop() {
+  if (!cityRollOn() || !mazeOn() || rp.x === null) return false;
+  roll.happyT = Math.max(roll.happyT, 1.2); dirty = true;
+  const now = performance.now(), hv = cityRollHopV();
+  if (now - cityRoll.jumpAt < CITY_ROLL.hopGap) return true;
+  if (roll.h > 0 && (roll.hv <= 0 || roll.h > 0.2 || roll.hv >= hv)) return true;
+  roll.hv = hv; roll.h = Math.max(roll.h, 0.001); cityRoll.hops++; cityRoll.jumpAt = now; cityRoll.land = true;
+  const sp = Math.hypot(rp.vx, rp.vy);
+  if (!tapS.goal && sp > 0.3) {
+    const ux = rp.vx / sp, uy = rp.vy / sp, ns = Math.min(Math.max(sp, cityRollCapAt(now, cityRoll, CITY_ROLL, ROLL_MAX), ROLL_MAX + CITY_ROLL.hopCap), sp + CITY_ROLL.hopNudge);
+    rp.vx = ux * ns; rp.vy = uy * ns; cityRoll.hopAt = now;
+  }
+  return true;
+}
+function cityRollLand(imp) {
+  if (!cityRoll.land) return imp;
+  cityRoll.land = false;
+  return Math.min(imp, CITY_ROLL.landMax);
+}
+
+
+if (typeof window !== 'undefined' && cityRollEd() && (window.NSG_ROLL_TEST === true || /[?&]rolltest=1(?:&|$)/.test((window.location && window.location.search) || ''))) window.nsgCityRollTest = { state: () => ({ ...cityRoll, tilt: cityRoll.tilt.length, on: cityRollOn(), cap: cityRollCap(performance.now()), h: roll.h, speed: Math.hypot(rp.vx, rp.vy), hitStop: mzHitStop }),
+  pad: v => { const sp = Math.hypot(rp.vx, rp.vy); if (!cityRollOn() || rp.x === null || sp < 0.3 || !(v > 0)) return false; const s = Math.min(MZ_PAD_V, v); rp.vx *= s / sp; rp.vy *= s / sp; cityRollPad(performance.now(), s); return true; } };
+function cityRollShakeHold(now) { return cityRollOn() && now - riceTouch.shakeAt >= 0 && now - riceTouch.shakeAt < CITY_ROLL.shakeHold; }
+function cityRollTiltNote(now) {
+  if (!cityRollOn()) return;
+  const h = cityRoll.tilt;
+  h.push([now, tiltG.x, tiltG.y]);
+  while (h.length > 64 || (h.length > 1 && now - h[1][0] > 600)) h.shift();
+}
+function cityRollTiltBack(now, te) {
+  let b = null;
+  for (const e of cityRoll.tilt) if (e[0] <= riceTouch.shakeAt - CITY_ROLL.shakeBack) b = e;
+  const tx = b ? b[1] : 0, ty = b ? b[2] : 0, k = 1 - Math.exp(-Math.min(0.1, Math.max(0.004, (te - tiltG.t) / 1000)) / 0.05);
+  tiltG.x += (tx - tiltG.x) * k; tiltG.y += (ty - tiltG.y) * k;
+}
+document.addEventListener('keydown', e => {
+  if (e.code !== 'Space' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !cityRollOn() || !G.demo || !rollOn || !ricePlayReady()) return;
+  const t = e.target;
+  if (t && typeof t.closest === 'function' && t.closest('input,textarea,select,button,a,summary,[contenteditable],[role="button"]')) return;
+  e.preventDefault(); ricePlayHop();
+});
+
+
+
+
+
 function tiltCurve(degrees) {
   const v = Math.min(1, Math.abs(degrees) / tiltG.deg);
   if (v <= 0.03) return 0;
@@ -7288,11 +7367,13 @@ window.addEventListener('deviceorientation', e => {
     tiltG.base.lr += tiltDelta(lr, tiltG.base.lr) / 2; tiltG.base.fb += tiltDelta(fb, tiltG.base.fb) / 2;
     tiltG.n++; tiltG.t = te; return;
   }
+  if (typeof cityRollShakeHold === 'function' && cityRollShakeHold(performance.now())) { cityRollTiltBack(performance.now(), te); tiltG.t = te; return; }
   const x = tiltCurve(tiltDelta(lr, tiltG.base.lr)), y = tiltCurve(tiltDelta(fb, tiltG.base.fb));
   const k = 1 - Math.exp(-Math.min(0.1, Math.max(0.004, (te - tiltG.t) / 1000)) / 0.022);
   tiltG.t = te;
   tiltG.x = x === 0 ? 0 : tiltG.x + (x - tiltG.x) * k;
   tiltG.y = y === 0 ? 0 : tiltG.y + (y - tiltG.y) * k;
+  if (typeof cityRollTiltNote === 'function') cityRollTiltNote(performance.now());
   if (!G.demo && rollOn && !tiltG.walkTold && Math.hypot(tiltG.x, tiltG.y) > 0.7 && active) {
     tiltG.walkTold = true;
     G.toast('🍚 あるいて移動では、歩いた所へ お米が転がるよ。傾けて遊ぶのは「操作して遊ぶ」で');
@@ -9028,6 +9109,7 @@ function mzDeadTick() {
   dirty = true;
 }
 function drawMzGrains(tx0, ty0, tx1, ty1, ox, oy, T, now) {
+  if (typeof cityRollEd === 'function' && cityRollEd() && !G.mzGrain) return;
   const S = MZ_K * T, c0 = Math.floor(tx0 / MZ_K) - 1, r0 = Math.floor(ty0 / MZ_K) - 1, c1 = Math.ceil(tx1 / MZ_K), r1 = Math.ceil(ty1 / MZ_K);
   const r = Math.max(4, T * 0.55), q = Math.max(1, Math.round(T / 8));
   for (let ry = Math.floor(r0 / MZ_R); ry <= Math.floor(r1 / MZ_R); ry++) for (let rx = Math.floor(c0 / MZ_R); rx <= Math.floor(c1 / MZ_R); rx++) {
@@ -10539,7 +10621,8 @@ function mzPadTick(ax, ay) {
   mzPad.cell = key; mzPad.hits++; mzRt.run.pads++; mzPad.fx = key; mzPad.fxT = now;
   if (mzPad.chain >= 2) riceSay('びゅーん💨', 1200, 'happy');
   padSound(mzPad.chain); roll.happyT = Math.max(roll.happyT || 0, 0.8); dirty = true;
-  try { if (!localStorage.getItem('nsg_pad_seen')) { localStorage.setItem('nsg_pad_seen', '1'); floatText('🍵 抹茶びゅん！ 矢印の 向きに のってみりん'); } } catch (e) {  }
+  if (typeof cityRollPad === 'function') cityRollPad(now, s);
+  try { if (!localStorage.getItem('nsg_pad_seen')) { localStorage.setItem('nsg_pad_seen', '1'); floatText(typeof cityRollEd === 'function' && cityRollEd() ? '💨 びゅん！ 矢印の 向きに のってみりん' : '🍵 抹茶びゅん！ 矢印の 向きに のってみりん'); } } catch (e) {  }
   combo.n++; combo.quietT = 0; comboStep();
   for (let i = 0; i < 6; i++) roll.dust.push({ x: rp.x - dx * (0.4 + i * 0.25) + (Math.random() - 0.5) * 0.5 * Math.abs(dy), y: rp.y - dy * (0.4 + i * 0.25) + (Math.random() - 0.5) * 0.5 * Math.abs(dx), t: 0, s: 0.7 + Math.random() * 0.4, c: '190,240,255' });
 }
@@ -10555,7 +10638,7 @@ function drawMzPads(tx0, ty0, tx1, ty1, ox, oy, T, now) {
       const on = mzOn((cx + 0.5) * MZ_K, (cy + 0.5) * MZ_K), X = Math.round(ox + on[0] * T), Y = Math.round(oy + on[1] * T), [dx, dy] = MZ_PAD_D[d];
       const lit = mzPad.fx === cx + ',' + cy ? Math.max(0, 1 - (now - mzPad.fxT) / 400) : 0;
       ctx.fillStyle = '#1a1a1a'; ctx.fillRect(X - P - b, Y - P - b, 2 * P + 2 * b, 2 * P + 2 * b);
-      ctx.fillStyle = lit ? '#cfe89a' : '#7da83a'; ctx.fillRect(X - P, Y - P, 2 * P, 2 * P);
+      ctx.fillStyle = typeof cityRollEd === 'function' && cityRollEd() ? (lit ? '#fff3c0' : '#e9d27a') : lit ? '#cfe89a' : '#7da83a'; ctx.fillRect(X - P, Y - P, 2 * P, 2 * P);
       ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(X - P, Y - P, 2 * P, b);
       const put = (u, v) => ctx.fillRect(X + (dx ? u * dx : -v * dy) - b / 2 | 0, Y + (dy ? u * dy : v * dx) - b / 2 | 0, b, b);
       const ph = Math.floor(now / 160 + cx + cy) % 3;
@@ -11420,8 +11503,9 @@ function rollStep(dt) {
     const pvx = rp.vx, pvy = rp.vy;
     rp.vx += fx * dt; rp.vy += fy * dt;
     sp = Math.hypot(rp.vx, rp.vy);
-    const RSg = window.nishioRollSync, linK = ROLL_LIN * gnd.drag * (wxr ? wxr.lin : 1) * feel.lin * (KP.lin || 1), airK = ROLL_AIR * (KP.air || 1);
-    const ns = Math.max(0, Math.min(ROLL_MAX, RSg && RSg.glideSpeed ? RSg.glideSpeed(sp, dt, cr, linK, airK) : sp - (cr + linK * sp + airK * sp * sp) * dt));
+    const RSg = window.nishioRollSync, linK = ROLL_LIN * gnd.drag * (wxr ? wxr.lin : 1) * feel.lin * (KP.lin || 1), airK0 = ROLL_AIR * (KP.air || 1);
+    const cCap = typeof cityRollCap === 'function' ? cityRollCap(performance.now(), fx, fy, pvx, pvy) : ROLL_MAX, airK = cCap > ROLL_MAX ? 0 : airK0;
+    const ns = Math.max(0, Math.min(cCap, RSg && RSg.glideSpeed ? RSg.glideSpeed(sp, dt, cr, linK, airK) : sp - (cr + linK * sp + airK * sp * sp) * dt));
     if (sp > 0) { rp.vx *= ns / sp; rp.vy *= ns / sp; }
     const RS = window.nishioRollSync;
     if (RS && RS.limitTurn) { const lt = RS.limitTurn(rp.vx, rp.vy, pvx, pvy, RS.TURN_PER_SEC * dt); rp.vx = lt.vx; rp.vy = lt.vy; }
@@ -11494,6 +11578,7 @@ function rollStep(dt) {
         const v = Math.hypot(rp.vx, rp.vy); if (v > ROLL_MAX) { rp.vx *= ROLL_MAX / v; rp.vy *= ROLL_MAX / v; }
       }
       if (mzSoft.on && mzSoft.vin > 2.5 && roll.h <= 0 && !calmMotion) { roll.hv = Math.min(2.6, 0.8 + mzSoft.vin * 0.25); roll.h = 0.001; }
+      if (mzSoft.on && mzSoft.vin > MZ_HIT_STOP && typeof cityRollBounce === 'function') cityRollBounce(mzSoft.vin, mzSoft.ux, mzSoft.uy);
       if (mzSoft.on && mzSoft.vin > 1.5) { boingSound(Math.min(1, mzSoft.vin / 8), mzSpring.until > performance.now() ? 1 : 0); mzSoft.boings++; }
       mzSoft.on = false; mzSoft.vin = 0;
     }

@@ -40,6 +40,32 @@ async function check(browser, city) {
       await p.locator('#pathHelp [value=close]').tap({timeout:2500});
       await p.waitForSelector('#pathHelp',{state:'hidden',timeout:1500});
     }
+    // 端末に残っている名所3か所分のカードでアルバムを開き、印から詳細に戻れるか。
+    await p.setViewportSize({width:390,height:844});
+    await p.waitForFunction(() => window.nishioGotouchiCards?.cityCards?.list()?.length > 0);
+    const files = await p.evaluate(city => {
+      const places = new Map();
+      for (const card of window.nishioGotouchiCards.cityCards.list()) {
+        if (card.meisho && card.place && !places.has(card.place)) places.set(card.place, card.file);
+        if (places.size === 3) break;
+      }
+      const got = [...places.values()];
+      window.localStorage.setItem((city === 'nishio' ? '' : city + '-go:') + 'nsg_gotouchi', JSON.stringify({got}));
+      return got;
+    }, city);
+    assert.equal(files.length, 3);
+    await p.reload({waitUntil:'domcontentloaded'});
+    await p.waitForFunction(() => window.nishioGotouchiCards?.state().places >= 3, null, {timeout:10000});
+    await p.locator(city === 'nishio' ? '#albumTab' : '#cardsOpen').tap();
+    await p.locator('#gcDex .gd-stamp-title.done').waitFor({timeout:3500});
+    const stamps = p.locator('#gcDex .gd-ink');
+    assert.deepEqual(await stamps.evaluateAll(list => list.map(el => el.dataset.file)), files);
+    if (process.env.SHOTS) {
+      await p.waitForTimeout(600);
+      await p.screenshot({path:path.join(process.env.SHOTS, city + '-complete.png')});
+    }
+    await stamps.first().tap({timeout:2500});
+    await p.waitForFunction(f => window.nishioGotouchiCards.cityCards.view().file === f, files[0], {timeout:3000});
     assert.deepEqual(errors, []);
   } finally { await p.close(); }
 }

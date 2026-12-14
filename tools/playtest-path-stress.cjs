@@ -159,6 +159,13 @@ async function run(browser,city) {
     await say('win');
     await p.reload({waitUntil:'domcontentloaded'});await ready();
     assert.equal((await state()).treasures,1);
+    // 宝箱の後は旗の方向に戻る。自分でヒントを選べば再び次の形合わせへ。
+    assert.equal(await p.evaluate(()=>nsgMazePuzzle.free()),true);
+    assert.equal(await p.evaluate(()=>nsgMazePuzzle.guide(true)),'maze');
+    await p.locator('#pathQuest').tap();
+    await p.locator('#pathHelp [value=puzzle]').tap();
+    await p.waitForFunction(()=>!nsgMazePuzzle.free());
+    assert.equal((await state()).assist,'puzzle');
     assert.deepEqual(await p.evaluate(()=>nsgMazePuzzle.guide(true)),(await state()).path);
     // 保存できない新規プレイでも手詰まりにならない。元の記録は消さない。
     await p.addInitScript(()=>{

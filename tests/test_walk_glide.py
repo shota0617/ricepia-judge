@@ -1,6 +1,7 @@
 """転がり方の なめらかさ：タップ・おまかせの 歩きは 行き先が 1歩ごとに 1マス とぶ。
 絵（お米・地図）は その 間を 一定の 速さで すべる こと（直す 前は 同じ こまで 1マス とんだ）。"""
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -78,13 +79,41 @@ def test_picture_uses_the_glide():
 
 
 def test_effects_around_the_rice_follow_the_picture():
-    """めいろの 絵（たいまつ・ばねの わ・見える はんい など）は 絵の 上の お米の 位置で 描く。描く 間 だけ rp を ずらし、おわったら きっちり もどす。"""
+    """描画時だけ絵の位置を使う。廃止したたいまつは描かず、視界と寄り道は絵に追従する。"""
     i = PX.index("  rpVOn();   // めいろの 絵は")
     j = PX.index("  rpVOff();", i)
-    mid = PX[i:j].split("\n")
-    assert len(mid) == 3 and mid[1].startswith("  if (mazeOn()) { drawMzFogTint(") and "drawMzTorchFlame(ox, oy, T, now)" in mid[1], mid[1][:80]
+    block = PX[i:j] + "  rpVOff();"
+    # 改行や字下げに依存せず、実際の描画順と座標を調べる。
+    draws = sorted(set(re.findall(r"\b(draw\w+)\(", block)))
+    assert "drawMzTorchFlame" not in draws
+    context = """
+const assert = require('node:assert/strict');
+const rp = {x:10,y:20}, tx0=0,ty0=0,tx1=2,ty1=2,ox=0,oy=0,T=1,now=1;
+const mazeOn=()=>true, mzHelpOn=()=>true, mzOn=()=>true,rec=false,ctx={},MZ_K=3;
+const nakama={n:0},critterSprites={},calmMotion=false;
+const window={nsgAdventure:{draw:()=>record('adventure')}};
+const calls=[];
+function record(name) {
+  assert.deepEqual([rp.x,rp.y],[9.5,20.25],name);
+  calls.push(name);
+}
+""" + "".join(f"const {name}=()=>record('{name}');\n" for name in draws)
     a = PX.index("const rpV = {")
     src = PX[a:PX.index("\n", PX.index("function rpVOff()", a)) + 1]
+    check = context + src + """
+rpV.x=-0.5;rpV.y=0.25;
+for(const streetView of [false,true]) {
+  calls.length=0;
+""" + block + """
+  assert.equal(calls[0],'drawMzFogTint');
+  assert.ok(calls.includes('drawMzHint'));
+  assert.equal(calls.includes('drawMaze'),!streetView);
+  assert.deepEqual(calls.slice(-2),['drawMzSightRing','adventure']);
+  assert.deepEqual([rp.x,rp.y],[10,20]);
+  assert.equal(rpV.on,false);
+}
+"""
+    subprocess.run(["node", "-e", check], check=True, timeout=30)
     js = "const rp = { x: 10.1, y: 20.3 };\n" + src + """
 const out = [];
 rpV.x = -0.7; rpV.y = 0.3; rpVOn(); rpVOn(); out.push([rp.x, rp.y]); rpVOff(); rpVOff(); out.push([rp.x, rp.y]);
@@ -97,3 +126,17 @@ console.log(JSON.stringify(out));
     r = json.loads(out.stdout)
     assert abs(r[0][0] - 9.4) < 1e-9 and abs(r[0][1] - 20.6) < 1e-9, r
     assert r[1] == [10.1, 20.3] and r[2] is False and r[3] is None, r
+
+
+@pytest.mark.parametrize("which", ["src", "min"])
+@pytest.mark.parametrize("base", [180, 160, 135])
+def test_faster_maze_steps_do_not_outrun_animation(which, base):
+    js = "walkGlide.pace = 0.75; let STEPS = 6;" + WALK.replace(
+        "next += walkGlideGap()", "next += walkGlideGap() * walkGlide.pace"
+    )
+    xs = run(which, js, base)
+    gap = base * 0.75 / 1000
+    assert all(0 <= b - a < 2.1 / (60 * gap) for a, b in zip(xs, xs[1:]))
+    assert max(10 + min(6, int((i / 60 + 1e-9) / gap) + 1) - x
+               for i, x in enumerate(xs)) < 1.3
+    assert abs(xs[-1] - 16) < 1e-6

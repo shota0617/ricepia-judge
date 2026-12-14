@@ -5575,6 +5575,7 @@ function walkGlideJump(jx, jy, now) {
   else walkGlide.x = walkGlide.y = 0;
 }
 function walkGlideStep(dt, gap) {
+  gap *= walkGlide.pace || 1;
   const g = walkGlide, d = Math.hypot(g.x, g.y);
   if (d > 0) { const k = Math.max(0, 1 - Math.max(WALK_GLIDE_SLACK, d) * dt / gap / d); g.x *= k; g.y *= k; }
 }
@@ -7208,6 +7209,7 @@ const medashiShown = () => !!document.querySelector('.medashi:not([hidden])');
 function step(dir) {
   if (!G.demo || sightBusy()) return false;
   G.notePlayInput();
+  walkGlide.pace = tapS.goal ? tapS.pace : 1;
   walkGlide.at = performance.now();
   const t = targetTile();
   const nx = Math.floor(t.x) + DIRS[dir][0], ny = Math.floor(t.y) + DIRS[dir][1];
@@ -7388,7 +7390,7 @@ const DEMO_WORLD_MS = 6000;
 
 
 const DEMO_TAP_MS = 900, DEMO_AHEAD = 3;
-const DEMO_FIRST_WALK_MS = 300;
+const DEMO_FIRST_WALK_MS = 180;
 
 
 
@@ -7645,13 +7647,14 @@ function tapDemoTick() {
 
 
   const exploring = !first && tapDemo.walkMoved && typeof window !== 'undefined' && window.nsgMazePuzzle?.free?.();
-  const earlyWalkDemo = !exploring && tapDemo.walkMoved && now - tapDemo.at >= DEMO_FIRST_WALK_MS && mzGoalsDone() < 1;
+  const earlyWalkDemo = !exploring && tapDemo.walkMoved && now - tapDemo.at >= DEMO_FIRST_WALK_MS &&
+    (mzGoalsDone() < 1 || (typeof window !== 'undefined' && window.nsgMazePuzzle?.state?.()?.treasures === 0));
   const fresh = tapDemoFresh();
 
 
 
   const edRead = typeof window !== 'undefined' && CITY_EDS.has(window.NSG_EDITION && window.NSG_EDITION.id) && !$('pxInfo').hidden && pxInfoReadOnly();
-  const ok = active && !meiroPause && !document.hidden && rp.x !== null && mazeOn() && howtoEl.hidden && !mapCovered(false, edRead) && !tapS.goal && !!path && path.length > 1 && (typeof mzGoalStop === 'undefined' || now >= mzGoalStop.until) && (fresh || earlyWalkDemo || now - tapDemo.at >= (first ? 0 : tapDemo.walked ? DEMO_TAP_MS : DEMO_IDLE_MS)) && (!exploring || fresh || now - tapDemo.at >= 6000);
+  const ok = active && !meiroPause && !document.hidden && rp.x !== null && mazeOn() && howtoEl.hidden && !mapCovered(false, edRead) && !tapS.goal && !!path && path.length > 1 && (typeof mzGoalStop === 'undefined' || now >= mzGoalStop.until) && (fresh || earlyWalkDemo || now - tapDemo.at >= (first ? 0 : tapDemo.walked ? DEMO_TAP_MS : DEMO_IDLE_MS)) && (!exploring || fresh || now - tapDemo.at >= 3500);
   if (!ok && !moved) { demoLead.tx = demoLead.x; demoLead.ty = demoLead.y; }
   const mkEls = () => {
     if (tapDemo.el) return;
@@ -12305,8 +12308,12 @@ function tapWalkTick() {
   if (!nx || !G.demo || !active || worldMode || driving || mapCovered(false, true) || Math.abs(nx[0] - sx) + Math.abs(nx[1] - sy) !== 1) return tapWalkStop();
   if (!step(nx[0] > sx ? 'right' : nx[0] < sx ? 'left' : nx[1] > sy ? 'down' : 'up') || !tapS.path.length) return tapWalkStop();
   const now = performance.now(), gap = G.autoInterval ? Math.min(TAP_STEP_MS, G.autoInterval()) : TAP_STEP_MS;
-  tapS.due = Math.max((tapS.due || now) + gap, now + Math.min(gap, TAP_STEP_MIN));
-  tapS.timer = setTimeout(tapWalkTick, tapS.due - now);
+
+  scheduleStep(gap * (tapS.pace || 1));
+  function scheduleStep(gap) {
+    tapS.due = Math.max((tapS.due || now) + gap, now + Math.min(gap, TAP_STEP_MIN));
+    tapS.timer = setTimeout(tapWalkTick, tapS.due - now);
+  }
 }
 function tapWalk(gx, gy) {
   G.notePlayInput();
@@ -12330,6 +12337,8 @@ function tapWalk(gx, gy) {
   } else path = planPath(sx, sy, gx, gy, mazeOn() ? (mzType(Math.floor(gx / MZ_K), Math.floor(gy / MZ_K)) === 1 ? 0 : 2) : BLOCK.has(codeAt(gx, gy)) ? 1 : 0, avoid);
   if (!path.length) { if (navigator.vibrate) navigator.vibrate(20); if (typeof demoMissTap === 'function') demoMissTap(); return false; }
   tapS.path = path; tapS.goal = path[path.length - 1]; tapS.due = performance.now();
+
+  tapS.pace = mazeOn() ? 0.75 : 1;
   if (Math.hypot(tiltG.x, tiltG.y) < TAP_TILT_OVER) {
     rp.vx = rp.vy = 0;
 

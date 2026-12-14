@@ -11818,7 +11818,13 @@ function fieldHit(x, y, spots = G.spots) {
     if (Math.abs(x - sx) <= half && Math.abs(y - sy) <= half && d < best) { hit = s; best = d; }
   }
 
-  if (hit && mazeOn()) return null;
+  if (hit && mazeOn()) {
+    if (!hit.featured) return null;
+    const mx = Math.floor((c.x + (x - cv.width / 2) / T) / MZ_K);
+    const my = Math.floor((c.y + (y - fieldCy) / T) / MZ_K);
+    const onPath = path => Array.isArray(path) && path.some(([a, b]) => a === mx && b === my);
+    if (onPath(mzRt.path) || onPath(window.nsgMazePuzzle?.guide(true))) return null;
+  }
   if (hit) return { spot: hit };
   let bp = null;
   for (let i = poiHits.length - 1; i >= 0 && !bp; i--) {

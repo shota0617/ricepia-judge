@@ -11817,8 +11817,14 @@ function fieldHit(x, y, spots = G.spots) {   // spots：調べる 名所（手�
     const half = bigSpotSize(s, spriteOf(s), T, null) / 2 + 4 * dpr, d = Math.hypot(x - sx, y - sy);   // 描いた大きさの半分
     if (Math.abs(x - sx) <= half && Math.abs(y - sy) <= half && d < best) { hit = s; best = d; }
   }
-  // 迷路の金の点と名所が重なっても、そのまま進む。説明は本のボタンやせかいちずで読む。
-  if (hit && mazeOn()) return null;
+  // 旗・パズルへの道は歩く。道を外れた名所の絵だけ、手本の横からでも説明を読める。
+  if (hit && mazeOn()) {
+    if (!hit.featured) return null;
+    const mx = Math.floor((c.x + (x - cv.width / 2) / T) / MZ_K);
+    const my = Math.floor((c.y + (y - fieldCy) / T) / MZ_K);
+    const onPath = path => Array.isArray(path) && path.some(([a, b]) => a === mx && b === my);
+    if (onPath(mzRt.path) || onPath(window.nsgMazePuzzle?.guide(true))) return null;
+  }
   if (hit) return { spot: hit };
   let bp = null;
   for (let i = poiHits.length - 1; i >= 0 && !bp; i--) {   // 街の主な建物の特大の絵（6マス）は、絵のある所をタップしたかで

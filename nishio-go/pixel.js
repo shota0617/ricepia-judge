@@ -11464,9 +11464,9 @@ function rollStep(dt) {
     const pvx = rp.vx, pvy = rp.vy;   // 力を足す前の速度（向きの変わり方の上限に使う）
     rp.vx += fx * dt; rp.vy += fy * dt;
     sp = Math.hypot(rp.vx, rp.vy);
-    const RSg = window.nishioRollSync, linK = ROLL_LIN * gnd.drag * (wxr ? wxr.lin : 1) * feel.lin * (KP.lin || 1), airK = ROLL_AIR * (KP.air || 1);
-    const cCap = typeof cityRollCap === 'function' ? cityRollCap(performance.now(), fx, fy, pvx, pvy) : ROLL_MAX, airC = cCap > ROLL_MAX ? 0 : airK;   // まちの 版：びゅんパネル・強い はね返り・ジャンプの あと だけ ROLL_MAX より 速く（西尾・ふだんは cCap＝ROLL_MAX・airC＝airK で これまでと 同じ 式）
-    const ns = Math.max(0, Math.min(cCap, RSg && RSg.glideSpeed ? RSg.glideSpeed(sp, dt, cr, linK, airC) : sp - (cr + linK * sp + airC * sp * sp) * dt));   // 慣性：刻みをそろえた 減衰。低速は 定数摩擦を 弱めて そっと 止まる（rollsync.js glideSpeed）
+    const RSg = window.nishioRollSync, linK = ROLL_LIN * gnd.drag * (wxr ? wxr.lin : 1) * feel.lin * (KP.lin || 1), airK0 = ROLL_AIR * (KP.air || 1);
+    const cCap = typeof cityRollCap === 'function' ? cityRollCap(performance.now(), fx, fy, pvx, pvy) : ROLL_MAX, airK = cCap > ROLL_MAX ? 0 : airK0;   // まちの 版：びゅんパネル・強い はね返り・ジャンプの あと だけ ROLL_MAX より 速く（西尾・ふだんは cCap＝ROLL_MAX・airK＝airK0 で これまでと 同じ 式）
+    const ns = Math.max(0, Math.min(cCap, RSg && RSg.glideSpeed ? RSg.glideSpeed(sp, dt, cr, linK, airK) : sp - (cr + linK * sp + airK * sp * sp) * dt));   // 慣性：刻みをそろえた 減衰。低速は 定数摩擦を 弱めて そっと 止まる（rollsync.js glideSpeed）
     if (sp > 0) { rp.vx *= ns / sp; rp.vy *= ns / sp; }
     const RS = window.nishioRollSync;
     if (RS && RS.limitTurn) { const lt = RS.limitTurn(rp.vx, rp.vy, pvx, pvy, RS.TURN_PER_SEC * dt); rp.vx = lt.vx; rp.vy = lt.vy; }   // 方向転換：向きは 1秒に TURN_PER_SEC rad まで。速さは そのまま 弧を描いて 曲がる（rollsync.js）

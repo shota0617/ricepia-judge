@@ -11464,9 +11464,9 @@ function rollStep(dt) {
     const pvx = rp.vx, pvy = rp.vy;
     rp.vx += fx * dt; rp.vy += fy * dt;
     sp = Math.hypot(rp.vx, rp.vy);
-    const RSg = window.nishioRollSync, linK = ROLL_LIN * gnd.drag * (wxr ? wxr.lin : 1) * feel.lin * (KP.lin || 1), airK = ROLL_AIR * (KP.air || 1);
-    const cCap = typeof cityRollCap === 'function' ? cityRollCap(performance.now(), fx, fy, pvx, pvy) : ROLL_MAX, airC = cCap > ROLL_MAX ? 0 : airK;
-    const ns = Math.max(0, Math.min(cCap, RSg && RSg.glideSpeed ? RSg.glideSpeed(sp, dt, cr, linK, airC) : sp - (cr + linK * sp + airC * sp * sp) * dt));
+    const RSg = window.nishioRollSync, linK = ROLL_LIN * gnd.drag * (wxr ? wxr.lin : 1) * feel.lin * (KP.lin || 1), airK0 = ROLL_AIR * (KP.air || 1);
+    const cCap = typeof cityRollCap === 'function' ? cityRollCap(performance.now(), fx, fy, pvx, pvy) : ROLL_MAX, airK = cCap > ROLL_MAX ? 0 : airK0;
+    const ns = Math.max(0, Math.min(cCap, RSg && RSg.glideSpeed ? RSg.glideSpeed(sp, dt, cr, linK, airK) : sp - (cr + linK * sp + airK * sp * sp) * dt));
     if (sp > 0) { rp.vx *= ns / sp; rp.vy *= ns / sp; }
     const RS = window.nishioRollSync;
     if (RS && RS.limitTurn) { const lt = RS.limitTurn(rp.vx, rp.vy, pvx, pvy, RS.TURN_PER_SEC * dt); rp.vx = lt.vx; rp.vy = lt.vy; }

@@ -89,3 +89,42 @@ assert.ok(roll.happyT>0);
 assert.equal(mzFx.length,4);
 assert.equal(sounds,6);
 """)
+
+
+def test_trip_coin_phrase_restarts_after_pause_and_leaves_regular_grains_alone():
+    run_js(r"""
+const roll = {h:0, hv:0, happyT:0}, mzFx = [], KP = {}, calmMotion = true, notes = [];
+function sfxCtx(){
+  const param = {setValueAtTime(){},exponentialRampToValueAtTime(){}};
+  return {currentTime:0,createGain:()=>({gain:param,connect(){}}),
+    createOscillator:()=>({frequency:{setValueAtTime:f=>notes.push(f)},connect(){},start(){},stop(){}})};
+}
+const dotSound = eval('(' + src.slice(src.indexOf('function dotSound('),src.indexOf('function chordSound(')) + ')');
+const hop = eval('(' + src.slice(src.indexOf('function tripCoinHop('),src.indexOf('function riceFeel(')) + ')');
+[0,650,1300,1950,2600,6000].forEach((t,i)=>hop(i+1,t));
+assert.ok(notes[0]<notes[1] && notes[1]<notes[2]);
+assert.equal(notes[3],notes[0]);
+assert.equal(notes[5],notes[0]);
+dotSound(1);dotSound(7);
+assert.deepEqual(notes.slice(-2),[1046.5,1046.5]);
+assert.equal(roll.h,0);
+""")
+
+
+def test_corner_spring_responds_to_bends_only():
+    run_js(r"""
+const st={};
+const bend=eval('('+src.slice(src.indexOf('function riceBend('),src.indexOf('function riceSpin('))+')');
+for (const hz of [30,60,120]){
+ const dt=1/hz;
+ for(let i=0;i<hz;i++)bend(st,3*dt,0,dt,false);
+ assert.ok(st.bend<0.001);
+ for(let i=0;i<hz/12;i++)bend(st,0,3*dt,dt,false);
+ assert.ok(st.bend>.03 && st.bend<=.10);
+ for(let i=0;i<hz;i++)bend(st,0,0,dt,false);
+ assert.ok(st.bend<.001);
+ bend(st,0,7,dt,false);assert.equal(st.bend,0);
+ bend(st,0,3*dt,dt,false);bend(st,3*dt,0,dt,true);
+ assert.equal(st.bend,0);
+}
+""")

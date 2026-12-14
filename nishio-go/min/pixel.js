@@ -4203,7 +4203,11 @@ function squashSpring(st, dt) {
 
 function tripCoinHop(n, now) {
   roll.happyT = Math.max(roll.happyT || 0, 0.6);
-  dotSound(0);
+
+  const gap = now - roll.coinAt;
+  roll.coinNote = gap >= 0 && gap < 1800 ? (roll.coinNote + 1) % 3 : 0;
+  roll.coinAt = now;
+  dotSound(0, [523.25, 659.26, 783.99][roll.coinNote]);
   if (calmMotion) return;
   const third = n % 3 === 0;
 
@@ -4387,11 +4391,11 @@ function padSound(chain = 1) {
     }
   } catch (e) {  }
 }
-function dotSound(i) {
+function dotSound(i, f = 1046.5) {
   const a = sfxCtx();
   if (!a) return;
   try {
-    const f = 1046.5, t = a.currentTime, o = a.createOscillator(), g = a.createGain();
+    const t = a.currentTime, o = a.createOscillator(), g = a.createGain();
     o.type = 'square'; o.frequency.setValueAtTime(f, t);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.018, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
     o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 0.08);
@@ -4539,7 +4543,25 @@ function feelSpeed(st, d, dt) {
   st.carry = left > 1e-9 ? left : 0;
   return v;
 }
+
+function riceBend(st, dx, dy, dt, quiet) {
+  const d = Math.hypot(dx, dy);
+  if (quiet || d >= 3 || !(dt > 0) || dt > 0.15) {
+    st.bend = st.dirX = st.dirY = 0;
+    return;
+  }
+  const moving = d > dt * 0.6;
+  const x = moving ? dx / d : 0, y = moving ? dy / d : 0;
+  const px = st.dirX || 0, py = st.dirY || 0;
+  const turn = Math.abs(px * y - py * x) * Math.min(1, d / (3 * dt));
+  const follow = 1 - Math.exp(-dt / 0.11);
+  st.dirX = px + (x - px) * follow;
+  st.dirY = py + (y - py) * follow;
+  const prev = st.bend || 0;
+  st.bend = prev + (0.10 * Math.min(1, turn) - prev) * (1 - Math.exp(-dt / 0.055));
+}
 function riceSpin(dx, dy, dt) {
+  riceBend(roll, dx, dy, dt, calmMotion || !mazeOn());
   const d = Math.hypot(dx, dy), v = feelSpeed(roll, d, dt), ft = Math.max(dt, 1e-3, d < 3 ? d / FEEL_V_MAX : 0);
   riceFeel(dt, v);
   roll.v += ((d < 3 ? v : 0) - roll.v) * Math.min(1, dt * 8);
@@ -6089,6 +6111,10 @@ function frame(now) {
       if (horiz) { sx *= 1 + st; sy *= 1 - st * 0.5; } else { sy *= 1 + st; sx *= 1 - st * 0.5; }
       roll.dynSt = st;
     } else roll.dynSt = 0;
+    if (!calmMotion && roll.bend > 0.001 && roll.h <= 0) {
+      sx *= 1 + roll.bend;
+      sy /= 1 + roll.bend;
+    }
     const kbLift = roll.h <= 0 ? rollKotoLift(roll.kb || 0, roll.kbA || 0) * T : 0;
     const by = (sy !== 1 ? ground - low * sy - hop : mid) - kbLift;
     roll.by = by;

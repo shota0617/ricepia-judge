@@ -56,7 +56,8 @@ out.open = [W.firstGoal(spots, me, dist, {}, 80), W.routeGoal(spots, me, dist, {
 WALL = mx + 1; YLO = my - 60; YHI = my + 60;                                                              // a の 前に 長い 壁
 out.wall = [W.firstGoal(spots, me, dist, {}, 80), W.routeGoal(spots, me, dist, {}, 80, maze, toTile)];
 const rc = W.routeCells(maze, toTile, me, spots, 40);
-out.cells = rc.cells;
+out.cells = rc.cells; out.seen = rc.seen;
+WALL = mx + 1; YLO = -1e9; YHI = 1e9; const all = W.routeCells(maze, toTile, me, spots, 40); out.cut = [all.cells, all.seen]; YLO = my - 60; YHI = my + 60;   // a へは とどかない（壁が 地図の はしまで）
 out.visited = W.routeGoal(spots, me, dist, { b: { t: 1 } }, 80, maze, toTile);                         // b は めぐった：のこりで 道のりの 短い c
 out.none = [W.routeGoal(spots, me, dist, {}, 80, null, toTile), W.routeGoal(spots, me, dist, {}, 80, maze, null)];   // めいろ・地図の 関数が 無い：まっすぐ
 ON = false; out.off = W.routeGoal(spots, me, dist, {}, 80, maze, toTile); ON = true;                     // 車・せかいちず：まっすぐ
@@ -74,6 +75,8 @@ console.log(JSON.stringify(out));
     assert r["open"] == ["a", "a"], r
     assert r["wall"] == ["a", "b"], r                       # まっすぐ では a、めいろ では b
     assert (r["cells"][0] is None or r["cells"][0] > 40) and r["cells"][1] < 20, r["cells"]   # a は 大回り（さがす 枠の 外なら とどかない＝null）
+    # とどかない 名所が あっても、いちばん 近い 名所の 1.5倍＋4マス で さがすのを やめる（6万マス まで 回らない）
+    assert r["seen"] < 3000 and r["cut"][0][0] is None and r["cut"][0][1] < 20 and r["cut"][1] < 3000, (r["seen"], r["cut"])
     assert r["visited"] == "c"
     assert r["none"] == ["a", "a"] and r["off"] == "a" and r["unknown"] == "a"
     assert r["one"] == "a" and r["all"] == ""
@@ -173,8 +176,8 @@ def line(src, start):
 # 道すじは 右へ まっすぐ（マス i は 画面の x = 100 + i*30）。EDGE より 右は 画面の 外（置けない）。行き先は マス GOAL
 SPOT = r"""
 const MZ_K = 3, TILE_M = 8, DEMO_AHEAD = 3, DEMO_SLOP_PX = 18, DEMO_NEAR_PX = 40, DEMO_HAND_TAP = 20, DEMO_CELLS = [0, -1, 1, -2, 2, 3, 4], DEMO_TILES = [[1, 1]];
-let ED = 'anjo', VISITS = { s: { t: 1 } }, KIND = 'spot', GOAL = 30, EDGE = 1e9;
-const window = { innerWidth: 390, NSG_EDITION: {} }, document = { querySelectorAll: () => [] };
+let ED = 'anjo', VISITS = { s: { t: 1 } }, KIND = 'spot', GOAL = 30, EDGE = 1e9, BIGEDGE = 1e9, LAYOUTS = 0, PUZ = null;
+const window = { innerWidth: 390, innerHeight: 844, NSG_EDITION: {}, nsgMazePuzzle: { state: () => PUZ || { hidden: true, path: [] } } }, document = { querySelectorAll: () => [] };
 Object.defineProperty(window.NSG_EDITION, 'id', { get: () => ED });
 const rp = { x: 1.5, y: 1.5 }, cv = { getBoundingClientRect: () => ({ left: 0, top: 0, right: 390, bottom: 700 }) }, $ = () => null, tiltBtn = null, tapS = { goal: null };
 const toLatLng = (x, y) => ({ lat: y, lng: x }), toTile = () => ({ x: 0, y: 0 }), camTile = () => ({ x: 0, y: 0 });
@@ -182,7 +185,7 @@ const G = { spots: [], get guide() { return { id: 'g', kind: KIND, lat: 1.5, lng
   dist: (a, b) => Math.hypot(a.lng - b.lng, a.lat - b.lat) * TILE_M, reachOf: () => 40 };
 const tileClient = (x, y) => ({ x: 100 + (x - 1) / MZ_K * 30, y: 300 + (y - 1) * 10 });
 const cellOf = q => Math.round((q.x - 100) / 30);
-const tapDemoLayout = q => (q.x > EDGE ? null : { up: false, side: '' });
+const tapDemoLayout = (q, first) => { LAYOUTS++; return q.x > EDGE || (first === 'big' && q.x > BIGEDGE) ? null : { up: false, side: '' }; };
 const tapDemoWalks = () => true;
 const tapDemoGoalSpot = () => null;
 const demoFarEd = () => ['anjo', 'hekinan', 'okazaki'].includes(ED);
@@ -192,9 +195,10 @@ const mzRt = { path: null };
 
 def next_code(src, run):
     return (SPOT + line(src, "const CITY_EDS = ") + fn(src, "cityEd") + line(src, "const DEMO_FAR_MAX = ") + line(src, "const DEMO_NEXT_EDS = ")
-            + fn(src, "demoFarPath") + fn(src, "demoFarPick") + fn(src, "demoFarOn") + fn(src, "demoNextOn") + fn(src, "demoNextPath") + fn(src, "demoNextPick") + fn(src, "tapDemoSpot")
+            + fn(src, "demoFarPath") + fn(src, "demoFarPick") + fn(src, "demoFarOn") + (fn(src, "demoNextEd") if "function demoNextEd(" in src else "") + fn(src, "demoNextOn") + fn(src, "demoNextPath")
+            + (line(src, "const demoNextMemo = ") if "const demoNextMemo = " in src else "") + fn(src, "demoNextPick") + fn(src, "tapDemoSpot")
             + "const mk = n => Array.from({ length: n + 1 }, (_, i) => [i, 0]);\n"
-            + "const at = (n, route = true) => { const p = mk(n); if (route) mzRt.path = p; const sp = tapDemoSpot(p, false); return sp ? cellOf(sp.q) : null; };\n"
+            + "const at = (n, route = true, first = false) => { const p = mk(n); if (route) mzRt.path = p; const sp = tapDemoSpot(p, first); return sp ? (sp.big ? cellOf(sp.q) + 'big' : cellOf(sp.q)) : null; };\n"
             + "const farOn = n => { mzRt.path = mk(n); return demoFarOn(false); };\n" + run)
 
 
@@ -228,9 +232,133 @@ console.log(JSON.stringify(out));
 
 def test_quick_next_hand_after_walking_is_only_for_anjo_and_hekinan_until_the_third_goal():
     for src in (PIX, MIN):
-        assert "const DEMO_NEXT_EDS = new Set(['anjo', 'hekinan']), DEMO_NEXT_GOALS = 3, DEMO_NEXT_AHEAD = [8, 6];" in src
+        assert "const DEMO_NEXT_EDS = new Set(['anjo', 'hekinan']), DEMO_NEXT_GOALS = 3, DEMO_NEXT_AHEAD = [8, 6], DEMO_NEXT_KEEP_MS = 600;" in src
         assert "now - tapDemo.at >= DEMO_FIRST_WALK_MS && (mzGoalsDone() < 1 || (typeof demoNextOn === 'function' && demoNextOn()))" in src
         body = fn(src, "tapDemoSpot")
         assert "if (typeof demoNextPick === 'function') path = demoNextPick(path, first);" in body
         assert body.count("return ") == 4                     # 返す 所は ふやさない
         assert "const DEMO_TAP_MS = 900, DEMO_AHEAD = 3;" in src  # ほかの 待ち・3マス先は そのまま
+
+
+@pytest.mark.parametrize("src", [PIX, MIN], ids=["pixel.js", "min/pixel.js"])
+def test_hand_follows_the_piece_only_when_the_player_chose_the_puzzle_hint(src):
+    r = node(next_code(src, r"""
+const out = {};
+out.states = [null, { hidden: false, choice: 'intro', gate: null }, { hidden: false, choice: '', gate: null }, { hidden: false, choice: 'maze', gate: null },
+  { hidden: false, choice: 'puzzle', gate: null }, { hidden: false, choice: '', gate: [1, 1] }, { hidden: true, choice: 'puzzle', gate: null }].map(p => { PUZ = p; return [demoNextOn(), at(20)]; });
+PUZ = null;
+console.log(JSON.stringify(out));
+"""))
+    # パズルの ヒントを えらんだ・門が 開いた：前と 同じ 3マス先（ピースへの 道すじ）。ほかは 行き先への 8マス先
+    assert r["states"] == [[True, 8], [True, 8], [True, 8], [True, 8], [False, 3], [False, 3], [True, 8]], r["states"]
+
+
+@pytest.mark.parametrize("src", [PIX, MIN], ids=["pixel.js", "min/pixel.js"])
+def test_first_tap_hand_stays_big_for_returning_players(src):
+    r = node(next_code(src, r"""
+const out = {};
+out.fits = at(20, true, true);                                              // 大きい 手が 8マス先に 置ける
+BIGEDGE = 100 + 30 * 5 + 5; out.six = at(20, true, true);                    // 8マス先 は 大きい 手が 入らない：6マス先 の 中で 大きい 手
+BIGEDGE = 100 + 30 * 3 + 5; out.none = at(20, true, true); BIGEDGE = 1e9;    // どこも 大きい 手が 入らない：前と 同じ 大きい 手の 3マス先
+out.normal = (BIGEDGE = 100 + 30 * 3 + 5, at(20)); BIGEDGE = 1e9;           // 許可を 聞いた あと（ふつうの 大きさ）は 8マス先
+console.log(JSON.stringify(out));
+"""))
+    assert r["fits"] == "8big" and r["six"] == "5big" and r["none"] == "3big", r
+    assert r["normal"] == 8, r
+
+
+@pytest.mark.parametrize("src", [PIX, MIN], ids=["pixel.js", "min/pixel.js"])
+def test_far_hand_search_is_reused_for_a_moment(src):
+    r = node(next_code(src, r"""
+const out = {}, p = mk(20); mzRt.path = p; EDGE = 0;                          // 横長の 画面：どこにも 置けない（いちばん 重い 場合）
+LAYOUTS = 0; demoNextPick(p, false); out.first = LAYOUTS;
+LAYOUTS = 0; demoNextPick(p, false); demoNextPick(p, false); out.again = LAYOUTS;
+rp.x = 4.5; LAYOUTS = 0; demoNextPick(p, false); out.moved = LAYOUTS; rp.x = 1.5;
+const q = mk(20); mzRt.path = q; LAYOUTS = 0; demoNextPick(q, false); out.newPath = LAYOUTS;
+EDGE = 1e9;
+console.log(JSON.stringify(out));
+"""))
+    assert r["first"] > 0 and r["again"] == 0, r                 # 同じ 道すじ・同じ マス：さがし直さない
+    assert r["moved"] > 0 and r["newPath"] > 0, r                # お米が 動いた・道すじが 変わった：さがし直す
+
+
+# 手本の 出る 時刻（tapDemoTick の earlyWalkDemo と ok の 2行 そのまま）：歩いて 止まって から 0.3秒で 出るか
+def tick_code(src):
+    body = fn(src, "tapDemoTick")
+    early = line(body, "  const earlyWalkDemo = ")
+    ok = line(body, "  const ok = active ")
+    next_fns = (fn(src, "demoNextEd") if "function demoNextEd(" in src else "") + (fn(src, "demoNextOn") if "function demoNextOn(" in src else "")
+    return (r"""
+const DEMO_FIRST_WALK_MS = 300, DEMO_TAP_MS = 900, DEMO_IDLE_MS = 2000, DEMO_NEXT_EDS = new Set(['anjo', 'hekinan']), DEMO_NEXT_GOALS = 3;
+let ED = 'anjo', VISITS = {}, DONE = 0;
+const window = { NSG_EDITION: {}, nsgMazePuzzle: null }; Object.defineProperty(window.NSG_EDITION, 'id', { get: () => ED });
+const document = { hidden: false };
+const G = { get guide() { return { id: 'g', kind: 'spot' }; }, get state() { return { visits: VISITS }; } };
+const CITY_EDS = new Set(['anjo', 'hekinan', 'okazaki', 'gamagori', 'takahama', 'kota']);
+function cityEd() { return CITY_EDS.has(window.NSG_EDITION.id); }
+const mzGoalsDone = () => DONE;
+""" + next_fns + r"""
+function shows(dt) {   // 歩いて 止まって から dt ms の とき 手本を 出すか
+  const tapDemo = { walkMoved: true, walked: true, at: 0 }, now = dt, active = true, meiroPause = false, rp = { x: 1 }, mazeOn = () => true, howtoEl = { hidden: true };
+  const mapCovered = () => false, edRead = false, tapS = { goal: null }, path = [[0, 0], [1, 0]], fresh = false, first = false;
+""" + early + ok + r"""
+  return ok;
+}
+const at = (ed, n, done) => { ED = ed; VISITS = {}; for (let i = 0; i < n; i++) VISITS['v' + i] = { t: 1 }; DONE = done; return [350, 700, 950].map(shows); };
+console.log(JSON.stringify({ anjo1: at('anjo', 1, 1), hekinan2: at('hekinan', 2, 2), anjo3: at('anjo', 3, 3), okazaki1: at('okazaki', 1, 1), nishio1: at('city', 1, 1), first: at('okazaki', 0, 0) }));
+""")
+
+
+@pytest.mark.parametrize("src", [PIX, MIN], ids=["pixel.js", "min/pixel.js"])
+def test_next_hand_comes_back_in_0_3s_only_for_anjo_and_hekinan_second_and_third(src):
+    r = node(tick_code(src))
+    assert r["anjo1"] == [True, True, True] and r["hekinan2"] == [True, True, True], r     # 0.35秒で もう 出る
+    assert r["anjo3"] == [False, False, True], r                                           # 3つめに 着いた あと：前と 同じ 0.9秒
+    assert r["okazaki1"] == [False, False, True] and r["nishio1"] == [False, False, True], r
+    assert r["first"] == [True, True, True], r                                             # 1つめ まで：前から 0.3秒（どの まち も）
+
+
+PUZZLE = r"""
+const { create } = require('./nishio-go/path-puzzle.js');
+const g = create(null, () => {}, () => {}, () => {});
+const out = { start: g.state().choice };
+g.flag(); out.intro = g.state().choice;
+g.hint('puzzle'); g.flag(); out.puzzle = g.state().choice;
+g.hint('maze'); g.flag(); out.maze = g.state().choice;
+const h = create({ fitted: 1, treasures: 2 }, () => {}, () => {}, () => {}); h.flag(); out.fitted = h.state().choice;
+g.hint(''); g.arrive(); out.arrive = g.state().choice;   // 着いた とき（3つめ から・ほかの まち）は 前と 同じ：お宝 0 なら パズルの 案内
+console.log(JSON.stringify(out));
+"""
+
+
+def test_puzzle_flag_drops_only_the_automatic_intro_guide():
+    r = node(PUZZLE)
+    assert r == {"start": "intro", "intro": "", "puzzle": "puzzle", "maze": "maze", "fitted": "", "arrive": "puzzle"}, r
+
+
+# 2つめ・3つめ の 間（flag(true)）は、ピースを そろえても 門を 開けない（宝箱への 寄り道を くり返さない）。flag(false) で 前と 同じ
+HOLD = r"""
+const { create } = require('./nishio-go/path-puzzle.js');
+let now = 0, opened = 0;
+const map = { valid: (x, y) => Math.abs(x) <= 5 && Math.abs(y) <= 5, open(x, y, dx, dy) { return this.valid(x, y) && this.valid(x + dx, y + dy); },
+  unlock(x, y, dx, dy) { if (x !== 3 || y !== 0 || dx !== 1 || dy !== 0) return false; opened++; return true; } };
+const titles = [];
+function play(hold, choice) {
+  const g = create(null, () => {}, t => titles.push(t), () => {});
+  if (choice) g.hint(choice);
+  const at = (x, y) => { if (hold !== null) g.flag(hold); g.tick(x, y, [], map, now += 50); return g.state(); };
+  let s = at(0, 0);
+  for (let n = 0; n < 2; n++) { for (const p of s.path.slice(1)) s = at(...p); }   // 拾って はめる
+  for (let i = 0; i < 3; i++) s = at(...(s.path[1] || [0, 0]));
+  return { fitted: s.fitted, gate: !!s.gate, choice: s.choice, toFlag: s.toFlag, assist: s.assist, title: titles.at(-1) };
+}
+const out = { hold: play(true, ''), free: play(false, ''), old: play(null, ''), picked: play(true, 'puzzle') };
+console.log(JSON.stringify(out));
+"""
+
+
+def test_puzzle_gate_waits_while_the_hand_leads_to_the_second_and_third_place():
+    r = node(HOLD)
+    assert r["hold"]["fitted"] == 1 and r["hold"]["gate"] is False and r["hold"]["assist"] == "", r["hold"]
+    for k in ("free", "old", "picked"):                          # 前と 同じ・えらんだ「パズルの ヒント」：門が 開く
+        assert r[k]["gate"] is True, (k, r[k])

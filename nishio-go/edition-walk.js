@@ -45,6 +45,7 @@ window.nsgEditionWalk = (() => {
   const ROUTE_N = 6;        // くらべる 名所の 数（まっすぐ 近い 順）
   const ROUTE_TILE_M = 8;   // 地図の 1マスの 長さ（m。pixel.js の TILE_M と 同じ）
   const ROUTE_CAP = 60000;  // たどる マスの 上限（pixel.js の 道すじ さがしと 同じ）
+  const ROUTE_STOP = [1.5, 4];   // いちばん 近い 名所に とどいたら、その 道のりの 1.5倍＋4マス より 先は たどらない（とどかない 名所が あっても 6万マス 回らない）
   function routeCells(maze, toTile, me, cands, reach = 40) {
     const K = maze && maze.K, near = reach * 0.8 / ROUTE_TILE_M;   // 着いたと みなす 近さ（マス。pixel.js の 道すじと 同じ はかり方）
     if (!K || typeof maze.open !== 'function' || typeof maze.type !== 'function' || typeof toTile !== 'function') return null;
@@ -61,10 +62,11 @@ window.nsgEditionWalk = (() => {
     const inReach = (x, y, p) => Math.hypot(Math.max(x * K - p.x, 0, p.x - (x + 1) * K), Math.max(y * K - p.y, 0, p.y - (y + 1) * K)) <= near;
     const q = [(b - y0) * W + (a - x0)];
     dep[q[0]] = 0;
-    let left = goals.length, unk = false;
+    let left = goals.length, unk = false, stop = Infinity;
     for (let h = 0; h < q.length && left && h < ROUTE_CAP; h++) {
       const i = q[h], x = i % W + x0, y = (i / W | 0) + y0;
-      for (let k = 0; k < goals.length; k++) if (out[k] === Infinity && inReach(x, y, goals[k])) { out[k] = dep[i]; left--; }
+      if (dep[i] > stop) break;   // 幅 優先 なので、ここ から 先で とどく 名所は どれも stop より 遠い
+      for (let k = 0; k < goals.length; k++) if (out[k] === Infinity && inReach(x, y, goals[k])) { out[k] = dep[i]; left--; if (stop === Infinity) stop = Math.ceil(dep[i] * ROUTE_STOP[0]) + ROUTE_STOP[1]; }
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const nx = x + dx, ny = y + dy;
         if (nx < x0 || nx > x1 || ny < y0 || ny > y1) continue;
@@ -75,7 +77,7 @@ window.nsgEditionWalk = (() => {
         dep[j] = dep[i] + 1; q.push(j);
       }
     }
-    return { cells: out, unk };
+    return { cells: out, unk, seen: q.length };
   }
   function routeGoal(spots, me, dist, visits, far = NEXT_FAR, maze = null, toTile = null, reach = 40) {
     const straight = firstGoal(spots, me, dist, visits, far);

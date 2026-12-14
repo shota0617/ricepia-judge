@@ -4,7 +4,9 @@
 // 純粋な 関数 だけ（画面は さわらない）。各版の game.js が 呼ぶ。読みこめなかった ときは game.js が 今まで どおりに 動く
 window.nsgEditionWalk = (() => {
   'use strict';
-  const FAR = 150;        // これより 近い 名所は 最初の 行き先に しない（m。着いたかの 判定 40＋34m より 十分 遠い）
+  const FAR = 150;        // 「あと ◯m」の 札を 近い 色に する 近さ（m）
+  const FIRST_FAR = 80;   // これより 近い 名所は 最初の 行き先に しない（m。着いたかの 判定 40＋34m の 外。NEXT_FAR と 同じ。碧南駅は 93m：1マス 8m ずれても 入る）。前は 150 で、はじまりの 駅・城（93〜104m）を とばし、安城は 1つめが 650m 先（着く まで 約 55秒）だった
+  const NEXT_FAR = 80;    // 着いた あとの つぎの 行き先：これより 近い 名所は とばす（着いたかの 判定 40＋34m の すぐ 外。となりの 名所に 続けて 着いて しまわない・遠回りは させない）
   const POS_GAP = 3000;   // いた 場所を 残す 間隔（ms）
   const key = id => id + '-go:walk';
   function load(id, storage) {
@@ -28,12 +30,60 @@ window.nsgEditionWalk = (() => {
     if (p && Number.isFinite(p.lat) && Number.isFinite(p.lng) && (!inPlay || inPlay(p.lat, p.lng))) out.pos = { lat: p.lat, lng: p.lng };
     return out;
   }
-  // 最初の 行き先：まだの 名所の うち、いまの 場所から FAR より 遠くて いちばん 近い 所。みんな 近ければ いちばん 遠い 所。ぜんぶ めぐって いたら ''
-  function firstGoal(spots, me, dist, visits, far = FAR) {
+  // 最初の 行き先：まだの 名所の うち、いまの 場所から FIRST_FAR より 遠くて いちばん 近い 所。みんな 近ければ いちばん 遠い 所。ぜんぶ めぐって いたら ''
+  function firstGoal(spots, me, dist, visits, far = FIRST_FAR) {
     const left = (spots || []).filter(s => !(visits && visits[s.id])).map(s => ({ s, d: dist(me, s) })).sort((a, b) => a.d - b.d);
     if (!left.length) return '';
     const pick = left.find(x => x.d > far) || left[left.length - 1];
     return pick.s.id;
+  }
+  // はじめての 3か所（2026-12-13 店主「最初の 1分」）：案内の 文の 右に 小さな 進み「まず 3か所：1/3」。3か所めに 着いたら 消えて、その 端末では もう 出さない。
+  // 窓・始まりの 画面・着いた ときの カードは 足さない（字 だけ・音なし・動きなし）。保存が 無い・こわれて いる 端末では 出さない（出たり 消えたり しない）
+  const FIRST3 = 3;
+  const first3Key = id => id + '-go:walk3';
+  function first3Open(id, storage) { try { return !!storage && storage.getItem(first3Key(id)) !== '1'; } catch { return false; } }
+  function first3Close(id, storage) { try { storage.setItem(first3Key(id), '1'); return true; } catch { return false; } }
+  function first3Text(done) { return Number.isFinite(done) && done >= 0 && done < FIRST3 ? `まず ${FIRST3}か所：${done}/${FIRST3}` : ''; }
+  // game.js が 案内の 文を 書いた あと に 呼ぶ（status.textContent = … は 札を 消す ので、その たびに 付け直す）。done：めぐった 名所の 数
+  function first3Badge(doc, id, storage) {
+    let open = first3Open(id, storage), el = null;
+    return {
+      get open() { return open; },
+      show(status, done) {
+        if (!status) return '';
+        if (open && done >= FIRST3) { open = false; first3Close(id, storage); }   // 3か所め：もう 出さない（前に 3か所 めぐった 人にも 出さない）
+        const text = open ? first3Text(done) : '';
+        if (status.classList) status.classList.toggle('has3', !!text);
+        if (!text) { if (el && el.parentNode) el.parentNode.removeChild(el); return ''; }
+        if (!el) { el = doc.createElement('span'); el.className = 'walk-first3'; }
+        el.textContent = text;
+        if (el.parentNode !== status) status.appendChild(el);
+        return text;
+      },
+    };
+  }
+  // もどって きた 人の 行き先（前の つづき）：残して あった 行き先が もう めぐった 名所で、まだの 名所が 残って いる ときは 使わない（'' を 返す → game.js が いまの 場所から 近い まだの 名所を えらぶ）。
+  // めぐった 名所を 表で えらんだ まま 閉じた 人が、開く たびに 着いた ことの ある 名所へ 案内 されて いた
+  function resumeGuide(back, spots) {
+    const g = back && typeof back.guide === 'string' ? back.guide : '';
+    if (!g) return '';
+    const v = (back && back.visits) || {};
+    return v[g] && (spots || []).some(s => !v[s.id]) ? '' : g;
+  }
+  // 下の 案内の 1行に 入る 短い 名前：うしろの（…）を 外す（「デンパーク（安城産業文化公園）」で 案内が 2行に なり、地図が せまく なって いた。実プレイ検証 #082）
+  // 名所の 表に short が あれば それを 使う（（…）を 外すと ほかの 名所と まぎれる もの：「八丁味噌の蔵（カクキュー）」と「まるや八丁味噌」）
+  function shortName(name, short) {
+    if (short && String(short).trim()) return String(short).trim();
+    const n = String(name || '').trim();
+    let cut = n.replace(/\s*[（(][^（()）]*[）)]$/, '').trim();
+    if (cut.length < 2) return n;
+    // 「・」で つないだ 長い 名前は 前の 名前 だけ（「碧南海浜水族館・碧南市青少年海の科学館」）
+    const head = cut.split('・')[0];
+    if (cut.length > 12 && head.length >= 4) cut = head;
+    // 空白で 区切った 長い 名前は うしろの よび名 だけ（「碧南市農業活性化センター あおいパーク」）
+    const tail = cut.split(/[ 　]/).pop();
+    if (cut.length > 12 && tail !== cut && tail.length >= 4) cut = tail;
+    return cut;
   }
   // 着いた ときの 知らせに 足す 文：めぐった 数と つぎの 行き先（着いた あと 行き先が だまって かわって いた）
   function arriveNote(done, total, nextName) {
@@ -49,19 +99,64 @@ window.nsgEditionWalk = (() => {
     const d = distText(m);
     return (visited ? '✓ ' : '') + name + (d ? '（' + d + '）' : '');
   }
+  // セットめぐり（nishio-go/city-sets.js）：あと 1つで セットが そろう 名所の 行の はじめに ★（おわりに 置くと、とじた 表の せまい 幅で 切れて 見えない）。しるしを 決める 関数は city-sets.js が 入れる。
+  // 入って いない（西尾・セットの 無い 版・表が 来ない）ときは 何も 足さない ので、行の 字は 今までと 同じ
+  let goalMark = null;
+  function setGoalMark(f) { goalMark = typeof f === 'function' ? f : null; }
+  // きょうの 3か所（nishio-go/city-guide.js）：その 日の 3か所の うち まだの 名所の 行に ☀（★ の うしろ・名前の 前）。
+  // city-guide.js が 入って いない（西尾・ほかの まち）ときは 何も 足さない ので、行の 字は 今までと 同じ
+  function sunned(label, id, visited) {
+    try { const g = typeof window !== 'undefined' && window.nsgCityGuide; return !visited && g && typeof g.dayMark === 'function' && g.dayMark(id) ? '☀ ' + label : label; } catch { return label; }
+  }
+  function marked(label0, id, visited) {
+    const label = sunned(label0, id, visited);
+    try { return !visited && goalMark && goalMark(id) ? '★ ' + label : label; } catch { return label; }
+  }
   function goalOrder(spots, me, dist, visits) {
     return (spots || []).map(s => ({ s, d: dist(me, s), v: !!(visits && visits[s.id]) }))
       .sort((a, b) => (a.v - b.v) || (a.d - b.d));
+  }
+  // えらんで いる 行き先の 行 だけ、いまの 場所からの 距離に 書き直す（並びは さわらない ので、開いて いる 間でも よい）。
+  // 下の 札（distBadge）と 同じ 場所・同じ はかり方・同じ 丸め方（distText）なので、2つの 数は いつも 同じ（2026-12-12 店主の 通し遊び：家康館が 札 230m・表 250m）
+  function goalText(select, spots, me, dist, visits) {
+    if (!select || !select.value) return '';
+    const s = (spots || []).find(x => x.id === select.value);
+    const o = s && Array.from(select.options || []).find(x => x.value === s.id);
+    if (!o) return '';
+    const t = marked(goalLabel(s.name, dist(me, s), !!(visits && visits[s.id])), s.id, !!(visits && visits[s.id]));
+    if (o.textContent !== t) o.textContent = t;
+    return t;
+  }
+  // 表の「まだの 名所」と「めぐった 名所」の 間の 見出し（えらべない 1行）。まだの 名所も めぐった 名所も 近い 順 なので、
+  // 見出しが 無いと 下の「✓ 碧南駅（70m）」が 順に なって いない ように 見えた。どちらかが 無い ときは 出さない
+  const SEP = '-visited-';
+  function goalSep(select, visits) {
+    if (!select) return false;
+    const all = Array.from(select.options || []);
+    let sep = all.find(o => o.value === SEP);
+    if (sep && sep.parentNode) sep.parentNode.removeChild(sep);
+    const rows = all.filter(o => o.value && o.value !== SEP), first = rows.find(o => visits && visits[o.value]);
+    if (!first || first === rows[0] || !select.insertBefore) return false;
+    if (!sep) { if (!select.ownerDocument) return false; sep = select.ownerDocument.createElement('option'); }
+    sep.value = SEP; sep.disabled = true; sep.textContent = '── ✓ めぐった 名所（近い 順）──';
+    select.insertBefore(sep, first);
+    return true;
+  }
+  // 表で えらんだ だけで 着いた とき（もう 着いた あつかいの 中に いた）の 知らせの はじめ。うしろに arriveNote を つなぐ
+  function nearNote(name, m) {
+    const d = distText(m);
+    return `🏁 ${name}は すぐ そば${d ? '（' + d + '）' : ''}。もう ついて いたよ`;
   }
   // select の 中身を 並べ直す（えらんで いる 行き先は そのまま）。開いて いる 間は さわらない
   function sortGoals(select, spots, me, dist, visits) {
     if (!select || !spots || !spots.length) return false;
     const keep = select.value;
+    for (const o of Array.from(select.options)) if (o.value === SEP && o.parentNode) o.parentNode.removeChild(o);   // 見出しは 並べ直しの 前に 外す（goalSep が 入れ直す）
     const byId = new Map(Array.from(select.options).map(o => [o.value, o]));
     for (const { s, d, v } of goalOrder(spots, me, dist, visits)) {
       const o = byId.get(s.id);
       if (!o) continue;
-      o.textContent = goalLabel(s.name, d, v);
+      o.textContent = marked(goalLabel(s.name, d, v), s.id, v);
       select.appendChild(o);   // 末尾へ 動かす ＝ 並べ直し
     }
     // ぜんぶ めぐって 行き先が 無い とき、えらぶ 所が 空白に ならない ように 1行 出す（指摘 #093）
@@ -73,15 +168,33 @@ window.nsgEditionWalk = (() => {
     select.value = keep;
     return true;
   }
-  // あそびかた に 足す（指摘 1・2）：カードの 1行と、ほかの まちへの 入口。文字は textContent、行き先は この サイトの 中の 決まった 4つ だけ
-  const TOWNS = [['', '西尾', 'nishio-go.html'], ['hekinan', '碧南', 'hekinan-go.html'], ['okazaki', '岡崎', 'okazaki-go.html'], ['anjo', '安城', 'anjo-go.html']];
-  function howtoExtras(doc, id, cardLine, townsLabel) {
+  // あそびかた に 足す（指摘 1・2）：カードの 1行と、ほかの まちへの 入口。文字は textContent、行き先は この サイトの 中の 決まった 7つ だけ
+  const TOWNS = [['', '西尾', 'nishio-go.html'], ['hekinan', '碧南', 'hekinan-go.html'], ['okazaki', '岡崎', 'okazaki-go.html'], ['anjo', '安城', 'anjo-go.html'],
+    ['gamagori', '蒲郡', 'gamagori-go.html'], ['takahama', '高浜', 'takahama-go.html'], ['kota', '幸田', 'kota-go.html']];
+  // 許可は 最初の 本当の タップで 聞く（📱 を 押しても ことわった あとは 聞かない）ので、その とおりに 書く
+  const TILT_LINE = 'iPhone は はじめの タップで「許可」を えらぶと、かたむけて あそべる';
+  function howtoExtras(doc, id, cardLine, townsLabel, tiltLine) {
     const box = doc && doc.querySelector('#howto .howto-box');
     if (!box || box.querySelector('.howto-towns')) return false;
     const list = box.querySelector('.howto-list');
     if (list && cardLine) {
       const li = doc.createElement('li'), sp = doc.createElement('span');
       sp.textContent = cardLine; li.appendChild(sp); list.appendChild(li);
+    }
+    // iPhone は 許可を えらばないと 傾きが 使えない（許可の いる 端末 だけ）。
+    // 行を ふやすと 小さい 画面で 窓が はみ出すので、キーボードの 行と 入れかえる（無ければ 足す）
+    const DO = typeof DeviceOrientationEvent !== 'undefined' ? DeviceOrientationEvent : null;
+    // 新しい Chrome にも requestPermission が ある（Android でも「iPhone は…」と 出て いた）ので、iPhone・iPad だけ に する。
+    // iPad は Mac と 名のる ので、タッチの ある Mac を iPad と 見る（キーボードの Mac には 出さない）
+    const nav = typeof navigator !== 'undefined' ? navigator : {}, ua = String(nav.userAgent || '');
+    const touch = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && nav.maxTouchPoints > 1);
+    if (list && DO && typeof DO.requestPermission === 'function' && touch && !box.querySelector('.howto-tilt')) {
+      let li = null;
+      // id の ある 行は ページ側が あとで 書きかえる（岡崎の #howtoKey）ので、入れかえない
+      for (const k of list.children) if (/キーボード/.test(k.textContent || '') && !k.querySelector('[id]')) li = k;
+      if (li) { const sp = li.querySelector('span') || li; sp.textContent = tiltLine || TILT_LINE; }
+      else { li = doc.createElement('li'); const sp = doc.createElement('span'); sp.textContent = tiltLine || TILT_LINE; li.appendChild(sp); list.appendChild(li); }
+      li.className = 'howto-tilt';
     }
     const p = doc.createElement('p');
     p.className = 'howto-towns';
@@ -213,5 +326,5 @@ window.nsgEditionWalk = (() => {
     if (ok.focus) ok.focus();
     return true;
   }
-  return { FAR, POS_GAP, key, load, save, restore, firstGoal, arriveNote, distText, goalLabel, goalOrder, sortGoals, howtoExtras, TOWNS, distBadge, shopHref, pageHref, shareLinks, noAnalyticsKey, analyticsOff, setAnalyticsOff, aboutExtras, footerPrivacy, clearCard, clearButton };
+  return { FAR, FIRST_FAR, NEXT_FAR, POS_GAP, key, load, save, restore, firstGoal, FIRST3, first3Key, first3Open, first3Close, first3Text, first3Badge, resumeGuide, shortName, arriveNote, nearNote, distText, goalLabel, goalText, goalOrder, goalSep, SEP, sortGoals, howtoExtras, TILT_LINE, TOWNS, distBadge, shopHref, pageHref, shareLinks, noAnalyticsKey, analyticsOff, setAnalyticsOff, aboutExtras, footerPrivacy, clearCard, clearButton, setGoalMark };
 })();

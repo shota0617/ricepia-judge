@@ -1,0 +1,114 @@
+{
+  "spots": [
+    {
+      "id": "kota-station",
+      "name": "幸田駅",
+      "lat": 34.86007,
+      "lng": 137.1644,
+      "icon": "🚉",
+      "cat": "station",
+      "desc": "1908年に開業した東海道本線の駅。福島県に広田駅があったので駅名を「幸田」にし、広田村も幸田村に名前をかえました。",
+      "src": "https://ja.wikipedia.org/wiki/%E5%B9%B8%E7%94%B0%E9%A7%85",
+      "approx": false
+    },
+    {
+      "id": "kota-honkoji",
+      "name": "本光寺（あじさい寺）",
+      "lat": 34.837537,
+      "lng": 137.181957,
+      "icon": "🛕",
+      "cat": "temple",
+      "desc": "1523年に深溝松平家の松平忠定が建てたお寺。約1万本のあじさいで「三河のあじさい寺」とよばれ、深溝松平家の墓所は国の史跡です。",
+      "src": "https://aichinow.pref.aichi.jp/spots/detail/2752/",
+      "approx": false
+    },
+    {
+      "id": "kota-kyodo-shiryokan",
+      "name": "幸田町郷土資料館",
+      "lat": 34.838649,
+      "lng": 137.179781,
+      "icon": "🏛️",
+      "cat": "museum",
+      "desc": "1977年に開館した町の資料館。菱池の干拓や深溝松平家の墓所などを紹介し、外には自衛隊の飛行機やヘリコプターがあります。入館無料。",
+      "src": "https://ja.wikipedia.org/wiki/%E5%B9%B8%E7%94%B0%E7%94%BA%E9%83%B7%E5%9C%9F%E8%B3%87%E6%96%99%E9%A4%A8",
+      "approx": false
+    },
+    {
+      "id": "kota-bunka-hiroba",
+      "name": "幸田文化広場（幸田文化公園）",
+      "lat": 34.854167,
+      "lng": 137.168611,
+      "icon": "🌸",
+      "cat": "park",
+      "desc": "1983年に開園した公園。シダレザクラ約350本をふくむ約500本の桜があり、春は「幸田しだれ桜まつり」の会場になります。",
+      "src": "https://aichinow.pref.aichi.jp/events/detail/1112/",
+      "approx": false
+    },
+    {
+      "id": "kota-michinoeki",
+      "name": "道の駅 筆柿の里・幸田",
+      "lat": 34.848245,
+      "lng": 137.138468,
+      "icon": "🛣️",
+      "cat": "sight",
+      "desc": "2009年4月4日に開業した国道23号の道の駅。名前のとおり筆柿の畑にかこまれていて、筆柿などの特産品を売っています。",
+      "src": "https://aichinow.pref.aichi.jp/spots/detail/1431/",
+      "approx": false
+    },
+    {
+      "id": "kota-hishiike",
+      "name": "菱池（干拓でできた田んぼ）",
+      "lat": 34.875275,
+      "lng": 137.160419,
+      "icon": "🌾",
+      "cat": "sight",
+      "desc": "むかしは大きな池でしたが、明治のころに干拓が始まり、池だったところがぜんぶ田んぼになりました。",
+      "src": "https://ja.wikipedia.org/wiki/%E8%8F%B1%E6%B1%A0_(%E6%B9%96%E6%B2%BC)",
+      "approx": true
+    },
+    {
+      "id": "kota-happiness-hill",
+      "name": "ハッピネス・ヒル・幸田（幸田町民会館）",
+      "lat": 34.872642,
+      "lng": 137.179803,
+      "icon": "🎭",
+      "cat": "sight",
+      "desc": "町民会館・町立図書館・町民プールが集まる場所。町民会館は1996年に開館し、こうた夏まつりや産業まつりの会場にもなります。",
+      "src": "https://ja.wikipedia.org/wiki/%E5%B9%B8%E7%94%B0%E7%94%BA%E6%B0%91%E4%BC%9A%E9%A4%A8",
+      "approx": false
+    },
+    {
+      "id": "kota-townhall",
+      "name": "幸田町役場",
+      "lat": 34.864577,
+      "lng": 137.165666,
+      "icon": "🏢",
+      "cat": "townhall",
+      "desc": "幸田町の役場です。むかし池だった菱池と同じ、大字菱池（字元林）にあります。",
+      "src": "https://ja.wikipedia.org/wiki/%E5%B9%B8%E7%94%B0%E7%94%BA",
+      "approx": false
+    },
+    {
+      "id": "kota-sangane-station",
+      "name": "三ケ根駅",
+      "lat": 34.835689,
+      "lng": 137.177266,
+      "icon": "🚉",
+      "cat": "station",
+      "desc": "1967年3月20日に開業した駅。地元がお金を出してつくった請願駅で、本光寺や郷土資料館まで歩いて行けます。",
+      "src": "https://ja.wikipedia.org/wiki/%E4%B8%89%E3%82%B1%E6%A0%B9%E9%A7%85",
+      "approx": false
+    },
+    {
+      "id": "kota-aimi-station",
+      "name": "相見駅",
+      "lat": 34.887686,
+      "lng": 137.16028,
+      "icon": "🚉",
+      "cat": "station",
+      "desc": "2012年3月17日に開業した東海道本線の駅。幸田駅・三ケ根駅につづく、町で3番目の駅です。",
+      "src": "https://ja.wikipedia.org/wiki/%E7%9B%B8%E8%A6%8B%E9%A7%85",
+      "approx": false
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 # 第3弾サイクル18：迷路の中の さんぽエネルギー（Walkr の「歩くこと自体がエネルギーになる」）
+from maze_frame import assert_inactive
 import json
 import re
 import shutil
@@ -55,7 +56,7 @@ class Cycle18EnergyTests(unittest.TestCase):
         self.assertIn('const mzEnergy = { steps: 0, bursts: 0, burstT0: 0, lastCx: -1, lastCy: -1 };', PIXEL)
 
     def test_tick_wired_after_chase(self):
-        self.assertIn('mzChaseTick(now); mzEnergyTick(now);', PIXEL)
+        assert_inactive(self, PIXEL, 'mzChaseTick', 'mzEnergyTick')
 
     def test_public_api_connected(self):
         self.assertRegex(GAME, r'mzDino, mzChase, mzEnergy, mzShoo')
@@ -93,7 +94,7 @@ class Cycle18EnergyTests(unittest.TestCase):
         self.assertNotIn('fillText', bar)   # サイクル97：数字は描かない（ゲージだけ）
         self.assertNotIn('⚡ ${', bar)
         self.assertNotIn('createLinearGradient', h)   # サイクル9（第4弾）：脈打ち・グラデーションをやめ、静かな単色に
-        self.assertIn('drawMzViewPanorama(w, dpr, now); drawMzEnergyBar(w, dpr, now);', PIXEL)
+        assert_inactive(self, PIXEL, 'drawMzViewPanorama', 'drawMzEnergyBar')
         self.assertNotIn('さんぽエネルギー ${', h)   # 文章ラベルは 描かない（サイクル25）
 
     def test_burst_ring_around_hero(self):
@@ -101,7 +102,7 @@ class Cycle18EnergyTests(unittest.TestCase):
         self.assertIn('mzOn(rp.x, rp.y)', h)
         self.assertIn('ctx.arc(', h)
         self.assertIn('1200', h)
-        self.assertIn('drawMzEnergyRing(ox, oy, T, now);', PIXEL)
+        assert_inactive(self, PIXEL, 'drawMzEnergyRing')
 
     def test_reset_on_exit_and_carry_on_goal_change(self):
         self.assertIn('if (!mazeOn() && mzEnergy.lastCx >= 0) mzEnergyReset();', PIXEL)

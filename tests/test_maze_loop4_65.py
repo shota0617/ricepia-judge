@@ -1,4 +1,5 @@
 """第4弾サイクル65：翔米の可愛いドット絵を自店の目印に追加。"""
+from maze_frame import cycle_files
 import json
 import subprocess
 import unittest
@@ -82,7 +83,7 @@ class Safety(unittest.TestCase):
             self.assertNotIn(w, added)
 
     def test_changed_files(self):
-        names = git("diff", "--name-only", "origin/main").split() + git("ls-files", "--others", "--exclude-standard").split()
+        names = cycle_files(__file__)
         for n in names:
             self.assertTrue(n.startswith(("nishio-go/", "tests/")) or n == "nishio-go.html", n)
 

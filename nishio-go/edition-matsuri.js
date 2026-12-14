@@ -175,12 +175,21 @@
 
   const state = { on: true, running: false, level: 0, steps: 0, nearest: '', art: [], id: '' };
 
+  // 🔇 は その場で 作る 効果音（共通エンジンの コトン・ころころ・ぽよん・ちりん など）も 止める：
+  // エンジンは <id>-go:nsg_bgm が 'false' の とき 鳴らさない（西尾の 🔊 と 同じ 形）。いままでは <id>-go:bgm だけ 書いて いた ので、🔇 でも 効果音が 鳴って いた。
+  // 保存できない 端末の ために、同じ ことを window.NSG_SFX_OFF にも 持つ（音 だけ。時間・動きは 変えない）
+  function syncSfx(id) {
+    window.NSG_SFX_OFF = !state.on;
+    const want = state.on ? 'true' : 'false';
+    try { if (window.localStorage.getItem(id + '-go:nsg_bgm') !== want) window.localStorage.setItem(id + '-go:nsg_bgm', want); } catch (error) { /* 保存できなくても 上の 旗で 効く */ }
+  }
   function startSound(config, festivals) {
     const tune = config.tune;
     const AC = window.AudioContext || window.webkitAudioContext;
     const key = config.id + '-go:bgm';
     // 保存が 無い・こわれて いる ときは、鳴らす（はじめの 形）で 始める
     try { state.on = window.localStorage.getItem(key) !== '0'; } catch (error) { state.on = true; }
+    syncSfx(config.id);
 
     const button = document.createElement('button');
     button.type = 'button';
@@ -212,7 +221,8 @@
 
     let ctx = null, master = null, base = null, fest = null, noise = null, timer = 0, nextAt = 0;
     function build() {
-      ctx = new AC();
+      ctx = window.nishioPixel?.soundContext ? window.nishioPixel.soundContext() : new AC();
+      if (!ctx) return;
       master = ctx.createGain(); master.gain.value = 0.16; master.connect(ctx.destination);
       base = ctx.createGain(); base.gain.value = 1; base.connect(master);
       fest = ctx.createGain(); fest.gain.value = 0; fest.connect(master);
@@ -277,7 +287,10 @@
     function apply() {
       const want = state.on && !document.hidden;
       if (want) {
-        if (!ctx) build();
+        if (!ctx) {
+          try { build(); } catch { ctx = null; }
+          if (!ctx) return;  // 音が使えなくてもタップで遊べる
+        }
         ctx.resume().then(() => { state.running = ctx.state === 'running'; }).catch(() => { /* 鳴らせない 端末では 音なしで 遊べる */ });
         if (!timer) timer = setInterval(schedule, 100);
       } else {
@@ -289,6 +302,7 @@
     button.addEventListener('click', () => {
       state.on = !state.on;
       try { window.localStorage.setItem(key, state.on ? '1' : '0'); } catch (error) { /* 保存できなくても 切りかえは 効く */ }
+      syncSfx(config.id);
       paint();
       apply();
     });
@@ -344,6 +358,9 @@
   async function start(config) {
     if (!config || typeof config.id !== 'string' || !/^[a-z]+$/.test(config.id) || window.NSG_EDITION?.id !== config.id) return;
     state.id = config.id;
+    // 前に 🔇 に した 人：名所の 読みこみ（下の fetch）を 待たずに、効果音も 切って おく（読みこみが おそい・来ない ときも）
+    try { state.on = window.localStorage.getItem(config.id + '-go:bgm') !== '0'; } catch (error) { state.on = true; }
+    syncSfx(config.id);
     let spots = [];
     try {
       const response = await fetch(config.id + '-go/spots.json');

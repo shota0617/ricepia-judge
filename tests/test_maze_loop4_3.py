@@ -17,7 +17,7 @@ class ShortText(unittest.TestCase):
                   "神社・お寺では静かに", "運転中は操作しない", "夜や悪天候・海や川では無理しない",
                   "現在地は送らない。記録はこのスマホだけ。", "<b>声で ゲームが そだつ。</b>名所や 意見を 送ってね",
                   "個人情報は 書かないで。受付番号で お知らせする", "まだない。最初の声を 送ってね",
-                  "西尾の おまつり・行事", "まちの人は 架空の人物です", "🌏 せかいちず", "🌀 めいろ", '土地利用・境界：「国土数値情報」', "地図のサービスに伝わる", "いまいる場所の近く（約100m）を送る"):
+                  "西尾の おまつり・行事", "まちの人は 架空の人物です", 'aria-label="せかいちず（西尾市と となりの市町）"', 'id="meiroBtn"', '土地利用・境界：「国土数値情報」', "地図のサービスに伝わる", "いまいる場所の近く（約100m）を送る"):
             self.assertIn(t, HTML)
 
     def test_old_long_text_gone(self):
@@ -36,8 +36,10 @@ class ShortText(unittest.TestCase):
 
     def test_functions_kept(self):
         for i in ("howtoOpen", "textToggle", "anaToggle", "fbForm", "fbText", "codeBox", "codeLoad",
-                  "jumpBtn", "meiroCardBtn", "courseBtn", "koroName", "creditOp"):
+                  "pxWorld", "meiroBtn", "courseBtn", "koroName", "creditOp"):
             self.assertIn(f'id="{i}"', HTML)
+        for i in ("jumpBtn", "meiroCardBtn"):
+            self.assertNotIn(f'id="{i}"', HTML)
         self.assertIn("nishio-go/privacy.html", HTML)
         self.assertIn("https://www.openstreetmap.org/copyright", HTML)
 

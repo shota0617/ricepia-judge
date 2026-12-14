@@ -1,0 +1,27 @@
+{
+  "id": "/anjo-go.html?src=a2hs",
+  "name": "あんじょうさんぽGO",
+  "short_name": "あんじょうGO",
+  "description": "スマホを傾けると、お米がころころ進むゲーム。安城市の地図が、本物の道でできた迷路に。ゴールは安城市の名所。",
+  "lang": "ja",
+  "start_url": "/anjo-go.html?src=a2hs",
+  "scope": "/anjo-go",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#e6ad2e",
+  "theme_color": "#e6ad2e",
+  "icons": [
+    {
+      "src": "/anjo-go/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/anjo-go/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

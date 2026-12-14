@@ -7,9 +7,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 HTML = (ROOT / "nishio-go.html").read_text(encoding="utf-8")
 # サイクル183：任意機能の後読みを先頭に足した（元の文書順）
-LAZY183 = ["komebanashi", "michikusa", "otomo", "nimotsu", "yume", "deai", "kobore", "otedama", "kasa", "meguri", "tsun", "kage", "nedoko", "yuami", "horidashi", "chasetsu", "shimatabi", "isshiki", "chochinyoru", "hazusanpo", "kawabe", "tombolo", "mangekyo", "nazonazo", "youkoso", "shirushi", "monosashi", "okaeri", "furusato", "jokamachi", "chatsumi", "tsutsumi", "kiri", "shopmap", "shomai", "kirara", "yatsumushi", "idlecard"]
-LAZY = ["runner", "harvest", "movie", "dankyu", "hiryoyama", "dots", "photodots", "dotlike", "godot-field", "gotouchi-cards"]   # ご当地カード：末尾に足した
-SYNC = ["icons", "analytics", "game", "pixel", "meiro", "share"]
+LAZY183 = ["komebanashi", "michikusa", "otomo", "nimotsu", "yume", "deai", "kobore", "otedama", "kasa", "meguri", "tsun", "kage", "nedoko", "yuami", "horidashi", "chasetsu", "shimatabi", "isshiki", "chochinyoru", "hazusanpo", "kawabe", "tombolo", "mangekyo", "youkoso", "shirushi", "monosashi", "okaeri", "furusato", "jokamachi", "chatsumi", "tsutsumi", "kiri", "shopmap", "shomai", "idlecard"]
+REMOVED = ["runner", "harvest", "dankyu", "hiryoyama", "nazonazo", "kirara", "yatsumushi", "meiro"]
+LAZY = ["movie", "dots", "photodots", "dotlike", "godot-field", "gotouchi-cards"]   # ご当地カード：末尾に足した
+SYNC = ["icons", "analytics", "game", "pixel", "share"]
 
 
 def sync_tags():
@@ -18,7 +19,7 @@ def sync_tags():
 
 class Lazy93(unittest.TestCase):
     def test_lazy_not_sync(self):
-        for n in LAZY:
+        for n in LAZY + REMOVED:
             self.assertNotIn(n, sync_tags(), n)
 
     def test_main_stay_sync(self):
@@ -26,12 +27,14 @@ class Lazy93(unittest.TestCase):
         for n in SYNC:
             self.assertIn(n, tags, n)
         self.assertLess(tags.index("game"), tags.index("pixel"))
-        self.assertLess(tags.index("pixel"), tags.index("meiro"))
+        self.assertLess(tags.index("pixel"), tags.index("share"))
 
     def test_loader(self):
         m = re.search(r"var files = \[([^\]]*)\];", HTML)
         self.assertTrue(m)
         self.assertEqual(re.findall(r'"([\w-]+)"', m.group(1)), LAZY183 + LAZY)
+        self.assertIn('var first = ["photodots", "gotouchi-cards"]', HTML)
+        self.assertIn('files = first.concat(files.filter(', HTML)
         self.assertIn("el.async = false", HTML)
         self.assertIn("el.onload = next", HTML)
         self.assertIn("window.__nsgLazyDone = true", HTML)
@@ -39,7 +42,7 @@ class Lazy93(unittest.TestCase):
         self.assertIn("document.readyState === 'complete'", HTML)
 
     def test_lazy_files_exist_and_parse(self):
-        for n in LAZY:
+        for n in LAZY + REMOVED:
             f = ROOT / "nishio-go" / (n + ".js")
             self.assertTrue(f.exists(), n)
             subprocess.run(["node", "--check", str(f)], check=True)
@@ -47,9 +50,9 @@ class Lazy93(unittest.TestCase):
     def test_entries_guarded(self):
         game = (ROOT / "nishio-go/game.js").read_text(encoding="utf-8")
         pix = (ROOT / "nishio-go/pixel.js").read_text(encoding="utf-8")
-        self.assertIn("if (window.NISHIO_JUMP) NISHIO_JUMP.open();", game)
+        self.assertNotIn("NISHIO_JUMP", game)
         for g in ("NISHIO_HARVEST", "NISHIO_DANKYU", "NISHIO_HIRYO"):
-            self.assertIn("window." + g + " &&", pix)
+            self.assertNotIn(g, pix)
         # Codex 指摘（サイクル93）: MOVIE / DOTS / GODOT の入口ガードも固定する
         self.assertIn("if (!window.NISHIO_MOVIE) return;", game)
         self.assertIn("if (!D || !grid) return;", game)

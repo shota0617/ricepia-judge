@@ -6,6 +6,53 @@
 <meta name="theme-color" content="#5a4083"/>
 <title>おかざきさんぽGO｜岡崎市の名所をめぐる お米のめいろ</title>
 <meta name="description" content="スマホを傾けてお米をころがし、岡崎城や八丁味噌の蔵など、岡崎市の名所をめぐるゲームの試作です。"/>
+<link rel="canonical" href="https://go.ricepia.jp/okazaki-go.html"/>
+<link rel="manifest" href="okazaki-go.webmanifest"/>
+<link rel="apple-touch-icon" href="okazaki-go/icon-192.png"/>
+<meta name="apple-mobile-web-app-title" content="おかざきGO"/>
+<meta property="og:site_name" content="らいすぴあ（近藤米穀店）"/>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": [
+  "VideoGame",
+  "WebApplication"
+ ],
+ "name": "おかざきさんぽGO",
+ "url": "https://go.ricepia.jp/okazaki-go.html",
+ "description": "スマホを傾けると、お米がころころ進むゲーム。岡崎市の地図が、本物の道でできた迷路に。ゴールは岡崎市の名所。",
+ "image": "https://go.ricepia.jp/okazaki-go/ogp.png",
+ "inLanguage": "ja",
+ "genre": [
+  "迷路ゲーム",
+  "お散歩ゲーム",
+  "ドット絵"
+ ],
+ "gamePlatform": "Webブラウザ（スマートフォン・PC）",
+ "applicationCategory": "GameApplication",
+ "operatingSystem": "Web",
+ "isAccessibleForFree": true,
+ "offers": {
+  "@type": "Offer",
+  "price": "0",
+  "priceCurrency": "JPY"
+ },
+ "contentLocation": {
+  "@type": "Place",
+  "name": "愛知県岡崎市"
+ },
+ "publisher": {
+  "@type": "Organization",
+  "name": "近藤米穀店 らいすぴあ",
+  "address": {
+   "@type": "PostalAddress",
+   "addressLocality": "西尾市",
+   "addressRegion": "愛知県",
+   "addressCountry": "JP"
+  }
+ }
+}
+</script>
 <meta property="og:type" content="website"/>
 <meta property="og:locale" content="ja_JP"/>
 <meta property="og:title" content="おかざきさんぽGO"/>
@@ -21,19 +68,33 @@
 <link rel="stylesheet" href="okazaki-go/style.css"/>
 <script defer src="nishio-go/region.js"></script>
 <script defer src="nishio-go/min/landmark-art.js"></script>
+<script defer src="nishio-go/season.js"></script>
 <script defer src="okazaki-go/edition.js"></script>
 <script defer src="okazaki-go/matsuri.js"></script>
 <script defer src="nishio-go/edition-walk.js"></script>
+<script defer src="nishio-go/city-sets.js"></script>
+<script defer src="nishio-go/city-sets2.js"></script>
+<script defer src="nishio-go/city-guide.js"></script>
 <script defer src="okazaki-go/game.js"></script>
 <script defer src="nishio-go/rollsync.js"></script>
 <script defer src="nishio-go/rolltrail.js"></script>
+<script defer src="nishio-go/city-trail.js"></script>
+<script defer src="nishio-go/city-sky.js"></script>
+<script defer src="nishio-go/city-kaori.js"></script>
+<script defer src="nishio-go/city-spots.js"></script>
 <script defer src="nishio-go/min/pixel.js"></script>
+<script defer src="nishio-go/adventure.js"></script>
+<script defer src="nishio-go/path-puzzle.js"></script>
 <script defer src="nishio-go/edition-photodots.js"></script>
 <script defer src="okazaki-go/photodots.js"></script>
 <script defer src="nishio-go/gotouchi-cards.js"></script>
+<script defer src="nishio-go/city-cards.js"></script>
+<script defer src="nishio-go/city-album.js"></script>
+<script defer src="nishio-go/city-sound.js"></script>
 <script defer src="nishio-go/edition-matsuri.js"></script>
 <script defer src="nishio-go/analytics.js"></script>
 <script defer src="nishio-go/play-count.js" data-game="okazaki-go"></script>
+<link rel="stylesheet" href="nishio-go/landmark-puzzle.css"/>
 </head>
 <body class="simple">
 <header class="bar">
@@ -49,9 +110,6 @@
     <button type="button" id="pxWorld"></button>
     <button type="button" id="pxZoomIn"></button>
     <button type="button" id="pxZoomOut"></button>
-    <button type="button" id="pxHarvest"></button>
-    <button type="button" id="pxDankyu"></button>
-    <button type="button" id="pxHiryo"></button>
     <div id="pxPad"></div>
   </div>
   <div class="dq px-msg" id="pxMsg" hidden></div>

@@ -162,6 +162,8 @@ async function runStartChecks(browser, url, out, { shareOnly = false } = {}) {
       await tapMap(page); if (kind.startsWith('notallowed')) await page.waitForTimeout(800); await tapMap(page, 170, 170);
       const reaskMap = await page.evaluate(() => window.__asks) - reask0;   // 読みなおした あと：前に 許可した 人には 最初の 地図タップで 聞く。前に ことわった 人には 地図の タップでは 聞かない（サイクル195）
       const savedNow = await page.evaluate(() => localStorage.getItem('nsg_tilt_ok')), reaskMapWant = !permission || (reask0 === 0 && reaskMap === 0 && savedNow === '0') ? 0 : kind.startsWith('notallowed') ? 2 : 1;
+      // 聞きなおしの 答え（0.2秒後）が 入る まで 待つ（重い ときは タイマーが 0.1秒ほど おくれ、上の 0.3秒の 待ちを こえる。見る 中身は 変えない：入らなければ 下で 落ちる）
+      if (kind.startsWith('notallowed')) await page.waitForFunction(() => { const b = document.getElementById('pxTilt'); return b.hidden || b.classList.contains('ok'); }, null, { timeout: 1500 }).catch(() => {});
       const again = await tiltSt();   // 前の 答えを おぼえて いる：許可した 人には 目立たせる（pro）、ことわった 人には 小さく（quiet）
       const remembered = !permission ? !again.btn : again.saved === '1' ? (!again.btn || /\bok\b/.test(again.cls)) : /\bquiet\b/.test(again.cls) && !/\blab\b/.test(again.cls);   // 許可した 人：地図の タップで もう 許可ずみ（ボタンは「OK」か 消えて いる）
       await tapTilt(); await tapTilt();

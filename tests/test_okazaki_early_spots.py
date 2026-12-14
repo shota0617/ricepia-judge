@@ -17,7 +17,7 @@ def metres(a, b):
 
 def test_new_spots_have_official_sources_and_are_near_the_start():
     by = {s['name']: s for s in SPOTS}
-    assert len(SPOTS) == 18 and len({s['id'] for s in SPOTS}) == 18
+    assert len(SPOTS) == 20 and len({s['id'] for s in SPOTS}) == 20   # 2026-12-13：おかざき世界子ども美術博物館・岡崎市美術博物館を 足した（18 → 20。出典は okazaki-kanko.jp/point/426・171）
     for name in NEW:
         s = by[name]
         assert s['src'].startswith('https://okazaki-kanko.jp/point/'), name      # 出典：観光協会の ページ

@@ -1,4 +1,5 @@
 """第4弾サイクル165：差9 道のりの真ん中に中間の門（mzHalf）"""
+from maze_frame import cycle_files, maze_layers
 import json
 import os
 import re
@@ -92,7 +93,7 @@ class TestState(unittest.TestCase):
 
 class TestDraw(unittest.TestCase):
     def test_called_before_fog(self):
-        line = [l for l in PIX.splitlines() if "drawMzFogVeil(tx0" in l and "drawMzGates(" in l][0]
+        line = maze_layers(PIX)
         self.assertIn("drawMzHalf(ox, oy, T, now)", line)
         self.assertLess(line.index("drawMzHalf("), line.index("drawMzFogVeil("))
 
@@ -111,11 +112,7 @@ class TestDraw(unittest.TestCase):
 
 class TestScope(unittest.TestCase):
     def test_diff(self):
-        base = subprocess.run(["git", "diff", "--name-only", "HEAD~1", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.split()
-        if base and set(base) <= {"nishio-go/pixel.js", "tests/test_maze_loop4_165.py"}:
-            return
-        st = subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True).stdout
-        files = {l[3:] for l in st.splitlines()}
+        files = set(cycle_files(__file__))
         self.assertTrue(files <= {"nishio-go/pixel.js", "tests/test_maze_loop4_165.py"}, files)
 
     def test_forbidden_words(self):

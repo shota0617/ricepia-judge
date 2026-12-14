@@ -1,4 +1,5 @@
 """第4弾サイクル183：起動の待ち時間。転がるのに要らない39本を、load のあとの後読みへ回す（同期 script 70本 → 31本）。"""
+import json
 import re
 import subprocess
 import unittest
@@ -10,17 +11,17 @@ HTML = (ROOT / "nishio-go.html").read_text(encoding="utf-8")
 LAZY_MOVED = [
     "komebanashi", "michikusa", "otomo", "nimotsu", "yume", "deai", "kobore", "otedama", "kasa", "meguri",
     "tsun", "kage", "nedoko", "yuami", "horidashi", "chasetsu", "shimatabi", "isshiki", "chochinyoru", "hazusanpo",
-    "kawabe", "tombolo", "mangekyo", "nazonazo", "youkoso", "shirushi", "monosashi", "okaeri", "furusato", "jokamachi",
-    "chatsumi", "tsutsumi", "kiri", "shopmap", "shomai", "kirara", "yatsumushi", "idlecard",
+    "kawabe", "tombolo", "mangekyo", "youkoso", "shirushi", "monosashi", "okaeri", "furusato", "jokamachi",
+    "chatsumi", "tsutsumi", "kiri", "shopmap", "shomai", "idlecard",
 ]
-LAZY_OLD = ["runner", "harvest", "movie", "dankyu", "hiryoyama", "dots", "photodots", "dotlike", "godot-field", "gotouchi-cards"]   # ご当地カード：末尾に足した
+LAZY_OLD = ["movie", "dots", "photodots", "dotlike", "godot-field", "gotouchi-cards"]   # ご当地カード：末尾に足した
 SYNC = [
-    "icons", "analytics", "events", "npcs", "meibutsu", "shizen", "kome", "sangyo", "machi", "edition", "region",
-    "season", "weather", "osm-query", "gochiso", "kometalk", "course", "photoquiz", "daystamp", "rollsync",
+    "icons", "analytics", "events", "npcs", "meibutsu", "shizen", "kome", "sangyo", "machi", "edition", "region", "landmark-art",
+    "season", "weather", "osm-query", "gochiso", "kometalk", "course", "daystamp", "rollsync",
     "rolltrail", "landscape", "biglandmark", "postcard", "shogo", "game", "landmark-gen", "korostyle", "pixel",
-    "meiro", "share",
+    "share",
 ]
-CORE = ["leaflet", "icons", "region", "game", "pixel", "meiro", "rollsync", "rolltrail", "landscape", "biglandmark", "gochiso"]
+CORE = ["leaflet", "icons", "region", "game", "pixel", "rollsync", "rolltrail", "landscape", "biglandmark", "gochiso"]
 
 
 def sync_scripts():
@@ -37,8 +38,15 @@ class Lazy183(unittest.TestCase):
         names = [re.sub(r"^nishio-go/(?:min/)?|\.js$", "", s) for s in sync_scripts()]
         self.assertTrue(names[0].startswith("https://unpkg.com/leaflet"))
         self.assertEqual(names[1:], SYNC)
-        self.assertEqual(len(names), 32)   # leaflet + 31（変更前は 71 = leaflet + 70）
-        moved = sum((ROOT / "nishio-go" / (m + ".js")).stat().st_size for m in LAZY_MOVED)
+        self.assertEqual(len(names), 31)   # Leaflet + 30。形合わせは地図上で動き、後から読み込む。
+        self.assertEqual(re.findall(r'<script defer src="([^"]+)"', HTML),
+                         ["nishio-go/adventure.js", "nishio-go/path-puzzle.js"])
+        removed = {"runner", "harvest", "dankyu", "hiryoyama", "nazonazo", "kirara", "yatsumushi",
+                   "meiro", "photoquiz", "card-puzzle"}
+        self.assertTrue(removed.isdisjoint(names + lazy_files()))
+        # 同期から外した当初の対象には、後に読み込み自体をやめた3本も含む。
+        moved = sum((ROOT / "nishio-go" / (m + ".js")).stat().st_size
+                    for m in LAZY_MOVED + ["nazonazo", "kirara", "yatsumushi"])
         self.assertGreater(moved, 150_000)   # 変更前の同期合計 2,174,795 バイトから、これだけ起動の道から外れた
 
     def test_moved_not_sync_and_lazy_in_order(self):
@@ -47,6 +55,33 @@ class Lazy183(unittest.TestCase):
             self.assertNotIn(m, sync, m)
             self.assertTrue((ROOT / "nishio-go" / (m + ".js")).exists(), m)
         self.assertEqual(lazy_files(), LAZY_MOVED + LAZY_OLD)
+
+    def test_runtime_order_survives_a_failed_script(self):
+        # 配列の宣言だけでは、先読みの順番やエラー後の再開が壊れても分からない。
+        loader, = [s for s in re.findall(r"<script>(.*?)</script>", HTML, re.S) if "var files = [" in s]
+        run = """
+const assert = require('node:assert/strict'), vm = require('node:vm');
+const paths = [], pending = [];
+let load;
+const window = { addEventListener(event, fn) { assert.equal(event, 'load'); load = fn; } };
+const document = { readyState: 'loading', createElement(tag) { assert.equal(tag, 'script'); return {}; },
+  body: { appendChild(el) { assert.equal(el.async, false); paths.push(el.src); pending.push(el); } } };
+vm.runInNewContext(require('node:fs').readFileSync(0, 'utf8'), {window, document}, {timeout: 1000});
+assert.equal(paths.length, 0);
+load();
+while (pending.length) {
+  assert.equal(pending.length, 1);
+  const el = pending.shift();
+  if (paths.length === 1) el.onerror(); else el.onload();
+}
+assert.equal(window.__nsgLazyDone, true);
+console.log(JSON.stringify(paths));
+"""
+        result = subprocess.run(["node", "-e", run], input=loader, text=True, capture_output=True,
+                                check=True, timeout=5)
+        first = ["photodots", "gotouchi-cards"]
+        order = first + [s for s in LAZY_MOVED + LAZY_OLD if s not in first]
+        self.assertEqual(json.loads(result.stdout), [f"nishio-go/{s}.js" for s in order])
 
     def test_loader_behaviour_kept(self):
         for s in ["el.async = false;", "el.onload = next;", "el.onerror = function ()", "window.__nsgLazyDone = true;",
@@ -60,7 +95,7 @@ class Lazy183(unittest.TestCase):
 
     def test_load_time_captures_stay_sync(self):
         # game.js / pixel.js が読み込み時に window.X を掴むモジュールは同期のまま
-        for m in ["kometalk", "course", "postcard", "shogo", "landmark-gen", "korostyle", "share", "photoquiz", "daystamp"]:
+        for m in ["kometalk", "course", "postcard", "shogo", "landmark-gen", "korostyle", "share", "daystamp"]:
             self.assertIn(m, SYNC)
 
     def _git(self, *a):
@@ -77,11 +112,13 @@ class Lazy183(unittest.TestCase):
             self.assertNotIn(w, added)
 
     def test_changed_files_limited(self):
-        base = (self._git("merge-base", "HEAD", "origin/main") or "").strip()
-        d = self._git("diff", "--name-only", base) if base else None
+        # この制約は後読みを導入した #1044 の差分に対するもの。後続の全PRを対象にしない。
+        merge = "8b7c937af91cf1008143926cc9262dded8bccb1e"
+        d = self._git("diff", "--name-only", merge + "^1", merge)
         if d is None:
-            self.skipTest("origin/main なし")
-        for f in d.split():
+            self.skipTest("#1044 の履歴がないチェックアウト")
+        self.assertIn("nishio-go.html", d.splitlines())
+        for f in d.splitlines():
             self.assertTrue(f == "nishio-go.html" or f.startswith("tests/"), f)
 
 

@@ -1,4 +1,5 @@
 """第3弾サイクル64：あつい／つめたいが色で分かる（mzCacheGlow・drawMzCacheGlow・迷路の描画行への配線）。"""
+from maze_frame import cycle_files, assert_inactive
 import json
 import re
 import subprocess
@@ -76,15 +77,12 @@ class Draw(unittest.TestCase):
 
 class Wire(unittest.TestCase):
     def test_call_once_after_pulse(self):
-        row = next(l for l in PIXEL.splitlines() if "drawMzPulse(ox, oy, T, now);" in l and "mazeOn()" in l)
-        self.assertEqual(row.count("drawMzCacheGlow(ox, oy, T, now)"), 1)
-        self.assertEqual(PIXEL.count(" drawMzCacheGlow(ox, oy, T, now);"), 1)
-        self.assertLess(row.index("drawMzPulse("), row.index("drawMzCacheGlow("))
+        assert_inactive(self, PIXEL, 'drawMzCacheGlow', 'drawMzPulse')
 
 
 class Scope(unittest.TestCase):
     def test_files_allowed(self):
-        out = git("diff", "--name-only", "origin/main").split() + git("ls-files", "--others", "--exclude-standard").split()
+        out = cycle_files(__file__)
         for f in out:
             self.assertTrue(f in ("nishio-go/pixel.js", "nishio-go/game.js", "nishio-go/style.css", "nishio-go/postcard.js", "nishio-go/photoquiz.js", "nishio-go/daystamp.js", "nishio-go/picross.js", "nishio-go/shopmap.js", "nishio-go/bingo.js", "nishio-go/memory.js", "nishio-go/slidepuzzle.js", "nishio-go/janken.js", "nishio-go/rollsync.js", "nishio-go/landscape.js", "nishio-go/biglandmark.js", "nishio-go/rolltrail.js", "nishio-go/meiro.js", "nishio-go/share.js", "nishio-go/shomai.js", "nishio-go/art/shomai-cute.png", "nishio-go/art/rice-dot.png", "nishio-go/art/poi.png", "nishio-go/art/spots.png", "nishio-go/art/people.png", "nishio-go/art/cat-art.png", "nishio-go/art/cat-beach.png", "nishio-go/art/cat-castle.png", "nishio-go/art/cat-historic.png", "nishio-go/art/cat-library.png", "nishio-go/art/cat-museum.png", "nishio-go/art/cat-park.png", "nishio-go/art/cat-shrine.png", "nishio-go/art/cat-sight.png", "nishio-go/art/cat-station.png", "nishio-go/art/cat-temple.png", "nishio-go/art/cat-townhall.png", "nishio-go/art/cat-view.png", "nishio-go/art/cat-worship.png", "nishio-go/art/giant/nishio-castle.png", "nishio-go/art/giant/okazaki-castle.png", "nishio-go/art/giant/iwase-bunko.png", "nishio-go/art/giant/konrenji.png", "nishio-go/art/giant/nishio-station.png", "nishio-go/art/giant/daibutsu.png", "nishio-go/art/giant/ohirune.png", "nishio-go/art/giant/kurokabe.png", "nishio-go/art/giant/chaen.png", "nishio-go/art/giant/ricepia.png", "nishio-go/art/giant/kondo.png", "nishio-go/dankyu.js", "nishio-go/harvest.js", "nishio-go/hiryoyama.js", "nishio-go/idlecard.js", "nishio-go.html") or f.startswith("tests/"), f)
 

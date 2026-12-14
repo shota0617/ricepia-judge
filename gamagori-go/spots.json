@@ -1,0 +1,37 @@
+{
+  "spots": [
+    {
+      "id": "gamagori-station",
+      "name": "蒲郡駅",
+      "lat": 34.82313,
+      "lng": 137.225906,
+      "icon": "🚉",
+      "cat": "station",
+      "desc": "1888年に開業したJR東海道本線の駅。名鉄蒲郡線の駅でもあり、名鉄は1936年に乗り入れました。",
+      "src": "https://ja.wikipedia.org/wiki/%E8%92%B2%E9%83%A1%E9%A7%85",
+      "approx": false
+    },
+    {
+      "id": "gamagori-takeshima",
+      "name": "竹島・八百富神社",
+      "lat": 34.8106,
+      "lng": 137.231627,
+      "icon": "⛩️",
+      "cat": "shrine",
+      "desc": "三河湾にうかぶ竹島にある神社。島へは長さ387mの竹島橋でわたれます。島の植物は1930年に国の天然記念物になりました。",
+      "src": "https://ja.wikipedia.org/wiki/%E5%85%AB%E7%99%BE%E5%AF%8C%E7%A5%9E%E7%A4%BE",
+      "approx": false
+    },
+    {
+      "id": "gamagori-aquarium",
+      "name": "竹島水族館",
+      "lat": 34.817132,
+      "lng": 137.231794,
+      "icon": "🐟",
+      "cat": "museum",
+      "desc": "1956年に開館した蒲郡市の水族館。2024年に大きく改装し、深海の生きものの展示は日本でも有数の大きさになりました。",
+      "src": "https://ja.wikipedia.org/wiki/%E7%AB%B9%E5%B3%B6%E6%B0%B4%E6%97%8F%E9%A4%A8",
+      "approx": false
+    }
+  ]
+}

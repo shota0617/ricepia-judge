@@ -33,5 +33,15 @@ def test_station_coordinates_already_had_cards_before():
 
 def test_trains_of_other_lines_and_signs_stay_unplaced():
     for f in ("MT-Narumi_Station-Temporary_Platform_dot.png", "JGR_Moha52_firstmodel_dot.png", "Meitetsu_Ltd.Exp._R1200_Series-O_3_dot.png",
-              "Anjo-sports-park-002_dot.png", "NP-GN_dot.png", "Meitetsu32_HekinanLocal_MikawaAsahi-Nakabata_20020616_dot.png"):
-        assert f in CARDS and f not in PINS, f"{f}：西尾線・蒲郡線と 分からない ものは 置かない"
+              "Anjo-sports-park-002_dot.png", "NP-GN_dot.png"):
+        assert f in CARDS and f not in PINS and f not in PLACES and f not in TRAINS, f"{f}：西尾線・蒲郡線と 分からない ものは 置かない"
+
+
+def test_mikawa_asahi_nakabata_stays_on_its_own_section():
+    # #1552 で区間が分かる写真として配置。西尾線・蒲郡線の駅への割り当て対象外。
+    f = "Meitetsu32_HekinanLocal_MikawaAsahi-Nakabata_20020616_dot.png"
+    assert f not in TRAINS
+    assert PINS[f] == PLACES[f] == [34.86984, 137.00408]
+    assert tuple(PLACES[f]) not in STATIONS
+    assert "名鉄三河線" in CARDS[f]["name"] and "三河旭〜中畑" in CARDS[f]["name"]
+    assert CARDS[f]["source"].endswith("MikawaAsahi-Nakabata_20020616.jpg")

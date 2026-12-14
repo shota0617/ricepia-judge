@@ -2,5 +2,5 @@
 (() => {
   'use strict';
   if (window.NSG_EDITION?.id !== 'okazaki') return;
-  window.nsgEditionPhotoDots?.start({ id: 'okazaki', directory: 'okazaki-go/', citySuffix: /(?:（岡崎市）|\(岡崎市\))$/ });
+  window.nsgEditionPhotoDots?.start({ id: 'okazaki', directory: 'okazaki-go/', small: true, citySuffix: /(?:（岡崎市）|\(岡崎市\))$/ });
 })();

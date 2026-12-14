@@ -1,0 +1,27 @@
+{
+  "id": "/takahama-go.html?src=a2hs",
+  "name": "たかはまさんぽGO",
+  "short_name": "たかはまGO",
+  "description": "スマホを傾けると、お米がころころ進むゲーム。高浜市の地図が、本物の道でできた迷路に。ゴールは高浜市の名所。",
+  "lang": "ja",
+  "start_url": "/takahama-go.html?src=a2hs",
+  "scope": "/takahama-go",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#90402c",
+  "theme_color": "#90402c",
+  "icons": [
+    {
+      "src": "/takahama-go/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/takahama-go/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

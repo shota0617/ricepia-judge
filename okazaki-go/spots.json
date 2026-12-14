@@ -8,7 +8,7 @@
       "icon": "🏯",
       "cat": "castle",
       "desc": "徳川家康公が生まれた城として知られる。今の天守は1959年に再建されたもので、中には資料の展示がある。日本100名城のひとつ。",
-      "src": "https://en.wikipedia.org/wiki/Okazaki_Castle"
+      "src": "https://okazaki-kanko.jp/okazaki-park/feature/okazakijo/top/"
     },
     {
       "id": "okazaki-park",
@@ -23,12 +23,13 @@
     {
       "id": "okazaki-kakukyu",
       "name": "八丁味噌の蔵（カクキュー）",
+      "short": "カクキュー",
       "lat": 34.957929,
       "lng": 137.152609,
       "icon": "🫘",
       "cat": "sight",
-      "desc": "岡崎城から西へ八丁（約870m）の八丁町で、江戸時代初期から八丁味噌を造る蔵。大豆と塩だけで仕込み、二夏二冬かけて天然醸造で熟成させる。",
-      "src": "https://rurubu.jp/andmore/spot/80023872"
+      "desc": "岡崎城から西へ八丁（約870m）の八丁町で、江戸時代から八丁味噌を造る蔵。大豆と塩だけで仕込み、二夏二冬（2年以上）かけて熟成させる。",
+      "src": "https://aichinow.pref.aichi.jp/spots/detail/1818/"
     },
     {
       "id": "okazaki-iga-hachimangu",
@@ -179,6 +180,27 @@
       "cat": "temple",
       "desc": "家康公が、非業の死を遂げた父・松平広忠公の菩提のために建立したと伝わる寺。広忠公の御廟所があり、境内には昭和の雰囲気が残る松應寺横丁がある。",
       "src": "https://okazaki-kanko.jp/point/479"
+    },
+    {
+      "id": "okazaki-kodomo-museum",
+      "name": "おかざき世界子ども美術博物館",
+      "short": "子ども美術博物館",
+      "lat": 34.926908,
+      "lng": 137.213683,
+      "icon": "🎨",
+      "cat": "museum",
+      "desc": "1985年5月に開館した、子どものための美術博物館。世界の子どもの絵や、有名な美術家の子ども時代の作品などを展示している。",
+      "src": "https://okazaki-kanko.jp/point/426"
+    },
+    {
+      "id": "okazaki-museum",
+      "name": "岡崎市美術博物館",
+      "lat": 34.947475,
+      "lng": 137.217116,
+      "icon": "🖼️",
+      "cat": "museum",
+      "desc": "岡崎中央総合公園の中にある美術博物館。「心」をテーマにしたマインドスケープ（心の風景）・ミュージアムとして、美術品を収蔵・展示している。",
+      "src": "https://okazaki-kanko.jp/point/171"
     }
   ]
 }

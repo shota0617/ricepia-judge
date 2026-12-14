@@ -115,6 +115,22 @@ def spot_code(run):
 
 
 class LowGoalDemo209(unittest.TestCase):
+    def test_puzzle_one_cell_away_after_returning_in_landscape(self):
+        out = node(spot_code("""
+G.guide = null; BOX[3] = 208; RICE.y = 130;
+const path = [[0, 0], [-1, 0]];
+window.nsgMazePuzzle = {state: () => ({target:path[1], assist:'puzzle'})};
+const sp = tapDemoSpot(path, false);
+const first = tapDemoSpot(path, true);
+const other = tapDemoSpot([[0,0],[1,0]], false);
+console.log(JSON.stringify({sp,first,other}));"""))
+        self.assertIsNotNone(out["sp"])
+        self.assertTrue(out["sp"]["compact"])
+        self.assertLessEqual(abs(out["sp"]["q"]["x"]-260), 8)
+        self.assertLessEqual(abs(out["sp"]["q"]["y"]-130), 8)
+        self.assertIsNone(out["first"])
+        self.assertIsNone(out["other"])
+
     def test_one_or_two_cells_before_goal(self):
         """N1b：低い 横向きで ゴールの 1・2マス 手前に 止まって いる（道すじの マスは ぜんぶ お米から 40px の 内）：指を 置く 所が ある（ゴールの 近さの 中の マス）。
         置いた 所は お米から 40px 以上・ゴールの 人の 絵の 上で ない"""

@@ -14,7 +14,7 @@ SPOTS = json.loads((ROOT / 'okazaki-go' / 'spots.json').read_text(encoding='utf-
 
 
 def test_okazaki_desc_filled_from_sources():
-    assert len(SPOTS) == 18
+    assert len(SPOTS) == 20   # 2026-12-13：運営者の 主な 名所の 表から 2か所（おかざき世界子ども美術博物館 https://okazaki-kanko.jp/point/426 ・岡崎市美術博物館 https://okazaki-kanko.jp/point/171 ）を 足した（18 → 20。tests/test_okazaki_spots_1213.py）
     for spot in SPOTS:
         assert spot['src'].startswith('https://'), spot['name']
         assert 'openstreetmap.org' not in spot['src'], spot['name'] + ': OSMノードだけの出典は差し替え済みのはず'
@@ -28,10 +28,11 @@ def test_okazaki_existing_keys_unchanged():
     base = subprocess.run(['git', 'show', 'HEAD:okazaki-go/spots.json'], cwd=ROOT,
                           capture_output=True, text=True, check=True).stdout
     before = {s['id']: s for s in json.loads(base)['spots']}
-    if len(before) != 18:
+    if len(before) not in (18, 20):   # 2026-12-13：2か所 足した（コミットの 前は 18・あとは 20）
         return  # 比較元が取れない環境では静的検査だけにする
-    for spot in SPOTS:
-        old = before[spot['id']]
+    now = {s['id']: s for s in SPOTS}
+    for old in before.values():   # 前から ある 名所は ぜんぶ 残って いて、キーも 同じ（足した 名所は 比べる 元が 無い）
+        spot = now[old['id']]
         for key in ('id', 'name', 'lat', 'lng', 'icon', 'cat'):
             assert spot[key] == old[key], (spot['id'], key)
 

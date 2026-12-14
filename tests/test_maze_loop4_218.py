@@ -57,11 +57,11 @@ def run(tail):
 
 class BootBar218(unittest.TestCase):
     def test_async_scripts_not_counted(self):
-        """サイクル218b（指摘 P2）：解析が あとから 足す 非同期の スクリプトは 数えない（同期 31本 届いて 2本 足されても 31・線は 31/32）"""
-        o = run("""for (let k = 0; k < 31; k++) arrive('nishio-go/s' + k + '.js'); arrive('https://www.googletagmanager.com/gtag/js?id=x', { async: true }); arrive('https://tag.flvcdn.net/lytag.js', { async: true });
+        """サイクル218b（指摘 P2）：解析が あとから 足す 非同期の スクリプトは 数えない（同期の残りがある状態で2本足されても変わらない）"""
+        o = run("""for (let k = 0; k < 28; k++) arrive('nishio-go/s' + k + '.js'); arrive('https://www.googletagmanager.com/gtag/js?id=x', { async: true }); arrive('https://tag.flvcdn.net/lytag.js', { async: true });
 console.log(JSON.stringify({ n: N(), w: width(), total: window.__bootBar.total }));""")
-        self.assertEqual(o["n"], 31, "非同期の スクリプトも 数えた: %r" % o)
-        self.assertAlmostEqual(o["w"], 31 / o["total"], places=3)
+        self.assertEqual(o["n"], 28, "非同期の スクリプトも 数えた: %r" % o)
+        self.assertAlmostEqual(o["w"], 28 / o["total"], places=3)
 
     def test_failed_scripts_not_counted(self):
         """サイクル218b（指摘 P2）：通信に しっぱいした スクリプトは 数えない（30本 成功・1本 しっぱい で 30）"""
@@ -71,11 +71,11 @@ console.log(JSON.stringify({ n: N() }));""")
 
     def test_stops_after_cover_closes(self):
         """サイクル218b（指摘 P3）：題字を 閉じる（DOMContentLoaded）と 数えるのを やめる（あとから 読む スクリプトで ふえない）"""
-        o = run("""for (let k = 0; k < 32; k++) arrive('nishio-go/s' + k + '.js'); const n0 = N(); listeners['DOMContentLoaded']();
+        o = run("""for (let k = 0; k < 29; k++) arrive('nishio-go/s' + k + '.js'); const n0 = N(); listeners['DOMContentLoaded']();
 for (let k = 0; k < 50; k++) arrive('nishio-go/lazy' + k + '.js');
 console.log(JSON.stringify({ n0, n1: N(), live: (L.load || []).length + (L.error || []).length + (obs && !obs.dead ? 1 : 0) }));""")
-        self.assertEqual(o["n0"], 32)
-        self.assertEqual(o["n1"], 32, "題字を 閉じた あとも 数え続けた: %r" % o)
+        self.assertEqual(o["n0"], 29)
+        self.assertEqual(o["n1"], 29, "題字を 閉じた あとも 数え続けた: %r" % o)
         self.assertEqual(o["live"], 0)
 
     def test_bar_grows_with_arrived_scripts(self):
@@ -98,6 +98,19 @@ console.log(JSON.stringify({ ms: t[0], slow }));""")
         o2 = run("""cover.cls.add('off'); const t = timers.find(q => q[0] >= 500 && q[0] <= 1000); t[1]();
 console.log(JSON.stringify({ slow: cover.cls.has('slow') }));""")
         self.assertFalse(o2["slow"])
+
+    def test_real_script_list_fills_bar(self):
+        body = HTML.split("<body>", 1)[1]
+        scripts = re.findall(r'<script src="([^"]+)"(?![^>]*\b(?:async|defer)\b)[^>]*></script>', body)
+        self.assertGreater(len(scripts), 1)
+        state = run("const urls = " + json.dumps(scripts) + """;
+urls.slice(0, -1).forEach(src => arrive(src));
+const before = width();
+arrive(urls[urls.length - 1]);
+console.log(JSON.stringify({before, after: width(), loaded: N()}));""")
+        self.assertLess(state['before'], 1)
+        self.assertEqual(state['after'], 1)
+        self.assertEqual(state['loaded'], len(scripts))
 
     def test_total_matches_sync_scripts(self):
         """線の 分母（BOOT_N）は ページの 同期の スクリプトの 数と 同じ（スクリプトを ふやしたら ここも かえる）"""

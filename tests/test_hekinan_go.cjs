@@ -36,7 +36,7 @@ async function run() {
         npcs: 0, shop: false,
       });
       // セリフは 三河弁（hekinan-go/lines.js）。あそびかたを 開いても 共通エンジンの 標準語に 書きかわらない
-      assert.equal(await page.locator('#walkStatus').textContent(), '🏁 碧南駅へ のんびり ころがって いこまい');
+      assert.equal(await page.locator('#walkStatus').textContent(), '🏁 碧南市藤井達吉現代美術館へ のんびり いこまい');
       assert(HEKINAN_IDLE.includes(await page.locator('#komeTalk').textContent()));
       assert(requests.includes('/nishio-go/min/pixel.js'));
       assert(!requests.some(path => /\/(osm-spots\.json|npcs\.js|campaigns\.json|rewards\.json)$/.test(path)));
@@ -48,7 +48,7 @@ async function run() {
       await page.locator('#howtoOpen').tap();
       assert(await page.locator('#howto').isVisible());
       assert.deepEqual(await page.locator('#howto .howto-list span').allTextContents(), [
-        'スマホを かたむけるか、いきたい ほうを タップ しりん', 'キーボードなら 矢印キーで ころがるでね', '黄色い▼と 水色の 道しるべを たどって いこまい']);
+        'スマホを かたむけるか、いきたい ほうを タップ しりん', 'キーボードなら 矢印キーで ころがるでね', '黄色い▼と 水色の 道しるべを たどって いこまい', '写真の しるしに ふれると ご当地カードが もらえるでね。🃏 で 見りん']);
       const sheet = await page.locator('#sheet').boundingBox(), credit = await page.locator('.hekinan-credit').boundingBox();
       assert(sheet.y + sheet.height <= credit.y + 1 && credit.y + credit.height <= height + 1, '案内と クレジットが 重ならない・はみ出さない');
       await page.locator('#howtoOk').tap();

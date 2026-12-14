@@ -1,4 +1,5 @@
 """第3弾サイクル42：かおりちゃんは しゃべらない（吹き出し・おはなし窓の 全廃）。"""
+from maze_frame import cycle_files
 import re
 import subprocess
 import unittest
@@ -65,7 +66,7 @@ class Nazo(unittest.TestCase):
 
 class Scope(unittest.TestCase):
     def test_files_and_words(self):
-        out = subprocess.run(["git", "diff", "--name-only", "origin/main"], cwd=ROOT, check=True, capture_output=True, text=True).stdout.split()
+        out = cycle_files(__file__)
         for f in out:
             self.assertRegex(f, r"^(nishio-go/|nishio-go\.html$|tests/)")
         d = subprocess.run(["git", "diff", "origin/main", "--", "nishio-go", "nishio-go.html"], cwd=ROOT, check=True, capture_output=True, text=True).stdout

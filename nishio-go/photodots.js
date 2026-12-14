@@ -338,6 +338,11 @@
     img.addEventListener('error', () => { if (!fell) { fell = true; img.src = fullURL(file); } });
     img.src = smallURL(file);
   }
+  // 近くの 写真の うち、読みこみを はじめる 分（近い 順に PRELOAD_MAX 枚）。[きょりの 2乗, 写真] の 並びを 受けて、写真 だけ 返す（純粋関数）
+  const PRELOAD_MAX = 8;
+  function preloadPick(near) {
+    return (near || []).slice().sort((a, b) => a[0] - b[0]).slice(0, PRELOAD_MAX).map(e => e[1]);
+  }
   const dayNumber = () => Math.floor((Date.now() + 9 * 3600 * 1000) / 86400000);   // 日本時間の 日の 通し番号
   function layoutPins(pins, day) {
     const groups = new Map();
@@ -356,12 +361,17 @@
     }
     return out;
   }
-  window.nishioPhotoDotsMap = { matchAll, matchAllSlow, pinSig, buildPlaces, layoutPins, STACK_MAX, nearestPin, photoPx, smallURL, fullURL, loadLight };
+  window.nishioPhotoDotsMap = { matchAll, matchAllSlow, pinSig, buildPlaces, layoutPins, STACK_MAX, nearestPin, photoPx, smallURL, fullURL, loadLight, preloadPick, PRELOAD_MAX };
+
+  // 表（JSON）は 1回 だけ 取る：ページが 先に 取りはじめた 表（window.__nsgWarm。字の まま。gotouchi-cards.js と 同じ）が あれば 使う。
+  // 前は ドット絵帳・地図・ご当地カードが べつべつに 取り、photodots.json（1.6MB）を 1回の 起動で 3回 取って いた（実プレイ検証 #023）。無い・読めない ときは 自分で 取る
+  const fetchJ = u => fetch(u).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  const warmJ = u => { const w = window.__nsgWarm && window.__nsgWarm[u]; return w && typeof w.then === 'function' ? w.then(t => (t == null ? fetchJ(u) : JSON.parse(t))).catch(() => fetchJ(u)) : fetchJ(u); };
 
   /* ===== ドット絵帳への追加（従来どおり） ===== */
   const grid = document.getElementById('dotGrid');
   if (grid && !document.getElementById('photoDots')) {
-    fetch('nishio-go/photodots.json').then(r => (r.ok ? r.json() : null)).then(list => {
+    warmJ('nishio-go/photodots.json').then(list => {
       if (!Array.isArray(list) || !list.length) return;
       // きろくは隠れたまま始まるのに、起動時に全件（2,500枚超）ぶんの figure/img/figcaption を
       // 作っていた。きろくを開いてドット絵帳に近づいたとき初めて1回だけ作る（2026-12-10）。
@@ -413,7 +423,7 @@
     const view = document.getElementById('pxView');
     const base = document.getElementById('pxCanvas');
     if (!view || !base || typeof fetch !== 'function') return;
-    const J = u => fetch(u).then(r => (r.ok ? r.json() : null)).catch(() => null);
+    const J = warmJ;
     Promise.all([J('nishio-go/photodots.json'), J('nishio-go/spots.json'), J('nishio-go/osm-spots.json'), J('nishio-go/landmarks.json'), J('nishio-go/photodot-places.json'), J('nishio-go/photodot-pins.json')])
       .then(([list, spotsJ, osmJ, lmJ, placesJ, preJ]) => {
         if (!Array.isArray(list) || !list.length) return;
@@ -434,6 +444,9 @@
     if (!ctx) return;
     // 同じ場所の写真は、少しずつずらして並べる。地図に出すのは 1か所 STACK_MAX 枚まで（残りは 一覧で 見る）
     pins = layoutPins(pins, dayNumber());
+    let born = -1;   // 待つ 時間は、見えて いる 最初の こま から 数える（うらの タブで 開いた ときは 絵が 動かない のに 時間 だけ 進み、もどった とたん 8枚 読んで いた）
+    const CARDS_WAIT_MS = 3000;
+    const cardsComing = () => !!(window.nishioGotouchiCards || (window.__nsgWarm && !window.__nsgLazyDone));
     const imgs = new Map();
     const imgFor = p => {
       if (!imgs.has(p.file)) {
@@ -462,12 +475,23 @@
         ctx.imageSmoothingEnabled = false;
         // 同時に出す写真は、いちばん近い名所の1枚だけ（店主指示 2026-12-02：何枚も重なって地図を覆っていた）。
         // 近くの写真の読み込みだけ 先に すすめる（出すのは その中の 1枚）
+        // 読みこむ 写真は 近い 順に PRELOAD_MAX 枚 まで（実プレイ検証 #141）：前は 80マス 以内の 写真を ぜんぶ 読んで いて、
+        // 西尾駅の まわり では 開いた だけで 134枚・5.8MB（出すのは その 中の 1枚 だけ）。ご当地カードの 印が 出て いる 間（nsgCardsOn）は
+        // この 層は 何も 描かない ので、新しく 読みはじめない（カードの 層が 自分で 近い 6枚を 読む）。出す 1枚の えらび方・場所・大きさは 変えない
+        // カードの 部品（gotouchi-cards.js）が 来て いる・これから 来る（ページが 部品を 順に 読んで いる とちゅう）ときは、印が 出る（nsgCardsOn）まで
+        // CARDS_WAIT_MS だけ 待つ：この 層の ほうが 先に 動きだし、すぐ 使わなく なる 8枚を 読んで いた。待っても 印が 出ない とき（カードが 動かない）は 今まで どおり 写真を 出す
+        if (born < 0) born = performance.now();
+        const quiet = !!window.nsgCardsOn || (cardsComing() && performance.now() - born < CARDS_WAIT_MS);
         const ready = [];
+        const nearPins = [];
         for (const p of pins) {
           if (window.nsgCardGot && window.nsgCardGot(p.file)) continue;   // 取った カードの ドット絵は 出さない（店主 2026-12-08）
           if (!p.tile) p.tile = P.toTile(p.lat, p.lng);
           const ddx = p.tile.x + p.dx - roll.x, ddy = p.tile.y + p.dy - roll.y;
           if (ddx * ddx + ddy * ddy > 80 * 80) continue;   // 遠い写真は まだ読み込まない
+          if (!quiet) nearPins.push([ddx * ddx + ddy * ddy, p]);   // 読まない 間は ためない（こま ごとに 配列を 作って すてない）
+        }
+        if (!quiet) for (const p of preloadPick(nearPins)) {
           const im = imgFor(p);
           if (im.complete && im.naturalWidth) ready.push(p);
         }

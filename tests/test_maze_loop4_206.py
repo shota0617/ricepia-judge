@@ -703,7 +703,7 @@ console.log(JSON.stringify(out));""")
         self.assertFalse(r["noPath"])
         self.assertFalse(r["walkMode"])
         self.assertFalse(r["car"])
-        self.assertIn("    if (inR(mzMap.arrow) && !arrowYields(px, py)) { if (!mzMap.tapped)", PIX)
+        self.assertIn("    if (inR(mzMap.arrow) && !arrowYields(px, py) && !(window.nsgCardTapped && window.nsgCardTapped(e.clientX, e.clientY) && !(pin && dPin <= pin[2]))) { if (!mzMap.tapped)", PIX)
         self.assertIn("mzGoalWorld(); return; }", PIX)
 
     def test_tap_near_a_tight_demo_walks(self):
@@ -754,7 +754,8 @@ class Small206(unittest.TestCase):
     def test_font_stylesheet_does_not_block(self):
         """R4：字の スタイルシートは 待たずに 読む（同じ 字・同じ 順）"""
         self.assertIn('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" media="print" onload="this.media=\'all\'"/>', HTML)
-        self.assertEqual(HTML.count('rel="stylesheet"'), 3)
+        self.assertEqual(HTML.count('rel="stylesheet"'), 4)
+        self.assertLess(HTML.index('href="nishio-go/min/style.css"'), HTML.index('href="nishio-go/landmark-puzzle.css"'))
         self.assertLess(HTML.index("leaflet.css"), HTML.index("fonts.googleapis.com/css2"))
         self.assertLess(HTML.index("fonts.googleapis.com/css2"), HTML.index('href="nishio-go/min/style.css"'))
 
@@ -778,7 +779,7 @@ class Small206(unittest.TestCase):
         for k in ["walkHopSmall", "arrowRouteWalk", "restFinger", "tiltDemoShown", "tapWalkTilt", "infoCloseSmall", "fontNoBlock"]:
             self.assertIn("\n  %s: '" % k, PLAY, k)
             self.assertIn("out.%s = {" % k, PLAY, k)
-        self.assertIn("...(await cycle206Checks(browser, R)), ...(await slowStartChecks(browser, R)) };", PLAY)
+        self.assertIn("...(await cycle206Checks(browser, R)), ...(await slowStartChecks(browser, R)), leafletCssNoBlock: await leafletCssCheck(browser, R) };", PLAY)
         self.assertIn("sw.holdOk = held && still === 'null' && g2 === g1 && hq.far && g4 === hq.want && (g3 === 'null' || g3 === g4) && !info2 && !!hp.cfg && hp.cfg.ms <= 400;", PLAY)
         self.assertIn("- サイクル206：", DOC)
         self.assertEqual(DOC.count("- サイクル206："), 1)

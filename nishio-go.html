@@ -103,7 +103,7 @@
   // (2) 通信に しっぱいした スクリプト も 数え（成功 30本で 31）、(3) 題字を 消した あとも 数え続けて いた（あとから 読む 60本ほどで 80・81。消した 線を 持ち続ける）。
   // 直し：document の capture で script の load／error を 聞き、body に 書かれた 同期の スクリプト（async でも defer でも ない・src あり）が load した とき だけ 数える
   // （error は 数えない。キャッシュ・304 でも load は 来る）。数えるのは BOOT_N まで。題字を 消す とき（DOMContentLoaded）に 聞くのを やめる
-  var BOOT_N = 33, got = {}, n = 0, bb = document.createElement('b'), bar = document.createElement('s');
+  var BOOT_N = 31, got = {}, n = 0, bb = document.createElement('b'), bar = document.createElement('s');
   bb.appendChild(bar); c.appendChild(bb);
   window.__bootBar = { n: 0, total: BOOT_N, shownAt: null, err: 0 };
   function bootSeen(e) {
@@ -147,6 +147,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" media="print" onload="this.media='all'"/>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" media="print" onload="this.media='all'"/><!-- サイクル206：字の スタイルシートは 待たずに 読む（この 相手の 返事が おそいと、下の スクリプトが その 間 ずっと 始まらなかった。字は 同じ・とどいたら 切りかわる） -->
 <link rel="stylesheet" href="nishio-go/min/style.css"/>
+<link rel="stylesheet" href="nishio-go/landmark-puzzle.css"/>
 <script>/* 文字を少なく（ふだん）。せってい の「文字を多めに出す」をオンにすると外す */try{if(localStorage.getItem('nsg_text_more')!=='1')document.body.classList.add('simple')}catch(e){document.body.classList.add('simple')}</script>
 
 <header class="bar">
@@ -156,7 +157,7 @@
     <span class="lv-bar"><i id="lvFill"></i></span>
   </button>
   <div class="pts" hidden aria-live="polite"><i data-pi="coin" data-art="stat-coin"></i><b id="ptsNum">0</b><small class="tx">pt</small></div>
-  <a class="home-btn" href="https://ricepia.jp/?utm_source=nishio-go&amp;utm_medium=game&amp;utm_campaign=home_button" aria-label="当店（らいすぴあ）のホームページへ戻る" title="当店（らいすぴあ）のホームページへ戻る"><i data-pi="bowl" data-art="bar-bowl"></i><small class="tx">当店HP</small></a>
+  <a class="home-btn" href="https://ricepia.jp/?utm_source=nishio-go&amp;utm_medium=game&amp;utm_campaign=home_button" target="_blank" rel="noopener" aria-label="当店（らいすぴあ）のホームページを 別タブで 開く" title="当店（らいすぴあ）のホームページを 別タブで 開く"><i data-pi="bowl" data-art="bar-bowl"></i><small class="tx">当店HP</small></a>
 </header>
 
 <main id="map" aria-label="西尾市の地図"></main>
@@ -169,11 +170,10 @@
   <canvas id="pxCanvas"></canvas>
   <!-- 傾きの ボタン（サイクル194）：許可の いる スマホだけ。押した ときだけ 許可を 聞く -->
   <button type="button" id="pxTilt" hidden aria-label="かたむけて ころがす（傾きの 許可を 聞きます）"><span class="ic" aria-hidden="true">📱</span><span class="tx">かたむけて ころがす</span></button>
-  <div class="px-zoom"><button type="button" id="pxWorld" aria-label="せかいちず（西尾市と となりの市町）" title="せかいちず（西尾市と となりの市町）"><i data-pi="globe" data-art="btn-globe"></i></button><button type="button" id="pxZoomIn" aria-label="拡大">＋</button><button type="button" id="pxZoomOut" aria-label="縮小">－</button><button type="button" id="pxHarvest" class="h" hidden aria-label="コンバインで稲刈り（田んぼの上で）" title="コンバインで稲刈り（田んぼの上で）"><i data-pi="star" data-art="btn-combine"></i></button><button type="button" id="pxDankyu" class="h" hidden aria-label="段丘をのぼる（急な坂のそばで）" title="段丘をのぼる（急な坂のそばで）">⛰️</button><button type="button" id="pxHiryo" class="h" hidden aria-label="肥料山の草刈り（丘や山のそばで）" title="肥料山の草刈り（丘や山のそばで）">🌿</button></div>
+  <div class="px-zoom"><button type="button" id="pxWorld" aria-label="せかいちず（西尾市と となりの市町）" title="せかいちず（西尾市と となりの市町）"><i data-pi="globe" data-art="btn-globe"></i></button><button type="button" id="pxZoomIn" aria-label="拡大">＋</button><button type="button" id="pxZoomOut" aria-label="縮小">－</button></div>
   <div class="dq px-msg" id="pxMsg" hidden></div>
   <div class="px-attr">© OpenStreetMap contributors／地理院タイル／国土数値情報を加工</div>
   <div class="px-pad" id="pxPad" hidden>
-    <button type="button" id="pxMeiro" class="c" aria-label="西尾めいろ（傾けて お米を ゴールへ）" title="西尾めいろ">🌀</button>
   </div>
   <div class="meet" id="meetBox" hidden><div class="dq"><canvas id="meetArt" width="16" height="16"></canvas><p id="meetText"></p></div></div>
   <div class="px-info" id="pxInfo" hidden><div class="dq"><div id="pxInfoBody"></div><button type="button" class="dq-close" data-close>▶ とじる</button></div></div>
@@ -206,15 +206,15 @@
 <!-- 記録 -->
 <section class="panel" id="panel-log" hidden>
   <h2>きろく <button type="button" class="btn mini share-btn" id="shareLogBtn">📣 シェア</button></h2>
+  <div class="shop-links" id="logEvents" hidden>
+    <button type="button" class="btn" id="sealPickBtn" hidden>しるしの1枚を えらぶ</button>
+  </div>
   <div class="shop-links">
     <a class="btn" href="https://ricepia.jp/go/lin.ee/uPhkiiv?from=game-log" target="_blank" rel="noopener">💬 LINE・常連さまポイント</a>
     <a class="btn" href="https://ricepia.jp/kakaku.pdf" target="_blank" rel="noopener">🍚 価格表</a>
     <button type="button" class="btn" data-share-open="log">📣 シェア</button>
   </div>
-  <div class="card jump-card"><p><b><i data-pi="star" data-art="ricebag"></i> ミニゲーム「にしおジャンプ」</b><small id="jumpNote">名所で その日 あそべる</small></p><button type="button" class="btn" id="jumpBtn">あそぶ</button></div>
-  <div class="card jump-card meiro-card"><p><b>🌀 西尾めいろ</b><small id="meiroNote">地図が 迷路に</small></p><button type="button" class="btn" id="meiroCardBtn">あそぶ</button></div>
   <div class="card jump-card course-card"><p><b>🗾 モデルコース</b><small id="courseNote">順に まわって スタンプ</small></p><button type="button" class="btn" id="courseBtn">えらぶ</button></div>
-  <div class="card pq-card" id="pqBox" hidden></div>
   <div class="card ds-card" id="dsBox" hidden></div>
   <div class="card koro-rec" id="koroRec" hidden></div>
   <div class="card tomorrow" id="tomorrowBox" hidden></div>
@@ -258,6 +258,11 @@
   <div class="badges" id="badgeGrid"></div>
   <h3><i data-pi="star" data-art="stat-star"></i> レベルと称号</h3>
   <ul class="list" id="titleList"></ul>
+  <div class="shop-links" id="idleCard">
+    <button type="button" class="btn mini" id="idleLike">♥ いいね</button>
+    <a class="btn mini" id="idleSite" href="https://ricepia.jp/?utm_source=nishio-go&utm_medium=game&utm_campaign=idle_card">🏠 サイトへ もどる</a>
+    <button type="button" class="btn mini ghost" id="idleKeep">マップへ</button>
+  </div>
 </section>
 
 
@@ -441,7 +446,6 @@
     <!-- プレイ画面（どんなゲームか、絵で分かるように。遊びかたのボタンより下に置き、ボタンはスクロールしなくても見えるまま） -->
     <ul class="intro-shots" aria-label="プレイ画面">
       <li><img src="nishio-go/shots/meiro.webp" alt="西尾の歩く地図が 緑の生け垣の めいろになり、行き止まりに ✕、金の米つぶ、お米から ゴールへの 青い 道しるべ。画面の はしに ゴールの 🏁 と のこりの 道のり" width="540" height="1080" loading="lazy" decoding="async"/><span>地図が めいろに</span></li>
-      <li><img src="nishio-go/shots/meiro-board.webp" alt="西尾駅の まわりの 本当の道で できた めいろ。立った 緑の 壁の あいだを、お米が ゴールの 西尾駅へ 転がる画面" width="540" height="1080" loading="lazy" decoding="async"/><span>めいろで ゴールへ</span></li>
       <li><img src="nishio-go/shots/reward.webp" alt="はじめての たからばこから 抹茶と和菓子の ドット絵が 出た画面" width="540" height="1080" loading="lazy" decoding="async"/><span>ドット絵をあつめる</span></li>
       <li><img src="nishio-go/shots/world.webp" alt="西尾とまわりのまちの、せかいちず" width="540" height="1080" loading="lazy" decoding="async"/><span>名所をめぐる</span></li>
       <li><img src="nishio-go/shots/badges.webp" alt="バッジの画面" width="540" height="1080" loading="lazy" decoding="async"/><span>バッジをそろえる</span></li>
@@ -477,21 +481,12 @@
       <li><span class="hi" aria-hidden="true">🐦</span><span><b>カラスに 気をつけて</b><small>当たると 時計が 5秒 すすむ</small></span></li>
       <li><span class="hi" aria-hidden="true">⭐</span><span><b>着いたら ポイントと ドット絵</b><small>名所ごとに ちがう絵が もらえる</small></span></li>
     </ol>
-    <p class="howto-btns"><span>🌏 せかいちず</span><span>🌀 めいろ</span></p>
-    <p class="howto-towns"><span>ほかの まち</span><a href="hekinan-go.html">碧南</a><a href="okazaki-go.html">岡崎</a><a href="anjo-go.html">安城</a></p>
+    <p>水色の道で旗へ。金の点で同じ形をつなぐと宝箱へ。カードはアルバムに残ります。</p>
+    <p class="howto-towns"><span>ほかの まち</span><a href="hekinan-go.html">碧南</a><a href="okazaki-go.html">岡崎</a><a href="anjo-go.html">安城</a><a href="gamagori-go.html">蒲郡</a><a href="takahama-go.html">高浜</a><a href="kota-go.html">幸田</a></p>
     <button type="button" class="btn big" id="howtoOk">とじる</button>
   </div>
 </div>
 
-<!-- ひと休みの 札（idlecard.js） -->
-<div class="idle-card" id="idleCard" hidden role="dialog" aria-label="お疲れ様です">
-  <p>🍚 お疲れ様です</p>
-  <div class="idle-btns">
-    <button type="button" class="btn mini" id="idleLike">♥ いいね</button>
-    <a class="btn mini" id="idleSite" href="https://ricepia.jp/?utm_source=nishio-go&utm_medium=game&utm_campaign=idle_card">🏠 サイトへ もどる</a>
-    <button type="button" class="btn mini ghost" id="idleKeep">つづける</button>
-  </div>
-</div>
 <!-- ホーム画面に追加の おすすめ（サイクル193・運営者の声 2026-11-10「控えめに促す」）：小さな 1行の 札。地図を ふさがない・ひとりでに 消える（game.js の a2hsOffer） -->
 <div class="a2hs" id="a2hs" hidden role="status" aria-live="polite">
   <button type="button" class="a2hs-go" id="a2hsAdd">📲 ホーム画面に 追加</button><span class="a2hs-tx" id="a2hsText" hidden></span><button type="button" class="a2hs-x" id="a2hsNo" aria-label="とじる">✕</button>
@@ -558,7 +553,6 @@
 <script src="nishio-go/gochiso.js"></script>
 <script src="nishio-go/kometalk.js"></script>
 <script src="nishio-go/course.js"></script>
-<script src="nishio-go/photoquiz.js"></script>
 <script src="nishio-go/daystamp.js"></script>
 <script src="nishio-go/rollsync.js"></script>
 <script src="nishio-go/rolltrail.js"></script>
@@ -570,7 +564,8 @@
 <script src="nishio-go/landmark-gen.js"></script>
 <script src="nishio-go/korostyle.js"></script>
 <script src="nishio-go/min/pixel.js"></script>
-<script src="nishio-go/min/meiro.js"></script>
+<script defer src="nishio-go/adventure.js"></script>
+<script defer src="nishio-go/path-puzzle.js"></script>
 <script src="nishio-go/share.js"></script>
 <script>
 /* カードの 部品が 来る 前に 地図に さわった 人にも はじめの 1枚を わたす ための しるし（見る だけ・passive。タップの 流れは 変えない）。
@@ -588,13 +583,13 @@
 })();
 </script>
 <script>
-/* スタートの1分：転がるのに要らない任意機能（お米つぶの ひとこと・出会い・イベント・ミニゲーム・ムービー・ドット絵帳・Godot 描画）は、load のあとに 1本ずつ順に読む。
+/* スタートの1分：転がるのに要らない任意機能（お米つぶの ひとこと・出会い・イベント・ムービー・ドット絵帳・Godot 描画）は、load のあとに 1本ずつ順に読む。
    入口は game.js / pixel.js 側の window.X && ... で守られているので、読み込み前は何もしない。失敗しても console に残すだけ */
 (function () {
-  var files = ["komebanashi", "michikusa", "otomo", "nimotsu", "yume", "deai", "kobore", "otedama", "kasa", "meguri", "tsun", "kage", "nedoko", "yuami", "horidashi", "chasetsu", "shimatabi", "isshiki", "chochinyoru", "hazusanpo", "kawabe", "tombolo", "mangekyo", "nazonazo", "youkoso", "shirushi", "monosashi", "okaeri", "furusato", "jokamachi", "chatsumi", "tsutsumi", "kiri", "shopmap", "shomai", "kirara", "yatsumushi", "idlecard",
-    "runner", "harvest", "movie", "dankyu", "hiryoyama", "dots", "photodots", "dotlike", "godot-field", "gotouchi-cards"];
+  var files = ["komebanashi", "michikusa", "otomo", "nimotsu", "yume", "deai", "kobore", "otedama", "kasa", "meguri", "tsun", "kage", "nedoko", "yuami", "horidashi", "chasetsu", "shimatabi", "isshiki", "chochinyoru", "hazusanpo", "kawabe", "tombolo", "mangekyo", "youkoso", "shirushi", "monosashi", "okaeri", "furusato", "jokamachi", "chatsumi", "tsutsumi", "kiri", "shopmap", "shomai", "idlecard",
+    "movie", "dots", "photodots", "dotlike", "godot-field", "gotouchi-cards"];
   /* ご当地カード（はじめの 1枚）は 先に 読む（運営者 2026-12-09「西尾のカードが出るまでの時間を短くして」）：
-     前は 48本の いちばん 後ろで、開いて 4〜5秒 たたないと カードの 部品が 来なかった。照合に 使う photodots と いっしょに 先頭へ。上の 並びは そのまま */
+     前は いちばん 後ろで、開いて 4〜5秒 たたないと カードの 部品が 来なかった。照合に 使う photodots と いっしょに 先頭へ。上の 並びは そのまま */
   var first = ["photodots", "gotouchi-cards"];
   files = first.concat(files.filter(function (n) { return first.indexOf(n) < 0; }));
   /* カードの 表（JSON）は 部品と ならべて 取りはじめる（部品が 読めた ときには もう 手元に ある）。失敗しても 部品が 自分で 取り直す */

@@ -1,0 +1,27 @@
+{
+  "id": "/okazaki-go.html?src=a2hs",
+  "name": "おかざきさんぽGO",
+  "short_name": "おかざきGO",
+  "description": "スマホを傾けると、お米がころころ進むゲーム。岡崎市の地図が、本物の道でできた迷路に。ゴールは岡崎市の名所。",
+  "lang": "ja",
+  "start_url": "/okazaki-go.html?src=a2hs",
+  "scope": "/okazaki-go",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#5a4083",
+  "theme_color": "#5a4083",
+  "icons": [
+    {
+      "src": "/okazaki-go/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/okazaki-go/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

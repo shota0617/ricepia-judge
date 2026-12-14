@@ -9,6 +9,8 @@
   const state = { visits: {}, guide: null };
   // さんぽの 記録（めぐった 名所・行き先・いた 場所）を 端末に 残す（nishio-go/edition-walk.js。無い ときは 今まで どおり 残さない）
   const WALK = window.nsgEditionWalk || null;
+  // 行き先の しぼり・道のり・寄り道・きょうの 3か所（nishio-go/city-guide.js。無い ときは 今まで どおり）
+  const GUIDE = window.nsgCityGuide || null;
   let store = null;
   try { store = window.localStorage || null; } catch { store = null; }
   const saved0 = WALK && store ? WALK.load('anjo', store) : null;
@@ -22,10 +24,18 @@
   // ゴール までの 残りの 距離の 札（案内の 文の うしろ。動いたら 0.5秒 ごとに 直す）
   const distEl = WALK && WALK.distBadge ? WALK.distBadge(document) : null;
   let distAt = 0;
+  // はじめての 3か所：案内の 文の 右に「まず 3か所：1/3」（3か所めで 消えて もう 出ない。保存が 使えない 端末では 出さない。nishio-go/edition-walk.js の first3Badge）
+  const first3 = WALK && WALK.first3Badge ? WALK.first3Badge(document, 'anjo', store) : null;
   if (distEl) document.querySelector?.('label[for="destination"]')?.appendChild(distEl.el);   // 「行き先」の 字の 下（案内の 文を 2行に しない）
   // ぜんぶ めぐった あとの お祝い：着いた だけ では 開かない。「おいわいを 見る」を 押した とき だけ 開く
   const clearBtn = WALK && WALK.clearButton ? WALK.clearButton(document, status, '🎉 おいわいを 見る', () => WALK.clearCard(document, 'anjo', { total: spots.length, text: LINES.done, game: document.title.split('｜')[0], tag: '#あんじょうさんぽGO #安城市', townsLabel: 'つぎは となりの まちへ いこまい' })) : null;
-  function showDist() { if (distEl) distEl.set(state.guide ? dist(position, state.guide) : NaN); }
+  // 行き先の 表の えらんで いる 行も、札と 同じ 時に 同じ 数へ 書き直す（2026-12-12 店主の 通し遊び：札は「あと 230m」なのに 表は「（250m）」の まま。
+  // 矢印キーを 10回 押しても 表の 数が 変わらず、表を さわった とたん 250m → 280m に とんだ。表は 開く 前と 着いた あと しか 書き直して いなかった）。並びは さわらない
+  // 表を 開いて えらんで いる 間（picking）は 書き直さない（スマホの えらぶ 画面は 行を 書き直すと 開き直す ことが ある）。閉じたら すぐ 追いつく
+  let picking = false;
+  function showGoalDist() { if (!picking && WALK && WALK.goalText) WALK.goalText(destination, spots, position, dist, state.visits); }
+  function showDist() { if (distEl) distEl.set(state.guide ? dist(position, state.guide) : NaN); showGoalDist(); if (GUIDE) GUIDE.shown(state.guide ? dist(position, state.guide) : NaN); }   // 道のりの 札も 同じ 時・同じ 場所で 書き直す
+  let distTimer = 0;   // 止まる 前の さいごの 1歩（0.5秒の 間引きで 落ちた ぶん）も、止まって から 書き直す
 
   function inPlay(lat, lng) {
     return region.rings.some(ring => {
@@ -50,16 +60,20 @@
   let readBtn = null;
   function selectGoal(id) {
     state.guide = spots.find(spot => spot.id === id) || null;
+    if (GUIDE && state.guide) GUIDE.ensure(destination, state.guide.id);   // しぼりで 表から 外して ある 名所が 行き先に なった：その 行を もどして から えらぶ
     destination.value = state.guide?.id ?? '';
     destination.disabled = !spots.length;   // ぜんぶ めぐった あとも 選びなおせる（碧南版と 同じ。名所が まだ 無い 間だけ 無効）
-    status.textContent = state.guide ? LINES.goal(state.guide.name) : LINES.done;
+    status.textContent = state.guide ? LINES.goal(WALK && WALK.shortName ? WALK.shortName(state.guide.name, state.guide.short) : state.guide.name) : LINES.done;
     showDist();
+    if (first3 && spots.length) first3.show(status, spots.filter(x => state.visits[x.id]).length);   // 案内の 文を 書いた あと（textContent が 札を 消す ので 付け直す）
+    window.nsgCitySets?.goalBadge?.(status, state.guide ? state.guide.id : '');   // セットめぐり：行き先が 入って いる まだの セットの 進み 1つ（3か所 めぐって から・入らない ときは 出さない。nishio-go/city-sets.js。無ければ 何も しない）
     if (clearBtn) clearBtn.hidden = !(spots.length && !state.guide && spots.every(x => state.visits[x.id]));   // ぜんぶ めぐった 間 だけ「おいわいを 見る」
     if (readBtn) readBtn.disabled = !state.guide;   // 行き先が無いときは説明ボタンも押せない
     if (spots.length) saveWalk();
   }
 
   const reach = 40;
+  let nearPick = '';   // 表で えらんだ とき、もう 着いた あつかいの 中に あった 名所の id（下の change で 入れる）
   // 道すじは「ゴールに 近い マス」で おわる。マスは 24m 四方 なので、マスの 中の お米は 40m より 少し 遠い ことが ある（岡崎城で 44m の まま 着かなかった）。着いたかの 判定 だけ マス 1つ ぶん（対角 34m）ゆるめる
   const ARRIVE_SLACK = 34;
   window.nishioGo = {
@@ -77,6 +91,8 @@
     get spots() { return spots; },
     get spotsVersion() { return spots.length; },
     areas: [],
+    glowNear: [],   // 時限の 光る 寄り道は 無い（pixel.js が 名所の 印を かく たびに 回す。無いと「is not iterable」で 絵が 止まる）
+    glowGoal: null,
     npcs: [],
     demo: true,
     dist,
@@ -95,7 +111,10 @@
       if (!inPlay(lat, lng)) return;
       position = { lat, lng };
       if (distEl && Date.now() - distAt > 500) { distAt = Date.now(); showDist(); }
+      if (typeof setTimeout === 'function') { clearTimeout(distTimer); distTimer = setTimeout(showDist, 520); }
+      if (nearPick && state.guide && dist(position, state.guide) > reach + ARRIVE_SLACK) nearPick = '';   // はなれて から 自分で 着いた ときは ふつうの 知らせ
       if (WALK && spots.length && Date.now() - posSavedAt > WALK.POS_GAP) { posSavedAt = Date.now(); saveWalk(); }   // spots.length：名所が 来る 前は 残さない（前の 記録を 空で 上書き しない）
+      if (GUIDE) GUIDE.moved();   // 寄り道：道すじの そばの まだの 名所に 着いたか（着いて いれば 下の checkinDetour が 呼ばれる）
     },
     toast(message, ms = 2500) {
       clearTimeout(toastTimer);
@@ -137,15 +156,39 @@
       const first = !state.visits[id];
       if (!state.visits[id]) {
         state.visits[id] = { t: Date.now() };
-        const next = spots.filter(s => !state.visits[s.id]).sort((a, b) => dist(position, a) - dist(position, b))[0];
-        selectGoal(next?.id);
+        // つぎは いちばん 近い まだの 名所。ただし 着いたかの 判定の 中（80m より 近い）の となりは とばす（続けて 着いて しまわない。実プレイ検証 #067・#074・#090）
+        const nextNear = () => spots.filter(s => !state.visits[s.id]).sort((a, b) => dist(position, a) - dist(position, b))[0]?.id;
+        selectGoal(WALK && WALK.NEXT_FAR ? WALK.firstGoal(spots, position, dist, state.visits, WALK.NEXT_FAR) : nextNear());
+        // しぼって いる 間（駅・寺社 など）は、つぎの 行き先も その なかまの まだの 名所 から。なかまを ぜんぶ めぐったら 上の とおり ぜんぶ から
+        const themed = GUIDE && WALK ? GUIDE.nextGoal(WALK, spots, position, dist, state.visits) : '';
+        if (themed && (!state.guide || themed !== state.guide.id)) selectGoal(themed);
       }
       // めぐった名所へ もどって きた ときは 記録は 初回の まま、行き先も そのまま（碧南版と 同じ）
       const doneN = spots.filter(s => state.visits[s.id]).length;
-      this.toast(LINES.arrive(spot.name) + (WALK ? ' ' + WALK.arriveNote(doneN, spots.length, first && state.guide ? state.guide.name : '') : ''), WALK ? 4500 : 2500);
+      // 表で えらんだ だけで 着いた とき：「すぐ そば だった」と、つぎの 行き先を 長めに 知らせる（知らせは 1回 だけ 書く）
+      if (first && nearPick === id && WALK && WALK.nearNote) this.toast((LINES.arriveNear ? LINES.arriveNear(spot.name, WALK.distText(dist(position, spot))) : WALK.nearNote(spot.name, dist(position, spot))) + ' ' + WALK.arriveNote(doneN, spots.length, state.guide ? state.guide.name : ''), 6500);
+      else this.toast(LINES.arrive(spot.name) + (WALK ? ' ' + WALK.arriveNote(doneN, spots.length, first && state.guide ? state.guide.name : '') : ''), WALK ? 4500 : 2500);
+      nearPick = '';
       saveWalk();
       listGoals();
+      if (first) window.nsgCitySets?.arrived?.(id);   // セットめぐり：この 名所で セットが そろったら、着いた 知らせが 消えた あとに 1行（nishio-go/city-sets.js。無ければ 何も しない）
       say(id);
+      return true;
+    },
+    // 寄り道（nishio-go/city-guide.js が 呼ぶ）：行き先の とちゅうで、道すじの そばの まだの 名所に 着いた。めぐった ことに して 知らせる だけ（行き先は 変えない・窓も 音も 出さない）
+    // slack：道すじの いちばん 近い 点に いる（行き先と 同じ ゆるめ ARRIVE_SLACK で 見る。道すじの そば 40m の 名所に 必ず 着ける ように）
+    checkinDetour(id, slack) {
+      const spot = spots.find(s => s.id === id);
+      if (!spot || state.visits[id] || !state.guide || state.guide.id === id || dist(position, spot) > reach + (slack ? ARRIVE_SLACK : 0)) return false;
+      state.visits[id] = { t: Date.now() };
+      const doneN = spots.filter(s => state.visits[s.id]).length;
+      if (doneN >= spots.length) selectGoal('');   // これで ぜんぶ めぐった（行き先は 前に めぐった 名所 だった）：「ぜんぶ めぐった」に する
+      this.toast(LINES.arrive(spot.name) + (WALK ? ' ' + WALK.arriveNote(doneN, spots.length, '') : ''), WALK ? 4500 : 2500);
+      saveWalk();
+      listGoals();
+      if (first3 && status) first3.show(status, doneN);   // 「まず 3か所」の 札も 寄り道で 進む
+      const sets = window.nsgCitySets;   // セットめぐり：寄り道で セットが そろった ときも 知らせる（無ければ 何も しない）
+      if (sets && sets.arrived) sets.arrived(id);
       return true;
     },
   };
@@ -170,7 +213,17 @@
   say();
   setInterval(() => { if (!document.hidden) say(); }, 20000);
 
-  destination.addEventListener('change', () => selectGoal(destination.value));
+  // 表で えらんだ 名所が、もう 着いた あつかいの 中（40＋34m 以内）に ある とき：0.3秒で 着いた ことに なり、行き先が つぎへ 変わる。
+  // だまって 変わると 押し まちがいに 見えた（2026-12-12 店主の 通し遊び：岡崎城の あと 龍城神社を えらんだ だけで つぎの 行き先に とんだ）。
+  // 着いた ことに する のは そのまま（道すじの おわりに もう いる ので、ほかに 行く 所が 無い）。知らせで「すぐ そば だった」と 分かる ように する
+  destination.addEventListener('change', () => {
+    picking = false;
+    if (WALK && destination.value === WALK.SEP) { destination.value = state.guide ? state.guide.id : ''; return; }   // 見出しの 行は 行き先に しない（ふつうは えらべない。念のため）
+    selectGoal(destination.value);
+    if (GUIDE && GUIDE.chosen) GUIDE.chosen();   // 遊ぶ 人が 自分で えらんだ 行き先（遠い とき の「とちゅうに …」は この とき だけ）
+    const g = state.guide;
+    nearPick = g && !state.visits[g.id] && dist(position, g) <= reach + ARRIVE_SLACK ? g.id : '';
+  });
   // 行き先の 表を 近い 順に 並べ直す（開く 前・着いた あと）。あそびかた に カードの 行と ほかの まちへの 入口を 足す
   // 表を 開いて いる 間（えらぶ 所に 的が ある 間）は 並べ直さない。閉じた とき・つぎに 開く 前に 直す
   let goalsStale = false;
@@ -178,11 +231,20 @@
     if (!WALK || !WALK.sortGoals) return;
     if (!ev && document.activeElement === destination) { goalsStale = true; return; }
     goalsStale = false;
+    if (GUIDE) GUIDE.unfilter(destination);   // しぼりで 外した 行を もどして から 並べ直す
     WALK.sortGoals(destination, spots, position, dist, state.visits);
+    if (GUIDE) GUIDE.filter(destination, spots, state.visits);   // しぼって いる 間は その なかま だけ（いまの 行き先は のこす）
+    if (WALK.goalSep) WALK.goalSep(destination, state.visits);   // まだの 名所（近い 順）と めぐった 名所（近い 順）の 間に 見出し（「距離の 順に なって いない」に 見えた）
   };
   for (const ev of ['pointerdown', 'focus']) destination.addEventListener(ev, listGoals);
   destination.addEventListener('blur', ev => { if (goalsStale) listGoals(ev); });
-  if (WALK && WALK.howtoExtras) WALK.howtoExtras(document, 'anjo', '写真の しるしに ふれると ご当地カードが もらえるでね。🃏 で 見りん', 'ほかの まちも あるでね');
+  // えらんで いる 間の しるし：表を 押したら 立て、えらんだ・的が 外れた・表の 外を 押した とき に 下ろす（PC は えらんだ あとも 的が 残る ので、的 では 見ない）
+  destination.addEventListener('pointerdown', () => { picking = true; });
+  destination.addEventListener('blur', () => { if (picking) { picking = false; showGoalDist(); } });
+  if (document.addEventListener) document.addEventListener('pointerdown', ev => { if (picking && ev.target !== destination && !(destination.contains && destination.contains(ev.target))) { picking = false; showGoalDist(); } }, true);
+  // キーで 開く とき（Space・Enter・Alt＋↑↓）は pointerdown も focus も 来ない ので、開く 前に 並べ直す
+  destination.addEventListener('keydown', ev => { if (ev && (ev.key === ' ' || ev.key === 'Enter' || (ev.altKey && (ev.key === 'ArrowDown' || ev.key === 'ArrowUp')))) listGoals(ev); });
+  if (WALK && WALK.howtoExtras) WALK.howtoExtras(document, 'anjo', '写真の しるしに ふれると ご当地カードが もらえるでね。🃏 で 見りん', 'ほかの まちも あるでね', 'iPhone は はじめの タップで「許可」を えらびん。かたむけて あそべるでね');
   if (WALK && WALK.aboutExtras) { WALK.aboutExtras(document, 'anjo', store); WALK.footerPrivacy(document); }
   destination.disabled = true;
   // 行き先の説明を読むボタン（2026-12-10 第2周 A2-4）：押したときだけ #pxInfo を開く。
@@ -239,6 +301,7 @@
         for (const spot of spots) destination.add(new Option(spot.name, spot.id));
         if (WALK) {   // 前の つづき から。はじめて なら、出発点から 少し はなれた いちばん 近い 名所へ（出発点と 同じ 名所だと 何も しないで 着いて いた）
           const back = WALK.restore(saved0, spots, inPlay);
+          if (WALK.resumeGuide) back.guide = WALK.resumeGuide(back, spots);   // 残して あった 行き先が もう めぐった 名所なら 使わない（下で いまの 場所から 近い まだの 名所に なる）
           Object.assign(state.visits, back.visits);
           selectGoal(back.guide || WALK.firstGoal(spots, position, dist, state.visits) || (Object.keys(state.visits).length ? '' : 'f-anjo-station'));   // ぜんぶ めぐった 人は「ぜんぶ まわった」の まま
         } else selectGoal('f-anjo-station');

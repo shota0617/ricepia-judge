@@ -77,14 +77,14 @@ console.log(JSON.stringify(out))"""
         # 数えるのが 先（mazeGoal の 中の goalFx → mzHelpGoal）、たずねるか 決めるのは その あと
         mg = fn_src(GAME, "mazeGoal")
         self.assertIn("MZ.goalFx('');", mg)
-        self.assertLess(GAME.index("mb = mazeGoal(n.id, n.name, ml)"), GAME.index("if (playAskOk(mz)) playAsk(mz); }"))
+        self.assertLess(GAME.index("mb = mazeGoal(n.id, n.name, ml)"), GAME.index("if (playAskOk(mz)) { playAsk(mz);"))
 
     def test_manual_goal_is_not_replaced_by_tried(self):
         self.assertIn("guideKept: () => !!(S.guide && (S.guide.mine || S.guide.refer || S.guide.byId))", GAME)
         self.assertIn("const kept = !!(G.guideKept && G.guideKept());", PIX)
         self.assertIn("if (kept || mzFirstSimple(mzPathShape(mzRt.path), sm)) mzRt.firstTried = null;", PIX)
         self.assertIn("if (mz && !playAskOk(mz)) react.pending = null;", GAME)
-        self.assertIn("if (playAskOk(mz)) playAsk(mz); }", GAME)
+        self.assertIn("if (playAskOk(mz)) { playAsk(mz);", GAME)
 
     def test_playtest_checks(self):
         for k in ["firstGoalNear", "lazySprites", "playAskQuick"]:

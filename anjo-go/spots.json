@@ -282,15 +282,15 @@
       "src": "https://aichinow.pref.aichi.jp/spots/detail/206/"
     },
     {
-      "id": "anjo-aburagafuchi-eco",
-      "name": "油ヶ淵水辺公園 自然ふれあい生態園（安城側）",
+      "id": "anjo-aburagafuchi",
+      "name": "油ヶ淵水辺公園（自然ふれあい生態園）",
       "short": "生態園",
-      "lat": 34.899818,
-      "lng": 137.018463,
-      "icon": "🌳",
+      "lat": 34.900481,
+      "lng": 137.017386,
+      "icon": "🌿",
       "cat": "park",
-      "desc": "安城市側の油ヶ淵水辺公園。田んぼのビオトープと、芝生の広場がある。",
-      "src": "https://nishimikawanavi.jp/spots/detail/2105",
+      "desc": "県内唯一の天然湖沼・油ヶ淵に面した県営公園。安城側の自然ふれあい生態園では、湖畔の自然をゆっくり観察できる。",
+      "src": "https://kanko.anjo-tanabata.jp/leisure/679/",
       "approx": true
     },
     {

@@ -25,7 +25,7 @@ NEW = {
         ("hekinan-kasumiura", "霞浦神社", 34.875874, 136.996048, True),
     ],
     "anjo": [
-        ("anjo-aburagafuchi-eco", "油ヶ淵水辺公園 自然ふれあい生態園（安城側）", 34.899818, 137.018463, True),
+        ("anjo-aburagafuchi", "油ヶ淵水辺公園（自然ふれあい生態園）", 34.900481, 137.017386, True),
         ("anjo-ooka-hakusan", "大岡白山神社", 34.959591, 137.106598, True),
         ("anjo-higashio-hachiman", "八幡社（東尾八幡社）", 34.944885, 137.09787, True),
     ],

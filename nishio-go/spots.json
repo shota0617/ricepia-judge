@@ -2938,19 +2938,6 @@
       "src": "https://www.houjin-bangou.nta.go.jp/henkorireki-johoto.html?selHouzinNo=5180305004871"
     },
     {
-      "id": "anjo-aburagafuchi-eco",
-      "area": "anjo",
-      "name": "油ヶ淵水辺公園 自然ふれあい生態園（安城側）",
-      "icon": "🌳",
-      "lat": 34.899818,
-      "lng": 137.018463,
-      "approx": true,
-      "points": 30,
-      "cat": "park",
-      "desc": "安城市側の油ヶ淵水辺公園。田んぼのビオトープと、芝生の広場がある。",
-      "src": "https://nishimikawanavi.jp/spots/detail/2105"
-    },
-    {
       "id": "anjo-ooka-hakusan",
       "area": "anjo",
       "name": "大岡白山神社",
@@ -3170,6 +3157,104 @@
       "cat": "shrine",
       "desc": "幸田町深溝にある神社。本殿は、幸田町の指定文化財になっている。",
       "src": "https://www.town.kota.lg.jp/uploaded/attachment/17374.pdf"
+    },
+    {
+      "id": "fuganji",
+      "area": "isshiki",
+      "name": "普元寺",
+      "icon": "🍁",
+      "lat": 34.815262,
+      "lng": 137.020798,
+      "approx": true,
+      "match": [
+        "普元寺"
+      ],
+      "points": 40,
+      "cat": "temple",
+      "desc": "「紅葉のお寺」として知られるお寺。住職が長年かけて植えたもみじで境内が色づく。本堂の花の天井画でも知られる。一色町味浜西乾地118。",
+      "src": "https://www.fuganji.net/"
+    },
+    {
+      "id": "hekinan-aburagafuchi-shobu",
+      "area": "hekinan",
+      "name": "油ヶ渕花しょうぶ園",
+      "icon": "🌸",
+      "lat": 34.907567,
+      "lng": 137.012307,
+      "approx": false,
+      "match": [
+        "油ヶ渕花しょうぶ園"
+      ],
+      "points": 40,
+      "cat": "park",
+      "desc": "油ヶ淵遊園地の中にある花しょうぶ園。市の花・花しょうぶ約80品種1万3千株が咲き、見頃は5月下旬〜6月中旬。花しょうぶまつりの会場になる。",
+      "src": "https://www.hekinan-kanko.jp/events/detail/350/"
+    },
+    {
+      "id": "hekinan-kotoen",
+      "area": "hekinan",
+      "name": "広藤園",
+      "icon": "🪻",
+      "lat": 34.889868,
+      "lng": 137.013925,
+      "approx": true,
+      "match": [
+        "広藤園"
+      ],
+      "points": 40,
+      "cat": "park",
+      "desc": "江戸時代から「ひろの長藤」として親しまれる藤棚。約1,000㎡の園内に1.5m以上の長い花房が広がり、春の藤まつりでにぎわう。二本木町3-36。",
+      "src": "https://www.aichinow.pref.aichi.jp/spots/detail/975/"
+    },
+    {
+      "id": "anjo-aburagafuchi",
+      "area": "anjo",
+      "name": "油ヶ淵水辺公園（自然ふれあい生態園）",
+      "icon": "🌿",
+      "lat": 34.900481,
+      "lng": 137.017386,
+      "approx": true,
+      "match": [
+        "油ヶ淵水辺公園",
+        "自然ふれあい生態園"
+      ],
+      "points": 40,
+      "cat": "park",
+      "desc": "県内唯一の天然湖沼・油ヶ淵に面した県営公園。安城側の自然ふれあい生態園では、湖畔の自然をゆっくり観察できる。",
+      "src": "https://kanko.anjo-tanabata.jp/leisure/679/"
+    },
+    {
+      "id": "anjo-kamezuka",
+      "area": "anjo",
+      "name": "亀塚遺跡",
+      "icon": "🏺",
+      "lat": 34.920894,
+      "lng": 137.097053,
+      "approx": false,
+      "match": [
+        "亀塚遺跡"
+      ],
+      "points": 30,
+      "cat": "historic",
+      "desc": "安城市指定史跡の弥生時代の遺跡。鹿乗川沿いの散布地で、出土した人面文壺形土器（国の重要文化財）は安城市歴史博物館に展示されている。",
+      "src": "https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/maibun-sites-kametuka.html"
+    },
+    {
+      "id": "okazaki-chuo-park",
+      "area": "okazaki",
+      "name": "岡崎中央総合公園",
+      "icon": "🏟️",
+      "lat": 34.947294,
+      "lng": 137.212101,
+      "approx": false,
+      "match": [
+        "岡崎中央総合公園",
+        "総合体育館"
+      ],
+      "points": 40,
+      "cat": "park",
+      "desc": "高隆寺町の丘にある大きな総合公園。総合体育館や市民球場、美術博物館、自然観察の森がある。代表点は総合体育館。",
+      "src": "https://okazaki-kanko.jp/chuo-sogo-park"
     }
   ]
 }

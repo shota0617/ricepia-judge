@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "id": "kota",
+  "disclaimer": "このゲームは らいすぴあが つくった 非公式の ゲームです。幸田町・幸田町観光協会とは 関係が ありません。",
+  "official": {
+    "name": "幸田町観光協会",
+    "note": "ほんものの 幸田の おでかけ情報は、観光協会の サイトに あるよ。出かける 前に 最新の 情報を 確かめてね。",
+    "links": [
+      {
+        "label": "幸田町観光協会（トップ）",
+        "url": "https://www.kota-kanko.jp/"
+      },
+      {
+        "label": "怪獣の 展示場所",
+        "url": "https://www.kota-kanko.jp/tokusatsu/kaiju-complete"
+      },
+      {
+        "label": "映画の ロケ地めぐり",
+        "url": "https://www.kota-kanko.jp/tokusatsu/location-spot"
+      }
+    ]
+  },
+  "closing": {
+    "text": "小さな 山と 畑の 町を 歩いて みて、どうだった？ ほんものの 幸田では、町の あちこちに 怪獣の 像が 展示されて いるよ。展示の 場所は 観光協会の サイトで 見られるよ。",
+    "url": "https://www.kota-kanko.jp/tokusatsu/kaiju-complete",
+    "label": "怪獣の 展示場所を 見る"
+  },
+  "specialties": [
+    {
+      "id": "fudegaki",
+      "name": "筆柿",
+      "months": [
+        9,
+        10,
+        11
+      ],
+      "spot": "kota-michinoeki",
+      "text": "形が 筆の 穂先に 似ている ことから 名が ついた 柿。幸田町は 国内の 筆柿の ほとんどを つくる 産地で、ほかの 柿より 約1か月 早く とれるよ。"
+    },
+    {
+      "id": "ajisai",
+      "name": "本光寺の あじさい",
+      "months": [
+        6
+      ],
+      "spot": "kota-honkoji",
+      "text": "6月、あじさい寺として 知られる 本光寺の 参道が あじさいで いっぱいに なるよ。"
+    },
+    {
+      "id": "shidare",
+      "name": "幸田しだれ桜まつり",
+      "months": [
+        3,
+        4
+      ],
+      "spot": "kota-bunka-hiroba",
+      "text": "3月の おわりごろ、幸田文化公園の しだれ桜が 見ごろに なるよ。"
+    },
+    {
+      "id": "kaiju",
+      "name": "町の あちこちの 怪獣",
+      "months": [],
+      "spot": "kota-shokokaikan",
+      "text": "幸田町で 撮影された 映画の 怪獣などの 像が、町の あちこちに 展示されて いるよ。"
+    },
+    {
+      "id": "natsu",
+      "name": "こうた夏まつり",
+      "months": [
+        7,
+        8
+      ],
+      "spot": "kota-happiness-hill",
+      "text": "夏には ハッピネス・ヒル・幸田で 夏まつりが 開かれるよ。"
+    }
+  ],
+  "courses": [
+    {
+      "id": "kaki-ajisai",
+      "name": "柿と あじさいの まち",
+      "intro": "筆柿の 道の駅、あじさい寺、しだれ桜の 公園。",
+      "spots": [
+        "kota-michinoeki",
+        "kota-honkoji",
+        "kota-bunka-hiroba"
+      ],
+      "source": "https://www.kota-kanko.jp/"
+    },
+    {
+      "id": "history",
+      "name": "歴史を たどる",
+      "intro": "平安の お寺、町の 資料館、彦左公園。",
+      "spots": [
+        "kota-jodoji",
+        "kota-kyodo-shiryokan",
+        "kota-hikoza-park"
+      ],
+      "source": "https://www.kota-kanko.jp/"
+    },
+    {
+      "id": "kaiju",
+      "name": "怪獣の 像を さがす",
+      "intro": "本光寺と 商工会館。ほかの 展示場所は 協会サイトで。",
+      "spots": [
+        "kota-honkoji",
+        "kota-shokokaikan"
+      ],
+      "source": "https://www.kota-kanko.jp/tokusatsu/kaiju-complete"
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "id": "takahama",
+  "disclaimer": "このゲームは らいすぴあが つくった 非公式の ゲームです。高浜市・高浜市観光協会とは 関係が ありません。",
+  "official": {
+    "name": "高浜市観光協会",
+    "note": "ほんものの 高浜の おでかけ情報は、観光協会の サイトに あるよ。出かける 前に 最新の 情報を 確かめてね。",
+    "links": [
+      {
+        "label": "高浜市観光協会（トップ）",
+        "url": "https://kankou-takahama.gr.jp/"
+      },
+      {
+        "label": "鬼みちコース（西三河ぐるっとナビ）",
+        "url": "https://nishimikawanavi.jp/courses/detail/13/"
+      }
+    ]
+  },
+  "closing": {
+    "text": "鬼みちを 歩いて みて、どうだった？ ほんものの 鬼みちは 約5キロの 散歩道。かわら美術館で 粘土の 体験も できるよ。観光協会の サイトで 最新の 行事を 見てみてね。",
+    "url": "https://kankou-takahama.gr.jp/",
+    "label": "高浜市観光協会の サイトへ"
+  },
+  "specialties": [
+    {
+      "id": "kawara",
+      "name": "かわらの まち",
+      "months": [],
+      "spot": "takahama-kawara-museum",
+      "text": "高浜は 三州がわらの 産地。かわら美術館では、粘土を こねて 茶わんや 花器を つくる 体験も あるよ。"
+    },
+    {
+      "id": "oni",
+      "name": "鬼みちの 鬼がわら",
+      "months": [],
+      "spot": "takahama-onimichi",
+      "text": "まちの あちこちに 鬼がわらが かざられて いる。鬼みちは 鬼がわらや 飾りがわらを 見ながら 歩く 約5キロの 道。"
+    },
+    {
+      "id": "ningyo",
+      "name": "人形小路",
+      "months": [],
+      "spot": "takahama-ningyo-koji",
+      "text": "吉浜細工人形の 舞台を めぐる 約800mの 散歩道。ひな人形の 時期や 菊まつりの 時期は とくに にぎやか。"
+    },
+    {
+      "id": "sakura",
+      "name": "大山の 千本桜",
+      "months": [
+        3,
+        4
+      ],
+      "spot": "takahama-oyama",
+      "text": "高台の 大山緑地に 約1,000本の ソメイヨシノが さくよ。夜は ライトアップも あるよ。"
+    },
+    {
+      "id": "momiji",
+      "name": "大山緑地の もみじ",
+      "months": [
+        11
+      ],
+      "spot": "takahama-oyama",
+      "text": "11月ごろ、心字池の もみじの ライトアップが あるよ。"
+    }
+  ],
+  "courses": [
+    {
+      "id": "onimichi",
+      "name": "鬼みちを あるく",
+      "intro": "駅前の 大きな 鬼面から、かわら美術館、高台の 公園まで。",
+      "spots": [
+        "takahama-minato-station",
+        "takahama-onimichi",
+        "takahama-kawara-museum",
+        "takahama-oyama"
+      ],
+      "source": "https://nishimikawanavi.jp/courses/detail/13/"
+    },
+    {
+      "id": "ningyo",
+      "name": "人形小路を あるく",
+      "intro": "駅から 歩いて 3分の 人形の 散歩道。",
+      "spots": [
+        "takahama-yoshihama-station",
+        "takahama-ningyo-koji"
+      ],
+      "source": "https://kankou-takahama.gr.jp/"
+    },
+    {
+      "id": "shrine-park",
+      "name": "春日神社と 森前公園",
+      "intro": "お祭りの 神社と、渡し場あとの 公園。",
+      "spots": [
+        "takahama-kasuga",
+        "takahama-morimae",
+        "takahama-mikawa-takahama-station"
+      ],
+      "source": "https://nishimikawanavi.jp/spots/detail/523/"
+    }
+  ]
+}

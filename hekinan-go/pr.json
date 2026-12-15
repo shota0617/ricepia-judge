@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "id": "hekinan",
+  "disclaimer": "このゲームは らいすぴあが つくった 非公式の ゲームです。碧南市・碧南市観光協会とは 関係が ありません。",
+  "official": {
+    "name": "へきなん観光ナビ（碧南市観光協会）",
+    "note": "ほんものの 碧南の おでかけ情報は、観光協会の サイトに あるよ。工場見学や 体験は、出かける 前に 見学の しかたを 確かめてね。",
+    "links": [
+      {
+        "label": "へきなん観光ナビ（トップ）",
+        "url": "https://www.hekinan-kanko.jp/"
+      },
+      {
+        "label": "くるくるバスで行く 碧南まんきつツアー",
+        "url": "https://www.hekinan-kanko.jp/model/detail/15/"
+      },
+      {
+        "label": "碧南の みどころ",
+        "url": "https://www.hekinan-kanko.jp/highlight"
+      }
+    ]
+  },
+  "closing": {
+    "text": "みりんや 白しょうゆの かおる まちを 歩いて みて、どうだった？ ほんものの 碧南は、くるくるバスで 水族館や あおいパークへ 行く 半日コースも 観光協会の サイトに あるよ。",
+    "url": "https://www.hekinan-kanko.jp/model/detail/15/",
+    "label": "碧南の モデルコースを 見る"
+  },
+  "specialties": [
+    {
+      "id": "josou",
+      "name": "醸造の まち",
+      "months": [],
+      "spot": "hekinan-kokonoe-mirin",
+      "text": "碧南は しょうゆ蔵、みりん蔵、酒蔵が 多い 醸造の まち。白しょうゆの 発祥の 地と 伝わり、江戸時代から つづく みりんの 蔵も あるよ。"
+    },
+    {
+      "id": "ninjin",
+      "name": "へきなん美人（にんじん）",
+      "months": [
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "spot": "hekinan-aoi-park",
+      "text": "碧南は にんじんの 産地。あおいパークの 産直市に 並ぶ ブランドにんじん「へきなん美人」は、11月から 3月ごろが 収穫。早い 時間に 行くと 買いやすいよ。"
+    },
+    {
+      "id": "fuji",
+      "name": "広藤園の 藤まつり",
+      "months": [
+        4
+      ],
+      "spot": "hekinan-kotoen",
+      "text": "4月、江戸時代から 親しまれて きた 藤棚に、長い 花房が 垂れさがるよ。"
+    },
+    {
+      "id": "shobu",
+      "name": "花しょうぶまつり",
+      "months": [
+        5,
+        6
+      ],
+      "spot": "hekinan-aburagafuchi-shobu",
+      "text": "市の花 花しょうぶが 5月の おわりから 6月に かけて 咲くよ。"
+    },
+    {
+      "id": "monodukuri",
+      "name": "ものづくりの まち",
+      "months": [],
+      "spot": "hekinan-ishikawa-chuzo",
+      "text": "鋳物の フライパン、えびせんべい、白だし…。碧南には 工場を 見学できる ところが いくつも あるよ。"
+    }
+  ],
+  "courses": []
+}

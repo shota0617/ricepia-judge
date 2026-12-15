@@ -69,7 +69,8 @@ def test_a_tap_inside_the_big_card_takes_the_big_card_not_a_mark_under_it():
     assert r['low'] == 'big' and r['mid'] == 'big'
     assert r['out'] == 'small'           # 大きな カードの 外（印の 当たりの 中）は 印
     assert r['noflag'] == 'small'        # しるしの 無い 四角は 前の まま（まん中が 近い ほう）
-    assert re.search(r"tb\.push\(\{ file: spotFile, big: true,", JS)
+    # 大きな カードは 印 より 先に 並べる（迷路の リッチカード：下に 描いた 大きな 印 より、見えて いる カードを 取る。2026-12-15）
+    assert re.search(r"tb\.unshift\(\{ file: spotFile, big: true,", JS)
 
 
 def test_done_card_tap_does_not_open_window_behind():

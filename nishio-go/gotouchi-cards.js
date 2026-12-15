@@ -827,6 +827,10 @@
   // 地図の 印の はば（マス）。店主 2026-12-15「リッチカードが小さすぎるので、そこを拡大するのを最優先して」（地図の上のカード）：
   // リッチカードは ふつうの 2倍（3マス）。ただし 道を おおわない よう、画面の はば・高さの 16%・104px まで（それより 小さく は しない）
   const MARK_RICH = 3, MARK_RICH_SCREEN = 0.16, MARK_RICH_PX = 104;
+  // 迷路でも リッチカードを 大きな カード（絵・名前・番号）で 見せる きょり（マス。1マス＝8m）
+  const RICH_SPOT_NEAR = 14;
+  // その 大きな カードの はば（画面の px）：文字が 読める いちばん 小さい はば・大きすぎ ない 上限（カードの もとの はば は 132px）
+  const RICH_SPOT_MIN = 110, RICH_SPOT_MAX = 220;
   function markTiles(rich, star, goal, T, w, h) {
     const base = goal ? 2.6 : star ? 1.9 : 1.5;
     if (!rich) return base;
@@ -1013,7 +1017,7 @@
     const scale = d < 1 ? 2.6 - 1.6 * d * d : 1 + 0.22 * Math.exp(-6 * (t - 0.45)) * Math.cos((t - 0.45) * 26);
     return { scale, drop: (1 - d) * (1 - d), flash: Math.max(0, 1 - t / 0.35), ring: t, ring2: Math.max(0, (t - 0.2) / 0.8), rays: t < 0.75 ? 1 - t / 0.75 : 0, alpha: 1 - t };
   }
-  window.nishioGotouchiCards = { placeKey, stayLeft, stayNext, stayBlocks, movedSince, giftIdleDue, GIFT_IDLE, GIFT_READY_CAP, spotClosed, spotXAt, albumGroups, cityTabLabel, cityThemeFirst, cityThemePublic, onePerPlace, cardTapped, TAP_SAME_MS, TAP_SAME_PX, tapPick, TAP_MIN, TAP_PAD, boxesHit, SPOT_GAP, placeBook, cityBook, cityBookLabel, riceTopBox, giftPick, GIFT_MOVE, editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, readFaceHTML, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, EKI, EKI_ALL, EKI_M, ekiOf, ekiView, ekiCrossed, ekiCertView, touchBox, markBox, markTiles, MARK_RICH, touching, TOUCH_STEP, spreadPiles, SPREAD_NEAR, SPREAD_FAR, SPREAD_START, SPREAD_W, SPREAD_H, NISHIO_START, certOf, certCrossed, certView, walkPick, walkStep, certStepsFor, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
+  window.nishioGotouchiCards = { placeKey, stayLeft, stayNext, stayBlocks, movedSince, giftIdleDue, GIFT_IDLE, GIFT_READY_CAP, spotClosed, spotXAt, albumGroups, cityTabLabel, cityThemeFirst, cityThemePublic, onePerPlace, cardTapped, TAP_SAME_MS, TAP_SAME_PX, tapPick, TAP_MIN, TAP_PAD, boxesHit, SPOT_GAP, placeBook, cityBook, cityBookLabel, riceTopBox, giftPick, GIFT_MOVE, editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, readFaceHTML, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, EKI, EKI_ALL, EKI_M, ekiOf, ekiView, ekiCrossed, ekiCertView, touchBox, markBox, markTiles, MARK_RICH, RICH_SPOT_NEAR, RICH_SPOT_MIN, RICH_SPOT_MAX, touching, TOUCH_STEP, spreadPiles, SPREAD_NEAR, SPREAD_FAR, SPREAD_START, SPREAD_W, SPREAD_H, NISHIO_START, certOf, certCrossed, certView, walkPick, walkStep, certStepsFor, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
 
   /* ===== 記録（この端末だけ） ===== */
   // 迷路では小さな地図の印・音・浮き文字だけ。大きな札で道やタップをふさがない。
@@ -1292,12 +1296,26 @@
     // 出発地点で受け取れる1枚。名所の座標やアルバムの番号は変えない。
     let departure = null, departureChecked = false;
     let spot = null, spotFile = '', spotBox = null, touchAt = null;
+    // 迷路で 大きく 見せる リッチカード：まだ 取って いない・置き場の ある・いま もらえる（うすく 出す カード で ない）もの の うち、
+    // お米から RICH_SPOT_NEAR マス 以内で いちばん 近い 1枚
+    function richNear(roll) {
+      let best = null, bd = RICH_SPOT_NEAR * RICH_SPOT_NEAR;
+      for (const c of cards || []) {
+        if (!c.tile || gotSet.has(c.file) || !premiumOf(c) || blocked(c)) continue;
+        const d = (c.tile.x + (c.dx || 0) - roll.x) ** 2 + (c.tile.y + (c.dy || 0) - roll.y) ** 2;
+        if (d < bd) { bd = d; best = c; }
+      }
+      return best;
+    }
     function drawSpot(P, T, kx, ky, r) {
       const M = M0, roll = P.roll;
       if (departure && (gotSet.has(departure.card.file) ||
           Math.hypot(roll.x - departure.x, roll.y - departure.y) > 5)) departure = null;
       const waiting = pop && pop.classList.contains('on');
-      const big = onMaze() || giftQuiet() || waiting ? null : departure ? departure.card : M && M.nearestPin && M.photoPx ? M.nearestPin(cards, roll.x, roll.y) : null;
+      // 迷路の 間は 大きな カードを 出さない（道を ふさがない）。ただし リッチカードは 別（店主 2026-12-15「小さすぎるので、絵柄と文字と
+      // カードの詳細がわかるくらいまで大きく」）：近くに まだ 取って いない リッチカードが あれば、その 1枚 だけ 大きな カードで 見せる
+      const big = giftQuiet() || waiting ? null : departure ? departure.card : !(M && M.nearestPin && M.photoPx) ? null :
+        onMaze() ? richNear(roll) : M.nearestPin(cards, roll.x, roll.y);
       const c = big && !gotSet.has(big.file) ? cards.find(x => x.file === big.file) : null;
       spotBox = null;
       // まちの 版：いま 1枚 もらった 場所の カード・取った 札が 出て いる 間（大きな カードと 札の 2枚が 同時に 出て いた）・✕ で とじた あと は 出さない
@@ -1330,7 +1348,18 @@
       const cx = (q.x - r.left) * kx, cy = (q.y - r.top) * ky;
       if (cx < -w || cx > cv.width + w || cy < -h || cy > cv.height + h) { if (!spot.hidden) spot.hidden = true; return; }   // 写真が 画面の 外（はしに 小さく 出る とき）は 出さない
       // 写真（白い ふち こみ：はば w + pad×2・下の はし cy + pad）を ちょうど おおう はば。カードは たて長 なので 上へ のびる
-      const pad = w * 0.05, wc = (w + pad * 2) / kx, k = wc / 132;
+      const pad = w * 0.05;
+      let wc = (w + pad * 2) / kx;
+      // 迷路で 見せる リッチカード：地図に 入りきらない とき は かくさず、入る 大きさ まで ちぢめる（PC の 画面で 大きすぎて 出なかった）。
+      // 文字が 読める はば（RICH_SPOT_MIN）より 小さく なる なら 出さない。大きすぎ ない よう RICH_SPOT_MAX まで
+      const fit = onMaze() && premiumOf(c);
+      if (fit) {
+        const gb = document.getElementById(ED.id ? 'sheet' : 'guide'), gbr = gb && !gb.hidden && gb.getBoundingClientRect();
+        const foot = Math.min(q.y + pad / ky, gbr && gbr.height ? gbr.top : Infinity);
+        wc = Math.min(wc, RICH_SPOT_MAX, (foot - r.top - 4) / 1.4, 2 * (q.x - r.left - 4), 2 * (r.right - q.x - 4));
+        if (!(wc >= RICH_SPOT_MIN)) { if (!spot.hidden) spot.hidden = true; return; }
+      }
+      const k = wc / 132;
       // 傾きの ボタンに 重なる 間は 大きな カードを 出さない（小さな 印は そのまま 出る・さわれば 取れる）。店主 2026-12-10：最初の 画面を シンプルに
       const tb = document.getElementById('pxTilt'), tr = tb && !tb.hidden ? tb.getBoundingClientRect() : null;
       const sx = q.x - wc / 2, sy = q.y + pad / ky - wc * 1.4;
@@ -1342,7 +1371,7 @@
       }
       if (tr && tr.width > 0 && boxesHit([sx, sy, sx + wc, sy + wc * 1.4], [tr.left, tr.top, tr.right, tr.bottom], SPOT_GAP)) { if (!spot.hidden) spot.hidden = true; return; }
       spot.hidden = false;
-      spotBox = touchBox(big.tile.x + big.dx, big.tile.y + big.dy, w / (T * kx));
+      spotBox = touchBox(big.tile.x + big.dx, big.tile.y + big.dy, fit ? wc / 1.1 / T : w / (T * kx));
       spot.style.transform = `translate(${(q.x - r.left - wc / 2).toFixed(1)}px,${(q.y - r.top + pad / ky - wc * 1.4).toFixed(1)}px) scale(${k.toFixed(3)})`;
     }
     window.nishioGotouchiCards.spot = () => (spot && !spot.hidden ? { file: spotFile, box: (b => [b.left, b.top, b.right, b.bottom])(spot.getBoundingClientRect()) } : null);
@@ -1861,7 +1890,7 @@
         drawSpot(P, T, kx, ky, r);
         drawShows(P, T, kx, ky, r);
         drawSpotBar(P, r);
-        if (spot && !spot.hidden && spotFile && !gotSet.has(spotFile)) { const sr = spot.getBoundingClientRect(); if (sr.width > 0) tb.push({ file: spotFile, big: true, box: [sr.left, sr.top, sr.right, sr.bottom] }); }
+        if (spot && !spot.hidden && spotFile && !gotSet.has(spotFile)) { const sr = spot.getBoundingClientRect(); if (sr.width > 0) tb.unshift({ file: spotFile, big: true, box: [sr.left, sr.top, sr.right, sr.bottom] }); }   // 大きな カードを 先に（下に 描いた 印 より、見えて いる カードを 取る）
         tapBoxes = tb;
         if (tapFile && ED.id) { const tc = cards.find(c => c.file === tapFile); if (tc && blocked(tc)) { tapFile = ''; stayNote(tc); } }   // まちの 版：いま 1枚 もらった 場所の カードは タップ でも 取らない
         if (tapFile) { const f = tapFile; tapFile = ''; if (!gotSet.has(f)) collect(P, f); }   // タップした カードを 取る

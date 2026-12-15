@@ -48,3 +48,16 @@ def test_draw_touch_and_tap_use_the_same_rich_width():
     assert 'touching(markBox(c.tile.x + c.dx, c.tile.y + c.dy, wt), roll.x, roll.y)' in JS
     assert 'else if (rich) tb[tb.length - 1].big = true;' in JS   # 大きく 上に 描いた リッチカード：絵の 中を 押したら それを 取る
     assert "goal ? 2.6 : star ? 1.9 : 1.5) * kx" not in JS        # 前の 決め打ち は 残って いない
+
+
+def test_maze_shows_the_nearest_rich_card_as_a_big_readable_card():
+    # 店主 2026-12-15「小さすぎるので、絵柄と文字とカードの詳細がわかるくらいまで大きく」：
+    # 迷路でも、近くの まだ 取って いない リッチカード 1枚 だけ は 大きな カード（絵・名前・番号）で 見せる
+    r = _run('[G.RICH_SPOT_NEAR, G.RICH_SPOT_MIN, G.RICH_SPOT_MAX]')
+    assert r == [14, 110, 220]
+    assert 'onMaze() ? richNear(roll) : M.nearestPin(cards, roll.x, roll.y);' in JS
+    assert "if (!c.tile || gotSet.has(c.file) || !premiumOf(c) || blocked(c)) continue;" in JS
+    # 入りきらない ときは かくさず ちぢめる。読めない はば なら 出さない
+    assert 'const fit = onMaze() && premiumOf(c);' in JS
+    assert 'if (!(wc >= RICH_SPOT_MIN)) { if (!spot.hidden) spot.hidden = true; return; }' in JS
+    assert 'fit ? wc / 1.1 / T : w / (T * kx)' in JS

@@ -1,164 +1,60 @@
-// かこみ線。取った カードの 場所を 金の 線で つなぐ。7つの 版で 共通。
-// 店主の 写真と 価格表の 絵は ファイルが 無いので 出さない。論文の 出典文も 出さない。
-(() => {
+// さんぽGO（7つの 版 ぜんぶ：西尾・岡崎・安城・碧南・蒲郡・高浜・幸田）：遊んで いる 地図の 上に ふる 雪
+// （ファイルの 名前は 前の「かこみ線」の まま。読みこむ 7つの ページは そのまま）
+// 店主 2026-12-16「囲み線はいらない」「米の価格表、クリスマス、サンタクロースなどもいらない」「農家さんも削除」「循環式精米機の削除」「店主の写真もいらない」：かこみ線（線・点数の 札・次の 名所の 丸・取った ときの 大きな 字）と、
+//   お米の 価格表・クリスマス（サンタの そり・トナカイ・「メリークリスマス！」）・田んぼを たがやす 農家さん・循環式 精米機・はじめの 店主の 写真 を 外した。取った カードを 大きく 見せる のは gotouchi-cards.js の 札（#gcGet）が する。
+// 店主 2026-12-16「米穀店、らいすぴあのお米っていう出るのは削除」：ときどき 出て いた 当店の お米の 袋（字「近藤米穀店 らいすぴあ の お米」）も 外した。
+// のこした もの（押せない・ゲームを 止めない）：
+// ・雪（店主 2026-12-15「雪も降る。季節感を出す」）：日本時間の 12〜2月は 地図に いつも 雪が しずかに ふる（40つぶ）。動きを へらす 設定の 端末では ふらせない。
+// 保存・通信・音 は しない。
+window.nsgKakomi = (() => {
   'use strict';
-  const TILE_M = 8;
-  const TEXT = {
-    inside: '📍 いま 線の 内がわ：ここの カードは ただ乗り',
-    outside: '📍 いま 線の 外：カードを 取ると 線が のびる',
-    head: '🧭 かこみ線',
-    two: 'テーマが 2つ に なると 点が つくよ',
-    three: '3か所 あつめると 内がわが できる。内がわは ただ乗り',
-    ride: 'ただ乗り！ 線は のびない',
-    start: 'かこみ線 スタート！',
-    rice: '近藤米穀店 らいすぴあ の お米',
-    owner: 'いってらっしゃい！',
-    ownerName: '近藤米穀店 らいすぴあ 五代目',
-    xmas: 'メリークリスマス！',
-    mill: '循環式 精米機',
-    millSub: 'お米が 何回も 回って 少しずつ 白く なる',
-    farm: '田んぼを たがやす 農家さん',
-    farmSub: 'おいしい お米は 土づくり から',
-  };
-  const calm = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-
-  function hull(pts) {
-    const p = pts.slice().sort((a, b) => a.x - b.x || a.y - b.y);
-    if (p.length < 3) return p;
-    const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
-    const lower = [];
-    for (const q of p) {
-      while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], q) <= 0) lower.pop();
-      lower.push(q);
-    }
-    const upper = [];
-    for (let i = p.length - 1; i >= 0; i--) {
-      const q = p[i];
-      while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], q) <= 0) upper.pop();
-      upper.push(q);
-    }
-    lower.pop(); upper.pop();
-    return lower.concat(upper);
+  const W = typeof window !== 'undefined' ? window : null;
+  const doc = typeof document !== 'undefined' ? document : null;
+  const fin = v => typeof v === 'number' && isFinite(v);
+  const SNOW_N = 40;
+  // 雪の 季節か（日本時間の 12・1・2月）
+  function snowOn(ms) { const m = new Date((fin(ms) ? ms : Date.now()) + 9 * 3600 * 1000).getUTCMonth(); return m === 11 || m === 0 || m === 1; }
+  const calm = () => { try { return !!(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } };
+  let cv = null, ctx = null, lastErr = '';
+  // いちばん 上の 透明な 1枚（ゲームの 吹き出しや カードに かくれない。押せない）。地図の カードの 層が できて から 作る
+  function mount() {
+    if (cv) return true;
+    if (!doc.getElementById('gotouchiCardsMap')) return false;
+    cv = doc.createElement('canvas');
+    cv.id = 'kakomiFx'; cv.setAttribute('aria-hidden', 'true');
+    cv.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;display:block;pointer-events:none;z-index:60';
+    doc.body.appendChild(cv);
+    ctx = cv.getContext('2d');
+    return true;
   }
-  function inside(poly, x, y) {
-    if (poly.length < 3) return false;
-    let c = false;
-    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-      const a = poly[i], b = poly[j];
-      if (((a.y > y) !== (b.y > y)) && (x < (b.x - a.x) * (y - a.y) / ((b.y - a.y) || 1e-9) + a.x)) c = !c;
+  // いつもの 雪（ゆっくり ゆれながら おちる 丸い つぶ。大・中・小）
+  function drawSnow(now) {
+    if (!snowOn() || calm()) return;
+    const w = cv.width, hgt = cv.height, dpr = Math.min(W.devicePixelRatio || 1, 3), t = now / 1000;
+    ctx.save();
+    for (let i = 0; i < SNOW_N; i++) {
+      const sz = i % 5 === 0 ? 3.4 : i % 2 ? 2.2 : 1.5, sp = 18 + (i % 7) * 5 + sz * 4;
+      const x = ((i * 97.3) % 1) * 0 + ((i * 211.7) % w) + Math.sin(t * 0.7 + i) * 14 * dpr;
+      const y = ((i * 131.9) + t * sp * dpr) % (hgt + 20 * dpr) - 10 * dpr;
+      ctx.globalAlpha = sz > 3 ? 0.85 : 0.7;
+      ctx.fillStyle = '#ffffff'; ctx.shadowColor = 'rgba(120,150,200,.6)'; ctx.shadowBlur = 2 * dpr;
+      ctx.beginPath(); ctx.arc(x, y, sz * dpr, 0, Math.PI * 2); ctx.fill();
     }
-    return c;
+    ctx.restore();
   }
-  function perimeter(poly) {
-    let m = 0;
-    for (let i = 0; i < poly.length; i++) {
-      const a = poly[i], b = poly[(i + 1) % poly.length];
-      m += Math.hypot(b.x - a.x, b.y - a.y) * TILE_M;
-    }
-    return m;
+  function frame(now) {
+    W.requestAnimationFrame(frame);
+    try {
+      if (doc.hidden || !mount()) return;
+      const dpr = Math.min(W.devicePixelRatio || 1, 3), fw = Math.round((W.innerWidth || 0) * dpr), fh = Math.round((W.innerHeight || 0) * dpr);
+      if (cv.width !== fw || cv.height !== fh) { cv.width = fw; cv.height = fh; } else ctx.clearRect(0, 0, fw, fh);
+      drawSnow(now);
+    } catch (e) { lastErr = String(e && e.stack || e).slice(0, 300); /* 描けない だけ（遊びは そのまま） */ }
   }
-  function scoreOf(meters, themes) {
-    if (!(themes >= 2) || !(meters > 0)) return 0;
-    return Math.round((meters / 2) * Math.log2(themes));
+  function start() {
+    if (!W || !doc || !doc.createElement || typeof W.requestAnimationFrame !== 'function') return;
+    W.requestAnimationFrame(frame);
   }
-
-  function boot() {
-    const base = document.getElementById('pxCanvas');
-    if (!base || document.getElementById('gcKakomi')) return;
-    const cv = document.createElement('canvas');
-    cv.id = 'gcKakomi';
-    cv.setAttribute('aria-hidden', 'true');
-    cv.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none';
-    base.after(cv);
-    const note = document.createElement('div');
-    note.id = 'gcKakomiNote';
-    note.setAttribute('role', 'status');
-    note.style.cssText = 'position:absolute;left:8px;bottom:8px;max-width:min(280px,70vw);pointer-events:none;background:#f7f1df;color:#243024;border:2px solid #c4a15a;border-radius:12px;padding:6px 8px;font:12px/1.4 sans-serif;z-index:5';
-    const view = document.getElementById('pxView') || base.parentElement;
-    if (view) view.appendChild(note);
-    const fx = document.createElement('div');
-    fx.id = 'gcKakomiFx';
-    fx.style.cssText = 'position:absolute;left:50%;top:72px;transform:translateX(-50%);pointer-events:none;text-align:center;color:#2f5e32;font-weight:700;text-shadow:0 1px 0 #f7f1df;z-index:6';
-    if (view) view.appendChild(fx);
-    const ctx = cv.getContext('2d');
-    let prevN = -1;
-    let prevScore = 0;
-    let snow = [];
-    const city = (window.NSG_EDITION && window.NSG_EDITION.id) || 'nishio';
-
-    function points() {
-      const G = window.nishioGotouchiCards;
-      const P = window.nishioPixel;
-      if (!G || !G.cityCards || !P || !P.toTile) return [];
-      const got = new Set(G.cityCards.got());
-      const out = [];
-      const themes = new Set();
-      for (const c of G.cityCards.list()) {
-        if (!c || !got.has(c.file)) continue;
-        let t = c.tile;
-        if ((!t || typeof t.x !== 'number') && typeof c.lat === 'number' && typeof c.lng === 'number') t = P.toTile(c.lat, c.lng);
-        if (!t || typeof t.x !== 'number') continue;
-        out.push({ x: t.x + (c.dx || 0), y: t.y + (c.dy || 0) });
-        if (c.theme) themes.add(c.theme);
-      }
-      return { pts: out, themes: themes.size };
-    }
-
-    function draw() {
-      const P = window.nishioPixel;
-      if (!P || !P.tileToClient || !P.roll || document.hidden) return;
-      const r = base.getBoundingClientRect();
-      if (!r.width) return;
-      if (cv.width !== base.width || cv.height !== base.height) { cv.width = base.width; cv.height = base.height; }
-      ctx.clearRect(0, 0, cv.width, cv.height);
-      const pack = points();
-      const poly = hull(pack.pts || []);
-      const meters = poly.length >= 2 ? perimeter(poly.length >= 3 ? poly : poly.concat(poly[0] ? [] : [])) : 0;
-      const sc = scoreOf(poly.length >= 3 ? perimeter(poly) : 0, pack.themes || 0);
-      const a = P.tileToClient(0, 0), b = P.tileToClient(1, 0);
-      const T = Math.abs(b.x - a.x);
-      if (T > 2 && poly.length) {
-        ctx.beginPath();
-        poly.forEach((q, i) => {
-          const p = P.tileToClient(q.x, q.y);
-          const x = (p.x - r.left) * (cv.width / r.width);
-          const y = (p.y - r.top) * (cv.height / r.height);
-          if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
-        });
-        if (poly.length >= 3) ctx.closePath();
-        ctx.strokeStyle = '#c4a15a';
-        ctx.lineWidth = 3;
-        ctx.stroke();
-      }
-      const roll = P.roll;
-      const inn = roll && poly.length >= 3 && inside(poly, roll.x, roll.y);
-      const n = (pack.pts || []).length;
-      let line = TEXT.head + ' ';
-      if (n < 3) line += TEXT.start;
-      else if ((pack.themes || 0) < 2) line += TEXT.two;
-      else line += 'まわり ' + Math.round(poly.length >= 3 ? perimeter(poly) : 0) + 'm ÷ 2 × log2(テーマ ' + pack.themes + 'つ) ' + sc + '点';
-      line += inn ? ' ' + TEXT.ride : (n >= 3 ? ' ' + TEXT.outside : '');
-      if (n >= 3 && !inn) line += ' ' + TEXT.inside.replace('📍 ', '');
-      note.textContent = line;
-      if (n > prevN && prevN >= 0) {
-        const bits = [TEXT.rice, TEXT.mill + ' ' + TEXT.millSub, TEXT.farm + ' ' + TEXT.farmSub];
-        const month = new Date().getMonth() + 1;
-        const day = new Date().getDate();
-        if (month === 12 && day >= 1 && day <= 25) bits.push(TEXT.xmas);
-        if (city === 'nishio' && prevN === 0) bits.unshift(TEXT.owner + ' ' + TEXT.ownerName);
-        fx.textContent = sc > prevScore ? bits[n % bits.length] + ' 線が のびた +' + (sc - prevScore) + '点' : (inn ? TEXT.ride : bits[n % bits.length]);
-      }
-      prevN = n;
-      prevScore = sc;
-      if (!calm() && (new Date().getMonth() === 11 || new Date().getMonth() <= 1)) {
-        if (snow.length < 24) snow.push({ x: Math.random() * cv.width, y: -4, s: 2 + Math.random() * 2 });
-        ctx.fillStyle = '#f7f1df';
-        snow.forEach(p => { p.y += p.s; ctx.fillRect(p.x, p.y, 3, 3); if (p.y > cv.height) p.y = -4; });
-      }
-    }
-    (function loop() { requestAnimationFrame(loop); try { draw(); } catch (e) { /* 線が 出せなくても 歩きは そのまま */ } })();
-  }
-  if (document.readyState === 'complete') boot();
-  else window.addEventListener('load', boot);
-  window.nsgKakomi = { hull, inside, scoreOf, TEXT };
+  start();
+  return { SNOW_N, snowOn, state: () => ({ err: lastErr }) };
 })();

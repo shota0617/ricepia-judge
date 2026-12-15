@@ -305,7 +305,8 @@
   help.innerHTML=`
     <form method="dialog">
       <h2 id="pathHelpTitle">どこへ行く？</h2>
-      <p>道をタップすると、そこまで進むよ。<br>道の形を通ると、自然にそろうよ。</p>
+      <p>道をタップ・クリックして旗へ。<br>矢印キーの長押しでも動けるよ。</p>
+      <p class="path-cards">出発カードは押した写真と違うことも。<br>写真に近づくか、押して集めよう。<br>「獲得」が合図。<b>${city==='nishio'?'下のアルバム':'右上の🃏'}</b>で番号を確認！</p>
       <button value="maze"><b>旗までの道</b><span>水色の線をたどろう</span></button>
       <button value="puzzle"><b>パズルのヒント</b><span></span></button>
       <p class="path-count"></p>

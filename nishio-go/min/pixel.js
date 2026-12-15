@@ -5594,19 +5594,33 @@ const camLead = { x: 0, y: 0 };
 
 
 
-const walkGlide = { x: 0, y: 0, at: -1e9 };
-const WALK_GLIDE_MAX = 2.5, WALK_GLIDE_FRESH = 400, WALK_GLIDE_SLACK = 0.92;
+const walkGlide = { x: 0, y: 0, at: -1e9, v: 0, ivl: 0, t: 0, gap: 0.18 };
+
+
+
+const WALK_GLIDE_MAX = 2.5, WALK_GLIDE_FRESH = 400, WALK_GLIDE_AIM = 0.15, WALK_GLIDE_K = 0.6, WALK_GLIDE_START = 1.15;
 const rpV = { x: 0, y: 0, on: false, kx: 0, ky: 0 };
 function rpVOn() { if (rpV.on || rp.x === null || !(rpV.x || rpV.y)) return; rpV.on = true; rpV.kx = rp.x; rpV.ky = rp.y; rp.x += rpV.x; rp.y += rpV.y; }
 function rpVOff() { if (!rpV.on) return; rpV.on = false; rp.x = rpV.kx; rp.y = rpV.ky; }
 function walkGlideGap() { return (G.autoInterval ? Math.min(TAP_STEP_MS, G.autoInterval()) : TAP_STEP_MS) / 1000; }
 function walkGlideJump(jx, jy, now) {
-  if (now - walkGlide.at < WALK_GLIDE_FRESH && Math.hypot(jx, jy) < WALK_GLIDE_MAX) { walkGlide.x -= jx; walkGlide.y -= jy; }
-  else walkGlide.x = walkGlide.y = 0;
+  const g = walkGlide;
+  if (now - g.at < WALK_GLIDE_FRESH && Math.hypot(jx, jy) < WALK_GLIDE_MAX) {
+    const e = Math.hypot(g.x, g.y);
+    if (g.v > 0 && g.t > 1e-6) {
+      g.ivl += (Math.min(g.t, g.gap * 2) - g.ivl) * 0.3;
+      g.v = Math.min(1.5, Math.max(0.8, 1 + WALK_GLIDE_K * (e - WALK_GLIDE_AIM))) / g.ivl;
+    } else if (!(g.v > 0)) g.v = -1;
+    g.t = 0; g.x -= jx; g.y -= jy;
+  } else { g.x = g.y = 0; g.v = 0; g.t = 0; }
 }
 function walkGlideStep(dt, gap) {
   const g = walkGlide, d = Math.hypot(g.x, g.y);
-  if (d > 0) { const k = Math.max(0, 1 - Math.max(WALK_GLIDE_SLACK, d) * dt / gap / d); g.x *= k; g.y *= k; }
+  g.gap = gap; g.t += dt;
+  if (g.v < 0) { g.ivl = gap; g.v = 1 / (gap * WALK_GLIDE_START); }
+  if (!(d > 0)) { if (g.t > gap * 2) g.v = 0; return; }
+  const v = Math.max(g.v || 1 / gap, (d - 0.9) * 3 / gap);
+  const k = Math.max(0, 1 - v * dt / d); g.x *= k; g.y *= k;
 }
 
 const demoLead = { x: 0, y: 0, tx: 0, ty: 0 };

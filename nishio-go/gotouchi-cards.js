@@ -943,6 +943,15 @@
     if (!(toastH > 0) || !(toastTop >= 0) || toastTop > vh * 0.4) return mapTop + 4;
     return Math.max(mapTop + 4, toastTop + 20 + Math.max(toastH, 40) + 6);
   }
+  // 店主 2026-12-16「カードが大きく表示され」：取った カードは 地図の まん中に 大きく 出す（お米の そばの 小さな 札 だった）。
+  // はば：BIG_W まで・画面の はばに 入る（3枚 ならべる ときは 重ねた 分も）・地図の 高さに 入る。上下・左右 とも まん中。お米に かぶっても よい（押せない・2秒・押すと とじる）
+  const BIG_W = 240;
+  function getBigPlace(vw, top, bottom, n) {
+    const ratio = 1 + 0.42 * (Math.max(1, Math.min(3, n)) - 1);
+    const w = Math.max(1, Math.floor(Math.min(BIG_W, (vw - 24) / ratio, (bottom - top - POP_RIB) * 5 / 7)));
+    const h = Math.round(w * 7 / 5) + POP_RIB, fanW = Math.round(w * ratio);
+    return { w, h, fanW, side: 'center', left: Math.round((vw - fanW) / 2), top: Math.round(top + Math.max(0, (bottom - top - h) / 2)) };
+  }
   function getPopPlace(vw, top, bottom, rice, n, gap) {
     const POP_GAP = Math.max(POP_GAP0, gap || 0);   // お米の まん中から カードの ふち まで（大きな 画面では お米も 大きい）
     const ratio = 1 + 0.42 * (Math.max(1, Math.min(3, n)) - 1), cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -1017,7 +1026,7 @@
     const scale = d < 1 ? 2.6 - 1.6 * d * d : 1 + 0.22 * Math.exp(-6 * (t - 0.45)) * Math.cos((t - 0.45) * 26);
     return { scale, drop: (1 - d) * (1 - d), flash: Math.max(0, 1 - t / 0.35), ring: t, ring2: Math.max(0, (t - 0.2) / 0.8), rays: t < 0.75 ? 1 - t / 0.75 : 0, alpha: 1 - t };
   }
-  window.nishioGotouchiCards = { placeKey, stayLeft, stayNext, stayBlocks, movedSince, giftIdleDue, GIFT_IDLE, GIFT_READY_CAP, spotClosed, spotXAt, albumGroups, cityTabLabel, cityThemeFirst, cityThemePublic, onePerPlace, cardTapped, TAP_SAME_MS, TAP_SAME_PX, tapPick, TAP_MIN, TAP_PAD, boxesHit, SPOT_GAP, placeBook, cityBook, cityBookLabel, riceTopBox, giftPick, GIFT_MOVE, editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, readFaceHTML, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, EKI, EKI_ALL, EKI_M, ekiOf, ekiView, ekiCrossed, ekiCertView, touchBox, markBox, markTiles, MARK_RICH, RICH_SPOT_NEAR, RICH_SPOT_MIN, RICH_SPOT_MAX, touching, TOUCH_STEP, spreadPiles, SPREAD_NEAR, SPREAD_FAR, SPREAD_START, SPREAD_W, SPREAD_H, NISHIO_START, certOf, certCrossed, certView, walkPick, walkStep, certStepsFor, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
+  window.nishioGotouchiCards = { placeKey, stayLeft, stayNext, stayBlocks, movedSince, giftIdleDue, GIFT_IDLE, GIFT_READY_CAP, spotClosed, spotXAt, albumGroups, cityTabLabel, cityThemeFirst, cityThemePublic, onePerPlace, cardTapped, TAP_SAME_MS, TAP_SAME_PX, tapPick, TAP_MIN, TAP_PAD, boxesHit, SPOT_GAP, placeBook, cityBook, cityBookLabel, riceTopBox, giftPick, GIFT_MOVE, editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, getBigPlace, BIG_W, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, readFaceHTML, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, EKI, EKI_ALL, EKI_M, ekiOf, ekiView, ekiCrossed, ekiCertView, touchBox, markBox, markTiles, MARK_RICH, RICH_SPOT_NEAR, RICH_SPOT_MIN, RICH_SPOT_MAX, touching, TOUCH_STEP, spreadPiles, SPREAD_NEAR, SPREAD_FAR, SPREAD_START, SPREAD_W, SPREAD_H, NISHIO_START, certOf, certCrossed, certView, walkPick, walkStep, certStepsFor, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
 
   /* ===== 記録（この端末だけ） ===== */
   // 迷路では小さな地図の印・音・浮き文字だけ。大きな札で道やタップをふさがない。
@@ -1505,40 +1514,15 @@
     function positionPop(P, n) {
       const mr = cv.getBoundingClientRect();
       const vw = mr.width || window.innerWidth, vh = window.innerHeight;
-      const rb = P.riceBox, k = cv.width / (mr.width || 1);
-      const rice = rb ? { x: mr.left + (rb[0] + rb[2]) / 2 / k, y: mr.top + (rb[1] + rb[3]) / 2 / k } : P.tileToClient(P.roll.x - 0.5, P.roll.y - 0.5);
       const ge = document.getElementById(ED.id ? 'sheet' : 'guide'), gr = ge && !ge.hidden ? ge.getBoundingClientRect() : null;   // 下の 案内（出て いる とき は その 上 まで）
       const te = document.getElementById('toast'), tb = te ? te.getBoundingClientRect() : null;
       const topEdge = popTopFor(mr.top, tb ? tb.top : -1, tb ? tb.height : 0, vh);
       const bottomEdge = Math.min(mr.bottom - 64, gr && gr.height ? gr.top - 20 : Infinity);
-      const gap = rb ? Math.max(rb[2] - rb[0], rb[3] - rb[1]) / 2 / k + 14 : 0;
-      let place = getPopPlace(vw, topEdge, bottomEdge, rice, n, gap);
-      // 次に押すピース・穴・宝箱を覆う場合、空いている反対側にカードを出す。
-      const puzzle = window.nsgMazePuzzle?.state();
-      if (puzzle?.target && !puzzle.hidden && puzzle.assist !== 'maze' && P.maze?.on()) {
-        const [cx, cy] = puzzle.target, K = P.maze.K;
-        const point = P.maze.near((cx+.5)*K, (cy+.5)*K);
-        if (point) {
-          const q = P.tileToClient(point.x-.5, point.y-.5);
-          const covers = b => q.x >= b.left-26 && q.x <= b.left+b.fanW+26 && q.y >= b.top-26 && q.y <= b.top+b.h+26;
-          if (covers(place)) {
-            const other = q.y > rice.y
-              ? getPopPlace(vw, topEdge, rice.y, rice, n, gap)
-              : getPopPlace(vw, rice.y, bottomEdge, rice, n, gap);
-            if (other.w >= 50 && !covers(other)) place = other;
-          }
-        }
-      }
-      // 横向きは通知の下に残る高さが数pxになる。中央の米つぶと左右の操作を避け、横の空きに置く。
-      const compact = vw > vh && place.w < 86;
-      if (compact) {
-        const top = mr.top + 6, bottom = Math.min(mr.bottom, gr && gr.height ? gr.top : Infinity) - 10;
-        const width = Math.max(1, Math.floor(Math.min(100, (bottom - top - POP_RIB) / 1.4)));
-        const fanW = Math.round(width * (1 + 0.42 * (n - 1)));
-        const h = Math.round(width * 1.4) + POP_RIB;
-        const center = Math.min(vw - 122, Math.max(rice.x + 120, vw * 0.75));
-        place = { w: width, fanW, h, left: center - fanW / 2, top: top + Math.max(0, (bottom - top - h) / 2) };
-      }
+      let place = getBigPlace(vw, topEdge, bottomEdge, n);
+      // 横向きで 上の 知らせの 下に のこる 高さが 少ない ときは、知らせに かさねて でも 地図の 高さ いっぱいで 出す（小さく しない）
+      if (place.w < 90) place = getBigPlace(vw, mr.top + 6, Math.min(mr.bottom, gr && gr.height ? gr.top : Infinity) - 10, n);
+      place.left += mr.left;   // 地図が 画面の 左はし から 始まらない（PC の はば）ときも 地図の まん中
+      const compact = place.w < 86;
       const tab = document.querySelector('.tabs [data-tab="album"]') || document.querySelector('[data-tab="settings"]') || document.getElementById('cardsOpen'), tr = tab && tab.getBoundingClientRect();
       const to = tr && tr.width ? [tr.left + tr.width / 2 - (place.left + place.fanW / 2), tr.top + tr.height / 2 - (place.top + place.h / 2)] : [0, vh * 0.3];
       pop.classList.toggle('compact', compact);
@@ -1565,7 +1549,7 @@
       try {
         getSound(list0.length);
         try { if (!calm && !muted() && navigator.vibrate) navigator.vibrate(30); } catch (e) { /* ふるえなくて よい */ }
-        if (onMaze()) return;
+        // めいろでも 大きく 出す（店主 2026-12-16「カードが大きく表示され」。前は めいろ では 出さず、小さな 字の 知らせ だけ だった）。押せない・2秒・押すと とじる
         // つづけて 取った とき（前の カードが まだ 出て いる 間）は、前の カードも のこして ならべる（新しい のが 上。3枚 まで）
         const nowT = performance.now(), fresh = new Set(list0.map(c => c.file));
         const list = [...list0, ...(nowT - popAt < SHOW_MS ? popList.filter(c => !fresh.has(c.file)) : [])].slice(0, SHOW_MAX);
@@ -1576,7 +1560,7 @@
         pop.className = calm ? 'calm' : '';
         const tab = positionPop(P, n);
         // 近い 1枚（list[0]）を まん中の いちばん 上に。字は cardFrontHTML（ぜんぶ esc）
-        pop.innerHTML = '<div class="gg-flash"></div><div class="gg-ray"></div><div class="gg-burst">' + POP_BITS.map((b, i) => `<i style="--a:${b[0]}deg;--d:${b[1]};--c:${b[2]};animation-delay:${(i % 4) * 0.03}s"></i>`).join('') + '</div><div class="gg-fan">' + list.map((c, i) => `<div class="gg-c gg-${n}-${i}${fresh.has(c.file) ? '' : ' gg-old'}">${cardFrontHTML(c)}</div>`).reverse().join('') + '</div><div class="gg-rib">★ カード GET！' + (n > 1 ? ' ×' + n : '') + ' ★</div>';
+        pop.innerHTML = '<div class="gg-dim"></div><div class="gg-flash"></div><div class="gg-ray"></div><div class="gg-burst">' + POP_BITS.map((b, i) => `<i style="--a:${b[0]}deg;--d:${b[1]};--c:${b[2]};animation-delay:${(i % 4) * 0.03}s"></i>`).join('') + '</div><div class="gg-fan">' + list.map((c, i) => `<div class="gg-c gg-${n}-${i}${fresh.has(c.file) ? '' : ' gg-old'}">${cardFrontHTML(c)}</div>`).reverse().join('') + '</div><div class="gg-rib">★ カード GET！' + (n > 1 ? ' ×' + n : '') + ' ★</div>';
         void pop.offsetWidth; pop.classList.add('on');
         popTimer = setTimeout(() => { pop.classList.remove('on'); pop.innerHTML = ''; }, SHOW_MS + POP_OUT);
         clearTimeout(landTimer); landN = (nowT - landAt < SHOW_MS + POP_OUT ? landN : 0) + list0.length; landAt = nowT;
@@ -1734,9 +1718,9 @@
     let spotTap = null, popTap = null;
     if (ED.id) document.addEventListener('click', e => {
       const st = spotTap, pt = popTap; spotTap = null; popTap = null;
-      if (onMaze()) return;
       if (e.target !== base || (window.nishioPixel && window.nishioPixel.worldMode)) return;   // せかいちずの 間は 止めない
-      if (cardTapped(pt, e.clientX, e.clientY, performance.now())) { e.stopPropagation(); if (pop && pop.classList.contains('on')) popShut(); }
+      if (cardTapped(pt, e.clientX, e.clientY, performance.now())) { e.stopPropagation(); if (pop && pop.classList.contains('on')) popShut(); }   // めいろでも：大きな カードを 押したら とじる だけ（お米は 歩かない）
+      else if (onMaze()) return;
       else if (cardTapped(st, e.clientX, e.clientY, performance.now())) e.stopPropagation();
     }, true);
     document.addEventListener('pointercancel', () => { spotTap = null; popTap = null; tapAt = null; }, { capture: true, passive: true });
@@ -1767,10 +1751,10 @@
       if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;   // 地図の 外
       if (t && t.closest && t.closest('button,a,select,input,label,header,nav,[role="dialog"]')) return;   // ボタン・帯・札は 数えない
       if (!tapAllowed(t === base, !!(window.nishioPixel && window.nishioPixel.worldMode), doneRect(), e.clientX, e.clientY)) return;   // 地図 そのもの を 押した とき だけ
+      if (popHit(e.clientX, e.clientY)) { popTap = { x: e.clientX, y: e.clientY, t: performance.now() }; return; }   // 大きな カードは めいろの ピースより 上（先に 見る）
       // カードより前に描いたピースや穴を押したとき、裏のカードの「1回に1枚」を出さない。
       if (gotSet.size && onMaze() && r.width && r.height &&
-          window.nsgMazePuzzle?.hit?.((e.clientX-r.left)*base.width/r.width, (e.clientY-r.top)*base.height/r.height, e.clientX, e.clientY)) return;
-      if (popHit(e.clientX, e.clientY)) { popTap = { x: e.clientX, y: e.clientY, t: performance.now() }; return; }   // まちの 版：もう 出て いる 札の 上の タップ では 取らない（札を とじる だけ）
+          window.nsgMazePuzzle?.hit?.((e.clientX-r.left)*base.width/r.width, (e.clientY-r.top)*base.height/r.height, e.clientX, e.clientY)) return;   // まちの 版：もう 出て いる 札の 上の タップ では 取らない（札を とじる だけ）
       // まちの 版：取れる 印を 先に。重なった うすい 印（いま 1枚 もらった 場所）は、取れる 印が 無い とき だけ（わけを 知らせる）
       const f = tapPick(tapBoxes.filter(m => !m.dim), e.clientX, e.clientY) || tapPick(tapBoxes, e.clientX, e.clientY);
       if (f && !gotSet.has(f)) { tapFile = f; tapAt = { x: e.clientX, y: e.clientY, t: performance.now() }; }
@@ -1797,8 +1781,7 @@
       try {
         const P = window.nishioPixel;
         if (!P || !P.tileToClient || !P.toTile || document.hidden) { walk = null; return; }
-        if (onMaze()) {
-          if (pop && pop.classList.contains('on')) popShut();
+        if (onMaze()) {   // 取った カードの 大きな 札は めいろでも 出す（店主 2026-12-16）。きょうの おさんぽ おわり の 札は これまでどおり 出さない
           if (doneEl && !doneEl.hidden) doneHide();
         }
         const r = base.getBoundingClientRect();
@@ -2068,6 +2051,8 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
 #gcGet .gg-c::after{content:"";position:absolute;inset:0;border-radius:8px;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.85) 50%,transparent 65%);background-size:300% 100%;background-position:120% 0;pointer-events:none;opacity:0}
 #gcGet.on .gg-c::after{animation:ggShine .7s .45s ease-out both}
 #gcGet.on .gg-c.gg-old::after{animation:none}
+#gcGet .gg-dim{position:fixed;inset:0;background:rgba(8,20,44,.42);opacity:0;pointer-events:none}
+#gcGet.on .gg-dim{animation:ggFade calc(var(--ms) + 420ms) linear both}
 #gcGet .gg-flash{position:fixed;inset:0;background:radial-gradient(circle at 50% 45%,rgba(255,244,190,.55),rgba(255,220,90,.18) 55%,transparent 80%);opacity:0;pointer-events:none}
 #gcGet.on .gg-flash{animation:ggFlash .45s ease-out both}
 #gcGet .gg-burst{position:absolute;left:50%;top:55%;width:0;height:0}

@@ -5594,19 +5594,33 @@ const camLead = { x: 0, y: 0 };   // 転がしているときに 少し先を見
 // 入るのは step の あとの 小さな とび だけ（下の rollStep の「そこから」で walkGlideJump）。転がし（傾き・長押し・矢印キー）と ひとっとび（名所の「ここへ」など）は すべらせない。
 // 1歩の 間隔は 歩きと 同じ 数（速さの ごほうびで 160・135ms に なる）。おくれが 1マスを こえたら その ぶん 速く 追いつく（おそい 端末で 2歩 たまった とき）
 // 当たり（カード・米つぶ・かべ）は 行き先で 数える ので、絵より 1歩ぶん（0.18秒 まで）早い。お米の まわりの 飾り（たいまつ・ばねの わ など）は、描く 間 だけ rp を 絵の 位置に して 置く（rpVOn・rpVOff）
-const walkGlide = { x: 0, y: 0, at: -1e9 };
-const WALK_GLIDE_MAX = 2.5, WALK_GLIDE_FRESH = 400, WALK_GLIDE_SLACK = 0.92;   // SLACK：歩きより わずかに おそく すべる（次の 1歩の 前に 着いて 1こま 止まる のを なくす。おくれは 1マス ほどで つりあう）
+const walkGlide = { x: 0, y: 0, at: -1e9, v: 0, ivl: 0, t: 0, gap: 0.18 };
+// 店主 2026-12-16「米粒が滑らかに転がるように」：前は すべる 速さを「いまの おくれ」で 決めて いた ので、1歩 ふむ たびに おくれが 1マス ふえて その こまから 1.5倍 速く なり、
+//   すぐ おそく なる、を 1マスごとに くり返して いた（ふわっ・ふわっ と 波うつ）。いまは 本当に ふんで いる 間隔（ivl：こまの 区切りで 決めた 時刻より 少し おそい）を はかり、
+//   1歩の 間は 同じ 速さ（v：マス/秒 ＝ 1 ÷ 間隔）で すべる。ふむ ときに だけ「ふむ 直前の おくれ」が WALK_GLIDE_AIM に なる よう 少し 直す。t：前の 1歩から の 秒
+const WALK_GLIDE_MAX = 2.5, WALK_GLIDE_FRESH = 400, WALK_GLIDE_AIM = 0.15, WALK_GLIDE_K = 0.6, WALK_GLIDE_START = 1.15;   // AIM：のこす おくれ（マス。0 だと 次の 1歩の 前に 着いて 1こま 止まる）・START：歩きだしの 1歩は 間隔の 1.15倍 かけて すべる（こまの 区切りで ふむ のは 決めた 時刻より 少し おそい）
 const rpV = { x: 0, y: 0, on: false, kx: 0, ky: 0 };   // めいろの 絵を 描く 間 だけ rp を 絵の 位置に する（x・y：ずらす 量・kx・ky：もとの rp）。描き おわったら もどす（下の rpVOn・rpVOff）
 function rpVOn() { if (rpV.on || rp.x === null || !(rpV.x || rpV.y)) return; rpV.on = true; rpV.kx = rp.x; rpV.ky = rp.y; rp.x += rpV.x; rp.y += rpV.y; }
 function rpVOff() { if (!rpV.on) return; rpV.on = false; rp.x = rpV.kx; rp.y = rpV.ky; }
 function walkGlideGap() { return (G.autoInterval ? Math.min(TAP_STEP_MS, G.autoInterval()) : TAP_STEP_MS) / 1000; }
 function walkGlideJump(jx, jy, now) {   // rp が jx・jy とんだ：step の すぐ あとの 小さな とび なら、絵は 前の 所から すべる
-  if (now - walkGlide.at < WALK_GLIDE_FRESH && Math.hypot(jx, jy) < WALK_GLIDE_MAX) { walkGlide.x -= jx; walkGlide.y -= jy; }
-  else walkGlide.x = walkGlide.y = 0;
+  const g = walkGlide;
+  if (now - g.at < WALK_GLIDE_FRESH && Math.hypot(jx, jy) < WALK_GLIDE_MAX) {
+    const e = Math.hypot(g.x, g.y);   // ふむ 直前の おくれ
+    if (g.v > 0 && g.t > 1e-6) {   // 歩いて いる さいちゅう：間隔を はかって ならす
+      g.ivl += (Math.min(g.t, g.gap * 2) - g.ivl) * 0.3;
+      g.v = Math.min(1.5, Math.max(0.8, 1 + WALK_GLIDE_K * (e - WALK_GLIDE_AIM))) / g.ivl;
+    } else if (!(g.v > 0)) g.v = -1;   // 歩きだし（速さは つぎの walkGlideStep で その ときの 間隔から 決める）
+    g.t = 0; g.x -= jx; g.y -= jy;
+  } else { g.x = g.y = 0; g.v = 0; g.t = 0; }
 }
 function walkGlideStep(dt, gap) {
   const g = walkGlide, d = Math.hypot(g.x, g.y);
-  if (d > 0) { const k = Math.max(0, 1 - Math.max(WALK_GLIDE_SLACK, d) * dt / gap / d); g.x *= k; g.y *= k; }
+  g.gap = gap; g.t += dt;
+  if (g.v < 0) { g.ivl = gap; g.v = 1 / (gap * WALK_GLIDE_START); }
+  if (!(d > 0)) { if (g.t > gap * 2) g.v = 0; return; }   // 着いて 2歩ぶん 次が 来なければ 歩きは おわり（つぎは 歩きだしから）
+  const v = Math.max(g.v || 1 / gap, (d - 0.9) * 3 / gap);   // おそい 端末で 2歩 たまった（おくれ 1.4マス こえ）ときは その ぶん 速く 追いつく
+  const k = Math.max(0, 1 - v * dt / d); g.x *= k; g.y *= k;
 }
 
 const demoLead = { x: 0, y: 0, tx: 0, ty: 0 };   // サイクル207：止まって いて 手本の 置き場が ない ときに、道すじの 先を 見る 分（マス。tapDemoTick の demoLeadAim が tx・ty を 決める）

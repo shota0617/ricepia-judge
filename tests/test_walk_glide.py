@@ -129,3 +129,16 @@ console.log(JSON.stringify(out));
     r = json.loads(out.stdout)
     assert abs(r[0][0] - 9.4) < 1e-9 and abs(r[0][1] - 20.6) < 1e-9, r
     assert r[1] == [10.1, 20.3] and r[2] is False and r[3] is None, r
+
+
+@pytest.mark.parametrize("which", ["src", "min"])
+@pytest.mark.parametrize("gap", [180, 160, 135])
+def test_no_pulse_on_each_step(which, gap):
+    """店主 2026-12-16「米粒が滑らかに転がるように」：1歩 ふむ たびに 速く なって すぐ おそく なる 波うちが ない こと。
+    直す 前は 1マスごとに こまの 進みが 0.085 → 0.13 マス（1.5倍）に はね上がって いた。"""
+    xs = run(which, "let STEPS = 12;" + WALK, gap)
+    d = [b - a for a, b in zip(xs, xs[1:])]
+    per = 1000 / gap / 60
+    walk = d[int(2 * gap / 1000 * 60):int(11 * gap / 1000 * 60)]   # 2歩め から 11歩め まで（歩いて いる さいちゅう）
+    assert max(walk) / min(walk) < 1.15, (min(walk), max(walk), per)   # 速さの ゆれは 15% まで
+    assert all(abs(v - per) < per * 0.15 for v in walk), (min(walk), max(walk), per)

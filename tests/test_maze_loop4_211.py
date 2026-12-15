@@ -58,7 +58,8 @@ def src():
     parts = [line("const PX_KEY = "), line("const PUMP_PAR = "), line("let pumpLive = ", ""), line("const BAKED_PAR = ", ""), line("const BAKED_KEEP = ", ""),
              line("const bakedPre = ", ""), line("let bakedLive = ", ""), "const unrle = " + PIX[PIX.index("const unrle = ") + len("const unrle = "):PIX.index("\n};\n", PIX.index("const unrle = ")) + 3],
              fn("bakedNext", ""), fn("bakedFetch", ""), fn("bakedAhead", ""), fn("bakedChunk"), fn("loadChunk"), fn("pump"), fn("pumpWorker", ""), fn("ensureChunk")]
-    return STUB + "\n;\n".join(parts)
+    # loadChunk は区画の取得成功を描画側に通知する。本体と同じ更新番号から始める。
+    return STUB + line("let groundRevision = ") + "\n;\n".join(parts)
 
 
 class BakedPrefetch211(unittest.TestCase):
@@ -70,10 +71,11 @@ class BakedPrefetch211(unittest.TestCase):
   const early = top;
   while (waits.length) { waits.shift()(); for (let k = 0; k < 5; k++) await tick(); }
   const ok = [...chunks.values()].filter(c => c.state === 'ok').length;
-  console.log(JSON.stringify({ early, top, files: got.length, uniq: new Set(got).size, ok, overpassCalls }));
+  console.log(JSON.stringify({ early, top, files: got.length, uniq: new Set(got).size, ok, overpassCalls, groundRevision }));
 })();""")
         self.assertGreater(o["early"], 3, "区画の ファイルを 3つずつ しか 取りに いって いない: %r" % o)
         self.assertLessEqual(o["top"], 8)
+        self.assertEqual(o["groundRevision"], 12, "読み込んだ12区画を各1回描画側に通知する")
         self.assertEqual((o["files"], o["uniq"], o["ok"], o["overpassCalls"]), (12, 12, 12, 0))
 
     def test_workers_still_three(self):
@@ -95,12 +97,14 @@ fail404.add('nishio-go/chunks/10_12.json');
 (async () => {
   ensureChunk(10, 12); await tick();
   while (waits.length) { waits.shift()(); for (let k = 0; k < 5; k++) await tick(); }
-  const st1 = chunks.get('10_12').state, n1 = got.length;
+  const st1 = chunks.get('10_12').state, n1 = got.length, revisionBeforeRetry = groundRevision;
   fail404.clear(); chunks.get('10_12').t = 0;
   ensureChunk(10, 12); await tick();
   while (waits.length) { waits.shift()(); for (let k = 0; k < 5; k++) await tick(); }
-  console.log(JSON.stringify({ st1, n1, overpassCalls, n2: got.length, st2: chunks.get('10_12').state }));
+  console.log(JSON.stringify({ st1, n1, overpassCalls, n2: got.length, st2: chunks.get('10_12').state, revisionBeforeRetry, groundRevision }));
 })();""")
+        self.assertEqual(o.pop("revisionBeforeRetry"), 0, "失敗した区画は描画を更新しない")
+        self.assertEqual(o.pop("groundRevision"), 1, "再取得成功で初めて描画を更新する")
         self.assertEqual(o, {"st1": "fail", "n1": 1, "overpassCalls": 1, "n2": 2, "st2": "ok"})
 
 

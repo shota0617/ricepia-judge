@@ -5575,6 +5575,7 @@ function walkGlideJump(jx, jy, now) {   // rp が jx・jy とんだ：step の �
   else walkGlide.x = walkGlide.y = 0;
 }
 function walkGlideStep(dt, gap) {
+  gap *= walkGlide.pace || 1;
   const g = walkGlide, d = Math.hypot(g.x, g.y);
   if (d > 0) { const k = Math.max(0, 1 - Math.max(WALK_GLIDE_SLACK, d) * dt / gap / d); g.x *= k; g.y *= k; }
 }
@@ -5801,6 +5802,8 @@ function frame(now) {
   shopHits = [];
   giantHits = [];
   poiHits = [];
+  // 4色や世界地図へ切り替えたら、前の道路地図のリンクを持ち越さない。
+  if (window.nsgMazePuzzle?.places) window.nsgMazePuzzle.places.length = 0;
   depthArt.length = 0;
   collectedMarks.length = 0;
   refreshSeason(now);
@@ -5897,10 +5900,14 @@ function frame(now) {
   const shk = roll.shake > 0 ? Math.round(Math.sin(now / 18) * roll.shake * T * 0.12) : 0;   // かべに当たったときの ゆれ
   const ox = Math.round(w / 2 - cam.x * T) + shk, oy = Math.round(cy - cam.y * T);
   const tx0 = Math.floor(-ox / T), ty0 = Math.floor(-oy / T), tx1 = Math.ceil((w - ox) / T), ty1 = Math.ceil((h - oy) / T);
-  for (let ty = ty0; ty < ty1; ty++) for (let tx = tx0; tx < tx1; tx++) drawTile(tx, ty, ox + tx * T, oy + ty * T, T, f, now);
+  const streetView = !rec && !gbOn && mazeOn() && typeof window !== 'undefined' && !!window.nsgMazePuzzle?.drawStreetPlan;
+  if (streetView) window.nsgMazePuzzle.drawStreetPlan(ctx, C, rawAt, MZ_K, mzCurves, tx0, ty0, tx1, ty1, ox, oy, T);
+  else {
+    for (let ty = ty0; ty < ty1; ty++) for (let tx = tx0; tx < tx1; tx++) drawTile(tx, ty, ox + tx * T, oy + ty * T, T, f, now);
 
-  drawWaterCorners(tx0, ty0, tx1, ty1, ox, oy, T, f);   // 角だけで接する水路をつなぐ
-  if (!gbOn) drawContours(tx0, ty0, tx1, ty1, ox, oy, T);   // 本当の高低差（国土地理院の標高）の等高線
+    drawWaterCorners(tx0, ty0, tx1, ty1, ox, oy, T, f);   // 角だけで接する水路をつなぐ
+    if (!gbOn) drawContours(tx0, ty0, tx1, ty1, ox, oy, T);   // 本当の高低差（国土地理院の標高）の等高線
+  }
   rpVOn();   // めいろの 絵は 絵の 上の お米の 位置で 描く
   if (mazeOn()) {
     drawMzFogTint(tx0, ty0, tx1, ty1, ox, oy, T);
@@ -5909,7 +5916,7 @@ function frame(now) {
     drawMzTiles(tx0, ty0, tx1, ty1, ox, oy, T, now);
     drawMzTerritory(tx0, ty0, tx1, ty1, ox, oy, T);
     drawMzTrail(tx0, ty0, tx1, ty1, ox, oy, T, now);
-    drawMaze(tx0, ty0, tx1, ty1, ox, oy, T);
+    if (!streetView) drawMaze(tx0, ty0, tx1, ty1, ox, oy, T);
     drawRollPath(ox, oy, T, now);
     drawRollBloom(ox, oy, T, now);
     drawRollLine(ox, oy, T, now);
@@ -6194,7 +6201,9 @@ function frame(now) {
   } else if (me || G.demo) ctx.drawImage(heroSprites[facing][f], Math.round(w / 2 - T / 2), Math.round(cy - T * 0.75), T, T);
   for (const [mx, my, msize, mdpr] of collectedMarks) drawCollectedMark(mx, my, msize, mdpr, false);   // 特大絵の印（輪なし）：奥行きの描きなおしで隠れない
 
-  if (!rec) drawNight(w, h, ox, oy, T, cy, pois, now);   // 夜のさんぽ：明かりのまわりだけ見える
+  if (streetView) { ctx.save(); ctx.globalAlpha=0.32; }
+  if (!rec) drawNight(w, h, ox, oy, T, cy, pois, now);
+  if (streetView) ctx.restore();   // 夜のさんぽ：明かりのまわりだけ見える
   if (!rec) drawMorning(w, h);   // 朝の ひかり
   if (!rec && typeof window !== 'undefined' && window.nsgCitySky && typeof cityEd === 'function' && cityEd()) window.nsgCitySky.frame(ctx, w, h, dpr, now, calmMotion, fpsMeter.slow);   // まちの 版（岡崎・安城・碧南）：夕方の うすい 色と 季節の つぶ（nishio-go/city-sky.js。読みこんで いない 版・西尾では 何も しない）
   {   // 看板は人や建物の上に出す（主人公には重ねない）
@@ -6205,13 +6214,25 @@ function frame(now) {
     ctx.font = `${fs}px "DotGothic16", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const board = (X, Y, text, bg, fg, line) => {
       const tw = ctx.measureText(text).width, bx = Math.round(X - tw / 2 - pad), by = Math.round(Y), bwid = Math.round(tw + pad * 2), bh = fs + pad * 2;
-      const box = [bx - 1, by - 1, bx + bwid + 1, by + bh + 1];
+      const place = bg === null;
+      const box = [bx - (place ? 15 * dpr : 1), by - 1, bx + bwid + 1, by + bh + 1];
+      if (place && (box[0] < 0 || box[2] > w || box[1] < 6*dpr || box[3] > vh - 9*dpr)) return;
       if (box[2] < 0 || box[0] > w || box[1] > h || box[3] < 0 || labelBoxes.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) return;
       labelBoxes.push(box);
-      ctx.fillStyle = '#000'; ctx.fillRect(bx - bw, by - bw, bwid + bw * 2, bh + bw * 2);
-      ctx.fillStyle = bg; ctx.fillRect(bx, by, bwid, bh);
-      if (line) { ctx.fillStyle = line; ctx.fillRect(bx, by + bh - Math.round(3 * dpr), bwid, Math.round(3 * dpr)); }
+      if (place) {
+        const mid = by + bh / 2;
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 3*dpr;
+        ctx.strokeText(text, X, mid);
+        ctx.beginPath(); ctx.arc(bx - 6*dpr, mid, 5*dpr, 0, Math.PI*2); ctx.stroke();
+        ctx.fillStyle = fg; ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(bx - 6*dpr, mid, 2*dpr, 0, Math.PI*2); ctx.fill();
+      } else {
+        ctx.fillStyle = '#000'; ctx.fillRect(bx - bw, by - bw, bwid + bw * 2, bh + bw * 2);
+        ctx.fillStyle = bg; ctx.fillRect(bx, by, bwid, bh);
+        if (line) { ctx.fillStyle = line; ctx.fillRect(bx, by + bh - Math.round(3 * dpr), bwid, Math.round(3 * dpr)); }
+      }
       ctx.fillStyle = fg; ctx.fillText(text, X, by + bh / 2 - (line ? dpr : 0));
+      return true;
     };
     const short = (t, n) => (t.length > n ? t.slice(0, n - 1) + '…' : t);
     const hm = (me || G.demo) && !driving ? heightAt(cam.x, cam.y) : null;   // いまいる所の標高と坂（お米の右上に小さく）
@@ -6228,17 +6249,18 @@ function frame(now) {
       board(Math.round(w / 2 + heroScr.x + (cityEd ? T + hHalf : T * 1.9)), Math.round(cy + heroScr.y - T * 1.5), hLabel, '#fffbe8', '#5a3a18');
     }
     // 文字を少なく（ふだん）：町名・駅名・お店の看板は出さない（当店の札はスポットの絵の上に出す。いまいる町名は こよみ の札をタップ）
-    if (!SIMPLE()) for (const x of towns) {
+    if (streetView) window.nsgMazePuzzle.drawStreetNames(ctx, toTile, toLatLng, spots, pois, board, ox, oy, T, w, vh, dpr);
+    if (!streetView && !SIMPLE()) for (const x of towns) {
       if (x[0] < tx0 - 4 || x[0] > tx1 + 4 || x[1] < ty0 - 2 || x[1] > ty1 + 2) continue;
       board(Math.round(ox + x[0] * T), Math.round(oy + x[1] * T), short(x[2], 10), '#1b4fa0', '#fff');
     }
-    if (!SIMPLE()) for (const sp of spots) {
+    if (!streetView && !SIMPLE()) for (const sp of spots) {
       if ((sp.kind || sp.cat) !== 'station') continue;
       const q = toTile(sp.lat, sp.lng);
       if (q.x < tx0 - 4 || q.x > tx1 + 4 || q.y < ty0 - 2 || q.y > ty1 + 2) continue;
       board(Math.round(ox + q.x * T), Math.round(oy + q.y * T + T * 0.7), short(sp.name.replace(/^名鉄\s*/, ''), 12), '#fff', '#111', '#1b4fa0');
     }
-    if (!SIMPLE()) for (const p of pois.filter(q => MAJOR_SIGN.has(q[2])).concat(pois.filter(q => !MAJOR_SIGN.has(q[2])))) {   // 大きなお店から場所を取る
+    if (!streetView && !SIMPLE()) for (const p of pois.filter(q => MAJOR_SIGN.has(q[2])).concat(pois.filter(q => !MAJOR_SIGN.has(q[2])))) {   // 大きなお店から場所を取る
       if (!p[3]) continue;
       board(Math.round(ox + p[0] * T), Math.round(oy + p[1] * T + T * 0.35), short(p[3], 12), signColor(p[2], p[3]), '#fff');
     }
@@ -6388,6 +6410,15 @@ function frame(now) {
   // サイクル210：はじめての 手本は 道すじが できたら すぐ。開いて すぐ 傾けて 転がりだしたら、次の 見回りを 待たずに 消す（tapDemo の 注）。
   // こまの さいご（この こまの 絵の 当たり shopHits・giantHits・poiHits を 作り直した あと）で 見る。こまの はじめで 見ると 当たりが からで、
   // 特大の 名所の 絵・当店の 札の 上を 安全と 見て 手本を 置いた（外の 読み手の 指摘 PR #1136）
+  // 序盤は250msの見回りを2回待たず、最後の一歩を描いた時と180ms後に同じ手本の判定を通す。
+  if (tapDemo.landed || (tapDemo.hintAt && now >= tapDemo.hintAt)) {
+    const landed = tapDemo.landed;
+    tapDemo.landed = false; tapDemo.hintAt = 0;
+    if (mazeOn() && !tapS.goal && !document.hidden && (mzGoalsDone() < 1 || (typeof window !== 'undefined' && window.nsgMazePuzzle?.state?.()?.treasures === 0))) {
+      tapDemoTick();
+      if (landed && tapDemo.walkMoved) tapDemo.hintAt = tapDemo.at + DEMO_FIRST_WALK_MS;
+    }
+  }
   if (mazeOn() && tapDemo.fresh) {   // mazeOn：遊びの 地図で 転がして いる（車・せかいちず では ない）
     if (!tapDemoFresh()) { if (tapDemo.el && !tapDemo.el.hidden && !tapDemo.world) tapDemoHide(); }
     else if (!tapDemo.n && mzRt.path && now - tapDemo.fastT >= DEMO_FAST_MS) { tapDemo.fastT = now; tapDemoTick(); }
@@ -7189,6 +7220,7 @@ const medashiShown = () => !!document.querySelector('.medashi:not([hidden])');  
 function step(dir) {   // 1マス進めたら（人に話しかけたときも）true、通れなければ false
   if (!G.demo || sightBusy()) return false;   // 呼びとめられている間は動けない（話の窓・イベントの窓が開いていても歩ける）
   G.notePlayInput();
+  walkGlide.pace = tapS.goal ? tapS.pace : 1;   // 最後の一歩も同じ速さで描く
   walkGlide.at = performance.now();   // この あとの 1マスの とびは 歩き（絵を すべらせる）
   const t = targetTile();
   const nx = Math.floor(t.x) + DIRS[dir][0], ny = Math.floor(t.y) + DIRS[dir][1];
@@ -7369,7 +7401,7 @@ const DEMO_WORLD_MS = 6000;   // せかいちずの「もどる」手本：は�
 // 直し：手本は 道しるべの 3マス先を 指す（DEMO_AHEAD）。タップで 歩いて 着いた あとは 0.9秒で 次の 手本（DEMO_TAP_MS。転がした あと・何も して いない ときは これまでどおり 2秒）。
 //       タップすると 窓が 開く 所（人・名所の 絵・建物・当店の 札・縁の 矢印）や 地図の 外は 指さない（tapDemoSpot：近い マス・マスの 中の ほかの 点を さがす）
 const DEMO_TAP_MS = 900, DEMO_AHEAD = 3;
-const DEMO_FIRST_WALK_MS = 300;
+const DEMO_FIRST_WALK_MS = 180;
 // サイクル206（はじめの 1分・傾きが 使える スマホ）：手本を 待つ 時間は、傾きの センサーの 値が 来る たびに（力が 0.2 より 大きければ）0 に もどして いた。
 // 持ち方が 基準から 1.2度 ずれて いる だけ・手が ±2度 ふるえて いる だけで、お米は 止まって いるのに 手本（👆 も 📱 も）が 出なかった（10秒の うち 2%）。
 // 直し：待ち時間を もどすのは、お米が 本当に 動いた とき（0.25秒の 見回りの 間に DEMO_MOVE マスより 動いた）と、遊び手が さわった・キーを 押した ときだけ。
@@ -7562,7 +7594,7 @@ function demoLeadAim(path) {
   demoLead.tx = lim(r.width / 2, path[i][0] * MZ_K + MZ_K / 2 - rp.x);
   demoLead.ty = lim((r.height - cover) / 2, path[i][1] * MZ_K + MZ_K / 2 - rp.y);
 }
-const tapDemo = { el: null, ph: null, at: performance.now(), x: null, y: null, n: 0, side: '', up: false, walked: false, walkMoved: false, walkT: -1e9, sp: null, last: null, fresh: true, home: null, fastT: 0 };
+const tapDemo = { el: null, ph: null, at: performance.now(), x: null, y: null, n: 0, side: '', up: false, walked: false, walkMoved: false, walkT: -1e9, sp: null, last: null, fresh: true, home: null, fastT: 0, landed: false, hintAt: 0 };
 // サイクル210（はじめの 1分：開いて から 手本まで）：傾きの 許可を 聞かない 端末（Android・PC）では、お米が 出て から 2秒（DEMO_IDLE_MS）待って はじめての 手本が 出て いた
 // （確かめ役：390×844 で 開いて 手本まで 中央 3.06秒・3秒 以内は 10回中 3回。CPU 3倍 おそい と 4.3秒。題字が 消えて お米が 出る のは 0.6〜0.7秒 ＝ その あと 2秒 あまり 何も 起きない）。
 // 直し：開いて から まだ 何も さわって いない（pointerdown・キー）・お米が 出た 所から 動いて いない（DEMO_MOVE マス・速さ DEMO_FRESH_V）間（fresh）は、待たずに 手本を 出す。
@@ -7584,6 +7616,7 @@ function demoLabelAt(el, x, y) {
   return x >= left && x <= left + label.w && y >= top && y <= top + label.h;
 }
 function tapDemoTouch(e) {
+  tapDemo.landed = false; tapDemo.hintAt = 0;
   if (tapDemo.last) delete tapDemo.last.label;
   if (e && e.target === cv && tapDemo.sp && !tapDemo.el.hidden && demoLabelAt(tapDemo.el, e.clientX, e.clientY)) {
     tapDemo.sp.label = [e.clientX, e.clientY];
@@ -7614,23 +7647,26 @@ function tapDemoTick() {
   // サイクル206：お米が 動いたか は、前の 見回り（0.25秒 前）からの 動きが DEMO_MOVE マスより 大きいか で 決める（下の DEMO_MOVE）
   const moved = rp.x === null || tapDemo.x === null ? rp.x !== tapDemo.x : Math.hypot(rp.x - tapDemo.x, rp.y - tapDemo.y) > DEMO_MOVE;
   tapDemo.x = rp.x; tapDemo.y = rp.y;
-  if (moved) { tapDemo.at = now; tapDemo.walked = now - tapDemo.walkT < 700; }   // 転がって いる・歩いて いる（walked：さいごに 動いたのは タップ・なぞりの 歩き。歩きの 1歩は 0.18秒おき）
+  if (moved) { tapDemo.at = now; tapDemo.walked = now - tapDemo.walkT < 700; }   // 転がって いる・歩いて いる（walked：さいごに 動いたのは タップ・なぞりの 歩き。迷路の通常の1歩は0.108秒おき）
   if (moved) tapDemo.walkMoved = tapDemo.walked;
-  if (moved) demoLead.tx = demoLead.ty = 0;   // サイクル207：動いたら 道すじの 先を 見る 分は もどす   // 転がって いる・歩いて いる（walked：さいごに 動いたのは タップ・なぞりの 歩き。歩きの 1歩は 0.18秒おき）
+  if (moved) demoLead.tx = demoLead.ty = 0;   // サイクル207：動いたら 道すじの 先を 見る 分は もどす   // 転がって いる・歩いて いる（walked：さいごに 動いたのは タップ・なぞりの 歩き。迷路の通常の1歩は0.108秒おき）
   const trail = typeof window !== 'undefined' && window.nsgMazePuzzle?.guide(true);
   const far = Array.isArray(trail) && typeof demoFarOn === 'function' && demoFarOn(tiltBtnWanted() && !tiltG.asked);   // 2026-12-14：着く マスを 指せる 間は ピースへの 道すじに かえない（上の demoFarOn の 注。typeof：tapDemoTick だけを 取りだす テストでも 止まらない）
   const path = far ? mzRt.path : Array.isArray(trail) ? trail : mzRt.path;
   // サイクル197（運営者の声 2026-11-10「最初の 1 タップを促す表示」「１タップを促すお手本」）：iPhone は 1回 タップしないと 傾きの 許可を 聞けない。
   // まだ 聞いて いない 間は、2秒 待たずに はじめから タップの 手本（指＋「タップ！」の 札）を 出す。タップすると 許可の 窓が 出て、手本は ふだんの 出かた（止まって 2秒）に もどる
   const first = tiltBtnWanted() && !tiltG.asked;
-  // 最初の 行き先に 着く までは、タップや なぞりで 実際に 歩いた あとの 手本の 待ちを 短く する。
-  const earlyWalkDemo = tapDemo.walkMoved && now - tapDemo.at >= DEMO_FIRST_WALK_MS && mzGoalsDone() < 1;
+  // 最初の旗から宝箱まで、歩いた後は次の手本を早く出す。
+  // 宝箱のあと実際に歩いた時だけ手本を遅らせる。空振りや世界地図から戻った時はすぐに案内する。
+  const exploring = !first && tapDemo.walkMoved && typeof window !== 'undefined' && window.nsgMazePuzzle?.free?.();
+  const earlyWalkDemo = !exploring && tapDemo.walkMoved && now - tapDemo.at >= DEMO_FIRST_WALK_MS &&
+    (mzGoalsDone() < 1 || (typeof window !== 'undefined' && window.nsgMazePuzzle?.state?.()?.treasures === 0));
   const fresh = tapDemoFresh();   // サイクル210：まだ 何も して いない・お米が 出た 所に いる（上の tapDemo の 注）
   // まちの 版（安城・碧南・岡崎）：読む だけ の 名所の 窓が 開いて いても、止まって いれば 手本を 出す（窓の 外の 地図の タップは 窓を とじて 歩く：サイクル232）。
   //   手本の 手の まん中を 押す 人は、着いた 駅の 絵に 当たって 窓が 開き、その あと 手本が 二度と 出なかった（安城：駅に 着いた すぐ あと・40秒 見て 0回。2回中 2回）
   //   西尾の edition.js も NSG_EDITION.id（'shop'・'city'）を 入れる ので、まちの 版の 名前 3つ で 見分ける（西尾は 変えない）
   const edRead = typeof window !== 'undefined' && CITY_EDS.has(window.NSG_EDITION && window.NSG_EDITION.id) && !$('pxInfo').hidden && pxInfoReadOnly();
-  const ok = active && !meiroPause && !document.hidden && rp.x !== null && mazeOn() && howtoEl.hidden && !mapCovered(false, edRead) && !tapS.goal && !!path && path.length > 1 && (typeof mzGoalStop === 'undefined' || now >= mzGoalStop.until) && (fresh || earlyWalkDemo || now - tapDemo.at >= (first ? 0 : tapDemo.walked ? DEMO_TAP_MS : DEMO_IDLE_MS));   // サイクル220：ゴールの 止めの 間は 出さない（typeof：tapDemoTick だけを 取りだす テストでも 止まらない）
+  const ok = active && !meiroPause && !document.hidden && rp.x !== null && mazeOn() && howtoEl.hidden && !mapCovered(false, edRead) && !tapS.goal && !!path && path.length > 1 && (typeof mzGoalStop === 'undefined' || now >= mzGoalStop.until) && (fresh || earlyWalkDemo || now - tapDemo.at >= (first ? 0 : tapDemo.walked ? DEMO_TAP_MS : DEMO_IDLE_MS)) && (!exploring || fresh || now - tapDemo.at >= 3500);   // サイクル220：ゴールの 止めの 間は 出さない（typeof：tapDemoTick だけを 取りだす テストでも 止まらない）
   if (!ok && !moved) { demoLead.tx = demoLead.x; demoLead.ty = demoLead.y; }   // サイクル207：手本を 出さない 間（窓・せかいちず・歩いて いる・さわった すぐ あと）は、寄せて いる 地図も その 場で 止める（お米が 動いたら 上で もどす）
   const mkEls = () => {
     if (tapDemo.el) return;
@@ -7665,6 +7701,10 @@ function tapDemoTick() {
   const sp = tapDemoSpot(path, first);   // 道しるべの 3マス先（ゴールが 近ければ ゴールの マス。窓が 開く 所・地図に 収まらない 所は よける）
   tapDemo.sp = sp ? { x: sp.q.x, y: sp.q.y } : null;
   if (tapDemo.sp && typeof demoFarOn === 'function' && (far || demoFarOn(first))) tapDemo.sp.far = true;   // 2026-12-14：着く マスを 指して いる 手本（ピースが まだ 置かれて いない 間も 同じ しるし。click が ピースへ すりかえない）
+  // 再開直後の手本は旗への道を指す。途中のピースにタップを吸われないよう、指したマスを覚える。
+  if (tapDemo.sp && first && trail === 'maze' && typeof window !== 'undefined' && window.nsgMazePuzzle?.free?.()) {
+    tapDemo.sp.walkTile = swipeTile(sp.q.x, sp.q.y);
+  }
   if (tapDemo.sp && first) { const H = sp.big ? DEMO_HAND1 : DEMO_HAND; Object.assign(tapDemo.sp, { hand: H.h + H.move + H.pad, hw: H.w, dn: !!sp.up }); }   // サイクル209 の 直し：最初の 手本の 手の 絵の 四角（demoTapWalk の 助けの はんい）   // サイクル206：いま 指して いる 所（さわって 消える ときに tapDemo.last へ。demoTapWalk）
   if (!sp) demoLeadAim(path);   // サイクル207：置き場が ない：地図を 道すじの 先へ 寄せて、次の 見回りで 見える 所を さがす
   if (!sp) { if (!tapDemo.el.hidden) tapDemo.el.hidden = true; }   // 安全に 置ける 所が ない：指の 手本は 出さない（次の 見回りで さがし直す）。下の ゆれる 📱 は 出す
@@ -8510,6 +8550,8 @@ function drawMzHint(ox, oy, T, now) {
   mzHelp.dots = 0;
   if (!mzRt.path) return;
   const trail = typeof window !== 'undefined' && window.nsgMazePuzzle?.guide();
+  if (typeof window !== 'undefined' && window.nsgMazePuzzle?.free?.() &&
+      (!tapDemo.el || tapDemo.el.hidden) && now >= mzRt.showUntil && lsGet('nsg_mzhelp','auto')!=='on') return;
   if (Array.isArray(trail)) return;   // 同時に別の道へ案内しない
   if (trail === 'maze' || (now >= mzRt.showUntil && mzHelpOn())) {   // おたすけ：ゴールへの 道すじを 水色の 流れる 線で いつも（16マス先まで。金の 米つぶと まちがえない 色と 形）
     // はじめの 案内は 水色の 道すじだけ。説明の 知らせを 重ねない
@@ -8520,9 +8562,9 @@ function drawMzHint(ox, oy, T, now) {
     ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);   // ゆるい めいろの 道すじと 同じ 曲線（さかいの まん中を とおり、マスの まん中へ 引かれる）
     for (let i = 1; i < pts.length - 1; i++) { if (rec) ctx.lineTo(pts[i][0], pts[i][1]); else ctx.quadraticCurveTo(pts[i][0], pts[i][1], (pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2); }
     ctx.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
-    ctx.strokeStyle = 'rgba(10,30,45,.55)'; ctx.lineWidth = Math.max(4, T * 0.5); ctx.stroke();   // ふち
+    ctx.strokeStyle = '#2357bd'; ctx.lineWidth = Math.max(4, T * 0.35); ctx.stroke();   // ふち
     ctx.setLineDash([T * 0.7, T * 0.45]); ctx.lineDashOffset = -(now / 25) % (T * 1.15);   // 先へ 流れる
-    ctx.strokeStyle = '#7fe0ff'; ctx.lineWidth = Math.max(2, T * 0.3); ctx.stroke();
+    ctx.strokeStyle = '#79ddff'; ctx.lineWidth = Math.max(2, T * 0.21); ctx.stroke();
     ctx.restore();
     const [ex, ey] = pts[pts.length - 1], [px, py] = pts[pts.length - 2], a = Math.atan2(ey - py, ex - px), h = T * 0.6;   // 線の 先に 矢じり
     ctx.fillStyle = '#7fe0ff'; ctx.strokeStyle = 'rgba(10,30,45,.8)'; ctx.lineWidth = Math.max(1, T / 8);
@@ -12127,6 +12169,7 @@ cv.addEventListener('click', e => {
     // 低い横画面では手本がピースの手前にずれる。最初の金の道ならピースまで案内する。
     const firstSign = demo?.hand && performance.now() - demo.at <= DEMO_TAP_KEEP &&
       (onLabel || Math.hypot(x - demo.x, y - demo.y) <= DEMO_TAP_R);
+    if (firstSign && demo.walkTile) { tapWalk(...demo.walkTile); return; }
     const guide = firstSign && !demo.far && window.nsgMazePuzzle.state();   // 2026-12-14：着く マスを 指して いる 手本の タップは、手本の 指す 所へ（ピースへ すりかえない。demoFarOn の 注）
     const piece = guide && !guide.hidden && guide.assist === 'puzzle' && guide.path.length <= 4
       ? guide.target : window.nsgMazePuzzle.hit((x-r.left)*dpr, (y-r.top)*dpr, x, y);
@@ -12274,16 +12317,21 @@ document.addEventListener('pointerdown', e => { if (tapS.goal && e.target !== cv
 // 1歩ずつ ふむ ことは 同じ（まとめて 2歩は ふまない・間は TAP_STEP_MIN より つめない）。長く 止まって いた あと（タブを かくした など）も、とりもどすのは 次の 1歩ぶん だけ
 const TAP_STEP_MS = 180, TAP_STEP_MIN = 60;
 function tapWalkTick() {
-  tapS.timer = null;
+  tapS.timer = null; tapDemo.landed = false; tapDemo.hintAt = 0;
   tapDemo.walkT = performance.now();   // サイクル198：タップ・なぞりで 歩いて いる（着いた あとの 手本を 早く 出す）
   const hs = typeof mzHitStop === 'number' && typeof mzGoalStop === 'object' && mzGoalStop.until === mzHitStop ? mzHitStop - tapDemo.walkT : 0;   // サイクル220b（見直し P3）：ゴールの 止めの とき だけ（かべの 止め 45ms では 待たせない）   // サイクル220：ゴールの 止めの 間は ふまない。道は のこして 止めの あとに ふむ（入力を 落とさない）
   if (hs > 0 && tapS.path.length) { tapS.due = mzHitStop; tapS.timer = setTimeout(tapWalkTick, hs); return; }
   const nx = tapS.path.shift(), t = targetTile(), sx = Math.floor(t.x), sy = Math.floor(t.y);
   if (!nx || !G.demo || !active || worldMode || driving || mapCovered(false, true) || Math.abs(nx[0] - sx) + Math.abs(nx[1] - sy) !== 1) return tapWalkStop();
-  if (!step(nx[0] > sx ? 'right' : nx[0] < sx ? 'left' : nx[1] > sy ? 'down' : 'up') || !tapS.path.length) return tapWalkStop();
+  if (!step(nx[0] > sx ? 'right' : nx[0] < sx ? 'left' : nx[1] > sy ? 'down' : 'up')) return tapWalkStop();
+  if (!tapS.path.length) { tapDemo.landed = true; return tapWalkStop(); }
   const now = performance.now(), gap = G.autoInterval ? Math.min(TAP_STEP_MS, G.autoInterval()) : TAP_STEP_MS;
-  tapS.due = Math.max((tapS.due || now) + gap, now + Math.min(gap, TAP_STEP_MIN));
-  tapS.timer = setTimeout(tapWalkTick, tapS.due - now);
+  // 速さを反映してから遅れを補正。端末が重くても一度に何歩も進めない。
+  scheduleStep(gap * (tapS.pace || 1));
+  function scheduleStep(gap) {
+    tapS.due = Math.max((tapS.due || now) + gap, now + Math.min(gap, TAP_STEP_MIN));
+    tapS.timer = setTimeout(tapWalkTick, tapS.due - now);
+  }
 }
 function tapWalk(gx, gy) {
   G.notePlayInput();
@@ -12307,6 +12355,8 @@ function tapWalk(gx, gy) {
   } else path = planPath(sx, sy, gx, gy, mazeOn() ? (mzType(Math.floor(gx / MZ_K), Math.floor(gy / MZ_K)) === 1 ? 0 : 2) : BLOCK.has(codeAt(gx, gy)) ? 1 : 0, avoid);   // 建物や水（めいろでは 壁の かたまり）をタップしたら、そのそばまで
   if (!path.length) { if (navigator.vibrate) navigator.vibrate(20); if (typeof demoMissTap === 'function') demoMissTap(); return false; }   // サイクル214：道の ない 所
   tapS.path = path; tapS.goal = path[path.length - 1]; tapS.due = performance.now();
+  // 迷路をタップ・なぞりで歩く時は間隔を60%に。自動歩行と傾きの物理はそのまま。
+  tapS.pace = mazeOn() ? 0.6 : 1;
   if (Math.hypot(tiltG.x, tiltG.y) < TAP_TILT_OVER) {
     rp.vx = rp.vy = 0;   // サイクル209：転がって いる とちゅうの タップでも、歩きは のこりの いきおいを 持ちこさない（上の TAP_TILT_OVER の 注）
     // サイクル213：小さな 傾き（4度）で お米が やわらかい 生け垣に 押しつけられた まま タップすると、歩いて いる 間は 傾きを 入れない ので、

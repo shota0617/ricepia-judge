@@ -2401,6 +2401,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
       const b = e.target.closest('button');
       if (e.target === dex || (b && b.classList.contains('gd-close'))) { closeDex(); return; }
       if (!b) return;
+      if (b.dataset.rare!=null) { showSouvenir(b); return; }
       if (b.classList.contains('gd-ask')) { shareQuestion(b); return; }
       if (b.dataset.tab || b.dataset.theme != null || b.dataset.eki != null) { dexPlace = ''; dexBack = null; }
       if (b.dataset.place != null) {   // 場所の ますを ひらく／もどる：もどった ときは、ひらく 前の 所（見て いた 数・スクロール・ます）へ
@@ -2468,6 +2469,32 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
         : `<span class="gd-blank" aria-hidden="true">${i+1}</span>`;
     });
     return `<div class="gd-stamp-title${done ? ' done' : ''}"><b>${title}</b><small>${done ? '記念のカード' : 'ちがう名所で集めよう'}</small></div>` + slots.join('');
+  }
+  // ★は地図上の寄り道で集めた限定版。元の名所を訪問した扱いにはしない。
+  function souvenirHTML(){
+    const set=window.nsgMazePuzzle?.souvenir?.();
+    if(!set || !cards || dexPlace) return '';
+    const slots=set.files.map(file=>cards.find(c=>c.file===file));
+    if(!slots.every(Boolean)) return '';
+    const title=esc(set.title);
+    return `<details class="gd-rare"><summary>★ ${title}　${set.count===3?'完成！':set.count+' / 3'}</summary>
+      <p>${set.count===3?'寄り道のレアカードがそろったよ！':'最初の宝箱のあと、脇道の紫の★まで転がろう。'}${set.temporary?'（今回のみ）':''}</p>
+      <div class="gd-trio">${slots.map((c,i)=>i<set.count ?
+        `<button type="button" data-rare="${i}" aria-label="${esc(c.disp)}を大きく見る"><img alt="" src="${esc(ED.dir+'photodots/'+c.file)}"><b>${esc(c.disp)}</b><small>★ R0${i+1}</small></button>` :
+        `<span aria-label="まだのカード">☆<small>R0${i+1}</small></span>`).join('')}</div>
+      <div class="gd-keepsake" hidden></div></details>`;
+  }
+  function showSouvenir(button){
+    const set=window.nsgMazePuzzle?.souvenir?.(), i=Number(button.dataset.rare);
+    if(!set || i>=set.count) return;
+    const c=cards.find(c=>c.file===set.files[i]);
+    if(!c) return;
+    const box=button.closest('.gd-rare').querySelector('.gd-keepsake');
+    box.hidden=box.dataset.slot===String(i) && !box.hidden;
+    box.dataset.slot=String(i);
+    box.innerHTML=box.hidden?'':`<div><strong>★ 寄り道限定　R0${i+1}</strong>
+      <img alt="" src="${esc(ED.dir+'photodots/'+c.file)}"><b>${esc(c.disp)}</b><small>${esc(set.title)}</small></div>${creditHTML(c)}`;
+    if(!box.hidden) box.scrollIntoView({block:'nearest'});
   }
   function paintDex(toTop) {
     if (!dex) return;
@@ -2551,6 +2578,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
         if (toTop) grid.scrollTop = 0;
         return;
       }
+      const keepsakes = !dexTheme && (v.tab==='got' || v.tab==='all') ? souvenirHTML() : '';
       const ex = v.tab === 'eki' ? ev.list.find(x => x.id === dexEki) : null;
       const ekiHead = ex ? `<button type="button" class="gd-btn gd-ekiback" data-eki="">← 駅の 一覧　${ex.done ? '👑 ' : ''}${esc(ex.name)}駅 ${ex.got}/${ex.total}枚${ex.done ? '　制覇！' : '　駅から ' + EKI_M + 'm の カード'}</button>` : '';
       const cellOf = c2 => {
@@ -2561,7 +2589,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
         const groups = albumGroups(v.items, [...gotSet]), byFile = new Map(cards.map(x => [x.file, x]));
         const gp = dexPlace ? groups.find(g => g.key === dexPlace && g.total > 1) : null;
         if (!gp) dexPlace = '';
-        let html = ekiHead;
+        let html = keepsakes + ekiHead;
         if (gp) {
           const list = gp.files.map(f => byFile.get(f)).filter(Boolean), lim = Math.max(ALBUM_PAGE, dexLimit), rest = Math.max(0, list.length - lim);
           html += `<button type="button" class="gd-btn gd-ekiback gd-placeback" data-place="">← もどる　${esc(gp.got ? gp.name : '？？？')} ${v.tab === 'got' ? gp.got + '枚' : gp.got + '/' + gp.total + '枚'}</button>`
@@ -2586,7 +2614,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
       }).join('');
       const empty = !cards ? '' : v.items.length ? '' : `<div class="gd-empty">${v.tab === 'got' ? (v.theme ? 'この テーマの カードは まだ 0枚' : 'まだ 0枚') + '<br>地図の 小さな カードの 所まで 転がると ここに ならびます' : 'カードが ありません'}</div>`;
       const more = v.rest ? `<button type="button" class="gd-btn gd-more">もっと 見る（のこり ${v.rest}枚）</button>` : '';
-      grid.innerHTML = cells + empty + more;
+      grid.innerHTML = keepsakes + cells + empty + more;
       if (toTop) grid.scrollTop = 0;
     }
   }

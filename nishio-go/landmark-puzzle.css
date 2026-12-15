@@ -176,3 +176,23 @@ body:has(#pathCoach) #sheet label.has-route :is(.walk-dist,.walk-route) { displa
 body:has(#pathCoach[data-kind=win]:not([hidden])) #toast.show[data-walk-reward],
 body:has(#gcEarned:not([hidden])) #toast.show[data-walk-reward],
 body:has(#pathCoach[data-kind=win]:not([hidden])) #gcEarned { display:none }
+
+#pathCoach[data-kind=rare]{background:#482068;color:#ffdf73;border-color:#ffe8aa}
+body:has(#pathCoach[data-kind=rare]:not([hidden])) :is(#gcEarned,#toast.show[data-walk-reward]){display:none}
+#pathHelp .street-places{grid-column:1/-1}
+#pathHelp .street-places summary,#gcDex .gd-rare summary{cursor:pointer;padding:11px 8px;font:bold 14px/1.6 system-ui}
+#pathHelp .street-places a{display:block;padding:12px 5px;color:#164a7a}
+#gcDex .gd-rare{grid-column:1/-1;background:#fbf5ff;color:#4a2367;border:1px solid #c8afd7;border-radius:12px;padding:0 6px;text-align:left}
+#gcDex .gd-rare p{font-size:13px;margin:2px 6px 10px}
+#gcDex .gd-trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:9px}
+#gcDex .gd-trio>*,#gcDex .gd-keepsake>div{
+  color:#ffe698;text-align:center;display:flex;flex-direction:column;justify-content:space-between;
+  border:2px solid #efc35e;outline:1px solid #fff1b5;outline-offset:-5px;border-radius:9px;
+  background:linear-gradient(140deg,#54227e,#743aa0 42%,#35195c 70%);padding:9px;
+  min-width:0;box-sizing:border-box;font:bold 12px/1.4 system-ui;overflow-wrap:anywhere;
+}
+#gcDex .gd-rare img{width:100%;object-fit:cover;aspect-ratio:1;image-rendering:pixelated;margin:3px 0;border-radius:3px}
+#gcDex .gd-trio>span{background:#ede2f2;color:#68417c;border-color:#d6c6df;font-size:23px;justify-content:center;min-height:105px}
+#gcDex .gd-trio small{font-size:11px}
+#gcDex .gd-keepsake>div{width:min(236px,96%);margin:12px auto;font-size:16px;padding:14px}
+#gcDex .gd-keepsake small{color:#fff;margin-top:5px}

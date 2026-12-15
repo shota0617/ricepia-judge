@@ -29,6 +29,50 @@
     for(let n=node;n;n=n.parent) out.push(n.p);
     return out.reverse();
   }
+  // 既存の絵と出典を使った寄り道限定版。写真の位置、訪問、通常の所持数には加えない。
+  const journeys={
+    nishio:["西尾のお茶めぐり", "Nishio_tea_plantations_2011-05_dot.png", "Inariyama_Tea_Garden_Park_ac_1__dot.png", "Aoi-Seicha-1_dot.png"],
+    okazaki:["岡崎の城と寺", "Keep_tower_of_Okazaki_Castle_dot.png", "okazaki-4a739ebf02323bf968b3.webp", "okazaki-2ebfbdb1dac3ac9d1d84.webp"],
+    anjo:["安城の緑めぐり", "Den_park3_dot.png", "Aichi_Jozanen_s_dot.png", "Anjo-Shimin-Gallery-1_dot.png"],
+    hekinan:["碧南のまち歩き", "Abudefduf_sexfasciatus_Hekinan_1_dot.png", "Akashi_Park_-_panoramio_-_kcomiida_dot.png", "Saiho-ji_Hekinan_bell_ac_4_dot.png"],
+    gamagori:["蒲郡の海辺へ", "gamagori-station_dot.png", "gamagori-takeshima_dot.png", "gamagori-aquarium_dot.png"],
+    takahama:["高浜の駅めぐり", "takahama-minato-station_dot.png", "takahama-mikawa-takahama-station_dot.png", "takahama-yoshihama-station_dot.png"],
+    kota:["幸田の駅めぐり", "kota-sangane-station_dot.png", "kota-station_dot.png", "kota-aimi-station_dot.png"],
+  };
+  const exploration=(treasures,explained)=>treasures>0 && !explained;
+  function souvenirBook(id,storage) {
+    const key='nsg_detours_v1:'+id;
+    let found=[], temporary=false;
+    function sync(){
+      try {
+        const rows=JSON.parse((storage || window.localStorage).getItem(key));
+        if(Array.isArray(rows)) found=[...new Set(rows.filter(v=>typeof v==='string' && /^-?\d+,-?\d+$/.test(v)).concat(found))].slice(0,3);
+      } catch { /* 読めないときは手元の記録で続ける */ }
+    }
+    sync();
+    return {key,found:()=>found.slice(), temporary:()=>temporary, sync,
+      add(p){
+        sync();
+        if(found.length===3 || found.includes(String(p))) return false;
+        found.push(String(p));
+        try { (storage || window.localStorage).setItem(key,JSON.stringify(found)); temporary=false; }
+        catch { temporary=true; }
+        return true;
+      }
+    };
+  }
+  function findDetour(here,guide,map,avoid,seen) {
+    const busy=new Set([...avoid,...seen,...(guide||[]).map(String)]);
+    let best=null, score=Infinity;
+    search(here,map,5,n=>{
+      if(n.d<2 || busy.has(String(n.p))) return;
+      const exits=dirs.filter(([dx,dy])=>map.open(...n.p,dx,dy)).length;
+      // 見つけられる範囲の行き止まりを優先。袋小路が無いときは脇道へ。
+      const cost=(exits===1?0:5)+n.d+distance(here,n.p);
+      if(cost<score){best=n.p;score=cost;}
+    });
+    return best;
+  }
   function create(saved,save,display,float) {
     // 進捗だけを引き継ぎ、座標は再開した場所の迷路から選び直す。
     const number=(n,max)=>Number.isSafeInteger(n) && n>=0 && n<=max ? n : 0;
@@ -191,13 +235,14 @@
     function arrive() {
       if(!treasures && (choice==='intro' || flagFirst() || !choice)) hint('puzzle');
     }
-    return {tick,state,hint,arrive,pause(){last=null;hidden=true;}};
+    return {tick,state,hint,arrive,refresh:update,pause(){last=null;hidden=true;}};
   }
-  if (typeof module!=='undefined' && module.exports) { module.exports={create}; return; }
+  if (typeof module!=='undefined' && module.exports) { module.exports={create,findDetour,journeys,exploration,souvenirBook}; return; }
 
   const city=window.nsgAdventure?.state().city;
   const header=document.querySelector('header.bar');
   if (!header || !city) return;
+  let book=souvenirBook(city), side=null, from=null, retrySide=0;
   const key='nsg_path_puzzle_v1:'+city;
   const info=document.createElement('button');
   info.type='button';
@@ -253,6 +298,7 @@
   }
   function display(title,progress,{goal,event,mark,fitted,treasures,shape,flagFirst}) {
     const line=goal==='maze'?'旗まで':fitted?'宝箱':goal==='fit'?'穴へ':'形合わせ';
+    if(prizeUntil>performance.now()) return;
     if(info.firstChild.textContent!==line) info.firstChild.textContent=line;
     if(!info.lastChild.textContent) info.lastChild.textContent='ヒント';
     info.setAttribute('aria-label',title+'、'+progress+'。ヒントを開く');
@@ -296,7 +342,43 @@
     }
   }
   // 宝箱の獲得は帯の1か所だけに出す。
+  let prizeUntil=0;
   let game=create(read(),save,display);
+  const free=()=>exploration(game.state().treasures,explained);
+  function sideStep(here,map,now) {
+    const s=game.state(), prev=from;
+    from=here;
+    if(!s.treasures || book.found().length===3) {side=null;return;}
+    if(side && same(side,here)){
+      // ワープ・読み込み直後には渡さない。手前の道から実際に入ったときだけ。
+      if(prev && distance(prev,here)===1 && map.open(...prev,here[0]-prev[0],here[1]-prev[1]) && book.add(here)){
+        const count=book.found().length;
+        prizeUntil=now+2600;
+        coach.dataset.kind='rare';
+        coach.firstChild.textContent=count===3?'寄り道 3枚完成！':'★ レアカード '+count+' / 3';
+        coach.lastChild.textContent=journeys[city][0]+(book.temporary()?'（今回のみ）':'');
+        coach.hidden=false;
+      }
+      side=null;
+      retrySide=now+1500;
+      return;
+    }
+    const busy=[String(s.gate),String(s.target),coinChest()];
+    // 選んだ★へ歩いている途中に旗への道が引き直されても、その一枚は残す。
+    if(side){
+      const pixel=window.nishioPixel, goal=pixel?.tapGoal, k=pixel?.maze?.K;
+      const chosen=goal && Math.floor(goal[0]/k)===side[0] && Math.floor(goal[1]/k)===side[1];
+      if(distance(here,side)>6 || busy.includes(String(side)) ||
+          (!chosen && walkRoute?.some(p=>same(p,side)))) side=null;
+    }
+    // ヒントの表示中も寄り道は続けられる。金の点で案内している道も空けておく。
+    if(!side && now>=retrySide && coach.dataset.kind!=='win'){
+      if(explained && s.assist==='puzzle') busy.push(...s.path.map(String));
+      side=findDetour(here,walkRoute,map,busy,book.found());
+      retrySide=now+1000;
+    }
+  }
+
   const help=document.createElement('dialog');
   help.id='pathHelp';
   help.hidden=true;
@@ -305,10 +387,11 @@
   help.innerHTML=`
     <form method="dialog">
       <h2 id="pathHelpTitle">どこへ行く？</h2>
-      <p>道をタップすると、そこまで進むよ。<br>道の形を通ると、自然にそろうよ。</p>
+      <p>道をタップすると、そこまで進むよ。<br>同じ形を通ると、宝箱への門が開くよ。<br>最初の宝箱のあと、脇道の★でレアカードを集めよう。</p>
       <button value="maze"><b>旗までの道</b><span>水色の線をたどろう</span></button>
       <button value="puzzle"><b>パズルのヒント</b><span></span></button>
       <p class="path-count"></p>
+      <details class="street-places"><summary>地図の場所を Google マップで見る</summary><div></div></details>
       <button value="close">とじる</button>
     </form>`;
   document.body.appendChild(help);
@@ -323,6 +406,18 @@
     const waiting=s.fitted ? '正解！ 道を進んで門を探そう' : '迷路の道に出ると遊べるよ';
     puzzleBtn.lastElementChild.textContent=puzzleBtn.disabled ? waiting : s.flagFirst ? '今いる場所から宝箱へ向かう' : '金の点をたどって、'+tip;
     help.querySelector('.path-count').textContent='1組で門が開くよ　宝箱 '+s.treasures+'個';
+    const places=help.querySelector('.street-places');
+    places.open=false;
+    const links=places.querySelector('div');
+    links.replaceChildren();
+    for(const {name,lat,lng} of window.nsgMazePuzzle.places || []){
+      if(!Number.isFinite(lat+lng)) continue;
+      const a=document.createElement('a');
+      a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(lat+','+lng);
+      a.target='_blank';a.rel='noopener noreferrer';a.textContent=name+' ↗';
+      links.appendChild(a);
+    }
+    places.hidden=!links.childElementCount;
     help.returnValue='';
     help.hidden=false;
     help.showModal();
@@ -334,11 +429,24 @@
   help.onclose=()=>{
     help.hidden=true;
     if(help.returnValue==='maze' || help.returnValue==='puzzle') {
+      prizeUntil=0;
       explained=true;
       game.hint(help.returnValue);
     }
   };
   window.addEventListener('storage',e=>{
+    if(e.key===book.key || e.key===null){
+      if(e.newValue==null) book=souvenirBook(city);
+      else book.sync();
+      // 別タブで獲得した★は、立ち止まっている時も当たり判定ごと消す。
+      const found=book.found();
+      if(e.newValue==null || found.length===3 || found.includes(String(side))){
+        side=null;
+        retrySide=0;
+        const index=hits.findIndex(hit=>hit.rare);
+        if(index>=0) hits.splice(index,1);
+      }
+    }
     if(e.key===key || e.key===null) game=create(read(),save,display);
   });
   // 1マスの中心を実際の曲がった道に寄せる。印を押したら背後の名所を開かず、従来のタップ移動を使う。
@@ -351,16 +459,22 @@
   function draw(ctx,ox,oy,T,K,snap,dpr) {
     hits.length=0;
     const s=game.state();
-    if(s.hidden || !s.target) return;
+    if(s.hidden) return;
     // 旗を追う間、別の枝道にある印は案内しない。道の途中の形は通過で取得できる。
-    if(s.toFlag && !onWalk(s)) return;
+
     const pos=([x,y])=>{
       const [a,b]=snap((x+.5)*K,(y+.5)*K);
       return [Math.round(ox+a*T),Math.round(oy+b*T)];
     };
     const size=Math.max(18*dpr,Math.min(34*dpr,T*K*.74));
+    if(side){
+      const [x,y]=pos(side);
+      const mark={x,y,p:side,rare:true,w:Math.max(size*.62,19*dpr),h:Math.max(size*.7,21*dpr),size};
+      hits.push(mark);paint(ctx,mark);
+    }
+    if(!s.target || (s.toFlag && !onWalk(s))) return;
     ctx.save();
-    if (s.assist==='puzzle' && !onWalk(s)) {
+    if (!free() && s.assist==='puzzle' && !onWalk(s)) {
       ctx.lineJoin='round'; ctx.lineCap='round';
       ctx.beginPath();
       s.path.forEach((p,i)=>{const q=pos(p); if(i)ctx.lineTo(...q);else ctx.moveTo(...q);});
@@ -379,10 +493,21 @@
     if(!same(s.target,s.path[0])) marker(s.target,s.shape,s.holding);
     ctx.restore();
   }
-  function paint(ctx,{x,y,size,shape,hole,chest,highlight}) {
+  function paint(ctx,{x,y,size,shape,hole,chest,highlight,rare}) {
     ctx.save();
     ctx.translate(x,y);ctx.scale(size/20,size/20);
     const box=(color,a,b,w,h)=>{ctx.fillStyle=color;ctx.fillRect(a,b,w,h);};
+    if(rare){
+      box('#3a215e',-10,-13,20,26);box('#ffd665',-9,-12,18,24);
+      box('#7235a2',-7,-10,14,20);box('#522483',-6,2,12,7);
+      ctx.fillStyle='#ffed89';ctx.beginPath();
+      for(let i=0;i<10;i++){
+        const angle=Math.PI*i/5-Math.PI/2,r=i%2?3.2:7;
+        ctx.lineTo(r*Math.cos(angle),r*Math.sin(angle));
+      }
+      ctx.fill();box('#fff',4,-9,2,2);box('#fff',-6,7,2,1);
+      ctx.restore();return;
+    }
     const color=colors[shape];
     if(highlight){
       // 金色の角飾りは色だけに頼らず、正しい穴を見つけられるようにする。
@@ -411,19 +536,103 @@
     }
     ctx.restore();
   }
+  // 道路はゲームで通れる曲線そのもの。実在する道路の経路案内には使わない。
+  function drawStreetPlan(ctx,C,rawAt,MZ_K,mzCurves,tx0,ty0,tx1,ty1,ox,oy,T) {
+    ctx.save();
+    const land = ['#e4efe0','#dceacc','#ebecf0','#b3dfbc','#c1e7c0','#90d1f5','#f9edcf',
+      '#e9e8e4','#eeeef0','#efeee9','#e8e6eb','#efeeec','#eff1f2','#bfdbb6','#dbeacb','#bee2b8',
+      '#e0ebbf','#e2e3e9','#faebd2','#dce7da','#eee8d5','#e4ebcf','#ebeae8'];
+    for (let y=ty0;y<ty1;y++) for(let x=tx0;x<tx1;x++){
+      const code=rawAt(x,y)&31, px=ox+x*T, py=oy+y*T;
+      ctx.fillStyle=land[code] || '#ecedef';
+      ctx.fillRect(px,py,T+0.5,T+0.5);
+      if(code===C.B || code===C.I || code===C.T || code===C.Q){
+        const inset=T*(code===C.B || code===C.I ? .04 : .14);
+        ctx.fillStyle=code===C.I?'#cccdd9':'#d5d5d0';
+        ctx.fillRect(px+inset,py+inset,T-2*inset,T-2*inset);
+        ctx.fillStyle='#deded9';
+        ctx.fillRect(px+inset+1,py+inset+1,T-2*inset-2,T-2*inset-3);
+      }
+    }
+    const roads=new Path2D();
+    for(let y=Math.floor(ty0/MZ_K)-1;y<=Math.ceil(ty1/MZ_K);y++){
+      for(let x=Math.floor(tx0/MZ_K)-1;x<=Math.ceil(tx1/MZ_K);x++){
+        const lines=mzCurves(x,y);
+        if(!lines) continue;
+        for(const line of lines){
+          roads.moveTo(ox+line[0][0]*T,oy+line[0][1]*T);
+          for(let i=1;i<line.length;i++) roads.lineTo(ox+line[i][0]*T,oy+line[i][1]*T);
+        }
+      }
+    }
+    ctx.lineCap='round';ctx.lineJoin='round';
+    const width=T*1.22;
+    ctx.strokeStyle='#b0bac5';ctx.lineWidth=width+Math.max(2,T*.13);ctx.stroke(roads);
+    ctx.strokeStyle='#fff';ctx.lineWidth=width;ctx.stroke(roads);
+    ctx.restore();
+  }
+
+  // 緯度経度がある名所と地図データの施設のみ。人物やゲーム内の報酬は地名にしない。
+  function drawStreetNames(ctx,toTile,toLatLng,spots,pois,board,ox,oy,T,w,h,dpr) {
+    const labels=[],seen=new Set(), places=[];
+    const guideId=window.nishioGo?.guide?.id;
+    function add(x,y,name,kind,priority) {
+      if(!name || !Number.isFinite(x+y) || x<0 || y<0 || x>w || y>h) return;
+      labels.push({x,y,name,kind,priority});
+    }
+    for(const s of spots){
+      if(s.kind==='npc' || !Number.isFinite(s.lat) || !Number.isFinite(s.lng)) continue;
+      const p=toTile(s.lat,s.lng);
+      add(ox+p.x*T,oy+p.y*T,s.name,s.cat||s.kind,s.id && s.id===guideId ? 0:s.featured ? 1:2);
+    }
+    for(const [x,y,kind,name] of pois) add(ox+x*T,oy+y*T,name,kind,3);
+    labels.sort((a,b)=>a.priority-b.priority);
+    ctx.save();ctx.lineJoin='round';ctx.textBaseline='middle';ctx.textAlign='center';
+    const limit=Math.min(9,Math.max(3,Math.floor(w*h/dpr/dpr/41000)));
+    for(const {x,y,name,kind,priority} of labels){
+      if(seen.has(name)) continue;
+      const ink=priority===0?'#ae302b':kind==='station'?'#1759ab':kind==='park'?'#17653c':priority===3?'#824316':'#364c69';
+      ctx.font='bold '+(priority<2?13:11)*dpr+'px system-ui,sans-serif';
+      const title=Array.from(name).slice(0,13).join('')+(Array.from(name).length>13?'…':'');
+      const half=ctx.measureText(title).width/2;
+      const center=Math.max(half+19*dpr,Math.min(x+7*dpr,w-half-5*dpr));
+      if(Math.abs(center-x-7*dpr)>half+3*dpr) continue;
+      for(const mid of [y+T*.94,y-T*1.72]){
+        if(!board(center,mid-8*dpr,title,null,ink)) continue;
+        seen.add(name);
+        const ll=toLatLng((x-ox)/T,(y-oy)/T);
+        places.push({name,lat:ll.lat,lng:ll.lng});
+        break;
+      }
+      if(seen.size>=limit) break;
+    }
+    window.nsgMazePuzzle.places=places;
+    ctx.restore();
+  }
+
   const coinChest=()=>window.nsgAdventure?.state().target;
   window.nsgMazePuzzle={
+    drawStreetPlan, drawStreetNames, places:[],
     tick(x,y,guide,map,now){
+      // 立ち止まっていても名所データの到着で旗への道が変わる。
+      const routeChanged=guide!==walkRoute;
       walkRoute=guide;
+      if(prizeUntil && now>=prizeUntil){prizeUntil=0;game.refresh();}
       game.tick(x,y,guide,map,now,coinChest);
+      if(!same(from,[x,y]) || (side && routeChanged) || (!side && now>=retrySide)){
+        sideStep([x,y],map,now);
+        if(!side) retrySide=Math.max(retrySide,now+750);
+      }
       if(coach.hidden && (explained || coach.dataset.kind==='win')) coach.hidden=false;
     },
     arrive(){game.arrive();},
+    free, souvenir:()=>({title:journeys[city][0],files:journeys[city].slice(1),count:book.found().length,temporary:book.temporary(),side:side?.slice()}),
     // 地図と同じ大きさのカード層の上にも印を描き、裏に隠れないようにする。
     overCards(ctx){ for(const hit of hits) paint(ctx,hit); },
     guide(forHand=false){
       const s=game.state();
       if(s.hidden) return null;
+      if(free() && walkRoute?.length>1) return 'maze';
       if(s.toFlag || (!forHand && onWalk(s))) return 'maze';
       if(s.assist==='puzzle' || (forHand && s.path.length>1)) return s.path;
       return null;
@@ -437,7 +646,7 @@
       return hits.find(m=>Math.abs(x-m.x)<=m.w && Math.abs(y-m.y)<=m.h)?.p;
     },
     noticeActive(){
-      return (!coach.hidden && coach.dataset.kind==='win') ||
+      return (!coach.hidden && ['win','rare'].includes(coach.dataset.kind)) ||
         document.getElementById('gcEarned')?.hidden===false ||
         (toast?.classList.contains('show') && toast.hasAttribute('data-walk-reward') && !toast.hasAttribute('data-walk-intro'));
     },
@@ -445,10 +654,13 @@
     pause(){
       if(!coach.hidden) coach.hidden=true;
       hits.length=0;
-      walkRoute=null;
+      walkRoute=from=null;
       game.pause();
     },
     reset(){
+      side=from=null;prizeUntil=retrySide=0;
+      try {window.localStorage.removeItem(book.key);}catch {}
+      book=souvenirBook(city);
       explained=false;
       coach.hidden=true;
       try {localStorage.removeItem(key);} catch { /* メモリーだけリセット */ }

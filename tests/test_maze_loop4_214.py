@@ -83,6 +83,42 @@ class MissTapDemo214(unittest.TestCase):
     def run_case(self, act, during=""):
         return node(src() + RUN % (act, during))
 
+    def test_first_walk_hint_follows_last_step(self):
+        """定期チェックの直後に歩き終えても、最初の手本は180ms待って次の描画で出る。"""
+        frame = fn("frame")
+        tail = frame[frame.index("  dirty = false;", frame.index("if (rec) { rec.end();")):]
+        code = (src().replace(", tapWalkTick = () => {}", "")
+                + line("const TAP_STEP_MS = ") + line("const DEMO_FIRST_WALK_MS = ")
+                + fn("tapWalkTick") + "\nfunction draw(now) { let dirty;\n" + tail)
+        run = """
+const mzGoalsDone = () => GOALS;
+const window = { nsgMazePuzzle: { guide: () => null, state: () => ({ treasures: CHESTS }) } };
+const step = () => { rp.x++; return true; };
+tapDemo.fresh = false;
+T = 5000; tapDemoTick(); tapDemoTouch();
+T = 5010; hasPath = true; tapWalk(32, 31);
+let shown = null;
+for (; T <= 6260; T += 10) {
+  if (T === 5110) { ACTION }
+  if (T % 250 === 0) tapDemoTick();
+  draw(T);
+  if (tapDemo.el && !tapDemo.el.hidden) { shown = T - 5010; break; }
+}
+console.log(JSON.stringify(shown));
+"""
+        def delay(goals=0, chests=0, action=""):
+            return node(code + run.replace("GOALS", str(goals)).replace("CHESTS", str(chests)).replace("ACTION", action))
+
+        self.assertEqual(delay(), 180)
+        self.assertEqual(delay(action="tapDemoTouch();"), 1240)
+        self.assertIsNone(delay(action="document.hidden = true;"))
+        self.assertIsNone(delay(action="tapS.goal = [33, 31];"))
+        self.assertIsNone(delay(action="howtoEl.hidden = false;"))
+        self.assertEqual(delay(goals=1), 180)
+        self.assertEqual(delay(goals=1, chests=1), 1240)
+        self.assertEqual(delay(action="rp.x += 0.5;"), 490)
+        self.assertIsNone(delay(action="window.nsgMazePuzzle.free = () => true;"))
+
     def test_no_path_tap_quick_demo(self):
         """道の ない 所を タップ（tapWalk が false）：次の 手本は 0.9秒 ほど（2秒 待たない）。ぶるっ は これまでどおり"""
         o = self.run_case("const ok = tapWalk(50, 50);")

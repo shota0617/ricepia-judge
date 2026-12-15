@@ -2848,6 +2848,38 @@
       "cat": "temple",
       "desc": "「紅葉のお寺」として知られるお寺。住職が長年かけて植えたもみじで境内が色づく。本堂の花の天井画でも知られる。一色町味浜西乾地118。",
       "src": "https://www.fuganji.net/"
+    },
+    {
+      "id": "hekinan-aburagafuchi-shobu",
+      "area": "hekinan",
+      "name": "油ヶ渕花しょうぶ園",
+      "icon": "🌸",
+      "lat": 34.907567,
+      "lng": 137.012307,
+      "approx": false,
+      "match": [
+        "油ヶ渕花しょうぶ園"
+      ],
+      "points": 40,
+      "cat": "park",
+      "desc": "油ヶ淵遊園地の中にある花しょうぶ園。市の花・花しょうぶ約80品種1万3千株が咲き、見頃は5月下旬〜6月中旬。花しょうぶまつりの会場になる。",
+      "src": "https://www.hekinan-kanko.jp/events/detail/350/"
+    },
+    {
+      "id": "hekinan-kotoen",
+      "area": "hekinan",
+      "name": "広藤園",
+      "icon": "🪻",
+      "lat": 34.889868,
+      "lng": 137.013925,
+      "approx": true,
+      "match": [
+        "広藤園"
+      ],
+      "points": 40,
+      "cat": "park",
+      "desc": "江戸時代から「ひろの長藤」として親しまれる藤棚。約1,000㎡の園内に1.5m以上の長い花房が広がり、春の藤まつりでにぎわう。二本木町3-36。",
+      "src": "https://www.aichinow.pref.aichi.jp/spots/detail/975/"
     }
   ]
 }

@@ -3094,6 +3094,40 @@
       "cat": "museum",
       "desc": "世界約110か所から集めた約5,500万個の貝で創られた、鉱物・化石・貝のテーマパーク。竹島町28-14。",
       "src": "https://ja.wikipedia.org/wiki/%E7%AB%B9%E5%B3%B6%E3%83%95%E3%82%A1%E3%83%B3%E3%82%BF%E3%82%B8%E3%83%BC%E9%A4%A8"
+    },
+    {
+      "id": "kota-hikoza-park",
+      "area": "kota",
+      "name": "彦左公園",
+      "icon": "🌸",
+      "lat": 34.906768,
+      "lng": 137.175392,
+      "approx": false,
+      "match": [
+        "彦左公園"
+      ],
+      "points": 30,
+      "cat": "park",
+      "desc": "坂崎の近隣公園（約3.4ha）。芝生広場に桜やつつじが咲く。入口は国道248号「彦左公園西」交差点から東へ約150m。坂崎字雀ヶ入1-7。",
+      "src": "https://www.town.kota.lg.jp/soshiki/15/22564.html"
+    },
+    {
+      "id": "kota-fudogataki",
+      "area": "kota",
+      "name": "不動ヶ滝園地",
+      "icon": "💧",
+      "lat": 34.857714,
+      "lng": 137.196759,
+      "approx": true,
+      "match": [
+        "不動ヶ滝園地",
+        "不動ヶ滝",
+        "不動ケ滝"
+      ],
+      "points": 40,
+      "cat": "sight",
+      "desc": "遠峰山を源とする落差15mの滝を中心に整備された園地。バーベキューやキャンプができる3つの広場がある。荻字遠峯11-1。",
+      "src": "https://nishimikawanavi.jp/spots/detail/574/"
     }
   ]
 }

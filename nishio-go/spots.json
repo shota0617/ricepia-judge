@@ -2832,6 +2832,22 @@
       "cat": "temple",
       "desc": "棚尾本町の寺。本堂の木造阿弥陀如来立像（像高90.8cm）は、1975年（昭和50年）10月15日に碧南市の指定文化財になった。",
       "src": "https://www.city.hekinan.lg.jp/soshiki/kyouiku/bunkazai/bunkazaikakari/1_6/13583.html"
+    },
+    {
+      "id": "fuganji",
+      "area": "isshiki",
+      "name": "普元寺",
+      "icon": "🍁",
+      "lat": 34.815262,
+      "lng": 137.020798,
+      "approx": true,
+      "match": [
+        "普元寺"
+      ],
+      "points": 40,
+      "cat": "temple",
+      "desc": "「紅葉のお寺」として知られるお寺。住職が長年かけて植えたもみじで境内が色づく。本堂の花の天井画でも知られる。一色町味浜西乾地118。",
+      "src": "https://www.fuganji.net/"
     }
   ]
 }

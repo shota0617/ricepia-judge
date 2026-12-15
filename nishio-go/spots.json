@@ -3010,6 +3010,24 @@
       "cat": "sight",
       "desc": "東公園の中にある、入園無料の市営動物園。アジアゾウの「ふじ子」をはじめ約30種の動物がいる。欠町字大山田1。",
       "src": "https://www.city.okazaki.lg.jp/zoo/"
+    },
+    {
+      "id": "hekinan-rail-park",
+      "area": "hekinan",
+      "name": "碧南レールパーク",
+      "icon": "🚃",
+      "lat": 34.8718,
+      "lng": 136.9862,
+      "approx": true,
+      "match": [
+        "碧南レールパーク",
+        "大浜口広場"
+      ],
+      "points": 40,
+      "cat": "park",
+      "reach": 120,
+      "desc": "2004年に廃線になった名鉄三河線（碧南〜吉良吉田）の跡地を整備した、全長約2.3kmの線状公園。旧駅跡の4つの広場（大浜口・玉津浦・棚尾・三河旭）を遊歩道で結ぶ。代表点は碧南駅側の入口・大浜口広場。",
+      "src": "https://www.city.hekinan.lg.jp/soshiki/kaihatsu_suido/toshi_seibi/park_info/6048.html"
     }
   ]
 }

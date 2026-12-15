@@ -6410,6 +6410,15 @@ function frame(now) {
   // サイクル210：はじめての 手本は 道すじが できたら すぐ。開いて すぐ 傾けて 転がりだしたら、次の 見回りを 待たずに 消す（tapDemo の 注）。
   // こまの さいご（この こまの 絵の 当たり shopHits・giantHits・poiHits を 作り直した あと）で 見る。こまの はじめで 見ると 当たりが からで、
   // 特大の 名所の 絵・当店の 札の 上を 安全と 見て 手本を 置いた（外の 読み手の 指摘 PR #1136）
+  // 序盤は250msの見回りを2回待たず、最後の一歩を描いた時と180ms後に同じ手本の判定を通す。
+  if (tapDemo.landed || (tapDemo.hintAt && now >= tapDemo.hintAt)) {
+    const landed = tapDemo.landed;
+    tapDemo.landed = false; tapDemo.hintAt = 0;
+    if (mazeOn() && !tapS.goal && !document.hidden && (mzGoalsDone() < 1 || (typeof window !== 'undefined' && window.nsgMazePuzzle?.state?.()?.treasures === 0))) {
+      tapDemoTick();
+      if (landed && tapDemo.walkMoved) tapDemo.hintAt = tapDemo.at + DEMO_FIRST_WALK_MS;
+    }
+  }
   if (mazeOn() && tapDemo.fresh) {   // mazeOn：遊びの 地図で 転がして いる（車・せかいちず では ない）
     if (!tapDemoFresh()) { if (tapDemo.el && !tapDemo.el.hidden && !tapDemo.world) tapDemoHide(); }
     else if (!tapDemo.n && mzRt.path && now - tapDemo.fastT >= DEMO_FAST_MS) { tapDemo.fastT = now; tapDemoTick(); }
@@ -7585,7 +7594,7 @@ function demoLeadAim(path) {
   demoLead.tx = lim(r.width / 2, path[i][0] * MZ_K + MZ_K / 2 - rp.x);
   demoLead.ty = lim((r.height - cover) / 2, path[i][1] * MZ_K + MZ_K / 2 - rp.y);
 }
-const tapDemo = { el: null, ph: null, at: performance.now(), x: null, y: null, n: 0, side: '', up: false, walked: false, walkMoved: false, walkT: -1e9, sp: null, last: null, fresh: true, home: null, fastT: 0 };
+const tapDemo = { el: null, ph: null, at: performance.now(), x: null, y: null, n: 0, side: '', up: false, walked: false, walkMoved: false, walkT: -1e9, sp: null, last: null, fresh: true, home: null, fastT: 0, landed: false, hintAt: 0 };
 // サイクル210（はじめの 1分：開いて から 手本まで）：傾きの 許可を 聞かない 端末（Android・PC）では、お米が 出て から 2秒（DEMO_IDLE_MS）待って はじめての 手本が 出て いた
 // （確かめ役：390×844 で 開いて 手本まで 中央 3.06秒・3秒 以内は 10回中 3回。CPU 3倍 おそい と 4.3秒。題字が 消えて お米が 出る のは 0.6〜0.7秒 ＝ その あと 2秒 あまり 何も 起きない）。
 // 直し：開いて から まだ 何も さわって いない（pointerdown・キー）・お米が 出た 所から 動いて いない（DEMO_MOVE マス・速さ DEMO_FRESH_V）間（fresh）は、待たずに 手本を 出す。
@@ -7607,6 +7616,7 @@ function demoLabelAt(el, x, y) {
   return x >= left && x <= left + label.w && y >= top && y <= top + label.h;
 }
 function tapDemoTouch(e) {
+  tapDemo.landed = false; tapDemo.hintAt = 0;
   if (tapDemo.last) delete tapDemo.last.label;
   if (e && e.target === cv && tapDemo.sp && !tapDemo.el.hidden && demoLabelAt(tapDemo.el, e.clientX, e.clientY)) {
     tapDemo.sp.label = [e.clientX, e.clientY];
@@ -12307,13 +12317,14 @@ document.addEventListener('pointerdown', e => { if (tapS.goal && e.target !== cv
 // 1歩ずつ ふむ ことは 同じ（まとめて 2歩は ふまない・間は TAP_STEP_MIN より つめない）。長く 止まって いた あと（タブを かくした など）も、とりもどすのは 次の 1歩ぶん だけ
 const TAP_STEP_MS = 180, TAP_STEP_MIN = 60;
 function tapWalkTick() {
-  tapS.timer = null;
+  tapS.timer = null; tapDemo.landed = false; tapDemo.hintAt = 0;
   tapDemo.walkT = performance.now();   // サイクル198：タップ・なぞりで 歩いて いる（着いた あとの 手本を 早く 出す）
   const hs = typeof mzHitStop === 'number' && typeof mzGoalStop === 'object' && mzGoalStop.until === mzHitStop ? mzHitStop - tapDemo.walkT : 0;   // サイクル220b（見直し P3）：ゴールの 止めの とき だけ（かべの 止め 45ms では 待たせない）   // サイクル220：ゴールの 止めの 間は ふまない。道は のこして 止めの あとに ふむ（入力を 落とさない）
   if (hs > 0 && tapS.path.length) { tapS.due = mzHitStop; tapS.timer = setTimeout(tapWalkTick, hs); return; }
   const nx = tapS.path.shift(), t = targetTile(), sx = Math.floor(t.x), sy = Math.floor(t.y);
   if (!nx || !G.demo || !active || worldMode || driving || mapCovered(false, true) || Math.abs(nx[0] - sx) + Math.abs(nx[1] - sy) !== 1) return tapWalkStop();
-  if (!step(nx[0] > sx ? 'right' : nx[0] < sx ? 'left' : nx[1] > sy ? 'down' : 'up') || !tapS.path.length) return tapWalkStop();
+  if (!step(nx[0] > sx ? 'right' : nx[0] < sx ? 'left' : nx[1] > sy ? 'down' : 'up')) return tapWalkStop();
+  if (!tapS.path.length) { tapDemo.landed = true; return tapWalkStop(); }
   const now = performance.now(), gap = G.autoInterval ? Math.min(TAP_STEP_MS, G.autoInterval()) : TAP_STEP_MS;
   // 速さを反映してから遅れを補正。端末が重くても一度に何歩も進めない。
   scheduleStep(gap * (tapS.pace || 1));

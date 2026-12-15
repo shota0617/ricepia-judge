@@ -6410,6 +6410,15 @@ function frame(now) {
 
 
 
+
+  if (tapDemo.landed || (tapDemo.hintAt && now >= tapDemo.hintAt)) {
+    const landed = tapDemo.landed;
+    tapDemo.landed = false; tapDemo.hintAt = 0;
+    if (mazeOn() && !tapS.goal && !document.hidden && (mzGoalsDone() < 1 || (typeof window !== 'undefined' && window.nsgMazePuzzle?.state?.()?.treasures === 0))) {
+      tapDemoTick();
+      if (landed && tapDemo.walkMoved) tapDemo.hintAt = tapDemo.at + DEMO_FIRST_WALK_MS;
+    }
+  }
   if (mazeOn() && tapDemo.fresh) {
     if (!tapDemoFresh()) { if (tapDemo.el && !tapDemo.el.hidden && !tapDemo.world) tapDemoHide(); }
     else if (!tapDemo.n && mzRt.path && now - tapDemo.fastT >= DEMO_FAST_MS) { tapDemo.fastT = now; tapDemoTick(); }
@@ -7585,7 +7594,7 @@ function demoLeadAim(path) {
   demoLead.tx = lim(r.width / 2, path[i][0] * MZ_K + MZ_K / 2 - rp.x);
   demoLead.ty = lim((r.height - cover) / 2, path[i][1] * MZ_K + MZ_K / 2 - rp.y);
 }
-const tapDemo = { el: null, ph: null, at: performance.now(), x: null, y: null, n: 0, side: '', up: false, walked: false, walkMoved: false, walkT: -1e9, sp: null, last: null, fresh: true, home: null, fastT: 0 };
+const tapDemo = { el: null, ph: null, at: performance.now(), x: null, y: null, n: 0, side: '', up: false, walked: false, walkMoved: false, walkT: -1e9, sp: null, last: null, fresh: true, home: null, fastT: 0, landed: false, hintAt: 0 };
 
 
 
@@ -7607,6 +7616,7 @@ function demoLabelAt(el, x, y) {
   return x >= left && x <= left + label.w && y >= top && y <= top + label.h;
 }
 function tapDemoTouch(e) {
+  tapDemo.landed = false; tapDemo.hintAt = 0;
   if (tapDemo.last) delete tapDemo.last.label;
   if (e && e.target === cv && tapDemo.sp && !tapDemo.el.hidden && demoLabelAt(tapDemo.el, e.clientX, e.clientY)) {
     tapDemo.sp.label = [e.clientX, e.clientY];
@@ -12307,13 +12317,14 @@ document.addEventListener('pointerdown', e => { if (tapS.goal && e.target !== cv
 
 const TAP_STEP_MS = 180, TAP_STEP_MIN = 60;
 function tapWalkTick() {
-  tapS.timer = null;
+  tapS.timer = null; tapDemo.landed = false; tapDemo.hintAt = 0;
   tapDemo.walkT = performance.now();
   const hs = typeof mzHitStop === 'number' && typeof mzGoalStop === 'object' && mzGoalStop.until === mzHitStop ? mzHitStop - tapDemo.walkT : 0;
   if (hs > 0 && tapS.path.length) { tapS.due = mzHitStop; tapS.timer = setTimeout(tapWalkTick, hs); return; }
   const nx = tapS.path.shift(), t = targetTile(), sx = Math.floor(t.x), sy = Math.floor(t.y);
   if (!nx || !G.demo || !active || worldMode || driving || mapCovered(false, true) || Math.abs(nx[0] - sx) + Math.abs(nx[1] - sy) !== 1) return tapWalkStop();
-  if (!step(nx[0] > sx ? 'right' : nx[0] < sx ? 'left' : nx[1] > sy ? 'down' : 'up') || !tapS.path.length) return tapWalkStop();
+  if (!step(nx[0] > sx ? 'right' : nx[0] < sx ? 'left' : nx[1] > sy ? 'down' : 'up')) return tapWalkStop();
+  if (!tapS.path.length) { tapDemo.landed = true; return tapWalkStop(); }
   const now = performance.now(), gap = G.autoInterval ? Math.min(TAP_STEP_MS, G.autoInterval()) : TAP_STEP_MS;
 
   scheduleStep(gap * (tapS.pace || 1));

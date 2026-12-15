@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "id": "okazaki",
+  "disclaimer": "このゲームは らいすぴあが つくった 非公式の ゲームです。岡崎市・岡崎市観光協会とは 関係が ありません。",
+  "official": {
+    "name": "岡崎おでかけナビ（岡崎市観光協会）",
+    "note": "ほんものの 岡崎の おでかけ情報は、観光協会の サイトに あるよ。出かける 前に 最新の 情報を 確かめてね。",
+    "links": [
+      {
+        "label": "岡崎おでかけナビ（トップ）",
+        "url": "https://okazaki-kanko.jp/"
+      },
+      {
+        "label": "モデルコース",
+        "url": "https://okazaki-kanko.jp/course"
+      },
+      {
+        "label": "八丁味噌の 特集",
+        "url": "https://okazaki-kanko.jp/feature/miso/top"
+      },
+      {
+        "label": "偉人を たどる 岡崎めぐり",
+        "url": "https://okazaki-kanko.jp/feature/historyguide/top"
+      }
+    ]
+  },
+  "closing": {
+    "text": "家康公の ふるさとを めぐって みて、どうだった？ ほんものの 岡崎は、観光協会の モデルコースで 歩いて めぐれるよ。味噌蔵や 城下の 史跡へ 出かけて みよう。",
+    "url": "https://okazaki-kanko.jp/course",
+    "label": "岡崎おでかけナビの モデルコースを 見る"
+  },
+  "specialties": [
+    {
+      "id": "miso",
+      "name": "八丁味噌",
+      "months": [],
+      "spot": "okazaki-kakukyu",
+      "text": "岡崎城から 西へ 八丁（約870m）の 八丁町で つくられて きた 豆みそ。大豆と 塩だけで しこみ、2年以上 ねかせるのが 昔ながらの つくりかた。2つの 蔵が 旧東海道を はさんで ならんで いるよ。"
+    },
+    {
+      "id": "sakura-gyoretsu",
+      "name": "桜と 家康公行列",
+      "months": [
+        3,
+        4
+      ],
+      "spot": "okazaki-park",
+      "text": "春は 岡崎公園と 伊賀川ぞいの 桜の 季節。4月には 武将や 姫に ふんした 人たちが 歩く 行列が あるよ。"
+    },
+    {
+      "id": "hanabi",
+      "name": "夏まつりの 花火",
+      "months": [
+        7,
+        8
+      ],
+      "spot": "okazaki-castle",
+      "text": "夏の 岡崎城下の まつりでは、岡崎城を 背に 花火が あがるよ。"
+    },
+    {
+      "id": "seitan",
+      "name": "家康公 生誕月間",
+      "months": [
+        12
+      ],
+      "spot": "okazaki-shooji",
+      "text": "12月は 家康公の 生まれた 日（12月26日）に ちなんだ 月。松應寺や 岡崎城公園の まわりが 光で かざられるよ。"
+    }
+  ],
+  "courses": []
+}

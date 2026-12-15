@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "id": "nishio",
+  "disclaimer": "このゲームは、西尾のお米屋さん らいすぴあが つくりました。西尾市・西尾市観光協会の 公式では ありません。",
+  "official": {
+    "name": "西尾観光（一般社団法人 西尾市観光協会）",
+    "note": "ほんものの 西尾の おでかけ情報は、観光協会の サイトに あるよ。出かける 前に 最新の 情報を 確かめてね。",
+    "links": [
+      {
+        "label": "西尾観光（トップ）",
+        "url": "https://nishiokanko.com/"
+      },
+      {
+        "label": "モデルコース",
+        "url": "https://nishiokanko.com/course/"
+      },
+      {
+        "label": "年間イベント",
+        "url": "https://nishiokanko.com/eventpage/"
+      }
+    ]
+  },
+  "closing": {
+    "text": "西尾の まちあるきを もっと 楽しみたく なったら、観光協会の モデルコースを のぞいて みてね。抹茶、うなぎ、佐久島、吉良の 道…めぐりかたが たくさん 載っているよ。",
+    "url": "https://nishiokanko.com/course/",
+    "label": "西尾観光 モデルコースを 見る"
+  },
+  "specialties": [
+    {
+      "id": "matcha",
+      "name": "西尾の 抹茶",
+      "months": [],
+      "spot": "wakuwaku",
+      "text": "西尾は 抹茶の 産地。5月ごろは 茶摘みの 季節で、稲荷山の 茶園を 見わたせる 公園も ある。"
+    },
+    {
+      "id": "unagi",
+      "name": "一色の うなぎ",
+      "months": [],
+      "spot": "isshiki-sakana",
+      "text": "一色は うなぎの 養殖が さかんな まち。全国の 生産量の 約2割を しめると 観光協会は 紹介して いるよ。"
+    },
+    {
+      "id": "asari",
+      "name": "三河湾の あさり・潮干狩り",
+      "months": [
+        3,
+        4,
+        5
+      ],
+      "spot": "isshiki-sakana",
+      "text": "3月の 上旬ごろから 一色や 佐久島などの 海岸で 潮干狩りが はじまるよ（貝の育ち方で かわる）。"
+    },
+    {
+      "id": "kabocha",
+      "name": "かぼちゃ寺の かぼちゃサミット",
+      "months": [
+        12
+      ],
+      "spot": "myozenji",
+      "text": "冬至の ころ、妙善寺（かぼちゃ寺）に かぼちゃが 集まる 行事が あるよ。"
+    },
+    {
+      "id": "tombolo",
+      "name": "トンボロ干潟",
+      "months": [],
+      "spot": "tombolo",
+      "text": "干潮の ときだけ、前島まで 歩いて わたれる 道が あらわれる。潮の 時刻に 気を つけてね。"
+    }
+  ],
+  "courses": [
+    {
+      "id": "matcha",
+      "name": "抹茶の まちを めぐる",
+      "intro": "西尾の 抹茶の はじまりと 今を たどる 3か所。",
+      "spots": [
+        "wakuwaku",
+        "inariyama-chaen",
+        "kojuin"
+      ],
+      "source": "https://nishiokanko.com/course/"
+    },
+    {
+      "id": "kira",
+      "name": "吉良の 道を たどる",
+      "intro": "吉良の まちの 歴史を 3か所で。",
+      "spots": [
+        "kezoji",
+        "kogane-zutsumi",
+        "tojo-jo"
+      ],
+      "source": "https://nishiokanko.com/course/"
+    },
+    {
+      "id": "castle-town",
+      "name": "城下町を あるく",
+      "intro": "西尾城の まわりの 見どころ。",
+      "spots": [
+        "nishio-castle",
+        "konoe-tei",
+        "shokoso",
+        "iwase-bunko",
+        "ibun-jinja"
+      ],
+      "source": "https://nishiokanko.com/course/"
+    },
+    {
+      "id": "isshiki",
+      "name": "一色の 港と まつり",
+      "intro": "魚市場と 港、まつりの 神社まで。",
+      "spots": [
+        "isshiki-sakana",
+        "isshiki-port",
+        "isshiki-suwa",
+        "isshiki-manabi"
+      ],
+      "source": "https://nishiokanko.com/first/"
+    },
+    {
+      "id": "sakushima",
+      "name": "アートの島 佐久島",
+      "intro": "港から 島の アートと 黒壁の 集落へ。",
+      "spots": [
+        "sakushima-nishi",
+        "benten-salon",
+        "ohirune-house",
+        "kamome-parking",
+        "kurokabe"
+      ],
+      "source": "https://nishiokanko.com/course/"
+    },
+    {
+      "id": "hazu",
+      "name": "幡豆の 海と かぼちゃ寺",
+      "intro": "干潟と 駅と お寺の 3か所。",
+      "spots": [
+        "tombolo",
+        "higashi-hazu",
+        "myozenji"
+      ],
+      "source": "https://nishiokanko.com/course/"
+    }
+  ]
+}

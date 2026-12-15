@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "id": "gamagori",
+  "disclaimer": "このゲームは らいすぴあが つくった 非公式の ゲームです。蒲郡市・蒲郡市観光協会とは 関係が ありません。",
+  "official": {
+    "name": "がまごおり、ナビ（蒲郡市観光協会）",
+    "note": "ほんものの 蒲郡の おでかけ情報は、観光協会の サイトに あるよ。出かける 前に 最新の 情報を 確かめてね。",
+    "links": [
+      {
+        "label": "がまごおり、ナビ（トップ）",
+        "url": "https://www.gamagori.jp/"
+      },
+      {
+        "label": "モデルコース",
+        "url": "https://www.gamagori.jp/modelcourse"
+      },
+      {
+        "label": "イベントカレンダー",
+        "url": "https://www.gamagori.jp/special/eventcalendar"
+      },
+      {
+        "label": "蒲郡みかん",
+        "url": "https://www.gamagori.jp/special/mikan"
+      }
+    ]
+  },
+  "closing": {
+    "text": "竹島の 橋を わたって、みかんの まちを 歩いて みて、どうだった？ ほんものの 蒲郡は、駅の 改札の 前の ナビテラスで 観光協会が 案内して くれるよ。モデルコースも 見てみてね。",
+    "url": "https://www.gamagori.jp/modelcourse",
+    "label": "蒲郡の モデルコースを 見る"
+  },
+  "specialties": [
+    {
+      "id": "mikan",
+      "name": "蒲郡みかん",
+      "months": [],
+      "spot": "gamagori-orange-park",
+      "text": "蒲郡は みかんの 産地。春から 夏は 温室みかん、冬は 露地ものと、ほぼ 一年じゅう、時期に あった みかんが 味わえるよ。"
+    },
+    {
+      "id": "takeshima",
+      "name": "竹島と 八百富神社",
+      "months": [],
+      "spot": "gamagori-takeshima",
+      "text": "長さ387mの 橋で わたる 竹島は、島ぜんたいが 国の 天然記念物。島の まん中に 八百富神社が あるよ。"
+    },
+    {
+      "id": "miyakodori",
+      "name": "冬の ユリカモメ（都鳥）",
+      "months": [
+        12,
+        1,
+        2
+      ],
+      "spot": "gamagori-takeshima",
+      "text": "冬の 竹島の まわりには、遠くから ユリカモメが わたって くるよ。昔の 呼び名は 都鳥。"
+    },
+    {
+      "id": "asari",
+      "name": "あさりの 潮干狩り",
+      "months": [
+        3,
+        4,
+        5
+      ],
+      "spot": "gamagori-takeshima",
+      "text": "3月の なかばから、竹島の 浜辺で 潮干狩りが はじまるよ。"
+    },
+    {
+      "id": "ajisai",
+      "name": "形原温泉の あじさい",
+      "months": [
+        6
+      ],
+      "spot": "gamagori-katahara-ajisai",
+      "text": "6月は 形原温泉の あじさいが 見ごろ。三河湾が 遠くに 見えるよ。"
+    }
+  ],
+  "courses": [
+    {
+      "id": "takeshima-loop",
+      "name": "竹島を ぐるり",
+      "intro": "駅から 島の 神社まで、海辺の 5か所。",
+      "spots": [
+        "gamagori-station",
+        "gamagori-aquarium",
+        "gamagori-takeshima",
+        "gamagori-classic-hotel",
+        "gamagori-fantasy-kan"
+      ],
+      "source": "https://www.gamagori.jp/modelcourse"
+    },
+    {
+      "id": "mikan-green",
+      "name": "みのりと みどりの コース",
+      "intro": "みかんの 農園、あじさいの 里、大きな クスノキ。",
+      "spots": [
+        "gamagori-orange-park",
+        "gamagori-katahara-ajisai",
+        "gamagori-seida-okusu"
+      ],
+      "source": "https://www.gamagori.jp/modelcourse"
+    }
+  ]
+}

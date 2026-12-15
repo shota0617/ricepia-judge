@@ -6106,14 +6106,14 @@ function frame(now) {
     {   // 影：つぶの いまの はば（寝ころぶと広い）に合わせた、まるい点の だ円。とぶと小さく
       const wv = Math.sqrt((A * Math.cos(th)) ** 2 + (B * Math.sin(th)) ** 2), shw = wv * 1.8 / (1 + roll.h * 3), q = Math.max(1, Math.round(u)), sy0 = Math.round(hcy + T * 0.3);
       const RSs = window.nishioRollSync, st = RSs && RSs.shadowStretch ? RSs.shadowStretch(roll.v) : 1, tl = roll.trail, tp = tl[tl.length - 1], tq = tl[tl.length - 3], rot = st > 1.02 && tp && tq && Math.hypot(tp.x - tq.x, tp.y - tq.y) > 0.01 ? Math.atan2(tp.y - tq.y, tp.x - tq.x) : 0;   // 速いほど 進む 向きへ 影が のびる（のびが ほぼ無い 低速では 接地の 影のまま＝向きが 跳ねない）
-      ctx.fillStyle = 'rgba(0,0,0,.34)';   // 重さ：影を こく（前は .28）。地面に ついて いる ときは まん中に こい 接地の 影も（下）
+      ctx.fillStyle = 'rgba(0,0,0,.28)';   // 外の 影は 前と 同じ こさ（ほかの 確かめが この 色で 影を 見つける）。重さは まん中の こい 接地の 影で 出す（下）
       if (gbOn && !worldMode) {   // ゲームボーイの4色は 点の だ円の まま
         ctx.fillRect(Math.round(hx - shw * st * 0.36), sy0 - q, Math.round(shw * st * 0.72), q);
         ctx.fillRect(Math.round(hx - shw * st / 2), sy0, Math.round(shw * st), 2 * q);
         ctx.fillRect(Math.round(hx - shw * st * 0.36), sy0 + 2 * q, Math.round(shw * st * 0.72), q);
       } else {
         ctx.beginPath(); ctx.ellipse(hx, hcy + T * 0.3 + u, (shw / 2) * st, (2 * u) / Math.sqrt(st), rot, 0, Math.PI * 2); ctx.fill();
-        if (roll.h < 0.3) { ctx.fillStyle = `rgba(0,0,0,${(0.22 * (1 - roll.h / 0.3)).toFixed(3)})`; ctx.beginPath(); ctx.ellipse(hx, hcy + T * 0.3 + u, shw * 0.28, 1.2 * u, rot, 0, Math.PI * 2); ctx.fill(); }   // 接地の 影：つぶの 真下が いちばん こい（とぶと うすく）
+        if (roll.h < 0.3) { ctx.fillStyle = `rgba(0,0,0,${(0.3 * (1 - roll.h / 0.3)).toFixed(3)})`; ctx.beginPath(); ctx.ellipse(hx, hcy + T * 0.3 + u, shw * 0.28, 1.2 * u, rot, 0, Math.PI * 2); ctx.fill(); }   // 接地の 影：つぶの 真下が いちばん こい（とぶと うすく）
       }   // お米と いっしょに なめらかに（点より 細かく 動く。整数に 丸めると 影だけ カクッと 動いた）
       kageDraw(hx, hcy + T * 0.3 + u, shw, u, now, roll.kind === 'stop' && roll.h <= 0 && roll.v < 0.2);   // じっと すると 名物の 影が のびる（kage.js）
     }

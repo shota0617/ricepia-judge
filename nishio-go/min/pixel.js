@@ -6106,14 +6106,14 @@ function frame(now) {
     {
       const wv = Math.sqrt((A * Math.cos(th)) ** 2 + (B * Math.sin(th)) ** 2), shw = wv * 1.8 / (1 + roll.h * 3), q = Math.max(1, Math.round(u)), sy0 = Math.round(hcy + T * 0.3);
       const RSs = window.nishioRollSync, st = RSs && RSs.shadowStretch ? RSs.shadowStretch(roll.v) : 1, tl = roll.trail, tp = tl[tl.length - 1], tq = tl[tl.length - 3], rot = st > 1.02 && tp && tq && Math.hypot(tp.x - tq.x, tp.y - tq.y) > 0.01 ? Math.atan2(tp.y - tq.y, tp.x - tq.x) : 0;
-      ctx.fillStyle = 'rgba(0,0,0,.34)';
+      ctx.fillStyle = 'rgba(0,0,0,.28)';
       if (gbOn && !worldMode) {
         ctx.fillRect(Math.round(hx - shw * st * 0.36), sy0 - q, Math.round(shw * st * 0.72), q);
         ctx.fillRect(Math.round(hx - shw * st / 2), sy0, Math.round(shw * st), 2 * q);
         ctx.fillRect(Math.round(hx - shw * st * 0.36), sy0 + 2 * q, Math.round(shw * st * 0.72), q);
       } else {
         ctx.beginPath(); ctx.ellipse(hx, hcy + T * 0.3 + u, (shw / 2) * st, (2 * u) / Math.sqrt(st), rot, 0, Math.PI * 2); ctx.fill();
-        if (roll.h < 0.3) { ctx.fillStyle = `rgba(0,0,0,${(0.22 * (1 - roll.h / 0.3)).toFixed(3)})`; ctx.beginPath(); ctx.ellipse(hx, hcy + T * 0.3 + u, shw * 0.28, 1.2 * u, rot, 0, Math.PI * 2); ctx.fill(); }
+        if (roll.h < 0.3) { ctx.fillStyle = `rgba(0,0,0,${(0.3 * (1 - roll.h / 0.3)).toFixed(3)})`; ctx.beginPath(); ctx.ellipse(hx, hcy + T * 0.3 + u, shw * 0.28, 1.2 * u, rot, 0, Math.PI * 2); ctx.fill(); }
       }
       kageDraw(hx, hcy + T * 0.3 + u, shw, u, now, roll.kind === 'stop' && roll.h <= 0 && roll.v < 0.2);
     }

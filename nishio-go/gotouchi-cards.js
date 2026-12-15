@@ -7,8 +7,8 @@
 //   モーダル・ポップ・入力ブロックは出さない。競争・順位も無い
 // ・変身：店主指示 2026-12-04 で いちど 削除した（米粒の 絵 そのもの を 取りかえて いた）。店主 2026-12-08「ご当地カードを ゲットすると 米粒が 変身する」
 //   「米粒の 基本的な 形は 変えないが、そこに 追加して 変身を 加える」で、形は そのまま・上に かぶりもの を 足す 形で 入れ直した（下の「お米の 変身」）
-// ・カードの様式は ダムカード：表＝濃紺の額縁・左上に黄色の名所名（上に小さなふりがな）・右上にテーマのコード・写真は額縁いっぱい・
-//   右下にテーマの印・左下に版表記。裏＝濃紺地に CARD-DATA のデータ行・QR・白い情報ボックス2つ（まめちしき／みどころ）
+// ・カードの顔は らいすぴあ の 様式：米の 白・稲わらの 金・田んぼの 緑。絵を 上に、名前を 下の 帯に。
+//   裏は データ行・QR・まめちしき／みどころ。保存の 名前と、着いたら 取る 判定は 変えない。
 // ・json が読めない・重ね描きで失敗しても、従来の動きは何も変わらない
 (() => {
   'use strict';
@@ -1793,7 +1793,7 @@
           }
         }
         const todaySet = today && today.day === jstDay() ? new Set(today.files) : null;
-        // カードの印：まだの カードだけ、近い順に 少しだけ。濃紺の 額縁に ドット絵を 入れた 小さな カードを、その場所に 立てる
+        // カードの印：まだの カードだけ、近い順に 少しだけ。米の 白と 田んぼの 緑の 小さな カードを、その場所に 立てる
         const near = [];
         for (const c of cards) {
           if (gotSet.has(c.file) || !c.tile) continue;   // まだ配置されていない カードは 地図に 印を 出さない
@@ -1826,13 +1826,18 @@
           if (dim) ctx.globalAlpha = 0.4;
           ctx.fillStyle = 'rgba(0,0,0,0.25)';
           ctx.fillRect(x0 + w * 0.05, y0 + h * 0.05, w, h);
-          if (star) { const b = Math.max(2, w * 0.1); ctx.fillStyle = '#f5c81e'; ctx.fillRect(x0 - b, y0 - b, w + b * 2, h + b * 2); }
-          ctx.fillStyle = '#0d2b5c';
+          if (star) { const b = Math.max(2, w * 0.1); ctx.fillStyle = '#c4a15a'; ctx.fillRect(x0 - b, y0 - b, w + b * 2, h + b * 2); }
+          ctx.fillStyle = '#f7f1df';
           ctx.fillRect(x0, y0, w, h);
+          ctx.fillStyle = '#e7f0dc';
+          ctx.fillRect(x0, y0, w, h * 0.62);
           const pad = w * 0.09;
           ctx.drawImage(im, x0 + pad, y0 + pad, w - pad * 2, w - pad * 2);
-          ctx.fillStyle = '#f5c81e';
+          ctx.fillStyle = '#3f7a3a';
           ctx.fillRect(x0 + pad, y0 + h - pad * 1.7, w - pad * 2, pad * 0.8);
+          ctx.strokeStyle = '#c4a15a';
+          ctx.lineWidth = Math.max(1.5, w * 0.035);
+          ctx.strokeRect(x0 + 1, y0 + 1, w - 2, h - 2);
           if (dim) ctx.globalAlpha = 1;
         }
         window.nsgMazePuzzle?.overCards(ctx);
@@ -1955,39 +1960,39 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
 #gcDex button.gd-btn{border:2px solid #0d2b5c;background:#fff;color:#0d2b5c;border-radius:999px;padding:6px 14px;font:inherit;font-size:.85rem;cursor:pointer;min-height:40px}
 #gcDex button.gd-btn.on{background:#0d2b5c;color:#fff}
 #gcDex footer{padding:8px 16px 14px;border-top:1px solid #ddd5ba;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.8rem;color:#6a6250}
-.gc-card{position:relative;width:100%;aspect-ratio:5/7;border-radius:10px;background:#0d2b5c;color:#fff;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.3);font-family:inherit}
-.gc-card .gc-furi{position:absolute;left:10px;top:6px;font-size:.58rem;letter-spacing:.14em;color:#ffe98a}
-.gc-card .gc-name{position:absolute;left:9px;top:19px;font-size:1.02rem;font-weight:700;color:#f5c81e;line-height:1.1}
-.gc-card .gc-code{position:absolute;right:10px;top:8px;font-size:.72rem;font-weight:700;color:#f5c81e}
-.gc-card .gc-photo{position:absolute;left:7%;right:7%;top:19%;aspect-ratio:1;border:2px solid #a0522d;background:#123;overflow:hidden}
+.gc-card{position:relative;width:100%;aspect-ratio:5/7;border-radius:10px;background:#f7f1df;color:#243024;overflow:hidden;box-shadow:0 2px 8px rgba(36,48,28,.22);font-family:inherit}
+.gc-card .gc-furi{position:absolute;left:10px;top:6px;font-size:.58rem;letter-spacing:.14em;color:#6a5428}
+.gc-card .gc-name{position:absolute;left:9px;top:19px;font-size:1.02rem;font-weight:700;color:#1e3a24;line-height:1.1}
+.gc-card .gc-code{position:absolute;right:10px;top:8px;font-size:.72rem;font-weight:700;color:#2f5e32}
+.gc-card .gc-photo{position:absolute;left:7%;right:7%;top:19%;aspect-ratio:1;border:2px solid #c4a15a;background:#e7f0dc;overflow:hidden}
 .gc-card .gc-photo img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated;display:block}
 .gc-card .gc-mark{position:absolute;right:9%;bottom:23%;width:24px;height:24px;border-radius:50%;background:#cf3b27;color:#fff;font-size:.8rem;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #fff}
-.gc-card .gc-ver{position:absolute;left:10px;bottom:7px;font-size:.58rem;color:#dfe6f5}
-.gc-card .gc-num{position:absolute;right:10px;bottom:7px;font-size:.58rem;color:#dfe6f5}
+.gc-card .gc-ver{position:absolute;left:10px;bottom:7px;font-size:.58rem;color:#6a5428}
+.gc-card .gc-num{position:absolute;right:10px;bottom:7px;font-size:.58rem;color:#6a5428}
 .gc-card.gc-back{padding:12px 12px 10px;box-sizing:border-box;display:flex;flex-direction:column}
 .gc-card .gc-dtitle{font-size:1rem;font-weight:700;letter-spacing:.08em;text-align:right}
 .gc-card .gc-rows{margin-top:8px;font-size:.72rem;line-height:1.5}
-.gc-card .gc-rows .k{color:#b9c6e4;margin-right:.5em;white-space:nowrap}
+.gc-card .gc-rows .k{color:#2f5e32;margin-right:.5em;white-space:nowrap}
 .gc-card .gc-low{display:flex;gap:8px;margin-top:auto;align-items:flex-end}
 .gc-card .gc-qr{width:64px;height:64px;background:#fff;padding:4px;box-sizing:border-box;flex:none}
 .gc-card .gc-qr img{width:100%;height:100%;display:block}
 .gc-card .gc-boxes{flex:1;display:flex;flex-direction:column;gap:6px}
 .gc-card .gc-box{background:#fff;color:#22304a;border-radius:4px;padding:5px 7px;font-size:.64rem;line-height:1.45}
-.gc-card .gc-box b{display:block;font-size:.62rem;color:#0d2b5c;margin-bottom:2px}
-.gc-card.gc-locked{background:#232a38}
-.gc-card.gc-locked .gc-photo{background:#39415a;border-color:#59637e}
-.gc-card.gc-locked .gc-photo .q{height:100%;display:flex;align-items:center;justify-content:center;font-size:2rem;color:#8b96b5}
-.gc-card.gc-locked .gc-name{color:#8b96b5}
-/* もっと カードっぽく（店主 2026-12-05）：白い ふち・金の 内わく・つや・アルバムの ポケット・裏がえす 動き。絵と 字の 中身は 変えない */
-.gc-card{border:3px solid #fbf8ee;box-sizing:border-box;border-radius:12px;background:linear-gradient(160deg,#17408a 0%,#0d2b5c 52%,#081d44 100%);box-shadow:0 0 0 1px #b9a978,0 3px 9px rgba(0,0,0,.35)}
-.gc-card::before{content:"";position:absolute;inset:3px;border:1px solid rgba(245,200,30,.6);border-radius:7px;pointer-events:none}
+.gc-card .gc-box b{display:block;font-size:.62rem;color:#2f5e32;margin-bottom:2px}
+.gc-card.gc-locked{background:#efe6d2}
+.gc-card.gc-locked .gc-photo{background:#e7f0dc;border-color:#c4a15a}
+.gc-card.gc-locked .gc-photo .q{height:100%;display:flex;align-items:center;justify-content:center;font-size:2rem;color:#6a5428}
+.gc-card.gc-locked .gc-name{color:#6a5428}
+/* もっと カードっぽく（店主 2026-12-05）：白い ふち・金の 内わく・つや・アルバムの ポケット・裏がえす 動き。絵と 字の 中身は 変えない。色は 米の 白・稲わらの 金・田んぼの 緑 */
+.gc-card{border:3px solid #e7f0dc;box-sizing:border-box;border-radius:12px;background:linear-gradient(180deg,#f7f1df 0%,#f4f7ef 58%,#e7f0dc 100%);box-shadow:0 0 0 1px #c4a15a,0 3px 9px rgba(36,48,28,.22)}
+.gc-card::before{content:"";position:absolute;inset:3px;border:1px solid rgba(196,161,90,.75);border-radius:7px;pointer-events:none}
 .gc-card:not(.gc-locked):not(.gc-back)::after{content:"";position:absolute;inset:0;background:linear-gradient(118deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.2) 47%,rgba(255,255,255,0) 56%);pointer-events:none}
-.gc-card .gc-photo{border:2px solid #f5c81e;box-shadow:0 0 0 1px #081d44,0 2px 4px rgba(0,0,0,.4)}
-.gc-card .gc-name{text-shadow:0 1px 0 #081d44}
-.gc-card .gc-mark{box-shadow:0 0 0 2px #fff,0 2px 3px rgba(0,0,0,.4)}
-.gc-card.gc-locked{background:repeating-linear-gradient(45deg,#1c2740 0 7px,#232f4d 7px 14px);border-color:#c9ccd6;box-shadow:0 0 0 1px #8b93a8,0 2px 6px rgba(0,0,0,.3)}
-.gc-card.gc-locked::before{border-color:rgba(160,172,205,.45)}
-.gc-card.gc-locked .gc-photo{background:rgba(57,65,90,.85);border-color:#59637e;box-shadow:none;border-radius:50%;left:22%;right:22%;top:30%}
+.gc-card .gc-photo{border:2px solid #c4a15a;box-shadow:0 0 0 1px #e7f0dc,0 2px 4px rgba(36,48,28,.18)}
+.gc-card .gc-name{text-shadow:none}
+.gc-card .gc-mark{box-shadow:0 0 0 2px #f7f1df,0 2px 3px rgba(36,48,28,.25)}
+.gc-card.gc-locked{background:repeating-linear-gradient(45deg,#f4f7ef 0 7px,#e7f0dc 7px 14px);border-color:#c4a15a;box-shadow:0 0 0 1px #c4a15a,0 2px 6px rgba(36,48,28,.18)}
+.gc-card.gc-locked::before{border-color:rgba(196,161,90,.45)}
+.gc-card.gc-locked .gc-photo{background:rgba(231,240,220,.9);border-color:#c4a15a;box-shadow:none;border-radius:50%;left:22%;right:22%;top:30%}
 #gcDex .gd-grid{gap:8px;align-content:start}
 #gcDex .gd-cell{background:#e7e0c9;border-radius:12px;padding:6px 6px 5px;box-shadow:inset 0 1px 3px rgba(0,0,0,.22),0 1px 0 #fff}
 #gcDex .gd-cell:active .gc-card{transform:scale(.97)}
@@ -1999,19 +2004,19 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
 #gcDex .gd-cell .gc-locked .gc-photo{left:22%;right:22%;top:30%}
 #gcDex .gd-cell .gc-card{transition:transform .12s}
 #gcDex .gd-face{width:min(300px,86vw);border:none;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;perspective:900px;flex:none}
-#gcDex .gd-face .gc-card{animation:gcTurn .28s ease-out;box-shadow:0 0 0 1px #b9a978,0 10px 24px rgba(0,0,0,.4)}
+#gcDex .gd-face .gc-card{animation:gcTurn .28s ease-out;box-shadow:0 0 0 1px #c4a15a,0 10px 24px rgba(36,48,28,.22)}
 #gcDex .gd-face[disabled]{cursor:default}
 @keyframes gcTurn{from{transform:rotateY(80deg)}to{transform:rotateY(0)}}
-.gc-card.gc-kira{box-shadow:0 0 0 2px #f5c81e,0 3px 9px rgba(0,0,0,.35)}
+.gc-card.gc-kira{box-shadow:0 0 0 2px #c4a15a,0 3px 9px rgba(36,48,28,.22)}
 #gcSpotBar{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}#gcSpotBar[hidden]{display:none}
-#gcSpotBar .gs-name{position:absolute;left:0;top:0;box-sizing:border-box;width:max-content;min-width:6em;overflow-wrap:anywhere;background:#0d2b5c;color:#f5c81e;font-weight:800;font-size:.95rem;line-height:1.2;padding:7px 12px;border-radius:18px;border:2px solid #f5c81e;box-shadow:0 2px 6px rgba(0,0,0,.35)}#gcSpotBar .gs-name:empty{display:none}
-#gcSpotBar .gs-x{position:absolute;left:0;top:0;pointer-events:auto;width:44px;height:44px;padding:0;border-radius:50%;border:2px solid #0d2b5c;background:#fff;color:#0d2b5c;font:inherit;font-weight:800;font-size:1.1rem;line-height:1;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.35)}
-#gcSpot{position:absolute;left:0;top:0;width:132px;transform-origin:0 0;pointer-events:none}#gcSpot[hidden]{display:none}#gcSpot .gc-card{box-shadow:0 0 0 1px #b9a978,0 4px 10px rgba(0,0,0,.4)}
+#gcSpotBar .gs-name{position:absolute;left:0;top:0;box-sizing:border-box;width:max-content;min-width:6em;overflow-wrap:anywhere;background:#f7f1df;color:#1e3a24;font-weight:800;font-size:.95rem;line-height:1.2;padding:7px 12px;border-radius:18px;border:2px solid #c4a15a;box-shadow:0 2px 6px rgba(36,48,28,.22)}#gcSpotBar .gs-name:empty{display:none}
+#gcSpotBar .gs-x{position:absolute;left:0;top:0;pointer-events:auto;width:44px;height:44px;padding:0;border-radius:50%;border:2px solid #2f5e32;background:#f7f1df;color:#1e3a24;font:inherit;font-weight:800;font-size:1.1rem;line-height:1;cursor:pointer;box-shadow:0 2px 6px rgba(36,48,28,.22)}
+#gcSpot{position:absolute;left:0;top:0;width:132px;transform-origin:0 0;pointer-events:none}#gcSpot[hidden]{display:none}#gcSpot .gc-card{box-shadow:0 0 0 1px #c4a15a,0 4px 10px rgba(36,48,28,.22)}
 #gcGet{position:fixed;z-index:1400;pointer-events:none;opacity:0}
 #gcGet.on{opacity:1;animation:ggAll calc(var(--ms) + 420ms) linear both}
 #gcGet .gg-fan{position:absolute;left:0;top:30px;right:0;bottom:0}
 #gcGet .gg-c{position:absolute;left:50%;top:0;width:var(--w);margin-left:calc(var(--w) / -2);transform-origin:50% 90%}
-#gcGet .gg-c .gc-card{width:132px;zoom:var(--k);box-shadow:0 0 0 1px #b9a978,0 8px 20px rgba(0,0,0,.45)}
+#gcGet .gg-c .gc-card{width:132px;zoom:var(--k);box-shadow:0 0 0 1px #c4a15a,0 8px 20px rgba(36,48,28,.22)}
 #gcGet.on .gg-c{animation:ggIn .6s cubic-bezier(.2,1.3,.4,1) both}
 #gcGet .gg-c::after{content:"";position:absolute;inset:0;border-radius:8px;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.85) 50%,transparent 65%);background-size:300% 100%;background-position:120% 0;pointer-events:none;opacity:0}
 #gcGet.on .gg-c::after{animation:ggShine .7s .45s ease-out both}
@@ -2028,7 +2033,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
 #gcGet .gg-3-0{rotate:0deg}#gcGet .gg-3-1{left:calc(50% - var(--w) * .42);rotate:-9deg}#gcGet .gg-3-2{left:calc(50% + var(--w) * .42);rotate:9deg}
 #gcGet .gg-c:nth-last-child(2){animation-delay:.07s}#gcGet .gg-c:nth-last-child(3){animation-delay:.14s}
 #gcGet.on .gg-c.gg-old{animation:none}
-#gcGet .gg-rib{position:absolute;left:50%;top:0;transform:translateX(-50%);white-space:nowrap;background:#f5c81e;color:#0d2b5c;font-weight:800;font-size:.95rem;line-height:1;padding:7px 13px;border-radius:999px;border:2px solid #0d2b5c;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+#gcGet .gg-rib{position:absolute;left:50%;top:0;transform:translateX(-50%);white-space:nowrap;background:#e7f0dc;color:#1e3a24;font-weight:800;font-size:.95rem;line-height:1;padding:7px 13px;border-radius:999px;border:2px solid #c4a15a;box-shadow:0 2px 6px rgba(36,48,28,.22)}
 #gcGet.on .gg-rib{animation:ggRib .5s cubic-bezier(.2,1.6,.4,1) both}
 #gcGet.compact .gg-rib{font-size:11px;padding:5px 6px}
 #gcGet .gg-ray{position:absolute;left:50%;top:55%;width:calc(var(--w) * 2.6);height:calc(var(--w) * 2.6);margin:calc(var(--w) * -1.3) 0 0 calc(var(--w) * -1.3);border-radius:50%;background:repeating-conic-gradient(rgba(255,240,170,.55) 0 9deg,transparent 9deg 24deg);-webkit-mask:radial-gradient(circle,#000 25%,transparent 68%);mask:radial-gradient(circle,#000 25%,transparent 68%)}
@@ -2106,14 +2111,14 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
 #gcDex .gd-detail:has(.gd-rich-face) .gd-actions{position:static}
 #gcDex .gd-rich-face~.gd-actions{flex:none}
 #gcDex .gd-rich-face~.gd-talk{flex:none}
-#gcSpot .gc-card,#gcGet .gc-card{background:linear-gradient(125deg,#132d56,#15437c 50%,#091d40);outline:1px solid #ecd180;outline-offset:-4px}
-#gcSpot .gc-name,#gcGet .gc-name{top:16px;left:9px;right:8px;white-space:nowrap;font-size:min(14px,calc(112px / var(--chars,8)));line-height:18px;color:#ffe17a}
-#gcSpot .gc-code,#gcGet .gc-code{top:5px;font-size:9px;color:#fff2c3}
+#gcSpot .gc-card,#gcGet .gc-card{background:linear-gradient(180deg,#f7f1df,#f4f7ef 55%,#e7f0dc);color:#243024;outline:1px solid #c4a15a;outline-offset:-4px}
+#gcSpot .gc-name,#gcGet .gc-name{top:16px;left:9px;right:8px;white-space:nowrap;font-size:min(14px,calc(112px / var(--chars,8)));line-height:18px;color:#1e3a24}
+#gcSpot .gc-code,#gcGet .gc-code{top:5px;font-size:9px;color:#2f5e32}
 #gcSpot .gc-furi,#gcGet .gc-furi{top:5px;font-size:min(8px,calc(76px / var(--chars,9)));letter-spacing:0;white-space:nowrap}
 #gcSpot.gc-departure .gc-furi{font-size:8px;letter-spacing:.06em;font-weight:800;color:#fff}
-#gcSpot .gc-photo,#gcGet .gc-photo{border-color:#edcd7a}
+#gcSpot .gc-photo,#gcGet .gc-photo{border-color:#c4a15a}
 #gcSpot .gc-ver,#gcGet .gc-ver{font-size:8px}
-#gcSpot .gc-num,#gcGet .gc-num{font-size:9px;color:#ffdf82;font-weight:700}
+#gcSpot .gc-num,#gcGet .gc-num{font-size:9px;color:#6a5428;font-weight:700}
 #gcDex .gr-picture{display:block;aspect-ratio:1;overflow:hidden;border-radius:4px;background:#0c2034;border:2px solid #ebce87;box-sizing:border-box;width:100%}
 #gcDex .gr-picture img{width:100%;height:100%;object-fit:contain;display:block}
 #gcDex .gr-dot img{image-rendering:pixelated}

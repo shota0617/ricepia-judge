@@ -42,6 +42,7 @@ function seasonNow() {
   return PADDY_TILE + KOYO + SAKURA;
 }
 let seasonKey = seasonNow();
+let groundRevision = 0, groundMask = 0;
 
 
 
@@ -702,14 +703,14 @@ async function loadChunk(cx, cy) {
   const pre = await bakedChunk(cx, cy);
   if (pre) {
 
-    chunks.set(k, { state: 'ok', g: pre.lu ? pre : townify(pre), pois: pre.pois }); nbrCache.clear();
+    chunks.set(k, { state: 'ok', g: pre.lu ? pre : townify(pre), pois: pre.pois }); nbrCache.clear(); groundRevision++;
     dirty = true;
     return;
   }
 
   const saved = store.get(PX_KEY + k);
   if (saved && saved.d && saved.d.length === CHUNK * CHUNK && Date.now() - saved.t < (saved.days || PX_DAYS) * 864e5) {
-    chunks.set(k, { state: 'ok', g: saved.lu ? dec(saved.d) : townify(dec(saved.d)), pois: saved.p || [] }); nbrCache.clear();
+    chunks.set(k, { state: 'ok', g: saved.lu ? dec(saved.d) : townify(dec(saved.d)), pois: saved.p || [] }); nbrCache.clear(); groundRevision++;
     dirty = true;
     return;
   }
@@ -719,7 +720,7 @@ async function loadChunk(cx, cy) {
     const [json, dem] = await Promise.all([overpass(chunkQuery(chunkBox(cx, cy))), demFor(cx, cy).catch(() => null), luReady]);
     const g = rasterize(json.elements || [], cx, cy, dem && dem.h);
     saveChunk(k, g, dem && !dem.partial ? PX_DAYS : 1);
-    chunks.set(k, { state: 'ok', g: BAKE || g.lu ? g : townify(g), pois: g.pois || [] }); nbrCache.clear();
+    chunks.set(k, { state: 'ok', g: BAKE || g.lu ? g : townify(g), pois: g.pois || [] }); nbrCache.clear(); groundRevision++;
   } catch (e) {
     chunks.set(k, { state: 'fail', t: Date.now() });
   }
@@ -795,7 +796,7 @@ function trailLoad() {
   const key = G.stateKey + '_trail';
   if (key === TRAIL.key) return;
   trailSave();
-  TRAIL.key = key; TRAIL.map = new Map(); TRAIL.world = new Set();
+  TRAIL.key = key; TRAIL.map = new Map(); TRAIL.world = new Set(); groundRevision++;
   const raw = store.get(key) || {};
   for (const [k, b64] of Object.entries(raw)) {
     const m = /^(-?\d+)_(-?\d+)$/.exec(k);
@@ -831,7 +832,7 @@ function trailClear() {
   if (G.demo) window.nsgAdventure?.reset();
   trailLoad();
   clearTimeout(TRAIL.timer); TRAIL.timer = 0; TRAIL.dirty = 0;
-  TRAIL.map = new Map(); TRAIL.world = new Set();
+  TRAIL.map = new Map(); TRAIL.world = new Set(); groundRevision++;
   store.del(TRAIL.key);
   dirty = true;
 }
@@ -849,6 +850,7 @@ function trailSet(tx, ty) {
   if (a[n >> 3] & (1 << (n & 7))) return false;
   a[n >> 3] |= 1 << (n & 7);
   trailWorldAdd(tx, ty);
+  terrain?.invalidate(tx, ty);
   return true;
 }
 
@@ -1361,6 +1363,7 @@ function sliceSheetLazy(img, cols, rows) {
   return out;
 }
 function applyMapTiles() {
+  groundRevision++;
   if (MT.house) tiles[C.Q] = MT.house;
   if (MT.tree) tiles[C.W] = MT.tree;
   if (MT.misc) MISC_ROWS.forEach((code, i) => { tiles[code] = MT.misc[i]; });
@@ -1499,7 +1502,7 @@ function loadDeco() {
   DECO.s = s;
   if (!DECO.idx) fetch('nishio-go/deco/deco.json').then(r => r.json()).then(j => { DECO.idx = new Map(j.subjects.map((n, i) => [n, i])); DECO.cols = j.cols; dirty = true; }).catch(() => { DECO.s = -1; });
   const img = new Image();
-  img.onload = () => { if (DECO.s === s) { DECO.img = img; decoCache.clear(); dirty = true; } };
+  img.onload = () => { if (DECO.s === s) { DECO.img = img; groundRevision++; decoCache.clear(); dirty = true; } };
   img.onerror = () => { if (DECO.s === s) DECO.s = -1; };
   img.src = `nishio-go/deco/deco-${s}.webp`;
 }
@@ -1560,7 +1563,10 @@ function drawDeco(code, tx, ty, X, Y, T, now) {
   if (si === undefined) return;
   if (code === C.A && (DECO_POND.has(name) ? !landNear(tx, ty, 2) : DECO_OPEN.has(name) && landNear(tx, ty, 1))) return;
   let k = (u >>> 9) % 6;
-  if (DECO_ANIM.has(name)) k = (k & 6) | ((Math.floor(now / 650) + (u >>> 20)) & 1);
+  if (DECO_ANIM.has(name)) {
+    groundMask |= 16;
+    k = (k & 6) | ((Math.floor(now / 650) + (u >>> 20)) & 1);
+  }
   ctx.drawImage(decoCanvas(((si * 6 + k) * 4 + (u >>> 13) % 4) * 8 + (u >>> 16) % 8), X, Y, T, T);
 }
 
@@ -5708,7 +5714,7 @@ function drawLandscapeSpan(m, S, T, col) {
   }
 }
 
-function drawTile(tx, ty, X, Y, T, f, now) {
+function drawTile(tx, ty, X, Y, T, f, now, hints) {
   const raw = rawAt(tx, ty), code = raw & 31, sh = raw >> 5;
   let shoreAt = null;
   const v = tileVarAt(code, tx, ty);
@@ -5734,7 +5740,9 @@ function drawTile(tx, ty, X, Y, T, f, now) {
   if (code === C.E && chaHanaOn()) drawChaHana(tx, ty, X, Y, T);
   if (sh !== 2 && !gbOn) { ctx.fillStyle = SHADE[sh]; ctx.fillRect(X, Y, T, T); }
   if (TRAIL.map.size && trailHas(tx, ty)) drawFoot(code, tx, ty, X, Y, T);
-  if (code === C.R && !regionPaint && alleyHint(tx, ty)) drawAlleyHint(X, Y, T, now);
+  if (code === C.R && !regionPaint && hints) {
+    if (G.alleyOpen && alleyEnd(tx, ty)) hints.push([tx, ty]);
+  } else if (code === C.R && !regionPaint && alleyHint(tx, ty)) drawAlleyHint(X, Y, T, now);
   if (code === C.H) {
     const u = Math.max(1, Math.round(T / 16)), road = c => c === C.H || c === C.R || c === C.D;
     const up = codeAt(tx, ty - 1), dn = codeAt(tx, ty + 1), lf = codeAt(tx - 1, ty), rt = codeAt(tx + 1, ty);
@@ -5758,6 +5766,7 @@ function drawTile(tx, ty, X, Y, T, f, now) {
     if (land(codeAt(tx - 1, ty))) ctx.fillRect(X, Y, u, T);
     if (land(codeAt(tx + 1, ty))) ctx.fillRect(X + T - u, Y, u, T);
   }
+  if (hints) groundMask |= code === C.A || code === C.X ? 1 : code === C.W ? 2 : code === C.U || code === C.F ? 4 : code === C.G ? 8 : 0;
 }
 
 let regionPaint = false;
@@ -5785,6 +5794,51 @@ $('howtoOk').addEventListener('click', () => { howtoEl.hidden = true; tiltReset(
 $('howtoOpen').addEventListener('click', howtoShow);
 let meiroPause = false;
 let fpsMeter = { ema: 0, n: 0, fps: 0, slow: false }, fpsPrevT = 0;
+
+let terrain = null, terrainStarted = false;
+function paintGround(pen, left, top, side, frame, hints) {
+  const old = ctx, T = frame.t;
+  groundMask = 0;
+  ctx = pen;
+  try {
+    for (let ty = top; ty < top + side; ty++) for (let tx = left; tx < left + side; tx++) {
+      drawTile(tx, ty, (tx - left) * T, (ty - top) * T, T, frame.phase & 1, frame.now, hints);
+    }
+  } finally { ctx = old; }
+  return groundMask;
+}
+function groundHint(tx, ty, frame) {
+  if (alleyHint(tx, ty)) drawAlleyHint(frame.x + tx * frame.t, frame.y + ty * frame.t, frame.t, frame.now);
+}
+function groundFail(error) {
+  const old = terrain; terrain = null;
+  console.warn('地面は通常描画を続けます', error);
+  try { old?.destroy(); } catch {  }
+}
+
+function usePixiGround(pathname, search) {
+  return /^\/(nishio|hekinan|anjo|okazaki)-go\.html$/.test(pathname) && new URLSearchParams(search).get('pixi') !== '0';
+}
+function drawGround(x, y, t, width, height, f, now) {
+  if (rec || gbOn || regionPaint || ctx !== ctx0) return false;
+  if (!terrainStarted) {
+    terrainStarted = true;
+    if (usePixiGround(location.pathname, location.search)) {
+      const load = () => import(new URL('nishio-go/pixi-terrain.js', document.baseURI).href).then(m => m.createTerrain(paintGround))
+        .then(layer => { terrain = layer; }).catch(groundFail);
+      if (window.requestIdleCallback) window.requestIdleCallback(load, {timeout:1500});
+      else setTimeout(load, 50);
+    }
+  }
+  if (!terrain) return false;
+  const phase = f | ((Math.floor(now / 700) & 1) << 1) | ((Math.floor(now / 900) & 1) << 2) |
+    ((Math.floor(now / 800) & 1) << 3) | ((Math.floor(now / 650) & 1) << 4);
+  const version = [groundRevision, seasonKey, DECO.m, DECO.s, !!DECO.img, !!DECO.idx,
+    window.NISHIO_WEATHER?.current?.kind === 'rain', !!window.nishioLandscape,
+    G.spotsVersion, G.spots?.length, !!G.alleyOpen, kabuseOn(), chaHanaOn()].join('/');
+  try { return terrain.draw(ctx, {x,y,t,width,height,phase,now,version}, groundHint); }
+  catch (error) { groundFail(error); return false; }
+}
 function frame(now) {
   if (!active) return;
   raf = requestAnimationFrame(frame);
@@ -5897,7 +5951,9 @@ function frame(now) {
   const shk = roll.shake > 0 ? Math.round(Math.sin(now / 18) * roll.shake * T * 0.12) : 0;
   const ox = Math.round(w / 2 - cam.x * T) + shk, oy = Math.round(cy - cam.y * T);
   const tx0 = Math.floor(-ox / T), ty0 = Math.floor(-oy / T), tx1 = Math.ceil((w - ox) / T), ty1 = Math.ceil((h - oy) / T);
-  for (let ty = ty0; ty < ty1; ty++) for (let tx = tx0; tx < tx1; tx++) drawTile(tx, ty, ox + tx * T, oy + ty * T, T, f, now);
+  if (!drawGround(ox, oy, T, w, h, f, now)) {
+    for (let ty = ty0; ty < ty1; ty++) for (let tx = tx0; tx < tx1; tx++) drawTile(tx, ty, ox + tx * T, oy + ty * T, T, f, now);
+  }
 
   drawWaterCorners(tx0, ty0, tx1, ty1, ox, oy, T, f);
   if (!gbOn) drawContours(tx0, ty0, tx1, ty1, ox, oy, T);

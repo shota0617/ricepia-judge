@@ -29,7 +29,7 @@
       "lng": 137.231794,
       "icon": "🐟",
       "cat": "museum",
-      "desc": "1956年に開館した蒲郡市の水族館。2024年に大きく改装し、深海の生きものの展示は日本でも有数の大きさになりました。",
+      "desc": "1956年に開館した蒲郡市の水族館。2024年に大きく改装し、深海の生きものの 展示が 大きく ふえました。",
       "src": "https://ja.wikipedia.org/wiki/%E7%AB%B9%E5%B3%B6%E6%B0%B4%E6%97%8F%E9%A4%A8",
       "approx": false
     },
@@ -76,6 +76,72 @@
       "desc": "蒲郡市一色町にある神社。国税庁の登録名は「寳喜神社」である。",
       "src": "https://www.houjin-bangou.nta.go.jp/henkorireki-johoto.html?selHouzinNo=4180305004179",
       "approx": true
+    },
+    {
+      "id": "gamagori-seida-okusu",
+      "name": "清田の大クス",
+      "lat": 34.84549,
+      "lng": 137.233932,
+      "icon": "🌳",
+      "cat": "view",
+      "desc": "清田町に ある 大きな クスノキ。樹齢は 1000年以上と 推定され、国の 天然記念物に なっている。静かな 場所で、葉の ざわめきが 聞こえる。",
+      "src": "https://www.gamagori.jp/spot/839",
+      "approx": false
+    },
+    {
+      "id": "gamagori-palm-beach",
+      "name": "西浦温泉パームビーチ",
+      "lat": 34.76635,
+      "lng": 137.173904,
+      "icon": "🌴",
+      "cat": "beach",
+      "desc": "ヤシの 木が ならぶ 西浦の 海水浴場。夏に 海開きを して、ビーチの 目の前に 温泉旅館が ある。（蒲郡駅から 遠いので、バスや 車で 行く 名所）",
+      "src": "https://www.gamagori.jp/spot/849",
+      "approx": true
+    },
+    {
+      "id": "gamagori-katahara-ajisai",
+      "name": "形原温泉 あじさいの里",
+      "lat": 34.81643,
+      "lng": 137.172656,
+      "icon": "🌸",
+      "cat": "park",
+      "desc": "形原温泉の景勝地。約5万株のアジサイが咲き、毎年6月に「あじさい祭り」が開かれる。金平町一ノ沢1-28。",
+      "src": "https://www.gamagori.jp/spot/21251",
+      "approx": false
+    },
+    {
+      "id": "gamagori-orange-park",
+      "name": "蒲郡オレンジパーク",
+      "lat": 34.85467,
+      "lng": 137.240773,
+      "icon": "🍊",
+      "cat": "sight",
+      "desc": "特産「蒲郡みかん」のみかん狩りなど、一年中フルーツ狩りが楽しめる観光農園。清田町小栗見1-93。",
+      "src": "https://orepa.jp/",
+      "approx": false
+    },
+    {
+      "id": "gamagori-fantasy-kan",
+      "name": "竹島ファンタジー館",
+      "lat": 34.814694,
+      "lng": 137.238944,
+      "icon": "🐚",
+      "cat": "museum",
+      "desc": "世界約110か所から集めた約5,500万個の貝で創られた、鉱物・化石・貝のテーマパーク。竹島町28-14。",
+      "src": "https://ja.wikipedia.org/wiki/%E7%AB%B9%E5%B3%B6%E3%83%95%E3%82%A1%E3%83%B3%E3%82%BF%E3%82%B8%E3%83%BC%E9%A4%A8",
+      "approx": false
+    },
+    {
+      "id": "gamagori-laguna",
+      "name": "ラグーナテンボス",
+      "lat": 34.808857,
+      "lng": 137.270412,
+      "icon": "🎡",
+      "cat": "sight",
+      "desc": "テーマパーク「ラグナシア」を中心とする複合マリンリゾート。海陽町2-3-1。",
+      "src": "https://www.lagunatenbosch.co.jp/",
+      "approx": false
     }
   ]
 }

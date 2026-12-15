@@ -30,6 +30,36 @@
     "hekinan-akashi-park"
    ],
    "why": "名所の 表の 分類が park の 2か所と、説明に「碧南海浜水族館と一体で整備された」と ある 水族館"
+  },
+  {
+   "id": "josou",
+   "name": "醸造の まち めぐり",
+   "spots": [
+    "hekinan-kokonoe-mirin",
+    "hekinan-shichifuku",
+    "hekinan-yahashira"
+   ],
+   "why": "九重味淋（みりんの 蔵）、七福醸造（白しょうゆの 蔵元）、説明に「醸造に使う水に由来」と ある 八柱神社"
+  },
+  {
+   "id": "monodukuri",
+   "name": "ものづくり 見学めぐり",
+   "spots": [
+    "hekinan-ishikawa-chuzo",
+    "hekinan-ebisen-kazoku",
+    "hekinan-aoi-park"
+   ],
+   "why": "碧南市観光協会の サイトで 工場見学・産業観光と して 紹介されている 3か所"
+  },
+  {
+   "id": "hana",
+   "name": "花の まち めぐり",
+   "spots": [
+    "hekinan-kotoen",
+    "hekinan-aburagafuchi-shobu",
+    "hekinan-akashi-park"
+   ],
+   "why": "広藤園（藤）、花しょうぶ園、明石公園（桜）。碧南花まつり・桜まつりの 会場"
   }
  ]
 }

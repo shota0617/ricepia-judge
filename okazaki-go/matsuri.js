@@ -9,10 +9,19 @@ window.NSG_MATSURI = Object.freeze({
   sources: [
     { name: 'Aichi Now 家康公行列（岡崎の桜まつり）', url: 'https://aichinow.pref.aichi.jp/events/detail/90/' },
     { name: 'Aichi Now 岡崎城下家康公夏まつり 花火大会', url: 'https://aichinow.pref.aichi.jp/spots/detail/1602/' },
+    { name: '岡崎おでかけナビ 家康公行列', url: 'https://okazaki-kanko.jp/event/671' },
+    { name: '岡崎おでかけナビ 伝統行事', url: 'https://okazaki-kanko.jp/feature/hayawakari/traditional' },
+    { name: '岡崎おでかけナビ 岡崎城下家康公夏まつり', url: 'https://okazaki-kanko.jp/event/674' },
+    { name: '岡崎おでかけナビ 能見神明宮', url: 'https://okazaki-kanko.jp/point/546' },
+    { name: '岡崎おでかけナビ 家康公生誕月間', url: 'https://okazaki-kanko.jp/feature/iyeyasuko-seitangekkan/top' },
   ],
   list: [
-    { id: 'sakura', name: '岡崎の桜まつり', months: [3, 4], when: '3月下旬〜4月上旬', place: '岡崎公園', spot: 'okazaki-park', art: 'sakura' },
+    { id: 'sakura', name: '岡崎の桜まつり・家康公行列', months: [3, 4], when: '3月下旬〜4月上旬（行列は 4月の 第1か 第2日曜日）', place: '岡崎公園と 伊賀川ぞい（出陣式は 大樹寺）', spot: 'okazaki-park', art: 'sakura' },
     { id: 'hanabi', name: '岡崎城下家康公夏まつり 花火大会', months: [8], when: '8月の はじめの 土曜日', place: '乙川と 矢作川の 河畔（岡崎城の そば）', spot: 'okazaki-castle', art: 'hanabi' },
+    { id: 'oni', name: '滝山寺 鬼まつり', months: [2], when: '2月', place: '滝山寺', spot: 'okazaki-takisanji', art: 'taiko' },
+    { id: 'nomi', name: '能見神明宮の 大祭', months: [5], when: '5月の 第2日曜日と その前日', place: '能見神明宮', spot: 'okazaki-nomi-shinmeigu', art: 'chochin' },
+    // 光の 絵は 無いので art は 省略（絵が 無い 行事は 描かない）
+    { id: 'seitan', name: '家康公 生誕月間', months: [12], when: '12月（家康公の 生まれた 12月26日に ちなむ 月間）', place: '岡崎城公園の まわりと 松應寺', spot: 'okazaki-shooji' },
   ],
   tune: {
     bpm: 104, wave: 'triangle',

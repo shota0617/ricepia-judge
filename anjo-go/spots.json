@@ -88,7 +88,7 @@
       "lng": 137.078384,
       "icon": "🌸",
       "cat": "park",
-      "desc": "桜町にある公園。ソメイヨシノが約170本あり、市内でも有数の桜の名所。安城桜まつりの会場のひとつ。",
+      "desc": "桜町にある公園。ソメイヨシノが約170本あり、桜の名所。安城桜まつりの会場のひとつ。",
       "src": "https://aichinow.pref.aichi.jp/events/detail/1299/"
     },
     {
@@ -289,7 +289,7 @@
       "lng": 137.017386,
       "icon": "🌿",
       "cat": "park",
-      "desc": "県内唯一の天然湖沼・油ヶ淵に面した県営公園。安城側の自然ふれあい生態園では、湖畔の自然をゆっくり観察できる。",
+      "desc": "県内に ある 天然の 湖・油ヶ淵に面した県営公園。安城側の自然ふれあい生態園では、湖畔の自然をゆっくり観察できる。",
       "src": "https://kanko.anjo-tanabata.jp/leisure/679/",
       "approx": true
     },
@@ -314,6 +314,28 @@
       "desc": "安城市安城町の神社。通称は東尾八幡社で、安祥城址の二の丸跡に建つ。",
       "src": "https://kanko.anjo-tanabata.jp/ieyasu/yukari/spot-01/",
       "approx": true
+    },
+    {
+      "id": "anjo-nankichi-train",
+      "name": "南吉ウォールペイント『大力の黒牛と貨物列車の話』",
+      "lat": 34.960201,
+      "lng": 137.085831,
+      "icon": "🎨",
+      "cat": "sight",
+      "desc": "JR安城駅の 自転車駐車場に ある 壁画。南吉の 童話『大力の黒牛と貨物列車の話』が 描かれている。（御幸本町）",
+      "src": "https://www.city.anjo.aichi.jp/shisei/nankichi/wallpaint.html",
+      "approx": false
+    },
+    {
+      "id": "anjo-nankichi-aloha",
+      "name": "南吉ウォールペイント『アロハオエ』",
+      "lat": 34.958729,
+      "lng": 137.085815,
+      "icon": "🎨",
+      "cat": "sight",
+      "desc": "曲『アロハオエ』を 指揮して 歌う 南吉が 描かれた 壁画。南吉が 安城高等女学校に つとめて いた ころ、実際に 歌った 話が もと。（御幸本町）",
+      "src": "https://www.city.anjo.aichi.jp/shisei/nankichi/wallpaint.html",
+      "approx": false
     }
   ]
 }

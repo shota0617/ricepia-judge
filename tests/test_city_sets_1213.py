@@ -145,7 +145,7 @@ def game(city, lines, scenario, mode="ok"):
 def test_set_data_only_uses_spots_of_that_city(city, _):
     spots = {s["id"]: s for s in json.loads((ROOT / f"{city}-go" / "spots.json").read_text(encoding="utf-8"))["spots"]}
     sets = json.loads((ROOT / f"{city}-go" / "sets.json").read_text(encoding="utf-8"))["sets"]
-    assert 3 <= len(sets) <= 5, len(sets)
+    assert 3 <= len(sets) <= 8, len(sets)  # 観光の コースを 足した（もと の セットは 残す）
     assert len({s["id"] for s in sets}) == len(sets)            # 同じ id が 2つ 無い
     assert len({s["name"] for s in sets}) == len(sets)
     for s in sets:

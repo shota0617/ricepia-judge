@@ -77,9 +77,12 @@ def test_festival_table_has_sources_and_points_at_one_real_spot():
         assert data["sources"] and all(s["url"].startswith("https://") and s["name"] for s in data["sources"])
         assert len({f["spot"] for f in data["list"]}) == len(data["list"]), "1つの 名所に おまつりの 絵は 1つ"
         for f in data["list"]:
-            assert set(f) == {"id", "name", "months", "when", "place", "spot", "art"}, f
+            assert {"id", "name", "months", "when", "place", "spot"} <= set(f) <= {"id", "name", "months", "when", "place", "spot", "art"}, f
             assert f["spot"] in spots, f"会場が 名所に 無い：{f['spot']}"
-            assert f["art"] in out["art"]
+            if "art" in f:
+                assert f["art"] in out["art"]
+            else:
+                assert f["id"] == "seitan", f  # 近い 絵が 無い 行事だけ 絵を 省略
             assert f["months"] and all(1 <= m <= 12 for m in f["months"])
             assert not re.search(r"20\d\d", f["when"]), "年ごとの 日づけは 書かない"
         text = (ROOT / f"{edition}-go/matsuri.js").read_text(encoding="utf-8")
@@ -149,8 +152,10 @@ process.stdout.write(JSON.stringify([L.festival('花しょうぶまつり', '5�
 
 def test_held_festivals_are_placed_after_the_operator_said_so():
     # 運営者 2026-12-03「保留の祭りも入れる」。出典が 見つからない 大浜の 秋の まつり だけ は 入れない（保留の まま）
-    want = {"hekinan": {"shobu": "hekinan-oninji", "teramachi": "hekinan-station", "genkissu": "hekinan-cityhall"},
-            "okazaki": {"sakura": "okazaki-park", "hanabi": "okazaki-castle"},
+    want = {"hekinan": {"shobu": "hekinan-oninji", "teramachi": "hekinan-station", "genkissu": "hekinan-cityhall",
+                        "fuji": "hekinan-kotoen", "akashi-sakura": "hekinan-akashi-park"},
+            "okazaki": {"sakura": "okazaki-park", "hanabi": "okazaki-castle", "oni": "okazaki-takisanji",
+                        "nomi": "okazaki-nomi-shinmeigu", "seitan": "okazaki-shooji"},
             "anjo": {"tanabata": "anjo-station", "sakura": "anjo-park"}}
     for edition, expected in want.items():
         data = node(f"const {{ data }} = load('{edition}'); process.stdout.write(JSON.stringify(data));")

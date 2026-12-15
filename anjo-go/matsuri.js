@@ -9,6 +9,7 @@ window.NSG_MATSURI = Object.freeze({
     { name: 'Aichi Now 安城七夕まつり', url: 'https://aichinow.pref.aichi.jp/events/detail/136/' },
     { name: '安城七夕まつり 公式サイト', url: 'https://anjo-tanabata.jp/' },
     { name: 'Aichi Now 安城桜まつり', url: 'https://aichinow.pref.aichi.jp/spots/detail/1299/' },
+    { name: '安城市観光協会', url: 'https://kanko.anjo-tanabata.jp/' },
   ],
   list: [
     { id: 'tanabata', name: '安城七夕まつり', months: [8], when: '8月上旬の 金・土・日曜日', place: 'JR安城駅の まわりの まち', spot: 'anjo-station', art: 'tanabata' },

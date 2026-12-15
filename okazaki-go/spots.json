@@ -118,7 +118,7 @@
       "lng": 137.162761,
       "icon": "⛩️",
       "cat": "shrine",
-      "desc": "岡崎最古の神社と伝わり、家康公も厄除開運の祈願をした。岡崎三大祭のひとつ菅生祭では、乙川に鉾船を浮かべて花火が奉納される。",
+      "desc": "古い由緒を持つと伝わり、家康公も厄除開運の祈願をした。岡崎三大祭のひとつ菅生祭では、乙川に鉾船を浮かべて花火が奉納される。",
       "src": "https://okazaki-kanko.jp/point/496"
     },
     {
@@ -168,7 +168,7 @@
       "lng": 137.168055,
       "icon": "📍",
       "cat": "sight",
-      "desc": "東岡崎駅とオトリバーサイドテラスを繋ぐペデストリアンデッキの上に立つ、日本最大級の騎馬像。25歳当時の家康公の姿をしている。",
+      "desc": "東岡崎駅とオトリバーサイドテラスを繋ぐペデストリアンデッキの上に立つ、大きな騎馬像。25歳当時の家康公の姿とされる。",
       "src": "https://okazaki-kanko.jp/point/3605"
     },
     {
@@ -209,7 +209,7 @@
       "lng": 137.17691,
       "icon": "⛩️",
       "cat": "shrine",
-      "desc": "岡崎市中町北野に鎮座する、岡崎宿の総鎮守の神社。梅と紅葉の名所として知られている。",
+      "desc": "岡崎市中町北野に鎮座する、岡崎宿の総鎮守の神社。梅と紅葉の名所として知られている。9月の 天満天神祭は 岡崎三大祭りの ひとつ。",
       "src": "https://okazaki-kanko.jp/point/534",
       "approx": true
     },
@@ -267,6 +267,83 @@
       "desc": "岡崎市の竜美東にある公園。展望台から、まわりのまちを見わたす眺めと野鳥の森がある。",
       "src": "https://www.city.okazaki.lg.jp/shisei/machi/1002990/1012419/1003024.html",
       "approx": false
+    },
+    {
+      "id": "okazaki-nomi-shinmeigu",
+      "name": "能見神明宮",
+      "lat": 34.967438,
+      "lng": 137.16243,
+      "icon": "⛩️",
+      "cat": "shrine",
+      "desc": "能見の まちに ある 神社。毎年5月の 第2日曜日と その前日に 行われる 大祭は 岡崎三大祭りの ひとつで、8台の 山車が 提灯を 先頭に 神社へ むかう。",
+      "src": "https://okazaki-kanko.jp/point/546",
+      "approx": false
+    },
+    {
+      "id": "okazaki-iwazu-tenmangu",
+      "name": "岩津天満宮",
+      "lat": 35.005186,
+      "lng": 137.176734,
+      "icon": "⛩️",
+      "cat": "shrine",
+      "desc": "学問の神様・菅原道真をまつる神社。合格をいのる人が一年中おまいりし、梅の季節はおよそ400本の梅がさきます。",
+      "src": "https://aichinow.pref.aichi.jp/spots/detail/23/",
+      "approx": false
+    },
+    {
+      "id": "okazaki-okudono-jinya",
+      "name": "奥殿陣屋",
+      "lat": 35.029313,
+      "lng": 137.195169,
+      "icon": "🏯",
+      "cat": "historic",
+      "desc": "大給松平家の奥殿藩の陣屋あと。いまは書院や日本庭園がある公園で、季節ごとにバラなどの花がさきます。",
+      "src": "https://aichinow.pref.aichi.jp/spots/detail/1473/",
+      "approx": false
+    },
+    {
+      "id": "okazaki-honda-tei",
+      "name": "旧本多忠次邸",
+      "lat": 34.952857,
+      "lng": 137.19037,
+      "icon": "🏠",
+      "cat": "historic",
+      "desc": "岡崎藩主・本多家の子孫、本多忠次が1932年に東京につくった洋館。2012年に東公園へうつされました。",
+      "src": "https://www.aichinow.pref.aichi.jp/spots/detail/1585/",
+      "approx": false
+    },
+    {
+      "id": "okazaki-hozoji",
+      "name": "法蔵寺",
+      "lat": 34.888499,
+      "lng": 137.261771,
+      "icon": "🛕",
+      "cat": "temple",
+      "desc": "本宿町にある浄土宗のお寺。徳川家康が竹千代とよばれた子どものころ、ここで学んだと伝えられています。",
+      "src": "https://tabi-mag.jp/ai0267/",
+      "approx": false
+    },
+    {
+      "id": "okazaki-kuragari",
+      "name": "くらがり渓谷",
+      "lat": 34.905,
+      "lng": 137.38,
+      "icon": "🍁",
+      "cat": "view",
+      "desc": "石原町にある渓谷で、キャンプ場やマスつりがあります。紅葉は11月中旬から12月上旬が見ごろです。",
+      "src": "https://koyo.walkerplus.com/detail/ar0623e154630/",
+      "approx": true
+    },
+    {
+      "id": "okazaki-natsuyama-osugi",
+      "name": "夏山の大スギ",
+      "lat": 34.933361,
+      "lng": 137.3055,
+      "icon": "🌲",
+      "cat": "view",
+      "desc": "夏山町の諏訪神社の境内にそびえる巨木。樹齢800〜1000年とされ、根が大蛇のように浮き上がる姿から「根上り杉」とも呼ばれる。岡崎市指定天然記念物。",
+      "src": "https://www.city.okazaki.lg.jp/bunka/torikumi_bunka/1004568/1004592/1004758/1004775.html",
+      "approx": true
     }
   ]
 }

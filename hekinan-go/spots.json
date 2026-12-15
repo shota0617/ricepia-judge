@@ -248,7 +248,7 @@
       "lng": 137.011002,
       "icon": "🌳",
       "cat": "park",
-      "desc": "碧南市側の県営公園。県内で唯一の天然の湖、油ヶ淵のほとりにある。",
+      "desc": "碧南市側の県営公園。県内に ある 天然の 湖・油ヶ淵のほとりにある。",
       "src": "https://www.hekinan-kanko.jp/highlight/detail/134",
       "approx": true
     },
@@ -294,6 +294,83 @@
       "cat": "shrine",
       "desc": "碧南市平七町にある神社。そのあたりの地域の氏神である。",
       "src": "https://www.houjin-bangou.nta.go.jp/henkorireki-johoto.html?selHouzinNo=5180305004871",
+      "approx": true
+    },
+    {
+      "id": "hekinan-shichifuku",
+      "name": "七福醸造（白しょうゆの蔵）",
+      "lat": 34.901791,
+      "lng": 136.98645,
+      "icon": "🏭",
+      "cat": "sight",
+      "desc": "碧南の 白しょうゆの 蔵元。工場の 見学と、売店での お土産えらびが できる。見学の しかたは 出かける 前に 観光協会の サイトで 確かめよう。",
+      "src": "https://www.hekinan-kanko.jp/",
+      "approx": false
+    },
+    {
+      "id": "hekinan-ebisen-kazoku",
+      "name": "えびせん家族本店",
+      "lat": 34.863304,
+      "lng": 136.985458,
+      "icon": "🍤",
+      "cat": "sight",
+      "desc": "えびせんべいの 製造直売所。つくって いる ようすを ガラスごしに 見られ、焼きたてを 試食できる。",
+      "src": "https://www.hekinan-kanko.jp/model/detail/15/",
+      "approx": false
+    },
+    {
+      "id": "hekinan-ishikawa-chuzo",
+      "name": "石川鋳造 おもいのフライパンBASE",
+      "lat": 34.882248,
+      "lng": 136.983398,
+      "icon": "🍳",
+      "cat": "sight",
+      "desc": "鋳物の まち 碧南の 工場。職人の しごとを 見学でき、フライパンで 焼いた お肉の 試食も ある。",
+      "src": "https://www.hekinan-kanko.jp/highlight",
+      "approx": false
+    },
+    {
+      "id": "hekinan-asama",
+      "name": "浅間神社（鶴ヶ崎神社）",
+      "lat": 34.895615,
+      "lng": 136.985367,
+      "icon": "⛩️",
+      "cat": "shrine",
+      "desc": "夏越祭で 『麦えまし』を 神前に そなえる 神社。家康公が 岡崎へ もどる とき、農民が 麦えましを さしだした という 話が 伝わる。",
+      "src": "https://www.hekinan-kanko.jp/highlight",
+      "approx": false
+    },
+    {
+      "id": "hekinan-aburagafuchi-shobu",
+      "name": "油ヶ渕花しょうぶ園",
+      "lat": 34.907567,
+      "lng": 137.012307,
+      "icon": "🌸",
+      "cat": "park",
+      "desc": "油ヶ淵遊園地の中にある花しょうぶ園。市の花・花しょうぶ約80品種1万3千株が咲き、見頃は5月下旬〜6月中旬。花しょうぶまつりの会場になる。",
+      "src": "https://www.hekinan-kanko.jp/events/detail/350/",
+      "approx": false
+    },
+    {
+      "id": "hekinan-kotoen",
+      "name": "広藤園",
+      "lat": 34.889868,
+      "lng": 137.013925,
+      "icon": "🪻",
+      "cat": "park",
+      "desc": "江戸時代から「ひろの長藤」として親しまれる藤棚。約1,000㎡の園内に1.5m以上の長い花房が広がり、春の藤まつりでにぎわう。二本木町3丁目。",
+      "src": "https://www.hekinan-kanko.jp/highlight/detail/7/",
+      "approx": true
+    },
+    {
+      "id": "hekinan-rail-park",
+      "name": "碧南レールパーク",
+      "lat": 34.8718,
+      "lng": 136.9862,
+      "icon": "🚃",
+      "cat": "park",
+      "desc": "2004年に廃線になった名鉄三河線（碧南〜吉良吉田）の跡地を整備した、全長約2.3kmの線状公園。旧駅跡の4つの広場（大浜口・玉津浦・棚尾・三河旭）を遊歩道で結ぶ。代表点は碧南駅側の入口・大浜口広場。",
+      "src": "https://www.city.hekinan.lg.jp/soshiki/kaihatsu_suido/toshi_seibi/park_info/6048.html",
       "approx": true
     }
   ]

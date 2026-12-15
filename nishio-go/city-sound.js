@@ -11,6 +11,7 @@
 // 音は その場で 作る（録音・通信・ほかの 曲の 写しは 無い）。音の 出口は エンジンの もの（nishioPixel.soundContext）を 借りる だけ：BGM の 部品が その 出口を もう 動かして いる（nsgEditionMatsuri.state.running）とき に だけ 聞く ので、聞いた ことで 新しく 作られない。起こさない（resume しない）・
 // もう 動いて いる（running）とき だけ 鳴らす。🔇（NSG_SFX_OFF・<版>-go:bgm が '0'）・画面に さわる 前・かくれて いる 間は 鳴らさない。音で 時間・動きは 変えない（こけても 着いた ことは 変わらない）
 // ほかの 部品の ファイルは さわらない：着いた（nishioGo.checkinSpot・checkinDetour）・カードを 取った（nsgCityCards.took）・そろった 音（nsgCitySets2.jingle）を 外から 包む だけ（もとの 動き・返す 値は そのまま）
+// ・金の 音（2026-12-14）：時間内に 着いた とき（nishio-go/city-dash.js が gold() を 呼ぶ）、着いた 音の あとに 短い 3音。🔇・さわる 前・かくれて いる 間は 鳴らない
 // 西尾・蒲郡・高浜・幸田 では 読みこまない（読みこまれても 何も しない）
 window.nsgCitySound = (() => {
   'use strict';
@@ -29,6 +30,9 @@ window.nsgCitySound = (() => {
   };
   // ぜんぶ めぐった：レ・ファ♯・ラ・シ・ラ・高い レ・高い ファ♯・高い レ（8音）
   const TUNE = { wave: 'triangle', peak: 0.04, notes: [[587.33, 0, 0.35], [739.99, 0.15, 0.35], [880, 0.3, 0.35], [987.77, 0.5, 0.35], [880, 0.65, 0.35], [1174.66, 0.85, 0.35], [1479.98, 1.05, 0.4], [1174.66, 1.3, 0.9]] };
+  // 時間内に 着いた（nishio-go/city-dash.js が 呼ぶ）：高い ミ・ソ・高い ド の 短い きらめき（0.6秒 まで）。着いた 音の あとに 並べる
+  const GOLD = { wave: 'sine', peak: 0.035, notes: [[1318.51, 0, 0.22], [1567.98, 0.08, 0.22], [2093, 0.16, 0.4]] };
+  const WAIT_GOLD = 1.2;        // 金の 音：着いた 音の あとを 待つ 長さの 上限（秒）
   const TAIL = 0.02;            // 音を 止める までの あそび（秒）
   const LEAD = 0.03;            // いまから 鳴らし始める までの 間（秒）
   const GAP = 0.08;             // 前の 音（そろった 音・カードの 音・この 部品の 音）との 間（秒）
@@ -199,6 +203,11 @@ window.nsgCitySound = (() => {
       return '';
     } catch (e) { return ''; }
   }
+  // 時間内に 着いた（city-dash.js から）：金の 音。🔇・さわる 前・かくれて いる 間は 鳴らない（play が 見る）。鳴らした 音の 数を 返す
+  function gold() {
+    if (!ED) return 0;
+    return play(GOLD, WAIT_GOLD);
+  }
   // カードを 取った（nsgCityCards.took の あと）：もとの カードの 音（取った 音 ＋ 変身の 音）が いま 鳴りだした。この 部品は 何も 足さない（着いた 音を 重ねない だけ）
   function cardTaken() {
     yieldTo(CARD_S);
@@ -294,8 +303,8 @@ window.nsgCitySound = (() => {
     } catch (e) { /* 音が 鳴らない だけ */ }
   }
   start();
-  return { VER, CATS, KINDS, MOTIF, TUNE, WAIT, WAIT_TUNE, CARD_S, JINGLE_S, GAP, LEAD, SAME_MS, RIPPLE_MS, key, dur, catOf, parse, allVisited, ring,
-    arrived, paint, wrap, muted,
+  return { VER, CATS, KINDS, MOTIF, TUNE, GOLD, WAIT, WAIT_TUNE, CARD_S, JINGLE_S, GAP, LEAD, SAME_MS, RIPPLE_MS, key, dur, catOf, parse, allVisited, ring,
+    arrived, paint, wrap, muted, gold,
     state: () => { const now = clock(); return { ed: ED, kept, all: mem.all, touched, wrapped: Object.assign({}, wrapped), n: Object.assign({}, n), live: live.length, liveTune, mine, otherUntil,
       ripples: ripples.filter(p => now - p.t0 < RIPPLE_MS).map(p => Object.assign({}, p)) }; } };
 })();

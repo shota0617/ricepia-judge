@@ -2913,6 +2913,23 @@
       "cat": "historic",
       "desc": "安城市指定史跡の弥生時代の遺跡。鹿乗川沿いの散布地で、出土した人面文壺形土器（国の重要文化財）は安城市歴史博物館に展示されている。",
       "src": "https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/maibun-sites-kametuka.html"
+    },
+    {
+      "id": "okazaki-chuo-park",
+      "area": "okazaki",
+      "name": "岡崎中央総合公園",
+      "icon": "🏟️",
+      "lat": 34.947294,
+      "lng": 137.212101,
+      "approx": false,
+      "match": [
+        "岡崎中央総合公園",
+        "総合体育館"
+      ],
+      "points": 40,
+      "cat": "park",
+      "desc": "高隆寺町の丘にある大きな総合公園。総合体育館や市民球場、美術博物館、自然観察の森がある。代表点は総合体育館。",
+      "src": "https://okazaki-kanko.jp/chuo-sogo-park"
     }
   ]
 }

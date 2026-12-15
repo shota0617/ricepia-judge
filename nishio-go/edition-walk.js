@@ -37,6 +37,63 @@ window.nsgEditionWalk = (() => {
     const pick = left.find(x => x.d > far) || left[left.length - 1];
     return pick.s.id;
   }
+  // 着いた あとの つぎの 行き先を、めいろの 道のりで えらぶ（2026-12-14 碧南・安城 の 2つめ・3つめ）。
+  // まっすぐ いちばん 近い 名所 でも、めいろ では 大回り の ことが ある（碧南駅 → 藤井達吉現代美術館：まっすぐ 224m・道のり 840m、着く まで 約 60秒）。
+  // まっすぐ 近い 順の ROUTE_N か所 まで、お米の いる マス から めいろを 1回 たどって（幅 優先）、道のりの いちばん 短い 名所に する。
+  // めいろが 無い（車・せかいちず）・まだ 読めて いない 区域で いちばん 近い 名所に とどかない・どこにも とどかない ときは firstGoal と 同じ（まっすぐ いちばん 近い）。
+  // 名所の 場所・数は 変えない（えらぶ 順 だけ）。maze：nishioPixel.maze（open・type・K）、toTile：nishioPixel.toTile
+  const ROUTE_N = 6;        // くらべる 名所の 数（まっすぐ 近い 順）
+  const ROUTE_TILE_M = 8;   // 地図の 1マスの 長さ（m。pixel.js の TILE_M と 同じ）
+  const ROUTE_CAP = 60000;  // たどる マスの 上限（pixel.js の 道すじ さがしと 同じ）
+  const ROUTE_STOP = [1.5, 4];   // いちばん 近い 名所に とどいたら、その 道のりの 1.5倍＋4マス より 先は たどらない（とどかない 名所が あっても 6万マス 回らない）
+  function routeCells(maze, toTile, me, cands, reach = 40) {
+    const K = maze && maze.K, near = reach * 0.8 / ROUTE_TILE_M;   // 着いたと みなす 近さ（マス。pixel.js の 道すじと 同じ はかり方）
+    if (!K || typeof maze.open !== 'function' || typeof maze.type !== 'function' || typeof toTile !== 'function') return null;
+    const m = toTile(me.lat, me.lng), a = Math.floor(m.x / K), b = Math.floor(m.y / K);
+    const goals = cands.map(s => toTile(s.lat, s.lng));
+    if (!goals.every(p => Number.isFinite(p.x) && Number.isFinite(p.y)) || !Number.isFinite(a) || !Number.isFinite(b)) return null;
+    const PAD = 30;
+    let x0 = a, y0 = b, x1 = a, y1 = b;
+    for (const p of goals) { const c = Math.floor(p.x / K), r = Math.floor(p.y / K); x0 = Math.min(x0, c); y0 = Math.min(y0, r); x1 = Math.max(x1, c); y1 = Math.max(y1, r); }
+    x0 -= PAD; y0 -= PAD; x1 += PAD; y1 += PAD;
+    const W = x1 - x0 + 1, H = y1 - y0 + 1;
+    if (W * H > 160000) return null;   // 遠すぎる：さがさない
+    const dep = new Int32Array(W * H).fill(-1), out = goals.map(() => Infinity);
+    const inReach = (x, y, p) => Math.hypot(Math.max(x * K - p.x, 0, p.x - (x + 1) * K), Math.max(y * K - p.y, 0, p.y - (y + 1) * K)) <= near;
+    const q = [(b - y0) * W + (a - x0)];
+    dep[q[0]] = 0;
+    let left = goals.length, unk = false, stop = Infinity;
+    for (let h = 0; h < q.length && left && h < ROUTE_CAP; h++) {
+      const i = q[h], x = i % W + x0, y = (i / W | 0) + y0;
+      if (dep[i] > stop) break;   // 幅 優先 なので、ここ から 先で とどく 名所は どれも stop より 遠い
+      for (let k = 0; k < goals.length; k++) if (out[k] === Infinity && inReach(x, y, goals[k])) { out[k] = dep[i]; left--; if (stop === Infinity) stop = Math.ceil(dep[i] * ROUTE_STOP[0]) + ROUTE_STOP[1]; }
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < x0 || nx > x1 || ny < y0 || ny > y1) continue;
+        const j = (ny - y0) * W + nx - x0;
+        if (dep[j] >= 0) continue;
+        if (maze.type(nx, ny) < 0) { unk = true; continue; }
+        if (!maze.open(x, y, dx, dy)) continue;
+        dep[j] = dep[i] + 1; q.push(j);
+      }
+    }
+    return { cells: out, unk, seen: q.length };
+  }
+  function routeGoal(spots, me, dist, visits, far = NEXT_FAR, maze = null, toTile = null, reach = 40) {
+    const straight = firstGoal(spots, me, dist, visits, far);
+    try {
+      if (!straight || !maze || (typeof maze.on === 'function' && !maze.on())) return straight;
+      const cands = (spots || []).filter(s => !(visits && visits[s.id])).map(s => ({ s, d: dist(me, s) }))
+        .filter(x => x.d > far).sort((p, q) => p.d - q.d).slice(0, ROUTE_N);
+      if (cands.length < 2) return straight;
+      const r = routeCells(maze, toTile, me, cands.map(x => x.s), reach);
+      if (!r) return straight;
+      if (r.cells[0] === Infinity && r.unk) return straight;   // いちばん 近い 名所の あたりが まだ 読めて いない：くらべられない
+      let best = -1;
+      for (let k = 0; k < cands.length; k++) if (r.cells[k] < Infinity && (best < 0 || r.cells[k] < r.cells[best])) best = k;   // 同じ 道のりなら まっすぐ 近い ほう
+      return best < 0 ? straight : cands[best].s.id;
+    } catch (e) { return straight; }
+  }
   // はじめての 3か所（2026-12-13 店主「最初の 1分」）：案内の 文の 右に 小さな 進み「まず 3か所：1/3」。3か所めに 着いたら 消えて、その 端末では もう 出さない。
   // 窓・始まりの 画面・着いた ときの カードは 足さない（字 だけ・音なし・動きなし）。保存が 無い・こわれて いる 端末では 出さない（出たり 消えたり しない）
   const FIRST3 = 3;
@@ -326,5 +383,5 @@ window.nsgEditionWalk = (() => {
     if (ok.focus) ok.focus();
     return true;
   }
-  return { FAR, FIRST_FAR, NEXT_FAR, POS_GAP, key, load, save, restore, firstGoal, FIRST3, first3Key, first3Open, first3Close, first3Text, first3Badge, resumeGuide, shortName, arriveNote, nearNote, distText, goalLabel, goalText, goalOrder, goalSep, SEP, sortGoals, howtoExtras, TILT_LINE, TOWNS, distBadge, shopHref, pageHref, shareLinks, noAnalyticsKey, analyticsOff, setAnalyticsOff, aboutExtras, footerPrivacy, clearCard, clearButton, setGoalMark };
+  return { FAR, FIRST_FAR, NEXT_FAR, POS_GAP, key, load, save, restore, firstGoal, ROUTE_N, routeCells, routeGoal, FIRST3, first3Key, first3Open, first3Close, first3Text, first3Badge, resumeGuide, shortName, arriveNote, nearNote, distText, goalLabel, goalText, goalOrder, goalSep, SEP, sortGoals, howtoExtras, TILT_LINE, TOWNS, distBadge, shopHref, pageHref, shareLinks, noAnalyticsKey, analyticsOff, setAnalyticsOff, aboutExtras, footerPrivacy, clearCard, clearButton, setGoalMark };
 })();

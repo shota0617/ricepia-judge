@@ -1,0 +1,7 @@
+{
+  "name": "sanpo-pixi",
+  "private": true,
+  "type": "module",
+  "scripts": {"build": "node build.mjs", "test": "node --test *.test.mjs"},
+  "devDependencies": {"pixi.js":"8.23.0","esbuild":"0.28.2"}
+}

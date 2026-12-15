@@ -42,6 +42,7 @@ function seasonNow() {
   return PADDY_TILE + KOYO + SAKURA;
 }
 let seasonKey = seasonNow();
+let groundRevision = 0, groundMask = 0;
 
 
 
@@ -702,14 +703,14 @@ async function loadChunk(cx, cy) {
   const pre = await bakedChunk(cx, cy);
   if (pre) {
 
-    chunks.set(k, { state: 'ok', g: pre.lu ? pre : townify(pre), pois: pre.pois }); nbrCache.clear();
+    chunks.set(k, { state: 'ok', g: pre.lu ? pre : townify(pre), pois: pre.pois }); nbrCache.clear(); groundRevision++;
     dirty = true;
     return;
   }
 
   const saved = store.get(PX_KEY + k);
   if (saved && saved.d && saved.d.length === CHUNK * CHUNK && Date.now() - saved.t < (saved.days || PX_DAYS) * 864e5) {
-    chunks.set(k, { state: 'ok', g: saved.lu ? dec(saved.d) : townify(dec(saved.d)), pois: saved.p || [] }); nbrCache.clear();
+    chunks.set(k, { state: 'ok', g: saved.lu ? dec(saved.d) : townify(dec(saved.d)), pois: saved.p || [] }); nbrCache.clear(); groundRevision++;
     dirty = true;
     return;
   }
@@ -719,7 +720,7 @@ async function loadChunk(cx, cy) {
     const [json, dem] = await Promise.all([overpass(chunkQuery(chunkBox(cx, cy))), demFor(cx, cy).catch(() => null), luReady]);
     const g = rasterize(json.elements || [], cx, cy, dem && dem.h);
     saveChunk(k, g, dem && !dem.partial ? PX_DAYS : 1);
-    chunks.set(k, { state: 'ok', g: BAKE || g.lu ? g : townify(g), pois: g.pois || [] }); nbrCache.clear();
+    chunks.set(k, { state: 'ok', g: BAKE || g.lu ? g : townify(g), pois: g.pois || [] }); nbrCache.clear(); groundRevision++;
   } catch (e) {
     chunks.set(k, { state: 'fail', t: Date.now() });
   }
@@ -795,7 +796,7 @@ function trailLoad() {
   const key = G.stateKey + '_trail';
   if (key === TRAIL.key) return;
   trailSave();
-  TRAIL.key = key; TRAIL.map = new Map(); TRAIL.world = new Set();
+  TRAIL.key = key; TRAIL.map = new Map(); TRAIL.world = new Set(); groundRevision++;
   const raw = store.get(key) || {};
   for (const [k, b64] of Object.entries(raw)) {
     const m = /^(-?\d+)_(-?\d+)$/.exec(k);
@@ -831,7 +832,7 @@ function trailClear() {
   if (G.demo) window.nsgAdventure?.reset();
   trailLoad();
   clearTimeout(TRAIL.timer); TRAIL.timer = 0; TRAIL.dirty = 0;
-  TRAIL.map = new Map(); TRAIL.world = new Set();
+  TRAIL.map = new Map(); TRAIL.world = new Set(); groundRevision++;
   store.del(TRAIL.key);
   dirty = true;
 }
@@ -849,6 +850,7 @@ function trailSet(tx, ty) {
   if (a[n >> 3] & (1 << (n & 7))) return false;
   a[n >> 3] |= 1 << (n & 7);
   trailWorldAdd(tx, ty);
+  terrain?.invalidate(tx, ty);
   return true;
 }
 
@@ -1361,6 +1363,7 @@ function sliceSheetLazy(img, cols, rows) {
   return out;
 }
 function applyMapTiles() {
+  groundRevision++;
   if (MT.house) tiles[C.Q] = MT.house;
   if (MT.tree) tiles[C.W] = MT.tree;
   if (MT.misc) MISC_ROWS.forEach((code, i) => { tiles[code] = MT.misc[i]; });
@@ -1499,7 +1502,7 @@ function loadDeco() {
   DECO.s = s;
   if (!DECO.idx) fetch('nishio-go/deco/deco.json').then(r => r.json()).then(j => { DECO.idx = new Map(j.subjects.map((n, i) => [n, i])); DECO.cols = j.cols; dirty = true; }).catch(() => { DECO.s = -1; });
   const img = new Image();
-  img.onload = () => { if (DECO.s === s) { DECO.img = img; decoCache.clear(); dirty = true; } };
+  img.onload = () => { if (DECO.s === s) { DECO.img = img; groundRevision++; decoCache.clear(); dirty = true; } };
   img.onerror = () => { if (DECO.s === s) DECO.s = -1; };
   img.src = `nishio-go/deco/deco-${s}.webp`;
 }
@@ -1560,7 +1563,10 @@ function drawDeco(code, tx, ty, X, Y, T, now) {
   if (si === undefined) return;
   if (code === C.A && (DECO_POND.has(name) ? !landNear(tx, ty, 2) : DECO_OPEN.has(name) && landNear(tx, ty, 1))) return;
   let k = (u >>> 9) % 6;
-  if (DECO_ANIM.has(name)) k = (k & 6) | ((Math.floor(now / 650) + (u >>> 20)) & 1);
+  if (DECO_ANIM.has(name)) {
+    groundMask |= 16;
+    k = (k & 6) | ((Math.floor(now / 650) + (u >>> 20)) & 1);
+  }
   ctx.drawImage(decoCanvas(((si * 6 + k) * 4 + (u >>> 13) % 4) * 8 + (u >>> 16) % 8), X, Y, T, T);
 }
 
@@ -4254,14 +4260,17 @@ function riceFeel(dt, speed) {
       roll.h = 0; roll.hv = 0; roll.sq = Math.min(0.3, 0.1 + imp * 0.03); roll.sqv = 0; roll.sqx = false;
       if (imp > 4) roll.shake = Math.min(1, (imp - 4) * 0.12);
       kotoSound(Math.min(1, 0.5 + imp / 10) * g.snd, imp > 5);
+      if (imp > 3) riceThud(imp * 0.6, 0, 1, groundBit(g));
       for (let i = 0; i < 3; i++) roll.dust.push({ x: roll.last ? roll.last.x : 0, y: roll.last ? roll.last.y : 0, t: 0, s: 0.5 + Math.random() * 0.5, vx: (i - 1) * 0.9, c: groundBit(g), bit: g.bit && (KOYO || SAKURA) });
     }
   }
   if (KP.trip && speed > 2 && roll.h <= 0 && Math.random() < KP.trip * dt) { roll.hv = 1.8; roll.h = 0.001; roll.dizzyT = 0.8; kotoSound(0.6, true); }
   koroTrail(dt, speed);
+  if (roll.h <= 0 && speed > 1.2) roll.mvPk = Math.max(roll.mvPk || 0, speed);
+  else if (roll.h <= 0 && speed < 0.15 && (roll.mvPk || 0) > 1.6) { riceSettle(roll.mvPk, g); roll.mvPk = 0; }
   if (roll.kb > 0) { roll.kb += dt; if (roll.kb >= ROLL_DYN.kbMs || speed < 0.3) roll.kb = 0; }
   squashSpring(roll, dt);
-  if (Math.abs(roll.sq) < 0.002 && Math.abs(roll.sqv) < 0.02) { roll.sq = 0; roll.sqv = 0; }
+  if (Math.abs(roll.sq) < 0.002 && Math.abs(roll.sqv) < 0.02) { roll.sq = 0; roll.sqv = 0; roll.sqVis = false; }
   roll.shake = Math.max(0, roll.shake - dt * 3);
   roll.ouchT = Math.max(0, roll.ouchT - dt); roll.happyT = Math.max(0, roll.happyT - dt); roll.dizzyT = Math.max(0, roll.dizzyT - dt);
   roll.wetT = Math.max(0, roll.wetT - dt); roll.jumpCd = Math.max(0, roll.jumpCd - dt); roll.sendT = Math.max(0, roll.sendT - dt);
@@ -4274,6 +4283,19 @@ function riceFeel(dt, speed) {
   }
   for (const p of roll.dust) p.t += dt;
   roll.dust = roll.dust.filter(p => p.t < 0.45);
+}
+
+function riceSettle(pk, g) {
+  roll.sq = Math.max(roll.sq, (calmMotion ? 0.5 : 1) * (0.05 + Math.min(0.06, pk * 0.012))); roll.sqv = 0; roll.sqx = false;
+  if (!calmMotion && roll.last) for (const vx of [-0.7, 0.7]) roll.dust.push({ x: roll.last.x, y: roll.last.y, t: 0, s: 0.7 + Math.random() * 0.3, vx, c: groundBit(g), bit: false });
+  roll.settleN = (roll.settleN || 0) + 1;
+}
+
+function ricePhysStart(fx, fy, f) {
+  if (!((roll.idle || 0) > 0.15) || !(f > 0)) return;
+  roll.sq = Math.max(roll.sq, (calmMotion ? 0.5 : 1) * Math.min(0.12, 0.05 + f * 0.01)); roll.sqv = 0; roll.sqx = Math.abs(fx) >= Math.abs(fy);
+  roll.sqVis = true;
+  roll.startN = (roll.startN || 0) + 1;
 }
 let kotoCtx = null;
 
@@ -4300,13 +4322,20 @@ function boingSound(v, hi) {
     o.connect(g); g.connect(kotoCtx.destination); o.start(t); w.start(t); o.stop(t + 0.26); w.stop(t + 0.26);
   } catch (e) {  }
 }
-function kotoSound(v, low) {
+function kotoSound(v, low, thud) {
   try {
     if (typeof window !== 'undefined' && window.NSG_SFX_OFF === true) return;
     if (localStorage.getItem('nsg_bgm') === 'false' || document.hidden) return;
     if (!soundContext()) return;
     if (kotoCtx.state === 'suspended') kotoCtx.resume();
     const t = kotoCtx.currentTime, o = kotoCtx.createOscillator(), g = kotoCtx.createGain();
+    if (thud) {
+      o.type = 'sine'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06 + 0.16 * Math.max(0, Math.min(1, v)), t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+      o.connect(g); g.connect(kotoCtx.destination); o.start(t); o.stop(t + 0.2);
+      window.__riceThudN = (window.__riceThudN || 0) + 1;
+      return;
+    }
     o.type = 'triangle';
     o.frequency.setValueAtTime(low ? 170 : 620 + Math.random() * 120, t);
     o.frequency.exponentialRampToValueAtTime(low ? 90 : 330, t + 0.08);
@@ -4314,6 +4343,7 @@ function kotoSound(v, low) {
     o.connect(g); g.connect(kotoCtx.destination); o.start(t); o.stop(t + 0.2);
   } catch (e) {  }
 }
+function thudSound(v) { kotoSound(v, true, true); }
 
 
 
@@ -5708,7 +5738,7 @@ function drawLandscapeSpan(m, S, T, col) {
   }
 }
 
-function drawTile(tx, ty, X, Y, T, f, now) {
+function drawTile(tx, ty, X, Y, T, f, now, hints) {
   const raw = rawAt(tx, ty), code = raw & 31, sh = raw >> 5;
   let shoreAt = null;
   const v = tileVarAt(code, tx, ty);
@@ -5734,7 +5764,9 @@ function drawTile(tx, ty, X, Y, T, f, now) {
   if (code === C.E && chaHanaOn()) drawChaHana(tx, ty, X, Y, T);
   if (sh !== 2 && !gbOn) { ctx.fillStyle = SHADE[sh]; ctx.fillRect(X, Y, T, T); }
   if (TRAIL.map.size && trailHas(tx, ty)) drawFoot(code, tx, ty, X, Y, T);
-  if (code === C.R && !regionPaint && alleyHint(tx, ty)) drawAlleyHint(X, Y, T, now);
+  if (code === C.R && !regionPaint && hints) {
+    if (G.alleyOpen && alleyEnd(tx, ty)) hints.push([tx, ty]);
+  } else if (code === C.R && !regionPaint && alleyHint(tx, ty)) drawAlleyHint(X, Y, T, now);
   if (code === C.H) {
     const u = Math.max(1, Math.round(T / 16)), road = c => c === C.H || c === C.R || c === C.D;
     const up = codeAt(tx, ty - 1), dn = codeAt(tx, ty + 1), lf = codeAt(tx - 1, ty), rt = codeAt(tx + 1, ty);
@@ -5758,6 +5790,7 @@ function drawTile(tx, ty, X, Y, T, f, now) {
     if (land(codeAt(tx - 1, ty))) ctx.fillRect(X, Y, u, T);
     if (land(codeAt(tx + 1, ty))) ctx.fillRect(X + T - u, Y, u, T);
   }
+  if (hints) groundMask |= code === C.A || code === C.X ? 1 : code === C.W ? 2 : code === C.U || code === C.F ? 4 : code === C.G ? 8 : 0;
 }
 
 let regionPaint = false;
@@ -5785,6 +5818,51 @@ $('howtoOk').addEventListener('click', () => { howtoEl.hidden = true; tiltReset(
 $('howtoOpen').addEventListener('click', howtoShow);
 let meiroPause = false;
 let fpsMeter = { ema: 0, n: 0, fps: 0, slow: false }, fpsPrevT = 0;
+
+let terrain = null, terrainStarted = false;
+function paintGround(pen, left, top, side, frame, hints) {
+  const old = ctx, T = frame.t;
+  groundMask = 0;
+  ctx = pen;
+  try {
+    for (let ty = top; ty < top + side; ty++) for (let tx = left; tx < left + side; tx++) {
+      drawTile(tx, ty, (tx - left) * T, (ty - top) * T, T, frame.phase & 1, frame.now, hints);
+    }
+  } finally { ctx = old; }
+  return groundMask;
+}
+function groundHint(tx, ty, frame) {
+  if (alleyHint(tx, ty)) drawAlleyHint(frame.x + tx * frame.t, frame.y + ty * frame.t, frame.t, frame.now);
+}
+function groundFail(error) {
+  const old = terrain; terrain = null;
+  console.warn('地面は通常描画を続けます', error);
+  try { old?.destroy(); } catch {  }
+}
+
+function usePixiGround(pathname, search) {
+  return /^\/(nishio|hekinan|anjo|okazaki)-go\.html$/.test(pathname) && new URLSearchParams(search).get('pixi') !== '0';
+}
+function drawGround(x, y, t, width, height, f, now) {
+  if (rec || gbOn || regionPaint || ctx !== ctx0) return false;
+  if (!terrainStarted) {
+    terrainStarted = true;
+    if (usePixiGround(location.pathname, location.search)) {
+      const load = () => import(new URL('nishio-go/pixi-terrain.js', document.baseURI).href).then(m => m.createTerrain(paintGround))
+        .then(layer => { terrain = layer; }).catch(groundFail);
+      if (window.requestIdleCallback) window.requestIdleCallback(load, {timeout:1500});
+      else setTimeout(load, 50);
+    }
+  }
+  if (!terrain) return false;
+  const phase = f | ((Math.floor(now / 700) & 1) << 1) | ((Math.floor(now / 900) & 1) << 2) |
+    ((Math.floor(now / 800) & 1) << 3) | ((Math.floor(now / 650) & 1) << 4);
+  const version = [groundRevision, seasonKey, DECO.m, DECO.s, !!DECO.img, !!DECO.idx,
+    window.NISHIO_WEATHER?.current?.kind === 'rain', !!window.nishioLandscape,
+    G.spotsVersion, G.spots?.length, !!G.alleyOpen, kabuseOn(), chaHanaOn()].join('/');
+  try { return terrain.draw(ctx, {x,y,t,width,height,phase,now,version}, groundHint); }
+  catch (error) { groundFail(error); return false; }
+}
 function frame(now) {
   if (!active) return;
   raf = requestAnimationFrame(frame);
@@ -5839,6 +5917,7 @@ function frame(now) {
   }
   if (window.nsgMazePuzzle) {
     if (mazeOn() && !rec && howtoEl.hidden && rp.x !== null && !mapCovered(true)) {
+      if (typeof demoNextEd === 'function' && cityEd()) window.nsgMazePuzzle.flag?.(demoNextEd());
       window.nsgMazePuzzle.tick(Math.floor(rp.x/MZ_K), Math.floor(rp.y/MZ_K), mzRt.path, mzPuzzleMap, now);
     } else window.nsgMazePuzzle.pause();
   }
@@ -5894,10 +5973,13 @@ function frame(now) {
   ctx.imageSmoothingEnabled = false;
   const vh = h - Math.round(cover * dpr), cy = Math.round(vh / 2);
   fieldCy = cy;
-  const shk = roll.shake > 0 ? Math.round(Math.sin(now / 18) * roll.shake * T * 0.12) : 0;
-  const ox = Math.round(w / 2 - cam.x * T) + shk, oy = Math.round(cy - cam.y * T);
+  const shk = roll.shake > 0 && !calmMotion ? Math.round(Math.sin(now / 18) * roll.shake * T * 0.12) : 0;
+  const ndg = riceNudgeAt(now);
+  const ox = Math.round(w / 2 - cam.x * T) + shk + Math.round(ndg.x * T), oy = Math.round(cy - cam.y * T) + Math.round(ndg.y * T);
   const tx0 = Math.floor(-ox / T), ty0 = Math.floor(-oy / T), tx1 = Math.ceil((w - ox) / T), ty1 = Math.ceil((h - oy) / T);
-  for (let ty = ty0; ty < ty1; ty++) for (let tx = tx0; tx < tx1; tx++) drawTile(tx, ty, ox + tx * T, oy + ty * T, T, f, now);
+  if (!drawGround(ox, oy, T, w, h, f, now)) {
+    for (let ty = ty0; ty < ty1; ty++) for (let tx = tx0; tx < tx1; tx++) drawTile(tx, ty, ox + tx * T, oy + ty * T, T, f, now);
+  }
 
   drawWaterCorners(tx0, ty0, tx1, ty1, ox, oy, T, f);
   if (!gbOn) drawContours(tx0, ty0, tx1, ty1, ox, oy, T);
@@ -5931,9 +6013,9 @@ function frame(now) {
   updateTraffic(dt, now, tx0, ty0, tx1, ty1);
   drawTraffic(ox, oy, T, w, h);
 
-
   const spots = G.spots;
   const pois = visiblePois(tx0, ty0, tx1, ty1), labelBoxes = [];
+  const localMap = mazeOn() && !rec && window.nsgLocalMap;
 
   const SM = window.nishioShopMap, tagged = new Map();
   if (SM && !mazeOn()) {
@@ -5944,6 +6026,7 @@ function frame(now) {
   }
   for (const p of pois) {
     const gid = giantPoiOf(p), giant = gid ? giantImg(gid) : null;
+    if (localMap && !giant) continue;
     const img = (giant || spotSprites[p[2]] || spotSprites.shop)[0], size = dotSize(img, T), sx = Math.round(ox + p[0] * T - size / 2), sy = Math.round(oy + p[1] * T - size * (giant ? 0.72 : 0.7));
     ctx.drawImage(img, sx, sy, size, size);
     if (giant) { poiHits.push([sx, sy, size, p, giant[0]]); depthArt.push([img, sx, sy, size, sy + size * 0.72, false]); }
@@ -6057,12 +6140,10 @@ function frame(now) {
     for (let i = 0; i < n; i++) { if ((i + f) % 3 === 0) continue; const a = i / n * Math.PI * 2; ctx.fillRect(Math.round(cxp + Math.cos(a) * r), Math.round(cyp + Math.sin(a) * r), dot, dot); }
   }
 
-
   if (tapS.goal && f) {
     ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = Math.max(2, Math.round(T / 8));
     ctx.strokeRect(Math.round(ox + (tapS.goal[0] + 0.15) * T), Math.round(oy + (tapS.goal[1] + 0.15) * T), Math.round(T * 0.7), Math.round(T * 0.7));
   }
-
 
   if (driving) ctx.drawImage(carSprites[facing], Math.round(w / 2 - T / 2), Math.round(cy - T / 2), T, T);
   else if ((me || G.demo) && riceSprites.ready) {
@@ -6087,7 +6168,10 @@ function frame(now) {
         ctx.fillRect(Math.round(hx - shw * st * 0.36), sy0 - q, Math.round(shw * st * 0.72), q);
         ctx.fillRect(Math.round(hx - shw * st / 2), sy0, Math.round(shw * st), 2 * q);
         ctx.fillRect(Math.round(hx - shw * st * 0.36), sy0 + 2 * q, Math.round(shw * st * 0.72), q);
-      } else { ctx.beginPath(); ctx.ellipse(hx, hcy + T * 0.3 + u, (shw / 2) * st, (2 * u) / Math.sqrt(st), rot, 0, Math.PI * 2); ctx.fill(); }
+      } else {
+        ctx.beginPath(); ctx.ellipse(hx, hcy + T * 0.3 + u, (shw / 2) * st, (2 * u) / Math.sqrt(st), rot, 0, Math.PI * 2); ctx.fill();
+        if (roll.h < 0.3) { ctx.fillStyle = `rgba(0,0,0,${(0.3 * (1 - roll.h / 0.3)).toFixed(3)})`; ctx.beginPath(); ctx.ellipse(hx, hcy + T * 0.3 + u, shw * 0.28, 1.2 * u, rot, 0, Math.PI * 2); ctx.fill(); }
+      }
       kageDraw(hx, hcy + T * 0.3 + u, shw, u, now, roll.kind === 'stop' && roll.h <= 0 && roll.v < 0.2);
     }
     const sq = roll.sq;
@@ -6119,7 +6203,8 @@ function frame(now) {
     const by = (sy !== 1 ? ground - low * sy - hop : mid) - kbLift;
     roll.by = by;
     const mood = roll.drawn = riceMood(now), asleep = riceAsleep();
-    const sy0 = sy / ((1 + br) * (1 + tp)), byB = sy0 !== 1 ? ground - low * sy0 - hop : mid;
+    const sqB = roll.sqVis ? (roll.sqx ? 1 + sq * 0.6 : 1 - sq) : 1;
+    const sy0 = sy / ((1 + br) * (1 + tp) * sqB), byB = sy0 !== 1 ? ground - low * sy0 - hop : mid;
     roll.tapUp = 2 * low * (sy - sy / (1 + tp));
     roll.box = [hx - 13 * u, byB - 15 * u, hx + 13 * u, byB + 9 * u];
     drawKoroTrail(ox, oy, T, u);
@@ -6193,7 +6278,6 @@ function frame(now) {
     if (riceBall.cv && !rec) occludeRice(hx, by, hcy + T * 0.3, u, () => drawRiceBall(hx, by, u, th % (Math.PI * 2), sx, sy, roll.spin, ctx, gbOn && !worldMode, mood, roll.look, roll.dirt, roll.dirtCol, roll.pitch));
   } else if (me || G.demo) ctx.drawImage(heroSprites[facing][f], Math.round(w / 2 - T / 2), Math.round(cy - T * 0.75), T, T);
   for (const [mx, my, msize, mdpr] of collectedMarks) drawCollectedMark(mx, my, msize, mdpr, false);
-
   if (!rec) drawNight(w, h, ox, oy, T, cy, pois, now);
   if (!rec) drawMorning(w, h);
   if (!rec && typeof window !== 'undefined' && window.nsgCitySky && typeof cityEd === 'function' && cityEd()) window.nsgCitySky.frame(ctx, w, h, dpr, now, calmMotion, fpsMeter.slow);
@@ -6227,25 +6311,26 @@ function frame(now) {
       const hHalf = cityEd && typeof fs === 'number' ? Array.from(hLabel).reduce((a, c) => a + (c.charCodeAt(0) < 128 ? 0.5 : 1), 0) * fs / 2 + pad + 3 : 0;
       board(Math.round(w / 2 + heroScr.x + (cityEd ? T + hHalf : T * 1.9)), Math.round(cy + heroScr.y - T * 1.5), hLabel, '#fffbe8', '#5a3a18');
     }
-
     if (!SIMPLE()) for (const x of towns) {
       if (x[0] < tx0 - 4 || x[0] > tx1 + 4 || x[1] < ty0 - 2 || x[1] > ty1 + 2) continue;
       board(Math.round(ox + x[0] * T), Math.round(oy + x[1] * T), short(x[2], 10), '#1b4fa0', '#fff');
     }
-    if (!SIMPLE()) for (const sp of spots) {
+    if (localMap) {
+      const {guide,reachOf} = G, hand = mzArtDemoShown();
+      localMap.draw(ctx, {points:pois, spots, guide, toTile, w, h:vh, T, ox, oy, dpr, hero:hp, meters:TILE_M, reach:guide && reachOf ? reachOf(guide)/TILE_M : 5,
+        avoid:labelBoxes.concat(hand ? [hand] : []), path:mzRt.path, cell:MZ_K});
+    } else if (!SIMPLE()) for (const sp of spots) {
       if ((sp.kind || sp.cat) !== 'station') continue;
       const q = toTile(sp.lat, sp.lng);
       if (q.x < tx0 - 4 || q.x > tx1 + 4 || q.y < ty0 - 2 || q.y > ty1 + 2) continue;
       board(Math.round(ox + q.x * T), Math.round(oy + q.y * T + T * 0.7), short(sp.name.replace(/^名鉄\s*/, ''), 12), '#fff', '#111', '#1b4fa0');
     }
-    if (!SIMPLE()) for (const p of pois.filter(q => MAJOR_SIGN.has(q[2])).concat(pois.filter(q => !MAJOR_SIGN.has(q[2])))) {
+    if (!localMap && !SIMPLE()) for (const p of pois.filter(q => MAJOR_SIGN.has(q[2])).concat(pois.filter(q => !MAJOR_SIGN.has(q[2])))) {
       if (!p[3]) continue;
       board(Math.round(ox + p[0] * T), Math.round(oy + p[1] * T + T * 0.35), short(p[3], 12), signColor(p[2], p[3]), '#fff');
     }
   }
-
   drawWeather(now, w, h, dpr, !!rec);
-
 
 
   if (here.banner && (now - here.bannerAt) / 1000 > 2.8) { here.banner = ''; here.box = null; here.waited = 0; here.lastT = 0; }
@@ -7260,15 +7345,30 @@ const ROLL_CRR = 0.9, ROLL_LIN = 0.28, ROLL_AIR = 0.12;
 
 
 
+
+
+
+const RICE_PHYS = { g: 9.8, kRoll: 5 / 7, coast: 0.5, air: 0.6, muG: 7, eHedge: 0.3, muWall: 0.25 };
+
+function ricePhysTurn(v) { return v > 0 ? RICE_PHYS.muG / v : Infinity; }
+
+
+function riceHedgeOut(vin) { return Math.max(RICE_PHYS.eHedge * (vin > 0 ? vin : 0), 0.5); }
+function ricePhysSlide(vt, vn, e) { const d = RICE_PHYS.muWall * (1 + e) * Math.abs(vn); return Math.abs(vt) <= d ? 0 : vt - Math.sign(vt) * d; }
 function tiltCurve(degrees) {
   const v = Math.min(1, Math.abs(degrees) / tiltG.deg);
   if (v <= 0.03) return 0;
   const force = v < 0.25 ? (v - 0.03) / 0.22 * 0.65 : 0.65 + (v - 0.25) / 0.75 * 0.35;
   return Math.sign(degrees) * force;
 }
+function tiltAxis(degrees) {
+  const ramp = Math.max(0, Math.min(1, (Math.abs(degrees) - 1) / 1.25));
+  return tiltCurve(degrees) * ramp;
+}
 const tiltDelta = (a, b) => ((a - b + 540) % 360) - 180;
 window.addEventListener('deviceorientation', e => {
-  if (!Number.isFinite(e.gamma) || !Number.isFinite(e.beta) || document.hidden) return;
+  if (document.hidden) return;
+  if (!Number.isFinite(e.gamma) || !Number.isFinite(e.beta)) { Object.assign(tiltG, {x:0, y:0}); return; }
   const ang = ((screen.orientation ? screen.orientation.angle : window.orientation) || 0) % 360;
 
   if (tiltG.angle !== ang) { tiltReset(); tiltG.angle = ang; rp.vx = rp.vy = 0; }
@@ -7290,7 +7390,7 @@ window.addEventListener('deviceorientation', e => {
     tiltG.base.lr += tiltDelta(lr, tiltG.base.lr) / 2; tiltG.base.fb += tiltDelta(fb, tiltG.base.fb) / 2;
     tiltG.n++; tiltG.t = te; return;
   }
-  const x = tiltCurve(tiltDelta(lr, tiltG.base.lr)), y = tiltCurve(tiltDelta(fb, tiltG.base.fb));
+  const { base } = tiltG, x = tiltAxis(tiltDelta(lr, base.lr)), y = tiltAxis(tiltDelta(fb, base.fb));
   const k = 1 - Math.exp(-Math.min(0.1, Math.max(0.004, (te - tiltG.t) / 1000)) / 0.022);
   tiltG.t = te;
   tiltG.x = x === 0 ? 0 : tiltG.x + (x - tiltG.x) * k;
@@ -7300,11 +7400,7 @@ window.addEventListener('deviceorientation', e => {
     G.toast('🍚 あるいて移動では、歩いた所へ お米が転がるよ。傾けて遊ぶのは「操作して遊ぶ」で');
   }
 });
-function tiltReset() { tiltG.base = null; tiltG.n = 0; tiltG.t = 0; tiltG.x = tiltG.y = 0; tiltG.keep = null; }
-
-
-
-
+function tiltReset() { Object.assign(tiltG, { base:null, n:0, t:0, x:0, y:0, keep:null, coasting:false }); }
 
 const TILT_KEEP_DEG = 4;
 function tiltPause() {
@@ -7329,12 +7425,6 @@ window.addEventListener('devicemotion', e => {
   if (strength < 12) return;
   riceTouch.shakeAt = now; ricePlayHop();
 }, { passive: true });
-
-
-
-
-
-
 
 const TILT_BTN = { labelMs: 20000, okMs: 1500 };
 const tiltBtn = $('pxTilt');
@@ -7412,7 +7502,53 @@ function demoFarPick(path, first) {
 function demoFarOn(first) {
   const p = mzRt.path;
   if (!p || p.length < 2 || rp.x === null || tapS.goal || typeof demoFarPick !== 'function') return false;
-  return demoFarPick(p, first) !== p;
+  return demoFarPick(p, first) !== p || (typeof demoNextOn === 'function' && demoNextOn());
+}
+
+
+
+
+
+
+
+
+
+
+const DEMO_NEXT_EDS = new Set(['anjo', 'hekinan']), DEMO_NEXT_GOALS = 3, DEMO_NEXT_AHEAD = [8, 6], DEMO_NEXT_KEEP_MS = 600;
+function demoNextEd() {
+  if (typeof cityEd !== 'function' || !cityEd() || typeof window === 'undefined' || !DEMO_NEXT_EDS.has(window.NSG_EDITION && window.NSG_EDITION.id)) return false;
+  const g = G.guide, v = G.state && G.state.visits, n = v ? Object.keys(v).length : 0;
+  return !!g && g.kind !== 'npc' && n >= 1 && n < DEMO_NEXT_GOALS;
+}
+function demoNextOn() {
+  if (!demoNextEd()) return false;
+  const ps = window.nsgMazePuzzle && window.nsgMazePuzzle.state ? window.nsgMazePuzzle.state() : null;
+  return !(ps && !ps.hidden && (ps.choice === 'puzzle' || ps.gate));
+}
+function demoNextPath(path, k0) {
+  if (!path || !demoNextOn()) return null;
+  const last = path.length - 1;
+  if (last <= DEMO_AHEAD) return null;
+  const k = Math.min(last, k0);
+  return [path[0], path[k - 2], path[k - 1], path[k]];
+}
+
+
+
+const demoNextMemo = { path: null, key: '', at: -1e9, res: null };
+function demoNextPick(path, first) {
+  if (first === 'big' || typeof mzRt === 'undefined' || path !== mzRt.path) return path;
+  const now = performance.now(), key = [first, Math.floor(rp.x), Math.floor(rp.y), window.innerWidth, window.innerHeight].join(',');
+  if (demoNextMemo.path === path && demoNextMemo.key === key && now - demoNextMemo.at < DEMO_NEXT_KEEP_MS) return demoNextMemo.res;
+  let res = path;
+  for (const k of DEMO_NEXT_AHEAD) {
+    const np = demoNextPath(path, k);
+    if (!np) break;
+    const sp = tapDemoSpot(np, first === true ? 'big' : first);
+    if (sp && sp.hand && !sp.goal) { res = np; break; }
+  }
+  Object.assign(demoNextMemo, { path, key, at: now, res });
+  return res;
 }
 function tapDemoWalks(q, slop, spots) {
   if (q.x < 24 || q.x > window.innerWidth - 24) return false;
@@ -7506,6 +7642,7 @@ function tapDemoSpot(path, first) {
 
 
   if (typeof demoFarPick === 'function') path = demoFarPick(path, first);
+  if (typeof demoNextPick === 'function') path = demoNextPick(path, first);
 
   if (first === true) { const sp = tapDemoSpot(path, 'big'); if (sp && sp.hand) return { ...sp, big: true }; }
   const last = path.length - 1, base = Math.min(DEMO_AHEAD, last), rc = tileClient(rp.x - 0.5, rp.y - 0.5);
@@ -7624,7 +7761,7 @@ function tapDemoTick() {
 
   const first = tiltBtnWanted() && !tiltG.asked;
 
-  const earlyWalkDemo = tapDemo.walkMoved && now - tapDemo.at >= DEMO_FIRST_WALK_MS && mzGoalsDone() < 1;
+  const earlyWalkDemo = tapDemo.walkMoved && now - tapDemo.at >= DEMO_FIRST_WALK_MS && (mzGoalsDone() < 1 || (typeof demoNextOn === 'function' && demoNextOn()));
   const fresh = tapDemoFresh();
 
 
@@ -8199,7 +8336,7 @@ function mzArriveTick(now) {
     if (mzArrive.done !== key && G.checkinSpot(c[0])) {
       mzArrive.done = key;
 
-      if (typeof window !== 'undefined') window.nsgMazePuzzle?.arrive?.();
+      if (typeof window !== 'undefined') { if (typeof demoNextEd === 'function' && demoNextEd()) window.nsgMazePuzzle?.flag?.(); else window.nsgMazePuzzle?.arrive?.(); }
       return;
     }
   }
@@ -8479,7 +8616,7 @@ function drawMzCrows(ox, oy, T, now) {
 }
 if ($('mzCrowToggle')) { $('mzCrowToggle').checked = mzCrowOn(); $('mzCrowToggle').addEventListener('change', e => { lsSet('nsg_mzcrow', e.target.checked ? 'on' : 'off'); if (!e.target.checked) mzCrow.list.length = 0; dirty = true; }); }
 
-const MZ_DEAD_R = 10;
+const MZ_DEAD_R = 3;
 function drawMzDeadEnds(tx0, ty0, tx1, ty1, ox, oy, T) {
   mzHelp.dead = 0;
   const c0 = Math.floor(tx0 / MZ_K), r0 = Math.floor(ty0 / MZ_K), c1 = Math.ceil(tx1 / MZ_K), r1 = Math.ceil(ty1 / MZ_K), S = MZ_K * T;
@@ -8520,9 +8657,9 @@ function drawMzHint(ox, oy, T, now) {
     ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
     for (let i = 1; i < pts.length - 1; i++) { if (rec) ctx.lineTo(pts[i][0], pts[i][1]); else ctx.quadraticCurveTo(pts[i][0], pts[i][1], (pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2); }
     ctx.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
-    ctx.strokeStyle = 'rgba(10,30,45,.55)'; ctx.lineWidth = Math.max(4, T * 0.5); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = Math.max(4, T * 0.5); ctx.stroke();
     ctx.setLineDash([T * 0.7, T * 0.45]); ctx.lineDashOffset = -(now / 25) % (T * 1.15);
-    ctx.strokeStyle = '#7fe0ff'; ctx.lineWidth = Math.max(2, T * 0.3); ctx.stroke();
+    ctx.strokeStyle = '#1269da'; ctx.lineWidth = Math.max(2, T * 0.3); ctx.stroke();
     ctx.restore();
     const [ex, ey] = pts[pts.length - 1], [px, py] = pts[pts.length - 2], a = Math.atan2(ey - py, ex - px), h = T * 0.6;
     ctx.fillStyle = '#7fe0ff'; ctx.strokeStyle = 'rgba(10,30,45,.8)'; ctx.lineWidth = Math.max(1, T / 8);
@@ -11189,12 +11326,13 @@ function drawMaze(tx0, ty0, tx1, ty1, ox, oy, T) {
   const wo = 2 * (MZ_HALF + MZ_HEDGE) * T, wi = 2 * MZ_HALF * T, u = Math.max(1, Math.round(T / 8)), o = Math.max(1, Math.round(T / 4));
   const L = mzLayerCtx('a', W, H, q, sx, sy, m);
   L.imageSmoothingEnabled = false;
-  L.fillStyle = 'rgba(28,70,52,.4)'; for (const [X, Y] of blocks) L.fillRect(X, Y, S, S);
-  L.strokeStyle = '#0d2219'; L.lineWidth = wo; L.stroke(net);
+  L.fillStyle = 'rgba(191,218,199,.48)'; for (const [X, Y] of blocks) L.fillRect(X, Y, S, S);
+  L.strokeStyle = '#8da9a0'; L.lineWidth = wo; L.stroke(net);
   L.lineWidth = wo - 2 * u;
   for (const st of MZ_STYLES) if (nets[st]) { L.strokeStyle = mzHedgePat(L, ox, oy, T, st) || mzWallCols()[0]; L.stroke(nets[st]); }
-  L.strokeStyle = '#0d2219'; L.lineWidth = wi + 2 * u; L.stroke(net);
+  L.strokeStyle = '#91a5ae'; L.lineWidth = wi + 2 * u; L.stroke(net);
   L.globalCompositeOperation = 'destination-out'; L.lineWidth = wi; L.stroke(net);
+  L.globalCompositeOperation = 'source-over'; L.strokeStyle = 'rgba(255,254,248,.48)'; L.stroke(net);
   const dent = mzSoft.dent > 0.01 && mazeOn() ? [ox + (mzSoft.x + mzSoft.ux * (MZ_TUBE + mzSoft.dent)) * T, oy + (mzSoft.y + mzSoft.uy * (MZ_TUBE + mzSoft.dent)) * T, (MZ_HALF - MZ_TUBE) * T] : null;
   if (dent) {
     const a = Math.atan2(mzSoft.uy, mzSoft.ux), stretch = 1 + Math.min(2.6, mzSoft.dent * 10);
@@ -11210,7 +11348,7 @@ function drawMaze(tx0, ty0, tx1, ty1, ox, oy, T) {
   if (dent) { B.beginPath(); B.ellipse(dent[0], dent[1], dent[2], dent[2] * dent[4], dent[3], 0, Math.PI * 2); B.fill(); }
   const C = mzLayer.c || (mzLayer.c = document.createElement('canvas'));
   if (C.width !== W || C.height !== H) { C.width = W; C.height = H; }
-  const X = C.getContext('2d'); X.clearRect(0, 0, W, H); X.globalAlpha = 0.32; X.drawImage(mzLayer.b, 0, 0); X.globalAlpha = 1; X.drawImage(mzLayer.a, 0, 0);
+  const X = C.getContext('2d'); X.clearRect(0, 0, W, H); X.globalAlpha = 0.13; X.drawImage(mzLayer.b, 0, 0); X.globalAlpha = 0.88; X.drawImage(mzLayer.a, 0, 0);
   mzLayer.geo = [sx, sy, W * q, H * q];
   mzBlit();
 }
@@ -11379,7 +11517,7 @@ function tiltBrake(vx, vy, x, y) {
   const speed = Math.hypot(vx, vy);
   if (speed < 0.5) return 0;
   const against = -(vx * x + vy * y) / speed;
-  return 3.2 * Math.max(0, Math.min(1, (against - 0.3) / 0.7));
+  return 8.5 * Math.max(0, Math.min(1, (against - 0.3) / 0.7));
 }
 function rollStep(dt) {
   mzDentStep(dt);
@@ -11407,26 +11545,31 @@ function rollStep(dt) {
   if (idl) { fx += idl.fx; fy += idl.fy; }
   const hr = typeof holdRollForce === 'function' ? holdRollForce() : null;
   if (hr && (hr.x || hr.y)) { fx += hr.x * acc; fy += hr.y * acc; G.notePlayInput(); idleTouch(); }
-  if (tk && (ax || ay) && !hr && !rk.left && !rk.right && !rk.up && !rk.down && mazeOn()) {
-    const brake = tiltBrake(rp.vx, rp.vy, ax, ay);
+
+  const sensor = tiltG;
+  if (tk && !hr && !idl && !rk.left && !rk.right && !rk.up && !rk.down && mazeOn()) {
+    if (ax || ay) sensor.coasting = sensor.on && sensor.n >= 2;
+    else if (Math.hypot(rp.vx, rp.vy) < 0.05) sensor.coasting = false;
+    const brake = ax || ay ? tiltBrake(rp.vx, rp.vy, ax, ay) : sensor.coasting ? 7.5 : 0;
     fx -= rp.vx * brake;
     fy -= rp.vy * brake;
-  }
+  } else sensor.coasting = false;
   const fp = Math.hypot(fx, fy);
   let sp = Math.hypot(rp.vx, rp.vy);
   if (sp < (window.nishioRollSync && window.nishioRollSync.STOP_V || 0.05)) {
     const c0 = cr;
-    if (fp > c0) { rp.vx += fx / fp * (fp - c0) * dt; rp.vy += fy / fp * (fp - c0) * dt; }
+    if (fp > c0) { rp.vx += fx / fp * (fp - c0) * dt; rp.vy += fy / fp * (fp - c0) * dt; if (typeof ricePhysStart === 'function') ricePhysStart(fx, fy, fp - c0); }
     else if (!mzSoft.on) { rp.vx = rp.vy = 0; return; }
   } else {
-    const pvx = rp.vx, pvy = rp.vy;
+    const pvx = rp.vx, pvy = rp.vy, PH = typeof RICE_PHYS === 'object' ? RICE_PHYS : { coast: 1, air: 1 };
     rp.vx += fx * dt; rp.vy += fy * dt;
     sp = Math.hypot(rp.vx, rp.vy);
-    const RSg = window.nishioRollSync, linK = ROLL_LIN * gnd.drag * (wxr ? wxr.lin : 1) * feel.lin * (KP.lin || 1), airK = ROLL_AIR * (KP.air || 1);
+    const RSg = window.nishioRollSync, linK = ROLL_LIN * gnd.drag * (wxr ? wxr.lin : 1) * feel.lin * (KP.lin || 1) * PH.coast, airK = ROLL_AIR * (KP.air || 1) * PH.air;
     const ns = Math.max(0, Math.min(ROLL_MAX, RSg && RSg.glideSpeed ? RSg.glideSpeed(sp, dt, cr, linK, airK) : sp - (cr + linK * sp + airK * sp * sp) * dt));
     if (sp > 0) { rp.vx *= ns / sp; rp.vy *= ns / sp; }
     const RS = window.nishioRollSync;
     if (RS && RS.limitTurn) { const lt = RS.limitTurn(rp.vx, rp.vy, pvx, pvy, RS.TURN_PER_SEC * dt); rp.vx = lt.vx; rp.vy = lt.vy; }
+    if (RS && RS.limitTurn && typeof ricePhysTurn === 'function') { const lt = RS.limitTurn(rp.vx, rp.vy, pvx, pvy, ricePhysTurn(Math.hypot(rp.vx, rp.vy)) * dt); rp.vx = lt.vx; rp.vy = lt.vy; }
   }
   const mz = mazeOn(), rb = mz ? (x, y) => mzBlocked(rp.x, rp.y, x, y) : rollBlocked;
   const tube = mz ? mzNear(rp.x, rp.y) : null, inTube = !!tube && tube.d <= MZ_TUBE + 0.35;
@@ -11487,9 +11630,16 @@ function rollStep(dt) {
       const push = MZ_SOFT_K * pen * dt + (vn > 0 ? MZ_SOFT_C * vn * dt : 0);
       const vtx = rp.vx - vn * ux, vty = rp.vy - vn * uy, vt = Math.hypot(vtx, vty), f = vt > 0 ? Math.max(0, 1 - MZ_RUB * MZ_SOFT_K * pen * dt / vt) : 1;
       let vn2 = vn - push;
+      mzSoft.vown = Math.max(0, -vn);
+      if (vn2 < 0 && typeof RICE_PHYS === 'object') { if (mzSoft.vown > riceHedgeOut(mzSoft.vin)) vn2 = Math.max(vn2, vn); else vn2 = Math.max(vn2, -riceHedgeOut(mzSoft.vin)); }
       if (over > MZ_SOFT_MAX) { nx = q.x + ux * (MZ_TUBE + MZ_SOFT_MAX); ny = q.y + uy * (MZ_TUBE + MZ_SOFT_MAX); if (vn2 > 0) vn2 = 0; }
       rp.vx = vtx * f + vn2 * ux; rp.vy = vty * f + vn2 * uy;
     } else {
+      if (mzSoft.on && typeof RICE_PHYS === 'object') {
+        const vo = -(rp.vx * mzSoft.ux + rp.vy * mzSoft.uy), lim = riceHedgeOut(mzSoft.vin);
+        const cap = Math.max(lim, mzSoft.vown || 0);
+        if (vo > cap) { rp.vx += (vo - cap) * mzSoft.ux; rp.vy += (vo - cap) * mzSoft.uy; }
+      }
       if (mzSoft.on && mzSpring.until > performance.now() && mzSoft.vin > 1.5) {
         const vo = -(rp.vx * mzSoft.ux + rp.vy * mzSoft.uy), want = Math.min(ROLL_MAX, mzSoft.vin * MZ_SPRING_E);
         if (vo < want) { rp.vx -= (want - vo) * mzSoft.ux; rp.vy -= (want - vo) * mzSoft.uy; mzSpring.boosts++; mzSpringChain(performance.now()); }
@@ -11505,7 +11655,7 @@ function rollStep(dt) {
   const xa = rb(ex, rp.y - RSY), xb = rb(ex, rp.y + RSY);
   if (rp.vx && (rb(ex, rp.y) || (xa && xb))) {
     rp.x = rp.vx > 0 ? Math.floor(ex) - RX - 1e-3 : Math.floor(ex) + 1 + RX + 1e-3;
-    const k = hit(Math.abs(rp.vx), true, wetAt(ex, [rp.y, rp.y - RSY, rp.y + RSY])); rp.vx *= k; if (k) rp.vy *= 0.85;
+    const vin = Math.abs(rp.vx), k = hit(vin, true, wetAt(ex, [rp.y, rp.y - RSY, rp.y + RSY])); rp.vx *= k; if (k) rp.vy = ricePhysSlide(rp.vy, vin, -k);
   }
   else {
     rp.x = nx;
@@ -11515,7 +11665,7 @@ function rollStep(dt) {
   const ya = rb(rp.x - RSX, ey), yb = rb(rp.x + RSX, ey);
   if (rp.vy && (rb(rp.x, ey) || (ya && yb))) {
     rp.y = rp.vy > 0 ? Math.floor(ey) - RD - 1e-3 : Math.floor(ey) + 1 + RU + 1e-3;
-    const k = hit(Math.abs(rp.vy), false, wetAt(0, [ey], [rp.x, rp.x - RSX, rp.x + RSX])); rp.vy *= k; if (k) rp.vx *= 0.85;
+    const vin = Math.abs(rp.vy), k = hit(vin, false, wetAt(0, [ey], [rp.x, rp.x - RSX, rp.x + RSX])); rp.vy *= k; if (k) rp.vx = ricePhysSlide(rp.vx, vin, -k);
   }
   else {
     rp.y = ny;
@@ -11605,7 +11755,7 @@ function bumpFx(hard = 1, horiz = true, wet = false, hedge = false) {
     const bits = MZ_BITS[mzStyle(Math.floor(rp.x / MZ_K), Math.floor(rp.y / MZ_K))] || MZ_BITS.ike;
     for (let i = 0; i < Math.min(9, 3 + Math.round(hard * 1.4)); i++) roll.dust.push({ x: rp.x - sx * 0.1 * (1 - i % 2) + sx, y: rp.y + sy, t: 0, s: 0.9 + Math.random() * 0.6, vx: (Math.random() - 0.5) * 2.2, c: bits[i % 3 ? 0 : 1], bit: true });
     hedgeSound(Math.min(1, hard / 4));
-    if (navigator.vibrate) navigator.vibrate(Math.round(5 + hard * 2));
+    riceThud(hard, horiz ? Math.sign(rp.vx) : 0, horiz ? 0 : Math.sign(rp.vy), groundBit(roll.gnd || GROUND.dirt));
     return;
   }
   if (wet) {
@@ -11614,14 +11764,40 @@ function bumpFx(hard = 1, horiz = true, wet = false, hedge = false) {
     const sx = Math.sign(rp.vx) * (horiz ? 0.35 : 0), sy = Math.sign(rp.vy) * (horiz ? 0 : 0.35);
     for (let i = 0; i < 7; i++) roll.dust.push({ x: rp.x + sx, y: rp.y + sy, t: 0, s: 0.6 + Math.random() * 0.6, vx: (Math.random() - 0.5) * 2.4, c: '150,200,240', bit: true });
     splashSound(Math.min(1, hard / 4));
-    if (navigator.vibrate) navigator.vibrate(6);
+    if (navigator.vibrate && !calmMotion) navigator.vibrate(6);
     return;
   }
   roll.sq = Math.min(0.32, 0.1 + hard * 0.06); roll.sqv = 0; roll.sqx = horiz;
   roll.ouchT = 0.7;
   roll.shake = Math.min(1, 0.3 + hard * 0.15);
   kotoSound(Math.min(1, hard / 4), true);
-  if (navigator.vibrate) navigator.vibrate(Math.round(8 + hard * 4));
+  riceThud(hard, horiz ? Math.sign(rp.vx) : 0, horiz ? 0 : Math.sign(rp.vy), groundBit(roll.gnd || GROUND.dirt));
+}
+
+
+
+
+const RICE_HIT = { min: 1.2, strong: 2.4, nudge: 0.035, nudgeMax: 0.16, tau: 0.04, stopMs: 40 };
+const riceNudge = { x: 0, y: 0, t0: -1e9 };
+function riceThud(hard, dx, dy, c) {
+  if (!(hard > RICE_HIT.min)) return;
+  const k = Math.min(1, (hard - RICE_HIT.min) / 3);
+  thudSound(k);
+  if (roll.last) for (let i = 0; i < 2 + Math.round(k * 3); i++) roll.dust.push({ x: roll.last.x + dx * 0.3, y: roll.last.y + dy * 0.3, t: 0, s: 0.8 + k * 0.6 + Math.random() * 0.4, vx: (Math.random() - 0.5) * 1.6 - dx * 0.6, c, bit: false });
+  if (calmMotion) return;
+  const a = Math.min(RICE_HIT.nudgeMax, hard * RICE_HIT.nudge);
+  riceNudge.x = dx * a; riceNudge.y = dy * a; riceNudge.t0 = performance.now();
+  if (hard > RICE_HIT.strong) {
+    if (typeof mzHitStop === 'number') mzHitStop = Math.max(mzHitStop, performance.now() + RICE_HIT.stopMs);
+    if (navigator.vibrate) navigator.vibrate(Math.round(10 + Math.min(10, (hard - RICE_HIT.strong) * 5)));
+  }
+}
+
+function riceNudgeAt(now) {
+  const t = (now - riceNudge.t0) / 1000;
+  if (!(t >= 0 && t < 0.2) || calmMotion) return { x: 0, y: 0 };
+  const f = (t / RICE_HIT.tau) * Math.exp(1 - t / RICE_HIT.tau);
+  return { x: riceNudge.x * f, y: riceNudge.y * f };
 }
 function setRoll(on) {
   rollOn = !!on;

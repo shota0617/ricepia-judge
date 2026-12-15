@@ -38,7 +38,21 @@ class Paint(unittest.TestCase):
     def test_no_new_labels_or_points(self):
         diff = subprocess.run(["git", "diff", "origin/main", "--", "nishio-go", ":(exclude)nishio-go/min"], cwd=ROOT, check=True,
                               capture_output=True, text=True, encoding="utf-8").stdout   # サイクル215：min/ は 元から 作る コピー（元の 行で 見る）
-        added = "\n".join(l for l in diff.splitlines() if l.startswith("+") and not l.startswith("+++") and "//c17" not in l)
+        # 踏破の塗り・足あとに文字やポイントを追加しない。地図の地名だけは専用の
+        # 描画箇所1つを許可し、実際の内容と数は test_sanpo_local_map で検証する。
+        additions = []
+        local_map = False
+        name_calls = 0
+        for line in diff.splitlines():
+            if line.startswith("+++ "):
+                local_map = line == "+++ b/nishio-go/local-map.js"
+            elif line.startswith("+") and "//c17" not in line:
+                if local_map and line[1:].strip() == "ctx.fillText(name,x,y);":
+                    name_calls += 1
+                else:
+                    additions.append(line)
+        self.assertLessEqual(name_calls, 1)
+        added = "\n".join(additions)
         self.assertNotRegex(added, r"fillText(?!\(QUEST_TOOLS\[i\]\.emoji, X, Y\))|G\.\w*(add|pt|point)\w*\(", "文字札・ポイント呼び出しを 増やさない")
         self.assertNotIn("ぼく", added)
         self.assertNotIn("だに", added)

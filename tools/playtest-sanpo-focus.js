@@ -18,7 +18,8 @@ async function check(browser, city) {
       return r.abort();
     });
     await p.goto(base + city + '-go.html', { waitUntil:'domcontentloaded' });
-    await p.waitForSelector('#pathCoach:not([hidden])', { timeout:12000 });
+    await p.waitForFunction(()=>window.nsgMazePuzzle?.state().target, null, { timeout:12000 });
+    assert.equal(await p.locator('#pathCoach').isVisible(), false);
     for (const [width,height] of screens) {
       await p.setViewportSize({width,height});
       await p.waitForTimeout(350);

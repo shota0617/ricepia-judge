@@ -83,14 +83,28 @@
         (previous && same(pathTo(n)[1],previous) ? 3:0) +
         (ahead.some(p=>same(p,n.p)) ? -2 : 0);
       options.sort((a,b)=>score(a)-score(b));
-      // 旗に向かう手本は通常3マス先。初回のピースと穴をその道に置く。
+      // 旗までの道をそのまま歩けばそろう。短い道でも穴のために最後の1マスを残す。
+      // 同じマスへ別の道からも行けるので、幅優先探索の親ではなく、案内の曲がり角をたどる。
       const index=guide?.findIndex(p=>same(here,p)) ?? -1;
-      const forward=index<0 ? [] : guide.slice(index+1,index+4);
-      const along=choice==='intro' && forward.length===3 && guide.length>index+4 &&
-        options.find(n=>same(n.p,forward[2]) && n.d===3 && String(n.p)!==avoid);
-      const best=along || options[0];
-      target=best.p;
-      path=pathTo(best);
+      if(index>=0) {
+        const remaining=guide.length-index-1;
+        const steps=Math.min(3, Math.max(1,remaining-(holding ? 0 : 1)));
+        const route=[here];
+        for(const next of guide.slice(index+1,index+1+steps)) {
+          const prev=route[route.length-1];
+          if(distance(prev,next)!==1 || !map.valid(...next) ||
+             !map.open(...prev,next[0]-prev[0],next[1]-prev[1])) break;
+          route.push(next);
+        }
+        while(route.length>1 && String(route[route.length-1])===avoid) route.pop();
+        if(route.length>1) {
+          path=route;
+          target=route[route.length-1];
+          return;
+        }
+      }
+      target=options[0].p;
+      path=pathTo(options[0]);
     }
     function unlock(here,map) {
       const door=search(here,map,24,({p:[x,y]})=>{
@@ -115,12 +129,15 @@
       if(end && !same(destination,end)) {
         if(flagFirst()) hint('puzzle');
         else if(choice==='maze' && destination) hint('');
+        // 名所データが遅れて届いたときも、歩き出す前に同じ道へ置き直す。
+        if(same(last,here) && !fitted && choice!=='puzzle') clear();
         destination=end;
       }
       if(flagFirst() && !nearFlag) hint('puzzle');
       if (notice && now>=until) { notice=event=''; update(); }
       if (same(last,here) && (target || now<retry)) return;
       const say=(kind,text)=>{
+        if(event==='win' && kind!=='win') return;  // 次のピースを拾っても宝箱の知らせは読み切れる
         event=kind;
         notice=text;
         until=now+(kind==='win' || kind==='open' ? 2800 : 1600);
@@ -137,8 +154,7 @@
           treasures++;
           fitted=0;
           say('win','お宝 ＋1！');
-          // 開けた瞬間に、迷路の中の小さな浮き表示でも「何をもらったか＋いまのお宝数」を出す（F3）。
-          // 帯（コーチ）は案内と兼用で見落としやすい。流れは止めない・窓は出さない。
+          // 帯を表示しない呼び出し元では、任意の通知先に個数を渡せる。
           if (typeof float==='function') float('🎁 お宝 ＋1！（お宝 '+treasures+'個）');
         } else if (holding) {
           if(choice==='intro' && !treasures && nearFlag) choice='flagFirst';
@@ -232,7 +248,20 @@
     window.addEventListener('resize',measure);
     measure();
   }
-  let lastGoal='';
+  // ふだんは手本だけ。詳しい説明は自分でヒントを選んだときに出す。
+  let lastGoal='', explained=false, walkRoute=null;
+  const toast=document.getElementById('toast');
+  if(tilt && !tilt.hasAttribute('aria-label')) tilt.setAttribute('aria-label','かたむけて ころがす');
+  if(toast) {
+    // ほかの遊び方を勧める起動時の文だけを省く。保存や通信の警告は残す。
+    const tagNotice=()=>{
+      const text=toast.textContent;
+      toast.toggleAttribute('data-walk-intro',/^(🎁 すぐ近くに たからばこ！|🌀 スマホを傾けて、迷路を 進もう)/.test(text));
+      toast.toggleAttribute('data-walk-reward',/^(🏅|🎁|🎴|🏁|✨)/u.test(text));
+    };
+    tagNotice();
+    new MutationObserver(tagNotice).observe(toast,{childList:true,characterData:true,subtree:true});
+  }
   function display(title,progress,{goal,event,mark,fitted,treasures,shape,flagFirst}) {
     const line=goal==='maze'?'旗まで':fitted?'宝箱':goal==='fit'?'穴へ':'形合わせ';
     if(info.firstChild.textContent!==line) info.firstChild.textContent=line;
@@ -269,15 +298,16 @@
       coach.firstChild.textContent=action;
       coach.lastChild.textContent=sub;
     }
+    if(kind==='win') explained=false;
+    coach.hidden=!explained && kind!=='win';
     const id=goal+shape+fitted;
     if(id!==lastGoal){
       lastGoal=id;
       window.dispatchEvent(new Event('path-goal'));
     }
   }
-  // 浮き表示は pixel.js の floatText（金の宝箱と同じ置き場）。無い版では帯だけ（今までどおり）
-  const floatSay=text=>{ try { window.nishioPixel?.floatText?.(text); } catch { /* 出なくても遊びは続く */ } };
-  let game=create(read(),save,display,floatSay);
+  // 宝箱の獲得は帯の1か所だけに出す。
+  let game=create(read(),save,display);
   const help=document.createElement('dialog');
   help.id='pathHelp';
   help.hidden=true;
@@ -286,7 +316,7 @@
   help.innerHTML=`
     <form method="dialog">
       <h2 id="pathHelpTitle">どこへ行く？</h2>
-      <p>道をタップすると、そこまで進むよ。<br>パズルはあとまわしでも大丈夫。</p>
+      <p>道をタップすると、そこまで進むよ。<br>道の形を通ると、自然にそろうよ。</p>
       <button value="maze"><b>旗までの道</b><span>水色の線をたどろう</span></button>
       <button value="puzzle"><b>パズルのヒント</b><span></span></button>
       <p class="path-count"></p>
@@ -314,24 +344,34 @@
   };
   help.onclose=()=>{
     help.hidden=true;
-    if(help.returnValue==='maze' || help.returnValue==='puzzle') game.hint(help.returnValue);
+    if(help.returnValue==='maze' || help.returnValue==='puzzle') {
+      explained=true;
+      game.hint(help.returnValue);
+    }
   };
   window.addEventListener('storage',e=>{
-    if(e.key===key || e.key===null) game=create(read(),save,display,floatSay);
+    if(e.key===key || e.key===null) game=create(read(),save,display);
   });
   // 1マスの中心を実際の曲がった道に寄せる。印を押したら背後の名所を開かず、従来のタップ移動を使う。
   const hits=[];
+  // 通り道にある印には旗の水色の道だけを引く。金の点は寄り道と宝箱専用。
+  function onWalk(s) {
+    return !explained && !s.gate && !!s.target &&
+      (same(walkRoute?.[1],s.target) || same(walkRoute?.[2],s.target) || same(walkRoute?.[3],s.target));
+  }
   function draw(ctx,ox,oy,T,K,snap,dpr) {
     hits.length=0;
     const s=game.state();
     if(s.hidden || !s.target) return;
+    // 旗を追う間、別の枝道にある印は案内しない。道の途中の形は通過で取得できる。
+    if(s.toFlag && !onWalk(s)) return;
     const pos=([x,y])=>{
       const [a,b]=snap((x+.5)*K,(y+.5)*K);
       return [Math.round(ox+a*T),Math.round(oy+b*T)];
     };
     const size=Math.max(18*dpr,Math.min(34*dpr,T*K*.74));
     ctx.save();
-    if (s.assist==='puzzle') {
+    if (s.assist==='puzzle' && !onWalk(s)) {
       ctx.lineJoin='round'; ctx.lineCap='round';
       ctx.beginPath();
       s.path.forEach((p,i)=>{const q=pos(p); if(i)ctx.lineTo(...q);else ctx.moveTo(...q);});
@@ -384,9 +424,10 @@
   }
   const coinChest=()=>window.nsgAdventure?.state().target;
   window.nsgMazePuzzle={
-    tick(...args){
-      game.tick(...args,coinChest);
-      if(coach.hidden) coach.hidden=false;
+    tick(x,y,guide,map,now){
+      walkRoute=guide;
+      game.tick(x,y,guide,map,now,coinChest);
+      if(coach.hidden && (explained || coach.dataset.kind==='win')) coach.hidden=false;
     },
     arrive(){game.arrive();},
     flag(on){game.flag(on);},
@@ -395,7 +436,7 @@
     guide(forHand=false){
       const s=game.state();
       if(s.hidden) return null;
-      if(s.toFlag) return 'maze';
+      if(s.toFlag || (!forHand && onWalk(s))) return 'maze';
       if(s.assist==='puzzle' || (forHand && s.path.length>1)) return s.path;
       return null;
     },
@@ -403,15 +444,28 @@
       // 上部の「◆ をタップ」を押した人も、道の同じ印へ。なぞりや長押しの判定は地図に任せる。
       if(!coach.hidden && ['pick','fit','chest'].includes(coach.dataset.kind)) {
         const r=coach.getBoundingClientRect();
-        if(clientX>=r.left && clientX<=r.right && clientY>=r.top && clientY<=r.bottom) return game.state().target;
+        if(r.width && clientX>=r.left && clientX<=r.right && clientY>=r.top && clientY<=r.bottom) return game.state().target;
       }
       return hits.find(m=>Math.abs(x-m.x)<=m.w && Math.abs(y-m.y)<=m.h)?.p;
     },
-    draw,state:()=>game.state(),pause(){if(!coach.hidden) coach.hidden=true;hits.length=0;game.pause();},
+    noticeActive(){
+      return (!coach.hidden && coach.dataset.kind==='win') ||
+        document.getElementById('gcEarned')?.hidden===false ||
+        (toast?.classList.contains('show') && toast.hasAttribute('data-walk-reward') && !toast.hasAttribute('data-walk-intro'));
+    },
+    draw,state:()=>game.state(),
+    pause(){
+      if(!coach.hidden) coach.hidden=true;
+      hits.length=0;
+      walkRoute=null;
+      game.pause();
+    },
     reset(){
+      explained=false;
+      coach.hidden=true;
       try {localStorage.removeItem(key);} catch { /* メモリーだけリセット */ }
       hits.length=0;
-      game=create(null,save,display,floatSay);
+      game=create(null,save,display);
     }
   };
 })();

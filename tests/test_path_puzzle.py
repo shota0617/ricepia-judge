@@ -326,3 +326,43 @@ assert.deepEqual(tapS.path,[[1,0],[1,-1],[1,-2],[1,-1],[1,0],[1,1]]);
 blocked=true;
 assert.equal(walk(1,1),false);
 """)
+
+
+def test_pair_on_a_short_bending_walk_without_selecting_a_hint():
+    run_js("""
+const route=[[0,0],[0,-1],[1,-1]];
+assert.deepEqual(at(0,0,route).target,route[1]);
+const carried=at(0,-1,route.slice(1));
+assert.ok(carried.holding);
+assert.deepEqual(carried.target,route[2]);
+assert.equal(at(1,-1,route.slice(2)).fitted,1);
+assert.equal(saves.length,2);
+assert.equal(game.state().treasures,0);
+""")
+
+
+def test_follow_the_route_again_after_a_treasure():
+    run_js("""
+game=start({fitted:1});
+at(3,0);
+const route=[[4,0],[4,1],[4,2],[4,3],[5,3],[5,4],[5,5]];
+let s=at(4,0,route);
+assert.equal(s.treasures,1);
+assert.deepEqual(s.target,route[3]);
+for (let i=1;i<route.length;i++) s=at(...route[i],route.slice(i));
+assert.equal(s.fitted,1);
+assert.equal(s.treasures,1);
+assert.equal(saves.length,3);
+""")
+
+
+def test_guide_arrives_after_initial_placement_and_respects_explicit_hint():
+    run_js("""
+const route=[[0,0],[0,1],[0,2],[0,3],[0,4]];
+const first=at(0,0);
+assert.notDeepEqual(first.target,route[3]);
+assert.deepEqual(at(0,0,route).path,route.slice(0,4));
+game.hint('puzzle');
+assert.deepEqual(at(0,0,[[0,0],[1,0],[2,0]]).target,route[3]);
+assert.equal(saves.length,0);
+""")

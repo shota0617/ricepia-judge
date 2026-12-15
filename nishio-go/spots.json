@@ -2807,15 +2807,15 @@
     {
       "id": "anjo-tanabata-jinja",
       "area": "anjo",
-      "name": "安城七夕神社",
+      "name": "安城神社",
       "icon": "⛩️",
       "lat": 34.957532,
       "lng": 137.078942,
       "approx": false,
       "normal": true,
       "cat": "shrine",
-      "desc": "桜町の神社。商売繁盛・開運・縁結びにご利益があるといわれる。境内の笹に、願いごとを書いた短冊を奉納できる。",
-      "src": "https://aichinow.pref.aichi.jp/spots/detail/206/"
+      "desc": "桜町18-40の神社。境内には、安城七夕まつりの拠り所として1960年にまつられた境内社の安城七夕神社（桜町18-18）がある。商売繁盛・開運・縁結びにご利益があるといわれる。",
+      "src": "https://jinjamairi.jp/shrine/52839/"
     },
     {
       "id": "hekinan-korinji",
@@ -2930,6 +2930,35 @@
       "cat": "park",
       "desc": "高隆寺町の丘にある大きな総合公園。総合体育館や市民球場、美術博物館、自然観察の森がある。代表点は総合体育館。",
       "src": "https://okazaki-kanko.jp/chuo-sogo-park"
+    },
+    {
+      "id": "anjo-lalaport",
+      "area": "anjo",
+      "name": "ららぽーと安城",
+      "icon": "🛍️",
+      "lat": 34.965815,
+      "lng": 137.081194,
+      "approx": true,
+      "match": [
+        "ららぽーと安城"
+      ],
+      "points": 40,
+      "cat": "sight",
+      "desc": "2025年4月に開業した大型商業施設。屋上には屋根つきの公園「ルーフトップパーク」がある。安城駅から歩いて約10分。大東町9-30。",
+      "src": "https://mitsui-shopping-park.com/lalaport/anjo/access/"
+    },
+    {
+      "id": "anjo-tanabata-matsuri",
+      "area": "anjo",
+      "name": "安城七夕まつり",
+      "icon": "🎋",
+      "lat": 34.957532,
+      "lng": 137.078942,
+      "approx": false,
+      "points": 40,
+      "cat": "sight",
+      "desc": "毎年8月に安城駅周辺の市街地一帯で開かれる、安城最大の夏まつり（期間限定のイベント）。代表点は、まつりの拠り所・安城七夕神社（安城神社の境内社）。",
+      "src": "https://kanko.anjo-tanabata.jp/"
     }
   ]
 }

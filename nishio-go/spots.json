@@ -3028,6 +3028,72 @@
       "reach": 120,
       "desc": "2004年に廃線になった名鉄三河線（碧南〜吉良吉田）の跡地を整備した、全長約2.3kmの線状公園。旧駅跡の4つの広場（大浜口・玉津浦・棚尾・三河旭）を遊歩道で結ぶ。代表点は碧南駅側の入口・大浜口広場。",
       "src": "https://www.city.hekinan.lg.jp/soshiki/kaihatsu_suido/toshi_seibi/park_info/6048.html"
+    },
+    {
+      "id": "gamagori-laguna",
+      "area": "gamagori",
+      "name": "ラグーナテンボス",
+      "icon": "🎡",
+      "lat": 34.808857,
+      "lng": 137.270412,
+      "approx": false,
+      "match": [
+        "ラグナシア",
+        "ラグーナテンボス"
+      ],
+      "points": 50,
+      "cat": "sight",
+      "desc": "テーマパーク「ラグナシア」を中心とする複合マリンリゾート。海陽町2-3-1。",
+      "src": "https://www.lagunatenbosch.co.jp/"
+    },
+    {
+      "id": "gamagori-katahara-ajisai",
+      "area": "gamagori",
+      "name": "形原温泉 あじさいの里",
+      "icon": "🌸",
+      "lat": 34.81643,
+      "lng": 137.172656,
+      "approx": false,
+      "match": [
+        "あじさいの里"
+      ],
+      "points": 40,
+      "cat": "park",
+      "desc": "形原温泉の景勝地。約5万株のアジサイが咲き、毎年6月に「あじさい祭り」が開かれる。金平町一ノ沢28-1。",
+      "src": "http://katahara-spa.jp/"
+    },
+    {
+      "id": "gamagori-orange-park",
+      "area": "gamagori",
+      "name": "蒲郡オレンジパーク",
+      "icon": "🍊",
+      "lat": 34.85467,
+      "lng": 137.240773,
+      "approx": false,
+      "match": [
+        "蒲郡オレンジパーク",
+        "オレンジパーク"
+      ],
+      "points": 40,
+      "cat": "sight",
+      "desc": "特産「蒲郡みかん」のみかん狩りなど、一年中フルーツ狩りが楽しめる観光農園。清田町小栗見1-93。",
+      "src": "https://orepa.jp/"
+    },
+    {
+      "id": "gamagori-fantasy-kan",
+      "area": "gamagori",
+      "name": "竹島ファンタジー館",
+      "icon": "🐚",
+      "lat": 34.814694,
+      "lng": 137.238944,
+      "approx": false,
+      "match": [
+        "竹島ファンタジー館"
+      ],
+      "points": 40,
+      "cat": "museum",
+      "desc": "世界約110か所から集めた約5,500万個の貝で創られた、鉱物・化石・貝のテーマパーク。竹島町28-14。",
+      "src": "https://ja.wikipedia.org/wiki/%E7%AB%B9%E5%B3%B6%E3%83%95%E3%82%A1%E3%83%B3%E3%82%BF%E3%82%B8%E3%83%BC%E9%A4%A8"
     }
   ]
 }

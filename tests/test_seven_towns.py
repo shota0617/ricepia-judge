@@ -21,8 +21,17 @@ def test_landmark_cards():
             assert c["name"] == s["name"] and c["source"] == old["src"]
             assert c["artist"] and c["license"]
             assert (folder / "photodots" / c["file"]).read_bytes().startswith(b"\x89PNG")
+        only = {
+            "gamagori": {"gamagori-seida-okusu", "gamagori-palm-beach"},
+            "takahama": set(),
+            "kota": {"kota-jodoji", "kota-shokokaikan"},
+        }[town]
         for s in spots[count:]:
-            old = next(t for t in source if t["id"] == s["id"])
+            old = next((t for t in source if t["id"] == s["id"]), None)
+            if old is None:
+                assert s["id"] in only, s["id"]
+                assert s["src"].startswith("https://") and s["desc"].strip()
+                continue
             assert old["area"] == town
             assert (s["name"], s["lat"], s["lng"], s["src"]) == (old["name"], old["lat"], old["lng"], old["src"])
 

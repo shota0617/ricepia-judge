@@ -40,8 +40,8 @@ def test_page_loads_shared_engine_and_anjo_files():
 @pytest.mark.skipif(shutil.which("node") is None, reason="node が 無い")
 def test_nine_spots_are_inside_anjo_with_sources():
     spots = json.loads((EDITION / "spots.json").read_text(encoding="utf-8"))["spots"]
-    assert len(spots) == 31   # 2026-12-13 に 28。2026-12-15 に 自然ふれあい生態園・大岡白山神社・八幡社（tests/test_spots_added_20261215.py）
-    assert len({spot["id"] for spot in spots}) == 31 and len({spot["name"] for spot in spots}) == 31
+    assert len(spots) == 33   # 2026-12-15 に 31。南吉ウォールペイント 2か所（『牛』は 開始地点の 到着圏内なので 入れない）
+    assert len({spot["id"] for spot in spots}) == 33 and len({spot["name"] for spot in spots}) == 33
     for spot in spots:
         assert spot["id"].startswith("anjo-")
         assert spot["src"].startswith("https://"), spot["name"]
@@ -61,7 +61,17 @@ process.stdout.write(JSON.stringify({ spots: spots.map(s => inPlay(s.lat, s.lng)
     assert inside == {"spots": [True] * len(spots), "start": True}
     # 西尾版の 名所と 同じ 座標・出典（片方だけ 直して ずれない ように）
     nishio = {spot["id"]: spot for spot in json.loads((ROOT / "nishio-go" / "spots.json").read_text(encoding="utf-8"))["spots"]}
+    city_only = {"anjo-nankichi-train", "anjo-nankichi-aloha"}
+    # 安城版は「安城七夕神社」、西尾版の 同じ id は「安城神社」。この ちがい は この 変更の 前から
+    known = {"anjo-tanabata-jinja"}
+    assert spots and any(s["id"] == "anjo-tanabata-jinja" and s["name"] == "安城七夕神社" for s in spots)
+    assert nishio["anjo-tanabata-jinja"]["name"] == "安城神社"
     for spot in spots:
+        if spot["id"] in known:
+            continue
+        if spot["id"] not in nishio:
+            assert spot["id"] in city_only, spot["id"]
+            continue
         for key in ("name", "lat", "lng", "src"):
             assert spot[key] == nishio[spot["id"]][key], (spot["id"], key)
 

@@ -131,6 +131,50 @@
       "desc": "幸田町深溝にある神社。本殿は、幸田町の指定文化財になっている。",
       "src": "https://www.town.kota.lg.jp/uploaded/attachment/17374.pdf",
       "approx": true
+    },
+    {
+      "id": "kota-jodoji",
+      "name": "浄土寺",
+      "lat": 34.878998,
+      "lng": 137.192795,
+      "icon": "🛕",
+      "cat": "temple",
+      "desc": "平安時代に 建てられた お寺。本堂には、町の 指定文化財の 木造薬師如来像などが まつられている。",
+      "src": "https://www.nishimikawanavi.jp/spots/detail/559/",
+      "approx": false
+    },
+    {
+      "id": "kota-shokokaikan",
+      "name": "幸田町商工会館（怪獣の展示場所）",
+      "lat": 34.871552,
+      "lng": 137.175873,
+      "icon": "🦖",
+      "cat": "sight",
+      "desc": "幸田町を ロケ地に した 映画の 怪獣などの 像が、町の あちこちで 展示されて いる。ここも 展示場所の ひとつ。",
+      "src": "https://www.kota-kanko.jp/tokusatsu/kaiju-complete",
+      "approx": false
+    },
+    {
+      "id": "kota-hikoza-park",
+      "name": "彦左公園",
+      "lat": 34.906768,
+      "lng": 137.175392,
+      "icon": "🌸",
+      "cat": "park",
+      "desc": "坂崎の近隣公園（約3.4ha）。芝生広場に桜やつつじが咲く。入口は国道248号「彦左公園西」交差点から東へ約150m。坂崎字雀ヶ入1-7。",
+      "src": "https://www.town.kota.lg.jp/soshiki/15/22564.html",
+      "approx": false
+    },
+    {
+      "id": "kota-fudogataki",
+      "name": "不動ヶ滝園地",
+      "lat": 34.857714,
+      "lng": 137.196759,
+      "icon": "💧",
+      "cat": "sight",
+      "desc": "遠峰山を源とする落差15mの滝を中心に整備された園地。バーベキューやキャンプができる3つの広場がある。荻字遠峯11-1。",
+      "src": "https://nishimikawanavi.jp/spots/detail/574/",
+      "approx": true
     }
   ]
 }

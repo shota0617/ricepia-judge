@@ -19,9 +19,10 @@
     "okazaki-daijuji",
     "okazaki-takisanji",
     "okazaki-ryukaiin",
-    "okazaki-shooji"
+    "okazaki-shooji",
+    "okazaki-hozoji"
    ],
-   "why": "名所の 表の 分類が temple の 4か所"
+   "why": "名所の 表の 分類が temple の 5か所"
   },
   {
    "id": "castle-side",
@@ -43,6 +44,38 @@
     "okazaki-kagoda-park"
    ],
    "why": "説明に「東岡崎駅と…デッキの上」「東岡崎駅から籠田公園までをつなぐ」と ある 4か所"
+  },
+  {
+   "id": "ieyasu-roots",
+   "name": "家康公の あしあと",
+   "spots": [
+    "okazaki-castle",
+    "okazaki-shooji",
+    "okazaki-daijuji",
+    "okazaki-iga-hachimangu",
+    "okazaki-ieyasukan"
+   ],
+   "why": "説明に「家康公」「松平家・徳川将軍家」と ある 5か所（岡崎城・松應寺・大樹寺・伊賀八幡宮・家康館）"
+  },
+  {
+   "id": "hatcho-miso",
+   "name": "八丁味噌の 道",
+   "spots": [
+    "okazaki-castle",
+    "okazaki-kakukyu",
+    "okazaki-maruya"
+   ],
+   "why": "カクキュー の 説明に「岡崎城から西へ八丁」と ある。八丁町の 2つの 蔵と 起点の 岡崎城"
+  },
+  {
+   "id": "three-matsuri",
+   "name": "岡崎三大祭りの 神社",
+   "spots": [
+    "okazaki-sugo-jinja",
+    "okazaki-nomi-shinmeigu",
+    "okazaki-tenmangu"
+   ],
+   "why": "協会の「必見の伝統行事」が 能見神明宮大祭・菅生まつり・天満天神祭を 岡崎三大祭りと して 紹介"
   }
  ]
 }

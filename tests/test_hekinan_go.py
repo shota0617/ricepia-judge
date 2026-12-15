@@ -40,8 +40,8 @@ def test_page_loads_shared_engine_and_hekinan_files():
 @pytest.mark.skipif(shutil.which("node") is None, reason="node が 無い")
 def test_spots_are_inside_hekinan_with_sources():
     spots = json.loads((EDITION / "spots.json").read_text(encoding="utf-8"))["spots"]
-    assert len(spots) == 29   # 2026-12-02 に 24。2026-12-15 に 油ヶ淵水辺公園（碧南側）・貞照院・八柱神社・山神社・霞浦神社（tests/test_spots_added_20261215.py）
-    assert len({spot["id"] for spot in spots}) == 29 and len({spot["name"] for spot in spots}) == 29
+    assert len(spots) == 36   # 2026-12-15 に 29。観光PRで 七福醸造・えびせん家族・石川鋳造・浅間神社・花しょうぶ園・広藤園・レールパーク
+    assert len({spot["id"] for spot in spots}) == 36 and len({spot["name"] for spot in spots}) == 36
     for spot in spots:
         assert spot["id"].startswith("hekinan-")
         assert spot["src"].startswith("https://"), spot["name"]
@@ -61,7 +61,12 @@ process.stdout.write(JSON.stringify({ spots: spots.map(s => inPlay(s.lat, s.lng)
     assert inside == {"spots": [True] * len(spots), "start": True}
     # 西尾版の 名所と 同じ 座標・出典（片方だけ 直して ずれない ように）
     nishio = {spot["id"]: spot for spot in json.loads((ROOT / "nishio-go" / "spots.json").read_text(encoding="utf-8"))["spots"]}
+    # 西尾版に 無い のは、観光協会の ページで 住所を 確かめて 碧南版に だけ 足した 名所
+    city_only = {"hekinan-shichifuku", "hekinan-ebisen-kazoku", "hekinan-ishikawa-chuzo", "hekinan-asama"}
     for spot in spots:
+        if spot["id"] not in nishio:
+            assert spot["id"] in city_only, spot["id"]
+            continue
         for key in ("name", "lat", "lng", "src"):
             assert spot[key] == nishio[spot["id"]][key], (spot["id"], key)
 

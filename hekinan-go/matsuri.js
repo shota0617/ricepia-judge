@@ -14,11 +14,15 @@ window.NSG_MATSURI = Object.freeze({
     { name: 'Aichi Now 油ヶ淵 花しょうぶ園', url: 'https://aichinow.pref.aichi.jp/spots/detail/1205/' },
     { name: 'Aichi Now 大浜てらまちウォーキング', url: 'https://aichinow.pref.aichi.jp/events/detail/1795/' },
     { name: 'Aichi Now 元気ッス！へきなん', url: 'https://aichinow.pref.aichi.jp/spots/detail/1356/' },
+    { name: 'へきなん観光ナビ 碧南花まつり', url: 'https://www.hekinan-kanko.jp/news/detail/110/' },
+    { name: 'へきなん観光ナビ', url: 'https://www.hekinan-kanko.jp/' },
   ],
   list: [
     { id: 'shobu', name: '花しょうぶまつり', months: [5, 6], when: '5月下旬〜6月上旬', place: '油ヶ淵の 花しょうぶ園・応仁寺', spot: 'hekinan-oninji', art: 'shobu' },
     { id: 'teramachi', name: '大浜てらまちウォーキング', months: [10], when: '10月の 日曜日', place: '碧南駅の 西がわ 大浜てらまち', spot: 'hekinan-station', art: 'chochin' },
     { id: 'genkissu', name: '元気ッス！へきなん', months: [11], when: '11月（前の 回までは 8月の はじめ）', place: '碧南市役所の 前の 道と その まわり', spot: 'hekinan-cityhall', art: 'taiko' },
+    { id: 'fuji', name: '碧南花まつり 広藤園の 藤まつり', months: [4], when: '4月', place: '広藤園', spot: 'hekinan-kotoen', art: 'sakura' },
+    { id: 'akashi-sakura', name: '明石公園の 桜まつり', months: [3, 4], when: '3月下旬〜4月上旬', place: '明石公園', spot: 'hekinan-akashi-park', art: 'sakura' },
   ],
   tune: {
     bpm: 84, wave: 'triangle',

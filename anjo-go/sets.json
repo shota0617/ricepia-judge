@@ -43,6 +43,29 @@
     "anjo-castle"
    ],
    "why": "名所の 表の 分類が historic（古墳）の 2か所と castle（安祥城址）"
+  },
+  {
+   "id": "wish-town",
+   "name": "ねがいごとの まちあるき",
+   "spots": [
+    "anjo-station",
+    "anjo-tanabata-jinja",
+    "anjo-nankichi-train",
+    "anjo-nankichi-aloha"
+   ],
+   "why": "駅の 説明に 七夕まつりが 駅の まわりで 開かれると 書いて あり、安城七夕神社の 説明に 願いごとの 短冊と 書いて ある。残りは 南吉ウォールペイント"
+  },
+  {
+   "id": "history",
+   "name": "安城の 歴史めぐり",
+   "spots": [
+    "anjo-castle",
+    "anjo-honshoji",
+    "anjo-enkoji",
+    "anjo-museum",
+    "anjo-jozanen"
+   ],
+   "why": "安城市観光協会の サイトの「歴史系」に 載っている 名所（安祥城址・本證寺・安城市歴史博物館・丈山苑）と、説明に 三河一向一揆と ある 円光寺"
   }
  ]
 }

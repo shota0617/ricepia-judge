@@ -40,8 +40,8 @@ def test_page_loads_shared_engine_and_anjo_files():
 @pytest.mark.skipif(shutil.which("node") is None, reason="node が 無い")
 def test_nine_spots_are_inside_anjo_with_sources():
     spots = json.loads((EDITION / "spots.json").read_text(encoding="utf-8"))["spots"]
-    assert len(spots) == 28   # 2026-12-02：運営者「碧南安城のドット絵が少ないので追加して」で 絵の ある 4か所と、新しい 6か所（新安城駅・桜井駅・南桜井駅・明治川神社・桜井神社・不乗森神社）、さらに 2か所（北安城駅・安城市体育館）を 足した。同じ 日に 6か所（西心寺・碧海古井駅・堀内公園駅・蓮泉寺・円光寺・菩提寺）。2026-12-13：運営者の 主な 名所の 表から 1か所（安城七夕神社。tests/test_anjo_spots_1213.py）
-    assert len({spot["id"] for spot in spots}) == 28 and len({spot["name"] for spot in spots}) == 28
+    assert len(spots) == 31   # 2026-12-13 に 28。2026-12-15 に 自然ふれあい生態園・大岡白山神社・八幡社（tests/test_spots_added_20261215.py）
+    assert len({spot["id"] for spot in spots}) == 31 and len({spot["name"] for spot in spots}) == 31
     for spot in spots:
         assert spot["id"].startswith("anjo-")
         assert spot["src"].startswith("https://"), spot["name"]
@@ -58,7 +58,7 @@ const spots = JSON.parse(fs.readFileSync(path.join(process.argv[1], 'anjo-go/spo
 const ed = fs.readFileSync(path.join(process.argv[1], 'anjo-go/edition.js'), 'utf8').match(/center: \\[([\\d.]+), ([\\d.]+)\\]/);
 process.stdout.write(JSON.stringify({ spots: spots.map(s => inPlay(s.lat, s.lng)), start: inPlay(+ed[1], +ed[2]) }));
 """)
-    assert inside == {"spots": [True] * 28, "start": True}
+    assert inside == {"spots": [True] * len(spots), "start": True}
     # 西尾版の 名所と 同じ 座標・出典（片方だけ 直して ずれない ように）
     nishio = {spot["id"]: spot for spot in json.loads((ROOT / "nishio-go" / "spots.json").read_text(encoding="utf-8"))["spots"]}
     for spot in spots:

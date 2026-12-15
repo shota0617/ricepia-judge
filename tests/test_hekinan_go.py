@@ -40,8 +40,8 @@ def test_page_loads_shared_engine_and_hekinan_files():
 @pytest.mark.skipif(shutil.which("node") is None, reason="node が 無い")
 def test_spots_are_inside_hekinan_with_sources():
     spots = json.loads((EDITION / "spots.json").read_text(encoding="utf-8"))["spots"]
-    assert len(spots) == 24   # 2026-12-02：運営者「碧南安城のドット絵が少ないので追加して」で 絵の ある 4か所と、新しい 5か所（旧大浜警察署・碧南市民図書館・妙福寺・林泉寺・宝珠寺）、さらに 3か所（清浄院・中山神明社・北新川駅）を 足した。同じ 日に 1か所（光輪寺）
-    assert len({spot["id"] for spot in spots}) == 24 and len({spot["name"] for spot in spots}) == 24
+    assert len(spots) == 29   # 2026-12-02 に 24。2026-12-15 に 油ヶ淵水辺公園（碧南側）・貞照院・八柱神社・山神社・霞浦神社（tests/test_spots_added_20261215.py）
+    assert len({spot["id"] for spot in spots}) == 29 and len({spot["name"] for spot in spots}) == 29
     for spot in spots:
         assert spot["id"].startswith("hekinan-")
         assert spot["src"].startswith("https://"), spot["name"]
@@ -58,7 +58,7 @@ const spots = JSON.parse(fs.readFileSync(path.join(process.argv[1], 'hekinan-go/
 const ed = fs.readFileSync(path.join(process.argv[1], 'hekinan-go/edition.js'), 'utf8').match(/center: \\[([\\d.]+), ([\\d.]+)\\]/);
 process.stdout.write(JSON.stringify({ spots: spots.map(s => inPlay(s.lat, s.lng)), start: inPlay(+ed[1], +ed[2]) }));
 """)
-    assert inside == {"spots": [True] * 24, "start": True}
+    assert inside == {"spots": [True] * len(spots), "start": True}
     # 西尾版の 名所と 同じ 座標・出典（片方だけ 直して ずれない ように）
     nishio = {spot["id"]: spot for spot in json.loads((ROOT / "nishio-go" / "spots.json").read_text(encoding="utf-8"))["spots"]}
     for spot in spots:

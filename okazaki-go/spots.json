@@ -201,6 +201,72 @@
       "cat": "museum",
       "desc": "岡崎中央総合公園の中にある美術博物館。「心」をテーマにしたマインドスケープ（心の風景）・ミュージアムとして、美術品を収蔵・展示している。",
       "src": "https://okazaki-kanko.jp/point/171"
+    },
+    {
+      "id": "okazaki-tenmangu",
+      "name": "岡崎天満宮",
+      "lat": 34.959469,
+      "lng": 137.17691,
+      "icon": "⛩️",
+      "cat": "shrine",
+      "desc": "岡崎市中町北野に鎮座する、岡崎宿の総鎮守の神社。梅と紅葉の名所として知られている。",
+      "src": "https://okazaki-kanko.jp/point/534",
+      "approx": true
+    },
+    {
+      "id": "okazaki-tokuo-inari",
+      "name": "徳王稲荷社金刀比羅社",
+      "lat": 34.956978,
+      "lng": 137.1754,
+      "icon": "⛩️",
+      "cat": "shrine",
+      "desc": "岡崎市西中町にある、稲荷社と金刀比羅社。家康が弓の稽古に訪れたと伝わり、藤棚がある。",
+      "src": "https://okazaki-kanko.jp/point/497",
+      "approx": true
+    },
+    {
+      "id": "okazaki-iwazu-castle",
+      "name": "岩津城跡",
+      "lat": 35.004728,
+      "lng": 137.174812,
+      "icon": "🏯",
+      "cat": "castle",
+      "desc": "岡崎市の岩津町に残る城の跡。松平氏が、三河へ進むときの拠点だったと伝わっている。",
+      "src": "https://okazaki-kanko.jp/point/469",
+      "approx": false
+    },
+    {
+      "id": "okazaki-shinden-hakusan",
+      "name": "新田白山神社",
+      "lat": 34.958065,
+      "lng": 137.157425,
+      "icon": "⛩️",
+      "cat": "shrine",
+      "desc": "岡崎市康生町にある白山神社。家康が、松平家ゆかりの地から勧請したと伝わっている。",
+      "src": "https://okazaki-kanko.jp/point/486",
+      "approx": true
+    },
+    {
+      "id": "okazaki-nukata-hall",
+      "name": "旧額田郡公会堂",
+      "lat": 34.95327,
+      "lng": 137.176361,
+      "icon": "🏛️",
+      "cat": "historic",
+      "desc": "岡崎市朝日町にある近代の建築。国の重要文化財に指定されている、旧額田郡の公会堂。",
+      "src": "https://www.city.okazaki.lg.jp/1300/1304/1332/p021549.html",
+      "approx": true
+    },
+    {
+      "id": "okazaki-tatsumi-park",
+      "name": "竜美ヶ丘公園",
+      "lat": 34.940801,
+      "lng": 137.174781,
+      "icon": "🌳",
+      "cat": "park",
+      "desc": "岡崎市の竜美東にある公園。展望台から、まわりのまちを見わたす眺めと野鳥の森がある。",
+      "src": "https://www.city.okazaki.lg.jp/shisei/machi/1002990/1012419/1003024.html",
+      "approx": false
     }
   ]
 }

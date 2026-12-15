@@ -12,15 +12,19 @@ def test_landmark_cards():
         folder = ROOT / f"{town}-go"
         spots = json.loads((folder / "spots.json").read_text())["spots"]
         cards = json.loads((folder / "photodots.json").read_text())
-        assert len(spots) == len(cards) == count
+        assert len(cards) == count and len(spots) >= count
         assert len({c["file"] for c in cards}) == count
-        for s, c in zip(spots, cards):
+        for s, c in zip(spots[:count], cards):
             old = next(t for t in source if t["id"] == s["id"])
             assert old["area"] == town
             assert (s["name"], s["lat"], s["lng"]) == (old["name"], old["lat"], old["lng"])
             assert c["name"] == s["name"] and c["source"] == old["src"]
             assert c["artist"] and c["license"]
             assert (folder / "photodots" / c["file"]).read_bytes().startswith(b"\x89PNG")
+        for s in spots[count:]:
+            old = next(t for t in source if t["id"] == s["id"])
+            assert old["area"] == town
+            assert (s["name"], s["lat"], s["lng"], s["src"]) == (old["name"], old["lat"], old["lng"], old["src"])
 
 
 def test_seven_passports_and_puzzles():

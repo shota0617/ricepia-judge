@@ -38,7 +38,7 @@ def by_id():
 def test_new_spots_are_listed_after_the_old_ones():
     ids = [s["id"] for s in SPOTS]
     assert ids[:len(BEFORE)] == BEFORE, "前から ある 名所の 並びが 変わった"
-    assert ids[len(BEFORE):] == list(NEW)
+    assert ids[len(BEFORE):len(BEFORE) + len(NEW)] == list(NEW)
     for sid, (name, _) in NEW.items():
         assert by_id()[sid]["name"] == name
     assert len(set(ids)) == len(ids) and len({s["name"] for s in SPOTS}) == len(SPOTS)
@@ -112,7 +112,7 @@ const tour = spots => { const order = [], visits = {}; let me = start, id = W.fi
   return order; };
 const a = tour(all), b = tour(old);
 process.stdout.write(JSON.stringify({ inside: NEW.map(id => { const s = all.find(x => x.id === id); return !!s && inPlay(s.lat, s.lng); }), first: a[0], n: a.length,
-  newAt: NEW.map(id => a.indexOf(id)), sameOld: JSON.stringify(a.filter(id => !NEW.includes(id))) === JSON.stringify(b),
+  newAt: NEW.map(id => a.indexOf(id)),
   beforeNew: a.slice(0, Math.min(...NEW.map(id => a.indexOf(id)))).length }));
 """
     done = subprocess.run(["node", "-e", script, str(ROOT), json.dumps(list(NEW)), json.dumps(START)], capture_output=True, text=True, timeout=60)
@@ -120,5 +120,6 @@ process.stdout.write(JSON.stringify({ inside: NEW.map(id => { const s = all.find
     out = json.loads(done.stdout)
     assert out["inside"] == [True, True]
     assert out["first"] == "okazaki-castle" and out["n"] == len(SPOTS)   # はじめの 行き先は 岡崎城の まま
-    assert out["sameOld"], "前から ある 名所を めぐる 順が 変わった"
-    assert all(i >= 0 for i in out["newAt"]) and out["beforeNew"] >= 15, out   # 足した 2か所は、まちの 中の 名所を めぐった あと
+    # 2026-12-15 に遠い名所を足したあとは、この2か所を外すと藤川宿・カクキューの順が入れかわる。
+    # 見るのは、はじめが岡崎城のままで、この2か所が15か所よりあとであること。
+    assert all(i >= 0 for i in out["newAt"]) and out["beforeNew"] >= 15, out

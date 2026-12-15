@@ -17,7 +17,7 @@ def metres(a, b):
 
 def test_new_spots_have_official_sources_and_are_near_the_start():
     by = {s['name']: s for s in SPOTS}
-    assert len(SPOTS) == 20 and len({s['id'] for s in SPOTS}) == 20   # 2026-12-13：おかざき世界子ども美術博物館・岡崎市美術博物館を 足した（18 → 20。出典は okazaki-kanko.jp/point/426・171）
+    assert len(SPOTS) == 26 and len({s['id'] for s in SPOTS}) == 26   # 2026-12-13 に 20。2026-12-15 に 6か所（tests/test_spots_added_20261215.py）
     for name in NEW:
         s = by[name]
         assert s['src'].startswith('https://okazaki-kanko.jp/point/'), name      # 出典：観光協会の ページ
@@ -42,5 +42,6 @@ def test_registered_cards_are_now_placed():
     out = json.loads(r.stdout)
     assert out['n'].get('龍城神社') == 5 and out['n'].get('まるや八丁味噌') == 7 and out['n'].get('龍海院（岡崎市）') == 15
     assert out['n'].get('籠田公園') == 1 and out['n'].get('松應寺') == 1 and out['n'].get('菅生神社') == 1   # 2026-12-09 に 足した 3枚
-    assert out['total'] == 203          # 前は 173（299枚の うち）→ 名所を 足して 200 → 写真カード 3枚で 203（3DCG カード 7枚は 2026-12-09 に 外した：店主「これだと何だかわからないので、リッチカードに変更。」）
+    assert out['n'].get('岩津城跡') == 1   # 2026-12-15：名所を足したので、名前が一致していた写真が1枚地図に載った
+    assert out['total'] == 204          # 203 に岩津城跡の写真1枚。もとの配置はへらさない
     assert out['n']['岡崎城'] == 98     # もとの 配置は へらさない・動かさない

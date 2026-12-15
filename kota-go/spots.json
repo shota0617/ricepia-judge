@@ -109,6 +109,28 @@
       "desc": "2012年3月17日に開業した東海道本線の駅。幸田駅・三ケ根駅につづく、町で3番目の駅です。",
       "src": "https://ja.wikipedia.org/wiki/%E7%9B%B8%E8%A6%8B%E9%A7%85",
       "approx": false
+    },
+    {
+      "id": "kota-sarutahiko",
+      "name": "猿田彦三河神社",
+      "lat": 34.871674,
+      "lng": 137.20253,
+      "icon": "⛩️",
+      "cat": "shrine",
+      "desc": "幸田町大草にある神社。七五三の参拝や御朱印で知られている。",
+      "src": "https://www.kota-kanko.jp/archives/spot/%E7%8C%BF%E7%94%B0%E5%BD%A6%E4%B8%89%E6%B2%B3%E7%A5%9E%E7%A4%BE",
+      "approx": true
+    },
+    {
+      "id": "kota-fukozu-jinja",
+      "name": "深溝神社",
+      "lat": 34.843044,
+      "lng": 137.178528,
+      "icon": "⛩️",
+      "cat": "shrine",
+      "desc": "幸田町深溝にある神社。本殿は、幸田町の指定文化財になっている。",
+      "src": "https://www.town.kota.lg.jp/uploaded/attachment/17374.pdf",
+      "approx": true
     }
   ]
 }

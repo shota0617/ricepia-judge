@@ -32,6 +32,50 @@
       "desc": "1956年に開館した蒲郡市の水族館。2024年に大きく改装し、深海の生きものの展示は日本でも有数の大きさになりました。",
       "src": "https://ja.wikipedia.org/wiki/%E7%AB%B9%E5%B3%B6%E6%B0%B4%E6%97%8F%E9%A4%A8",
       "approx": false
+    },
+    {
+      "id": "gamagori-katahara",
+      "name": "形原神社",
+      "lat": 34.803211,
+      "lng": 137.17511,
+      "icon": "⛩️",
+      "cat": "shrine",
+      "desc": "蒲郡市形原町にある神社。古くからこの土地の社として知られている。",
+      "src": "http://kataharajinja.jpn.org/",
+      "approx": true
+    },
+    {
+      "id": "gamagori-kaminogo",
+      "name": "上ノ郷城跡",
+      "lat": 34.842419,
+      "lng": 137.225067,
+      "icon": "🏯",
+      "cat": "castle",
+      "desc": "蒲郡市神ノ郷町城山にある城の跡。土塁と空堀が残っている。",
+      "src": "https://www.gamagori.jp/spot/1423",
+      "approx": true
+    },
+    {
+      "id": "gamagori-classic-hotel",
+      "name": "蒲郡クラシックホテル",
+      "lat": 34.816612,
+      "lng": 137.233994,
+      "icon": "🏨",
+      "cat": "sight",
+      "desc": "蒲郡市竹島町にあるホテル。六角堂は、国の登録有形文化財になっている。",
+      "src": "https://kunishitei.bunka.go.jp/bsys/maindetails/101/00014164",
+      "approx": true
+    },
+    {
+      "id": "gamagori-hoki",
+      "name": "寳喜神社",
+      "lat": 34.820602,
+      "lng": 137.180283,
+      "icon": "⛩️",
+      "cat": "shrine",
+      "desc": "蒲郡市一色町にある神社。国税庁の登録名は「寳喜神社」である。",
+      "src": "https://www.houjin-bangou.nta.go.jp/henkorireki-johoto.html?selHouzinNo=4180305004179",
+      "approx": true
     }
   ]
 }

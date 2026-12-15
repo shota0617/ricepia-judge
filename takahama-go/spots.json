@@ -87,6 +87,39 @@
       "desc": "高浜市の市役所。高浜市の面積は13.11km²で、愛知県の中でも小さな市のひとつ。",
       "src": "https://www.seikatsu-guide.com/keyword/1100/23/23227/",
       "approx": false
+    },
+    {
+      "id": "takahama-morimae",
+      "name": "森前公園",
+      "lat": 34.924313,
+      "lng": 136.982056,
+      "icon": "🌳",
+      "cat": "park",
+      "desc": "高浜市青木町の公園。渡し場「森前の渡し」の跡とされ、瓦をかたどった飾りがある。",
+      "src": "https://nishimikawanavi.jp/spots/detail/534/",
+      "approx": true
+    },
+    {
+      "id": "takahama-yoshihama-shinmei",
+      "name": "吉浜神明社",
+      "lat": 34.94141,
+      "lng": 136.984741,
+      "icon": "⛩️",
+      "cat": "shrine",
+      "desc": "高浜市芳川町に鎮座する、この地域の氏神の神社。",
+      "src": "https://nishimikawanavi.jp/spots/detail/507/",
+      "approx": true
+    },
+    {
+      "id": "takahama-onimichi",
+      "name": "鬼みち",
+      "lat": 34.921608,
+      "lng": 136.988525,
+      "icon": "👹",
+      "cat": "sight",
+      "desc": "高浜市の散策路。青木町を起点に、鬼瓦や飾り瓦を見ながら歩く道。",
+      "src": "https://www.nishimikawanavi.jp/spots/detail/523/",
+      "approx": true
     }
   ]
 }

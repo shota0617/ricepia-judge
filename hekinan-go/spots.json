@@ -239,6 +239,62 @@
       "cat": "temple",
       "desc": "棚尾本町の寺。本堂の木造阿弥陀如来立像（像高90.8cm）は、1975年（昭和50年）10月15日に碧南市の指定文化財になった。",
       "src": "https://www.city.hekinan.lg.jp/soshiki/kyouiku/bunkazai/bunkazaikakari/1_6/13583.html"
+    },
+    {
+      "id": "hekinan-aburagafuchi",
+      "name": "油ヶ淵水辺公園（碧南側）",
+      "short": "水辺公園",
+      "lat": 34.906998,
+      "lng": 137.011002,
+      "icon": "🌳",
+      "cat": "park",
+      "desc": "碧南市側の県営公園。県内で唯一の天然の湖、油ヶ淵のほとりにある。",
+      "src": "https://www.hekinan-kanko.jp/highlight/detail/134",
+      "approx": true
+    },
+    {
+      "id": "hekinan-teishoin",
+      "name": "貞照院",
+      "lat": 34.88287,
+      "lng": 137.001907,
+      "icon": "🛕",
+      "cat": "temple",
+      "desc": "碧南市霞浦町にある寺院。紅葉の名所として知られている。",
+      "src": "https://www.nishimikawanavi.jp/spots/detail/606/",
+      "approx": true
+    },
+    {
+      "id": "hekinan-yahashira",
+      "name": "八柱神社（棚尾）",
+      "lat": 34.868843,
+      "lng": 136.988983,
+      "icon": "⛩️",
+      "cat": "shrine",
+      "desc": "碧南市弥生町にある棚尾の氏神。醸造に使う水に由来すると伝わる神社。",
+      "src": "https://www.nishimikawanavi.jp/spots/detail/837/",
+      "approx": true
+    },
+    {
+      "id": "hekinan-yamagami",
+      "name": "山神社",
+      "lat": 34.899265,
+      "lng": 136.98584,
+      "icon": "⛩️",
+      "cat": "shrine",
+      "desc": "碧南市山神町にある古い神社。西尾城主の本多俊次が建立に関わったと伝わる。",
+      "src": "https://www.hekinan-kanko.jp/highlight/detail/75/",
+      "approx": true
+    },
+    {
+      "id": "hekinan-kasumiura",
+      "name": "霞浦神社",
+      "lat": 34.875874,
+      "lng": 136.996048,
+      "icon": "⛩️",
+      "cat": "shrine",
+      "desc": "碧南市平七町にある神社。そのあたりの地域の氏神である。",
+      "src": "https://www.houjin-bangou.nta.go.jp/henkorireki-johoto.html?selHouzinNo=5180305004871",
+      "approx": true
     }
   ]
 }

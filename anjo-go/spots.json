@@ -280,6 +280,40 @@
       "cat": "shrine",
       "desc": "桜町の神社。商売繁盛・開運・縁結びにご利益があるといわれる。境内の笹に、願いごとを書いた短冊を奉納できる。",
       "src": "https://aichinow.pref.aichi.jp/spots/detail/206/"
+    },
+    {
+      "id": "anjo-aburagafuchi",
+      "name": "油ヶ淵水辺公園（自然ふれあい生態園）",
+      "short": "生態園",
+      "lat": 34.900481,
+      "lng": 137.017386,
+      "icon": "🌿",
+      "cat": "park",
+      "desc": "県内唯一の天然湖沼・油ヶ淵に面した県営公園。安城側の自然ふれあい生態園では、湖畔の自然をゆっくり観察できる。",
+      "src": "https://kanko.anjo-tanabata.jp/leisure/679/",
+      "approx": true
+    },
+    {
+      "id": "anjo-ooka-hakusan",
+      "name": "大岡白山神社",
+      "lat": 34.959591,
+      "lng": 137.106598,
+      "icon": "⛩️",
+      "cat": "shrine",
+      "desc": "安城市大岡町の白山神社。本殿は、市内でも古い建物のひとつとされる。",
+      "src": "https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/maibun-ookahakusanhonden.html",
+      "approx": true
+    },
+    {
+      "id": "anjo-higashio-hachiman",
+      "name": "八幡社（東尾八幡社）",
+      "lat": 34.944885,
+      "lng": 137.09787,
+      "icon": "⛩️",
+      "cat": "shrine",
+      "desc": "安城市安城町の神社。通称は東尾八幡社で、安祥城址の二の丸跡に建つ。",
+      "src": "https://kanko.anjo-tanabata.jp/ieyasu/yukari/spot-01/",
+      "approx": true
     }
   ]
 }

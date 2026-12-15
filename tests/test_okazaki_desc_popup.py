@@ -14,7 +14,7 @@ SPOTS = json.loads((ROOT / 'okazaki-go' / 'spots.json').read_text(encoding='utf-
 
 
 def test_okazaki_desc_filled_from_sources():
-    assert len(SPOTS) == 20   # 2026-12-13：運営者の 主な 名所の 表から 2か所（おかざき世界子ども美術博物館 https://okazaki-kanko.jp/point/426 ・岡崎市美術博物館 https://okazaki-kanko.jp/point/171 ）を 足した（18 → 20。tests/test_okazaki_spots_1213.py）
+    assert len(SPOTS) == 26   # 2026-12-13 に 20。2026-12-15 に 天満宮・徳王稲荷・岩津城跡・新田白山・旧額田郡公会堂・竜美ヶ丘公園を 足した（tests/test_spots_added_20261215.py）
     for spot in SPOTS:
         assert spot['src'].startswith('https://'), spot['name']
         assert 'openstreetmap.org' not in spot['src'], spot['name'] + ': OSMノードだけの出典は差し替え済みのはず'

@@ -92,6 +92,63 @@ def node(body, got='["far_got.png"]', pre=''):
         os.unlink(tmp)
 
 
+class MapCardSize(unittest.TestCase):
+    # 1マス20px。安城駅の山を除き、米つぶから10マス東に1枚を置く。
+    single = """
+      LIST.splice(0, 12);
+      LIST[0].lng = 35;
+      window.nishioPixel.maze = { on: () => true };
+    """
+
+    def test_wider_picture_and_tap_at_new_corner(self):
+        r = node("""
+          const [x,y,u,v] = G().tapBoxes().find(m => m.file === 'den.png').box;
+          const tap = (a,b) => {
+            for (const f of handlers.pointerdown) f({clientX:a, clientY:b, target:base, isPrimary:true, pointerType:'touch'});
+            run(100);
+          };
+          tap(u+18,y+8);
+          const outside = gotN();
+          tap(u-3,y+3);
+          console.log(JSON.stringify([u-x,v-y,(x+u)/2,v,outside,G().state().got]));
+        """, pre=self.single)
+        w,h,cx,bottom,outside,got = r
+        self.assertGreaterEqual(w, 56)
+        self.assertAlmostEqual(h, w * 1.32)
+        self.assertEqual([cx,bottom,outside,got], [690,490,1,['far_got.png','den.png']])
+
+    def test_rice_touch_at_new_top_and_no_pickup_outside(self):
+        r = node("""
+          moveTo(34.5,18); run(300);
+          const outside = gotN();
+          moveTo(34.5,21); run(300);
+          console.log(JSON.stringify([outside,G().state().got]));
+        """, pre=self.single)
+        self.assertEqual(r, [1,['far_got.png','den.png']])
+
+    def test_tap_inside_wide_card_beats_padding_of_small_neighbor(self):
+        picked = node("""
+          const boxes = [{file:'wide',box:[0,0,60,79]}, {file:'near',box:[62,32,96,77]}];
+          console.log(JSON.stringify(G().tapPick(boxes,59,54)));
+        """, pre=self.single)
+        self.assertEqual(picked, 'wide')
+
+    def test_packed_cards_keep_their_anchors_and_separate_targets(self):
+        r = node("""
+          const marks = G().tapBoxes();
+          console.log(JSON.stringify(marks.map(({box:[x,y,u,v]}) => [(x+u)/2,v,u-x,v-y])));
+        """, pre=self.single + """
+          LIST.push({file:'west.png',name:'西',lat:25,lng:33,license:'CC0'},
+                    {file:'south.png',name:'南',lat:27.5,lng:35,license:'CC0'});
+        """)
+        self.assertEqual(sorted((x,y) for x,y,_,_ in r), [(650,490),(690,490),(690,540)])
+        for x,y,w,h in r:
+            self.assertGreater(w, 30)
+            for a,b,u,v in r:
+                if (a,b) != (x,y):
+                    self.assertTrue(abs(x-a) >= (w+u)/2 or y-h >= b or b-v >= y)
+
+
 class OnePlacePerStay(unittest.TestCase):
     def test_tapping_the_pile_gives_one_card_of_that_place(self):
         """安城駅の 山を 6回 タップ（4秒 おき）：前は 6枚 ぜんぶ 安城駅。いまは 1枚 だけ で、のこりの タップ には わけを 知らせる"""

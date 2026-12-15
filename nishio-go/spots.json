@@ -2880,6 +2880,39 @@
       "cat": "park",
       "desc": "江戸時代から「ひろの長藤」として親しまれる藤棚。約1,000㎡の園内に1.5m以上の長い花房が広がり、春の藤まつりでにぎわう。二本木町3-36。",
       "src": "https://www.aichinow.pref.aichi.jp/spots/detail/975/"
+    },
+    {
+      "id": "anjo-aburagafuchi",
+      "area": "anjo",
+      "name": "油ヶ淵水辺公園（自然ふれあい生態園）",
+      "icon": "🌿",
+      "lat": 34.900481,
+      "lng": 137.017386,
+      "approx": true,
+      "match": [
+        "油ヶ淵水辺公園",
+        "自然ふれあい生態園"
+      ],
+      "points": 40,
+      "cat": "park",
+      "desc": "県内唯一の天然湖沼・油ヶ淵に面した県営公園。安城側の自然ふれあい生態園では、湖畔の自然をゆっくり観察できる。",
+      "src": "https://kanko.anjo-tanabata.jp/leisure/679/"
+    },
+    {
+      "id": "anjo-kamezuka",
+      "area": "anjo",
+      "name": "亀塚遺跡",
+      "icon": "🏺",
+      "lat": 34.920894,
+      "lng": 137.097053,
+      "approx": false,
+      "match": [
+        "亀塚遺跡"
+      ],
+      "points": 30,
+      "cat": "historic",
+      "desc": "安城市指定史跡の弥生時代の遺跡。鹿乗川沿いの散布地で、出土した人面文壺形土器（国の重要文化財）は安城市歴史博物館に展示されている。",
+      "src": "https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/maibun-sites-kametuka.html"
     }
   ]
 }

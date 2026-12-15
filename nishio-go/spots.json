@@ -2959,6 +2959,57 @@
       "cat": "sight",
       "desc": "毎年8月に安城駅周辺の市街地一帯で開かれる、安城最大の夏まつり（期間限定のイベント）。代表点は、まつりの拠り所・安城七夕神社（安城神社の境内社）。",
       "src": "https://kanko.anjo-tanabata.jp/"
+    },
+    {
+      "id": "okazaki-mitsui-outlet",
+      "area": "okazaki",
+      "name": "三井アウトレットパーク岡崎",
+      "icon": "🛍️",
+      "lat": 34.901012,
+      "lng": 137.250198,
+      "approx": false,
+      "match": [
+        "三井アウトレットパーク岡崎"
+      ],
+      "points": 40,
+      "cat": "sight",
+      "desc": "2025年11月に開業した、愛知県初の本格アウトレットモール。公園型の施設「OKAZAKI MARKET」を併設する。本宿駅から歩いて約13分。舞木町字金森200。",
+      "src": "https://mitsui-shopping-park.com/mop/okazaki/"
+    },
+    {
+      "id": "okazaki-natsuyama-osugi",
+      "area": "okazaki",
+      "name": "夏山の大スギ",
+      "icon": "🌲",
+      "lat": 34.933361,
+      "lng": 137.3055,
+      "approx": true,
+      "match": [
+        "夏山の大スギ",
+        "夏山の根上り杉",
+        "諏訪神社"
+      ],
+      "points": 30,
+      "cat": "view",
+      "desc": "夏山町の諏訪神社の境内にそびえる巨木。樹齢800〜1000年とされ、根が大蛇のように浮き上がる姿から「根上り杉」とも呼ばれる。岡崎市指定天然記念物。",
+      "src": "https://www.city.okazaki.lg.jp/bunka/torikumi_bunka/1004568/1004592/1004758/1004775.html"
+    },
+    {
+      "id": "okazaki-higashi-park-zoo",
+      "area": "okazaki",
+      "name": "岡崎市東公園動物園",
+      "icon": "🐘",
+      "lat": 34.955422,
+      "lng": 137.194092,
+      "approx": false,
+      "match": [
+        "岡崎市東公園動物園",
+        "東公園動物園"
+      ],
+      "points": 40,
+      "cat": "sight",
+      "desc": "東公園の中にある、入園無料の市営動物園。アジアゾウの「ふじ子」をはじめ約30種の動物がいる。欠町字大山田1。",
+      "src": "https://www.city.okazaki.lg.jp/zoo/"
     }
   ]
 }

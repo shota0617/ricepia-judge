@@ -1356,7 +1356,11 @@
       if (fit) {
         const gb = document.getElementById(ED.id ? 'sheet' : 'guide'), gbr = gb && !gb.hidden && gb.getBoundingClientRect();
         const foot = Math.min(q.y + pad / ky, gbr && gbr.height ? gbr.top : Infinity);
-        wc = Math.min(wc, RICH_SPOT_MAX, (foot - r.top - 4) / 1.4, 2 * (q.x - r.left - 4), 2 * (r.right - q.x - 4));
+        // 傾きの ボタンに かかる 高さ まで のばすと 下で かくされる ので、横に 重なる なら ボタンの 下 まで に おさめる
+        const tl = document.getElementById('pxTilt'), tlr = tl && !tl.hidden ? tl.getBoundingClientRect() : null;
+        const roof = (wcx => tlr && tlr.width > 0 && q.x - wcx / 2 < tlr.right + SPOT_GAP && q.x + wcx / 2 > tlr.left - SPOT_GAP ? tlr.bottom + SPOT_GAP : r.top + 4);
+        wc = Math.min(wc, RICH_SPOT_MAX, 2 * (q.x - r.left - 4), 2 * (r.right - q.x - 4));
+        wc = Math.min(wc, (foot - roof(wc)) / 1.4);
         if (!(wc >= RICH_SPOT_MIN)) { if (!spot.hidden) spot.hidden = true; return; }
       }
       const k = wc / 132;

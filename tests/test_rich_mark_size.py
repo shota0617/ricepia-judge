@@ -61,3 +61,5 @@ def test_maze_shows_the_nearest_rich_card_as_a_big_readable_card():
     assert 'const fit = onMaze() && premiumOf(c);' in JS
     assert 'if (!(wc >= RICH_SPOT_MIN)) { if (!spot.hidden) spot.hidden = true; return; }' in JS
     assert 'fit ? wc / 1.1 / T : w / (T * kx)' in JS
+    # 左上の 傾きの ボタンに かかる ときは ボタンの 下 まで に おさめる（岡崎の 松應寺で かくれて いた。2026-12-15）
+    assert "const tl = document.getElementById('pxTilt')" in JS and 'wc = Math.min(wc, (foot - roof(wc)) / 1.4);' in JS

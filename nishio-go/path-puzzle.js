@@ -38,6 +38,8 @@
     let last=null, target=null, gate=null, path=[], retry=0, hidden=true;
     // 案内はこの場だけ。名所の行き先が変わったら通常の表示に戻す。
     let choice=!fitted ? 'intro' : '', destination=null;
+    // hold：安城・碧南の 2つめ・3つめ（pixel.js の demoNextEd）。手本は 行き先への 道すじ なので、門は 開けず（宝箱への 寄り道を 出さない）旗を めざす 案内に そろえる
+    let hold=false;
     // 最初の旗への途中でそろったら、引き返さずに旗のそばで門を開く。
     // 「パズルのヒント」を選んだ場合は今いる場所から宝箱へ進める。
     const flagFirst=()=>choice==='flagFirst';
@@ -178,20 +180,29 @@
       }
       if (!target) {
         if (fitted) {
-          if (!flagFirst() && unlock(here,map)) say('open','門が開いた！');
+          if (!flagFirst() && !(hold && choice!=='puzzle') && unlock(here,map)) say('open','門が開いた！');
         } else place(here,guide,map,getAvoid?.(),previous);
         if (!target) retry=now+1000;
       }
       update();
     }
     function state() {
-      return {toFlag:toFlag(),flagFirst:flagFirst(),assist:assist(),phase:phase(),fitted,holding,treasures,shape:shape(),target,decoy:null,gate,path,hidden};
+      return {toFlag:toFlag(),flagFirst:flagFirst(),choice,assist:assist(),phase:phase(),fitted,holding,treasures,shape:shape(),target,decoy:null,gate,path,hidden};
     }
     // 先に旗に着いた場合も、最初の宝箱まで手本と金の点をそろえる。
     function arrive() {
       if(!treasures && (choice==='intro' || flagFirst() || !choice)) hint('puzzle');
     }
-    return {tick,state,hint,arrive,pause(){last=null;hidden=true;}};
+    // 安城・碧南の 2つめ・3つめ（pixel.js の demoNextEd が 毎こま on を わたす）：手本の 指は 行き先への 道すじを 指す ので、
+    // はじめの 案内（intro）の 金の 点と「◆をタップ」を やめて「旗をめざそう」に そろえ、そろっても 門は 開けない（宝箱への 寄り道を くり返して 2つめ まで 40秒 を こえた）。
+    // ピースは 置いて 拾える まま。遊ぶ 人が えらんだ「パズルのヒント」（puzzle）・「旗までの道」（maze）・旗の 先の 宝箱（flagFirst）・もう 開いた 門は そのまま。on が false に なれば 前と 同じ
+    function flag(on=true) {
+      const was=hold;
+      hold=!!on;
+      if(hold && choice==='intro') hint('');
+      else if(was!==hold) update();
+    }
+    return {tick,state,hint,arrive,flag,pause(){last=null;hidden=true;}};
   }
   if (typeof module!=='undefined' && module.exports) { module.exports={create}; return; }
 
@@ -419,6 +430,7 @@
       if(coach.hidden && (explained || coach.dataset.kind==='win')) coach.hidden=false;
     },
     arrive(){game.arrive();},
+    flag(on){game.flag(on);},
     // 地図と同じ大きさのカード層の上にも印を描き、裏に隠れないようにする。
     overCards(ctx){ for(const hit of hits) paint(ctx,hit); },
     guide(forHand=false){

@@ -5893,6 +5893,7 @@ function frame(now) {
   }
   if (window.nsgMazePuzzle) {
     if (mazeOn() && !rec && howtoEl.hidden && rp.x !== null && !mapCovered(true)) {
+      if (typeof demoNextEd === 'function' && cityEd()) window.nsgMazePuzzle.flag?.(demoNextEd());
       window.nsgMazePuzzle.tick(Math.floor(rp.x/MZ_K), Math.floor(rp.y/MZ_K), mzRt.path, mzPuzzleMap, now);
     } else window.nsgMazePuzzle.pause();
   }
@@ -7457,7 +7458,53 @@ function demoFarPick(path, first) {
 function demoFarOn(first) {
   const p = mzRt.path;
   if (!p || p.length < 2 || rp.x === null || tapS.goal || typeof demoFarPick !== 'function') return false;
-  return demoFarPick(p, first) !== p;
+  return demoFarPick(p, first) !== p || (typeof demoNextOn === 'function' && demoNextOn());
+}
+
+
+
+
+
+
+
+
+
+
+const DEMO_NEXT_EDS = new Set(['anjo', 'hekinan']), DEMO_NEXT_GOALS = 3, DEMO_NEXT_AHEAD = [8, 6], DEMO_NEXT_KEEP_MS = 600;
+function demoNextEd() {
+  if (typeof cityEd !== 'function' || !cityEd() || typeof window === 'undefined' || !DEMO_NEXT_EDS.has(window.NSG_EDITION && window.NSG_EDITION.id)) return false;
+  const g = G.guide, v = G.state && G.state.visits, n = v ? Object.keys(v).length : 0;
+  return !!g && g.kind !== 'npc' && n >= 1 && n < DEMO_NEXT_GOALS;
+}
+function demoNextOn() {
+  if (!demoNextEd()) return false;
+  const ps = window.nsgMazePuzzle && window.nsgMazePuzzle.state ? window.nsgMazePuzzle.state() : null;
+  return !(ps && !ps.hidden && (ps.choice === 'puzzle' || ps.gate));
+}
+function demoNextPath(path, k0) {
+  if (!path || !demoNextOn()) return null;
+  const last = path.length - 1;
+  if (last <= DEMO_AHEAD) return null;
+  const k = Math.min(last, k0);
+  return [path[0], path[k - 2], path[k - 1], path[k]];
+}
+
+
+
+const demoNextMemo = { path: null, key: '', at: -1e9, res: null };
+function demoNextPick(path, first) {
+  if (first === 'big' || typeof mzRt === 'undefined' || path !== mzRt.path) return path;
+  const now = performance.now(), key = [first, Math.floor(rp.x), Math.floor(rp.y), window.innerWidth, window.innerHeight].join(',');
+  if (demoNextMemo.path === path && demoNextMemo.key === key && now - demoNextMemo.at < DEMO_NEXT_KEEP_MS) return demoNextMemo.res;
+  let res = path;
+  for (const k of DEMO_NEXT_AHEAD) {
+    const np = demoNextPath(path, k);
+    if (!np) break;
+    const sp = tapDemoSpot(np, first === true ? 'big' : first);
+    if (sp && sp.hand && !sp.goal) { res = np; break; }
+  }
+  Object.assign(demoNextMemo, { path, key, at: now, res });
+  return res;
 }
 function tapDemoWalks(q, slop, spots) {
   if (q.x < 24 || q.x > window.innerWidth - 24) return false;
@@ -7551,6 +7598,7 @@ function tapDemoSpot(path, first) {
 
 
   if (typeof demoFarPick === 'function') path = demoFarPick(path, first);
+  if (typeof demoNextPick === 'function') path = demoNextPick(path, first);
 
   if (first === true) { const sp = tapDemoSpot(path, 'big'); if (sp && sp.hand) return { ...sp, big: true }; }
   const last = path.length - 1, base = Math.min(DEMO_AHEAD, last), rc = tileClient(rp.x - 0.5, rp.y - 0.5);
@@ -7669,7 +7717,7 @@ function tapDemoTick() {
 
   const first = tiltBtnWanted() && !tiltG.asked;
 
-  const earlyWalkDemo = tapDemo.walkMoved && now - tapDemo.at >= DEMO_FIRST_WALK_MS && mzGoalsDone() < 1;
+  const earlyWalkDemo = tapDemo.walkMoved && now - tapDemo.at >= DEMO_FIRST_WALK_MS && (mzGoalsDone() < 1 || (typeof demoNextOn === 'function' && demoNextOn()));
   const fresh = tapDemoFresh();
 
 
@@ -8244,7 +8292,7 @@ function mzArriveTick(now) {
     if (mzArrive.done !== key && G.checkinSpot(c[0])) {
       mzArrive.done = key;
 
-      if (typeof window !== 'undefined') window.nsgMazePuzzle?.arrive?.();
+      if (typeof window !== 'undefined') { if (typeof demoNextEd === 'function' && demoNextEd()) window.nsgMazePuzzle?.flag?.(); else window.nsgMazePuzzle?.arrive?.(); }
       return;
     }
   }

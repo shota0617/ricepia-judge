@@ -388,3 +388,13 @@
     state: () => ({ city, coins: count(), chest: log.chest, menu: log.menu, stamp: log.stamp, buddy: log.buddy,
       line: line.map(p => p.id), target: target?.id || null }) };
 })();
+(function () {
+  if (typeof document === 'undefined' || !document.createElement || document.getElementById('nsgCardBoot')) return;
+  try {
+    var s = document.createElement('script');
+    s.id = 'nsgCardBoot';
+    s.src = 'shared/card-boot.js';
+    s.defer = true;
+    (document.body || document.head || document.documentElement).appendChild(s);
+  } catch (e) { /* 足せなくても いまの ゲームは そのまま */ }
+})();

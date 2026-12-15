@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" shape-rendering="crispEdges" role="img" aria-label="okome">
+<rect width="64" height="64" fill="#f7f1df"/>
+
+<rect x="0" y="44" width="64" height="20" fill="#e7f0dc"/>
+<rect x="18" y="16" width="28" height="32" fill="#f7f1df"/>
+<rect x="18" y="16" width="28" height="8" fill="#c4a15a"/>
+<rect x="22" y="28" width="6" height="8" fill="#e2c16a"/>
+<rect x="30" y="30" width="6" height="8" fill="#f4f7ef"/>
+<rect x="38" y="28" width="6" height="8" fill="#e2c16a"/>
+<rect x="16" y="44" width="32" height="6" fill="#8a6239"/>
+<rect x="30" y="8" width="4" height="8" fill="#2f5e32"/>
+
+</svg>

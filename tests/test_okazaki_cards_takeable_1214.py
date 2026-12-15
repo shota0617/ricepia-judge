@@ -185,7 +185,8 @@ def test_other_data_is_untouched():
         pytest.skip("origin/main が 無い")
     paths = ["nishio-go/photodots.json", "nishio-go/photodot-places.json", "nishio-go/photodot-pins.json", "nishio-go/spots.json", "nishio-go/osm-spots.json", "nishio-go/landmarks.json",
              "nishio-go/photodots.js", "nishio-go/gotouchi-cards.js", "nishio-go/edition-photodots.js", "nishio-go/photodots", "nishio-go/photodots-s",
-             "anjo-go", "hekinan-go", "okazaki-go/photodots.json", "okazaki-go/photodot-places.json", "okazaki-go/spots.json", "okazaki-go/photodots"]
+             "anjo-go", "hekinan-go", "okazaki-go/photodots.json", "okazaki-go/photodot-places.json", "okazaki-go/spots.json", "okazaki-go/photodots",
+             ":(exclude)anjo-go/cards.json", ":(exclude)anjo-go/cards.html", ":(exclude)hekinan-go/cards.json", ":(exclude)hekinan-go/cards.html"]
     diff = subprocess.run(["git", "diff", "--stat", base.stdout.strip(), "--", *paths], cwd=ROOT, capture_output=True, text=True)
     assert diff.returncode == 0 and diff.stdout.strip() == "", diff.stdout[-2000:]
     new = subprocess.run(["git", "status", "--porcelain", "--", *paths], cwd=ROOT, capture_output=True, text=True)

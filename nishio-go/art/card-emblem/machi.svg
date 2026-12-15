@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" shape-rendering="crispEdges" role="img" aria-label="machi">
+<rect width="64" height="64" fill="#f7f1df"/>
+
+<rect x="0" y="36" width="64" height="28" fill="#3f7a3a"/>
+<rect x="0" y="40" width="64" height="4" fill="#8fbf55"/>
+<rect x="4" y="20" width="16" height="16" fill="#f7f1df"/>
+<rect x="4" y="16" width="16" height="6" fill="#c45a3c"/>
+<rect x="24" y="14" width="18" height="22" fill="#efe6d2"/>
+<rect x="24" y="10" width="18" height="6" fill="#8a6239"/>
+<rect x="46" y="22" width="14" height="14" fill="#f7f1df"/>
+<rect x="46" y="18" width="14" height="6" fill="#c4a15a"/>
+<rect x="8" y="26" width="6" height="6" fill="#7eb8c9"/>
+<rect x="30" y="22" width="6" height="6" fill="#7eb8c9"/>
+
+</svg>

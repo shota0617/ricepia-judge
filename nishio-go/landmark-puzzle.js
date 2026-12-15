@@ -34,6 +34,23 @@
       ["九重味淋", "Kokonoe1_dot.png"],
       ["碧南駅", "MT-Hekinan_Station-Building_6-3_dot.png"],
     ],
+    gamagori: [
+      ["蒲郡駅", "gamagori-station_dot.png"],
+      ["竹島・八百富神社", "gamagori-takeshima_dot.png"],
+      ["竹島水族館", "gamagori-aquarium_dot.png"],
+    ],
+    takahama: [
+      ["高浜港駅", "takahama-minato-station_dot.png"],
+      ["かわら美術館", "takahama-kawara-museum_dot.png"],
+      ["大山緑地", "takahama-oyama_dot.png"],
+      ["人形小路", "takahama-ningyo-koji_dot.png"],
+    ],
+    kota: [
+      ["幸田駅", "kota-station_dot.png"],
+      ["本光寺", "kota-honkoji_dot.png"],
+      ["筆柿の里", "kota-michinoeki_dot.png"],
+      ["幸田文化公園", "kota-bunka-hiroba_dot.png"],
+    ],
   };
   const city = window.nsgAdventure?.state().city;
   const scenes = catalog[city];
@@ -204,6 +221,8 @@
   });
   restore(read());
   counter();
+  toggle.hidden = false;
+  if (typeof location !== 'undefined' && location.hash === '#puzzle') toggle.click();
   window.nsgLandmarkPuzzle = {reset, step(cell) {
     if (panel.hidden || !loaded || cells.has(cell) || turns.filter(Boolean).length<=1) return;
     cells.add(cell);

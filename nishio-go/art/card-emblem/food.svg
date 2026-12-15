@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" shape-rendering="crispEdges" role="img" aria-label="food">
+<rect width="64" height="64" fill="#f7f1df"/>
+
+<rect x="0" y="40" width="64" height="24" fill="#e7f0dc"/>
+<rect x="14" y="28" width="36" height="16" fill="#f7f1df"/>
+<rect x="12" y="40" width="40" height="8" fill="#d9d3c4"/>
+<rect x="18" y="32" width="28" height="8" fill="#f4f7ef"/>
+<rect x="22" y="30" width="6" height="4" fill="#e2c16a"/>
+<rect x="30" y="30" width="6" height="4" fill="#e2c16a"/>
+<rect x="38" y="18" width="4" height="16" fill="#8a6239"/>
+<rect x="34" y="16" width="12" height="4" fill="#c4a15a"/>
+<rect x="8" y="48" width="48" height="4" fill="#3f7a3a"/>
+
+</svg>

@@ -1,0 +1,264 @@
+// 特大カード（7つの さんぽGO で 共通）。
+// お米の 白・稲わらの 金・田んぼの 緑。上は 絵、下の 帯に 名前。
+// 歩いて いる 間は 全画面を ひとりで 開かない。知らせの ボタンか、止まって いる ときだけ。
+(() => {
+  'use strict';
+  const STILL_MS = 2500;
+  const STILL_TILE = 0.25;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const stars = r => (r === 'SR' ? '★★★' : r === 'R' ? '★★☆' : '★☆☆');
+  const themeName = { castle: '城', matcha: '抹茶', sea: '海', jinja: '寺社', station: '駅', shop: '店', food: '食', machi: 'まち' };
+
+  const css = `
+#gcXl{position:fixed;inset:0;z-index:1600;display:none;align-items:center;justify-content:center;background:rgba(36,48,28,.45);padding:28px 36px;box-sizing:border-box}
+#gcXl.on{display:flex}
+#gcXl .xl-sheet{position:relative;width:min(420px,100%);max-height:100%;display:flex;flex-direction:column;background:#f7f1df;color:#243024;border-radius:22px;box-shadow:0 10px 28px rgba(36,48,28,.28);overflow:auto}
+#gcXl .xl-sheet::before{content:"";position:absolute;inset:8px;border-radius:16px;pointer-events:none;background:
+  radial-gradient(circle at 12% 8%, rgba(196,161,90,.35) 0 7px, transparent 8px),
+  radial-gradient(circle at 88% 12%, rgba(63,122,58,.28) 0 9px, transparent 10px);
+  z-index:0}
+#gcXl .xl-art{position:relative;z-index:1;flex:none;height:70%;min-height:180px;background:
+  repeating-linear-gradient(180deg,#e7f0dc 0 10px,#d5e6c8 10px 14px);
+  display:flex;align-items:center;justify-content:center;overflow:hidden}
+#gcXl .xl-art img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+#gcXl .xl-art .xl-wait{font-weight:700;color:#2f5e32;background:#f7f1df;padding:8px 12px;border-radius:999px}
+#gcXl .xl-band{position:relative;z-index:1;background:#f7f1df;padding:12px 16px 16px;display:flex;flex-direction:column;gap:4px}
+#gcXl .xl-band h2{margin:0;font-size:1.35rem;line-height:1.25;color:#1e3a24}
+#gcXl .xl-meta,#gcXl .xl-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;font-size:.92rem}
+#gcXl .xl-chip{background:#e7f0dc;color:#2f5e32;border-radius:999px;padding:2px 8px;font-weight:700}
+#gcXl .xl-stars{color:#8a6239;letter-spacing:.08em}
+#gcXl .xl-no{margin-left:auto;color:#6a5428;font-variant-numeric:tabular-nums}
+#gcXl .xl-unofficial{font-size:.78rem;color:#6a5428}
+#gcXl .xl-back{position:relative;z-index:1;padding:16px;display:flex;flex-direction:column;gap:8px}
+#gcXl .xl-back h2{margin:0;font-size:1.15rem}
+#gcXl .xl-row{display:flex;gap:8px;background:#fffdf8;border-radius:10px;padding:6px 8px}
+#gcXl .xl-row b{flex:none;width:6.2em;color:#2f5e32}
+#gcXl .xl-story{margin:0;line-height:1.55}
+#gcXl .xl-x,#gcXl .xl-nav,#gcXl .xl-flip{position:absolute;z-index:2;width:44px;height:44px;border-radius:50%;border:2px solid #2f5e32;background:#f7f1df;color:#1e3a24;font:inherit;font-weight:800;cursor:pointer}
+#gcXl .xl-x{top:-6px;right:-6px}
+#gcXl .xl-nav{top:46%}
+#gcXl .xl-prev{left:-6px}
+#gcXl .xl-next{right:-6px}
+#gcXl .xl-flip,#gcXl .xl-choice{position:static;width:auto;min-height:44px;border-radius:999px;padding:8px 14px;margin-top:8px}
+#gcGet .gg-open{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);z-index:3;pointer-events:auto;min-height:44px;padding:8px 12px;border-radius:999px;border:2px solid #2f5e32;background:#f7f1df;color:#1e3a24;font:inherit;font-weight:700}
+#gcSpot .gc-card,#gcGet .gc-card{background:linear-gradient(180deg,#f4f7ef,#f7f1df 55%,#e7f0dc);color:#243024;outline:1px solid #c4a15a}
+#gcSpot .gc-name,#gcGet .gc-name{color:#2f5e32}
+#gcSpot .gc-code,#gcGet .gc-code,#gcSpot .gc-num,#gcGet .gc-num{color:#6a5428}
+#gcSpot .gc-photo,#gcGet .gc-photo{border-color:#c4a15a}
+#gcGet .gg-rib{background:#e7f0dc;color:#2f5e32;border-color:#c4a15a}
+@media (max-width:360px){#gcXl{padding:18px 22px}#gcXl .xl-x{top:4px;right:4px}}
+@media (prefers-reduced-motion:reduce){#gcXl .xl-art img{image-rendering:auto}}
+`;
+  function style() {
+    if (document.getElementById('gcXlCss')) return;
+    const s = document.createElement('style');
+    s.id = 'gcXlCss';
+    s.textContent = css;
+    document.head.appendChild(s);
+  }
+
+  let root = null;
+  let current = null;
+  let showingBack = false;
+  let pending = null;
+  let last = null;
+  let stillFrom = 0;
+  let neighborsOf = null;
+
+  function artSrc(c) {
+    const a = c && (c.artSrc || (c.art && c.art.src));
+    if (a) return a;
+    const theme = (c && c.theme) || 'machi';
+    return 'nishio-go/art/card-emblem/' + (themeName[theme] ? theme : 'machi') + '.svg';
+  }
+  function numOf(c) {
+    return (c && (c.xlNo || c.noLabel)) || '';
+  }
+  function dataOf(c) {
+    return (c && (c.xlData || c.data)) || {};
+  }
+  function storyOf(c) {
+    if (!c) return '';
+    if (c.xlStory) return c.xlStory;
+    if (c.story) return c.story;
+    return c.desc || '';
+  }
+  function dayOf(c) {
+    try {
+      const G = window.nishioGotouchiCards;
+      const d = G && G.cityCards && G.cityCards.when && G.cityCards.when(c.file);
+      if (typeof d === 'number' && G.dayText) return G.dayText(d);
+    } catch (e) { /* 記録が 無い */ }
+    return c && c.gotDay ? c.gotDay : '';
+  }
+  function howOf(c) {
+    const name = (c && (c.disp || c.name)) || 'この 場所';
+    return name + 'に 着くと もらえる';
+  }
+  function creditOf(c) {
+    if (!c) return '';
+    if (c.credit) return c.credit;
+    if (c.license && c.license !== 'ゲームオリジナル') return c.license;
+    return '';
+  }
+
+  function ensure() {
+    style();
+    if (root) return;
+    root = document.createElement('div');
+    root.id = 'gcXl';
+    root.setAttribute('role', 'dialog');
+    root.setAttribute('aria-modal', 'true');
+    root.setAttribute('aria-label', '特大カード');
+    root.innerHTML = '<article class="xl-sheet"></article><button type="button" class="xl-x" aria-label="とじる">✕</button><button type="button" class="xl-nav xl-prev" aria-label="まえの カード">‹</button><button type="button" class="xl-nav xl-next" aria-label="つぎの カード">›</button>';
+    root.addEventListener('click', e => {
+      if (e.target === root || e.target.classList.contains('xl-x')) { close(); return; }
+      if (e.target.classList.contains('xl-prev')) step(-1);
+      else if (e.target.classList.contains('xl-next')) step(1);
+      else if (e.target.classList.contains('xl-flip')) { showingBack = !showingBack; paint(); }
+    });
+    document.addEventListener('keydown', e => {
+      if (!root.classList.contains('on')) return;
+      if (e.key === 'Escape') close();
+      else if (e.key === 'ArrowLeft') step(-1);
+      else if (e.key === 'ArrowRight') step(1);
+    });
+    document.body.appendChild(root);
+  }
+
+  function paint() {
+    const c = current;
+    if (!c || !root) return;
+    const sheet = root.querySelector('.xl-sheet');
+    const d = dataOf(c);
+    const theme = themeName[c.theme] || 'まち';
+    const code = c.themeCode || (c.art && '') || '';
+    const codeText = c.theme_code || c.themeCode || ({ castle: 'CST', matcha: 'MAT', sea: 'SEA', jinja: 'JNJ', station: 'STN', shop: 'SHP', food: 'FOD', machi: 'TWN' }[c.theme] || 'TWN');
+    const area = c.area && c.cityName && c.area !== c.cityName ? c.cityName + '　' + c.area : (c.cityName || c.area || '');
+    const pos = (typeof d.lat === 'number' && typeof d.lng === 'number') ? (d.lat.toFixed(5) + ' , ' + d.lng.toFixed(5)) : '';
+    const era = d.era || c.era || '';
+    const kind = d.type || c.category || '';
+    const needs = !!(c.needsArt || (c.art && c.art.needsArt));
+    const src = artSrc(c);
+    const fallback = 'nishio-go/art/card-emblem/' + (c.theme || 'machi') + '.svg';
+    if (!showingBack) {
+      sheet.innerHTML = `<div class="xl-art"><img alt="" src="${esc(src)}" data-fb="${esc(fallback)}" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=''}"></div>
+        <div class="xl-band">
+          ${needs ? '<div class="xl-wait">専用の 絵 準備中</div>' : ''}
+          <h2>${esc(c.disp || c.name || '')}</h2>
+          <div class="xl-meta"><span>${esc(area)}</span><span class="xl-chip">${esc(theme)} ${esc(codeText)}</span><span class="xl-stars" aria-label="めずらしさ">${stars(c.rarity)}</span><span class="xl-no">${esc(numOf(c))}</span></div>
+          <div class="xl-foot"><span class="xl-unofficial">非公式 らいすぴあ</span><button type="button" class="xl-flip">うらを 見る</button></div>
+        </div>`;
+      const wait = sheet.querySelector('.xl-wait');
+      if (wait && needs) sheet.querySelector('.xl-art').appendChild(wait);
+    } else {
+      const rows = [
+        ['緯度・経度', pos],
+        ['種類', kind],
+        ['年・時代', era],
+        ['ひとこと', storyOf(c)],
+        ['手に 入れ方', howOf(c)],
+        ['手に 入れた 日', dayOf(c)],
+        ['出典', creditOf(c)],
+      ].filter(([, v]) => v);
+      sheet.innerHTML = `<div class="xl-back"><h2>${esc(c.disp || c.name || '')}</h2>
+        ${rows.map(([k, v]) => `<div class="xl-row"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('')}
+        <button type="button" class="xl-flip">おもてを 見る</button>
+        <p class="xl-unofficial">非公式。らいすぴあ が つくった カードです。</p></div>`;
+    }
+  }
+
+  function walking() {
+    const P = window.nishioPixel;
+    const roll = P && P.roll;
+    if (!roll || typeof roll.x !== 'number' || typeof roll.y !== 'number') return false;
+    const now = performance.now();
+    if (!last) { last = { x: roll.x, y: roll.y, t: now }; return false; }
+    const moved = Math.hypot(roll.x - last.x, roll.y - last.y) > STILL_TILE;
+    last = { x: roll.x, y: roll.y, t: now };
+    return moved;
+  }
+  function mazeOn() {
+    try {
+      const P = window.nishioPixel;
+      return !!(P && P.maze && typeof P.maze.on === 'function' && P.maze.on());
+    } catch (e) { return false; }
+  }
+  function open(card, opt) {
+    if (!card) return;
+    const reason = opt && opt.reason;
+    if (reason === 'still' && (walking() || mazeOn())) return;
+    ensure();
+    current = card;
+    showingBack = false;
+    pending = null;
+    root.classList.add('on');
+    paint();
+    const x = root.querySelector('.xl-x');
+    if (x) x.focus();
+  }
+  function close() {
+    if (root) root.classList.remove('on');
+    current = null;
+  }
+  function queue(card) {
+    if (!card || mazeOn()) return;
+    pending = card;
+    stillFrom = performance.now();
+    last = null;
+  }
+  function step(dir) {
+    const nxt = neighborsOf ? neighborsOf(current, dir) : null;
+    if (nxt) open(nxt, { reason: 'tap' });
+  }
+  function watch() {
+    if (!pending || (root && root.classList.contains('on')) || mazeOn()) { stillFrom = 0; return; }
+    const P = window.nishioPixel;
+    const roll = P && P.roll;
+    if (!roll || typeof roll.x !== 'number') { stillFrom = 0; return; }
+    const now = performance.now();
+    if (!last) { last = { x: roll.x, y: roll.y, t: now }; stillFrom = now; return; }
+    if (Math.hypot(roll.x - last.x, roll.y - last.y) > STILL_TILE) {
+      last = { x: roll.x, y: roll.y, t: now };
+      stillFrom = now;
+      return;
+    }
+    if (stillFrom && now - stillFrom >= STILL_MS) open(pending, { reason: 'still' });
+  }
+  setInterval(watch, 250);
+
+  function quiz(list) {
+    const Q = window.nishioPhotoQuiz;
+    if (!Q || !Array.isArray(list) || list.length < 3) return;
+    const day = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+    const picked = Q.pick(list.map(c => ({ id: c.file || c.id, name: c.disp || c.name, area: c.area || '' })), day);
+    if (!picked) return;
+    const by = new Map(list.map(c => [c.file || c.id, c]));
+    const ans = by.get(picked.id);
+    ensure();
+    const sheet = root.querySelector('.xl-sheet');
+    root.classList.add('on');
+    const choices = picked.choices.map(id => {
+      const c = by.get(id);
+      return `<button type="button" class="xl-choice" data-qid="${esc(id)}">${esc((c && (c.disp || c.name)) || id)}</button>`;
+    }).join('');
+    sheet.innerHTML = `<div class="xl-art"><img alt="" src="${esc(artSrc(ans || {}))}"></div><div class="xl-band"><h2>どこでしょう</h2><p class="xl-story">きょうの 1問。絵を 見て 名前を えらぶ。</p>${choices}<p class="xl-status" role="status"></p></div>`;
+    sheet.onclick = e => {
+      const b = e.target.closest && e.target.closest('[data-qid]');
+      if (!b) return;
+      const ok = Q.judge(picked, b.getAttribute('data-qid'));
+      const st = sheet.querySelector('.xl-status');
+      if (st) st.textContent = ok ? 'せいかい' : 'もう いちど';
+    };
+  }
+
+  window.nsgCardXl = {
+    open, close, queue, quiz,
+    setNeighbors(fn) { neighborsOf = typeof fn === 'function' ? fn : null; },
+    current: () => current,
+    pending: () => pending,
+  };
+  if (window.__nsgXlQueue) { queue(window.__nsgXlQueue); window.__nsgXlQueue = null; }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', style);
+  else style();
+})();

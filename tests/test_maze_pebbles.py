@@ -72,13 +72,9 @@ class Cycle16PebbleTests(unittest.TestCase):
         self.assertEqual(r, [False, False])
 
     def test_wired_only_in_maze(self):
-        # 迷路の中で、踏破の色 → まちの足あと → 米粒の順に描く。
-        self.assertRegex(self.src, (
-            r"if \(mazeOn\(\)\) \{\s+drawMzFogTint\([^)]*\);\s+"
-            r"if \(!rec && typeof window !== 'undefined' && window\.nsgCityTrail && "
-            r"typeof cityEd === 'function' && cityEd\(\)\) window\.nsgCityTrail\.frame\([^;]+\);"
-            r"[ \t]*(?://[^\n]*)?\s+drawMzPebs\("
-        ))
+        # 淡い 四角の 米つぶは 描かない（店主 2026-12-16「四角い要素などは削除。優しい世界」）。食べる しくみ（mzPebTick）は 霧・ぜんぶ通った の ために のこす
+        i = self.src.index("  if (mazeOn()) {\n    drawMzFogTint(")
+        self.assertNotIn("drawMzPebs(", self.src[i:i + 3000])
         self.assertRegex(self.src, r"if \(mazeOn\(\)\) \{\s+mzSpotUpdate\(now\);")
         self.assertRegex(self.src, r"mzDotTick\(\); mzPebTick\(\);")
         # 金の米つぶの配置・回収は変えない

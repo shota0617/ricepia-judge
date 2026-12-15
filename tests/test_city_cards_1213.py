@@ -762,7 +762,7 @@ const A = window.nishioGotouchiCards.cityCards;
 A.show('x.png');   // 窓が 無い・持って いない カード：何も しない
 console.log(JSON.stringify({ keys: Object.keys(A).sort(), list: A.list(), got: A.got(), when: A.when('x') === undefined, view: A.view(), max: window.nishioGotouchiCards.MARK_MAX }));
 """)
-    assert r == {"keys": ["got", "list", "show", "view", "when"], "list": [], "got": [], "when": True, "view": {"file": None, "back": False}, "max": 6}
+    assert r == {"keys": ["got", "list", "show", "view", "when"], "list": [], "got": [], "when": True, "view": {"file": None, "back": False}, "max": 16}   # 店主 2026-12-16「ご当地カードはたくさん配置」：6 → 16
 
 
 def test_hooks_are_single_guarded_lines_and_awarding_is_unchanged():

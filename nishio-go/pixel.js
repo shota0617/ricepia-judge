@@ -5166,17 +5166,22 @@ function giantPoiOf(p) {   // その目印の特大の絵の id（なければ '
 }
 const spriteOf = s => (!LANDMARK_ART[s.id] && !s.featured && GEN[s.id] && genSprite(s.id)) || spotSprites[spotArt(s)];
 function collectedOf(s, visits) { return !!(s && s.id && visits && visits[s.id]); }   // めぐった名所か（見た目だけ。ゴールの条件には使わない）
+function softBadge(cx, cy, r, dpr) {   // めぐった 名所の まるい 金の 印（店主 2026-12-16「バツ印だとか何か四角い要素などは削除。優しい世界。ドット絵の優しい世界にマップを修正」）。ふちは やわらかい 茶色、中に 白い 花
+  ctx.fillStyle = 'rgba(150,110,40,.55)'; ctx.beginPath(); ctx.arc(cx, cy + dpr * 0.5, r + dpr, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#ffd54f'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fffbe8';
+  for (let i = 0; i < 5; i++) { const t = i * Math.PI * 2 / 5 - Math.PI / 2; ctx.beginPath(); ctx.arc(cx + Math.cos(t) * r * 0.38, cy + Math.sin(t) * r * 0.38, r * 0.28, 0, Math.PI * 2); ctx.fill(); }
+  ctx.fillStyle = '#f4a640'; ctx.beginPath(); ctx.arc(cx, cy, r * 0.22, 0, Math.PI * 2); ctx.fill();
+}
 function drawCollectedMark(sx, sy, size, dpr, ring) {   // 迷路・歩く地図でも、めぐった名所に静かな金の印（点滅しない）
   ctx.save();
   if (ring) {
     const rr = size * 0.58, rx = sx + size / 2, ry = sy + size / 2, lw = Math.max(2, Math.round(dpr * 2));
-    ctx.lineWidth = lw + Math.max(2, Math.round(dpr * 2)); ctx.strokeStyle = 'rgba(26,26,26,.75)'; ctx.beginPath(); ctx.arc(rx, ry, rr, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = lw + Math.max(2, Math.round(dpr * 2)); ctx.strokeStyle = 'rgba(150,110,40,.45)'; ctx.beginPath(); ctx.arc(rx, ry, rr, 0, Math.PI * 2); ctx.stroke();
     ctx.lineWidth = lw; ctx.strokeStyle = 'rgba(255,213,79,.9)'; ctx.beginPath(); ctx.arc(rx, ry, rr, 0, Math.PI * 2); ctx.stroke();
   }
   const r = Math.min(Math.max(3 * dpr, size * 0.18), 15 * dpr), cx = Math.round(sx + size - r * 0.6), cy = Math.round(sy + r * 0.6);   // 特大の絵でも印は静かな大きさまで（サイクル152 Codex注記）
-  ctx.fillStyle = '#000'; ctx.fillRect(cx - r - dpr, cy - r - dpr, r * 2 + 2 * dpr, r * 2 + 2 * dpr);
-  ctx.fillStyle = '#ffd54f'; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-  ctx.fillStyle = '#000'; ctx.font = `${Math.round(r * 1.8)}px "DotGothic16", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('✓', cx, cy + dpr * 0.5);
+  softBadge(cx, cy, r, dpr);   // めぐった 印：まるい 金の バッジに 白い 花（黒い 四角に ✓ は やめた）
   ctx.restore();
 }
 
@@ -6001,7 +6006,7 @@ function frame(now) {
   if (mazeOn()) {
     drawMzFogTint(tx0, ty0, tx1, ty1, ox, oy, T);
     if (!rec && typeof window !== 'undefined' && window.nsgCityTrail && typeof cityEd === 'function' && cityEd()) window.nsgCityTrail.frame(ctx, ox, oy, T, MZ_K, tx0, ty0, tx1, ty1, rp.x, rp.y, (a, b) => mzType(a, b) === 1 || mzSpotCell(a, b));   // まちの 版（岡崎・安城・碧南）：前に 歩いた 道に うすい 色（nishio-go/city-trail.js。読みこんで いない 版・西尾では 何も しない）
-    drawMzPebs(tx0, ty0, tx1, ty1, ox, oy, T, now);
+    // 淡い 四角の 米つぶ（drawMzPebs）は 描かない（店主 2026-12-16「バツ印だとか何か四角い要素などは削除。優しい世界。ドット絵の優しい世界にマップを修正」）。食べた 印（eaten）は 霧・ぜんぶ通った で 使うので のこす
     drawMzTiles(tx0, ty0, tx1, ty1, ox, oy, T, now);
     drawMzTerritory(tx0, ty0, tx1, ty1, ox, oy, T);
     drawMzTrail(tx0, ty0, tx1, ty1, ox, oy, T, now);
@@ -6013,7 +6018,7 @@ function frame(now) {
     drawMzHalf(ox, oy, T, now);
     drawMzPads(tx0, ty0, tx1, ty1, ox, oy, T, now);
     drawMzGrains(tx0, ty0, tx1, ty1, ox, oy, T, now);
-    if (mzHelpOn()) drawMzDeadEnds(tx0, ty0, tx1, ty1, ox, oy, T); else mzHelp.dead = 0;
+    mzHelp.dead = 0;   // 行き止まりの ✕（drawMzDeadEnds）は 出さない（店主 2026-12-16「バツ印だとか何か四角い要素などは削除。優しい世界。ドット絵の優しい世界にマップを修正」）
     drawMzHint(ox, oy, T, now);
     drawMzDots(tx0, ty0, tx1, ty1, ox, oy, T, now);
     drawMzCrows(ox, oy, T, now);
@@ -6066,7 +6071,7 @@ function frame(now) {
     if (sx > w || sy > h || sx + size < 0 || sy + size < 0) continue;
     if (s.shop) {   // 自店は 地図の目印：絵の下に 金色の 輪（ループ4サイクル111・点滅はやめて 目印だけ残す） //c17
       const rr = size * 0.62, rx = sx + size / 2, ry = sy + size * 0.6, lw = Math.max(2, Math.round(dpr * 2)); //c17
-      ctx.lineWidth = lw + Math.max(2, Math.round(dpr * 2)); ctx.strokeStyle = 'rgba(26,26,26,.75)'; ctx.beginPath(); ctx.arc(rx, ry, rr, 0, Math.PI * 2); ctx.stroke(); //c17
+      ctx.lineWidth = lw + Math.max(2, Math.round(dpr * 2)); ctx.strokeStyle = 'rgba(150,110,40,.45)'; ctx.beginPath(); ctx.arc(rx, ry, rr, 0, Math.PI * 2); ctx.stroke(); //c17
       ctx.lineWidth = lw; ctx.strokeStyle = 'rgba(255,213,79,.9)'; ctx.beginPath(); ctx.arc(rx, ry, rr, 0, Math.PI * 2); ctx.stroke(); //c17
     } //c17
     if (s.shop) gbPause++;
@@ -6778,9 +6783,7 @@ function drawWorld(now, w, h, dpr) {
     if (s.shop) shopTags.push([X + sz / 2, Y, sz, s]);
     if (G.state.visits[s.id]) {   // めぐった名所には金色のしるし
       const r = Math.max(3 * dpr, sz * 0.2), cx = Math.round(X + sz - r * 0.6), cy = Math.round(Y + r * 0.6);
-      ctx.fillStyle = '#000'; ctx.fillRect(cx - r - dpr, cy - r - dpr, r * 2 + 2 * dpr, r * 2 + 2 * dpr);
-      ctx.fillStyle = '#ffd54f'; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-      ctx.fillStyle = '#000'; ctx.font = `${Math.round(r * 1.8)}px "DotGothic16", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('✓', cx, cy + dpr * 0.5);
+      softBadge(cx, cy, r, dpr);
     }
   }
   window.nsgAdventure?.clouds(ctx, G, toTile, llToW, ox, oy, T, size);
@@ -8784,17 +8787,17 @@ function drawMzGates(tx0, ty0, tx1, ty1, ox, oy, T, now) {
     const p = mzOn((cx + 0.5 + dx * 0.5) * MZ_K, (cy + 0.5 + dy * 0.5) * MZ_K), X = Math.round(ox + p[0] * T), Y = Math.round(oy + p[1] * T);
     const px = dy, py = dx, gap = T * 0.42, s = Math.max(3, T * 0.2), e = Math.round(s / 2);
     const ax = X + px * gap, ay = Y + py * gap, bx = X - px * gap, by = Y - py * gap;   // 2本の 柱の 中心（梁と 共有）
-    if (used) {
+    if (used) {   // 通った 門は まるい 金の 光（四角い 光は やめた）
       const h = q * 2 + Math.round(pulse * q);
-      ctx.fillStyle = `rgba(255,214,102,${0.28 + pulse * 0.2})`; ctx.fillRect(X - h, Y - h, h * 2, h * 2);
+      ctx.fillStyle = `rgba(255,214,102,${0.22 + pulse * 0.16})`; ctx.beginPath(); ctx.arc(X, Y, h * 1.1, 0, Math.PI * 2); ctx.fill();
     }
     ctx.save();
     ctx.lineCap = 'butt'; ctx.lineWidth = Math.max(2, T * 0.14);
     ctx.strokeStyle = used ? '#ffd24a' : `rgba(255,248,230,${0.55 + 0.3 * pulse})`;
     ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax - px * T * 0.22, ay - py * T * 0.22); ctx.moveTo(bx, by); ctx.lineTo(bx + px * T * 0.22, by + py * T * 0.22); ctx.stroke();   // 梁は 柱から 内がわへ 少しだけ（まん中は 開けて、通れる 開き口が 見えるように）
-    for (const [qx, qy] of [[ax, ay], [bx, by]]) {
-      ctx.fillStyle = '#1a1a1a'; ctx.fillRect(Math.round(qx - e - 1), Math.round(qy - e - 1), e * 2 + 2, e * 2 + 2);
-      ctx.fillStyle = used ? '#ffe066' : '#fff8e6'; ctx.fillRect(Math.round(qx - e), Math.round(qy - e), e * 2, e * 2);
+    for (const [qx, qy] of [[ax, ay], [bx, by]]) {   // 柱は まるく・ふちは やわらかい 茶色（黒い 四角は やめた）
+      ctx.fillStyle = 'rgba(120,96,70,.55)'; ctx.beginPath(); ctx.arc(qx, qy, e + 1, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = used ? '#ffe066' : '#fff8e6'; ctx.beginPath(); ctx.arc(qx, qy, e, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
   }
@@ -10646,8 +10649,10 @@ function mzMiniState() {   // テスト用：探索済みマス数・主人公�
 // 場所は 区域で きまり、毎日 同じ（おぼえて「あの びゅんで 加速して、つきあたりで くるっと 曲がる」と 近道や コンボを くふうできる）。区域ごとに 5つまで、たがいに 5マス以上 はなす
 const MZ_PAD_N = 5, MZ_PAD_RUN = 4, MZ_PAD_V = 7.5, MZ_PAD_D = [[1, 0], [0, 1], [-1, 0], [0, -1]];   // 向き 0右 1下 2左 3上
 const mzPad = { cell: '', hits: 0, fx: '', fxT: 0, chain: 0, best: 0 };   // chain：ゴールまでの 道の 間に のった 数（びゅん×2・×3…。時間では 切れない。ベストとは 比べない）
+const MZ_PADS_ON = false;   // びゅんパネル（四角い 板）は 置かない（店主 2026-12-16「バツ印だとか何か四角い要素などは削除。優しい世界。ドット絵の優しい世界にマップを修正」）。もどす ときは true
 function mzPadSet(a) {   // 区域の びゅんパネル（区域の 中の マスの 番号 → 向き）
   if (a.pads) return a.pads;
+  if (!MZ_PADS_ON) return (a.pads = new Map());
   const N = MZ_R, op = (k, d) => (d === 0 ? a.er[k] : d === 1 ? a.ed[k] : d === 2 ? a.er[k - 1] : a.ed[k - N]) === 1, cand = [];
   for (let j = 1; j < N - 1; j++) for (let i = 1; i < N - 1; i++) {   // 区域の はしは よける
     const k = j * N + i;
@@ -10819,10 +10824,11 @@ function drawMzDots(tx0, ty0, tx1, ty1, ox, oy, T, now) {   // ごはんつぶ�
     for (let i = 0; i < L.dots.length; i++) {
       if (L.taken[i] && now - L.taken[i] <= MZ_DOT_BACK) continue;
       const X = Math.round(ox + L.dots[i][0] * T - w / 2), Y = Math.round(oy + L.dots[i][1] * T - h / 2 + Math.sin(now / 260 + i * 0.8) * q);
-      ctx.fillStyle = '#1a1a1a'; ctx.fillRect(X - q, Y, w + 2 * q, h); ctx.fillRect(X, Y - q, w, h + 2 * q);
-      ctx.fillStyle = '#fffdf2'; ctx.fillRect(X, Y, w, h);
-      ctx.fillStyle = '#e8dcb8'; ctx.fillRect(X + 2 * q, Y + q, q, 3 * q); ctx.fillRect(X + q, Y + 3 * q, q, q);   // かげ
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(X, Y, q, q);   // てかり
+      // まるい お米の つぶ（黒い ふちの 四角は やめた。店主 2026-12-16「バツ印だとか何か四角い要素などは削除。優しい世界。ドット絵の優しい世界にマップを修正」）
+      const gx = X + w / 2, gy = Y + h / 2;
+      ctx.fillStyle = 'rgba(150,128,96,.35)'; ctx.beginPath(); ctx.ellipse(gx, gy + q * 0.6, w / 2 + q * 0.5, h / 2 + q * 0.3, 0, 0, Math.PI * 2); ctx.fill();   // やわらかい かげ
+      ctx.fillStyle = '#fffdf2'; ctx.beginPath(); ctx.ellipse(gx, gy, w / 2 + q * 0.3, h / 2 + q * 0.2, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(gx - q * 0.6, gy - q, q * 0.7, 0, Math.PI * 2); ctx.fill();   // てかり
     }
   });
 }

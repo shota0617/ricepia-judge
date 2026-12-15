@@ -36,7 +36,7 @@ class MapTiles(unittest.TestCase):
     def test_draw_order(self):
         line = maze_layers(PIXEL)
         p = lambda n: line.index(n + "(")
-        self.assertLess(p("drawMzPebs"), p("drawMzTiles"))
+        self.assertNotIn("drawMzPebs(", line)   # 淡い 四角の 米つぶは 描かない（店主 2026-12-16「バツ印だとか何か四角い要素などは削除。優しい世界」）
         self.assertLess(p("drawMzTiles"), p("drawMzTrail"))
         self.assertLess(p("drawMzTiles"), p("drawMaze"))
         self.assertLess(p("drawMzTiles"), p("drawMzFogVeil"))

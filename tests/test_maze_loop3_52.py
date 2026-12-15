@@ -37,7 +37,7 @@ class Wave(unittest.TestCase):
 class Draw(unittest.TestCase):
     def test_signature_and_call(self):
         self.assertIn("function drawMzPebs(tx0, ty0, tx1, ty1, ox, oy, T, now) {", PIXEL)
-        self.assertEqual(PIXEL.count("drawMzPebs(tx0, ty0, tx1, ty1, ox, oy, T, now);"), 1)
+        self.assertEqual(PIXEL.count("drawMzPebs(tx0, ty0, tx1, ty1, ox, oy, T, now);"), 0)   # 関数は のこすが 描かない（店主 2026-12-16「バツ印だとか何か四角い要素などは削除。優しい世界」）
         self.assertNotIn("drawMzPebs(tx0, ty0, tx1, ty1, ox, oy, T);", PIXEL)
 
     def test_me_once(self):

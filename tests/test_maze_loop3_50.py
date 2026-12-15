@@ -39,7 +39,8 @@ class Shape(unittest.TestCase):
         self.assertIn("px = dy, py = dx", BODY)
         self.assertIn("T * 0.42", BODY)
         self.assertIn("T * 0.2", BODY)
-        self.assertIn("#1a1a1a", BODY)
+        self.assertNotIn("#1a1a1a", BODY)   # 柱は 黒い 四角では なく まるく（店主 2026-12-16「バツ印だとか何か四角い要素などは削除。優しい世界」）
+        self.assertIn("ctx.arc(qx, qy, e, 0, Math.PI * 2)", BODY)
 
     def test_beam(self):
         for s in ("beginPath", "moveTo(ax, ay)", "moveTo(bx, by)", "stroke()", "T * 0.14", "ctx.save()", "ctx.restore()"):

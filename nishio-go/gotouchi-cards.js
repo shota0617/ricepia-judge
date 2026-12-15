@@ -1146,8 +1146,8 @@
 
   /* ===== 地図への カードの印と、米粒への 追加パーツ（重ね描き） ===== */
   const COLLECT_R2 = 1.7 * 1.7;   // カードの マスから この 距離（マス）まで 来たら 収集
-  const MARK_TILES = 26;          // カードの印を 出すのは この 距離（マス）まで
-  const MARK_MAX = 6;             // 同時に 出す 印は 近い順に この 枚数まで（地図を 覆わない。店主 2026-12-10「順番に 改善して」：画面を シンプルに。10 → 6）
+  const MARK_TILES = 40;          // カードの印を 出すのは この 距離（マス）まで（店主 2026-12-16「ご当地カードはたくさん配置」：26 → 40）
+  const MARK_MAX = 16;            // 同時に 出す 印は 近い順に この 枚数まで（店主 2026-12-10 に 10 → 6。店主 2026-12-16「ご当地カードはたくさん配置」で 6 → 16。めいろでも 同じ 数）
   window.nishioGotouchiCards.MARK_MAX = MARK_MAX;
   window.nishioGotouchiCards.tapAllowed = tapAllowed;
   let cards = null;               // buildCards の結果（tile つき）
@@ -1832,7 +1832,7 @@
         ctx.imageSmoothingEnabled = false;
         try { if (ED.id && window.nsgCityCards) window.nsgCityCards.draw(ctx, P, r, kx, ky, T); } catch (e) { /* まちの 版：カードを 取った 所の 小さな しるし（nishio-go/city-cards.js。カードの 印 より 下に 描く）。無くても・こけても、この こまの 残り（カードの 印・取る こと）は つづく */ }
         // きょうの 3枚は 枚数の 上限に 数えず、ほかの 印の 上に、少し 大きく 金の ふちで 描く
-        const marks = near.filter(m => !m[2]).slice(0, onMaze() ? 3 : MARK_MAX).concat(near.filter(m => m[2]));
+        const marks = near.filter(m => !m[2]).slice(0, MARK_MAX).concat(near.filter(m => m[2]));
         // リッチカードは 大きく 描くので、同じ なかま（きょうの 3枚 か どうか）の 中で あとに 描いて 上に 出す
         const rank = m => (m[2] ? 2 : 0) + (premiumOf(m[1]) ? 1 : 0);
         marks.sort((x, y) => rank(x) - rank(y));

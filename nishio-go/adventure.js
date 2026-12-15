@@ -70,16 +70,12 @@
       if (!log.coins.has(id)) line.push({ id, x, y });
     }
   }
-  function coin(ctx, x, y, u) {
-    ctx.fillStyle = '#78441b';
-    ctx.fillRect(x - 3*u, y - 4*u, 6*u, 8*u);
-    ctx.fillRect(x - 4*u, y - 3*u, 8*u, 6*u);
-    ctx.fillStyle = '#ffbc2e';
-    ctx.fillRect(x - 3*u, y - 2*u, 6*u, 4*u);
-    ctx.fillRect(x - 2*u, y - 3*u, 4*u, 6*u);
-    ctx.fillStyle = '#fffac3';
-    ctx.fillRect(x - 2*u, y - 2*u, u, 2*u);
-    ctx.fillRect(x, y - 2*u, u, 4*u);
+  function coin(ctx, x, y, u) {   // まるい 金の コイン（小さいと 四角に 見えたので 円で 描く。店主 2026-12-16「四角い要素などは削除。優しい世界」）
+    const disc = (c, r, dx = 0, dy = 0) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x + dx, y + dy, r, 0, Math.PI * 2); ctx.fill(); };
+    disc('rgba(150,100,40,.55)', 4.3*u, 0, 0.4*u);
+    disc('#ffbc2e', 3.7*u);
+    disc('#ffd66b', 2.6*u);
+    disc('#fffac3', 0.9*u, -1.2*u, -1.2*u);
   }
 
   // 2. 金の宝箱。列の3〜5マス目。道を外れても次の行き先で探せる。

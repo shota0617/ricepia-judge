@@ -34,9 +34,10 @@ class TestWiring(unittest.TestCase):
     def test_mark_body(self):
         i = PIX.index("function drawCollectedMark(")
         body = PIX[i:PIX.index("\n}\n", i)]
-        for w in ("#ffd54f", "✓", "rgba(255,213,79,.9)", "rgba(26,26,26,.75)", "size * 0.58", "size * 0.18"):
+        for w in ("softBadge(cx, cy, r, dpr)", "rgba(255,213,79,.9)", "rgba(150,110,40,.45)", "size * 0.58", "size * 0.18"):   # 黒い 四角に ✓ → まるい 金の 花の バッジ（店主 2026-12-16「バツ印だとか何か四角い要素などは削除。優しい世界」）
             self.assertIn(w, body)
-        self.assertLess(body.index("rgba(255,213,79,.9)"), body.index("#ffd54f"))
+        self.assertNotIn("fillText('✓'", body)
+        self.assertLess(body.index("rgba(255,213,79,.9)"), body.index("softBadge("))
 
     def test_only_three_uses(self):
         self.assertEqual(len(re.findall(r"collectedOf\b", PIX)), 3)  # 定義・描画ループ・テストAPIの3か所だけ

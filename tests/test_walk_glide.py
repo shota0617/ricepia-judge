@@ -93,7 +93,7 @@ def test_effects_around_the_rice_follow_the_picture():
 const assert = require('node:assert/strict');
 const rp = {x:10,y:20}, tx0=0,ty0=0,tx1=2,ty1=2,ox=0,oy=0,T=1,now=1;
 const mazeOn=()=>true, mzHelpOn=()=>true, mzOn=()=>true,rec=false,ctx={},MZ_K=3;
-const nakama={n:0},critterSprites={},calmMotion=false;
+const nakama={n:0},critterSprites={},calmMotion=false,mzHelp={dead:0};   // 行き止まりの ✕ を やめて mzHelp.dead = 0 だけ に なった（2026-12-16）
 const window={nsgAdventure:{draw:()=>record('adventure')}};
 const calls=[];
 function record(name) {

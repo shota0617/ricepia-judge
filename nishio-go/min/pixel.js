@@ -5166,17 +5166,22 @@ function giantPoiOf(p) {
 }
 const spriteOf = s => (!LANDMARK_ART[s.id] && !s.featured && GEN[s.id] && genSprite(s.id)) || spotSprites[spotArt(s)];
 function collectedOf(s, visits) { return !!(s && s.id && visits && visits[s.id]); }
+function softBadge(cx, cy, r, dpr) {
+  ctx.fillStyle = 'rgba(150,110,40,.55)'; ctx.beginPath(); ctx.arc(cx, cy + dpr * 0.5, r + dpr, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#ffd54f'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fffbe8';
+  for (let i = 0; i < 5; i++) { const t = i * Math.PI * 2 / 5 - Math.PI / 2; ctx.beginPath(); ctx.arc(cx + Math.cos(t) * r * 0.38, cy + Math.sin(t) * r * 0.38, r * 0.28, 0, Math.PI * 2); ctx.fill(); }
+  ctx.fillStyle = '#f4a640'; ctx.beginPath(); ctx.arc(cx, cy, r * 0.22, 0, Math.PI * 2); ctx.fill();
+}
 function drawCollectedMark(sx, sy, size, dpr, ring) {
   ctx.save();
   if (ring) {
     const rr = size * 0.58, rx = sx + size / 2, ry = sy + size / 2, lw = Math.max(2, Math.round(dpr * 2));
-    ctx.lineWidth = lw + Math.max(2, Math.round(dpr * 2)); ctx.strokeStyle = 'rgba(26,26,26,.75)'; ctx.beginPath(); ctx.arc(rx, ry, rr, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = lw + Math.max(2, Math.round(dpr * 2)); ctx.strokeStyle = 'rgba(150,110,40,.45)'; ctx.beginPath(); ctx.arc(rx, ry, rr, 0, Math.PI * 2); ctx.stroke();
     ctx.lineWidth = lw; ctx.strokeStyle = 'rgba(255,213,79,.9)'; ctx.beginPath(); ctx.arc(rx, ry, rr, 0, Math.PI * 2); ctx.stroke();
   }
   const r = Math.min(Math.max(3 * dpr, size * 0.18), 15 * dpr), cx = Math.round(sx + size - r * 0.6), cy = Math.round(sy + r * 0.6);
-  ctx.fillStyle = '#000'; ctx.fillRect(cx - r - dpr, cy - r - dpr, r * 2 + 2 * dpr, r * 2 + 2 * dpr);
-  ctx.fillStyle = '#ffd54f'; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-  ctx.fillStyle = '#000'; ctx.font = `${Math.round(r * 1.8)}px "DotGothic16", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('✓', cx, cy + dpr * 0.5);
+  softBadge(cx, cy, r, dpr);
   ctx.restore();
 }
 
@@ -6001,7 +6006,7 @@ function frame(now) {
   if (mazeOn()) {
     drawMzFogTint(tx0, ty0, tx1, ty1, ox, oy, T);
     if (!rec && typeof window !== 'undefined' && window.nsgCityTrail && typeof cityEd === 'function' && cityEd()) window.nsgCityTrail.frame(ctx, ox, oy, T, MZ_K, tx0, ty0, tx1, ty1, rp.x, rp.y, (a, b) => mzType(a, b) === 1 || mzSpotCell(a, b));
-    drawMzPebs(tx0, ty0, tx1, ty1, ox, oy, T, now);
+
     drawMzTiles(tx0, ty0, tx1, ty1, ox, oy, T, now);
     drawMzTerritory(tx0, ty0, tx1, ty1, ox, oy, T);
     drawMzTrail(tx0, ty0, tx1, ty1, ox, oy, T, now);
@@ -6013,7 +6018,7 @@ function frame(now) {
     drawMzHalf(ox, oy, T, now);
     drawMzPads(tx0, ty0, tx1, ty1, ox, oy, T, now);
     drawMzGrains(tx0, ty0, tx1, ty1, ox, oy, T, now);
-    if (mzHelpOn()) drawMzDeadEnds(tx0, ty0, tx1, ty1, ox, oy, T); else mzHelp.dead = 0;
+    mzHelp.dead = 0;
     drawMzHint(ox, oy, T, now);
     drawMzDots(tx0, ty0, tx1, ty1, ox, oy, T, now);
     drawMzCrows(ox, oy, T, now);
@@ -6066,7 +6071,7 @@ function frame(now) {
     if (sx > w || sy > h || sx + size < 0 || sy + size < 0) continue;
     if (s.shop) {
       const rr = size * 0.62, rx = sx + size / 2, ry = sy + size * 0.6, lw = Math.max(2, Math.round(dpr * 2));
-      ctx.lineWidth = lw + Math.max(2, Math.round(dpr * 2)); ctx.strokeStyle = 'rgba(26,26,26,.75)'; ctx.beginPath(); ctx.arc(rx, ry, rr, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = lw + Math.max(2, Math.round(dpr * 2)); ctx.strokeStyle = 'rgba(150,110,40,.45)'; ctx.beginPath(); ctx.arc(rx, ry, rr, 0, Math.PI * 2); ctx.stroke();
       ctx.lineWidth = lw; ctx.strokeStyle = 'rgba(255,213,79,.9)'; ctx.beginPath(); ctx.arc(rx, ry, rr, 0, Math.PI * 2); ctx.stroke();
     }
     if (s.shop) gbPause++;
@@ -6778,9 +6783,7 @@ function drawWorld(now, w, h, dpr) {
     if (s.shop) shopTags.push([X + sz / 2, Y, sz, s]);
     if (G.state.visits[s.id]) {
       const r = Math.max(3 * dpr, sz * 0.2), cx = Math.round(X + sz - r * 0.6), cy = Math.round(Y + r * 0.6);
-      ctx.fillStyle = '#000'; ctx.fillRect(cx - r - dpr, cy - r - dpr, r * 2 + 2 * dpr, r * 2 + 2 * dpr);
-      ctx.fillStyle = '#ffd54f'; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-      ctx.fillStyle = '#000'; ctx.font = `${Math.round(r * 1.8)}px "DotGothic16", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('✓', cx, cy + dpr * 0.5);
+      softBadge(cx, cy, r, dpr);
     }
   }
   window.nsgAdventure?.clouds(ctx, G, toTile, llToW, ox, oy, T, size);
@@ -8786,15 +8789,15 @@ function drawMzGates(tx0, ty0, tx1, ty1, ox, oy, T, now) {
     const ax = X + px * gap, ay = Y + py * gap, bx = X - px * gap, by = Y - py * gap;
     if (used) {
       const h = q * 2 + Math.round(pulse * q);
-      ctx.fillStyle = `rgba(255,214,102,${0.28 + pulse * 0.2})`; ctx.fillRect(X - h, Y - h, h * 2, h * 2);
+      ctx.fillStyle = `rgba(255,214,102,${0.22 + pulse * 0.16})`; ctx.beginPath(); ctx.arc(X, Y, h * 1.1, 0, Math.PI * 2); ctx.fill();
     }
     ctx.save();
     ctx.lineCap = 'butt'; ctx.lineWidth = Math.max(2, T * 0.14);
     ctx.strokeStyle = used ? '#ffd24a' : `rgba(255,248,230,${0.55 + 0.3 * pulse})`;
     ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax - px * T * 0.22, ay - py * T * 0.22); ctx.moveTo(bx, by); ctx.lineTo(bx + px * T * 0.22, by + py * T * 0.22); ctx.stroke();
     for (const [qx, qy] of [[ax, ay], [bx, by]]) {
-      ctx.fillStyle = '#1a1a1a'; ctx.fillRect(Math.round(qx - e - 1), Math.round(qy - e - 1), e * 2 + 2, e * 2 + 2);
-      ctx.fillStyle = used ? '#ffe066' : '#fff8e6'; ctx.fillRect(Math.round(qx - e), Math.round(qy - e), e * 2, e * 2);
+      ctx.fillStyle = 'rgba(120,96,70,.55)'; ctx.beginPath(); ctx.arc(qx, qy, e + 1, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = used ? '#ffe066' : '#fff8e6'; ctx.beginPath(); ctx.arc(qx, qy, e, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
   }
@@ -10646,8 +10649,10 @@ function mzMiniState() {
 
 const MZ_PAD_N = 5, MZ_PAD_RUN = 4, MZ_PAD_V = 7.5, MZ_PAD_D = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 const mzPad = { cell: '', hits: 0, fx: '', fxT: 0, chain: 0, best: 0 };
+const MZ_PADS_ON = false;
 function mzPadSet(a) {
   if (a.pads) return a.pads;
+  if (!MZ_PADS_ON) return (a.pads = new Map());
   const N = MZ_R, op = (k, d) => (d === 0 ? a.er[k] : d === 1 ? a.ed[k] : d === 2 ? a.er[k - 1] : a.ed[k - N]) === 1, cand = [];
   for (let j = 1; j < N - 1; j++) for (let i = 1; i < N - 1; i++) {
     const k = j * N + i;
@@ -10819,10 +10824,11 @@ function drawMzDots(tx0, ty0, tx1, ty1, ox, oy, T, now) {
     for (let i = 0; i < L.dots.length; i++) {
       if (L.taken[i] && now - L.taken[i] <= MZ_DOT_BACK) continue;
       const X = Math.round(ox + L.dots[i][0] * T - w / 2), Y = Math.round(oy + L.dots[i][1] * T - h / 2 + Math.sin(now / 260 + i * 0.8) * q);
-      ctx.fillStyle = '#1a1a1a'; ctx.fillRect(X - q, Y, w + 2 * q, h); ctx.fillRect(X, Y - q, w, h + 2 * q);
-      ctx.fillStyle = '#fffdf2'; ctx.fillRect(X, Y, w, h);
-      ctx.fillStyle = '#e8dcb8'; ctx.fillRect(X + 2 * q, Y + q, q, 3 * q); ctx.fillRect(X + q, Y + 3 * q, q, q);
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(X, Y, q, q);
+
+      const gx = X + w / 2, gy = Y + h / 2;
+      ctx.fillStyle = 'rgba(150,128,96,.35)'; ctx.beginPath(); ctx.ellipse(gx, gy + q * 0.6, w / 2 + q * 0.5, h / 2 + q * 0.3, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fffdf2'; ctx.beginPath(); ctx.ellipse(gx, gy, w / 2 + q * 0.3, h / 2 + q * 0.2, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(gx - q * 0.6, gy - q, q * 0.7, 0, Math.PI * 2); ctx.fill();
     }
   });
 }

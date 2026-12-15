@@ -4270,7 +4270,7 @@ function riceFeel(dt, speed) {
   else if (roll.h <= 0 && speed < 0.15 && (roll.mvPk || 0) > 1.6) { riceSettle(roll.mvPk, g); roll.mvPk = 0; }
   if (roll.kb > 0) { roll.kb += dt; if (roll.kb >= ROLL_DYN.kbMs || speed < 0.3) roll.kb = 0; }   // コトンの はずみ（止まったら すぐ 地面へ）
   squashSpring(roll, dt);   // つぶれの ばね
-  if (Math.abs(roll.sq) < 0.002 && Math.abs(roll.sqv) < 0.02) { roll.sq = 0; roll.sqv = 0; }
+  if (Math.abs(roll.sq) < 0.002 && Math.abs(roll.sqv) < 0.02) { roll.sq = 0; roll.sqv = 0; roll.sqVis = false; }
   roll.shake = Math.max(0, roll.shake - dt * 3);
   roll.ouchT = Math.max(0, roll.ouchT - dt); roll.happyT = Math.max(0, roll.happyT - dt); roll.dizzyT = Math.max(0, roll.dizzyT - dt);
   roll.wetT = Math.max(0, roll.wetT - dt); roll.jumpCd = Math.max(0, roll.jumpCd - dt); roll.sendT = Math.max(0, roll.sendT - dt);
@@ -4294,6 +4294,7 @@ function riceSettle(pk, g) {
 function ricePhysStart(fx, fy, f) {
   if (!((roll.idle || 0) > 0.15) || !(f > 0)) return;
   roll.sq = Math.max(roll.sq, (calmMotion ? 0.5 : 1) * Math.min(0.12, 0.05 + f * 0.01)); roll.sqv = 0; roll.sqx = Math.abs(fx) >= Math.abs(fy);
+  roll.sqVis = true;   // この つぶれは 絵 だけ：お米の 箱（roll.box。町名の 札・名所の 絵の 置き場所）は 動かさない（タップの のび・息 と 同じ。サイクル231b）
   roll.startN = (roll.startN || 0) + 1;   // 確かめ用
 }
 let kotoCtx = null;
@@ -6202,7 +6203,8 @@ function frame(now) {
     const by = (sy !== 1 ? ground - low * sy - hop : mid) - kbLift;
     roll.by = by;   // テスト用（お米の まん中の 高さ。息で かわる）
     const mood = roll.drawn = riceMood(now), asleep = riceAsleep();
-    const sy0 = sy / ((1 + br) * (1 + tp)), byB = sy0 !== 1 ? ground - low * sy0 - hop : mid;   // サイクル231b：タップの のびで 箱（名所の 絵の 置き場所・町名の 札）が 動かない ように
+    const sqB = roll.sqVis ? (roll.sqx ? 1 + sq * 0.6 : 1 - sq) : 1;   // 動きだしの つぶれ（ricePhysStart）も 箱には 入れない
+    const sy0 = sy / ((1 + br) * (1 + tp) * sqB), byB = sy0 !== 1 ? ground - low * sy0 - hop : mid;   // サイクル231b：タップの のびで 箱（名所の 絵の 置き場所・町名の 札）が 動かない ように
     roll.tapUp = 2 * low * (sy - sy / (1 + tp));   // テスト用：タップの のびで お米の 上が 上がった 量（canvas の 点。下は 地面の まま なので、まん中の 2倍）
     roll.box = [hx - 13 * u, byB - 15 * u, hx + 13 * u, byB + 9 * u];   // お米の 描く はんい（町名の 札が よける。テスト用にも）
     drawKoroTrail(ox, oy, T, u);   // 転がり方の かざり（お米の うしろ）
@@ -11628,13 +11630,15 @@ function rollStep(dt) {
       const push = MZ_SOFT_K * pen * dt + (vn > 0 ? MZ_SOFT_C * vn * dt : 0);   // ばね ＋ めりこむ 向きの ときだけ ねばり（はね返りの 強さ）
       const vtx = rp.vx - vn * ux, vty = rp.vy - vn * uy, vt = Math.hypot(vtx, vty), f = vt > 0 ? Math.max(0, 1 - MZ_RUB * MZ_SOFT_K * pen * dt / vt) : 1;   // 生け垣に こすれる ぶん おそく（カーブを いつまでも すべりつづけない）
       let vn2 = vn - push;
-      if (vn2 < 0 && typeof RICE_PHYS === 'object') vn2 = Math.max(vn2, -riceHedgeOut(mzSoft.vin));   // ④ はね返り係数：ばねが 押しもどす 速さ（法線）は 当たった 速さの e 倍 まで（へこみは ゆっくり もどる。ぽよんの 音・ばねの わざ は そのまま）
+      mzSoft.vown = Math.max(0, -vn);   // ばねの 前に もう 生け垣から はなれる 向きに もって いた 速さ（びゅんパネル・傾きの 力。ばねの ぶんは 下で e 倍 まで に して ある）
+      if (vn2 < 0 && typeof RICE_PHYS === 'object') { if (mzSoft.vown > riceHedgeOut(mzSoft.vin)) vn2 = Math.max(vn2, vn); else vn2 = Math.max(vn2, -riceHedgeOut(mzSoft.vin)); }   // ④ はね返り係数：ばねが 押しもどす 速さ（法線）は 当たった 速さの e 倍 まで（へこみは ゆっくり もどる。ぽよんの 音・ばねの わざ は そのまま）。もとから それより 速く はなれて いた ときは その 速さの まま（ばねは 足さない・けずらない）
       if (over > MZ_SOFT_MAX) { nx = q.x + ux * (MZ_TUBE + MZ_SOFT_MAX); ny = q.y + uy * (MZ_TUBE + MZ_SOFT_MAX); if (vn2 > 0) vn2 = 0; }   // それより 先へは のびない（通りぬけない）
       rp.vx = vtx * f + vn2 * ux; rp.vy = vty * f + vn2 * uy;
     } else {
       if (mzSoft.on && typeof RICE_PHYS === 'object') {   // ④ はね返り係数：生け垣から はなれる 速さ（法線）も e 倍 まで（下の ばねの わざは この あと）
         const vo = -(rp.vx * mzSoft.ux + rp.vy * mzSoft.uy), lim = riceHedgeOut(mzSoft.vin);
-        if (vo > lim) { rp.vx += (vo - lim) * mzSoft.ux; rp.vy += (vo - lim) * mzSoft.uy; }
+        const cap = Math.max(lim, mzSoft.vown || 0);   // もとから もって いた 速さ は のこす（びゅんパネルで おされた まま 出る）
+        if (vo > cap) { rp.vx += (vo - cap) * mzSoft.ux; rp.vy += (vo - cap) * mzSoft.uy; }
       }
       if (mzSoft.on && mzSpring.until > performance.now() && mzSoft.vin > 1.5) {   // ばねの わざ：はなれる ときに 外へ 押しだす（当たった 速さの MZ_SPRING_E 倍まで）。ぽよんと 鳴る ほどの 当たりだけ（カーブに こすれる たびに 押すと あばれる）
         const vo = -(rp.vx * mzSoft.ux + rp.vy * mzSoft.uy), want = Math.min(ROLL_MAX, mzSoft.vin * MZ_SPRING_E);

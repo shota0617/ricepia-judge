@@ -98,7 +98,7 @@ function drawCard() {
   x.fillStyle = sky; x.fillRect(0, 0, W, H);
   x.fillStyle = field[0]; x.fillRect(0, H * 0.62, W, H * 0.38);
   for (let yy = H * 0.62 + 10; yy < H - 70; yy += 22) { x.fillStyle = field[1]; x.fillRect(0, yy, W, 6); }   // 田んぼのうね
-  if (logo.complete && logo.naturalWidth) x.drawImage(logo, 40, 34, 544, 80);
+  if (logo.complete && logo.naturalWidth) x.drawImage(logo, 40, 34, Math.round(80 * logo.naturalWidth / logo.naturalHeight), 80);   // 2026-12-16：ロゴを まちの しるし つき に（よこ長。高さ 80 で 比を まもる）
   else { x.fillStyle = '#1f5a25'; x.font = 'bold 64px "DotGothic16", sans-serif'; x.fillText('にしおさんぽGO', 40, 100); }
   const dc = cur === 'dot' && curDot != null && D() ? D().canvas(curDot) : null;   // 見つけたドット絵（右に金の額縁で大きく）
   const mz = cur === 'meiro' && curMeiro && curMeiro.img && curMeiro.img.width ? curMeiro.img : null;   // めいろの 盤（右に 水色の わくで）

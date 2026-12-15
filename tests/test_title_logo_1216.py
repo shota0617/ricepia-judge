@@ -50,11 +50,15 @@ class TitleLogoLocal(unittest.TestCase):
             self.assertIn('nishio-go/town.css', html)
             self.assertIn(f'<h1 class="brand"><img src="{town}-go/logo-title.svg?v=1216"', html)
 
-    def test_shared_nishio_logo_is_unchanged(self):
-        # ricepia.jp・OGP・宣伝の 画像は 272×40 の nishio-go/logo.svg を 読む。これは 変えない
+    def test_shared_nishio_logo_is_the_new_one(self):
+        # 店主 2026-12-16「さっき作ったものでロゴを修正。サイトのロゴも修正」：ricepia.jp・シェアの 絵・はじめの 窓が 読む nishio-go/logo.svg も 抹茶の しるし つき に
         svg = (ROOT / 'nishio-go' / 'logo.svg').read_text(encoding='utf-8')
-        self.assertIn('viewBox="0 0 272 40"', svg)
-        self.assertNotIn('area-nishio', svg)
+        new = (ROOT / 'nishio-go' / 'logo-title.svg').read_text(encoding='utf-8')
+        self.assertIn('area-nishio.png', svg)
+        self.assertIn('かなの 色は matcha', svg)
+        self.assertEqual(re.sub(r'<!--.*?-->', '', svg), re.sub(r'<!--.*?-->', '', new))   # 中身は logo-title.svg と 同じ
+        share = (ROOT / 'nishio-go' / 'share.js').read_text(encoding='utf-8')
+        self.assertIn('x.drawImage(logo, 40, 34, Math.round(80 * logo.naturalWidth / logo.naturalHeight), 80);', share)   # よこ長でも つぶさない
 
 
 if __name__ == '__main__':

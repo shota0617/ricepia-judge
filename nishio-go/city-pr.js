@@ -2,7 +2,8 @@
 // 窓・音・トーストは 出さない。pr.json の 値は textContent だけ（innerHTML に 入れない）。
 // 下の 案内（#sheet）は しまって 始める（運営者：黒い パネルが 地図の 半分を ふさいで いた）。
 // しまっている ときは 次の 行き先（名前・距離・矢印）と ひらく つまみ だけ。
-// 旬の 吹き出し・ほかの 行き先・たんけん・コースは、つまみを 押した とき だけ。
+// ほかの 行き先・たんけん・コースは、つまみを 押した とき だけ。
+// 旬・名物の 文字の カードは 出さない（店主 2026-12-16「今が旬などの文字のカードは廃止」）。
 // もう 一度 つまみを 押すか、地図を タップすると しまう（地図の タップは 止めない。名所・道の 処理が 先に 走る）。
 // 保存（localStorage）は 読まない・書かない。特大カード（card-xl.js）も さわらない。
 (() => {
@@ -180,9 +181,9 @@
     try {
       const st = document.createElement('style');
       st.textContent = ':root{--pr-accent:' + colors[0] + ';--pr-line:' + colors[1] + '}'
-        + '#prNow,#prLinks,#prOfficial,#prCourses{border:1px solid var(--pr-accent);border-radius:10px;margin:8px 0;padding:8px 10px}'
-        + '#prNow,#prCourses summary{border-bottom:2px solid var(--pr-line);display:block}'
-        + '#prNow{cursor:pointer}#prOfficial summary,#prCourses summary{cursor:pointer;font-weight:700}'
+        + '#prLinks,#prOfficial,#prCourses{border:1px solid var(--pr-accent);border-radius:10px;margin:8px 0;padding:8px 10px}'
+        + '#prCourses summary{border-bottom:2px solid var(--pr-line);display:block}'
+        + '#prOfficial summary,#prCourses summary{cursor:pointer;font-weight:700}'
         + '#prOfficial a,#prLinks a,#prCourses a{display:inline-block;min-height:44px;line-height:44px;margin-right:12px}';
       document.head.appendChild(st);
     } catch (e) { /* 色が 無くても 文は 出す */ }
@@ -201,7 +202,6 @@
     const paint = () => {
       try {
         const been = visitedIds(id, storage);
-        nowLine(data, id, been);
         closing(data, been);
         courses(id, data, been, names, have);
         album(data);
@@ -220,45 +220,6 @@
     if (!box || box.textContent.indexOf(text) >= 0) return;
     box.appendChild(document.createElement('br'));
     box.appendChild(document.createTextNode(text));
-  }
-
-  function nowLine(data, id, been) {
-    const day = jstDay();
-    const spec = pickSpecialty(data.specialties, id, day.day, day.month);
-    let p = document.getElementById('prNow');
-    if (!spec) { if (p) p.remove(); return; }
-    const talk = document.getElementById('komeTalk');
-    const sheet = document.getElementById('sheet');
-    if (!p) {
-      p = el('p');
-      p.id = 'prNow';
-      p.setAttribute('role', 'button');
-      p.tabIndex = 0;
-      if (talk && talk.parentNode) talk.parentNode.insertBefore(p, talk.nextSibling);
-      else if (sheet) {
-        const fold = document.getElementById('sheetFold');
-        if (fold && fold.parentNode === sheet) sheet.insertBefore(p, fold.nextSibling);
-        else sheet.insertBefore(p, sheet.firstChild);
-      }
-      else return;
-      const go = () => {
-        try { if (p.dataset.spot) choose(p.dataset.spot); } catch (e) { /* 行き先が 無くても 文は 残る */ }
-      };
-      p.addEventListener('click', go);
-      p.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } });
-    }
-    const label = 'いまが 旬／名物：' + spec.name + (spec.text ? '。' + spec.text : '');
-    if (p.textContent !== label) p.textContent = label;
-    p.dataset.spot = typeof spec.spot === 'string' ? spec.spot : '';
-  }
-
-  function choose(spotId) {
-    const sel = document.getElementById('destination');
-    if (!sel) return;
-    const opt = Array.prototype.find.call(sel.options, o => o.value === spotId || o.value === 'f-' + spotId);
-    if (!opt) return;
-    sel.value = opt.value;
-    sel.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
   function closing(data, been) {

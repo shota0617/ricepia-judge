@@ -6,8 +6,7 @@
 // ・季節の つぶ：花びら（3〜5月）・落ち葉（9〜11月）・雪（12〜2月）。夏は 出さない。多くて 18こ・5〜8px・四角を 重ねた 形。地図の 絵の 中 だけ（字・ボタンの 上には 出ない）。さわれない。
 //   動きを へらす 設定では 1つも 出さない。エンジンが 絵を かく こま で だけ 動く（自分の タイマーは 無い。ページが かくれて いる 間は 止まる）。
 //   出す 人：開く 前に めぐった 名所が ある 人・または この 回に はじめて 着いて から 見えて いる 遊びの 時間が 1分 たった 人（はじめての 人の 最初の 1分 には 出さない）。出る ときは 1.5秒 かけて うっすら から。夜（19〜5時）の 雪は うすく（0.55）
-// ・月に 1回の 季節の あいさつ（知らせ #toast に 1行・字 だけ・音なし）：前に 1か所 以上 めぐった 人に だけ・見えて いる 遊びの 時間が 1分 たって から・窓や ほかの 知らせが 出て いない とき
-//   覚える 所：<版>-go:sky（{ v, m }。端末の 中 だけ）。読めない・書けない ときは 出さない（何回も 出さない ため）
+// ・季節の あいさつは 出さない（運営者の声「あいさつの文字も全て消して」2026-12-16 で やめた。夕方の 色と 季節の つぶ だけ）
 // 西尾・蒲郡・高浜・幸田 では 読みこまない（読みこまれても 何も しない）
 window.nsgCitySky = (() => {
   'use strict';
@@ -36,16 +35,7 @@ window.nsgCitySky = (() => {
   const VIS_STEP = 250;         // 見えて いる 時間 として 1こまで 数える 長さの 上限（ms。かくれて いた 間は 数えない）
   const DT_MAX = 50;            // 1こまで 進める 長さの 上限（ms）。かくれて いた あと・おそい こま で とばない
   const SKY_MS = 1000;          // 時刻・月の 見直しの 間隔
-  const GREET_TICK = 500;       // あいさつの 見直しの 間隔（エンジンの こま の 中で 数える）
-  const GREET_AFTER = 60000;    // 見えて いる 遊びの 時間（エンジンの こま の 時間。かくれて いる 間・窓や 📖 が 開いて いる 間は 数えない）が 1分 たつ まで 出さない
-  const GREET_SHOW = 5000;      // 出して おく 長さ（動きを へらす 設定でも 縮めない）
-  const GREET_KEEP = 2000;      // 出して から この 間に 上書き されたら 1回 だけ 出し直す
-  const GREET = {
-    spring: ['🌸', 'きょうも のんびり さんぽ しましょう'],
-    summer: ['🌻', 'むりせず ゆっくり さんぽ しましょう'],
-    autumn: ['🍁', 'きょうも ゆっくり さんぽ しましょう'],
-    winter: ['⛄', 'あたたかく して さんぽ しましょう'],
-  };
+  const VIS_TICK = 500;         // 見えて いる 遊びの 時間の 見直しの 間隔（エンジンの こま の 中で 数える）
 
   /* ===== ここから 計算 だけ（画面なしで 動く）===== */
   // 日本の 時刻（0〜24 未満・分は 小数）。エンジンの 夜（nightLevel）と 同じ 式
@@ -66,18 +56,6 @@ window.nsgCitySky = (() => {
   function seasonOf(m) { return m >= 3 && m <= 5 ? 'spring' : m >= 6 && m <= 8 ? 'summer' : m >= 9 && m <= 11 ? 'autumn' : m === 12 || m === 1 || m === 2 ? 'winter' : ''; }
   function kindOf(m) { const s = seasonOf(m); return s === 'spring' ? 'petal' : s === 'autumn' ? 'leaf' : s === 'winter' ? 'snow' : ''; }
   function countOf(m) { return Number.isInteger(m) && m >= 1 && m <= 12 && kindOf(m) ? Math.min(CAP, COUNT[m - 1]) : 0; }
-  // あいさつの 字：月と 決まった 文 だけ（場所・行事の 事実は 入れない）
-  function greetText(m) { const g = GREET[seasonOf(m)]; return g ? `${g[0]} ${m}月ですね。${g[1]}` : ''; }
-  // 保存の 字 → もう あいさつ した 月（'2026-12'）。こわれて いる・形が ちがう・版が ちがう ときは ''
-  function parse(raw) {
-    try {
-      const o = typeof raw === 'string' && raw ? JSON.parse(raw) : null;
-      return o && typeof o === 'object' && o.v === VER && typeof o.m === 'string' && /^\d{4}-\d{2}$/.test(o.m) ? o.m : '';
-    } catch (e) { return ''; }
-  }
-  function pack(m) { return JSON.stringify({ v: VER, m }); }
-  // この 月（'2026-12'）に あいさつ して よいか：覚えて いる 月が 同じ・先 なら しない（時計が もどった 端末で もう 1回 出さない）
-  function greetDue(saved, m) { return typeof m === 'string' && /^\d{4}-\d{2}$/.test(m) && !(typeof saved === 'string' && saved && saved >= m); }
   // エンジンの 夜の こさ と 同じ 決まり（pixel.js nightLevel）：?night= が あれば その 数、無ければ 日本の 19〜5時は 1・18時台と 5時台は 0.5
   function nightOf(hour, q) { if (q) return +q; const hr = Math.floor(hour); return hr >= 19 || hr < 5 ? 1 : hr === 18 || hr === 5 ? 0.5 : 0; }
   // 形を 端末の px に 直す（四角の はし ごとに 丸める：すきま が 出来ない・大きさは CSS の px の まま）
@@ -146,9 +124,7 @@ window.nsgCitySky = (() => {
     sky.on = on;
   }
 
-  /* 月に 1回の あいさつ：ほかの 知らせ・窓が 出て いる 間は 待つ（city-sets.js・city-trail.js と 同じ 決まり。ただし 上書きは しない＝空く まで 待つ） */
-  const toastEl = () => (doc && doc.getElementById ? doc.getElementById('toast') : null);
-  const toastOn = () => { const el = toastEl(); return !!(el && el.classList && el.classList.contains('show')); };
+  /* 窓・📖 が 開いて いる 間は「見えて いる 遊びの 時間」に 数えない（つぶを 出す までの 1分の 数え方） */
   function held() {
     try {
       if (!doc) return false;
@@ -159,52 +135,6 @@ window.nsgCitySky = (() => {
       return !!(doc.querySelector && doc.querySelector('[role="dialog"]:not([hidden]):not(#a2hs)'));
     } catch (e) { return false; }
   }
-  // きょうの 月（'2026-12'。日本の 日。エンジンと 同じ G.ymd。まだ 無い ときは 同じ 式）
-  function ym() {
-    let d = '';
-    try { const G = game(); if (G && typeof G.ymd === 'function') d = G.ymd(); } catch (e) { d = ''; }
-    if (typeof d !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d)) { try { d = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' }); } catch (e) { d = ''; } }
-    return typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d.slice(0, 7) : '';
-  }
-  const greet = { phase: 'new', text: '', saidAt: 0, shown: 0 };
-  function greetTick(ms) {
-    const g = greet;
-    if (g.phase === 'done') return false;
-    if (g.phase === 'new') {
-      const G = game();
-      if (!G || !G.state || !Array.isArray(G.spots) || !G.spots.length) return false;   // まだ ゲームが 無い・名所の 表が まだ（前の 記録は 表の あとに 入る）：つぎの 見直しで
-      if (!oldVisit()) { g.phase = 'done'; return false; }     // はじめての 人（開く 前に めぐった 名所が 無い）には この 回は 出さない
-      g.phase = 'wait';
-    }
-    if (g.phase === 'wait') {
-      if (vis < GREET_AFTER) return false;
-      if (held() || toastOn()) return false;                   // 窓・ほかの 知らせが 出て いる：空く まで 待つ（かぶせない・上書き しない）
-      const m = ym(), text = m ? greetText(Number(m.slice(5))) : '';
-      if (!text) { g.phase = 'done'; return false; }
-      let ok = false;
-      try { const s = W.localStorage; if (s && greetDue(parse(s.getItem(KEY)), m)) { s.setItem(KEY, pack(m)); ok = parse(s.getItem(KEY)) === m; } } catch (e) { ok = false; }
-      if (!ok) { g.phase = 'done'; return false; }             // もう この 月（か 先の 月）は 出した・覚えられない 端末：出さない
-      const G = game();
-      try { if (G && typeof G.toast === 'function') { G.toast(text, GREET_SHOW); g.shown++; } } catch (e) { /* 知らせられなくても 遊びは つづく */ }
-      g.text = text; g.saidAt = ms; g.phase = 'keep';
-      return true;
-    }
-    if (g.phase === 'keep') {
-      if (ms - g.saidAt >= GREET_KEEP) { g.phase = 'done'; return false; }
-      const el = toastEl();
-      if (el && el.textContent !== g.text) g.phase = 'again';   // 2秒 たつ 前に ほかの 知らせ（着いた 知らせ など）に 上書き された
-      return false;
-    }
-    if (g.phase === 'again') {
-      if (held() || toastOn()) return false;
-      g.phase = 'done';
-      const G = game();
-      try { if (G && typeof G.toast === 'function') { G.toast(g.text, GREET_SHOW); g.shown++; } } catch (e) { /* 出ない だけ */ }
-      return true;
-    }
-    return false;
-  }
-
   // pixel.js が 地図を かく こま ごとに 呼ぶ（夜・朝の 色の すぐ あと。看板・札 より 下）。w・h は canvas の 大きさ（端末の px）・now は こまの 時刻（ms）
   function frame(ctx, w, h, dpr, now, calm, slow) {
     if (!ED) return;
@@ -213,7 +143,7 @@ window.nsgCitySky = (() => {
       const dt = prevNow && now > prevNow ? now - prevNow : 0;
       prevNow = now;
       clock += Math.min(dt, VIS_STEP);   // エンジンの こま の 時間（かくれて いる 間は こま が 無い。もどった 1こまは 0.25秒 まで）
-      if (clock - visAt >= GREET_TICK) { heldNow = held(); if (!heldNow) vis += clock - visAt; visAt = clock; greetTick(ms); }   // 窓・📖 が 開いて いる 間は 数えない
+      if (clock - visAt >= VIS_TICK) { heldNow = held(); if (!heldNow) vis += clock - visAt; visAt = clock; }   // 窓・📖 が 開いて いる 間は 数えない
       if (ms - sky.at > SKY_MS || ms < sky.at) refresh(ms);
       stat.frames++;
       if (!ctx || !(w > 0) || !(h > 0)) return;
@@ -240,9 +170,9 @@ window.nsgCitySky = (() => {
   }
   // 確かめ用（画面には 出ない）：時刻・月・動きを へらす・めぐった 数を 決めて 見る。force(null) で もどす
   function force(o) { forced = o && typeof o === 'object' ? o : null; sky.at = -1e15; }
-  return { VER, CITIES, EVENING, WASH_RGB, WASH_MAX, COUNT, CAP, VAR, SPOTS_MIN, PLAY_AFTER, FADE_MS, NIGHT_SNOW, DT_MAX, GREET_AFTER, GREET_SHOW, GREET_KEEP, GREET,
-    jstHour, jstMonth, eveningLevel, washAlpha, washStyle, seasonOf, kindOf, countOf, greetText, parse, pack, greetDue, nightOf, scale, make, move, frame, force, greetTick,
-    get TEXT() { return greet.text; },   // 出した あいさつの 字（city-guide.js が 寄り道の 待ち から 外す のに 使う。出す 前は ''）
+  return { VER, CITIES, EVENING, WASH_RGB, WASH_MAX, COUNT, CAP, VAR, SPOTS_MIN, PLAY_AFTER, FADE_MS, NIGHT_SNOW, DT_MAX,
+    jstHour, jstMonth, eveningLevel, washAlpha, washStyle, seasonOf, kindOf, countOf, nightOf, scale, make, move, frame, force,
+    get TEXT() { return ''; },   // あいさつは 出さない（city-guide.js が 寄り道の 待ち から 外す ために 読む 字は いつも 空）
     state: () => ({ ed: ED, key: KEY, hour: sky.hour, month: sky.month, fill: sky.fill, kind: sky.kind, n: sky.n, calm: sky.calm, on: sky.on, washOff, plain,
-      frames: stat.frames, wash: stat.wash, drawn: stat.drawn, alpha: stat.alpha, night: sky.night, vis, ret, nightQ, greet: greet.phase, shown: greet.shown, parts: parts.map(q => [q.x, q.y]) }) };
+      frames: stat.frames, wash: stat.wash, drawn: stat.drawn, alpha: stat.alpha, night: sky.night, vis, ret, nightQ, parts: parts.map(q => [q.x, q.y]) }) };
 })();

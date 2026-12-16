@@ -112,6 +112,18 @@ console.log(JSON.stringify({ skip, normal, n: S.course.n, lines, tracks: tracks.
         self.assertIn('スタンプ 1/', o['lines'][0])
         self.assertEqual(o['tracks'], ['course_stamp'])
 
+    def test_course_panel_close_is_always_reachable(self):
+        # 実プレイ 2026-12-16：下の「とじる」が 画面の 外で 戻れなかった。「とじる」は 見出しの そば（上）と 末尾（下）の 2か所に あり、下は スクロールしても 見える
+        src = (GO / 'game.js').read_text(encoding='utf-8')
+        fn = re.search(r"^(function coPanelHtml\(.*?\n\})", src, re.M | re.S).group(1)
+        ret = fn[fn.index('return `'):]
+        self.assertEqual(ret.count('data-co="close"'), 2)
+        self.assertLess(ret.index('data-co="close"'), ret.index('co-mosaic'))   # 1つめは 一覧より 上（見出しの そば）
+        self.assertIn("b.dataset.co === 'close'", src)                            # どちらの ボタンでも 閉じる
+        css = (GO / 'style.css').read_text(encoding='utf-8')
+        self.assertIn('max-height:92dvh', css)                                    # 携帯の 見える 高さに 収める
+        self.assertIn('.co-close-b{position:sticky;bottom:0}', css)               # 下の ボタンは すくろーるしても 下に 張りつく
+
     def test_wiring_and_forbidden_words(self):
         html = (ROOT / 'nishio-go.html').read_text(encoding='utf-8')
         self.assertLess(html.index('nishio-go/course.js'), html.index('nishio-go/min/game.js'))

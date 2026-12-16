@@ -5927,6 +5927,7 @@ function frame(now) {
       mzSpotUpdate(now); mzSnap(now); mzRoute(now); mzHintTick(now); mzTrailTick(); mzDeadTick();
       mzGrainTick(); mzDotTick(); mzPebTick(); mzMichikusa(now); mzClock(now); mzCrowTick(now); mzArriveTick(now);
       mzStarTick(now);   // かくれ星（店主 2026-12-16）
+      mzKyouTick(now);   // きょうの お米（店主 2026-12-16。Grok の 案）
       mzMiniTick(); mzTileTick();
     }
     if (mazeOn() && howtoEl.hidden) {
@@ -8610,8 +8611,12 @@ function drawMzSpring(ox, oy, T, now) {   // ばね：通路に 置いて ある
      近くの カラスは とんで いき、近くの ぽよん花は ぱっと ひらき、近くの かくれ星は 光って 見える
    ・ぽよん花：まっすぐな 通路の ところどころに 咲く まるい 花。当たると ぽよんと はね返り、花は 2.5秒 とじて 通れる（道を ふさがない）。
      8秒 以内に 3回 はずむと、お米が 6秒 金色に きらきら（見た目 だけ）
-   ・かくれ星：名所 1つに 1つ、名所の まわり 3〜5マスの 通路に かくれた 金の 星（名所ごとに いつも 同じ 所）。ふだんは ときどき ちらっと 光る だけ。
-     ころがって 通ると みつかる。みつけた 星は この 端末に のこる（版ごと） */
+   ・かくれ星：名所 1つに 1つ、名所の まわり 3〜5マスの 通路に かくれた 金の 星（名所と 日づけで きまる 所）。ふだんは ときどき ちらっと 光る だけ。
+     ころがって 通ると みつかる。みつけた 星は この 端末に のこる（版ごと）
+   ・（店主 2026-12-16「他の AI、グロックボットやミューズに聞いて、よりゲームを面白くして」→ Grok の 案から 2つ）
+     かくれ星は 日ごとに 場所が かわる（まだ みつけて いない 星だけ。みつけた 星は のこる）
+     きょうの お米：めいろを 遊ぶ 日ごとに 1つぶ、その日の 色の お米が お米の 近くの 通路に 出る。ころがって 拾うと、拾った 日の 数が この 端末に のこる（版ごと）。
+     はじめてのさんぽ（3ゴールまで）の 間は 出さない。色の 名前だけ（赤米・黒米・緑米 などの 説明は 書かない） */
 const MZ_HOP = { cd: 700, r: 3 };   // ぴょーん：つぎまでの 間（ミリ秒）・とどく 広さ（マス）
 const MZ_FLOWER_N = 17, MZ_FLOWER_R = 0.34, MZ_FLOWER_SHUT = 2500, MZ_FLOWER_CHAIN = 8000, MZ_FLOWER_GLOW = 6000;   // 何マスに 1つ ほど・当たる 近さ（マスの 何わり）・とじる 間・つづけて 数える 間・きらきらの 長さ
 const MZ_STAR_R = 4, MZ_STAR_FAR = 40;   // ぴょーんで 光る 近さ（マス）・さがす 遠さ（マス）
@@ -8672,10 +8677,10 @@ function mzStarGot() {
   mzStar.got = new Set(Array.isArray(a) ? a.filter(x => typeof x === 'string') : []);
   return mzStar.got;
 }
-function mzStarPlace(s) {   // 名所 s の かくれ星の マス（名所ごとに いつも 同じ 所）。まわりの めいろが まだ 読めて いなければ null（あとで もう一度）
+function mzStarPlace(s) {   // 名所 s の かくれ星の マス（名所と その日で きまる 所。同じ 日は 同じ 所）。まわりの めいろが まだ 読めて いなければ null（あとで もう一度）
   if (mzStar.at.has(s.id)) return mzStar.at.get(s.id);
   const p = toTile(s.lat, s.lng), sc = Math.floor(p.x / MZ_K), sr = Math.floor(p.y / MZ_K);
-  let h = 7;
+  let h = (7 + mzDayNum()) >>> 0;   // 日ごとに ちがう 所（2026-12-16）
   for (const ch of String(s.id)) h = (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0;
   let unread = false;
   for (let i = 0; i < 48; i++) {
@@ -8709,6 +8714,83 @@ function mzStarTick(now) {   // 0.25秒ごと：近くの 名所の かくれ星
     near.push({ id: s.id, cx: c[0], cy: c[1], ph: (s.id.length * 0.37) % 1 });
   }
   mzStar.near = near;
+}
+// 日ごとの かぎ（この 端末の 時計の 日づけ）
+function mzYmd() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function mzDayNum() { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); }
+// きょうの お米（Grok の 案「その日だけ 光る 季節の 米粒」から）
+const MZ_KYOU_COLS = [   // 日ごとに じゅんばんに かわる 色（名前は 色の 呼び名 だけ）
+  { name: 'しろ', c: '#fffaf0', e: '#e6d9b8' }, { name: 'さくら', c: '#ffc4dc', e: '#e895b8' }, { name: 'きん', c: '#ffd84a', e: '#d9a826' },
+  { name: 'みどり', c: '#b8e39a', e: '#7fb85e' }, { name: 'あかね', c: '#f2a08a', e: '#cf6f58' }, { name: 'そら', c: '#bfe8ff', e: '#7fbfe6' },
+  { name: 'むらさき', c: '#cdb4f0', e: '#9a7fcf' }
+];
+const MZ_KYOU_NEAR = [2, 7];   // お米から 何マス はなれた 所に 出すか（スマホの 画面に 見える 近さ）
+const mzKyou = { day: '', at: null, got: null, t: -1e9, said: false, n: 0, view: null };
+function mzKyouKey() { const e = window.NSG_EDITION; return 'nsg_kyou_' + ((e && e.id) || 'nishio'); }
+function mzKyouDays() {   // 拾った 日の 一覧（新しい 400日 まで）
+  if (mzKyou.got) return mzKyou.got;
+  let a = [];
+  try { a = JSON.parse(localStorage.getItem(mzKyouKey()) || '[]'); } catch (e) { a = []; }   //y1216
+  mzKyou.got = Array.isArray(a) ? a.filter(x => typeof x === 'string').slice(-400) : [];
+  return mzKyou.got;
+}
+function mzKyouCol() { return MZ_KYOU_COLS[((mzDayNum() % MZ_KYOU_COLS.length) + MZ_KYOU_COLS.length) % MZ_KYOU_COLS.length]; }
+function mzKyouPlace(rc, rr) {   // お米の まわり 2〜7マスの 通路（名所・金の米つぶ・かくれ星・ぽよん花の マスは さける）。画面に 見える 所を 先に
+  // 見える 所：地図の 四角から、下の 帯（行き先の 札 #sheet・道しるべ #guide）より 下と、上の ボタンの 帯（60点）を のぞく
+  const cr = cv.getBoundingClientRect(), up = e => (e && !e.hidden && e.getClientRects().length ? e.getBoundingClientRect().top : Infinity);
+  const L = Math.max(0, cr.left) + 48, R0 = Math.min(window.innerWidth, cr.right) - 48, T0 = cr.top + 72, B = Math.min(cr.bottom, up($('sheet')), up($('guide'))) - 32;
+  const seen = (cx, cy) => { const q = tileClient((cx + 0.5) * MZ_K - 0.5, (cy + 0.5) * MZ_K - 0.5); return q.x > L && q.x < R0 && q.y > T0 && q.y < B; };
+  const inView = [], other = [], R = MZ_KYOU_NEAR[1];
+  for (let cy = rr - R; cy <= rr + R; cy++) for (let cx = rc - R; cx <= rc + R; cx++) {
+    const d = Math.hypot(cx - rc, cy - rr);
+    if (d < MZ_KYOU_NEAR[0] || d > R) continue;
+    if (mzType(cx, cy) !== 1 || mzSpotCell(cx, cy) || mzGrainAt(cx, cy) || mzStar.cells.has(cx + ',' + cy) || mzFlowerAt(cx, cy)) continue;
+    (seen(cx, cy) ? inView : other).push([cx, cy]);
+  }
+  const far = q => Math.hypot(q[0] - rc, q[1] - rr), list = (inView.length ? inView : other).sort((a, b) => far(a) - far(b));
+  if (!list.length) return null;
+  list.length = Math.max(1, Math.ceil(list.length / 2));   // 近い 半分から えらぶ
+  return list[(Math.imul(mzDayNum(), 0x9E3779B1) >>> 0) % list.length];   // 同じ 日・同じ 場所なら 同じ 所
+}
+function mzKyouTick(now) {   // 0.25秒ごと：きょうの お米を 置き、お米が 通ったら 拾う
+  if (rp.x === null || now - mzKyou.t < 250) return;
+  mzKyou.t = now;
+  const day = mzYmd();
+  if (mzKyou.day !== day) { mzKyou.day = day; mzKyou.at = null; mzKyou.said = false; }
+  if (mzFlowerOff() || mzKyouDays().includes(day)) { mzKyou.at = null; return; }
+  const rc = Math.floor(rp.x / MZ_K), rr = Math.floor(rp.y / MZ_K);
+  if (!mzKyou.at) {
+    if (!mzKyou.view) return;   // まだ 地図を 1回も 描いて いない（画面の 広さが 分からない）
+    mzKyou.at = mzKyouPlace(rc, rr);
+    if (mzKyou.at && !mzKyou.said) { mzKyou.said = true; riceSay(`きょうの お米（${mzKyouCol().name}）が 近くに あるよ`, 2200, 'happy'); }   //y1216
+    return;
+  }
+  const [cx, cy] = mzKyou.at;
+  if (Math.abs(cx - rc) > 40 || Math.abs(cy - rr) > 40) { mzKyou.at = null; return; }   // とおく はなれたら 近くに 置きなおす
+  if (cx !== rc || cy !== rr) return;
+  const days = mzKyouDays(), col = mzKyouCol();
+  days.push(day); if (days.length > 400) days.splice(0, days.length - 400);
+  try { localStorage.setItem(mzKyouKey(), JSON.stringify(days)); } catch (e) { /* 保存 できない ときは この 場 だけ */ }   //y1216
+  mzKyou.at = null; mzKyou.n++;
+  floatText(`🍚 きょうの お米（${col.name}）ひろった！ ${days.length}日め`);   //y1216
+  riceSay('また あしたも ね', 1600, 'happy');   //y1216
+  grainSound();
+  mzKiraBurst((cx + 0.5) * MZ_K, (cy + 0.5) * MZ_K, 14, [col.c, '#fff6c8', '#ffffff'], 3);
+  dirty = true;
+}
+function drawMzKyou(ox, oy, T, now) {   // ふわふわ 光る 1つぶ（まるい 形 だけ）
+  if (!mzKyou.at) return;
+  const S = MZ_K * T, col = mzKyouCol(), X = ox + (mzKyou.at[0] + 0.5) * S, bob = calmMotion ? 0 : Math.sin(now / 340) * T * 0.18, Y = oy + (mzKyou.at[1] + 0.5) * S + bob;
+  const pulse = calmMotion ? 1 : 1 + Math.sin(now / 420) * 0.12, R = T * 1.6 * pulse;
+  const g = ctx.createRadialGradient(X, Y, T * 0.1, X, Y, R); g.addColorStop(0, 'rgba(255,246,200,.85)'); g.addColorStop(1, 'rgba(255,246,200,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X, Y, R, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(90,70,50,.18)'; ctx.beginPath(); ctx.ellipse(X, Y - bob + T * 0.5, T * 0.45, T * 0.16, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.save(); ctx.translate(X, Y); ctx.rotate(-0.5);
+  ctx.fillStyle = col.e; ctx.beginPath(); ctx.ellipse(0, 0, T * 0.36, T * 0.56, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = col.c; ctx.beginPath(); ctx.ellipse(0, 0, T * 0.3, T * 0.5, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.ellipse(-T * 0.08, -T * 0.2, T * 0.08, T * 0.15, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+  dirty = true;
 }
 // ぴょーん
 function mzHopNow(now) {
@@ -8773,6 +8855,8 @@ function drawMzYasashi(tx0, ty0, tx1, ty1, ox, oy, T, now) {   // ぽよん花�
       if (t < 0.12) softStar(X, Y, T * 0.34 * Math.sin(t / 0.12 * Math.PI), 0.55);
     }
   }
+  mzKyou.view = [tx0, ty0, tx1, ty1];   // きょうの お米を 画面の 中に 置く ため
+  drawMzKyou(ox, oy, T, now);
   if (mzFlower.glow > now && rp.x !== null) {   // ぽよん 3かいの ごほうび：お米の まわりが 金色に きらきら
     const X = ox + rp.x * T, Y = oy + rp.y * T, left = mzFlower.glow - now, a = left < 1000 ? left / 1000 : 1, r = T * (1.5 + (calmMotion ? 0 : Math.sin(now / 160) * 0.15));
     const g = ctx.createRadialGradient(X, Y, T * 0.2, X, Y, r); g.addColorStop(0, `rgba(255,226,122,${0.6 * a})`); g.addColorStop(1, 'rgba(255,226,122,0)');
@@ -8793,6 +8877,7 @@ function drawMzYasashi(tx0, ty0, tx1, ty1, ox, oy, T, now) {   // ぽよん花�
 if (typeof window !== 'undefined') window.nsgYasashi = {   // テスト用（遊びには つかわない）
   hop: () => mzHopNow(performance.now()), flowerAt: (cx, cy) => mzFlowerAt(cx, cy),
   flowersNear: (r = 12) => { if (rp.x === null) return []; const a = Math.floor(rp.x / MZ_K), b = Math.floor(rp.y / MZ_K), out = []; for (let y = b - r; y <= b + r; y++) for (let x = a - r; x <= a + r; x++) if (mzFlowerAt(x, y)) out.push([x, y]); return out; },
+  kyou: () => ({ at: mzKyou.at, view: mzKyou.view, day: mzKyou.day, days: mzKyouDays().length, got: mzKyouDays().includes(mzYmd()), col: mzKyouCol().name, key: mzKyouKey(), n: mzKyou.n }),
   stars: () => ({ near: mzStar.near.map(s => ({ ...s, shown: mzStar.shown.has(s.id) })), got: [...mzStarGot()], found: mzStar.found, key: mzStarKey() }),
   state: () => ({ hops: mzHop.n, hits: mzFlower.hits, chain: mzFlower.chain, glow: mzFlower.glow > performance.now(), glows: mzFlower.glows, kira: mzKira.length })
 };

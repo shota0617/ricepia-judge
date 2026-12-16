@@ -2,7 +2,8 @@
 
 店主 2026-12-15 に 入れた もの のうち、2026-12-16「囲み線はいらない」「米の価格表、クリスマス、サンタクロースなどもいらない」
 「農家さんも削除」「循環式精米機の削除」で、かこみ線・価格表・クリスマス・農家さん・精米機 を 外した。
-「店主の写真もいらない」で はじめの 店主も 外した。のこるのは 当店の お米・雪。取った カードを 大きく 見せる のは gotouchi-cards.js の 札。
+「店主の写真もいらない」で はじめの 店主も 外した。
+「米穀店、らいすぴあのお米っていう出るのは削除」で 当店の お米の 袋も 外した。のこるのは 雪だけ。取った カードを 大きく 見せる のは gotouchi-cards.js の 札。
 """
 import json
 import re
@@ -46,15 +47,12 @@ def test_nishio_reads_it_after_the_card_module():
     assert html.index('files = first.concat(') < html.index('files.push("kakomi");')   # カードの 部品の あとに 読む
 
 
-def test_shop_rice_appears_sometimes_without_sales_words():
-    # 店主 2026-12-15「時々、当店のお米が大きくインパクトのある形で登場する」。値段・押し売り・配達・約束は 書かない（お店の 信頼の きまり）
-    t = _run('K.RICE_TEXT')
-    assert t == '近藤米穀店 らいすぴあ の お米'
-    for bad in ('円', '¥', '限定', 'お得', '今すぐ', '配達', '発送', '送料', '新米', 'クーポン', '特典', 'レシート', '★'):
-        assert bad not in t, bad
-    assert 'RICE_FIRST_MS = 60000, RICE_EVERY_MS = 240000, RICE_MS = 3200' in JS   # ときどき（1分・その あと 約4分 ごと・3秒）
-    assert "const shopOn = () => !(W.NSG_EDITION && W.NSG_EDITION.id === 'city');" in JS   # 町の 版でも 出す（店主「西尾以外でも登場させる」）。西尾の 提案用デモ だけ 出さない
-    assert 'if (!shopOn()) return;' in JS
+def test_shop_rice_scene_is_gone():
+    # 店主 2026-12-16「米穀店、らいすぴあのお米っていう出るのは削除」：お米の 袋と 字「近藤米穀店 らいすぴあ の お米」を 出さない
+    code = '\n'.join(l for l in JS.split('\n') if not l.lstrip().startswith('//'))
+    for gone in ('RICE_', 'drawRice', 'riceAt', 'riceNow', '近藤米穀店', 'らいすぴあ', "'お米'", 'shopOn'):
+        assert gone not in code, gone
+    assert _run('Object.keys(K)') == ['SNOW_N', 'snowOn', 'state']
 
 
 def test_never_stops_the_game():
@@ -74,18 +72,13 @@ def test_removed_parts_stay_removed():
         assert gone not in code, gone
     assert not (ROOT / 'nishio-go' / 'kakaku-1215.webp').exists() and not (ROOT / 'nishio-go' / 'owner-start.png').exists()
     frame = JS.split('function frame(now) {', 1)[1].split('\n  }\n', 1)[0]
-    assert [c for c in ('drawSnow', 'drawRice') if c + '(now)' in frame] == ['drawSnow', 'drawRice']
+    assert [c for c in ('drawSnow', 'drawRice') if c + '(now)' in frame] == ['drawSnow']
 
 
-def test_kept_scenes_rice_snow():
+def test_kept_snow():
     assert _run('K.SNOW_N') == 40
     jst = lambda y, m, d, h=12: 'Date.UTC(%d,%d,%d,%d)' % (y, m - 1, d, h - 9)
     assert _run('[K.snowOn(%s), K.snowOn(%s), K.snowOn(%s), K.snowOn(%s)]' % (jst(2026, 12, 15), jst(2027, 2, 28), jst(2027, 3, 1, 0), jst(2026, 11, 30, 23))) == [True, True, False, False]
-    # 大きな 場面は 1つ ずつ・カードの 札が 出て いる 間は 待つ・いちばん 上の 押せない 1枚に
-    assert "const busy = () => cardUp() || riceT0 >= 0;" in JS
+    # いちばん 上の 押せない 1枚に
     assert "cv.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;display:block;pointer-events:none;z-index:60';" in JS
-    for fn in ('drawRice',):   # お店の 場面は 西尾の 提案用デモ では 出さない
-        body = JS.split('function %s(now) {' % fn, 1)[1].split('\n  }\n', 1)[0]
-        assert 'shopOn()' in body, fn
     assert 'if (!snowOn() || calm()) return;' in JS
-

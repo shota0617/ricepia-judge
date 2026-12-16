@@ -1127,6 +1127,7 @@
   const MARK_TILES = 26;          // カードの印を 出すのは この 距離（マス）まで
   const MARK_MAX = 6;             // 同時に 出す 印は 近い順に この 枚数まで（地図を 覆わない。店主 2026-12-10「順番に 改善して」：画面を シンプルに。10 → 6）
   window.nishioGotouchiCards.MARK_MAX = MARK_MAX;
+  const MARK_PX = 66, MARK_PX_STAR = 76, MARK_PX_GOAL = 92;   // 地図に 置く リッチカードの いちばん 小さい はば（画面の px。名前が 読める 大きさ。運営者 2026-12-16）
   window.nishioGotouchiCards.tapAllowed = tapAllowed;
   let cards = null;               // buildCards の結果（tile つき）
   // 版では、版の 写真ドット（window.nsgEditionPhotoDots）を 西尾の 写真ドット（window.nishioPhotoDotsMap）と 同じ 形に そろえて 使う
@@ -1189,6 +1190,30 @@
     base.after(cv);
     const ctx = cv.getContext('2d');
     if (!ctx) return;
+    // 地図の 印を リッチカード そのままに（運営者 2026-12-16「こういうリッチカードをそのまま配置」→「ゲームのマップ上」）：
+    // 前は 絵と 緑の 帯 だけの 小さな 札を カンバスに 描いて いた。今は「カード GET！」で 出る カードと 同じ 表（名前・ふりがな・種類・絵・番号）を 置く。
+    // カンバスの 下・地図の 上の 層（お米は drawRiceTop で カードの 上を 通る）。さわれない（タップは 今までの tapBoxes で 取る）。
+    // 出す 枚数・場所・お米が さわって 取れる はんい・時間は 変えない
+    const markLayer = document.createElement('div');
+    markLayer.id = 'gcMarks';
+    markLayer.setAttribute('aria-hidden', 'true');
+    cv.before(markLayer);
+    const markEls = [];
+    function placeMarks(list) {
+      for (let i = 0; i < list.length; i++) {
+        const m = list[i];
+        let el = markEls[i];
+        if (!el) { el = document.createElement('div'); el.className = 'gc-mm'; markLayer.appendChild(el); markEls.push(el); }
+        if (el.dataset.f !== m.c.file) { el.dataset.f = m.c.file; el.innerHTML = cardFrontHTML(m.c); }
+        el.classList.toggle('gc-mm-star', !!m.star);
+        el.classList.toggle('gc-mm-dim', !!m.dim);
+        el.style.zIndex = String(Math.round(m.y) + (m.star ? 100000 : 0));   // 下に ある カードを 手前に（星の 3枚は いちばん 手前）
+        el.style.transform = `translate(${m.x.toFixed(1)}px,${m.y.toFixed(1)}px) scale(${(m.w / 132).toFixed(3)})`;
+        if (el.hidden) el.hidden = false;
+      }
+      for (let i = list.length; i < markEls.length; i++) if (!markEls[i].hidden) markEls[i].hidden = true;
+    }
+    window.nishioGotouchiCards.marks = () => markEls.filter(el => !el.hidden).map(el => ({ file: el.dataset.f, name: (el.querySelector('.gc-name') || {}).textContent || '', box: (b => [b.left, b.top, b.right, b.bottom])(el.getBoundingClientRect()) }));
     const imgs = new Map();
     const imgFor = file => {
       if (!imgs.has(file)) {
@@ -1764,11 +1789,11 @@
         if (cv.width !== base.width || cv.height !== base.height) { cv.width = base.width; cv.height = base.height; }
         const roll = P.roll;
         if (spotBar && !spotBar.hidden && (P.worldMode || !roll || roll.x == null || roll.y == null)) spotBar.hidden = true;
-        if (P.worldMode || !roll || roll.x == null || roll.y == null) { walk = null; ctx.clearRect(0, 0, cv.width, cv.height); tapBoxes = []; tapFile = ''; if (spot && !spot.hidden) spot.hidden = true; return; }   // せかいちずの 間は 大きな カードも かくし、タップでも 取らない
+        if (P.worldMode || !roll || roll.x == null || roll.y == null) { walk = null; ctx.clearRect(0, 0, cv.width, cv.height); placeMarks([]); tapBoxes = []; tapFile = ''; if (spot && !spot.hidden) spot.hidden = true; return; }   // せかいちずの 間は 大きな カードも かくし、タップでも 取らない
         ctx.clearRect(0, 0, cv.width, cv.height);
         const a = P.tileToClient(0, 0), b = P.tileToClient(1, 0);
         const T = Math.abs(b.x - a.x);
-        if (!(T > 2)) return;
+        if (!(T > 2)) { placeMarks([]); return; }
         const kx = cv.width / r.width, ky = cv.height / r.height;
         for (const c of cards) if (!c.tile && typeof c.lat === 'number' && typeof c.lng === 'number') c.tile = P.toTile(c.lat, c.lng);
         if (!spreadDone) { spreadDone = true; window.nsgCardsOn = true;   /* カードの 印が 出て いる 間、写真ドットの 層は 白い ふちの 写真を 出さない（置き場が ちがう 2つの 絵が 同時に 出て いた。店主 2026-12-10） */ const st = ED.id && window.NSG_EDITION && Array.isArray(window.NSG_EDITION.center) ? window.NSG_EDITION.center : NISHIO_START; spreadPiles(cards, P.toTile(st[0], st[1])); }   // 山を ほぐす（1回 だけ）
@@ -1810,36 +1835,26 @@
         const marks = near.filter(m => !m[2]).slice(0, onMaze() ? 3 : MARK_MAX).concat(near.filter(m => m[2]));
         let touchHit = '';
         const tb = [];   // この こまで 画面に 出した 印の 四角（タップで 取る 用）
+        const shown = [];   // この こまで 置く リッチカード（placeMarks へ）
+        const bigFile = spot && !spot.hidden && spotFile ? spotFile : '';   // 大きく 出て いる カードと 同じ 1枚は、下に 小さく 2枚め を 置かない
         for (const [, c, star] of marks) {
           const im = imgFor(c.file);
           if (!im.complete || !im.naturalWidth) continue;
           const q = P.tileToClient(c.tile.x + c.dx - 0.5, c.tile.y + c.dy - 0.5);
-          const cx = (q.x - r.left) * kx, cy = (q.y - r.top) * ky;
           const goal = star && c.file === goalFile();   // いま 向かって いる きょうの カードは さらに 大きく
-          const w = T * (goal ? 2.6 : star ? 1.9 : 1.5) * kx, h = w * 1.32;
+          const wt = goal ? 2.6 : star ? 1.9 : 1.5;
+          // カードの はば（画面の px）：字が 読める 大きさ より 小さく しない（ふつう 66・きょうの 3枚 76・向かって いる 1枚 92）。地図を 寄せた ときは マスに 合わせて 大きく
+          const wc = Math.max(T * wt, goal ? MARK_PX_GOAL : star ? MARK_PX_STAR : MARK_PX), hc = wc * 1.4;
           const dim = blocked(c);   // まちの 版：いま 1枚 もらった 場所の カード（うすく 出す・お米が かさなっても 取らない・タップ には わけを 知らせる）
-          if (!dim && !touchHit && touching(markBox(c.tile.x + c.dx, c.tile.y + c.dy, goal ? 2.6 : star ? 1.9 : 1.5), roll.x, roll.y)) touchHit = c.file;   // 印に お米が かさなった
-          if (cx < -w || cx > cv.width + w || cy < -h || cy > cv.height + h) continue;
-          const x0 = cx - w / 2, y0 = cy - h;
-          tb.push({ file: c.file, box: [r.left + x0 / kx, r.top + y0 / ky, r.left + (x0 + w) / kx, r.top + (y0 + h) / ky] });
+          if (!dim && !touchHit && touching(markBox(c.tile.x + c.dx, c.tile.y + c.dy, wt), roll.x, roll.y)) touchHit = c.file;   // 印に お米が かさなった（はんいは マスで 前と 同じ）
+          const x0 = q.x - r.left - wc / 2, y0 = q.y - r.top - hc;   // 置き場（下の まん中）から 上へ 立てる
+          if (x0 + wc < 0 || x0 > r.width || y0 + hc < 0 || y0 > r.height) continue;
+          if (c.file === bigFile) continue;
+          tb.push({ file: c.file, box: [r.left + x0, r.top + y0, r.left + x0 + wc, r.top + y0 + hc] });
           if (dim) tb[tb.length - 1].dim = true;   // うすく 出した 印（今は もらえない）は、タップで えらぶ 順を あとに する
-          if (dim) ctx.globalAlpha = 0.4;
-          ctx.fillStyle = 'rgba(0,0,0,0.25)';
-          ctx.fillRect(x0 + w * 0.05, y0 + h * 0.05, w, h);
-          if (star) { const b = Math.max(2, w * 0.1); ctx.fillStyle = '#c4a15a'; ctx.fillRect(x0 - b, y0 - b, w + b * 2, h + b * 2); }
-          ctx.fillStyle = '#f7f1df';
-          ctx.fillRect(x0, y0, w, h);
-          ctx.fillStyle = '#e7f0dc';
-          ctx.fillRect(x0, y0, w, h * 0.62);
-          const pad = w * 0.09;
-          ctx.drawImage(im, x0 + pad, y0 + pad, w - pad * 2, w - pad * 2);
-          ctx.fillStyle = '#3f7a3a';
-          ctx.fillRect(x0 + pad, y0 + h - pad * 1.7, w - pad * 2, pad * 0.8);
-          ctx.strokeStyle = '#c4a15a';
-          ctx.lineWidth = Math.max(1.5, w * 0.035);
-          ctx.strokeRect(x0 + 1, y0 + 1, w - 2, h - 2);
-          if (dim) ctx.globalAlpha = 1;
+          shown.push({ c, x: x0, y: y0, w: wc, star, dim });
         }
+        placeMarks(shown);
         window.nsgMazePuzzle?.overCards(ctx);
         drawRiceTop(P);
         drawShatter(P, T, kx, ky, r);
@@ -2012,6 +2027,9 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
 #gcSpotBar .gs-name{position:absolute;left:0;top:0;box-sizing:border-box;width:max-content;min-width:6em;overflow-wrap:anywhere;background:#f7f1df;color:#1e3a24;font-weight:800;font-size:.95rem;line-height:1.2;padding:7px 12px;border-radius:18px;border:2px solid #c4a15a;box-shadow:0 2px 6px rgba(36,48,28,.22)}#gcSpotBar .gs-name:empty{display:none}
 #gcSpotBar .gs-x{position:absolute;left:0;top:0;pointer-events:auto;width:44px;height:44px;padding:0;border-radius:50%;border:2px solid #2f5e32;background:#f7f1df;color:#1e3a24;font:inherit;font-weight:800;font-size:1.1rem;line-height:1;cursor:pointer;box-shadow:0 2px 6px rgba(36,48,28,.22)}
 #gcSpot{position:absolute;left:0;top:0;width:132px;transform-origin:0 0;pointer-events:none}#gcSpot[hidden]{display:none}#gcSpot .gc-card{box-shadow:0 0 0 1px #c4a15a,0 4px 10px rgba(36,48,28,.22)}
+#gcMarks{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;pointer-events:none;isolation:isolate}
+.gc-mm{position:absolute;left:0;top:0;width:132px;transform-origin:0 0;pointer-events:none}.gc-mm[hidden]{display:none}.gc-mm .gc-card{box-shadow:0 0 0 1px #c4a15a,0 4px 10px rgba(36,48,28,.22)}
+.gc-mm.gc-mm-star .gc-card{box-shadow:0 0 0 5px #c4a15a,0 4px 10px rgba(36,48,28,.22)}.gc-mm.gc-mm-dim{opacity:.4}
 #gcGet{position:fixed;z-index:1400;pointer-events:none;opacity:0}
 #gcGet.on{opacity:1;animation:ggAll calc(var(--ms) + 420ms) linear both}
 #gcGet .gg-fan{position:absolute;left:0;top:30px;right:0;bottom:0}
@@ -2111,14 +2129,14 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
 #gcDex .gd-detail:has(.gd-rich-face) .gd-actions{position:static}
 #gcDex .gd-rich-face~.gd-actions{flex:none}
 #gcDex .gd-rich-face~.gd-talk{flex:none}
-#gcSpot .gc-card,#gcGet .gc-card{background:linear-gradient(180deg,#f7f1df,#f4f7ef 55%,#e7f0dc);color:#243024;outline:1px solid #c4a15a;outline-offset:-4px}
-#gcSpot .gc-name,#gcGet .gc-name{top:16px;left:9px;right:8px;white-space:nowrap;font-size:min(14px,calc(112px / var(--chars,8)));line-height:18px;color:#1e3a24}
-#gcSpot .gc-code,#gcGet .gc-code{top:5px;font-size:9px;color:#2f5e32}
-#gcSpot .gc-furi,#gcGet .gc-furi{top:5px;font-size:min(8px,calc(76px / var(--chars,9)));letter-spacing:0;white-space:nowrap}
+#gcSpot .gc-card,.gc-mm .gc-card,#gcGet .gc-card{background:linear-gradient(180deg,#f7f1df,#f4f7ef 55%,#e7f0dc);color:#243024;outline:1px solid #c4a15a;outline-offset:-4px}
+#gcSpot .gc-name,.gc-mm .gc-name,#gcGet .gc-name{top:16px;left:9px;right:8px;white-space:nowrap;font-size:min(14px,calc(112px / var(--chars,8)));line-height:18px;color:#1e3a24}
+#gcSpot .gc-code,.gc-mm .gc-code,#gcGet .gc-code{top:5px;font-size:9px;color:#2f5e32}
+#gcSpot .gc-furi,.gc-mm .gc-furi,#gcGet .gc-furi{top:5px;font-size:min(8px,calc(76px / var(--chars,9)));letter-spacing:0;white-space:nowrap}
 #gcSpot.gc-departure .gc-furi{font-size:8px;letter-spacing:.06em;font-weight:800;color:#fff}
-#gcSpot .gc-photo,#gcGet .gc-photo{border-color:#c4a15a}
-#gcSpot .gc-ver,#gcGet .gc-ver{font-size:8px}
-#gcSpot .gc-num,#gcGet .gc-num{font-size:9px;color:#6a5428;font-weight:700}
+#gcSpot .gc-photo,.gc-mm .gc-photo,#gcGet .gc-photo{border-color:#c4a15a}
+#gcSpot .gc-ver,.gc-mm .gc-ver,#gcGet .gc-ver{font-size:8px}
+#gcSpot .gc-num,.gc-mm .gc-num,#gcGet .gc-num{font-size:9px;color:#6a5428;font-weight:700}
 #gcDex .gr-picture{display:block;aspect-ratio:1;overflow:hidden;border-radius:4px;background:#0c2034;border:2px solid #ebce87;box-sizing:border-box;width:100%}
 #gcDex .gr-picture img{width:100%;height:100%;object-fit:contain;display:block}
 #gcDex .gr-dot img{image-rendering:pixelated}

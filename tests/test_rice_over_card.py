@@ -34,7 +34,8 @@ def test_box_stays_inside_the_screen_and_no_rice_no_box():
 
 def test_rice_is_copied_after_the_card_marks_and_before_the_hat():
     i = JS.index('        drawRiceTop(P);\n        drawShatter(P, T, kx, ky, r);\n        drawHenshin(P);')
-    assert JS.rindex('ctx.fillRect(x0 + pad, y0 + h - pad * 1.7', 0, i) > 0      # カードの 印の あと
+    assert JS.rindex('placeMarks(shown);', 0, i) > 0      # カードの 印（リッチカード）を 置いた あと
+    assert JS.index('cv.before(markLayer);') > 0          # 印の 層は カンバスの 下（お米は カンバスに うつす ので カードの 上を 通る）
     body = JS[JS.index('    function drawRiceTop(P) {'):JS.index('    function drawHenshin(P) {')]
     assert 'ctx.clip();' in body and 'ctx.drawImage(base, b[0], b[1], b[2], b[3], b[0], b[1], b[2], b[3]);' in body
     assert 'ctx.restore();' in body

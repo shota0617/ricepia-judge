@@ -2,7 +2,7 @@
 
 ・夕方の うすい 色（日本の 15時半〜19時・いちばん こい 時で 0.10・少しずつ 変わる）。昼と 夜は 足さない（夜と 朝は エンジンに もう ある）。
 ・季節の つぶ（花びら・落ち葉・雪。夏は なし・多くて 24こ・四角 だけ・動きを へらす 設定では 0こ・1か所めに 着いて から）。
-・月に 1回の あいさつ（もどって きた 人に だけ・開いて 1分 たって から・窓や ほかの 知らせに かぶせない・<版>-go:sky に 覚える）。
+・あいさつは 出さない（月に 1回の 季節の あいさつは 運営者の声「あいさつの文字も全て消して」2026-12-16 で やめた。知らせは 一切 出さず、保存にも 書かない）。
 ・保存が 無い・こわれて いる・古い ときも 止まらない。西尾と ほかの まちは 変えない。タイマー・通信・音は 使わない。
 どれも node で 本物の ファイルを 動かして 確かめる（ブラウザは 使わない）。直す 前の ファイルでは 落ちる（さいごの 2つ＝「前から 守って いる こと」を のぞく）。
 """
@@ -174,30 +174,27 @@ console.log(JSON.stringify(res));
         assert k["clamp"] is True and k["inside"] is True and k["frozen"] is True
 
 
-# ---- 計算：あいさつ ----
-def test_greeting_is_a_plain_seasonal_line_with_no_place_or_event_facts():
-    names = set()
-    for c in CITIES:
-        for s in json.loads((ROOT / f"{c}-go" / "spots.json").read_text(encoding="utf-8"))["spots"]:
-            names.add(s["name"])
-    r = node(PURE + r"""console.log(JSON.stringify({ t: [1,2,3,4,5,6,7,8,9,10,11,12].map(m => S.greetText(m)), bad: [S.greetText(0), S.greetText(13), S.greetText(NaN)] }));""")
-    assert r["bad"] == ["", "", ""]
-    assert len(set(r["t"])) == 12
-    for i, t in enumerate(r["t"], 1):
-        assert f"{i}月ですね" in t and len(t) <= 30
-        assert not any(n in t for n in names)
-        assert not re.search(r"岡崎|安城|碧南|西尾|三河|まつり|祭|花火|桜|紅葉|雪|だら|じゃん|りん[。！]", t)   # 場所・行事・天気の 事実と 方言は 入れない
-    assert r["t"][11].startswith("⛄") and r["t"][3].startswith("🌸") and r["t"][6].startswith("🌻") and r["t"][9].startswith("🍁")
+# ---- あいさつは 出さない（2026-12-16 運営者の声で 廃止）----
+def test_no_greeting_text_or_api_is_left():
+    r = node(PURE + r"""console.log(JSON.stringify({ gt: typeof S.greetText, tick: typeof S.greetTick, due: typeof S.greetDue, parse: typeof S.parse, pack: typeof S.pack, text: S.TEXT }));""")
+    assert r == {"gt": "undefined", "tick": "undefined", "due": "undefined", "parse": "undefined", "pack": "undefined", "text": ""}
+    src = MOD.read_text(encoding="utf-8")
+    for w in ("月ですね", "さんぽ しましょう", "おはよう", "こんにちは", "こんばんは"):
+        assert w not in src, w
 
 
-def test_saved_month_survives_garbage_and_old_shapes():
-    r = node(PURE + r"""
-const cases = [S.pack('2026-12'), '', null, undefined, '{broken', '[1]', '5', '"2026-12"', JSON.stringify({ v: 99, m: '2026-12' }), JSON.stringify({ m: '2026-12' }), JSON.stringify({ v: 1, m: 202612 }),
-  JSON.stringify({ v: 1, m: '2026-1' }), JSON.stringify({ v: 1, m: '2026-12-13' }), JSON.stringify({ v: 1 }), 7, {}, '{"__proto__":{"v":1,"m":"2026-12"}}'];
-console.log(JSON.stringify({ got: cases.map(c => S.parse(c)), ver: JSON.parse(S.pack('2026-12')).v, VER: S.VER }));
+def test_old_saved_sky_value_is_ignored_and_never_rewritten():
+    r = page(r"""
+for (const [k, v] of [['junk', '{broken'], ['old', JSON.stringify({ v: 0, m: '2026-12' })], ['shape', '[1,2]'], ['last', JSON.stringify({ v: 1, m: '2026-11' })], ['same', JSON.stringify({ v: 1, m: '2026-12' })], ['later', JSON.stringify({ v: 1, m: '2027-01' })]]) {
+  mem.clear(); mem.set('okazaki-go:sky', v);
+  const b = boot('okazaki', { visits: V(1) }); b.run(120000);
+  out[k] = [b.said.length, mem.get('okazaki-go:sky')];
+}
 """)
-    assert r["got"] == ["2026-12"] + [""] * 16
-    assert r["ver"] == r["VER"] == 1
+    for k, v in (("junk", "{broken"), ("shape", "[1,2]")):
+        assert r[k] == [0, v]
+    for k, m in (("old", "2026-12"), ("last", "2026-11"), ("same", "2026-12"), ("later", "2027-01")):
+        assert r[k] == [0, json.dumps({"v": 0 if k == "old" else 1, "m": m}, separators=(",", ":"))]
 
 
 # ---- 画面：色と つぶ ----
@@ -278,105 +275,76 @@ out.threw = threw; b.draw(16); b.draw(16); out.ok = b.draw(16).length > 1;
     assert r == {"threw": 0, "ok": True}
 
 
-# ---- 画面：月に 1回の あいさつ ----
+# ---- 画面：あいさつは 出ない（2026-12-16 運営者の声で 廃止）----
 @pytest.mark.parametrize("city", CITIES)
-def test_returning_player_gets_one_greeting_a_month_after_the_first_minute(city):
+def test_returning_player_is_never_greeted_and_nothing_is_saved(city):
     r = page(r"""
 const city = process.argv[1];
 let b = boot(city, { visits: V(2) });
-b.run(59000); out.early = [b.said.length, mem.has(city + '-go:sky')];        // 開いて 1分は 出さない・書かない
-b.run(2000); out.said = b.said.slice(); out.saved = mem.get(city + '-go:sky');
-b.run(6000); out.gone = b.shown(); b.run(600000); out.once = b.said.length;
-b = boot(city, { visits: V(2) }); b.run(120000); out.sameMonth = b.said.length;   // 同じ 月に 開き直した
-YMD = '2027-01-01'; b = boot(city, { visits: V(2) }); b.run(120000); out.next = b.said.map(x => x[0]); out.saved2 = mem.get(city + '-go:sky');
-out.other = [...mem.keys()]; out.used = b.used;
+b.run(59000); b.run(2000); b.run(600000); out.long = b.said.length;          // 10分 以上 遊んでも 出ない
+b = boot(city, { visits: V(2) }); b.run(120000); out.again = b.said.length;   // 開き直しても 出ない
+YMD = '2027-01-01'; b = boot(city, { visits: V(2) }); b.run(120000); out.next = b.said.length;   // 月が 変わっても 出ない
+out.keys = [...mem.keys()]; out.used = b.used;
 """, city)
-    assert r["early"] == [0, False]
-    assert r["said"] == [["⛄ 12月ですね。あたたかく して さんぽ しましょう", 5000]]
-    assert json.loads(r["saved"]) == {"v": 1, "m": "2026-12"}
-    assert r["gone"] == "" and r["once"] == 1 and r["sameMonth"] == 0
-    assert r["next"] == ["⛄ 1月ですね。あたたかく して さんぽ しましょう"] and json.loads(r["saved2"])["m"] == "2027-01"
-    assert r["other"] == [f"{city}-go:sky"] and r["used"] == []          # ほかの 保存は さわらない・タイマーも 通信も 音も 使わない
+    assert r["long"] == 0 and r["again"] == 0 and r["next"] == 0
+    assert r["keys"] == [] and r["used"] == []          # 保存には 何も 書かない・タイマーも 通信も 音も 使わない
 
 
 def test_first_time_player_is_not_greeted_even_after_arriving():
     r = page(r"""
 const b = boot('okazaki', { visits: {} });
 b.run(5000); b.visits['f-a'] = { t: T }; b.run(300000);
-out.said = b.said.length; out.saved = mem.has('okazaki-go:sky'); out.phase = b.S.state().greet;
-const c = boot('okazaki', { visits: V(1), nogame: true }); c.run(120000); out.nogame = c.S.state().greet;
-// 名所の 表が 来る 前に 着いた ことに なって いても（ありえない 順 でも）、この 回に 着いた 名所は 数えない
+out.said = b.said.length; out.saved = mem.has('okazaki-go:sky');
+const c = boot('okazaki', { visits: V(1), nogame: true }); c.run(120000); out.nogame = c.said.length;
+// 名所の 表が 来る 前に 着いた ことに なって いても（ありえない 順 でも）出ない
 const d = boot('okazaki', { visits: {}, late: true }); d.run(2000); d.visits['f-a'] = { t: T }; d.spots.push({ id: 'f-a' }); d.run(300000); out.lateNew = d.said.length;
 """)
-    assert r == {"said": 0, "saved": False, "phase": "done", "nogame": "new", "lateNew": 0}
+    assert r == {"said": 0, "saved": False, "nogame": 0, "lateNew": 0}
 
 
-def test_saved_visits_that_arrive_after_the_first_frames_still_count_as_returning():
+def test_late_arriving_saved_visits_get_no_greeting():
     # 本物の ページ：前の 記録は 名所の 表（spots.json）を 読んだ あとで 入る。はじめの こま では まだ 空（ブラウザで 見つけた）
     r = page(r"""
 mem.clear();
 const b = boot('okazaki', { visits: {}, late: true });
-b.run(3000); out.early = b.S.state().greet;
+b.run(3000);
 b.visits['f-s0'] = { t: T - 86400000 }; b.spots.push({ id: 'f-s0' });
-b.run(60000); out.said = b.said.map(x => x[0]); out.saved = mem.get('okazaki-go:sky');
+b.run(60000); out.said = b.said.length; out.saved = mem.has('okazaki-go:sky');
 const c = boot('okazaki', { visits: {}, late: true }); c.run(3000); c.visits['f-s0'] = {}; c.spots.push({ id: 'f-s0' }); mem.clear(); c.run(60000); out.noTime = c.said.length;   // 時刻の 無い 古い 記録
 """)
-    assert r["early"] == "new"
-    assert r["said"] == ["⛄ 12月ですね。あたたかく して さんぽ しましょう"] and json.loads(r["saved"])["m"] == "2026-12"
-    assert r["noTime"] == 1
+    assert r["said"] == 0 and r["saved"] is False
+    assert r["noTime"] == 0
 
 
-def test_greeting_waits_for_windows_and_other_toasts_and_never_overwrites():
+def test_no_greeting_while_windows_or_other_toasts_are_up():
     r = page(r"""
-const open = () => { mem.clear(); const b = boot('hekinan', { visits: V(1) }); b.run(61000); return b; };
 let b;
-mem.clear(); b = boot('hekinan', { visits: V(1) }); b.document.dialog = true; b.run(300000); out.dialog = [b.said.length, mem.size]; b.document.dialog = false; b.run(1000); out.dialogSoon = b.said.length; b.run(61000); out.dialogAfter = b.said.length;
-mem.clear(); b = boot('hekinan', { visits: V(1) }); b.pxInfo.hidden = false; b.run(300000); out.info = b.said.length; b.pxInfo.hidden = true; b.run(1000); out.infoSoon = b.said.length; b.run(61000); out.infoAfter = b.said.length;
+mem.clear(); b = boot('hekinan', { visits: V(1) }); b.document.dialog = true; b.run(300000); out.dialog = b.said.length; b.document.dialog = false; b.run(61000); out.dialogAfter = b.said.length;
+mem.clear(); b = boot('hekinan', { visits: V(1) }); b.pxInfo.hidden = false; b.run(300000); out.info = b.said.length; b.pxInfo.hidden = true; b.run(61000); out.infoAfter = b.said.length;
 mem.clear(); b = boot('hekinan', { visits: V(1) }); b.document.clear = true; b.run(300000); out.clear = b.said.length; b.document.clear = false; b.run(61000); out.clearAfter = b.said.length;
 mem.clear(); b = boot('hekinan', { visits: V(1) }); b.document.hidden = true; b.run(300000); out.hid = b.said.length; b.document.hidden = false; b.run(61000); out.hidAfter = b.said.length;
-// ほかの 知らせが 長く（2分）出て いても 上書き しない。消えたら 出す
+// ほかの 知らせが 出て いても・消えた あとも、あいさつは 出ない（ほかの 知らせは そのまま）
 mem.clear(); b = boot('hekinan', { visits: V(1) }); b.run(50000); b.window.nishioGo.toast('べつの 知らせ', 120000); b.run(100000); out.busy = [b.said.length, b.shown(), mem.size]; b.run(22000); out.busyAfter = b.said.map(x => x[0]);
-// 出して 2秒 たつ 前に 着いた 知らせで 上書き された：その 知らせが 消えて から 1回 だけ 出し直す
-b = open(); const mine = b.shown(); b.run(500); b.window.nishioGo.toast('🏁 ついたよ', 4500); b.run(1000); out.over = b.shown(); b.run(5000); out.again = b.shown() === mine; out.count = b.said.filter(x => x[0] === mine).length;
-b.run(500); b.window.nishioGo.toast('🏁 また ついたよ', 4500); b.run(60000); out.count2 = b.said.filter(x => x[0] === mine).length;
-// 2秒 たって から 上書き された：出し直さない
-b = open(); const m2 = b.shown(); b.run(2600); b.window.nishioGo.toast('🏁 ついたよ', 4500); b.run(60000); out.late = b.said.filter(x => x[0] === m2).length;
-out.text = [b.S.TEXT === m2, boot('hekinan', { visits: V(1) }).S.TEXT];
+out.text = boot('hekinan', { visits: V(1) }).S.TEXT;
 """)
-    assert r["dialog"] == [0, 0] and r["dialogSoon"] == 0 and r["dialogAfter"] == 1   # 窓が 開いて いた 間は 1分に 数えない
-    assert r["info"] == 0 and r["infoSoon"] == 0 and r["infoAfter"] == 1
-    assert r["clear"] == 0 and r["clearAfter"] == 1
-    assert r["hid"] == 0 and r["hidAfter"] == 1
-    assert r["busy"] == [1, "べつの 知らせ", 0] and len(r["busyAfter"]) == 2 and "12月ですね" in r["busyAfter"][1]
-    assert r["over"] == "🏁 ついたよ" and r["again"] is True and r["count"] == 2 and r["count2"] == 2
-    assert r["late"] == 1
-    assert r["text"] == [True, ""]            # TEXT は 出した 字（出す 前は 空）
+    assert r["dialog"] == 0 and r["dialogAfter"] == 0
+    assert r["info"] == 0 and r["infoAfter"] == 0
+    assert r["clear"] == 0 and r["clearAfter"] == 0
+    assert r["hid"] == 0 and r["hidAfter"] == 0
+    assert r["busy"] == [1, "べつの 知らせ", 0] and r["busyAfter"] == ["べつの 知らせ"]   # 出たのは ほかの 知らせ だけ
+    assert r["text"] == ""            # TEXT（city-guide.js が 読む 字）は いつも 空
 
 
 @pytest.mark.parametrize("mode", ["throwstore", "nostore", "badstore", "full", "deaf"])
-def test_no_greeting_when_the_month_cannot_be_remembered(mode):
+def test_no_greeting_in_any_storage_mode(mode):
     r = page(r"""
 mem.clear();
 const b = boot('anjo', { visits: V(3), mode: process.argv[1] });
 let threw = 0; try { b.run(300000); } catch (e) { threw = 1; }
-out.threw = threw; out.said = b.said.length; out.phase = b.S.state().greet; out.drawn = b.draw(16).length;
+out.threw = threw; out.said = b.said.length; out.drawn = b.draw(16).length;
 """, mode)
-    assert r["threw"] == 0 and r["said"] == 0 and r["phase"] == "done"   # 覚えられない 端末：開く たびに 出て しまう ので 出さない
+    assert r["threw"] == 0 and r["said"] == 0
     assert r["drawn"] > 0                                                # 絵は 今まで どおり（12月の 雪）
-
-
-def test_broken_or_old_saved_value_is_replaced_and_greets_once():
-    r = page(r"""
-for (const [k, v] of [['junk', '{broken'], ['old', JSON.stringify({ v: 0, m: '2026-12' })], ['shape', '[1,2]'], ['last', JSON.stringify({ v: 1, m: '2026-11' })], ['same', JSON.stringify({ v: 1, m: '2026-12' })]]) {
-  mem.clear(); mem.set('okazaki-go:sky', v);
-  const b = boot('okazaki', { visits: V(1) }); b.run(120000);
-  out[k] = [b.said.length, mem.get('okazaki-go:sky')];
-}
-""")
-    good = json.dumps({"v": 1, "m": "2026-12"}, separators=(",", ":"))
-    for k in ("junk", "old", "shape", "last"):
-        assert r[k] == [1, good]
-    assert r["same"] == [0, good]
 
 
 # ---- ほかの 版・ほかの 部品 ----
@@ -493,34 +461,31 @@ const c = boot('okazaki', { visits: V(1), calm: true }); c.run(3000); out.calm =
     assert r["calm"] == 0
 
 
-def test_greeting_minute_is_visible_frame_time_not_wall_clock():
+def test_no_greeting_after_hidden_time_reading_time_or_clock_changes():
     r = page(r"""
 mem.clear();
-// 開いて すぐ かくした（10分）：時計は 進んだ が 遊んで いない。もどって すぐ には 出さない
+// 開いて すぐ かくした（10分）：もどって 遊んでも 出ない
 let b = boot('okazaki', { visits: V(1) }); b.run(5000); b.skip(600000); b.run(5000); out.afterHidden = b.said.length; b.run(49000); out.at59 = b.said.length; b.run(2000); out.at61 = b.said.length;
-// 📖 を 2分 読んで いた：その 間は 数えない
+// 📖 を 2分 読んで いた あとも 出ない
 mem.clear(); b = boot('okazaki', { visits: V(1) }); b.run(30000); b.pxInfo.hidden = false; b.run(120000); b.pxInfo.hidden = true; b.run(28000); out.read = b.said.length; b.run(3000); out.readAfter = b.said.length;
-// 時計が もどった（端末の 時刻 合わせ）：こま の 時間で 数える ので 止まらない
+// 時計が もどっても 止まらず・出ない
 mem.clear(); b = boot('okazaki', { visits: V(1) }); b.run(30000); T -= 3600000; b.run(31000); out.clockBack = b.said.length;
 """)
-    assert r["afterHidden"] == 0 and r["at59"] == 0 and r["at61"] == 1
-    assert r["read"] == 0 and r["readAfter"] == 1
-    assert r["clockBack"] == 1
+    assert r["afterHidden"] == 0 and r["at59"] == 0 and r["at61"] == 0
+    assert r["read"] == 0 and r["readAfter"] == 0
+    assert r["clockBack"] == 0
 
 
-def test_no_second_greeting_when_the_saved_month_is_the_same_or_later():
+def test_saved_month_same_later_or_before_never_greets_and_is_kept():
     r = page(r"""
-out.due = [b0('', '2026-12'), b0('2026-11', '2026-12'), b0('2026-12', '2026-12'), b0('2027-01', '2026-12'), b0('2025-12', '2026-01'), b0('2026-12', ''), b0('2026-12', 'x'), b0(null, '2026-12')];
-function b0(a, m) { return boot('okazaki', {}).S.greetDue(a, m); }
 for (const [k, v] of [['later', '2027-01'], ['same', '2026-12'], ['far', '2031-05'], ['before', '2026-11']]) {
   mem.clear(); mem.set('okazaki-go:sky', JSON.stringify({ v: 1, m: v }));
   const b = boot('okazaki', { visits: V(1) }); b.run(120000);
   out[k] = [b.said.length, JSON.parse(mem.get('okazaki-go:sky')).m];
 }
 """)
-    assert r["due"] == [True, True, False, False, True, False, False, True]
-    assert r["later"] == [0, "2027-01"] and r["far"] == [0, "2031-05"]     # 時計が もどった：出さない・覚えた 月も 書きかえない
-    assert r["same"] == [0, "2026-12"] and r["before"] == [1, "2026-12"]
+    assert r["later"] == [0, "2027-01"] and r["far"] == [0, "2031-05"]     # 覚えた 月は 書きかえない
+    assert r["same"] == [0, "2026-12"] and r["before"] == [0, "2026-11"]
 
 
 def test_evening_wash_is_skipped_while_the_engine_night_is_set_by_query():

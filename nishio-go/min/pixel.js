@@ -5926,6 +5926,7 @@ function frame(now) {
     if (mazeOn()) {
       mzSpotUpdate(now); mzSnap(now); mzRoute(now); mzHintTick(now); mzTrailTick(); mzDeadTick();
       mzGrainTick(); mzDotTick(); mzPebTick(); mzMichikusa(now); mzClock(now); mzCrowTick(now); mzArriveTick(now);
+      mzStarTick(now);
       mzMiniTick(); mzTileTick();
     }
     if (mazeOn() && howtoEl.hidden) {
@@ -6023,6 +6024,7 @@ function frame(now) {
     drawMzDots(tx0, ty0, tx1, ty1, ox, oy, T, now);
     drawMzCrows(ox, oy, T, now);
     drawMzCritters(tx0, ty0, tx1, ty1, ox, oy, T, now);
+    drawMzYasashi(tx0, ty0, tx1, ty1, ox, oy, T, now);
     drawMzFogVeil(tx0, ty0, tx1, ty1, ox, oy, T, now);
     drawMzSightRing(ox, oy, T, now);
   }
@@ -7213,6 +7215,7 @@ function ricePlayReady() {
 function ricePlayHop() {
   roll.happyT = Math.max(roll.happyT, 1.2);
   if (!calmMotion && roll.h <= 0) { roll.hv = 1.8; roll.h = 0.001; }
+  if (mazeOn()) mzHopNow(performance.now());
   dirty = true;
 }
 function riceTouchNear(e) {
@@ -8600,6 +8603,199 @@ function drawMzSpring(ox, oy, T, now) {
     ctx.lineWidth = Math.max(2, q * 2); ctx.strokeStyle = 'rgba(140,240,120,.85)'; ctx.beginPath(); ctx.arc(Math.round(X), Math.round(Y), r, 0, Math.PI * 2); ctx.stroke();
   }
 }
+
+
+
+
+
+
+
+
+
+const MZ_HOP = { cd: 700, r: 3 };
+const MZ_FLOWER_N = 17, MZ_FLOWER_R = 0.34, MZ_FLOWER_SHUT = 2500, MZ_FLOWER_CHAIN = 8000, MZ_FLOWER_GLOW = 6000;
+const MZ_STAR_R = 4, MZ_STAR_FAR = 40;
+const mzHop = { at: -1e9, n: 0 };
+const mzFlower = { shut: new Map(), bloom: new Map(), hits: 0, chain: 0, last: -1e9, glow: 0, glows: 0, said: -1e9 };
+const mzStar = { at: new Map(), cells: new Set(), near: [], shown: new Set(), got: null, found: 0, t: -1e9 };
+const mzKira = [];
+function mzKiraBurst(x, y, n, cols, sp = 2.2) {
+  if (calmMotion) n = Math.min(n, 4);
+  const now = performance.now();
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + Math.random() * 0.4, v = sp * (0.6 + Math.random() * 0.6); mzKira.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t0: now, life: 0.6 + Math.random() * 0.35, c: cols[i % cols.length], r: 0.16 + Math.random() * 0.1 }); }
+  if (mzKira.length > 120) mzKira.splice(0, mzKira.length - 120);
+  dirty = true;
+}
+const mzFlowerFirst = { t: -1e9, v: false };
+function mzFlowerOff() { const now = performance.now(); if (now - mzFlowerFirst.t > 1000) { mzFlowerFirst.t = now; mzFlowerFirst.v = cubeFirstGoal(); } return mzFlowerFirst.v; }
+
+function mzFlowerAt(cx, cy) {
+  if (mzFlowerOff()) return false;
+  const h = (Math.imul(cx, 0x9E3779B1) ^ Math.imul(cy, 0x85EBCA77)) >>> 0;
+  if (h % MZ_FLOWER_N !== 5 || mzType(cx, cy) !== 1) return false;
+  if (mzSpotCell(cx, cy) || mzGrainAt(cx, cy) || mzStar.cells.has(cx + ',' + cy)) return false;
+  const e = mzOpen(cx, cy, 1, 0), w = mzOpen(cx, cy, -1, 0), s = mzOpen(cx, cy, 0, 1), n = mzOpen(cx, cy, 0, -1);
+  return (e && w && !s && !n) || (s && n && !e && !w);
+}
+function mzFlowerStep(now) {
+  if (rp.x === null || tapS.path.length) return;
+  const cx = Math.floor(rp.x / MZ_K), cy = Math.floor(rp.y / MZ_K), k = cx + ',' + cy;
+  if ((mzFlower.shut.get(k) || 0) > now || !mzFlowerAt(cx, cy)) return;
+  const fx = (cx + 0.5) * MZ_K, fy = (cy + 0.5) * MZ_K, dx = rp.x - fx, dy = rp.y - fy, d = Math.hypot(dx, dy), R = MZ_FLOWER_R * MZ_K;
+  if (d > R) return;
+  const v = Math.hypot(rp.vx, rp.vy);
+  let ux, uy;
+  if (v > 0.05) { ux = -rp.vx / v; uy = -rp.vy / v; } else if (d > 1e-3) { ux = dx / d; uy = dy / d; } else return;
+  const out = Math.min(ROLL_MAX, Math.max(2.4, v * 1.05));
+  rp.vx = ux * out; rp.vy = uy * out;
+  rp.x = fx + ux * R * 1.02; rp.y = fy + uy * R * 1.02;
+  mzFlower.shut.set(k, now + MZ_FLOWER_SHUT); mzFlower.bloom.delete(k);
+  if (mzFlower.shut.size > 64) for (const [q, t] of mzFlower.shut) if (t < now) mzFlower.shut.delete(q);
+  mzFlower.hits++;
+  mzFlower.chain = now - mzFlower.last < MZ_FLOWER_CHAIN ? mzFlower.chain + 1 : 1; mzFlower.last = now;
+  if (!calmMotion && roll.h <= 0) { roll.hv = 2.2; roll.h = 0.001; }
+  boingSound(0.6, 0);
+  mzKiraBurst(fx, fy, 8, ['#ffb7d5', '#ffffff', '#ffe27a']);
+  if (mzFlower.chain >= 3) {
+    mzFlower.chain = 0; mzFlower.glow = now + MZ_FLOWER_GLOW; mzFlower.glows++;
+    floatText('🌸 ぽよん 3かい！ きらきら');
+    mzKiraBurst(rp.x, rp.y, 14, ['#ffe27a', '#fff6c8', '#ffffff'], 3);
+  } else if (now - mzFlower.said > 5000) { mzFlower.said = now; riceSay('ぽよん♪', 900, 'happy'); }
+  dirty = true;
+}
+
+function mzStarKey() { const e = window.NSG_EDITION; return 'nsg_hoshi_' + ((e && e.id) || 'nishio'); }
+function mzStarGot() {
+  if (mzStar.got) return mzStar.got;
+  let a = [];
+  try { a = JSON.parse(localStorage.getItem(mzStarKey()) || '[]'); } catch (e) { a = []; }
+  mzStar.got = new Set(Array.isArray(a) ? a.filter(x => typeof x === 'string') : []);
+  return mzStar.got;
+}
+function mzStarPlace(s) {
+  if (mzStar.at.has(s.id)) return mzStar.at.get(s.id);
+  const p = toTile(s.lat, s.lng), sc = Math.floor(p.x / MZ_K), sr = Math.floor(p.y / MZ_K);
+  let h = 7;
+  for (const ch of String(s.id)) h = (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0;
+  let unread = false;
+  for (let i = 0; i < 48; i++) {
+    const a = (h % 360) * Math.PI / 180 + i * 2.39996, d = 3 + (i % 3);
+    const cx = Math.round(sc + Math.cos(a) * d), cy = Math.round(sr + Math.sin(a) * d), t = mzType(cx, cy);
+    if (t === -1) { unread = true; continue; }
+    if (t === 1 && !mzSpotCell(cx, cy) && !mzStar.cells.has(cx + ',' + cy)) { mzStar.at.set(s.id, [cx, cy]); mzStar.cells.add(cx + ',' + cy); return [cx, cy]; }
+  }
+  if (!unread) mzStar.at.set(s.id, null);
+  return null;
+}
+function mzStarTick(now) {
+  if (rp.x === null || now - mzStar.t < 250) return;
+  mzStar.t = now;
+  const rc = Math.floor(rp.x / MZ_K), rr = Math.floor(rp.y / MZ_K), got = mzStarGot(), near = [];
+  for (const s of G.spots || []) {
+    if (!s.featured || s.shop || !Number.isFinite(s.lat)) continue;
+    const p = toTile(s.lat, s.lng);
+    if (Math.abs(p.x / MZ_K - rc) > MZ_STAR_FAR || Math.abs(p.y / MZ_K - rr) > MZ_STAR_FAR) continue;
+    const c = mzStarPlace(s);
+    if (!c || got.has(s.id)) continue;
+    if (c[0] === rc && c[1] === rr) {
+      got.add(s.id); mzStar.found++; mzStar.shown.delete(s.id);
+      try { localStorage.setItem(mzStarKey(), JSON.stringify([...got])); } catch (e) {  }
+      floatText(`⭐ かくれ星 みつけた！（${got.size}こめ）`);
+      riceSay('ほし だ！', 1500, 'happy');
+      grainSound();
+      mzKiraBurst((c[0] + 0.5) * MZ_K, (c[1] + 0.5) * MZ_K, 14, ['#ffd84a', '#fff6c8', '#ffffff'], 3);
+      continue;
+    }
+    near.push({ id: s.id, cx: c[0], cy: c[1], ph: (s.id.length * 0.37) % 1 });
+  }
+  mzStar.near = near;
+}
+
+function mzHopNow(now) {
+  if (rp.x === null || now - mzHop.at < MZ_HOP.cd) return false;
+  mzHop.at = now; mzHop.n++;
+  if (!calmMotion) { roll.hv = Math.max(roll.hv, 2.8); roll.h = Math.max(roll.h, 0.001); }
+  mzKiraBurst(rp.x, rp.y, 12, ['#ffffff', '#fff1a8', '#bfe8ff']);
+  const rc = Math.floor(rp.x / MZ_K), rr = Math.floor(rp.y / MZ_K);
+  for (const c of mzCrow.list.slice()) if (Math.abs(c.cx - rc) + Math.abs(c.cy - rr) <= MZ_HOP.r) mzCrowShoo(c, now);
+  for (let y = rr - MZ_HOP.r; y <= rr + MZ_HOP.r; y++) for (let x = rc - MZ_HOP.r; x <= rc + MZ_HOP.r; x++) {
+    if (!mzFlowerAt(x, y)) continue;
+    const k = x + ',' + y;
+    mzFlower.shut.delete(k); mzFlower.bloom.set(k, now);
+  }
+  let seen = false;
+  for (const s of mzStar.near) if (!mzStar.shown.has(s.id) && Math.abs(s.cx - rc) + Math.abs(s.cy - rr) <= MZ_STAR_R) { mzStar.shown.add(s.id); seen = true; }
+  if (seen) { riceSay('あっ、ほし？', 1400, 'happy'); grainSound(); }
+  dirty = true;
+  return true;
+}
+function softStar(x, y, r, a) {
+  ctx.save(); ctx.translate(x, y); ctx.globalAlpha *= a;
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) { const q = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.5 : r; i ? ctx.lineTo(Math.cos(q) * rr, Math.sin(q) * rr) : ctx.moveTo(Math.cos(q) * rr, Math.sin(q) * rr); }
+  ctx.closePath();
+  ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(2, r * 0.22); ctx.strokeStyle = 'rgba(150,110,40,.55)'; ctx.stroke();
+  ctx.fillStyle = '#ffd84a'; ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(-r * 0.18, -r * 0.22, r * 0.16, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+function drawMzYasashi(tx0, ty0, tx1, ty1, ox, oy, T, now) {
+  const S = MZ_K * T, c0 = Math.floor(tx0 / MZ_K) - 1, r0 = Math.floor(ty0 / MZ_K) - 1, c1 = Math.ceil(tx1 / MZ_K) + 1, r1 = Math.ceil(ty1 / MZ_K) + 1;
+  for (let cy = r0; cy <= r1; cy++) for (let cx = c0; cx <= c1; cx++) {
+    if (!mzFlowerAt(cx, cy)) continue;
+    const k = cx + ',' + cy, X = ox + (cx + 0.5) * S, Y = oy + (cy + 0.5) * S, shut = (mzFlower.shut.get(k) || 0) > now;
+    const b = mzFlower.bloom.get(k), pop = b !== undefined && now - b < 600 ? 1 + Math.sin((now - b) / 600 * Math.PI) * 0.35 : 1;
+    if (b !== undefined && now - b >= 600) mzFlower.bloom.delete(k);
+    const sway = calmMotion ? 0 : Math.sin(now / 520 + cx * 1.3 + cy) * 0.06, r = T * (shut ? 0.4 : 0.8) * pop * (1 + sway);
+    ctx.fillStyle = 'rgba(90,70,50,.18)'; ctx.beginPath(); ctx.ellipse(X, Y + T * 0.35, r * 1.1, r * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+    if (shut) {
+      ctx.fillStyle = '#f7a8c8'; ctx.beginPath(); ctx.arc(X, Y, r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#7cc46a'; ctx.beginPath(); ctx.arc(X, Y + r * 0.7, r * 0.55, 0, Math.PI); ctx.fill();
+      continue;
+    }
+    for (let i = 0; i < 5; i++) {
+      const q = i / 5 * Math.PI * 2 + (calmMotion ? 0 : now / 4000), px = X + Math.cos(q) * r * 0.62, py = Y + Math.sin(q) * r * 0.62;
+      ctx.fillStyle = i % 2 ? '#ffc4dc' : '#ffd6e7'; ctx.beginPath(); ctx.arc(px, py, r * 0.5, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.lineWidth = Math.max(1, T / 10); ctx.strokeStyle = 'rgba(200,110,150,.45)'; ctx.beginPath(); ctx.arc(X, Y, r * 1.08, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.arc(X, Y, r * 0.34, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.arc(X - r * 0.1, Y - r * 0.1, r * 0.11, 0, Math.PI * 2); ctx.fill();
+  }
+  for (const s of mzStar.near) {
+    const X = ox + (s.cx + 0.5) * S, Y = oy + (s.cy + 0.5) * S;
+    if (mzStar.shown.has(s.id)) {
+      const bob = calmMotion ? 0 : Math.sin(now / 300 + s.ph * 6) * T * 0.15;
+      const g = ctx.createRadialGradient(X, Y + bob, T * 0.1, X, Y + bob, T * 1.3); g.addColorStop(0, 'rgba(255,230,120,.75)'); g.addColorStop(1, 'rgba(255,230,120,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X, Y + bob, T * 1.3, 0, Math.PI * 2); ctx.fill();
+      softStar(X, Y + bob, T * 0.62, 1);
+    } else {
+      const t = ((now / 3200) + s.ph) % 1;
+      if (t < 0.12) softStar(X, Y, T * 0.34 * Math.sin(t / 0.12 * Math.PI), 0.55);
+    }
+  }
+  if (mzFlower.glow > now && rp.x !== null) {
+    const X = ox + rp.x * T, Y = oy + rp.y * T, left = mzFlower.glow - now, a = left < 1000 ? left / 1000 : 1, r = T * (1.5 + (calmMotion ? 0 : Math.sin(now / 160) * 0.15));
+    const g = ctx.createRadialGradient(X, Y, T * 0.2, X, Y, r); g.addColorStop(0, `rgba(255,226,122,${0.6 * a})`); g.addColorStop(1, 'rgba(255,226,122,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X, Y, r, 0, Math.PI * 2); ctx.fill();
+    if (!calmMotion && Math.random() < 0.25) mzKira.push({ x: rp.x + (Math.random() - 0.5), y: rp.y + (Math.random() - 0.5), vx: 0, vy: -0.8, t0: now, life: 0.7, c: Math.random() < 0.5 ? '#ffe27a' : '#ffffff', r: 0.14 });
+    dirty = true;
+  }
+  for (let i = mzKira.length - 1; i >= 0; i--) {
+    const p = mzKira[i], a = (now - p.t0) / 1000;
+    if (a > p.life) { mzKira.splice(i, 1); continue; }
+    const k = 1 - a / p.life, X = ox + (p.x + p.vx * a) * T, Y = oy + (p.y + p.vy * a - 1.2 * a) * T, r = Math.max(1.5, p.r * T * (0.6 + 0.4 * k));
+    ctx.globalAlpha = k; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(X, Y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(X, Y, r * 0.45, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  if (mzKira.length) dirty = true;
+}
+if (typeof window !== 'undefined') window.nsgYasashi = {
+  hop: () => mzHopNow(performance.now()), flowerAt: (cx, cy) => mzFlowerAt(cx, cy),
+  flowersNear: (r = 12) => { if (rp.x === null) return []; const a = Math.floor(rp.x / MZ_K), b = Math.floor(rp.y / MZ_K), out = []; for (let y = b - r; y <= b + r; y++) for (let x = a - r; x <= a + r; x++) if (mzFlowerAt(x, y)) out.push([x, y]); return out; },
+  stars: () => ({ near: mzStar.near.map(s => ({ ...s, shown: mzStar.shown.has(s.id) })), got: [...mzStarGot()], found: mzStar.found, key: mzStarKey() }),
+  state: () => ({ hops: mzHop.n, hits: mzFlower.hits, chain: mzFlower.chain, glow: mzFlower.glow > performance.now(), glows: mzFlower.glows, kira: mzKira.length })
+};
 function drawMzCrows(ox, oy, T, now) {
   const S = MZ_K * T, sz = Math.round(T * 1.8);
   if (mzScare.on) {
@@ -11670,6 +11866,7 @@ function rollStep(dt) {
       mzSoft.on = false; mzSoft.vin = 0;
     }
     rp.x = nx; rp.y = ny;
+    mzFlowerStep(performance.now());
   } else {
   const nx = rp.x + rp.vx * dt, ex = nx + Math.sign(rp.vx) * RX;
   const xa = rb(ex, rp.y - RSY), xb = rb(ex, rp.y + RSY);
@@ -12012,6 +12209,7 @@ function padStep(dir) {
 
 document.addEventListener('keydown', e => {
   const k = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }[e.key];
+  if (e.key === ' ' && !e.repeat && ricePlayReady() && mazeOn() && !(e.target && e.target.closest && e.target.closest('input,textarea,button,a,select'))) { e.preventDefault(); ricePlayHop(); return; }
   if (k && active && G.demo && !meiroPause && !e.target.closest('input,textarea') && !document.body.classList.contains('jump-open')) { e.preventDefault(); if (rollOn && !driving) { if (worldMode) setWorld(false); rk[k] = 1; } else padStep(k); }
 });
 

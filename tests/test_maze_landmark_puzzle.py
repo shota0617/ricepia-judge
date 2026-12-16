@@ -14,7 +14,8 @@ def test_all_landmarks_have_a_local_image_and_credit():
         html = (ROOT / f"{city}-go.html").read_text()
         assert html.index("nishio-go/adventure.js") < html.index("nishio-go/path-puzzle.js")
         assert "nishio-go/landmark-puzzle.js" not in html
-        assert "landmark-puzzle.css" in html
+        assert "landmark-puzzle.css" not in html
+        assert "名所パズル" not in html
     for city in cities:
         folder = ROOT / f"{city}-go"
         photos = {v["file"]: v for v in json.loads((folder / "photodots.json").read_text())}

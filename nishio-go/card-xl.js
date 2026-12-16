@@ -10,14 +10,14 @@
   const themeName = { castle: '城', matcha: '抹茶', sea: '海', jinja: '寺社', station: '駅', shop: '店', food: '食', machi: 'まち' };
 
   const css = `
-#gcXl{position:fixed;inset:0;z-index:1600;display:none;align-items:center;justify-content:center;background:rgba(36,48,28,.45);padding:28px 36px;box-sizing:border-box}
+#gcXl{position:fixed;inset:0;z-index:3600;display:none;align-items:center;justify-content:center;background:rgba(36,48,28,.45);padding:8px;box-sizing:border-box}
 #gcXl.on{display:flex}
-#gcXl .xl-sheet{position:relative;width:min(420px,100%);max-height:100%;display:flex;flex-direction:column;background:#f7f1df;color:#243024;border-radius:22px;box-shadow:0 10px 28px rgba(36,48,28,.28);overflow:auto}
+#gcXl .xl-sheet{position:relative;width:min(560px,100%);max-height:100%;display:flex;flex-direction:column;background:#f7f1df;color:#243024;border-radius:22px;box-shadow:0 10px 28px rgba(36,48,28,.28);overflow:auto}
 #gcXl .xl-sheet::before{content:"";position:absolute;inset:8px;border-radius:16px;pointer-events:none;background:
   radial-gradient(circle at 12% 8%, rgba(196,161,90,.35) 0 7px, transparent 8px),
   radial-gradient(circle at 88% 12%, rgba(63,122,58,.28) 0 9px, transparent 10px);
   z-index:0}
-#gcXl .xl-art{position:relative;z-index:1;flex:none;height:70%;min-height:180px;background:
+#gcXl .xl-art{position:relative;z-index:1;flex:1 1 auto;height:auto;min-height:46vh;background:
   repeating-linear-gradient(180deg,#e7f0dc 0 10px,#d5e6c8 10px 14px);
   display:flex;align-items:center;justify-content:center;overflow:hidden}
 #gcXl .xl-art img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
@@ -46,7 +46,7 @@
 #gcSpot .gc-code,#gcGet .gc-code,#gcSpot .gc-num,#gcGet .gc-num{color:#6a5428}
 #gcSpot .gc-photo,#gcGet .gc-photo{border-color:#c4a15a}
 #gcGet .gg-rib{background:#e7f0dc;color:#2f5e32;border-color:#c4a15a}
-@media (max-width:360px){#gcXl{padding:18px 22px}#gcXl .xl-x{top:4px;right:4px}}
+@media (max-width:360px){#gcXl{padding:6px}#gcXl .xl-x{top:4px;right:4px}}
 @media (prefers-reduced-motion:reduce){#gcXl .xl-art img{image-rendering:auto}}
 `;
   function style() {
@@ -68,6 +68,11 @@
   function artSrc(c) {
     const a = c && (c.artSrc || (c.art && c.art.src));
     if (a) return a;
+    if (c && c.file && /\.(png|webp|gif|jpe?g)$/i.test(c.file)) {
+      const id = (window.NSG_EDITION && window.NSG_EDITION.id) || '';
+      const dir = (id && id !== 'nishio' && id !== 'shop' && id !== 'city') ? id + '-go/' : 'nishio-go/';
+      return dir + 'photodots/' + encodeURIComponent(c.file);
+    }
     const theme = (c && c.theme) || 'machi';
     return 'nishio-go/art/card-emblem/' + (themeName[theme] ? theme : 'machi') + '.svg';
   }

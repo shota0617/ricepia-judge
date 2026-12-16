@@ -207,7 +207,7 @@ def test_other_data_is_untouched():
         assert needle in src and needle in was, needle
     assert "linear-gradient(160deg,#17408a" not in src
     assert "background:#f7f1df;color:#243024" in src
-    assert "ctx.fillStyle = '#f7f1df'" in src
+    assert "#gcSpot .gc-card,.gc-mm .gc-card,#gcGet .gc-card{background:linear-gradient(180deg,#f7f1df" in src   # 地図の 印（リッチカード）も 生成りの 色
 
 
 # ---- 見こみ の 7枚の 案（店主が 決める ための 数）：入れても 何も 動かない・重ならない・着ける・駅の 数を 変えない ----

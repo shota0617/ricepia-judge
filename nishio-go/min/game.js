@@ -615,7 +615,7 @@ function npcPages(n) {
   if (KO) {
     pages[0] = KO.daypart(now).greet + pages[0];
     const h = KO.seasonSpots(now).find(x => x.spot === n.spot);
-    if (h) pages.push(`いまは${h.text}だよ。ちょうどええ時に来たねえ。`);
+    if (h) pages.push(`いまは${h.name}のころだよ。ちょうどええ時に来たねえ。`);
     if (KO.doyoUshi(now) && MEIBUTSU.some(m => m.id === 'unagi' && m.spots.includes(n.spot))) pages.push('きょうは土用の丑の日。うなぎを食べる人が多い日だもんで、一色のうなぎも大いそがしだよ。');
   }
   const wx = weatherNow();
@@ -2050,7 +2050,7 @@ function decideGuide0(from, wide, tooNearOk) {
     if (!hs.length) return null;
     const { h, s } = hs[0];
     return { kind: 'spot', id: s.id, name: s.name, lat: s.lat, lng: s.lng, season: true, by: from ? undefined : `季節（${se.icon}${se.name}・${sk.name}のころ）`,
-      why: say(`いまは${h.text}だもんで、${s.name}へ行ってみりん。`, `${h.icon} いまは${h.text}。${s.name}へ行ってみよう。`) };
+      why: say(`いまは${h.name}のころだもんで、${s.name}へ行ってみりん。`, `${h.icon} いまは${h.name}のころ。${s.name}へ行ってみよう。`) };
   })();
   if (seasonC && (S.guides || 0) % 2 === 0) cands.push(seasonC);
 
@@ -2715,7 +2715,7 @@ function renderKoyomi() {
   el.innerHTML = (simple()
     ? `<b>${now.getMonth() + 1}/${now.getDate()} ${PI(SEASON_PI[se.id] || '', se.name)}${wx && WX_PI[wx.kind] ? PI(WX_PI[wx.kind], wx.name) : ''}</b>`
     : `<b>${now.getMonth() + 1}/${now.getDate()}（${WEEKDAY(now)}）${se.icon}${wx ? wx.icon : ''}${where ? `　📍${esc(where)}` : ''}</b>`)
-    + (simple() ? koyomiPic(now, sk, p, hs, wx, se, pc, SEASON_PI) : `<span class="more">${esc(KO.line(now))}${wxShort}${pc.city ? `<br>📍 ${esc(pc.city)}${pc.town ? ' ' + esc(pc.town) : ''}` : ''}<br>${esc(sk.name)}：${esc(sk.desc)}<br>${p.icon} ${esc(p.desc)}`
+    + (simple() ? koyomiPic(now, sk, p, hs, wx, se, pc, SEASON_PI) : `<span class="more">${esc(KO.line(now))}${wxShort}${pc.city ? `<br>📍 ${esc(pc.city)}${pc.town ? ' ' + esc(pc.town) : ''}` : ''}`
     + (hs.length ? `<br>見ごろ：${hs.map(h => `${h.icon}${esc(h.name)}`).filter((v, i, a) => a.indexOf(v) === i).join('・')}` : '')
     + (KO.doyoUshi(now) ? '<br>🐟 きょうは土用の丑の日' : '') + wxLong + '</span>');
   el.hidden = false;

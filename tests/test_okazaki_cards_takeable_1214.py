@@ -179,17 +179,35 @@ for (let d = T.DAY0; d < T.DAY0 + 60; d++) { const a = M.layout(d), b = L.layout
 
 
 def test_other_data_is_untouched():
-    """西尾の データ・安城と 碧南の データ・カードの 部品（区分・番号・1回に 取る 枚数を 決める）は 1字も 変えて いない（この ブランチが 分かれた 時の main と 同じ）。"""
+    """配置の 表と 写真は 1字も 変えて いない。カードの 部品は 顔の 色だけ 変わり、保存の 名前と 着いた 判定は main と 同じ。"""
     base = subprocess.run(["git", "merge-base", "HEAD", "origin/main"], cwd=ROOT, capture_output=True, text=True)
     if base.returncode or not base.stdout.strip():
         pytest.skip("origin/main が 無い")
+    sha = base.stdout.strip()
     paths = ["nishio-go/photodots.json", "nishio-go/photodot-places.json", "nishio-go/photodot-pins.json", "nishio-go/spots.json", "nishio-go/osm-spots.json", "nishio-go/landmarks.json",
-             "nishio-go/photodots.js", "nishio-go/gotouchi-cards.js", "nishio-go/edition-photodots.js", "nishio-go/photodots", "nishio-go/photodots-s",
-             "anjo-go", "hekinan-go", "okazaki-go/photodots.json", "okazaki-go/photodot-places.json", "okazaki-go/spots.json", "okazaki-go/photodots"]
-    diff = subprocess.run(["git", "diff", "--stat", base.stdout.strip(), "--", *paths], cwd=ROOT, capture_output=True, text=True)
+             "nishio-go/photodots.js", "nishio-go/edition-photodots.js", "nishio-go/photodots", "nishio-go/photodots-s",
+             "anjo-go", "hekinan-go", "okazaki-go/photodots.json", "okazaki-go/photodot-places.json", "okazaki-go/spots.json", "okazaki-go/photodots",
+             ":(exclude)anjo-go/cards.json", ":(exclude)anjo-go/cards.html", ":(exclude)hekinan-go/cards.json", ":(exclude)hekinan-go/cards.html"]
+    diff = subprocess.run(["git", "diff", "--stat", sha, "--", *paths], cwd=ROOT, capture_output=True, text=True)
     assert diff.returncode == 0 and diff.stdout.strip() == "", diff.stdout[-2000:]
     new = subprocess.run(["git", "status", "--porcelain", "--", *paths], cwd=ROOT, capture_output=True, text=True)
     assert new.stdout.strip() == "", new.stdout[-2000:]
+    src = (ROOT / "nishio-go" / "gotouchi-cards.js").read_text(encoding="utf-8")
+    old = subprocess.run(["git", "show", sha + ":nishio-go/gotouchi-cards.js"], cwd=ROOT, capture_output=True)
+    assert old.returncode == 0
+    was = old.stdout.decode("utf-8")
+    for needle in (
+        "key: 'nsg_gotouchi'",
+        "key: id + '-go:nsg_gotouchi'",
+        "const COLLECT_R2 = 1.7 * 1.7",
+        "if (d2 <= COLLECT_R2 || c.file === take) hits.push([d2, c]);",
+        "window.nsgCardGot = file => gotSet.has(file);",
+        "function buildCards(list, pins, spotsJ)",
+    ):
+        assert needle in src and needle in was, needle
+    assert "linear-gradient(160deg,#17408a" not in src
+    assert "background:#f7f1df;color:#243024" in src
+    assert "ctx.fillStyle = '#f7f1df'" in src
 
 
 # ---- 見こみ の 7枚の 案（店主が 決める ための 数）：入れても 何も 動かない・重ならない・着ける・駅の 数を 変えない ----

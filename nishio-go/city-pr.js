@@ -1,5 +1,10 @@
 // 7市町の 観光PR（pr.json）。読めない・こわれている・id が ちがう ときは 何も しない（遊びは 今まで どおり）。
 // 窓・音・トーストは 出さない。pr.json の 値は textContent だけ（innerHTML に 入れない）。
+// 下の 案内（#sheet）は しまって 始める（運営者：黒い パネルが 地図の 半分を ふさいで いた）。
+// しまっている ときは 次の 行き先（名前・距離・矢印）と ひらく つまみ だけ。
+// 旬の 吹き出し・ほかの 行き先・たんけん・コースは、つまみを 押した とき だけ。
+// もう 一度 つまみを 押すか、地図を タップすると しまう（地図の タップは 止めない。名所・道の 処理が 先に 走る）。
+// 保存（localStorage）は 読まない・書かない。特大カード（card-xl.js）も さわらない。
 (() => {
   'use strict';
   const CITIES = ['okazaki', 'anjo', 'hekinan', 'gamagori', 'takahama', 'kota'];
@@ -77,9 +82,100 @@
   const api = { editionId, jstDay, pickSpecialty, safeUrl, visitedIds, ACCENT, COURSE };
   try { window.nsgCityPr = api; } catch (e) { /* テスト以外では ここに 来ない */ }
 
+  // 方角の 矢印（北が ↑）。西尾の 行き先の 行は もともと 矢印が あるので、まちの 版（行き先の 表）だけ 足す
+  const DIR_MARK = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'];
+  function dirMark(me, g) {
+    const y = Math.sin((g.lng - me.lng) * Math.PI / 180) * Math.cos(g.lat * Math.PI / 180);
+    const x = Math.cos(me.lat * Math.PI / 180) * Math.sin(g.lat * Math.PI / 180)
+      - Math.sin(me.lat * Math.PI / 180) * Math.cos(g.lat * Math.PI / 180) * Math.cos((g.lng - me.lng) * Math.PI / 180);
+    return DIR_MARK[Math.round(((Math.atan2(y, x) * 180 / Math.PI + 360) % 360) / 45) % 8];
+  }
+  function tankenOnly(text) {
+    const t = String(text || '').replace(/\s+/g, '');
+    if (!t) return true;
+    return /^(?:100歩たんけん|👣)?たんけん\d+\/100$/.test(t);
+  }
+  function foldSheet() {
+    if (!document || typeof document.getElementById !== 'function') return null;
+    const sheet = document.getElementById('sheet');
+    if (!sheet || typeof sheet.insertBefore !== 'function' || !sheet.classList || document.getElementById('sheetFold')) return null;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'sheetFold';
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-controls', 'sheet');
+    btn.setAttribute('aria-label', '案内を ひらく');
+    const bar = document.createElement('i');
+    bar.setAttribute('aria-hidden', 'true');
+    btn.appendChild(bar);
+    sheet.insertBefore(btn, sheet.firstChild);
+    const guide = document.getElementById('guide');
+    const dest = document.getElementById('destination');
+    let dir = null;
+    if (dest && !guide) {
+      dir = document.createElement('span');
+      dir.id = 'sheetDir';
+      dir.className = 'sheet-dir';
+      dir.setAttribute('aria-hidden', 'true');
+      let lab = null;
+      try { lab = document.querySelector('label[for="destination"]'); } catch (e) { lab = null; }
+      if (lab && lab.insertBefore) lab.insertBefore(dir, lab.firstChild);
+      else if (dest.parentNode && dest.parentNode.insertBefore) dest.parentNode.insertBefore(dir, dest);
+    }
+    function setOpen(on) {
+      const open = !!on;
+      sheet.classList.toggle('sheet-open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.setAttribute('aria-label', open ? '案内を とじる' : '案内を ひらく');
+    }
+    btn.addEventListener('click', () => { setOpen(!sheet.classList.contains('sheet-open')); });
+    if (guide && guide.addEventListener) guide.addEventListener('click', ev => {
+      const t = ev && ev.target;
+      if (t && t.closest && t.closest('[data-alt]')) return;
+      if (!sheet.classList.contains('sheet-open')) setOpen(true);
+    });
+    // 地図の タップで しまう。capture では 聞かない・止めない（傾きの 許可・名所・道すじの click が 先に 終わる）
+    if (document.addEventListener) document.addEventListener('click', ev => {
+      if (!sheet.classList.contains('sheet-open')) return;
+      const t = ev && ev.target;
+      if (!t || typeof t.closest !== 'function') return;
+      if (t.closest('#sheet, nav.tabs, header.bar, .panel, [role="dialog"], #pxInfo, #gcXl, #howto, #toast, #pxTilt, .px-zoom, .fab, .fab-col, #locateBtn, #koyomi')) return;
+      if (!t.closest('#pxCanvas, #map, .leaflet-container')) return;
+      setOpen(false);
+    });
+    function tick() {
+      const st = document.getElementById('status');
+      if (st && st.classList) st.classList.toggle('sheet-keep', !!(st.textContent && !tankenOnly(st.textContent)));
+      const d = document.getElementById('destination');
+      const retry = document.getElementById('spotsRetry');
+      const busy = !!(d && d.disabled) || !!(retry && !retry.hidden);
+      sheet.classList.toggle('sheet-busy', busy);
+      if (!dir) return;
+      let pair = null;
+      try {
+        const G = window.nishioGo;
+        const me = G && G.me;
+        const g = G && (G.guide || (G.state && G.state.guide));
+        if (me && g && [me.lat, me.lng, g.lat, g.lng].every(n => typeof n === 'number' && isFinite(n))) pair = { me, g };
+      } catch (e) { pair = null; }
+      const mark = pair ? dirMark(pair.me, pair.g) : '';
+      if (dir.textContent !== mark) dir.textContent = mark;
+    }
+    tick();
+    const st = document.getElementById('status');
+    if (st && typeof MutationObserver === 'function') {
+      try { new MutationObserver(tick).observe(st, { childList: true, characterData: true, subtree: true }); } catch (e) { /* 間隔の 見直しで 足りる */ }
+    }
+    if (typeof setInterval === 'function') setInterval(tick, 500);
+    const foldApi = { setOpen, isOpen: () => sheet.classList.contains('sheet-open'), tick, dirMark, tankenOnly };
+    try { window.nsgSheetFold = foldApi; } catch (e) { /* テスト以外では ここに 来ない */ }
+    return foldApi;
+  }
+
   function start() {
     const id = editionId();
     if (!id || !document || !document.body) return;
+    try { foldSheet(); } catch (e) { /* しまれなくても 遊びは つづく */ }
     const colors = ACCENT[id] || ACCENT.nishio;
     try {
       const st = document.createElement('style');
@@ -139,7 +235,11 @@
       p.setAttribute('role', 'button');
       p.tabIndex = 0;
       if (talk && talk.parentNode) talk.parentNode.insertBefore(p, talk.nextSibling);
-      else if (sheet) sheet.insertBefore(p, sheet.firstChild);
+      else if (sheet) {
+        const fold = document.getElementById('sheetFold');
+        if (fold && fold.parentNode === sheet) sheet.insertBefore(p, fold.nextSibling);
+        else sheet.insertBefore(p, sheet.firstChild);
+      }
       else return;
       const go = () => {
         try { if (p.dataset.spot) choose(p.dataset.spot); } catch (e) { /* 行き先が 無くても 文は 残る */ }

@@ -1269,3 +1269,38 @@ body:has(#gcDex.trip-open:not([hidden])) .toast.show {
   #gcDex .puz-board { width:clamp(144px,calc(100dvh - 156px),44%) }
   #gcDex .puz-tools { flex-wrap:wrap }
 }
+
+
+#sheetFold{position:relative;grid-column:1 / -1;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:28px;min-height:28px;margin:0;padding:0;border:0;border-radius:8px;background:transparent;color:#f6f4ec;font:inherit;font-size:12px;font-weight:700;cursor:pointer;flex:none;touch-action:manipulation}
+#sheetFold i{display:block;width:40px;height:4px;border-radius:2px;background:#e3a42b;box-shadow:0 0 0 2px #f6f4ec,0 0 0 3px #2f5d3a}
+#sheetFold::after{content:"ひらく"}
+#sheet.sheet-open #sheetFold::after{content:"とじる"}
+#sheet:not(.sheet-open){max-height:20vh;max-height:20dvh;overflow:hidden;gap:2px}
+#sheet:not(.sheet-open):has(#spinBtn:not([hidden])),
+#sheet:not(.sheet-open):has(#status.sheet-keep){max-height:min(32vh,220px)}
+#sheet.sheet-open{max-height:min(62vh,calc(100vh - 96px));max-height:min(62dvh,calc(100dvh - 96px));overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+#sheet:not(.sheet-open) #prNow,
+#sheet:not(.sheet-open) #prCourses,
+#sheet:not(.sheet-open) #prLinks,
+#sheet:not(.sheet-open) #komeTalk,
+#sheet:not(.sheet-open) #status:not(.sheet-keep),
+#sheet:not(.sheet-open) .guide .alts,
+#sheet:not(.sheet-open) .guide .glamps,
+#sheet:not(.sheet-open) #walkThemes,
+#sheet:not(.sheet-open) #courseNext,
+#sheet:not(.sheet-open) .walk-route,
+#sheet:not(.sheet-open):not(.sheet-busy) #walkStatus{display:none}
+#sheet.sheet-open .guide .alts{display:flex}
+#sheet .guide .alts,#sheet #prNow,#sheet #prCourses{max-width:100%;min-width:0}
+#sheet .guide .alts .btn{max-width:100%;box-sizing:border-box}
+.sheet-dir{display:inline-block;min-width:1.2em;margin-right:2px;font-weight:700;color:#e3a42b}
+.sheet-dir:empty{display:none}
+body.px #sheet:not(.sheet-open){padding:0 8px 1px;gap:0}
+body.px #sheet:not(.sheet-open) .guide{padding-top:0;padding-bottom:0}
+body.px #sheet:not(.sheet-open):has(#guide) #sheetFold{height:20px;min-height:20px}
+@media (orientation:landscape) and (max-height:500px){
+  #sheet:not(.sheet-open) #sheetFold{height:16px;min-height:16px}
+  #sheet:not(.sheet-open) #sheetFold::after{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  #sheet:not(.sheet-open) #destination,#sheet:not(.sheet-open) #readGoal{min-height:32px;height:32px}
+}
+

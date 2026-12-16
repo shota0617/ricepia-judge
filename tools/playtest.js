@@ -620,9 +620,9 @@ async function startSteadyChecks(browser, R) {
   } finally { R.errors.push(...v.errors); await v.ctx.close(); }
 }
 // サイクル202（おそい 回線・おそい スマホ）：pixel.js を 1.5秒 おくらせて「読みこみ中」を 作り、その 間に 画面を タップする。
-// 読み込み順だけでなく、地図・書体・ゲーム・パズルの4枚がそろっているかを見る。
+// 読み込み順だけでなく、地図・書体・ゲームの3枚がそろっているかを見る（名所パズルは 店主 2026-12-16 に 外した）。
 function bootStyles(sheets) {
-  const expected = ['leaflet.css', '/css2', 'nishio-go/min/style.css', 'nishio-go/landmark-puzzle.css'];
+  const expected = ['leaflet.css', '/css2', 'nishio-go/min/style.css'];
   return sheets.length === expected.length && expected.every(file => sheets.some(url => new globalThis.URL(url).pathname.endsWith(file)));
 }
 

@@ -1,6 +1,6 @@
 """地図の上の リッチカードを 大きく（店主 2026-12-15「リッチカードが小さすぎるので、そこを拡大するのを最優先して」。場面は「地図の上のカード」）。
 
-ふつうの 印は 1.5マス の まま。リッチカードは 3マス（ふつうの 2倍）。道を おおわない よう 画面の 16%・104px まで。
+2026-12-16（店主「ご当地カードを拡大。見やすく」）：ふつうの 印は 1.6倍（2.4マス・46px 以上）・白い ふち。リッチカードは 4.8マス・74px 以上、画面の 22%・150px まで。
 描く 大きさ・お米が さわる 四角・タップの 四角 は 同じ はば を 使う。
 """
 import json
@@ -24,22 +24,31 @@ console.log(JSON.stringify(%s));
     return json.loads(out.stdout.strip().splitlines()[-1])
 
 
-def test_rich_marks_are_twice_the_normal_size_on_a_phone():
-    # スマホ（375×700 の 地図・1マス 16px）：ふつう 1.5マス＝24px、リッチ 3マス＝48px（上限 60px の 内）
-    r = _run("""[G.markTiles(false, false, false, 16, 375, 700), G.markTiles(true, false, false, 16, 375, 700),
-      G.markTiles(false, true, false, 16, 375, 700), G.markTiles(false, true, true, 16, 375, 700), G.MARK_RICH]""")
-    assert r[0] == 1.5 and r[2] == 1.9 and r[3] == 2.6      # ふつう・きょうの 3枚・向かって いる カード は 前の まま
-    assert r[1] == 3 and r[4] == 3
+def test_marks_are_bigger_and_easy_to_see_on_a_phone():
+    # 店主 2026-12-16「ご当地カードを拡大。見やすく」：ふつうの 印も 1.6倍、スマホで 地図が 引いて いても 指で 押せる 大きさ
+    px = _run("""[16, 8].map(T => [G.markTiles(false, false, false, T, 375, 600), G.markTiles(false, true, false, T, 375, 600),
+      G.markTiles(false, true, true, T, 375, 600), G.markTiles(true, false, false, T, 375, 600)].map(v => v * T))""")
+    for row in px:
+        norm, star, goal, rich = row
+        assert norm >= 46 and star >= 54 and goal >= 64    # 前は 24px・30px・42px（1マス 16px）
+        assert norm < star < goal and rich > norm           # 大きさの 順は 前の まま、リッチは ふつう より 大きい
+        assert rich >= 74
+    assert px[0][0] == 46                                   # 1マス 16px：ふつう 2.4マス＝38.4px は 46px に 足りないので 46px
 
 
 def test_rich_marks_stay_within_the_screen_limit_but_never_shrink():
-    # PC（1024×768・1マス 40px）：3マス＝120px は 104px を こえるので 104px（2.6マス）に おさえる
+    # PC（1024×768・1マス 40px）：4.8マス＝192px は 150px を こえるので 150px に おさえる
     r = _run("""[G.markTiles(true, false, false, 40, 1024, 768), G.markTiles(true, false, false, 80, 300, 300),
-      G.markTiles(true, true, true, 16, 375, 700), G.markTiles(true, false, false, NaN, 375, 700)]""")
-    assert abs(r[0] - 2.6) < 1e-9
-    assert r[1] == 1.5               # 上限が ふつうの 大きさ より 小さく なっても、ふつう より 小さく しない
-    assert abs(r[2] - 3.6) < 1e-9    # 向かって いる リッチカード は 1.2倍（上限 60px＝3.75マス の 内）
-    assert r[3] == 3                 # 数で ない 値 で こわれない
+      G.markTiles(true, true, true, 16, 375, 700), G.markTiles(true, false, false, NaN, 375, 700), G.markTiles(false, false, false, 40, 1024, 768)]""")
+    assert abs(r[0] * 40 - 150) < 1e-9
+    assert abs(r[1] - 1.5 * 1.6) < 1e-9   # 上限が ふつうの 大きさ より 小さく なっても、ふつう より 小さく しない
+    assert abs(r[2] * 16 - 82.5) < 1e-9   # 向かって いる リッチカード：1.2倍 の 92px は 画面の 22%（82.5px）で おさえる
+    assert r[3] == 4.8                    # 数で ない 値 で こわれない
+    assert abs(r[4] - 2.4) < 1e-9         # PC の ふつうの 印は 2.4マス（96px）
+
+
+def test_plain_marks_get_a_white_rim_on_the_map():
+    assert "ctx.fillStyle = star ? '#c4a15a' : '#ffffff';" in JS
 
 
 def test_draw_touch_and_tap_use_the_same_rich_width():

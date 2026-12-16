@@ -47,7 +47,7 @@ for (const id of ["nishio","anjo","hekinan","okazaki","gamagori","takahama","kot
   const html = fs.readFileSync(id+"-go.html","utf8");
   assert.equal(html.match(/<script defer src="nishio-go\/path-puzzle\.js">/g)?.length, 1, id);
   assert.ok(!html.includes("nishio-go/card-puzzle.js"), id);
-  assert.ok(html.includes("nishio-go/landmark-puzzle.css"), id);
+  assert.ok(!html.includes("landmark-puzzle"), id);   // 店主 2026-12-16「名所パズル消去」
 }
 """], cwd=ROOT, check=True)
 

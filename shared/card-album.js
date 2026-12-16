@@ -83,7 +83,6 @@
         ${themes}
       </div>
       <div class="ca-links">
-        <a href="../${city}-go.html#puzzle">名所パズル</a>
         <button type="button" data-act="puzzle">絵ならべ</button>
         <button type="button" data-act="quiz">絵あてクイズ</button>
         <button type="button" data-act="mech">さんぽの あそび</button>

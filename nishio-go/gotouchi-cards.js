@@ -826,16 +826,21 @@
   const markBox = (ax, ay, wt) => [ax - 0.5 - wt / 2 - TOUCH_RICE, ay - 0.5 - wt * 1.32 - TOUCH_RICE, ax - 0.5 + wt / 2 + TOUCH_RICE, ay - 0.5 + TOUCH_RICE];
   // 地図の 印の はば（マス）。店主 2026-12-15「リッチカードが小さすぎるので、そこを拡大するのを最優先して」（地図の上のカード）：
   // リッチカードは ふつうの 2倍（3マス）。ただし 道を おおわない よう、画面の はば・高さの 16%・104px まで（それより 小さく は しない）
-  const MARK_RICH = 3, MARK_RICH_SCREEN = 0.16, MARK_RICH_PX = 104;
+  // 店主 2026-12-16「ご当地カードを拡大。見やすく」：ふつうの 印も 1.6倍、スマホでも 指で 押せる 46px（きょうの 3枚 54px・向かって いる カード 64px）より 小さく しない。
+  // リッチカードは 4.8マス・画面の 22%・150px まで
+  const MARK_RICH = 4.8, MARK_RICH_SCREEN = 0.22, MARK_RICH_PX = 150;
+  const MARK_GROW = 1.6, MARK_MIN_PX = [46, 54, 64], MARK_RICH_MIN_PX = 74;
   // 迷路でも リッチカードを 大きな カード（絵・名前・番号）で 見せる きょり（マス。1マス＝8m）
   const RICH_SPOT_NEAR = 14;
   // その 大きな カードの はば（画面の px）：文字が 読める いちばん 小さい はば・大きすぎ ない 上限（カードの もとの はば は 132px）
   const RICH_SPOT_MIN = 110, RICH_SPOT_MAX = 220;
   function markTiles(rich, star, goal, T, w, h) {
-    const base = goal ? 2.6 : star ? 1.9 : 1.5;
+    const ok = typeof T === 'number' && isFinite(T) && T > 0;
+    const base = Math.max((goal ? 2.6 : star ? 1.9 : 1.5) * MARK_GROW, ok ? MARK_MIN_PX[goal ? 2 : star ? 1 : 0] / T : 0);
     if (!rich) return base;
     const cap = [T, w, h].every(v => typeof v === 'number' && isFinite(v) && v > 0) ? Math.min(w * MARK_RICH_SCREEN, h * MARK_RICH_SCREEN, MARK_RICH_PX) / T : MARK_RICH;
-    return Math.max(base, Math.min(goal ? MARK_RICH * 1.2 : MARK_RICH, cap));
+    const want = Math.max(MARK_RICH, ok ? MARK_RICH_MIN_PX / T : 0) * (goal ? 1.2 : 1);   // スマホで 地図が 引いて いても リッチカードは 74px 以上（ふつうの 印 より 大きく）
+    return Math.max(base, Math.min(want, cap));
   }
   // 大きな カードが ボタン（傾きの ボタン など）に 重なるか。四角は [左, 上, 右, 下]。数で ない・つぶれた 四角は 重ならない あつかい
   const SPOT_GAP = 6;
@@ -1856,7 +1861,7 @@
           if (dim) ctx.globalAlpha = 0.4;
           ctx.fillStyle = 'rgba(0,0,0,0.25)';
           ctx.fillRect(x0 + w * 0.05, y0 + h * 0.05, w, h);
-          if (star) { const b = Math.max(2, w * 0.1); ctx.fillStyle = '#c4a15a'; ctx.fillRect(x0 - b, y0 - b, w + b * 2, h + b * 2); }
+          { const b = Math.max(2, w * (star ? 0.1 : 0.06)); ctx.fillStyle = star ? '#c4a15a' : '#ffffff'; ctx.fillRect(x0 - b, y0 - b, w + b * 2, h + b * 2); }   // 地図の 上で 見やすい よう ふつうの 印にも 白い ふち（店主 2026-12-16「見やすく」）
           ctx.fillStyle = '#f7f1df';
           ctx.fillRect(x0, y0, w, h);
           ctx.fillStyle = '#e7f0dc';

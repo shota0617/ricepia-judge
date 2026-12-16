@@ -402,7 +402,8 @@ class TapThatEarnsACardStillWalks(unittest.TestCase):
           moveTo(45, 25); run(4000);
           const ce = document.createElement; document.createElement = t => { const e = ce(t); e.rw = 2000; e.rh = 2000; return e; };   // 札は 画面 いっぱい（指の 下に 出る）
           const p0 = made.find(e => e.id === 'gcGet'); if (p0) { p0.rw = 2000; p0.rh = 2000; }
-          const b = G().tapBoxes().find(m => /^eki/.test(m.file)).box; let stopped = 0; const ev = ''' + EV % ('(b[0] + b[2]) / 2', '(b[1] + b[3]) / 2') + ''';
+          /* 小さな 印を 押す（2026-12-16 から 大きな カード（gcSpot の 四角）が 列の 先頭） */
+          const b = G().tapBoxes().find(m => /^eki/.test(m.file) && !(m.box[0] === 0 && m.box[1] === 0)).box; let stopped = 0; const ev = ''' + EV % ('(b[0] + b[2]) / 2', '(b[1] + b[3]) / 2') + ''';
           for (const h of handlers.pointerdown || []) h(ev);
           run(100); const eki = ekiGot(), popOn = !!G().pop();
           for (const h of handlers.click || []) h(ev);

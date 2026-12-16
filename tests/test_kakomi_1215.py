@@ -30,21 +30,13 @@ console.log(JSON.stringify(%s));
 
 
 def test_all_seven_games_load_it_once():
-    for c in CITIES[1:]:   # 西尾は あとから 読む 並び（下の テスト）
+    # main（#1676）から、7つの 版 ぜんぶ shared/card-boot.js が 1回だけ 読む。ページの script・西尾の files には 書かない（2回 読むと 雪が 2重に なる）
+    boot = (ROOT / 'shared' / 'card-boot.js').read_text(encoding='utf-8')
+    assert boot.count("'nishio-go/kakomi.js'") == 1
+    for c in CITIES:
         html = (ROOT / f'{c}-go.html').read_text(encoding='utf-8')
-        assert html.count(TAG) == 1, c
-    assert TAG not in (ROOT / 'nishio-go.html').read_text(encoding='utf-8')
-    for c in CITIES[1:]:   # まちの 版：カードの 部品の すぐ あと
-        html = (ROOT / f'{c}-go.html').read_text(encoding='utf-8')
-        assert html.index('<script defer src="nishio-go/gotouchi-cards.js"></script>') < html.index(TAG), c
-
-
-def test_nishio_reads_it_after_the_card_module():
-    html = (ROOT / 'nishio-go.html').read_text(encoding='utf-8')
-    m = re.search(r"var files = \[([^\]]*)\];", html)
-    names = re.findall(r'"([\w-]+)"', m.group(1))
-    assert names[-1] == 'gotouchi-cards' and 'kakomi' not in names   # もとの 並びは そのまま（test_nishio_card_fast）
-    assert html.index('files = first.concat(') < html.index('files.push("kakomi");')   # カードの 部品の あとに 読む
+        assert TAG not in html, c
+        assert 'files.push("kakomi")' not in html, c
 
 
 def test_shop_rice_scene_is_gone():

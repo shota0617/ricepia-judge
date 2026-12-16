@@ -80,7 +80,7 @@ console.log(JSON.stringify(paths));
         result = subprocess.run(["node", "-e", run], input=loader, text=True, capture_output=True,
                                 check=True, timeout=5)
         first = ["photodots", "gotouchi-cards"]
-        order = first + [s for s in LAZY_MOVED + LAZY_OLD if s not in first] + ["kakomi"]   # 地図の かこみ線（2026-12-15）：files.push で 最後に
+        order = first + [s for s in LAZY_MOVED + LAZY_OLD if s not in first]
         self.assertEqual(json.loads(result.stdout), [f"nishio-go/{s}.js" for s in order])
 
     def test_loader_behaviour_kept(self):

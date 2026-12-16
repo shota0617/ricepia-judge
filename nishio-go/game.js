@@ -613,9 +613,8 @@ const npcJust = new Map();
 function npcPages(n) {
   const pages = n.lines.slice(), now = new Date();
   if (KO) {
-    pages[0] = KO.daypart(now).greet + pages[0];   // 時間帯のあいさつ
     const h = KO.seasonSpots(now).find(x => x.spot === n.spot);
-    if (h) pages.push(`いまは${h.text}だよ。ちょうどええ時に来たねえ。`);
+    if (h) pages.push(`いまは${h.name}のころだよ。ちょうどええ時に来たねえ。`);
     if (KO.doyoUshi(now) && MEIBUTSU.some(m => m.id === 'unagi' && m.spots.includes(n.spot))) pages.push('きょうは土用の丑の日。うなぎを食べる人が多い日だもんで、一色のうなぎも大いそがしだよ。');
   }
   const wx = weatherNow();   // 天気のひとこと
@@ -625,7 +624,7 @@ function npcPages(n) {
     : wx.kind === 'sunny' ? 'ええ天気だねえ。歩くのにちょうどええわ。' : 'くもっとるけど、歩くにはちょうどええね。');
   const ev = spotEvents({ id: 'f-' + n.spot });
   if (ev.length) pages.push(`そうそう、${ev.map(x => `${x.when}に「${x.e.name}」`).join('、')}があるもんで、よかったら来てみりん。`);
-  if (npcJust.has(n.id)) pages.splice(1, 0, npcJust.get(n.id));   // あいさつのページの次に
+  if (npcJust.has(n.id)) pages.splice(1, 0, npcJust.get(n.id));   // 最初のページの次に
   if (S.guide && S.guide.byId === n.id) pages.push(`🧭 ${S.guide.why}`);   // この人がすすめた次の行き先
   const hid = Object.keys(S.heard || {}).filter(id => S.heard[id].byId === n.id && !S.heard[id].found).sort((a, b) => S.heard[b].t - S.heard[a].t)[0];   // いちばん新しく すすめた名所
   const hs = hid && spots.find(x => x.id === hid);
@@ -2050,7 +2049,7 @@ function decideGuide0(from, wide, tooNearOk) {
     if (!hs.length) return null;
     const { h, s } = hs[0];
     return { kind: 'spot', id: s.id, name: s.name, lat: s.lat, lng: s.lng, season: true, by: from ? undefined : `季節（${se.icon}${se.name}・${sk.name}のころ）`,
-      why: say(`いまは${h.text}だもんで、${s.name}へ行ってみりん。`, `${h.icon} いまは${h.text}。${s.name}へ行ってみよう。`) };
+      why: say(`いまは${h.name}のころだもんで、${s.name}へ行ってみりん。`, `${h.icon} いまは${h.name}のころ。${s.name}へ行ってみよう。`) };
   })();
   if (seasonC && (S.guides || 0) % 2 === 0) cands.push(seasonC);
   // ② 今月・来月の行事の会場
@@ -2715,7 +2714,7 @@ function renderKoyomi() {
   el.innerHTML = (simple()   // 文字を少なく（ふだん）：日付と、季節・天気の絵だけ（タップでくわしく）
     ? `<b>${now.getMonth() + 1}/${now.getDate()} ${PI(SEASON_PI[se.id] || '', se.name)}${wx && WX_PI[wx.kind] ? PI(WX_PI[wx.kind], wx.name) : ''}</b>`
     : `<b>${now.getMonth() + 1}/${now.getDate()}（${WEEKDAY(now)}）${se.icon}${wx ? wx.icon : ''}${where ? `　📍${esc(where)}` : ''}</b>`)
-    + (simple() ? koyomiPic(now, sk, p, hs, wx, se, pc, SEASON_PI) : `<span class="more">${esc(KO.line(now))}${wxShort}${pc.city ? `<br>📍 ${esc(pc.city)}${pc.town ? ' ' + esc(pc.town) : ''}` : ''}<br>${esc(sk.name)}：${esc(sk.desc)}<br>${p.icon} ${esc(p.desc)}`
+    + (simple() ? koyomiPic(now, sk, p, hs, wx, se, pc, SEASON_PI) : `<span class="more">${esc(KO.line(now))}${wxShort}${pc.city ? `<br>📍 ${esc(pc.city)}${pc.town ? ' ' + esc(pc.town) : ''}` : ''}`
     + (hs.length ? `<br>見ごろ：${hs.map(h => `${h.icon}${esc(h.name)}`).filter((v, i, a) => a.indexOf(v) === i).join('・')}` : '')
     + (KO.doyoUshi(now) ? '<br>🐟 きょうは土用の丑の日' : '') + wxLong + '</span>');
   el.hidden = false;
@@ -4414,7 +4413,7 @@ function coPanelHtml(hi) {
     return `<section class="co-item${on ? ' on' : ''}"><h4>${c.icon} ${esc(c.name)} ${'●'.repeat(n)}${'○'.repeat(c.spots.length - n)}</h4><p class="co-m">${esc(CO.measureText(CO.measure(c, pos)))}</p><ol class="co-route">${route}</ol>${btn}</section>`;
   }).join('');
   const all = st.done.length >= CO.COURSES.length;
-  return `<div class="co-box"><h3>🗾 モデルコース</h3>${hi ? `<p class="co-hi">${esc(hi)}</p>` : ''}${items}<h4>${all ? '西尾の 1枚絵　できあがり！ かおりちゃんも いっしょ！' : '西尾の 1枚絵'}</h4><pre class="co-mosaic${all ? ' done' : ''}" aria-label="スタンプで できる 西尾の 1枚絵">${CO.mosaicScene(st.done).join('\n')}</pre><p class="co-m">かおりちゃんが 手前の 道を てくてく。足跡は まわりきった コースの 分じゃん</p><button type="button" class="btn" data-co="close">とじる</button></div>`;
+  return `<div class="co-box"><h3>🗾 モデルコース <button type="button" class="btn mini co-close-t" data-co="close">とじる</button></h3>${hi ? `<p class="co-hi">${esc(hi)}</p>` : ''}${items}<h4>${all ? '西尾の 1枚絵　できあがり！ かおりちゃんも いっしょ！' : '西尾の 1枚絵'}</h4><pre class="co-mosaic${all ? ' done' : ''}" aria-label="スタンプで できる 西尾の 1枚絵">${CO.mosaicScene(st.done).join('\n')}</pre><p class="co-m">かおりちゃんが 手前の 道を てくてく。足跡は まわりきった コースの 分じゃん</p><button type="button" class="btn co-close-b" data-co="close">とじる</button></div>`;
 }
 function openCourse(hi) {
   if (!CO) return;

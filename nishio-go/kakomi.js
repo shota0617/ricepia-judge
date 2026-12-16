@@ -16,9 +16,6 @@
     ownerName: '近藤米穀店 らいすぴあ 五代目',
     xmas: 'メリークリスマス！',
     mill: '循環式 精米機',
-    millSub: 'お米が 何回も 回って 少しずつ 白く なる',
-    farm: '田んぼを たがやす 農家さん',
-    farmSub: 'おいしい お米は 土づくり から',
   };
   const calm = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
@@ -141,7 +138,7 @@
       if (n >= 3 && !inn) line += ' ' + TEXT.inside.replace('📍 ', '');
       note.textContent = line;
       if (n > prevN && prevN >= 0) {
-        const bits = [TEXT.rice, TEXT.mill + ' ' + TEXT.millSub, TEXT.farm + ' ' + TEXT.farmSub];
+        const bits = [TEXT.rice, TEXT.mill];
         const month = new Date().getMonth() + 1;
         const day = new Date().getDate();
         if (month === 12 && day >= 1 && day <= 25) bits.push(TEXT.xmas);

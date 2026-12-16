@@ -1,22 +1,9 @@
 // かこみ線。取った カードの 場所を 金の 線で つなぐ。7つの 版で 共通。
 // 店主の 写真と 価格表の 絵は ファイルが 無いので 出さない。論文の 出典文も 出さない。
+// 浮き文字・札の 文字は 出さない（運営者の声 2026-12-16「他の文字も全て消去」）。線と 雪だけ 描く。
 (() => {
   'use strict';
   const TILE_M = 8;
-  const TEXT = {
-    inside: '📍 いま 線の 内がわ：ここの カードは ただ乗り',
-    outside: '📍 いま 線の 外：カードを 取ると 線が のびる',
-    head: '🧭 かこみ線',
-    two: 'テーマが 2つ に なると 点が つくよ',
-    three: '3か所 あつめると 内がわが できる。内がわは ただ乗り',
-    ride: 'ただ乗り！ 線は のびない',
-    start: 'かこみ線 スタート！',
-    rice: '近藤米穀店 らいすぴあ の お米',
-    owner: 'いってらっしゃい！',
-    ownerName: '近藤米穀店 らいすぴあ 五代目',
-    xmas: 'メリークリスマス！',
-    mill: '循環式 精米機',
-  };
   const calm = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   function hull(pts) {
@@ -67,21 +54,8 @@
     cv.setAttribute('aria-hidden', 'true');
     cv.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none';
     base.after(cv);
-    const note = document.createElement('div');
-    note.id = 'gcKakomiNote';
-    note.setAttribute('role', 'status');
-    note.style.cssText = 'position:absolute;left:8px;bottom:8px;max-width:min(280px,70vw);pointer-events:none;background:#f7f1df;color:#243024;border:2px solid #c4a15a;border-radius:12px;padding:6px 8px;font:12px/1.4 sans-serif;z-index:5';
-    const view = document.getElementById('pxView') || base.parentElement;
-    if (view) view.appendChild(note);
-    const fx = document.createElement('div');
-    fx.id = 'gcKakomiFx';
-    fx.style.cssText = 'position:absolute;left:50%;top:72px;transform:translateX(-50%);pointer-events:none;text-align:center;color:#2f5e32;font-weight:700;text-shadow:0 1px 0 #f7f1df;z-index:6';
-    if (view) view.appendChild(fx);
     const ctx = cv.getContext('2d');
-    let prevN = -1;
-    let prevScore = 0;
     let snow = [];
-    const city = (window.NSG_EDITION && window.NSG_EDITION.id) || 'nishio';
 
     function points() {
       const G = window.nishioGotouchiCards;
@@ -110,8 +84,6 @@
       ctx.clearRect(0, 0, cv.width, cv.height);
       const pack = points();
       const poly = hull(pack.pts || []);
-      const meters = poly.length >= 2 ? perimeter(poly.length >= 3 ? poly : poly.concat(poly[0] ? [] : [])) : 0;
-      const sc = scoreOf(poly.length >= 3 ? perimeter(poly) : 0, pack.themes || 0);
       const a = P.tileToClient(0, 0), b = P.tileToClient(1, 0);
       const T = Math.abs(b.x - a.x);
       if (T > 2 && poly.length) {
@@ -127,26 +99,6 @@
         ctx.lineWidth = 3;
         ctx.stroke();
       }
-      const roll = P.roll;
-      const inn = roll && poly.length >= 3 && inside(poly, roll.x, roll.y);
-      const n = (pack.pts || []).length;
-      let line = TEXT.head + ' ';
-      if (n < 3) line += TEXT.start;
-      else if ((pack.themes || 0) < 2) line += TEXT.two;
-      else line += 'まわり ' + Math.round(poly.length >= 3 ? perimeter(poly) : 0) + 'm ÷ 2 × log2(テーマ ' + pack.themes + 'つ) ' + sc + '点';
-      line += inn ? ' ' + TEXT.ride : (n >= 3 ? ' ' + TEXT.outside : '');
-      if (n >= 3 && !inn) line += ' ' + TEXT.inside.replace('📍 ', '');
-      note.textContent = line;
-      if (n > prevN && prevN >= 0) {
-        const bits = [TEXT.rice, TEXT.mill];
-        const month = new Date().getMonth() + 1;
-        const day = new Date().getDate();
-        if (month === 12 && day >= 1 && day <= 25) bits.push(TEXT.xmas);
-        if (city === 'nishio' && prevN === 0) bits.unshift(TEXT.owner + ' ' + TEXT.ownerName);
-        fx.textContent = sc > prevScore ? bits[n % bits.length] + ' 線が のびた +' + (sc - prevScore) + '点' : (inn ? TEXT.ride : bits[n % bits.length]);
-      }
-      prevN = n;
-      prevScore = sc;
       if (!calm() && (new Date().getMonth() === 11 || new Date().getMonth() <= 1)) {
         if (snow.length < 24) snow.push({ x: Math.random() * cv.width, y: -4, s: 2 + Math.random() * 2 });
         ctx.fillStyle = '#f7f1df';
@@ -157,5 +109,5 @@
   }
   if (document.readyState === 'complete') boot();
   else window.addEventListener('load', boot);
-  window.nsgKakomi = { hull, inside, scoreOf, TEXT };
+  window.nsgKakomi = { hull, inside, scoreOf };
 })();

@@ -39,6 +39,8 @@ window.nsgAB = (() => {
   // hedge：firm＝生け垣の はね返り係数 0.3（いま）／ bouncy＝1.0（ぽよんぽよん。rice が heavy の とき だけ 効く）
   // dash（岡崎・安城・碧南 だけ）：on＝時間内に 着く 挑戦（nishio-go/city-dash.js）が いま の とおり／ off＝挑戦 なし
   // どの 実験も 1つめの 組 が いま の 本番 と 同じ 動き。組は 実験 ごとに べつべつに くじ（50:50）
+  // style（2026-12-17。nishio-go/ab-style.js が define する。docs/city-style.md）：simple／rich。dash は style が ある 版 では style に したがう（follow：simple → off・rich → on）
+  //   ので 自分の くじ を 引かず、送る 組（arms）にも 入れない（2つが まざって 見分けられなく ならない ように）。ab.js だけ の とき（style が 無い）は 今まで どおり。
   const EXPERIMENTS = {
     fold_label: { arms: ['meibutsu', 'place'] },
     rice: { arms: ['heavy', 'light'] },
@@ -114,12 +116,27 @@ window.nsgAB = (() => {
     if (!exps[name]) exps[name] = arms.slice();
     return true;
   }
+  // したがう 実験（2026-12-17 style）：name の 組を、くじ を 引かずに leader の 組から 決める（map：leader の 組 → name の 組）。
+  // URL の ?ab=name:組 は ためし 用に そのまま 効く。したがう 実験は 送る 組（arms）に 入れない（leader の 組で 決まる ので）。
+  // leader が 無い 版（定義 されて いない）では 今まで どおり 自分の くじ。
+  const follows = Object.create(null);
+  function follow(name, leader, map) {
+    if (!NAME.test(String(name)) || !NAME.test(String(leader)) || name === leader || !map || typeof map !== 'object') return false;
+    if (got[name] && got[name].src !== 'url') delete got[name];
+    follows[name] = { leader, map: Object.assign(Object.create(null), map) };
+    return true;
+  }
   function arm(name) {
     if (got[name]) return got[name].arm;
     const arms = exps[name];
     if (!arms) return '';
     if (!urlArms) urlArms = parseUrl(window.location && window.location.search);
     if (urlArms[name] && arms.includes(urlArms[name])) { got[name] = { arm: urlArms[name], src: 'url' }; return got[name].arm; }
+    const f = follows[name];
+    if (f && exps[f.leader]) {
+      const a = f.map[arm(f.leader)];
+      if (arms.includes(a)) { got[name] = { arm: a, src: 'follow' }; return a; }
+    }
     const s = store('localStorage');
     let a = '', src = 'new';
     if (s) { try { const old = s.getItem(PREFIX + name); if (arms.includes(old)) { a = old; src = 'saved'; } } catch (e) { a = ''; } }
@@ -130,7 +147,7 @@ window.nsgAB = (() => {
     got[name] = { arm: a, src };
     return a;
   }
-  function arms() { const a = {}; for (const n of Object.keys(exps)) a[n] = arm(n); return a; }
+  function arms() { const a = {}; for (const n of Object.keys(exps)) { if (follows[n] && exps[follows[n].leader]) { arm(n); continue; } a[n] = arm(n); } return a; }
 
   /* ===== 送る ===== */
   function makeSid() { let s = ''; while (s.length < 16) s += Math.floor(rand() * 36).toString(36); return s.slice(0, 16); }
@@ -256,6 +273,6 @@ window.nsgAB = (() => {
   }
   try { watch(); } catch (e) { /* 数が とれなくても 遊びは 続く */ }
 
-  return { PREFIX, SID_KEY, ENDPOINT, ORIGINS, EXPERIMENTS, split, parseUrl, item, chunks, edOf, edNow, define, arm, arms, expose, goal, kpi, record, flush, canSend,
+  return { PREFIX, SID_KEY, ENDPOINT, ORIGINS, EXPERIMENTS, split, parseUrl, item, chunks, edOf, edNow, define, follow, arm, arms, expose, goal, kpi, record, flush, canSend,
     get sent() { return sentLog.slice(); }, get pending() { return out.length; } };
 })();

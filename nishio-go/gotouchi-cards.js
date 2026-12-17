@@ -1015,13 +1015,15 @@
   }
   function richMarkPlan(items, view) {
     const vw = view && view.w > 0 ? view.w : 1, vh = view && view.h > 0 ? view.h : 1;
+    // plain（A/B style の simple。docs/city-style.md）：近くても 大きく しない 小さな 印（遠い とき の 大きさ の まま）。名前も 書かない（下の 描く 所）
+    const plain = !!(view && view.plain);
     const capW = Math.min(vw * 0.32, 156);
     const capH = Math.min(vh * 0.34, capW * 1.42);
     const kept = [];
     for (const it of items.slice().sort((a, b) => a.d2 - b.d2)) {
-      const nearness = 1 - Math.min(1, Math.sqrt(Math.max(0, it.d2)) / 26);
+      const nearness = plain ? 0 : 1 - Math.min(1, Math.sqrt(Math.max(0, it.d2)) / 26);
       let w = Math.max(52, capW * (0.42 + 0.58 * nearness));
-      if (it.goal) w = Math.min(capW, w * 1.08);
+      if (it.goal && !plain) w = Math.min(capW, w * 1.08);
       let h = Math.min(capH, w * 1.42);
       w = h / 1.42;
       const rice = view && typeof view.riceX === 'number' && typeof view.riceY === 'number';
@@ -1867,7 +1869,8 @@
           const dx = c.tile.x + c.dx - roll.x, dy = c.tile.y + c.dy - roll.y;
           queued.push({ d2: dx * dx + dy * dy, file: c.file, cx: (q.x - r.left) * kx, cy: (q.y - r.top) * ky, star, goal, dim, c });
         }
-        const drawn = richMarkPlan(queued, { w: cv.width, h: cv.height, riceX: (riceAt.x - r.left) * kx, riceY: (riceAt.y - r.top) * ky });
+        const plainMarks = !!(window.nsgStyle && window.nsgStyle.simple);   // A/B style simple：小さな 印・名前 なし（docs/city-style.md）
+        const drawn = richMarkPlan(queued, { w: cv.width, h: cv.height, riceX: (riceAt.x - r.left) * kx, riceY: (riceAt.y - r.top) * ky, plain: plainMarks });
         for (const p of drawn.slice().sort((a, b) => b.d2 - a.d2)) {
           const c = p.c, im = imgFor(c.file), { x0, y0, w, h, star, dim } = p;
           const pad = Math.max(3, w * 0.07);
@@ -1889,7 +1892,7 @@
           ctx.fillStyle = '#1e3a24';
           ctx.font = '700 ' + Math.max(10, Math.round(w * 0.12)) + 'px sans-serif';
           ctx.textBaseline = 'alphabetic';
-          if (window.nsgRichMark) window.nsgRichMark.letter(ctx, c.disp || c.name || '', x0 + pad, y0 + h - pad * 0.55, w - pad * 2);
+          if (window.nsgRichMark && !plainMarks) window.nsgRichMark.letter(ctx, c.disp || c.name || '', x0 + pad, y0 + h - pad * 0.55, w - pad * 2);
           ctx.strokeStyle = '#c4a15a';
           ctx.lineWidth = Math.max(2, w * 0.04);
           ctx.strokeRect(x0 + 1, y0 + 1, w - 2, h - 2);
@@ -1905,7 +1908,7 @@
         if (spot && !spot.hidden && spotFile && !gotSet.has(spotFile)) { const sr = spot.getBoundingClientRect(); if (sr.width > 0) tb.push({ file: spotFile, big: true, box: [sr.left, sr.top, sr.right, sr.bottom] }); }
         tapBoxes = tb;
         if (tapFile && ED.id) { const tc = cards.find(c => c.file === tapFile); if (tc && blocked(tc)) { tapFile = ''; stayNote(tc); } }   // まちの 版：いま 1枚 もらった 場所の カードは タップ でも 取らない
-        if (tapFile && window.nsgCardXl) { const card = cards.find(c => c.file === tapFile); if (card) { try { window.nsgCardXl.open(card, { reason: 'tap' }); } catch (e2) { /* 特大が 無くても 取る */ } } }
+        if (tapFile && window.nsgCardXl && !(window.nsgStyle && window.nsgStyle.simple)) { const card = cards.find(c => c.file === tapFile); if (card) { try { window.nsgCardXl.open(card, { reason: 'tap' }); } catch (e2) { /* 特大が 無くても 取る */ } } }
         if (tapFile) { const f = tapFile; tapFile = ''; if (!gotSet.has(f)) collect(P, f); }   // タップした カードを 取る
         // さわったら すぐ 取る：大きく 出て いる カード、または 小さな 印に お米が かさなった とき
         const touchFile = spotBox && spot && !spot.hidden && spotFile && !gotSet.has(spotFile) && touching(spotBox, roll.x, roll.y) ? spotFile : touchHit;

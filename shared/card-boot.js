@@ -114,6 +114,8 @@
       break;
     }
   }
+  // A/B style（nishio-go/ab-style.js）の simple：特大カード（止まって 2.5秒 の 全画面・「大きく 見る」の ボタン）を 出さない。組 が 無い 版・ページ は 今 の まま
+  const plain = () => { try { return !!(window.nsgStyle && window.nsgStyle.simple); } catch (e) { return false; } };
   let known = null;
   function watchGot() {
     const G = window.nishioGotouchiCards;
@@ -125,14 +127,14 @@
       if (known.has(f)) continue;
       known.add(f);
       const c = G.cityCards.list().find(x => x.file === f);
-      if (c) X.queue(c);
+      if (c && !plain()) X.queue(c);   // A/B style simple：取った カードを 全画面の 特大で 出さない（docs/city-style.md）
     }
   }
   function tapButton() {
     const pop = document.getElementById('gcGet');
     let btn = document.getElementById('gcXlTap');
     const on = pop && pop.classList.contains('on');
-    if (!on) { if (btn) btn.hidden = true; return; }
+    if (!on || plain()) { if (btn) btn.hidden = true; return; }
     if (!btn) {
       btn = document.createElement('button');
       btn.id = 'gcXlTap';

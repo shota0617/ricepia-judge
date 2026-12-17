@@ -8,6 +8,7 @@
 // ・出て いる 長さ：5.5秒（字の 数で のばす。動きを へらす 設定 でも 同じ 長さ。動きは こさ だけ）。字は textContent。
 // ・保存：<版>-go:nsg_back（{ v:1, last：最後に 見た 時刻, first：はじめて 見た 時刻 }）。30秒 ごと・かくれた とき に 書く。保存が 無い・こわれて いる ときは 出さない（止まらない）。
 // 西尾・蒲郡・高浜・幸田 では 何も しない（版の 名前を 見る。cityEd() は 町も ふくむ ので 使わない）。
+// A/B style の simple（nishio-go/ab-style.js）では 帯 を 出さない（記録 は 書く。docs/city-style.md）。
 window.nsgCityBack = (() => {
   'use strict';
   const VER = 1;
@@ -72,6 +73,7 @@ window.nsgCityBack = (() => {
     doc.addEventListener('visibilitychange', () => { if (doc.hidden) save(); });
     win.addEventListener('pagehide', save);
     if (!st.gap) { st.done = true; return st; }   // はじめて・同じ 日：出さない
+    try { if (win.nsgStyle && win.nsgStyle.simple) { st.done = true; st.off = true; return st; } } catch (e) { /* 今 の とおり */ }   // A/B style simple：おかえり の 帯 を 出さない（記録 は 今 の とおり。docs/city-style.md）
 
     const t0 = win.performance && win.performance.now ? win.performance.now() : Date.now();
     const now = () => (win.performance && win.performance.now ? win.performance.now() : Date.now());

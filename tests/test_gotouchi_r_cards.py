@@ -14,8 +14,8 @@ EXPECT_REINFORCE = {
     "kota": 4, "okazaki": 1, "hekinan": 0,
 }
 OLD_COUNTS = {
-    "nishio": 131, "okazaki": 583, "anjo": 565, "hekinan": 229,
-    "gamagori": 211, "takahama": 586, "kota": 60,
+    "nishio": 128, "okazaki": 580, "anjo": 562, "hekinan": 226,
+    "gamagori": 208, "takahama": 583, "kota": 57,
 }
 SKIPPED = {"TKH-R007", "TKH-R023"}
 BANNED_NAMES = ["殉国七士廟", "衣浦観音", "上条弁財天", "水分神社", "水神社", "坂崎城", "きーぼー", "キーボー"]

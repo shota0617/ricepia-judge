@@ -34,8 +34,9 @@ class TestDeferredMarks(unittest.TestCase):
     def test_mark_body_unchanged(self):
         i = PIX.index("function drawCollectedMark(")
         body = PIX[i:PIX.index("\n}\n", i)]
-        for w in ("#ffd54f", "✓", "rgba(255,213,79,.9)", "rgba(26,26,26,.75)", "size * 0.58", "size * 0.18"):
+        for w in ("softBadge(cx, cy, r, dpr)", "rgba(255,213,79,.9)", "rgba(150,110,40,.45)", "size * 0.58", "size * 0.18"):   # 黒い 四角に ✓ → まるい 金の 花の バッジ（店主 2026-12-16「バツ印だとか何か四角い要素などは削除。優しい世界」）
             self.assertIn(w, body)
+        self.assertNotIn("fillText('✓'", body)
 
     def test_collected_of(self):
         out = node("const v={a:1};console.log([collectedOf({id:'a'},v),collectedOf({id:'b'},v),collectedOf({id:'a'},null),collectedOf(null,v)].join())")

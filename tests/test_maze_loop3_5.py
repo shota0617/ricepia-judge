@@ -23,9 +23,9 @@ class Cycle5FogOrderTests(unittest.TestCase):
     def test_veil_after_items(self):
         v = self.pos('drawMzFogVeil')
         assert_inactive(self, SRC, 'drawMzSpring')
-        for n in ('drawMzPebs', 'drawMaze', 'drawMzGates', 'drawMzPads', 'drawMzGrains', 'drawMzHint', 'drawMzDots', 'drawMzCrows', 'drawMzCritters'):
+        for n in ('drawMaze', 'drawMzGates', 'drawMzPads', 'drawMzGrains', 'drawMzHint', 'drawMzDots', 'drawMzCrows', 'drawMzCritters'):   # drawMzPebs は 描かない（店主 2026-12-16「バツ印だとか何か四角い要素などは削除。優しい世界」）
             self.assertLess(self.pos(n), v, n)
-        self.assertLess(self.pos('drawMzFogTint'), self.pos('drawMzPebs'))   # 色づけは地色なので早い
+        self.assertLess(self.pos('drawMzFogTint'), self.pos('drawMzTiles'))   # 色づけは地色なので早い
 
     def test_hero_drawn_after_veil(self):
         i = SRC.index('drawMzFogVeil(tx0')

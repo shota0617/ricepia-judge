@@ -46,10 +46,10 @@ def test_big_card_is_hidden_while_it_covers_the_tilt_button_and_marks_stay():
     assert 'pointer-events:none' in JS[JS.index('#gcSpot{'):JS.index('#gcSpot{') + 120]
 
 
-def test_marks_shown_at_once_are_six_and_todays_cards_are_not_counted():
-    assert _run('G.MARK_MAX') == 6
+def test_marks_shown_at_once_are_sixteen_and_todays_cards_are_not_counted():
+    assert _run('G.MARK_MAX') == 16   # 店主 2026-12-16「ご当地カードはたくさん配置」：6 → 16（めいろでも 同じ）
     assert 'near.filter(m => !m[2]).slice(0, MARK_MAX).concat(near.filter(m => m[2]))' in JS   # きょうの 3枚は 上限に 数えない（前と 同じ）
-    assert 'const MARK_TILES = 26;' in JS                         # 出す 距離は 変えない
+    assert 'const MARK_TILES = 40;' in JS                         # 出す 距離も 26 → 40 マス
 
 
 def test_album_tabs_wrap_three_in_a_row_on_phones():

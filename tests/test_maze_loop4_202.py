@@ -34,7 +34,7 @@ class SlowStart202(unittest.TestCase):
 
     def test_cover_has_rolling_grain_not_a_button(self):
         """題字の 下の 米つぶ：transform だけで 動く・押す 物では ない（button・a・onclick なし）・動きを 減らす 設定では 止まる"""
-        self.assertIn("""c.innerHTML = '<img src="nishio-go/logo.svg" alt="" width="272" height="40"/><i></i>';""", HTML)
+        self.assertIn("""c.innerHTML = '<img src="nishio-go/logo.svg?v=1216" alt="" width="287" height="40"/><i></i>';""", HTML)
         self.assertIn("animation:bootRoll .9s ease-in-out infinite alternate}", HTML)
         self.assertIn("@keyframes bootRoll{from{transform:translateX(-24px) rotate(-200deg)}to{transform:translateX(24px) rotate(200deg)}}", HTML)
         self.assertIn("@media (prefers-reduced-motion:reduce){#bootCover i{animation:none}}", HTML)

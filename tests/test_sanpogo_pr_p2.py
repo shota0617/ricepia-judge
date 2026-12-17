@@ -66,3 +66,11 @@ const three = { getItem: () => JSON.stringify({ v: 1, visits: { a: { t: 1 }, b: 
 assert.equal(api.visitedIds('hekinan', three).size, 3);
 assert.equal(api.visitedIds('hekinan', { getItem: () => JSON.stringify({ v: 1, visits: { a: { t: 1 } } }) }).size, 1);
 """], cwd=ROOT, check=True)
+
+
+def test_no_shun_text_card_in_the_sheet():
+    # 店主 2026-12-16「今が旬などの文字のカードは廃止」：下の 案内に「いまが 旬／名物」の 箱（#prNow）を 作らない（7つの 版 共通）。
+    js = (ROOT / "nishio-go" / "city-pr.js").read_text(encoding="utf-8")
+    assert "いまが 旬" not in js
+    assert "'prNow'" not in js and '"prNow"' not in js and "#prNow" not in js
+    assert "nowLine" not in js

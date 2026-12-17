@@ -5,4 +5,5 @@ body.town-kota { --green:#984212; --green2:#af511b }
 body.simple { --anjo-gold:var(--green); --anjo-ink:#fff }
 .bar h1.brand { font-weight:900; letter-spacing:.02em; color:white; line-height:1.2 }
 .bar h1.brand::before { content:'◆'; color:#ffda77; font-size:.78em }
+.bar h1.brand:has(img)::before { content:none }   /* ロゴの 絵（まちの しるし つき）を 出す ときは ◆ を 出さない（2026-12-16） */
 .howto-box .btn.big { box-shadow:0 3px #15313f }

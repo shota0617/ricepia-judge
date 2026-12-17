@@ -376,7 +376,7 @@ c.getBoundingClientRect = () => { const m = /translate\((-?\d+)px,(-?\d+)px\)/.e
 res.shown0 = !c.hidden && c.style.visibility !== 'hidden';
 const r = c.getBoundingClientRect();
 const fire = t => { for (const m of b.mos) if (m.on && m.o.subtree) m.f([{ target: t }]); };
-for (const sel of ['#tapDemo', '#dashChip', '#nsgBack', 'header.bar', '#sheet']) {
+for (const sel of ['#tapDemo', '#dashChip', '#nsgBack', 'header.bar', '#sheet', '#gcGet.on']) {
   b.blockers[sel] = [[r.left + 5, r.top + 5, r.left + 40, r.top + 30]];   // ほか の もの が 札 の 上 に 出た（同じ こま、絵 を かく 前）
   fire({});
   res[sel] = c.style.visibility;
@@ -389,7 +389,7 @@ fire(c); res.self = c.style.visibility;
 console.log(JSON.stringify(res));
 """)
     assert o["clash"] == [True, False, True]
-    assert o["never"] == ["#tapDemo", "#dashChip", "#nsgBack", "header.bar", "#sheet"]
+    assert o["never"] == ["#tapDemo", "#dashChip", "#nsgBack", "header.bar", "#sheet", "#gcGet.on"]
     assert o["shown0"] is True
     for sel in o["never"]:
         assert o[sel] == "hidden", sel

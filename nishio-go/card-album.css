@@ -13,7 +13,7 @@ main{padding:8px 12px 32px}
   repeating-linear-gradient(180deg,#e7f0dc 0 10px,#d5e6c8 10px 14px);overflow:hidden}
 .ca-art img{width:100%;height:100%;object-fit:contain;display:block}
 .ca-info{display:flex;flex-direction:column;gap:2px;padding:8px 10px 10px;background:#f7f1df}
-.ca-info b{font-size:1.05rem;line-height:1.3;color:#1e3a24}
+.ca-info b{font-size:1.05rem;line-height:1.3;color:#1e3a24;overflow-wrap:anywhere}
 .ca-info small{color:#2f5e32}
 .ca-card.is-new .ca-art img{opacity:.4}
 @media (min-width:360px){.ca-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}

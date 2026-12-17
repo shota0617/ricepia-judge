@@ -1305,7 +1305,10 @@
     const imgFor = file => {
       if (!imgs.has(file)) {
         const im = new Image();
-        M0.loadLight(im, file);
+        const c = (cards || []).find(x => x && x.file === file);
+        // 写真の ご当地カード（art.kind === photo）は カードの 絵を 出す。いままでの ドット絵の 読み方は 変えない
+        if (c && c.photoFace && c.artSrc) im.src = c.artSrc;
+        else M0.loadLight(im, file);
         imgs.set(file, im);
       }
       return imgs.get(file);
@@ -2404,6 +2407,13 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
     const theme = THEME_OF[c.theme];
     const feat = richFeatures(c);
     const look = 'gc-card gr-card gr-' + (ED.id || 'nishio');
+    if (!back && c.photoFace && c.artSrc) {
+      return `<span class="${look} gr-front gr-dot">
+        <span class="gr-top"><span>${esc(ED.city)}${ED.id === 'kota' ? '町' : '市'}　／　${esc(theme.label)}</span><span class="gr-code">${esc(theme.code)}</span></span>
+        <span class="gr-picture"><img alt="${esc(c.full || c.name)}" src="${esc(c.artSrc)}"></span>
+        <span class="gr-title"><strong>${esc(c.disp)}</strong></span>
+        <span class="gr-bottom"><span>SANPO GO　／　ご当地カード</span><span>${esc(c.noLabel)}</span></span></span>`;
+    }
     if (!back && !premiumOf(c)) {
       const full = ED.dir + 'photodots/' + encodeURIComponent(c.file);
       const light = !ED.id || edSmall();

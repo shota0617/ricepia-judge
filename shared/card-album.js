@@ -207,8 +207,10 @@
         rarity: raw.rarity,
         needsArt: !!(raw.art && raw.art.needsArt),
         artSrc: raw.art && raw.art.src,
+        photoFace: !!(raw.art && raw.art.kind === 'photo'),
         story: raw.story || '',
         data: d,
+        spotId: raw.spot_id || (raw.source && raw.source.kind === 'spot' ? raw.id : ''),
         credit: raw.credit || '',
         area: raw.area || cityName,
         xlNo: raw.no,
@@ -216,7 +218,6 @@
         xl: true,
         place: raw.source && (raw.source.kind === 'spot' || raw.source.kind === 'station') ? raw.name : '',
         meisho: !!(raw.source && (raw.source.kind === 'spot' || raw.source.kind === 'station')),
-        spotId: raw.source && raw.source.kind === 'spot' ? raw.id : '',
         lat: d.lat, lng: d.lng,
         category: raw.category || '',
       });

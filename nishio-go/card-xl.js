@@ -21,6 +21,7 @@
   repeating-linear-gradient(180deg,#e7f0dc 0 10px,#d5e6c8 10px 14px);
   display:flex;align-items:center;justify-content:center;overflow:hidden}
 #gcXl .xl-art img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+#gcXl .xl-art img.xl-photo{image-rendering:auto}
 #gcXl .xl-art .xl-wait{font-weight:700;color:#2f5e32;background:#f7f1df;padding:8px 12px;border-radius:999px}
 #gcXl .xl-band{position:relative;z-index:1;background:#f7f1df;padding:12px 16px 16px;display:flex;flex-direction:column;gap:4px}
 #gcXl .xl-band h2{margin:0;font-size:1.35rem;line-height:1.25;color:#1e3a24}
@@ -31,8 +32,10 @@
 #gcXl .xl-unofficial{font-size:.78rem;color:#6a5428}
 #gcXl .xl-back{position:relative;z-index:1;padding:16px;display:flex;flex-direction:column;gap:8px}
 #gcXl .xl-back h2{margin:0;font-size:1.15rem}
-#gcXl .xl-row{display:flex;gap:8px;background:#fffdf8;border-radius:10px;padding:6px 8px}
+#gcXl .xl-row{display:flex;gap:8px;background:#fffdf8;border-radius:10px;padding:6px 8px;min-width:0}
 #gcXl .xl-row b{flex:none;width:6.2em;color:#2f5e32}
+#gcXl .xl-row span{min-width:0;overflow-wrap:anywhere}
+#gcXl .xl-row a{color:#2f5e32}
 #gcXl .xl-story{margin:0;line-height:1.55}
 #gcXl .xl-x,#gcXl .xl-nav,#gcXl .xl-flip{position:absolute;z-index:2;width:44px;height:44px;border-radius:50%;border:2px solid #2f5e32;background:#f7f1df;color:#1e3a24;font:inherit;font-weight:800;cursor:pointer}
 #gcXl .xl-x{top:-6px;right:-6px}
@@ -106,6 +109,20 @@
     if (c.license && c.license !== 'ゲームオリジナル') return c.license;
     return '';
   }
+  function textOf(v) {
+    return typeof v === 'string' ? v.trim() : '';
+  }
+  function sourceHtml(c) {
+    const d = dataOf(c);
+    const name = textOf(d.source_name);
+    const url = textOf(d.source_url);
+    const fallback = creditOf(c);
+    if (!name && !url && !fallback) return '';
+    if (/^https?:\/\//.test(url)) {
+      return '<a href="' + esc(url) + '" rel="noopener noreferrer">' + esc(name || url) + '</a>';
+    }
+    return esc(name || fallback);
+  }
 
   function ensure() {
     style();
@@ -146,9 +163,10 @@
     const kind = d.type || c.category || '';
     const needs = !!(c.needsArt || (c.art && c.art.needsArt));
     const src = artSrc(c);
+    const photo = !!(c.photoFace || (c.artSrc && /\.webp$/i.test(c.artSrc)) || /\.webp$/i.test(src));
     const fallback = 'nishio-go/art/card-emblem/' + (c.theme || 'machi') + '.svg';
     if (!showingBack) {
-      sheet.innerHTML = `<div class="xl-art"><img alt="" src="${esc(src)}" data-fb="${esc(fallback)}" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=''}"></div>
+      sheet.innerHTML = `<div class="xl-art"><img class="${photo ? 'xl-photo' : ''}" alt="" src="${esc(src)}" data-fb="${esc(fallback)}" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=''}"></div>
         <div class="xl-band">
           ${needs ? '<div class="xl-wait">専用の 絵 準備中</div>' : ''}
           <h2>${esc(c.disp || c.name || '')}</h2>
@@ -158,19 +176,24 @@
       const wait = sheet.querySelector('.xl-wait');
       if (wait && needs) sheet.querySelector('.xl-art').appendChild(wait);
     } else {
-      const rows = [
-        ['緯度・経度', pos],
-        ['種類', kind],
-        ['年・時代', era],
-        ['ひとこと', storyOf(c)],
-        ['手に 入れ方', howOf(c)],
-        ['手に 入れた 日', dayOf(c)],
-        ['出典', creditOf(c)],
+      const license = textOf(d.photo_license);
+      const bits = [
+        ['こぼれ話', esc(textOf(d.trivia))],
+        ['年・時代', esc(era)],
+        ['住所', esc(textOf(d.address))],
+        ['行き方', esc(textOf(d.access))],
+        ['緯度・経度', esc(pos)],
+        ['種類', esc(kind)],
+        ['ひとこと', esc(storyOf(c))],
+        ['手に 入れ方', esc(howOf(c))],
+        ['手に 入れた 日', esc(dayOf(c))],
+        ['出典', sourceHtml(c)],
+        ['写真', esc(license)],
       ].filter(([, v]) => v);
       sheet.innerHTML = `<div class="xl-back"><h2>${esc(c.disp || c.name || '')}</h2>
-        ${rows.map(([k, v]) => `<div class="xl-row"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('')}
+        ${bits.map(([k, v]) => `<div class="xl-row"><b>${esc(k)}</b><span>${v}</span></div>`).join('')}
         <button type="button" class="xl-flip">おもてを 見る</button>
-        <p class="xl-unofficial">非公式。らいすぴあ が つくった カードです。</p></div>`;
+        <p class="xl-unofficial">非公式・らいすぴあ制作</p></div>`;
     }
   }
 

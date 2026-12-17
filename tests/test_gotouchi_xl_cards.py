@@ -6,8 +6,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CITIES = ["nishio", "okazaki", "anjo", "hekinan", "gamagori", "takahama", "kota"]
 EXPECT_NEW = {
-    "nishio": 167, "okazaki": 624, "anjo": 595, "hekinan": 264,
-    "gamagori": 236, "takahama": 618, "kota": 91,
+    "nishio": 164, "okazaki": 621, "anjo": 592, "hekinan": 261,
+    "gamagori": 233, "takahama": 615, "kota": 88,
 }
 EXPECT_UP = {
     "nishio": 227, "okazaki": 19, "anjo": 14, "hekinan": 15,
@@ -57,8 +57,7 @@ def test_json_counts_ids_and_needs_art():
                 assert c["art"]["kind"] == "photo"
                 assert str(c["art"]["src"]).endswith(".webp")
                 assert isinstance(c["data"]["lat"], (int, float))
-            if c["source"]["kind"] == "special":
-                assert c["data"]["lat"] is None and c["data"]["lng"] is None
+            assert c["source"]["kind"] != "special"
     assert needs == 65
 
 

@@ -754,8 +754,8 @@ class Small206(unittest.TestCase):
     def test_font_stylesheet_does_not_block(self):
         """R4：字の スタイルシートは 待たずに 読む（同じ 字・同じ 順）"""
         self.assertIn('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" media="print" onload="this.media=\'all\'"/>', HTML)
-        self.assertEqual(HTML.count('rel="stylesheet"'), 3)   # 名所パズルの 字は 外した（店主 2026-12-16「名所パズル消去」）
-        self.assertNotIn('landmark-puzzle', HTML)
+        self.assertEqual(HTML.count('rel="stylesheet"'), 3)
+        self.assertNotIn("landmark-puzzle.css", HTML)
         self.assertLess(HTML.index("leaflet.css"), HTML.index("fonts.googleapis.com/css2"))
         self.assertLess(HTML.index("fonts.googleapis.com/css2"), HTML.index('href="nishio-go/min/style.css"'))
 

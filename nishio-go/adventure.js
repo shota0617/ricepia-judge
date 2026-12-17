@@ -390,7 +390,7 @@
     var s = document.createElement('script');
     s.id = 'nsgCardBoot';
     s.src = 'shared/card-boot.js';
-    s.defer = true;
+    s.async = false;
     (document.body || document.head || document.documentElement).appendChild(s);
   } catch (e) { /* 足せなくても いまの ゲームは そのまま */ }
 })();

@@ -97,9 +97,10 @@ def test_pages_lazy_load_one_city_and_link_the_album():
     assert 'var first = ["photodots", "gotouchi-cards"]' in nishio
     assert "nishio-go/cards.html" in nishio
     boot = (ROOT / "shared" / "card-boot.js").read_text(encoding="utf-8")
-    for name in ["card-xl.js", "kakomi.js", "extras-mech.js", "photoquiz.js", "card-puzzle.js"]:
+    for name in ["card-xl.js", "kakomi.js", "extras-mech.js", "photoquiz.js"]:
         assert name in boot
-    assert "landmark-puzzle" not in boot   # 店主 2026-12-16「名所パズル消去」
+    for name in ["card-puzzle.js", "landmark-puzzle.js"]:
+        assert name not in boot
     assert "shared/card-boot.js" in (ROOT / "nishio-go" / "adventure.js").read_text(encoding="utf-8")
     for city in CITIES:
         page = (ROOT / f"{city}-go.html").read_text(encoding="utf-8") if city != "nishio" else nishio

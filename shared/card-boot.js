@@ -167,7 +167,6 @@
     a.textContent = 'カードアルバム';
     a.className = 'gd-btn';
     row.appendChild(a);
-    // 名所パズルは 外した（店主 2026-12-16「名所パズル消去」）
     const quiz = document.createElement('button');
     quiz.type = 'button'; quiz.className = 'gd-btn'; quiz.textContent = '絵あて';
     quiz.addEventListener('click', () => {
@@ -201,7 +200,6 @@
     'nishio-go/kakomi.js',
     'nishio-go/extras-mech.js',
     'nishio-go/photoquiz.js',
-    'nishio-go/card-puzzle.js',
   ], () => {
     const ask = window['fetch'];
     if (typeof ask !== 'function') return;

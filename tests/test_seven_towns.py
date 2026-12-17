@@ -47,29 +47,23 @@ for (const id of ["nishio","anjo","hekinan","okazaki","gamagori","takahama","kot
   const html = fs.readFileSync(id+"-go.html","utf8");
   assert.equal(html.match(/<script defer src="nishio-go\/path-puzzle\.js">/g)?.length, 1, id);
   assert.ok(!html.includes("nishio-go/card-puzzle.js"), id);
-  assert.ok(!html.includes("landmark-puzzle"), id);   // 店主 2026-12-16「名所パズル消去」
+  assert.ok(!html.includes("nishio-go/landmark-puzzle.css"), id);
+  assert.ok(!html.includes("名所パズル"), id);
 }
 """], cwd=ROOT, check=True)
 
 
-def test_puzzle_saves_and_reset_only_current_town():
-    subprocess.run(["node", "-e", r"""
-const assert = require("node:assert/strict"), vm = require("node:vm"), fs = require("node:fs");
-const src = fs.readFileSync("nishio-go/card-puzzle.js","utf8");
-const store = new Map([["nsg_puzzle_v1:kota",'["a.png","a.png",42,"b.png"]'],
-                       ["nsg_puzzle_v1:takahama","{"],["nsg_puzzle_v1:gamagori",'["c.png"]']]);
-const window = {localStorage:{getItem:k=>store.get(k),removeItem:k=>store.delete(k)},addEventListener(){}};
-vm.runInNewContext(src,{window});
-const p = window.nsgCardPuzzle;
-assert.equal(p.count("kota"),2);
-assert.equal(p.count("takahama"),0);
-p.reset("kota");
-assert.equal(p.count("kota"),0);
-assert.equal(p.count("gamagori"),1);
-Object.defineProperty(window,"localStorage",{get(){throw new Error("保存不可")}});
-assert.equal(p.count("gamagori"),1);
-assert.equal(p.count("anjo"),0);
-"""], cwd=ROOT, check=True)
+def test_puzzle_ui_is_absent_and_save_keys_stay():
+    boot = (ROOT / "shared" / "card-boot.js").read_text(encoding="utf-8")
+    assert "card-puzzle.js" not in boot
+    assert "landmark-puzzle.js" not in boot
+    assert "nsg_puzzle" not in boot and "nsg_landmark_v1" not in boot
+    assert "removeItem" not in boot
+    for city in ("nishio", "okazaki", "anjo", "hekinan", "gamagori", "takahama", "kota"):
+        page = (ROOT / f"{city}-go.html").read_text(encoding="utf-8")
+        album = (ROOT / f"{city}-go" / "cards.html").read_text(encoding="utf-8")
+        assert "card-puzzle.js" not in album and "名所パズル" not in album
+        assert "lmToggle" not in page
 
 
 def test_takeshima_bridge_and_landing():

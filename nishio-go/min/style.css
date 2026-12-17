@@ -1304,3 +1304,32 @@ body.px #sheet:not(.sheet-open):has(#guide) #sheetFold{height:20px;min-height:20
   #sheet:not(.sheet-open) #destination,#sheet:not(.sheet-open) #readGoal{min-height:32px;height:32px}
 }
 
+
+
+
+.nsg-load{position:fixed;left:0;right:0;top:var(--bar-h);bottom:calc(var(--tabs-h) + var(--safe-b));z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;box-sizing:border-box;background:var(--bg);pointer-events:none;transition:opacity .35s;animation:nsgLoadAuto .35s 30s forwards}
+.nsg-load.js{animation:none}
+.nsg-load.off{opacity:0}
+.nsg-load[hidden]{display:none}
+.nsg-load img{display:block;max-width:min(70%,280px);height:auto}
+.nsg-load i{display:block;width:11px;height:14px;border-radius:50%;background:#fffdf5;border:2px solid #6b5a3a;animation:nsgRoll .9s ease-in-out infinite alternate}
+.nsg-load b{display:block;width:140px;height:4px;border-radius:2px;background:#e4dccb;overflow:hidden;visibility:hidden}
+.nsg-load.js b{visibility:visible}
+.nsg-load b s{display:block;height:100%;background:#6b5a3a;transform:scaleX(0);transform-origin:0 50%;transition:transform .25s ease-out}
+.nsg-load p{margin:0;font-size:14px;line-height:1.5;color:#3b3226;text-align:center;max-width:22em}
+.nsg-load small{display:block;min-height:1.5em;font-size:12px;line-height:1.5;color:#5b5040;text-align:center;max-width:22em}
+.nsg-load button{pointer-events:auto;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid #6b5a3a;background:#fffdf5;color:#3b3226;font:inherit;font-size:15px}
+@keyframes nsgRoll{from{transform:translateX(-24px) rotate(-200deg)}to{transform:translateX(24px) rotate(200deg)}}
+@keyframes nsgGlow{from{opacity:1}to{opacity:.35}}
+@keyframes nsgLoadAuto{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){.nsg-load i{animation:nsgGlow 1.6s ease-in-out infinite alternate}.nsg-load b s{transition:none}}
+@media (orientation:landscape) and (max-height:500px){.nsg-load{gap:8px;padding:8px}.nsg-load img{max-width:min(50%,240px)}}
+
+.nsg-back{position:fixed;left:50%;bottom:120px;z-index:1100;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;padding:8px 14px;border-radius:12px;background:#fffbe8;border:2px solid #e3a42b;color:#1f2a22;font-size:13px;line-height:1.5;text-align:center;pointer-events:none;opacity:0;transform:translate(-50%,8px);transition:opacity .35s,transform .35s;word-break:keep-all;overflow-wrap:anywhere}
+.nsg-back.show{opacity:1;transform:translate(-50%,0)}
+.nsg-back b{display:block;font-size:14px}
+.nsg-back[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.nsg-back,.nsg-back.show{transform:translate(-50%,0)}}
+
+#sheetFold[data-label]::after{content:attr(data-label)}
+#sheet.sheet-open #sheetFold[data-label]::after{content:"とじる"}

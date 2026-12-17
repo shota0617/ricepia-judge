@@ -96,6 +96,8 @@
     if (!t) return true;
     return /^(?:100歩たんけん|👣)?たんけん\d+\/100$/.test(t);
   }
+  // つまみの 字（A/B の 組 → 見せる 字。#1683）。旬・名物の 文字の カードは 2026-12-16 に 外した（店主）ので、meibutsu の 字は 店主の 判断 待ち
+  const FOLD_LABEL = { meibutsu: 'いまの 名物を 見る', place: 'ほかの 名所を さがす' };
   function foldSheet() {
     if (!document || typeof document.getElementById !== 'function') return null;
     const sheet = document.getElementById('sheet');
@@ -105,7 +107,17 @@
     btn.id = 'sheetFold';
     btn.setAttribute('aria-expanded', 'false');
     btn.setAttribute('aria-controls', 'sheet');
-    btn.setAttribute('aria-label', '案内を ひらく');
+    // つまみの 字の A/B（nishio-go/ab.js の fold_label。2026-12-16 docs/uiux-video-1216.md）：「ひらく」の かわりに 中身の 楽しさを 言う。
+    // ab.js が 無い・組が 読めない ときは 今まで どおり「ひらく」（style.css の ::after）。ひらいて いる ときは どの 組も「とじる」
+    let openLabel = '案内を ひらく';
+    let AB = null;
+    try {
+      AB = window.nsgAB && typeof window.nsgAB.arm === 'function' ? window.nsgAB : null;
+      const vis = AB ? FOLD_LABEL[AB.arm('fold_label')] || '' : '';
+      if (vis) { btn.setAttribute('data-label', vis); openLabel = vis; }
+      else AB = null;
+    } catch (e) { AB = null; }
+    btn.setAttribute('aria-label', openLabel);
     const bar = document.createElement('i');
     bar.setAttribute('aria-hidden', 'true');
     btn.appendChild(bar);
@@ -127,13 +139,14 @@
       const open = !!on;
       sheet.classList.toggle('sheet-open', open);
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      btn.setAttribute('aria-label', open ? '案内を とじる' : '案内を ひらく');
+      btn.setAttribute('aria-label', open ? '案内を とじる' : openLabel);
     }
-    btn.addEventListener('click', () => { setOpen(!sheet.classList.contains('sheet-open')); });
+    const opened = () => { try { if (AB) AB.goal('fold_label', 'open'); } catch (e) { /* 数えられなくても 遊びは 続く */ } };
+    btn.addEventListener('click', () => { const on = !sheet.classList.contains('sheet-open'); setOpen(on); if (on) opened(); });
     if (guide && guide.addEventListener) guide.addEventListener('click', ev => {
       const t = ev && ev.target;
       if (t && t.closest && t.closest('[data-alt]')) return;
-      if (!sheet.classList.contains('sheet-open')) setOpen(true);
+      if (!sheet.classList.contains('sheet-open')) { setOpen(true); opened(); }
     });
     // 地図の タップで しまう。capture では 聞かない・止めない（傾きの 許可・名所・道すじの click が 先に 終わる）
     if (document.addEventListener) document.addEventListener('click', ev => {
@@ -145,6 +158,8 @@
       setOpen(false);
     });
     function tick() {
+      // つまみが 画面に 見えたら 1回 だけ「出た」（かくれて いる 間・案内が まだ 出ない 間は 数えない）
+      try { if (AB && !document.hidden && btn.getClientRects && btn.getClientRects().length) AB.expose('fold_label'); } catch (e) { /* noop */ }
       const st = document.getElementById('status');
       if (st && st.classList) st.classList.toggle('sheet-keep', !!(st.textContent && !tankenOnly(st.textContent)));
       const d = document.getElementById('destination');

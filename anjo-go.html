@@ -66,6 +66,8 @@
 <link rel="icon" href="anjo-go/logo.svg" type="image/svg+xml"/>
 <link rel="stylesheet" href="nishio-go/min/style.css"/>
 <link rel="stylesheet" href="anjo-go/style.css"/>
+<script defer src="nishio-go/ab.js" data-ed="anjo"></script>
+<script defer src="nishio-go/city-load.js"></script>
 <script defer src="nishio-go/region.js"></script>
 <script defer src="nishio-go/min/landmark-art.js"></script>
 <script defer src="nishio-go/season.js"></script>
@@ -95,6 +97,7 @@
 <script defer src="nishio-go/city-album.js"></script>
 <script defer src="nishio-go/city-sound.js"></script>
 <script defer src="nishio-go/city-dash.js"></script>
+<script defer src="nishio-go/city-back.js"></script>
 <script defer src="nishio-go/edition-matsuri.js"></script>
 <script defer src="nishio-go/city-pr.js"></script>
 <script defer src="nishio-go/analytics.js"></script>
@@ -120,6 +123,8 @@
   <div class="dq px-msg" id="pxMsg" hidden></div>
   <div class="px-info" id="pxInfo" hidden><div class="dq"><div id="pxInfoBody"></div><button type="button" class="dq-close" data-close>▶ とじる</button></div></div>
 </main>
+<!-- 読みこみ中の 面（nishio-go/city-load.js が 進みを のばし、遊べる よう に なったら 消す。docs/uiux-video-1216.md） -->
+<div class="nsg-load" id="nsgLoad" role="status" aria-live="polite"><img src="anjo-go/logo-title.svg" alt="あんじょうさんぽGO" width="229" height="30"/><i aria-hidden="true"></i><b aria-hidden="true"><s></s></b><p>地図を よみこんどるでね、ちいと まっとりん</p><small></small></div>
 
 <section class="sheet" id="sheet" aria-label="さんぽの案内">
   <label for="destination">行き先</label>

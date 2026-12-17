@@ -4267,7 +4267,7 @@ function riceFeel(dt, speed) {
   if (KP.trip && speed > 2 && roll.h <= 0 && Math.random() < KP.trip * dt) { roll.hv = 1.8; roll.h = 0.001; roll.dizzyT = 0.8; kotoSound(0.6, true); }
   koroTrail(dt, speed);
   if (roll.h <= 0 && speed > 1.2) roll.mvPk = Math.max(roll.mvPk || 0, speed);
-  else if (roll.h <= 0 && speed < 0.15 && (roll.mvPk || 0) > 1.6) { riceSettle(roll.mvPk, g); roll.mvPk = 0; }
+  else if (roll.h <= 0 && speed < 0.15 && (roll.mvPk || 0) > 1.6) { if (!RICE_AB.light) riceSettle(roll.mvPk, g); roll.mvPk = 0; }
   if (roll.kb > 0) { roll.kb += dt; if (roll.kb >= ROLL_DYN.kbMs || speed < 0.3) roll.kb = 0; }
   squashSpring(roll, dt);
   if (Math.abs(roll.sq) < 0.002 && Math.abs(roll.sqv) < 0.02) { roll.sq = 0; roll.sqv = 0; roll.sqVis = false; }
@@ -7369,7 +7369,12 @@ const ROLL_CRR = 0.9, ROLL_LIN = 0.28, ROLL_AIR = 0.12;
 
 
 
+
+
+
 const RICE_PHYS = { g: 9.8, kRoll: 5 / 7, coast: 0.5, air: 0.6, muG: 7, eHedge: 0.3, muWall: 0.25 };
+const RICE_AB = (() => { try { const A = typeof window === 'object' && window.nsgAB; return { light: !!(A && A.arm('rice') === 'light'), bouncy: !!(A && A.arm('hedge') === 'bouncy') }; } catch (e) { return { light: false, bouncy: false }; } })();
+if (RICE_AB.bouncy) RICE_PHYS.eHedge = 1;
 
 function ricePhysTurn(v) { return v > 0 ? RICE_PHYS.muG / v : Infinity; }
 
@@ -11859,10 +11864,10 @@ function rollStep(dt) {
   let sp = Math.hypot(rp.vx, rp.vy);
   if (sp < (window.nishioRollSync && window.nishioRollSync.STOP_V || 0.05)) {
     const c0 = cr;
-    if (fp > c0) { rp.vx += fx / fp * (fp - c0) * dt; rp.vy += fy / fp * (fp - c0) * dt; if (typeof ricePhysStart === 'function') ricePhysStart(fx, fy, fp - c0); }
+    if (fp > c0) { rp.vx += fx / fp * (fp - c0) * dt; rp.vy += fy / fp * (fp - c0) * dt; if (typeof ricePhysStart === 'function' && !RICE_AB.light) ricePhysStart(fx, fy, fp - c0); }
     else if (!mzSoft.on) { rp.vx = rp.vy = 0; return; }
   } else {
-    const pvx = rp.vx, pvy = rp.vy, PH = typeof RICE_PHYS === 'object' ? RICE_PHYS : { coast: 1, air: 1 };
+    const pvx = rp.vx, pvy = rp.vy, PH = typeof RICE_PHYS === 'object' && !RICE_AB.light ? RICE_PHYS : { coast: 1, air: 1 };
     rp.vx += fx * dt; rp.vy += fy * dt;
     sp = Math.hypot(rp.vx, rp.vy);
     const RSg = window.nishioRollSync, linK = ROLL_LIN * gnd.drag * (wxr ? wxr.lin : 1) * feel.lin * (KP.lin || 1) * PH.coast, airK = ROLL_AIR * (KP.air || 1) * PH.air;
@@ -11870,7 +11875,7 @@ function rollStep(dt) {
     if (sp > 0) { rp.vx *= ns / sp; rp.vy *= ns / sp; }
     const RS = window.nishioRollSync;
     if (RS && RS.limitTurn) { const lt = RS.limitTurn(rp.vx, rp.vy, pvx, pvy, RS.TURN_PER_SEC * dt); rp.vx = lt.vx; rp.vy = lt.vy; }
-    if (RS && RS.limitTurn && typeof ricePhysTurn === 'function') { const lt = RS.limitTurn(rp.vx, rp.vy, pvx, pvy, ricePhysTurn(Math.hypot(rp.vx, rp.vy)) * dt); rp.vx = lt.vx; rp.vy = lt.vy; }
+    if (RS && RS.limitTurn && typeof ricePhysTurn === 'function' && !RICE_AB.light) { const lt = RS.limitTurn(rp.vx, rp.vy, pvx, pvy, ricePhysTurn(Math.hypot(rp.vx, rp.vy)) * dt); rp.vx = lt.vx; rp.vy = lt.vy; }
   }
   const mz = mazeOn(), rb = mz ? (x, y) => mzBlocked(rp.x, rp.y, x, y) : rollBlocked;
   const tube = mz ? mzNear(rp.x, rp.y) : null, inTube = !!tube && tube.d <= MZ_TUBE + 0.35;
@@ -11932,11 +11937,11 @@ function rollStep(dt) {
       const vtx = rp.vx - vn * ux, vty = rp.vy - vn * uy, vt = Math.hypot(vtx, vty), f = vt > 0 ? Math.max(0, 1 - MZ_RUB * MZ_SOFT_K * pen * dt / vt) : 1;
       let vn2 = vn - push;
       mzSoft.vown = Math.max(0, -vn);
-      if (vn2 < 0 && typeof RICE_PHYS === 'object') { if (mzSoft.vown > riceHedgeOut(mzSoft.vin)) vn2 = Math.max(vn2, vn); else vn2 = Math.max(vn2, -riceHedgeOut(mzSoft.vin)); }
+      if (vn2 < 0 && typeof RICE_PHYS === 'object' && !RICE_AB.light) { if (mzSoft.vown > riceHedgeOut(mzSoft.vin)) vn2 = Math.max(vn2, vn); else vn2 = Math.max(vn2, -riceHedgeOut(mzSoft.vin)); }
       if (over > MZ_SOFT_MAX) { nx = q.x + ux * (MZ_TUBE + MZ_SOFT_MAX); ny = q.y + uy * (MZ_TUBE + MZ_SOFT_MAX); if (vn2 > 0) vn2 = 0; }
       rp.vx = vtx * f + vn2 * ux; rp.vy = vty * f + vn2 * uy;
     } else {
-      if (mzSoft.on && typeof RICE_PHYS === 'object') {
+      if (mzSoft.on && typeof RICE_PHYS === 'object' && !RICE_AB.light) {
         const vo = -(rp.vx * mzSoft.ux + rp.vy * mzSoft.uy), lim = riceHedgeOut(mzSoft.vin);
         const cap = Math.max(lim, mzSoft.vown || 0);
         if (vo > cap) { rp.vx += (vo - cap) * mzSoft.ux; rp.vy += (vo - cap) * mzSoft.uy; }
@@ -11957,7 +11962,7 @@ function rollStep(dt) {
   const xa = rb(ex, rp.y - RSY), xb = rb(ex, rp.y + RSY);
   if (rp.vx && (rb(ex, rp.y) || (xa && xb))) {
     rp.x = rp.vx > 0 ? Math.floor(ex) - RX - 1e-3 : Math.floor(ex) + 1 + RX + 1e-3;
-    const vin = Math.abs(rp.vx), k = hit(vin, true, wetAt(ex, [rp.y, rp.y - RSY, rp.y + RSY])); rp.vx *= k; if (k) rp.vy = ricePhysSlide(rp.vy, vin, -k);
+    const vin = Math.abs(rp.vx), k = hit(vin, true, wetAt(ex, [rp.y, rp.y - RSY, rp.y + RSY])); rp.vx *= k; if (k) rp.vy = RICE_AB.light ? rp.vy * 0.85 : ricePhysSlide(rp.vy, vin, -k);
   }
   else {
     rp.x = nx;
@@ -11967,7 +11972,7 @@ function rollStep(dt) {
   const ya = rb(rp.x - RSX, ey), yb = rb(rp.x + RSX, ey);
   if (rp.vy && (rb(rp.x, ey) || (ya && yb))) {
     rp.y = rp.vy > 0 ? Math.floor(ey) - RD - 1e-3 : Math.floor(ey) + 1 + RU + 1e-3;
-    const vin = Math.abs(rp.vy), k = hit(vin, false, wetAt(0, [ey], [rp.x, rp.x - RSX, rp.x + RSX])); rp.vy *= k; if (k) rp.vx = ricePhysSlide(rp.vx, vin, -k);
+    const vin = Math.abs(rp.vy), k = hit(vin, false, wetAt(0, [ey], [rp.x, rp.x - RSX, rp.x + RSX])); rp.vy *= k; if (k) rp.vx = RICE_AB.light ? rp.vx * 0.85 : ricePhysSlide(rp.vx, vin, -k);
   }
   else {
     rp.y = ny;
@@ -12057,6 +12062,7 @@ function bumpFx(hard = 1, horiz = true, wet = false, hedge = false) {
     const bits = MZ_BITS[mzStyle(Math.floor(rp.x / MZ_K), Math.floor(rp.y / MZ_K))] || MZ_BITS.ike;
     for (let i = 0; i < Math.min(9, 3 + Math.round(hard * 1.4)); i++) roll.dust.push({ x: rp.x - sx * 0.1 * (1 - i % 2) + sx, y: rp.y + sy, t: 0, s: 0.9 + Math.random() * 0.6, vx: (Math.random() - 0.5) * 2.2, c: bits[i % 3 ? 0 : 1], bit: true });
     hedgeSound(Math.min(1, hard / 4));
+    if (RICE_AB.light && navigator.vibrate) navigator.vibrate(Math.round(5 + hard * 2));
     riceThud(hard, horiz ? Math.sign(rp.vx) : 0, horiz ? 0 : Math.sign(rp.vy), groundBit(roll.gnd || GROUND.dirt));
     return;
   }
@@ -12073,6 +12079,7 @@ function bumpFx(hard = 1, horiz = true, wet = false, hedge = false) {
   roll.ouchT = 0.7;
   roll.shake = Math.min(1, 0.3 + hard * 0.15);
   kotoSound(Math.min(1, hard / 4), true);
+  if (RICE_AB.light && navigator.vibrate) navigator.vibrate(Math.round(8 + hard * 4));
   riceThud(hard, horiz ? Math.sign(rp.vx) : 0, horiz ? 0 : Math.sign(rp.vy), groundBit(roll.gnd || GROUND.dirt));
 }
 
@@ -12082,6 +12089,7 @@ function bumpFx(hard = 1, horiz = true, wet = false, hedge = false) {
 const RICE_HIT = { min: 1.2, strong: 2.4, nudge: 0.035, nudgeMax: 0.16, tau: 0.04, stopMs: 40 };
 const riceNudge = { x: 0, y: 0, t0: -1e9 };
 function riceThud(hard, dx, dy, c) {
+  if (typeof RICE_AB === 'object' && RICE_AB.light) return;
   if (!(hard > RICE_HIT.min)) return;
   const k = Math.min(1, (hard - RICE_HIT.min) / 3);
   thudSound(k);

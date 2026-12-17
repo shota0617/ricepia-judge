@@ -165,6 +165,7 @@ function bootCheer(opt) {
   const map = El('canvas'); map.id = 'pxCanvas'; map.closest = () => null;
   const btn = El('button'); btn.closest = () => btn;
   return { C: window.nsgCheer, body, later, dl, map, btn, sounds: () => sounds,
+    tick() { const fs0 = later.splice(0); for (const f of fs0) f(); },   // いま 待って いる タイマー を 1回 ぶん すすめる
     fire(k, ev) { for (const f of (dl[k] || []).slice()) f(Object.assign({ type: k }, ev)); },
     sparkle() { return body.children.find(c => c.id === 'nsgCheer') || null; } };
 }
@@ -186,6 +187,8 @@ res.btn = !!b.sparkle();
 b.fire('keydown', { isTrusted: true, key: 'Enter' });
 res.enter = !!b.sparkle();
 b.fire('pointerdown', { isTrusted: true, target: b.map });
+res.press = { s: !!b.sparkle(), n: b.sounds(), timers: b.later.length };   // 押した しゅんかん：まだ 何も しない（お米 の のび の こま を じゃま しない）
+b.tick();                                                             // 0.22秒 後
 const s = b.sparkle();
 res.on = !!s; res.dots = s ? s.children.length : 0; res.cls = s ? [...s.classList.s] : []; res.hidden = s ? s.attrs['aria-hidden'] : '';
 res.text = s ? s.textContent + s.children.map(c => c.textContent).join('') : '';
@@ -193,13 +196,14 @@ res.center = s ? s.children.map(c => [parseFloat(c.style.left), parseFloat(c.sty
 res.sounds = b.sounds();
 b.fire('pointerdown', { isTrusted: true, target: b.map });           // 2回め：何も しない
 res.again = b.body.children.filter(c => c.id === 'nsgCheer').length; res.sounds2 = b.sounds();
-for (const f of b.later) f();                                         // 0.65秒 後：消える
+b.tick();                                                             // 0.65秒 後：消える
 res.gone = !b.sparkle();
-const k = bootCheer({}); k.fire('keydown', { isTrusted: true, key: 'ArrowUp' }); res.key = !!k.sparkle();
-const c = bootCheer({ calm: true }); c.fire('pointerdown', { isTrusted: true, target: c.map }); res.calm = c.sparkle() ? [...c.sparkle().classList.s] : [];
+const k = bootCheer({}); k.fire('keydown', { isTrusted: true, key: 'ArrowUp' }); k.tick(); res.key = !!k.sparkle();
+const c = bootCheer({ calm: true }); c.fire('pointerdown', { isTrusted: true, target: c.map }); c.tick(); res.calm = c.sparkle() ? [...c.sparkle().classList.s] : [];
 console.log(JSON.stringify(res));
 """)
     assert o["auto"] is False and o["btn"] is False and o["enter"] is False
+    assert o["press"] == {"s": False, "n": 0, "timers": 1}                # 押した こま は 今 と 同じ（きらめき・音 は あと）
     assert o["on"] is True and o["dots"] == 6 and o["hidden"] == "true"
     assert o["cls"] == ["nsg-cheer"] and o["calm"] == ["nsg-cheer", "calm"]
     assert o["text"] == ""                                            # 字 は 足さない
@@ -213,12 +217,12 @@ def test_cheer_off_or_no_ab_does_nothing_and_never_covers_the_tap_demo():
     o = _cheer(r"""
 const res = {};
 for (const [k, arm] of Object.entries({ off: 'off', none: null })) {
-  const b = bootCheer({ arm }); b.fire('pointerdown', { isTrusted: true, target: b.map });
+  const b = bootCheer({ arm }); b.fire('pointerdown', { isTrusted: true, target: b.map }); b.tick();
   res[k] = { s: !!b.sparkle(), n: b.sounds(), lis: (b.dl.pointerdown || []).length };
 }
-const d = bootCheer({ demo: [180, 380, 224, 430] }); d.fire('pointerdown', { isTrusted: true, target: d.map });
+const d = bootCheer({ demo: [180, 380, 224, 430] }); d.fire('pointerdown', { isTrusted: true, target: d.map }); d.tick();
 res.demo = { s: !!d.sparkle(), n: d.sounds(), why: d.C.state().skipped };
-const far = bootCheer({ demo: [10, 700, 54, 750] }); far.fire('pointerdown', { isTrusted: true, target: far.map });
+const far = bootCheer({ demo: [10, 700, 54, 750] }); far.fire('pointerdown', { isTrusted: true, target: far.map }); far.tick();
 res.far = !!far.sparkle();
 console.log(JSON.stringify(res));
 """)
@@ -236,6 +240,10 @@ def test_cheer_is_fade_only_under_reduced_motion_and_keeps_nishio_owner_rules():
     for src in (PIX, MINPIX):
         assert "window.nishioPixel = { soundContext, cheerSound: grainSound," in src   # もとから ある「ちりん」を 使う（新しい 音 を 作らない）
     js = CHEER_FILE.read_text(encoding="utf-8")
+    # きらめき・音 は お米 の タップ の のび（RICE_TAP_MS）が すんで から（playtest の riceTapPre：押した 2こま 以内 に 3 css px）
+    tap_ms = int(re.search(r"const RICE_TAP_MS = (\d+),", PIX).group(1))
+    after = int(re.search(r"const AFTER_MS = (\d+);", js).group(1))
+    assert tap_ms < after <= 300 and "setTimeout(cheer, AFTER_MS);" in js
     # 窓・始まり の 画面・着いた とき の カード・字 を 作らない。傾き の 許可・click・時間 に さわらない
     assert not re.search(r"innerHTML|textContent|setAttribute\('role'|aria-modal|requestPermission|addEventListener\('click'|preventDefault|stopPropagation|setInterval", js)
     for ed in EDS:

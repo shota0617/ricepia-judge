@@ -1,11 +1,12 @@
 // A/B cheer（2026-12-17 運営者「他にもABテストをゲームの中に入れて」。nishio-go/ab.js・docs/ab-more-1217.md）
-// off＝いま（何も しない）／ on＝はじめて 地図に さわった（本物の 指・マウス）・矢印キー を 押した とき、お米 の まわり に 小さな きらめき（0.6秒）と
+// off＝いま（何も しない）／ on＝はじめて 地図に さわった（本物の 指・マウス）・矢印キー を 押した 0.22秒 後（タップ の のび の あと）、お米 の まわり に 小さな きらめき（0.6秒）と
 // もとから ある やさしい 音（pixel.js の 金の 米つぶ の「ちりん」＝ nishioPixel.cheerSound。🔇・音を 切って いる 間 は 鳴らない）。
 // 字・窓・始まりの 画面・着いた ときの カード は 作らない。さわれない（pointer-events:none）。遊び の 時間・動き は 変えない（見た目 と 音 だけ）。
 // 「タップ！」の 手本（#tapDemo）に かかる ときは きらめき を 出さない（音 だけ）。「動きを へらす」設定 では こさ だけ（長さ は 同じ）。1回 の 開き で 1回 だけ。
 window.nsgCheer = (() => {
   'use strict';
   const SHOW_MS = 600, N = 6, R = 26, DOT = 7;
+  const AFTER_MS = 220;   // さわって から きらめき・音 まで（お米 の タップ の のび RICE_TAP_MS 200 より 後）
   const KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd', 'W', 'A', 'S', 'D'];
   const W = typeof window !== 'undefined' ? window : null, doc = typeof document !== 'undefined' ? document : null;
   const st = { arm: '', done: false, shown: 0, sound: 0, skipped: '' };
@@ -58,6 +59,9 @@ window.nsgCheer = (() => {
     st.done = true;
     for (const k of ['pointerdown', 'keydown']) doc.removeEventListener(k, onFirst, true);
     if (st.arm !== 'on') return;
+    setTimeout(cheer, AFTER_MS);   // 押した こま の のび（pixel.js の riceTapPre・0.2秒）が すんで から。押した しゅんかん の 仕事 を ふやさない（のび が 小さく 見えない ように）
+  }
+  function cheer() {
     try { sparkle(); } catch (e2) { /* 出なくても 遊びは つづく */ }
     try { const P = W.nishioPixel; if (P && typeof P.cheerSound === 'function') { P.cheerSound(); st.sound++; } } catch (e2) { /* 音 なし */ }
   }
@@ -68,5 +72,5 @@ window.nsgCheer = (() => {
     for (const k of ['pointerdown', 'keydown']) doc.addEventListener(k, onFirst, { capture: true, passive: true });
   }
   start();
-  return { SHOW_MS, N, R, DOT, dots, hit, state: () => Object.assign({}, st) };
+  return { SHOW_MS, AFTER_MS, N, R, DOT, dots, hit, state: () => Object.assign({}, st) };
 })();

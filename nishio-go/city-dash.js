@@ -406,8 +406,12 @@ window.nsgCityDash = (() => {
     } catch (e) { /* カードの 足しが 無い だけ */ }
     return wrapped.game && wrapped.cards;
   }
+  // 遊びの A/B（nishio-go/ab.js の dash。2026-12-16 docs/uiux-video-1216.md）：on＝いま の とおり／ off＝この 挑戦は 何も しない（札・金・音・カードの しるし なし）。
+  // ab.js が 無い・読めない ときは on（いま と 同じ）。はじめに 1回 だけ 読む
+  let OFF = false;
+  try { OFF = !!(ED && W.nsgAB && typeof W.nsgAB.arm === 'function' && W.nsgAB.arm('dash') === 'off'); } catch (e) { OFF = false; }
   function start() {
-    if (!ED || !doc) return;
+    if (!ED || !doc || OFF) return;
     load();
     try { const st = doc.createElement('style'); st.textContent = CSS; (doc.head || doc.documentElement).appendChild(st); } catch (e) { /* 見た目 だけ */ }
     wrap();
@@ -429,6 +433,6 @@ window.nsgCityDash = (() => {
     targetSec, routeMeters, chipText, goldText, parse, merge, takenNear, faceCard, burst, chipSpot,
     wrap, tick, paint, decorate, arrived,
     isGold: f => !!(typeof f === 'string' && gold.cards[f]),
-    state: () => { const now = clock(); return { ed: ED, kept, goldN: count(gold), cards: Object.keys(gold.cards).length, lastGold, burst: !!fx && now - fx.t0 < BURST_MS, wrapped: Object.assign({}, wrapped), n: Object.assign({}, n), chip: chip && !chip.hidden ? { text: chip.textContent, at: chipAt } : null,
+    state: () => { const now = clock(); return { ed: ED, off: OFF, kept, goldN: count(gold), cards: Object.keys(gold.cards).length, lastGold, burst: !!fx && now - fx.t0 < BURST_MS, wrapped: Object.assign({}, wrapped), n: Object.assign({}, n), chip: chip && !chip.hidden ? { text: chip.textContent, at: chipAt } : null,
       leg: leg ? { gid: leg.gid, target: leg.target, routeM: Number.isFinite(leg.routeM) ? Math.round(leg.routeM) : null, straightM: Number.isFinite(leg.straightM) ? Math.round(leg.straightM) : null, left: leg.start ? Math.round(leftMs(now)) : null, paused: !!leg.pauseAt } : null }; } };
 })();

@@ -25,7 +25,9 @@ const TOKEN = process.env.LINE_CHANNEL_ACCESS_TOKEN || '';
 const decemberMenu = IMAGE === path.resolve('mkt/nishio-go/richmenu-20261214.png');
 // 12月17日：同じ 6マスの マインドマップ風の 絵（いまの 既定 richmenu-681cb143…（灯油135円版）の タップ範囲と リンクを そのまま 使う）
 const mindmapMenu = IMAGE === path.resolve('mkt/nishio-go/richmenu-mindmap-20261217.png');
-const sixTiles = decemberMenu || mindmapMenu;
+// 12月18日：言葉を大きく・絵を小さくした マインドマップ風の 絵（いまの 既定 richmenu-724a535e…（12/17の マインドマップ版）の タップ範囲と リンクを そのまま 使う）
+const mindmap2Menu = IMAGE === path.resolve('mkt/nishio-go/richmenu-mindmap-20261218.png');
+const sixTiles = decemberMenu || mindmapMenu || mindmap2Menu;
 const TILES = sixTiles ? [
   ['にしおさんぽGO', 0, 0, 833, 843],
   ['のし餅予約', 833, 0, 1666, 843],
@@ -117,7 +119,7 @@ const show = a => {
   if (bad.length) throw new Error(`いまの タップ範囲が 新しい 絵の マスと 合いません（何も 変えて いません）：\n  ${bad.join('\n  ')}`);
 
   if (sixTiles) {
-    const expected = mindmapMenu ? 'richmenu-681cb1437b2c0aca508d5e54672abde2' : 'richmenu-9080624f67c5b11bb1188d50b8cff403';
+    const expected = mindmap2Menu ? 'richmenu-724a535e3411957968030f7f0e5b3a3b' : mindmapMenu ? 'richmenu-681cb1437b2c0aca508d5e54672abde2' : 'richmenu-9080624f67c5b11bb1188d50b8cff403';
     if (!KEEP || cur !== expected) {
       throw new Error('6マスの絵は確認済みのメニューと既存のリンクが必要です（keep_game_link を つける）');
     }

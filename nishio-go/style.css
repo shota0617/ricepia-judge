@@ -1333,3 +1333,30 @@ body.px #sheet:not(.sheet-open):has(#guide) #sheetFold{height:20px;min-height:20
 /* ab: つまみの 字（nishio-go/ab.js の 組で city-pr.js が data-label を 入れる。ひらいて いる ときは 上の「とじる」の まま） */
 #sheetFold[data-label]::after{content:attr(data-label)}
 #sheet.sheet-open #sheetFold[data-label]::after{content:"とじる"}
+/* A/B style（nishio-go/ab-style.js・docs/city-style.md）。html.nsg-style-simple：取った カード は 小さく・光と はじけ なし・くるっと 回らず こさ だけ で 出る */
+html.nsg-style-simple #gcGet .gg-fan{transform:scale(.82);transform-origin:50% 0}
+html.nsg-style-simple #gcGet .gg-flash,html.nsg-style-simple #gcGet .gg-burst,html.nsg-style-simple #gcGet .gg-c::after{display:none}
+html.nsg-style-simple #gcGet.on .gg-c{animation:nsgPlainIn .3s ease-out both}
+@keyframes nsgPlainIn{0%{opacity:0}100%{opacity:1}}
+/* html.nsg-style-rich：取った カード を 大きく・はずむ（動きを へらす 設定 では 大きさ だけ・動き なし。出て いる 長さ は 同じ） */
+html.nsg-style-rich #gcGet .gg-fan{transform:scale(1.18);transform-origin:50% 0}
+html.nsg-style-rich #gcGet.on .gg-fan{animation:nsgRichFan .9s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes nsgRichFan{0%{transform:scale(1.18) rotate(0)}30%{transform:scale(1.3) rotate(-4deg)}55%{transform:scale(1.14) rotate(3deg)}80%{transform:scale(1.2) rotate(-1deg)}100%{transform:scale(1.18) rotate(0)}}
+@media (prefers-reduced-motion:reduce){html.nsg-style-rich #gcGet.on .gg-fan{animation:none}html.nsg-style-simple #gcGet.on .gg-c{animation:nsgPlainIn .3s linear both}}
+/* 考える ミニゲーム（nishio-go/style-think.js。rich だけ）：地図の すみ の 小さな 札。ボタン の ほか は さわれない（下の 地図へ とどく）。出かた は こさ だけ */
+.nsg-think{position:fixed;left:0;top:0;z-index:6;box-sizing:border-box;padding:6px 8px 7px;border-radius:12px;background:rgba(20,24,40,.86);color:#fff;font:700 13px/1.3 system-ui,sans-serif;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.35);animation:nsgThinkIn .25s ease-out both}
+.nsg-think[hidden]{display:none}
+.nsg-think .nt-q{margin:0 2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nsg-think .nt-btns{display:flex;flex-wrap:wrap;gap:5px}
+.nsg-think .nt-b{pointer-events:auto;display:flex;align-items:center;gap:4px;min-height:36px;max-width:100%;padding:4px 9px;border:2px solid #fff;border-radius:999px;background:#fff;color:#1e3a24;font:700 13px/1.2 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.nsg-think .nt-b .nt-n:empty{display:none}
+.nsg-think .nt-b .nt-n{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:9px;background:#3f7a3a;color:#fff;font-size:12px}
+.nsg-think .nt-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nsg-think .nt-b.picked{background:#e7f0dc}
+.nsg-think .nt-b.right{border-color:#ffd84a;background:#fff6cc}
+.nsg-think .nt-b:disabled{cursor:default}
+.nsg-think .nt-res:empty{display:none}
+.nsg-think .nt-res{margin:5px 2px 0;white-space:normal}
+.nsg-think.ok{background:rgba(30,92,48,.92)}
+.nsg-think.ng{background:rgba(120,40,28,.92)}
+@keyframes nsgThinkIn{0%{opacity:0}100%{opacity:1}}

@@ -103,7 +103,7 @@
   // (2) 通信に しっぱいした スクリプト も 数え（成功 30本で 31）、(3) 題字を 消した あとも 数え続けて いた（あとから 読む 60本ほどで 80・81。消した 線を 持ち続ける）。
   // 直し：document の capture で script の load／error を 聞き、body に 書かれた 同期の スクリプト（async でも defer でも ない・src あり）が load した とき だけ 数える
   // （error は 数えない。キャッシュ・304 でも load は 来る）。数えるのは BOOT_N まで。題字を 消す とき（DOMContentLoaded）に 聞くのを やめる
-  var BOOT_N = 32, got = {}, n = 0, bb = document.createElement('b'), bar = document.createElement('s');
+  var BOOT_N = 33, got = {}, n = 0, bb = document.createElement('b'), bar = document.createElement('s');
   bb.appendChild(bar); c.appendChild(bb);
   window.__bootBar = { n: 0, total: BOOT_N, shownAt: null, err: 0 };
   function bootSeen(e) {
@@ -536,6 +536,7 @@
 <div class="react-bar" id="reactBar" role="group" aria-label="この名所の ひとこと" hidden></div>
 
 <script src="nishio-go/ab.js" data-ed="nishio"></script>
+<script src="nishio-go/ab-style.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="nishio-go/icons.js"></script>
 <script defer src="nishio-go/city-pr.js"></script>
@@ -570,6 +571,7 @@
 <script src="nishio-go/min/pixel.js"></script>
 <script defer src="nishio-go/adventure.js"></script>
 <script defer src="nishio-go/path-puzzle.js"></script>
+<script defer src="nishio-go/style-think.js"></script>
 <script src="nishio-go/share.js"></script>
 <script>
 /* カードの 部品が 来る 前に 地図に さわった 人にも はじめの 1枚を わたす ための しるし（見る だけ・passive。タップの 流れは 変えない）。

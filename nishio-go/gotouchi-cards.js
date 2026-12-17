@@ -1031,17 +1031,20 @@
   }
   const RICH_MARK_OVERLAP = 0.12;   // 重なって よいのは 小さい ほうの カードの 12% まで（はしが ふれる くらい）
   const RICH_MARK_VW = 0.46, RICH_MARK_VH = 0.42, RICH_MARK_MAX = 210, RICH_MARK_MIN = 120, RICH_MARK_RICE_MIN = 100;
+  const RICH_MARK_PLAIN = 64;   // A/B style simple の 印 の はば（px。どこ でも 同じ）
   const RICH_MARK_BASE = 200;   // 地図の リッチカードを 組む はば（px）。これを transform で 縮める
   function richMarkPlan(items, view) {
     const vw = view && view.w > 0 ? view.w : 1, vh = view && view.h > 0 ? view.h : 1;
+    // plain（A/B style の simple。docs/city-style.md）：近さ・ゴール で 大きく しない、同じ 小さな 印（RICH_MARK_PLAIN px）。名前も 出さない（placeMarks の gc-mm-plain）
+    const plain = !!(view && view.plain);
     const capW = Math.min(vw * RICH_MARK_VW, RICH_MARK_MAX);
     const capH = Math.min(vh * RICH_MARK_VH, capW * 1.42);
     const kept = [];
     const avoid = view && Array.isArray(view.avoid) ? view.avoid.filter(a => Array.isArray(a) && a.length === 4 && a.every(v => typeof v === 'number' && isFinite(v))) : [];
     for (const it of items.slice().sort((a, b) => a.d2 - b.d2)) {
       const nearness = 1 - Math.min(1, Math.sqrt(Math.max(0, it.d2)) / 26);
-      let w = Math.max(Math.min(RICH_MARK_MIN, capW), capW * (0.62 + 0.38 * nearness));
-      if (it.goal) w = Math.min(capW, w * 1.08);
+      let w = plain ? Math.min(RICH_MARK_PLAIN, capW) : Math.max(Math.min(RICH_MARK_MIN, capW), capW * (0.62 + 0.38 * nearness));
+      if (it.goal && !plain) w = Math.min(capW, w * 1.08);
       let h = Math.min(capH, w * 1.42);
       w = h / 1.42;
       const rice = view && typeof view.riceX === 'number' && typeof view.riceY === 'number';
@@ -1070,7 +1073,7 @@
     }
     return kept;
   }
-  window.nishioGotouchiCards = { richMarkPlan, RICH_MARK_OVERLAP, RICH_MARK_VW, RICH_MARK_VH, RICH_MARK_MAX, RICH_MARK_MIN, RICH_MARK_BASE, BIG_W, RICH_SPOT_MAX, RICH_SPOT_MIN, RICH_SPOT_NEAR, getBigPlace, placeKey, stayLeft, stayNext, stayBlocks, movedSince, giftIdleDue, GIFT_IDLE, GIFT_READY_CAP, spotClosed, spotXAt, albumGroups, cityTabLabel, cityThemeFirst, cityThemePublic, onePerPlace, cardTapped, TAP_SAME_MS, TAP_SAME_PX, tapPick, TAP_MIN, TAP_PAD, boxesHit, SPOT_GAP, placeBook, cityBook, cityBookLabel, riceTopBox, giftPick, GIFT_MOVE, editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, readFaceHTML, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, EKI, EKI_ALL, EKI_M, ekiOf, ekiView, ekiCrossed, ekiCertView, touchBox, markBox, touching, TOUCH_STEP, spreadPiles, SPREAD_NEAR, SPREAD_FAR, SPREAD_START, SPREAD_W, SPREAD_H, NISHIO_START, certOf, certCrossed, certView, walkPick, walkStep, certStepsFor, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
+  window.nishioGotouchiCards = { richMarkPlan, RICH_MARK_PLAIN, RICH_MARK_OVERLAP, RICH_MARK_VW, RICH_MARK_VH, RICH_MARK_MAX, RICH_MARK_MIN, RICH_MARK_BASE, BIG_W, RICH_SPOT_MAX, RICH_SPOT_MIN, RICH_SPOT_NEAR, getBigPlace, placeKey, stayLeft, stayNext, stayBlocks, movedSince, giftIdleDue, GIFT_IDLE, GIFT_READY_CAP, spotClosed, spotXAt, albumGroups, cityTabLabel, cityThemeFirst, cityThemePublic, onePerPlace, cardTapped, TAP_SAME_MS, TAP_SAME_PX, tapPick, TAP_MIN, TAP_PAD, boxesHit, SPOT_GAP, placeBook, cityBook, cityBookLabel, riceTopBox, giftPick, GIFT_MOVE, editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, readFaceHTML, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, EKI, EKI_ALL, EKI_M, ekiOf, ekiView, ekiCrossed, ekiCertView, touchBox, markBox, touching, TOUCH_STEP, spreadPiles, SPREAD_NEAR, SPREAD_FAR, SPREAD_START, SPREAD_W, SPREAD_H, NISHIO_START, certOf, certCrossed, certView, walkPick, walkStep, certStepsFor, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
 
   /* ===== 記録（この端末だけ） ===== */
   // 迷路では小さな地図の印・音・浮き文字だけ。大きな札で道やタップをふさがない。
@@ -1281,6 +1284,7 @@
         }
         el.classList.toggle('gc-mm-star', !!m.star);
         el.classList.toggle('gc-mm-dim', !!m.dim);
+        el.classList.toggle('gc-mm-plain', !!m.plain);   // A/B style simple：絵 だけ（名前・番号 を 出さない）
         el.style.zIndex = String(i + 1);   // 近い カードほど あと（手前）
         el.style.transform = `translate(${m.x0.toFixed(1)}px,${m.y0.toFixed(1)}px) scale(${(m.w / RICH_MARK_BASE).toFixed(3)})`;
         if (el.hidden) el.hidden = false;
@@ -1947,13 +1951,14 @@
         }
         const sr0 = spot && !spot.hidden ? spot.getBoundingClientRect() : null;   // 大きく 出て いる カード（前の こま）にも 重ねない
         const avoid = sr0 && sr0.width > 0 ? [[sr0.left - r.left, sr0.top - r.top, sr0.right - r.left, sr0.bottom - r.top]] : [];
-        const drawn = richMarkPlan(queued, { w: r.width, h: r.height, riceX: riceAt.x - r.left, riceY: riceAt.y - r.top, avoid });
+        const plainMarks = !!(window.nsgStyle && window.nsgStyle.simple);   // A/B style simple：小さな 同じ 大きさ の 印・名前 なし（docs/city-style.md）
+        const drawn = richMarkPlan(queued, { w: r.width, h: r.height, riceX: riceAt.x - r.left, riceY: riceAt.y - r.top, avoid, plain: plainMarks });
         const placed = [];
         for (const p of drawn.slice().sort((a, b) => b.d2 - a.d2)) {   // 遠い 順に 置く（近い ほど 手前）
           const { x0, y0, w, h, dim } = p;
           tb.push({ file: p.c.file, box: [r.left + x0, r.top + y0, r.left + x0 + w, r.top + y0 + h] });
           if (dim) tb[tb.length - 1].dim = true;   // うすく 出した 印（今は もらえない）は、タップで えらぶ 順を あとに する
-          placed.push(p);
+          placed.push(plainMarks ? Object.assign({ plain: true }, p) : p);
         }
         placeMarks(placed);
         window.nsgMazePuzzle?.overCards(ctx);
@@ -1966,7 +1971,7 @@
         if (spot && !spot.hidden && spotFile && !gotSet.has(spotFile)) { const sr = spot.getBoundingClientRect(); if (sr.width > 0) tb.unshift({ file: spotFile, big: true, box: [sr.left, sr.top, sr.right, sr.bottom] }); }   // 大きな カードを 先に（下に 描いた 印 より、見えて いる カードを 取る）
         tapBoxes = tb;
         if (tapFile && ED.id) { const tc = cards.find(c => c.file === tapFile); if (tc && blocked(tc)) { tapFile = ''; stayNote(tc); } }   // まちの 版：いま 1枚 もらった 場所の カードは タップ でも 取らない
-        if (tapFile && window.nsgCardXl) { const card = cards.find(c => c.file === tapFile); if (card) { try { window.nsgCardXl.open(card, { reason: 'tap' }); } catch (e2) { /* 特大が 無くても 取る */ } } }
+        if (tapFile && window.nsgCardXl && !(window.nsgStyle && window.nsgStyle.simple)) { const card = cards.find(c => c.file === tapFile); if (card) { try { window.nsgCardXl.open(card, { reason: 'tap' }); } catch (e2) { /* 特大が 無くても 取る */ } } }
         if (tapFile) { const f = tapFile; tapFile = ''; if (!gotSet.has(f)) collect(P, f); }   // タップした カードを 取る
         // さわったら すぐ 取る：大きく 出て いる カード、または 小さな 印に お米が かさなった とき
         const touchFile = spotBox && spot && !spot.hidden && spotFile && !gotSet.has(spotFile) && touching(spotBox, roll.x, roll.y) ? spotFile : touchHit;
@@ -2129,7 +2134,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
 #gcSpotBar .gs-name{position:absolute;left:0;top:0;box-sizing:border-box;width:max-content;min-width:6em;overflow-wrap:anywhere;background:#f7f1df;color:#1e3a24;font-weight:800;font-size:.95rem;line-height:1.2;padding:7px 12px;border-radius:18px;border:2px solid #c4a15a;box-shadow:0 2px 6px rgba(36,48,28,.22)}#gcSpotBar .gs-name:empty{display:none}
 #gcSpotBar .gs-x{position:absolute;left:0;top:0;pointer-events:auto;width:44px;height:44px;padding:0;border-radius:50%;border:2px solid #2f5e32;background:#f7f1df;color:#1e3a24;font:inherit;font-weight:800;font-size:1.1rem;line-height:1;cursor:pointer;box-shadow:0 2px 6px rgba(36,48,28,.22)}
 #gcMarks{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;pointer-events:none;isolation:isolate}
-.gc-mm{position:absolute;left:0;top:0;width:200px;height:284px;transform-origin:0 0;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(20,32,20,.35))}.gc-mm[hidden]{display:none}.gc-mm.gc-mm-dim{opacity:.4}
+.gc-mm{position:absolute;left:0;top:0;width:200px;height:284px;transform-origin:0 0;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(20,32,20,.35))}.gc-mm[hidden]{display:none}.gc-mm.gc-mm-dim{opacity:.4}.gc-mm.gc-mm-plain .gr-top,.gc-mm.gc-mm-plain .gr-title,.gc-mm.gc-mm-plain .gr-bottom{visibility:hidden}
 .gc-mm .gr-card{--gr:#183758;position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;gap:4px;box-sizing:border-box;width:200px;height:284px;aspect-ratio:auto;padding:10px;overflow:hidden;border:1px solid #152536;border-radius:12px;color:#fff;text-align:left;background:linear-gradient(145deg,#ffffff14,transparent 45%,#0003),var(--gr);box-shadow:inset 0 0 0 3px var(--gr),inset 0 0 0 4px #e4be6e}
 .gc-mm .gr-card::before,.gc-mm .gr-card::after{display:none}
 .gc-mm.gc-mm-star .gr-card{box-shadow:inset 0 0 0 3px var(--gr),inset 0 0 0 4px #e4be6e,0 0 0 5px #e4be6e}

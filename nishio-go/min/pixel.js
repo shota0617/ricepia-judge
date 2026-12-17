@@ -12450,6 +12450,7 @@ function holdRollStart() {
   const d = swipeS.down;
   if (!d || d.key || d.second || holdRollBlocked() || Math.hypot(d.ex - d.x, d.ey - d.y) >= SWIPE_MIN) return;
   holdS.on = true; holdS.id = d.id;
+  try { if (window.nsgStyle) window.nsgStyle.count('gesture_hold'); } catch (e) {  }
   if (typeof tapS === 'object' && tapS.goal) tapWalkStop();
   if (typeof tapRing === 'object') tapRing.t0 = 0;
 }
@@ -12466,10 +12467,39 @@ function holdRollForce() {
   const c = tileClient(rp.x - 0.5, rp.y - 0.5);
   return holdRollVec(d.ex - c.x, d.ey - c.y);
 }
+
+
+
+
+
+const RICE_FLICK_NEAR = 40, RICE_FLICK_MS = 350, RICE_FLICK_MIN = 24, RICE_FLICK_K = 6;
+function riceFlickVec(dx, dy, ms) {
+  const d = Math.hypot(dx, dy);
+  if (!(d >= RICE_FLICK_MIN) || !(ms > 0) || ms > RICE_FLICK_MS) return null;
+  const v = Math.min(ROLL_MAX, Math.max(1.6, d / ms * RICE_FLICK_K));
+  return { x: dx / d * v, y: dy / d * v };
+}
+function riceFlick(d, e) {
+  const S = window.nsgStyle;
+  if (!S || !S.rich || !d || d.key || d.second || rp.x === null || driving || !rollOn) return false;
+  const c = tileClient(rp.x - 0.5, rp.y - 0.5);
+  if (!(Math.hypot(d.x - c.x, d.y - c.y) <= RICE_FLICK_NEAR)) return false;
+  const v = riceFlickVec(e.clientX - d.x, e.clientY - d.y, performance.now() - (d.t || 0));
+  if (!v) return false;
+  const a = swipeAt(d.x, d.y), b = swipeAt(e.clientX, e.clientY), m = Math.hypot(b.x - a.x, b.y - a.y), sp = Math.hypot(v.x, v.y);
+  if (!(m > 0)) return false;
+  if (typeof tapS === 'object' && tapS.goal) tapWalkStop();
+  rp.vx += (b.x - a.x) / m * sp; rp.vy += (b.y - a.y) / m * sp;
+  const all = Math.hypot(rp.vx, rp.vy);
+  if (all > ROLL_MAX) { rp.vx *= ROLL_MAX / all; rp.vy *= ROLL_MAX / all; }
+  G.notePlayInput(); idleTouch();
+  try { S.count('gesture_flick'); } catch (er) {  }
+  return true;
+}
 function swipeBegin(e, second) {
   clearTimeout(swipeS.timer);
   if (typeof tapRingStart === 'function') tapRingStart(e);
-  swipeS.down = { id: e.pointerId, x: e.clientX, y: e.clientY, ax: e.clientX, ay: e.clientY, ex: e.clientX, ey: e.clientY, hx: 0, hy: 0, wx: 0, wy: 0, key: '', goal: null, second };
+  swipeS.down = { id: e.pointerId, x: e.clientX, y: e.clientY, ax: e.clientX, ay: e.clientY, ex: e.clientX, ey: e.clientY, hx: 0, hy: 0, wx: 0, wy: 0, key: '', goal: null, second, t: performance.now() };
   if (typeof holdRollArm === 'function') holdRollArm(second);
 }
 function swipeCancel() {
@@ -12591,6 +12621,7 @@ cv.addEventListener('pointerup', e => {
     if (d.second) { cv.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY })); swipeS.at = performance.now(); }
     return;
   }
+  if (typeof riceFlick === 'function' && riceFlick(d, e)) { swipeS.at = performance.now(); return; }
   swipeS.at = performance.now();
   if (d.key && Math.hypot(e.clientX - d.x, e.clientY - d.y) < SWIPE_MIN) return;
   if (!swipeOn(d, e.clientX, e.clientY)) return;
@@ -12903,7 +12934,7 @@ window.nishioPixel = { soundContext, get houseCut() { return houseCut; }, giantW
 
   get hereFresh() { return active && !worldMode && !!G.me && performance.now() - here.at < 2000; }, spotSprites, spriteOf: sp => spriteOf(sp)[0], npcSprite: look => (npcSprites[look] || npcSprites.man)[0], art: { hiCanvas, shopCanvas, tileRoof, spanRows, pix, genSprite, GEN_DRAW }, get towns() { return towns; }, get here() { return here; }, npcTile, rasterize, chunkQuery, chunkBox, chunkInPlay, luReady, luAt, unrle, overpass, toTile, toLatLng, codeAt, rawAt, C, CHUNK, chunks, setActive, centerOnMe, demFor, get worldMode() { return worldMode; }, merc, buildWorld, setWorld, llToW, WORLD_KEY, WW, WH, get world() { return world; }, get worldPois() { return worldPois; }, get worldLabels() { return worldLabels; }, get pois() { return poiCache.list; }, BUILDING_ART, get worldState() { return worldState; }, get areaBoxes() { return areaBoxes; }, get shopHits() { return shopHits; }, get chests() { return chests; }, get traffic() { return traffic; }, get driving() { return driving; }, toggleCar, floatText, onPaddy, get tapGoal() { return tapS.goal; }, swipeHoldCfg: { ms: SWIPE_HOLD_MS, px: SWIPE_HOLD_PX, min: SWIPE_MIN }, tapStepCfg: { ms: TAP_STEP_MS, min: TAP_STEP_MIN }, trailWalk, trailHas, trailClear, get trailCells() { return TRAIL.world.size; }, get trailWorld() { return [...TRAIL.world]; },
   demoHitAt: (cx, cy) => demoWinAt(cx, cy),
-  tileToClient: tileClient, get tapDemo() { return { on: !!tapDemo.el && !tapDemo.el.hidden, world: !!tapDemo.world, worldMs: DEMO_WORLD_MS, n: tapDemo.n, first: !!tapDemo.el && tapDemo.el.classList.contains('first'), side: tapDemo.side, up: tapDemo.up, walked: tapDemo.walked, tapMs: DEMO_TAP_MS, missT: tapDemo.missT || 0, ahead: DEMO_AHEAD, walks: (q, slop = 0) => tapDemoWalks(q, slop), spot: (first = false) => (mzRt.path && mzRt.path.length > 1 ? tapDemoSpot(mzRt.path, first) : null), phone: !!tapDemo.ph && !tapDemo.ph.hidden, idleMs: DEMO_IDLE_MS, fresh: !!tapDemo.fresh, wait: [!active && 'active', rp.x === null && 'rice', !mazeOn() && 'maze', !howtoEl.hidden && 'howto', mapCovered() && 'covered', !!tapS.goal && 'walking', !(mzRt.path && mzRt.path.length > 1) && 'route'].filter(Boolean) }; }, tiltBtnCfg: TILT_BTN, ensureAround(lat, lng) { const q = toTile(lat, lng); ensureChunk(Math.floor(q.x / CHUNK), Math.floor(q.y / CHUNK)); } };
+  tileToClient: tileClient, flick: { vec: riceFlickVec, NEAR: RICE_FLICK_NEAR, MS: RICE_FLICK_MS, MIN: RICE_FLICK_MIN, K: RICE_FLICK_K }, get tapDemo() { return { on: !!tapDemo.el && !tapDemo.el.hidden, world: !!tapDemo.world, worldMs: DEMO_WORLD_MS, n: tapDemo.n, first: !!tapDemo.el && tapDemo.el.classList.contains('first'), side: tapDemo.side, up: tapDemo.up, walked: tapDemo.walked, tapMs: DEMO_TAP_MS, missT: tapDemo.missT || 0, ahead: DEMO_AHEAD, walks: (q, slop = 0) => tapDemoWalks(q, slop), spot: (first = false) => (mzRt.path && mzRt.path.length > 1 ? tapDemoSpot(mzRt.path, first) : null), phone: !!tapDemo.ph && !tapDemo.ph.hidden, idleMs: DEMO_IDLE_MS, fresh: !!tapDemo.fresh, wait: [!active && 'active', rp.x === null && 'rice', !mazeOn() && 'maze', !howtoEl.hidden && 'howto', mapCovered() && 'covered', !!tapS.goal && 'walking', !(mzRt.path && mzRt.path.length > 1) && 'route'].filter(Boolean) }; }, tiltBtnCfg: TILT_BTN, ensureAround(lat, lng) { const q = toTile(lat, lng); ensureChunk(Math.floor(q.x / CHUNK), Math.floor(q.y / CHUNK)); } };
 window.nishioPixel.routeOf = () => (mazeOn() && mzRt.path ? mzRt.gid || '' : '');
 window.nishioPixel.goalArrowAngle = () => (mzMap.arrow && mzMap.pin ? mzMap.pin[3] : null);
 window.nishioPixel.rollDyn = () => ({ cfg: { ...ROLL_DYN }, calm: !!calmMotion, kb: roll.kb || 0, kbA: roll.kbA || 0, kotoN: roll.kotoN || 0, st: roll.dynSt || 0, sq: roll.sq, dust: roll.dust.length, lift: (t, amp) => rollKotoLift(t, amp) });

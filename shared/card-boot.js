@@ -167,14 +167,6 @@
     a.textContent = 'カードアルバム';
     a.className = 'gd-btn';
     row.appendChild(a);
-    const puzzle = document.createElement('button');
-    puzzle.type = 'button'; puzzle.className = 'gd-btn'; puzzle.textContent = '名所パズル';
-    puzzle.addEventListener('click', () => {
-      const t = document.getElementById('lmToggle');
-      const close = dex.querySelector('.gd-close');
-      if (close) close.click();
-      if (t) { t.hidden = false; if (t.getAttribute('aria-expanded') !== 'true') t.click(); }
-    });
     const quiz = document.createElement('button');
     quiz.type = 'button'; quiz.className = 'gd-btn'; quiz.textContent = '絵あて';
     quiz.addEventListener('click', () => {
@@ -184,7 +176,7 @@
     const play = document.createElement('button');
     play.type = 'button'; play.className = 'gd-btn'; play.textContent = 'あそび';
     play.addEventListener('click', () => { if (window.nsgExtras) window.nsgExtras.open(); });
-    row.appendChild(puzzle); row.appendChild(quiz); row.appendChild(play);
+    row.appendChild(quiz); row.appendChild(play);
     header.appendChild(row);
   }
   function goal() {
@@ -208,8 +200,6 @@
     'nishio-go/kakomi.js',
     'nishio-go/extras-mech.js',
     'nishio-go/photoquiz.js',
-    'nishio-go/card-puzzle.js',
-    'nishio-go/landmark-puzzle.js',
   ], () => {
     const ask = window['fetch'];
     if (typeof ask !== 'function') return;

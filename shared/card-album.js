@@ -83,18 +83,15 @@
         ${themes}
       </div>
       <div class="ca-links">
-        <a href="../${city}-go.html#puzzle">名所パズル</a>
-        <button type="button" data-act="puzzle">絵ならべ</button>
         <button type="button" data-act="quiz">絵あてクイズ</button>
         <button type="button" data-act="mech">さんぽの あそび</button>
       </div>
       <div class="ca-extra"></div>
       <div class="ca-grid">${slice.map(c => {
         const has = save.got.has(c.file);
-        return `<button type="button" class="ca-cell${has ? '' : ' is-new'}" data-file="${esc(c.file)}">
-          <img alt="" loading="lazy" decoding="async" src="${esc(artOf(c))}" style="${has ? '' : 'opacity:.35'}">
-          <b>${esc(c.disp || c.name)}</b>
-          <small>${esc(c.xlNo || c.noLabel || '')}${c.needsArt ? ' 絵の 準備中' : ''}</small>
+        return `<button type="button" class="ca-card${has ? '' : ' is-new'}" data-file="${esc(c.file)}">
+          <span class="ca-art"><img alt="" loading="lazy" decoding="async" src="${esc(artOf(c))}"></span>
+          <span class="ca-info"><b>${esc(c.disp || c.name)}</b><small>${esc(c.xlNo || c.noLabel || '')}${c.needsArt ? ' 絵の 準備中' : ''}</small></span>
         </button>`;
       }).join('')}</div>
       ${shown < list.length ? `<button type="button" data-act="more">もっと 見る（${list.length - shown}）</button>` : ''}`;
@@ -150,25 +147,8 @@
     if (b.dataset.theme != null) { theme = theme === b.dataset.theme ? '' : b.dataset.theme; shown = PAGE; paint(); return; }
     if (b.dataset.act === 'more') { shown += PAGE; paint(); return; }
     if (b.dataset.act === 'quiz' && window.nsgCardXl) { window.nsgCardXl.quiz(all.map(toView)); return; }
-    if (b.dataset.act === 'puzzle') { startPuzzle(); return; }
     if (b.dataset.act === 'mech' && window.nsgExtras) { window.nsgExtras.open(root); }
   });
-
-  function startPuzzle() {
-    const P = window.nsgCardPuzzle;
-    if (!P) return;
-    const owned = all.filter(c => save.got.has(c.file) && !c.xl && /\.(png|webp|gif|jpe?g)$/i.test(c.file));
-    const card = owned[0];
-    if (!card) {
-      const box = root.querySelector('.ca-extra');
-      if (box) box.insertAdjacentHTML('afterbegin', '<p>絵ならべは、写真の カードを 1枚 手に 入れて から。</p>');
-      return;
-    }
-    const panel = document.createElement('div');
-    panel.className = 'ca-puzzle';
-    root.prepend(panel);
-    P.play(panel, city, { file: card.file, name: card.disp || card.name });
-  }
 
   function fromPhoto(it, i) {
     const G = window.nishioGotouchiCards;

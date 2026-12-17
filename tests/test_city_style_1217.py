@@ -503,7 +503,7 @@ console.log(JSON.stringify({ items: b.items(), bad, ga: b.ga }));
     assert o["bad"] is False
     for i in items:
         assert set(i) == {"ed", "sid", "ev", "ms", "arms"}
-        assert i["arms"] == {"rice": "heavy", "hedge": "firm", "style": "rich"}   # style が 入る・dash は 入らない（style で 決まる）。fold_label は 店主 2026-12-17「そろえてから 入れる」で おわり（20b74271）
+        assert i["arms"] == {"rice": "heavy", "hedge": "firm", "style": "rich", "xl": "on", "cheer": "off"}   # style が 入る・dash は 入らない（style で 決まる）。fold_label は 店主 2026-12-17「そろえてから 入れる」で おわり（20b74271）
         text = json.dumps(i, ensure_ascii=False)
         assert not re.search(r"\d+\.\d{3,}", text) and not re.search(r"[\u3040-\u30ff\u4e00-\u9fff]", text)   # 座標・名前（日本語）は 無い
     # 送る 名前 は 決まった もの だけ（style-think.js・pixel.js からの 数え）

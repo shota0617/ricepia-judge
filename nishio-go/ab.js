@@ -39,6 +39,10 @@ window.nsgAB = (() => {
   // rice（2026-12-16 運営者「ゲームプレイの 中身にも A/B」）：heavy＝いまの 重い 米つぶの 物理（#1658）／ light＝#1658 より 前の 手ざわり（nishio-go/pixel.js の RICE_AB）
   // hedge：firm＝生け垣の はね返り係数 0.3（いま）／ bouncy＝1.0（ぽよんぽよん。rice が heavy の とき だけ 効く）
   // dash（岡崎・安城・碧南 だけ）：on＝時間内に 着く 挑戦（nishio-go/city-dash.js）が いま の とおり／ off＝挑戦 なし
+  // xl（2026-12-17。docs/ab-more-1217.md）：on＝地図 で 遊んで いる 間 に 特大カード が 全画面 で 開く（いま。取って 止まって 2.5秒・地図 の 印 を タップ）／
+  //   off＝地図 から は 開かない（印 の タップ で カード を 取る の は 同じ。アルバム・「大きく 見る」は 今 の まま）。
+  //   style が rich の とき だけ 効く（simple は もとから 特大 なし）。組 は みんな に 記録 する ので、見る ときは style＝rich に しぼる（shared/card-boot.js・gotouchi-cards.js）
+  // cheer：off＝いま／ on＝はじめて 地図 に さわった・キー を 押した とき、お米 に 小さな きらめき と やさしい 音（nishio-go/ab-cheer.js。字・窓 なし・時間 は 変えない）
   // どの 実験も 1つめの 組 が いま の 本番 と 同じ 動き。組は 実験 ごとに べつべつに くじ（50:50）
   // style（2026-12-17。nishio-go/ab-style.js が define する。docs/city-style.md）：simple／rich。dash は style が ある 版 では style に したがう（follow：simple → off・rich → on）
   //   ので 自分の くじ を 引かず、送る 組（arms）にも 入れない（2つが まざって 見分けられなく ならない ように）。ab.js だけ の とき（style が 無い）は 今まで どおり。
@@ -46,6 +50,8 @@ window.nsgAB = (() => {
     rice: { arms: ['heavy', 'light'] },
     hedge: { arms: ['firm', 'bouncy'] },
     dash: { arms: ['on', 'off'], eds: ['okazaki', 'anjo', 'hekinan'] },
+    xl: { arms: ['on', 'off'] },
+    cheer: { arms: ['off', 'on'] },
   };
 
   const exps = Object.create(null);   // 名前 → [組…]
@@ -147,7 +153,22 @@ window.nsgAB = (() => {
     got[name] = { arm: a, src };
     return a;
   }
-  function arms() { const a = {}; for (const n of Object.keys(exps)) { if (follows[n] && exps[follows[n].leader]) { arm(n); continue; } a[n] = arm(n); } return a; }
+  // 広告 の 印（2026-12-17。docs/ab-more-1217.md）：URL の utm_content → ad、utm_source → src を arms に 足す（どの 広告・リンク から 来た 人 の 遊び か を 見る）。
+  // 実験 では ない（くじ・保存 なし）。開いた とき に 1回 だけ URL から 読む。小文字 に して /^[a-z0-9_]{1,24}$/ に 合わない もの は 送らない。
+  // Worker が 受ける arms は 8つ まで：こえる ときは src から 外す
+  const ARMS_MAX = 8;
+  function adTag(v) { const t = typeof v === 'string' ? v.toLowerCase() : ''; return NAME.test(t) ? t : ''; }
+  const AD = (() => {
+    try { const q = new URLSearchParams(window.location.search || ''); return { ad: adTag(q.get('utm_content')), src: adTag(q.get('utm_source')) }; } catch (e) { return { ad: '', src: '' }; }
+  })();
+  function arms() {
+    const a = {};
+    for (const n of Object.keys(exps)) { if (follows[n] && exps[follows[n].leader]) { arm(n); continue; } a[n] = arm(n); }
+    const used = Object.keys(a).filter(k => NAME.test(String(a[k]))).length;
+    if (AD.ad && used < ARMS_MAX) a.ad = AD.ad;
+    if (AD.src && used + (a.ad ? 1 : 0) < ARMS_MAX) a.src = AD.src;
+    return a;
+  }
 
   /* ===== 送る ===== */
   function makeSid() { let s = ''; while (s.length < 16) s += Math.floor(rand() * 36).toString(36); return s.slice(0, 16); }
@@ -167,7 +188,10 @@ window.nsgAB = (() => {
       return s.getItem('nsg_noanalytics') === '1' || (ed !== 'nishio' && s.getItem(ed + '-go:nsg_noanalytics') === '1');
     } catch (e) { return false; }
   }
-  function canSend() { let o = ''; try { o = window.location.origin; } catch (e) { o = ''; } return ORIGINS.includes(o) && !analyticsOff(); }
+  // 自動の ブラウザ（navigator.webdriver が true：Playwright・Selenium など）からは 送らない（2026-12-17、本番の 記録に 試験の 開き が まざって いた）。
+  // 運営の 本番 の 見回り（ヘッドレス）も 送らなく なる。遊び・組 は 今 の まま（送らない だけ）
+  function botLike() { try { return typeof navigator !== 'undefined' && !!navigator && navigator.webdriver === true; } catch (e) { return false; } }
+  function canSend() { let o = ''; try { o = window.location.origin; } catch (e) { o = ''; } return ORIGINS.includes(o) && !analyticsOff() && !botLike(); }
   function post(body) {
     try {
       if (navigator.sendBeacon && navigator.sendBeacon(ENDPOINT, new Blob([body], { type: 'text/plain' }))) return true;
@@ -273,6 +297,6 @@ window.nsgAB = (() => {
   }
   try { watch(); } catch (e) { /* 数が とれなくても 遊びは 続く */ }
 
-  return { PREFIX, SID_KEY, ENDPOINT, ORIGINS, EXPERIMENTS, split, parseUrl, item, chunks, edOf, edNow, define, follow, arm, arms, expose, goal, kpi, record, flush, canSend,
+  return { PREFIX, SID_KEY, ENDPOINT, ORIGINS, EXPERIMENTS, ARMS_MAX, adTag, split, parseUrl, item, chunks, edOf, edNow, define, follow, arm, arms, expose, goal, kpi, record, flush, canSend,
     get sent() { return sentLog.slice(); }, get pending() { return out.length; } };
 })();

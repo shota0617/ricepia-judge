@@ -1075,6 +1075,9 @@
   }
   window.nishioGotouchiCards = { richMarkPlan, RICH_MARK_PLAIN, RICH_MARK_OVERLAP, RICH_MARK_VW, RICH_MARK_VH, RICH_MARK_MAX, RICH_MARK_MIN, RICH_MARK_BASE, BIG_W, RICH_SPOT_MAX, RICH_SPOT_MIN, RICH_SPOT_NEAR, getBigPlace, placeKey, stayLeft, stayNext, stayBlocks, movedSince, giftIdleDue, GIFT_IDLE, GIFT_READY_CAP, spotClosed, spotXAt, albumGroups, cityTabLabel, cityThemeFirst, cityThemePublic, onePerPlace, cardTapped, TAP_SAME_MS, TAP_SAME_PX, tapPick, TAP_MIN, TAP_PAD, boxesHit, SPOT_GAP, placeBook, cityBook, cityBookLabel, riceTopBox, giftPick, GIFT_MOVE, editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, readFaceHTML, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, EKI, EKI_ALL, EKI_M, ekiOf, ekiView, ekiCrossed, ekiCertView, touchBox, markBox, touching, TOUCH_STEP, spreadPiles, SPREAD_NEAR, SPREAD_FAR, SPREAD_START, SPREAD_W, SPREAD_H, NISHIO_START, certOf, certCrossed, certView, walkPick, walkStep, certStepsFor, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
 
+  // A/B xl（nishio-go/ab.js。docs/ab-more-1217.md）の off：地図 の 印 を タップ して も 特大 を 開かない（カード を 取る の は 今 の まま）。アルバム から は 今 の まま 開く
+  const xlOff = () => { try { const A = window.nsgAB; return !!(A && typeof A.arm === 'function' && A.arm('xl') === 'off'); } catch (e) { return false; } };
+
   /* ===== 記録（この端末だけ） ===== */
   // 迷路では小さな地図の印・音・浮き文字だけ。大きな札で道やタップをふさがない。
   const onMaze = () => !!window.nishioPixel?.maze?.on?.();
@@ -1971,7 +1974,7 @@
         if (spot && !spot.hidden && spotFile && !gotSet.has(spotFile)) { const sr = spot.getBoundingClientRect(); if (sr.width > 0) tb.unshift({ file: spotFile, big: true, box: [sr.left, sr.top, sr.right, sr.bottom] }); }   // 大きな カードを 先に（下に 描いた 印 より、見えて いる カードを 取る）
         tapBoxes = tb;
         if (tapFile && ED.id) { const tc = cards.find(c => c.file === tapFile); if (tc && blocked(tc)) { tapFile = ''; stayNote(tc); } }   // まちの 版：いま 1枚 もらった 場所の カードは タップ でも 取らない
-        if (tapFile && window.nsgCardXl && !(window.nsgStyle && window.nsgStyle.simple)) { const card = cards.find(c => c.file === tapFile); if (card) { try { window.nsgCardXl.open(card, { reason: 'tap' }); } catch (e2) { /* 特大が 無くても 取る */ } } }
+        if (tapFile && window.nsgCardXl && !(window.nsgStyle && window.nsgStyle.simple)) { const card = cards.find(c => c.file === tapFile); if (card && !xlOff()) { try { window.nsgCardXl.open(card, { reason: 'tap' }); } catch (e2) { /* 特大が 無くても 取る */ } } }
         if (tapFile) { const f = tapFile; tapFile = ''; if (!gotSet.has(f)) collect(P, f); }   // タップした カードを 取る
         // さわったら すぐ 取る：大きく 出て いる カード、または 小さな 印に お米が かさなった とき
         const touchFile = spotBox && spot && !spot.hidden && spotFile && !gotSet.has(spotFile) && touching(spotBox, roll.x, roll.y) ? spotFile : touchHit;

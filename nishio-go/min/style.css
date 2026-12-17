@@ -1360,3 +1360,10 @@ html.nsg-style-rich #gcGet.on .gg-fan{animation:nsgRichFan .9s cubic-bezier(.2,1
 .nsg-think.ok{background:rgba(30,92,48,.92)}
 .nsg-think.ng{background:rgba(120,40,28,.92)}
 @keyframes nsgThinkIn{0%{opacity:0}100%{opacity:1}}
+
+.nsg-cheer{position:fixed;left:0;top:0;width:0;height:0;z-index:25;pointer-events:none}
+.nsg-cheer i{position:fixed;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle,#fffbe0 0 35%,#ffd84a 36% 70%,rgba(255,216,74,0) 71%);opacity:0;animation:nsgCheerOut .6s ease-out both}
+.nsg-cheer.calm i{animation-name:nsgCheerFade}
+@keyframes nsgCheerOut{0%{opacity:0;transform:translate(0,0) scale(.6)}25%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1)}}
+@keyframes nsgCheerFade{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.nsg-cheer i{animation-name:nsgCheerFade}}

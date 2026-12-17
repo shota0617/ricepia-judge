@@ -4267,7 +4267,7 @@ function riceFeel(dt, speed) {
   if (KP.trip && speed > 2 && roll.h <= 0 && Math.random() < KP.trip * dt) { roll.hv = 1.8; roll.h = 0.001; roll.dizzyT = 0.8; kotoSound(0.6, true); }   // すってんころりん：つまずいて ころぶ
   koroTrail(dt, speed);
   if (roll.h <= 0 && speed > 1.2) roll.mvPk = Math.max(roll.mvPk || 0, speed);   // 重さ：止まる ときの ずしっ（いちばん 速かった 速さを おぼえる）
-  else if (roll.h <= 0 && speed < 0.15 && (roll.mvPk || 0) > 1.6) { riceSettle(roll.mvPk, g); roll.mvPk = 0; }
+  else if (roll.h <= 0 && speed < 0.15 && (roll.mvPk || 0) > 1.6) { if (!RICE_AB.light) riceSettle(roll.mvPk, g); roll.mvPk = 0; }
   if (roll.kb > 0) { roll.kb += dt; if (roll.kb >= ROLL_DYN.kbMs || speed < 0.3) roll.kb = 0; }   // コトンの はずみ（止まったら すぐ 地面へ）
   squashSpring(roll, dt);   // つぶれの ばね
   if (Math.abs(roll.sq) < 0.002 && Math.abs(roll.sqv) < 0.02) { roll.sq = 0; roll.sqv = 0; roll.sqVis = false; }
@@ -7348,7 +7348,12 @@ const ROLL_CRR = 0.9, ROLL_LIN = 0.28, ROLL_AIR = 0.12;   // サイクル68・�
 //   ④ ぶつかり：はね返り係数 e（法線の 速さ v_n' = −e·v_n）。接線の 速さは 摩擦の 力積 Δv_t ≤ μ(1+e)·v_n だけ へる（かすると すべり、正面は どすん）
 //   ⑤ 曲がる：横の 加速度 v²/R ≤ μ·g（摩擦円）。曲がれる 速さ ω = v/R ≤ μg/v：速いと 大回り（いきおいが のこる）・おそいと これまでどおり（TURN_PER_SEC まで）
 //   ⑥ 着地：落ちる 速さ v = √(2gh)（riceFeel の 重力 22 で 積分）。つぶれ・どすんの 音・ゆれは この 速さに 比べる
+// 遊びの A/B（nishio-go/ab.js。2026-12-16 運営者「ゲームプレイの 中身にも A/B テスト」。docs/uiux-video-1216.md）。はじめに 1回 だけ 読む（こま ごとに 読まない）。
+//   rice：heavy＝この 物理（いま の 本番）／ light＝#1658 より 前の 手ざわり（惰性 coast・air 1、摩擦円 なし、かべの 接線 ×0.85、生け垣の はね返りの 上限 なし、どすん・寄り・ヒットストップ・重さの つぶれ なし。ふるえは 前の 行）
+//   hedge：firm＝eHedge 0.3（いま）／ bouncy＝eHedge 1.0（ぽよんぽよん。rice が heavy の とき だけ 効く）。ab.js が 無い・読めない ときは heavy・firm（いま と 同じ）
 const RICE_PHYS = { g: 9.8, kRoll: 5 / 7, coast: 0.5, air: 0.6, muG: 7, eHedge: 0.3, muWall: 0.25 };   // g・μg：マス/秒²（μ = 7 ÷ 9.8 ≒ 0.71）。coast・air：速さに 比べた 抵抗に かける 数。eHedge：生け垣の はね返り係数（ふつうの かべは ROLL_BOUNCE 0.25）。muWall：かべの 摩擦係数
+const RICE_AB = (() => { try { const A = typeof window === 'object' && window.nsgAB; return { light: !!(A && A.arm('rice') === 'light'), bouncy: !!(A && A.arm('hedge') === 'bouncy') }; } catch (e) { return { light: false, bouncy: false }; } })();
+if (RICE_AB.bouncy) RICE_PHYS.eHedge = 1;   // hedge:bouncy（ぽよんぽよん）
 // ⑤ 摩擦円：速さ v（マス/秒）で 1秒に 曲がれる 角度（rad）。μg/v
 function ricePhysTurn(v) { return v > 0 ? RICE_PHYS.muG / v : Infinity; }
 // ④ 力積：かべに 当たった ときの 接線の 速さ vt を、法線の 速さ vn（当たる 前）と はね返り係数 e から（摩擦で 向きは かわらない・0 で 止まる）
@@ -11558,10 +11563,10 @@ function rollStep(dt) {
   let sp = Math.hypot(rp.vx, rp.vy);
   if (sp < (window.nishioRollSync && window.nishioRollSync.STOP_V || 0.05)) {   // 止まっている：押す力が ころがり抵抗より弱ければ 動かない（ゆるい坂では 止まっていられる）
     const c0 = cr;
-    if (fp > c0) { rp.vx += fx / fp * (fp - c0) * dt; rp.vy += fy / fp * (fp - c0) * dt; if (typeof ricePhysStart === 'function') ricePhysStart(fx, fy, fp - c0); }   // 動きだし：おもい つぶが ぐっと 沈んでから 出る（絵 だけ）
+    if (fp > c0) { rp.vx += fx / fp * (fp - c0) * dt; rp.vy += fy / fp * (fp - c0) * dt; if (typeof ricePhysStart === 'function' && !RICE_AB.light) ricePhysStart(fx, fy, fp - c0); }   // 動きだし：おもい つぶが ぐっと 沈んでから 出る（絵 だけ）
     else if (!mzSoft.on) { rp.vx = rp.vy = 0; return; }   // やわらかい 生け垣に めりこんだ ままの ときは 止めない（ばねで 押しもどす）
   } else {
-    const pvx = rp.vx, pvy = rp.vy, PH = typeof RICE_PHYS === 'object' ? RICE_PHYS : { coast: 1, air: 1 };   // 力を足す前の速度（向きの変わり方の上限に使う）・米つぶの 物理（上の RICE_PHYS）
+    const pvx = rp.vx, pvy = rp.vy, PH = typeof RICE_PHYS === 'object' && !RICE_AB.light ? RICE_PHYS : { coast: 1, air: 1 };   // 力を足す前の速度（向きの変わり方の上限に使う）・米つぶの 物理（上の RICE_PHYS）
     rp.vx += fx * dt; rp.vy += fy * dt;
     sp = Math.hypot(rp.vx, rp.vy);
     const RSg = window.nishioRollSync, linK = ROLL_LIN * gnd.drag * (wxr ? wxr.lin : 1) * feel.lin * (KP.lin || 1) * PH.coast, airK = ROLL_AIR * (KP.air || 1) * PH.air;   // ③ 重い 物は 惰性が 長い
@@ -11569,7 +11574,7 @@ function rollStep(dt) {
     if (sp > 0) { rp.vx *= ns / sp; rp.vy *= ns / sp; }
     const RS = window.nishioRollSync;
     if (RS && RS.limitTurn) { const lt = RS.limitTurn(rp.vx, rp.vy, pvx, pvy, RS.TURN_PER_SEC * dt); rp.vx = lt.vx; rp.vy = lt.vy; }   // 方向転換：向きは 1秒に TURN_PER_SEC rad まで。速さは そのまま 弧を描いて 曲がる（rollsync.js）
-    if (RS && RS.limitTurn && typeof ricePhysTurn === 'function') { const lt = RS.limitTurn(rp.vx, rp.vy, pvx, pvy, ricePhysTurn(Math.hypot(rp.vx, rp.vy)) * dt); rp.vx = lt.vx; rp.vy = lt.vy; }   // ⑤ 摩擦円 v²/R ≤ μg：速いと 大回り
+    if (RS && RS.limitTurn && typeof ricePhysTurn === 'function' && !RICE_AB.light) { const lt = RS.limitTurn(rp.vx, rp.vy, pvx, pvy, ricePhysTurn(Math.hypot(rp.vx, rp.vy)) * dt); rp.vx = lt.vx; rp.vy = lt.vy; }   // ⑤ 摩擦円 v²/R ≤ μg：速いと 大回り
   }
   const mz = mazeOn(), rb = mz ? (x, y) => mzBlocked(rp.x, rp.y, x, y) : rollBlocked;   // めいろの ときは めいろの 壁だけに 当たる
   const tube = mz ? mzNear(rp.x, rp.y) : null, inTube = !!tube && tube.d <= MZ_TUBE + 0.35;   // ゆるい めいろ：道すじの 筒の 中に いる（壁の かたまりの 中から 出る とき・読めて いない 所では これまでの 当たり）
@@ -11631,11 +11636,11 @@ function rollStep(dt) {
       const vtx = rp.vx - vn * ux, vty = rp.vy - vn * uy, vt = Math.hypot(vtx, vty), f = vt > 0 ? Math.max(0, 1 - MZ_RUB * MZ_SOFT_K * pen * dt / vt) : 1;   // 生け垣に こすれる ぶん おそく（カーブを いつまでも すべりつづけない）
       let vn2 = vn - push;
       mzSoft.vown = Math.max(0, -vn);   // ばねの 前に もう 生け垣から はなれる 向きに もって いた 速さ（びゅんパネル・傾きの 力。ばねの ぶんは 下で e 倍 まで に して ある）
-      if (vn2 < 0 && typeof RICE_PHYS === 'object') { if (mzSoft.vown > riceHedgeOut(mzSoft.vin)) vn2 = Math.max(vn2, vn); else vn2 = Math.max(vn2, -riceHedgeOut(mzSoft.vin)); }   // ④ はね返り係数：ばねが 押しもどす 速さ（法線）は 当たった 速さの e 倍 まで（へこみは ゆっくり もどる。ぽよんの 音・ばねの わざ は そのまま）。もとから それより 速く はなれて いた ときは その 速さの まま（ばねは 足さない・けずらない）
+      if (vn2 < 0 && typeof RICE_PHYS === 'object' && !RICE_AB.light) { if (mzSoft.vown > riceHedgeOut(mzSoft.vin)) vn2 = Math.max(vn2, vn); else vn2 = Math.max(vn2, -riceHedgeOut(mzSoft.vin)); }   // ④ はね返り係数：ばねが 押しもどす 速さ（法線）は 当たった 速さの e 倍 まで（へこみは ゆっくり もどる。ぽよんの 音・ばねの わざ は そのまま）。もとから それより 速く はなれて いた ときは その 速さの まま（ばねは 足さない・けずらない）
       if (over > MZ_SOFT_MAX) { nx = q.x + ux * (MZ_TUBE + MZ_SOFT_MAX); ny = q.y + uy * (MZ_TUBE + MZ_SOFT_MAX); if (vn2 > 0) vn2 = 0; }   // それより 先へは のびない（通りぬけない）
       rp.vx = vtx * f + vn2 * ux; rp.vy = vty * f + vn2 * uy;
     } else {
-      if (mzSoft.on && typeof RICE_PHYS === 'object') {   // ④ はね返り係数：生け垣から はなれる 速さ（法線）も e 倍 まで（下の ばねの わざは この あと）
+      if (mzSoft.on && typeof RICE_PHYS === 'object' && !RICE_AB.light) {   // ④ はね返り係数：生け垣から はなれる 速さ（法線）も e 倍 まで（下の ばねの わざは この あと）
         const vo = -(rp.vx * mzSoft.ux + rp.vy * mzSoft.uy), lim = riceHedgeOut(mzSoft.vin);
         const cap = Math.max(lim, mzSoft.vown || 0);   // もとから もって いた 速さ は のこす（びゅんパネルで おされた まま 出る）
         if (vo > cap) { rp.vx += (vo - cap) * mzSoft.ux; rp.vy += (vo - cap) * mzSoft.uy; }
@@ -11655,7 +11660,7 @@ function rollStep(dt) {
   const xa = rb(ex, rp.y - RSY), xb = rb(ex, rp.y + RSY);
   if (rp.vx && (rb(ex, rp.y) || (xa && xb))) {   // かべに ぴったり つけてから はね返す（すきまが残ると、押しつづけたときに すきまで また速くなって がたがたする）
     rp.x = rp.vx > 0 ? Math.floor(ex) - RX - 1e-3 : Math.floor(ex) + 1 + RX + 1e-3;
-    const vin = Math.abs(rp.vx), k = hit(vin, true, wetAt(ex, [rp.y, rp.y - RSY, rp.y + RSY])); rp.vx *= k; if (k) rp.vy = ricePhysSlide(rp.vy, vin, -k);   // ④ 法線は −e 倍・接線は 摩擦の 力積 だけ へる
+    const vin = Math.abs(rp.vx), k = hit(vin, true, wetAt(ex, [rp.y, rp.y - RSY, rp.y + RSY])); rp.vx *= k; if (k) rp.vy = RICE_AB.light ? rp.vy * 0.85 : ricePhysSlide(rp.vy, vin, -k);   // ④ 法線は −e 倍・接線は 摩擦の 力積 だけ へる
   }
   else {
     rp.x = nx;
@@ -11665,7 +11670,7 @@ function rollStep(dt) {
   const ya = rb(rp.x - RSX, ey), yb = rb(rp.x + RSX, ey);
   if (rp.vy && (rb(rp.x, ey) || (ya && yb))) {
     rp.y = rp.vy > 0 ? Math.floor(ey) - RD - 1e-3 : Math.floor(ey) + 1 + RU + 1e-3;
-    const vin = Math.abs(rp.vy), k = hit(vin, false, wetAt(0, [ey], [rp.x, rp.x - RSX, rp.x + RSX])); rp.vy *= k; if (k) rp.vx = ricePhysSlide(rp.vx, vin, -k);
+    const vin = Math.abs(rp.vy), k = hit(vin, false, wetAt(0, [ey], [rp.x, rp.x - RSX, rp.x + RSX])); rp.vy *= k; if (k) rp.vx = RICE_AB.light ? rp.vx * 0.85 : ricePhysSlide(rp.vx, vin, -k);
   }
   else {
     rp.y = ny;
@@ -11755,6 +11760,7 @@ function bumpFx(hard = 1, horiz = true, wet = false, hedge = false) {
     const bits = MZ_BITS[mzStyle(Math.floor(rp.x / MZ_K), Math.floor(rp.y / MZ_K))] || MZ_BITS.ike;   // 生け垣の 種類で くずを かえる（素朴な かわいさ）   // 当たった 生け垣の 面（はね返る まえの 向き）
     for (let i = 0; i < Math.min(9, 3 + Math.round(hard * 1.4)); i++) roll.dust.push({ x: rp.x - sx * 0.1 * (1 - i % 2) + sx, y: rp.y + sy, t: 0, s: 0.9 + Math.random() * 0.6, vx: (Math.random() - 0.5) * 2.2, c: bits[i % 3 ? 0 : 1], bit: true });   // 若葉色（壁の 緑より 明るく）
     hedgeSound(Math.min(1, hard / 4));
+    if (RICE_AB.light && navigator.vibrate) navigator.vibrate(Math.round(5 + hard * 2));   // rice:light（#1658 より 前の 行。下の riceThud は light では 何も しない）
     riceThud(hard, horiz ? Math.sign(rp.vx) : 0, horiz ? 0 : Math.sign(rp.vy), groundBit(roll.gnd || GROUND.dirt));   // 重さ：どすん（低い 音・地面の ほこり・ずしっと 寄る 画面・強い ときだけ ぶるっ）
     return;
   }
@@ -11771,6 +11777,7 @@ function bumpFx(hard = 1, horiz = true, wet = false, hedge = false) {
   roll.ouchT = 0.7;   // いたい
   roll.shake = Math.min(1, 0.3 + hard * 0.15);
   kotoSound(Math.min(1, hard / 4), true);
+  if (RICE_AB.light && navigator.vibrate) navigator.vibrate(Math.round(8 + hard * 4));   // rice:light（#1658 より 前の 行。下の riceThud は light では 何も しない）
   riceThud(hard, horiz ? Math.sign(rp.vx) : 0, horiz ? 0 : Math.sign(rp.vy), groundBit(roll.gnd || GROUND.dirt));
 }
 // 重さの 手ごたえ（運営者 2026-12-14「重量感」。docs/rice-physics.md）：ぶつかった 速さ hard（マス/秒。法線の 速さ v_n や 着地の √(2gh)）に 比べて
@@ -11780,6 +11787,7 @@ function bumpFx(hard = 1, horiz = true, wet = false, hedge = false) {
 const RICE_HIT = { min: 1.2, strong: 2.4, nudge: 0.035, nudgeMax: 0.16, tau: 0.04, stopMs: 40 };
 const riceNudge = { x: 0, y: 0, t0: -1e9 };
 function riceThud(hard, dx, dy, c) {
+  if (typeof RICE_AB === 'object' && RICE_AB.light) return;   // rice:light：どすん・ほこり・寄り・ヒットストップ なし（#1658 より 前）
   if (!(hard > RICE_HIT.min)) return;
   const k = Math.min(1, (hard - RICE_HIT.min) / 3);
   thudSound(k);

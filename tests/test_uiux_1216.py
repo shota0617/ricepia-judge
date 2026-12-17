@@ -2,7 +2,7 @@
 
 ・nishio-go/ab.js：A/B の 組（50:50・端末に おぼえる・保存が 無くても 止まらない・?ab= で 決められる）、
   Cloudflare の Worker への 送り（公開の 名前 だけ・計測オフ では 送らない・決まりの 形・20件／2048バイト まで）、遊びの 数（first_move・spot1〜3・card・leave）。
-・nishio-go/city-pr.js：下の 案内の つまみの 字を 組で 変え、見えたら ab_expose、ひらいたら fold_label_open。ab.js が 無ければ 今まで どおり。
+・nishio-go/city-pr.js：下の 案内の つまみの 字は だれにも「ほかの 名所を さがす」（店主 2026-12-17。fold_label の A/B は おわり）。
 ・nishio-go/city-load.js：まちの 版の 読みこみ中の 面。本当の 進み・遊べたら 消える・おそい だけ なら やり直しを すすめない。
 ・nishio-go/city-back.js：まちの 版の「おかえり」の 帯（1日 以上 あけた とき だけ・さわれない・手本の 指に かからない）。
 どれも node で 本物の ファイルを 動かす（ブラウザは 使わない）。main には これらの ファイル・しかけが 無いので 落ちる。
@@ -69,34 +69,38 @@ def test_ab_split_is_even_and_stable_per_device():
     o = node(AB_BOOT + r"""
 const a = [], store = new Map();
 let n = 0;
-for (let i = 0; i < 2000; i++) { const b = bootAB({ r: i / 2000, store: new Map() }); if (b.AB.arm('fold_label') === 'place') n++; }
-const s1 = bootAB({ r: 0.9, store }).AB.arm('fold_label');
-const s2 = bootAB({ r: 0.1, store }).AB.arm('fold_label');   // くじは ちがっても おぼえた 組
-console.log(JSON.stringify({ share: n / 2000, s1, s2, saved: store.get('nsg_ab:fold_label'), unknown: bootAB({}).AB.arm('nope') }));
+for (let i = 0; i < 2000; i++) { const b = bootAB({ r: i / 2000, store: new Map() }); if (b.AB.arm('rice') === 'light') n++; }
+const s1 = bootAB({ r: 0.9, store }).AB.arm('rice');
+const s2 = bootAB({ r: 0.1, store }).AB.arm('rice');   // くじは ちがっても おぼえた 組
+console.log(JSON.stringify({ share: n / 2000, s1, s2, saved: store.get('nsg_ab:rice'), unknown: bootAB({}).AB.arm('nope') }));
 """)
     assert 0.45 <= o["share"] <= 0.55
-    assert o["s1"] == o["s2"] == o["saved"] == "place"
+    assert o["s1"] == o["s2"] == o["saved"] == "light"
     assert o["unknown"] == ""
 
 
 def test_ab_url_override_and_broken_storage():
     o = node(AB_BOOT + r"""
-const store = new Map([['nsg_ab:fold_label', 'meibutsu']]);
-const u = bootAB({ store, search: '?ab=fold_label:place,x:y' });
-const url = u.AB.arm('fold_label');
-const bad = bootAB({ ls: 'bad', r: 0.7 }).AB.arm('fold_label');
+const store = new Map([['nsg_ab:rice', 'heavy']]);
+const u = bootAB({ store, search: '?ab=rice:light,x:y' });
+const url = u.AB.arm('rice');
+const bad = bootAB({ ls: 'bad', r: 0.7 }).AB.arm('rice');
 const thr = bootAB({ ls: 'throw', r: 0.2 });
-const t = thr.AB.arm('fold_label');
-thr.AB.expose('fold_label');
-const junk = bootAB({ store: new Map([['nsg_ab:fold_label', '<b>x</b>']]), r: 0.1 }).AB.arm('fold_label');
+const t = thr.AB.arm('rice');
+thr.AB.expose('rice');
+const junk = bootAB({ store: new Map([['nsg_ab:rice', '<b>x</b>']]), r: 0.1 }).AB.arm('rice');
 const gp = bootAB({}); gp.AB.define('speed_test', ['slow', 'fast', 'turbo']);
-console.log(JSON.stringify({ url, kept: store.get('nsg_ab:fold_label'), bad, t, tItems: thr.items().length, junk, three: gp.AB.arm('speed_test'), arms: Object.keys(gp.AB.arms()) }));
+const ended = bootAB({ store: new Map([['nsg_ab:fold_label', 'meibutsu']]), search: '?ab=fold_label:meibutsu' }).AB;
+console.log(JSON.stringify({ url, kept: store.get('nsg_ab:rice'), bad, t, tItems: thr.items().length, junk, three: gp.AB.arm('speed_test'), arms: Object.keys(gp.AB.arms()),
+  ended: ended.arm('fold_label'), endedArms: Object.keys(ended.arms()) }));
 """)
-    assert o["url"] == "place" and o["kept"] == "meibutsu"   # ?ab= は ためし：保存は かえない
-    assert o["bad"] == "place" and o["t"] == "meibutsu"       # 保存が こわれて いても 止まらない
+    assert o["url"] == "light" and o["kept"] == "heavy"   # ?ab= は ためし：保存は かえない
+    assert o["bad"] == "light" and o["t"] == "heavy"       # 保存が こわれて いても 止まらない
     assert o["tItems"] >= 0
-    assert o["junk"] == "meibutsu"                            # 知らない 値は 使わない
-    assert o["three"] in ("slow", "fast", "turbo") and o["arms"] == ["fold_label", "rice", "hedge", "dash", "speed_test"]
+    assert o["junk"] == "heavy"                            # 知らない 値は 使わない
+    assert o["three"] in ("slow", "fast", "turbo") and o["arms"] == ["rice", "hedge", "dash", "speed_test"]
+    # fold_label は おわった 実験（店主 2026-12-17）：端末に のこった 組・?ab= が あっても 組を 読まず、記録の arms にも 出ない
+    assert o["ended"] == "" and "fold_label" not in o["endedArms"]
 
 
 def test_ab_sends_beacons_only_on_public_origin_with_the_agreed_shape():
@@ -105,10 +109,10 @@ const res = {};
 for (const [name, opt] of Object.entries({ pub: {}, vercel: { origin: 'https://ricepia-judge.vercel.app', ed: 'nishio' }, local: { origin: 'http://localhost:8000' },
     off: { store: new Map([['nsg_noanalytics', '1']]) }, offCity: { store: new Map([['okazaki-go:nsg_noanalytics', '1']]) } })) {
   const b = bootAB(Object.assign({ r: 0.1, ga: true }, opt));
-  b.AB.expose('fold_label'); b.AB.expose('fold_label');
+  b.AB.expose('rice'); b.AB.expose('rice');
   b.clk.t = 1500; b.fire('pointerdown', { isTrusted: false });   // 自動の 手本：数えない
   b.clk.t = 2300; b.fire('pointerdown', { isTrusted: true });
-  b.AB.goal('fold_label', 'open'); b.AB.goal('fold_label', 'open');
+  b.AB.goal('rice', 'open'); b.AB.goal('rice', 'open');
   b.clk.t = 9000; b.wfire('pagehide');
   res[name] = { n: b.beacons.length, url: b.beacons[0] && b.beacons[0].url, type: b.beacons[0] && b.beacons[0].type, items: b.items(), ga: b.ga.map(x => x[0]) };
 }
@@ -117,15 +121,15 @@ console.log(JSON.stringify(res));
     pub = o["pub"]
     assert pub["n"] == 1 and pub["url"] == "https://nsg-ab.ricepia.workers.dev/e" and pub["type"] == "text/plain"
     evs = [(i["ev"], i["ms"]) for i in pub["items"]]
-    assert evs == [("ab_expose", 0), ("first_move", 2300), ("fold_label_open", 2300), ("leave", 9000)]
+    assert evs == [("ab_expose", 0), ("first_move", 2300), ("rice_open", 2300), ("leave", 9000)]
     for i in pub["items"]:
         assert set(i) == {"ed", "sid", "ev", "ms", "arms"}
         assert i["ed"] == "okazaki" and re.fullmatch(r"[a-z0-9]{8,32}", i["sid"])
-        assert i["arms"] == {"fold_label": "meibutsu", "rice": "heavy", "hedge": "firm", "dash": "on"}   # 実験は ぜんぶ の 組つき（くじ 0.1 → 1つめ の 組）
+        assert i["arms"] == {"rice": "heavy", "hedge": "firm", "dash": "on"}   # 実験は ぜんぶ の 組つき（くじ 0.1 → 1つめ の 組）
         assert re.fullmatch(r"[a-z0-9_]{1,32}", i["ev"])
     assert len({i["sid"] for i in pub["items"]}) == 1
     assert o["vercel"]["n"] == 1 and o["vercel"]["items"][0]["ed"] == "nishio"
-    assert o["vercel"]["items"][0]["arms"] == {"fold_label": "meibutsu", "rice": "heavy", "hedge": "firm"}   # 西尾には dash が 無い
+    assert o["vercel"]["items"][0]["arms"] == {"rice": "heavy", "hedge": "firm"}   # 西尾には dash が 無い
     for name in ("local", "off", "offCity"):
         assert o[name]["n"] == 0, name
     assert "ab_exposure" in pub["ga"] and "ab_goal" in pub["ga"]
@@ -178,7 +182,8 @@ function bootPR(arm) {
 """
 
 
-def test_fold_label_follows_the_arm_and_reports_exposure_and_open():
+def test_fold_label_is_the_same_for_everyone():
+    # 店主 2026-12-17「そろえてから 入れる」：どの 組の 端末・ab.js が 無い 端末でも「ほかの 名所を さがす」。おわった 実験の 記録は 送らない
     o = node(PR_BOOT + r"""
 const res = {};
 for (const arm of ['meibutsu', 'place', '']) {
@@ -194,13 +199,12 @@ for (const arm of ['meibutsu', 'place', '']) {
 }
 console.log(JSON.stringify(res));
 """)
-    assert o["meibutsu"]["closed"] == {"data": "いまの 名物を 見る", "aria": "いまの 名物を 見る"}
-    assert o["place"]["closed"] == {"data": "ほかの 名所を さがす", "aria": "ほかの 名所を さがす"}
-    for arm in ("meibutsu", "place"):
-        assert o[arm]["open"] == "案内を とじる" and o[arm]["again"] == o[arm]["closed"]["aria"]
-        assert sorted(set(o[arm]["calls"])) == ["expose:fold_label", "goal:fold_label:open"]   # ab.js の expose は 1回の 開きで 1回 だけ 送る
-        assert o[arm]["calls"].count("goal:fold_label:open") == 1   # とじる 押しは 数えない
-    assert o["none"]["closed"] == {"data": None, "aria": "案内を ひらく"} and o["none"]["calls"] == []
+    for arm in ("meibutsu", "place", "none"):
+        assert o[arm]["closed"] == {"data": "ほかの 名所を さがす", "aria": "ほかの 名所を さがす"}, arm
+        assert o[arm]["open"] == "案内を とじる" and o[arm]["again"] == "ほかの 名所を さがす"
+        assert o[arm]["calls"] == []   # fold_label の expose・goal は もう 送らない
+    src = (ROOT / "nishio-go" / "city-pr.js").read_text(encoding="utf-8")
+    assert "いまの 名物を 見る'" not in src and "AB.arm('fold_label')" not in src
     assert "#sheetFold[data-label]::after{content:attr(data-label)}" in CSS
     assert '#sheet.sheet-open #sheetFold[data-label]::after{content:"とじる"}' in CSS
     assert "#sheetFold[data-label]::after{content:attr(data-label)}" in MIN
@@ -487,6 +491,6 @@ for (let i = 0; i < 400; i++) {
 }
 console.log(JSON.stringify({ first: Object.fromEntries(Object.entries(ex).map(([k, v]) => [k, v.arms[0]])), dashEds: ex.dash.eds, pairs }));
 """)
-    assert o["first"] == {"fold_label": "meibutsu", "rice": "heavy", "hedge": "firm", "dash": "on"}
+    assert o["first"] == {"rice": "heavy", "hedge": "firm", "dash": "on"}
     assert o["dashEds"] == ["okazaki", "anjo", "hekinan"]
     assert len(o["pairs"]) == 8 and min(o["pairs"].values()) >= 20, o["pairs"]   # 3つの 実験は べつべつの くじ（8とおり ぜんぶ 出る）

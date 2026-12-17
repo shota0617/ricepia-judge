@@ -1238,7 +1238,10 @@
     const imgFor = file => {
       if (!imgs.has(file)) {
         const im = new Image();
-        M0.loadLight(im, file);
+        const c = (cards || []).find(x => x && x.file === file);
+        // 写真の ご当地カード（art.kind === photo）は カードの 絵を 出す。いままでの ドット絵の 読み方は 変えない
+        if (c && c.photoFace && c.artSrc) im.src = c.artSrc;
+        else M0.loadLight(im, file);
         imgs.set(file, im);
       }
       return imgs.get(file);
@@ -1883,7 +1886,10 @@
           ctx.fillRect(x0, y0, w, h);
           ctx.fillStyle = '#e7f0dc';
           ctx.fillRect(x0, y0, w, h * 0.62);
+          const photo = !!(c.photoFace && c.artSrc);
+          if (photo) ctx.imageSmoothingEnabled = true;
           ctx.drawImage(im, x0 + pad, y0 + pad, w - pad * 2, Math.max(8, h * 0.62 - pad * 1.5));
+          if (photo) ctx.imageSmoothingEnabled = false;
           ctx.fillStyle = '#3f7a3a';
           ctx.fillRect(x0 + pad, y0 + h - pad * 1.7, w - pad * 2, pad * 0.8);
           ctx.fillStyle = '#1e3a24';

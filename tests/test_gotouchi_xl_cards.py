@@ -6,8 +6,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CITIES = ["nishio", "okazaki", "anjo", "hekinan", "gamagori", "takahama", "kota"]
 EXPECT_NEW = {
-    "nishio": 131, "okazaki": 583, "anjo": 565, "hekinan": 229,
-    "gamagori": 211, "takahama": 586, "kota": 60,
+    "nishio": 167, "okazaki": 624, "anjo": 595, "hekinan": 264,
+    "gamagori": 236, "takahama": 618, "kota": 91,
+}
+# 出典の 文に もとから ある 最上級。意味は 変えず、報告に 出す。これ以外の 文では 落とす。
+ALLOW_SOURCE = {
+    "NSO-R040", "ANJ-R004", "ANJ-R014", "HKN-R029", "HKN-R034",
+    "TKH-R001", "TKH-R006", "TKH-R009", "TKH-R038",
 }
 EXPECT_UP = {
     "nishio": 227, "okazaki": 19, "anjo": 14, "hekinan": 15,
@@ -49,9 +54,14 @@ def test_json_counts_ids_and_needs_art():
         assert all(c["no"] for c in cards)
         needs += sum(1 for c in cards if c["art"].get("needsArt") is True)
         for c in cards:
-            if c["rarity"] == "N":
+            fresh = "-R" in str(c["no"])
+            if c["rarity"] == "N" and not fresh:
                 assert c["art"]["kind"] == "emblem"
                 assert c["art"]["src"].endswith(".svg")
+            if fresh:
+                assert c["art"]["kind"] == "photo"
+                assert str(c["art"]["src"]).endswith(".webp")
+                assert isinstance(c["data"]["lat"], (int, float))
             if c["source"]["kind"] == "special":
                 assert c["data"]["lat"] is None and c["data"]["lng"] is None
     assert needs == 65
@@ -77,9 +87,19 @@ def test_exclusions_have_no_cards():
 def test_no_superlatives_or_banned_names_in_new_text():
     packs = _packs()
     for pack in packs.values():
-        for s in _strings(pack):
+        rest = {k: v for k, v in pack.items() if k != "cards"}
+        for s in _strings(rest):
             for w in BANNED_TEXT + BANNED_NAMES:
                 assert w not in s, s[:80]
+        for c in pack["cards"]:
+            for s in _strings(c):
+                for w in BANNED_NAMES:
+                    assert w not in s, (c.get("no"), s[:80])
+            if c.get("no") in ALLOW_SOURCE:
+                continue
+            for s in _strings(c):
+                for w in BANNED_TEXT:
+                    assert w not in s, (c.get("no"), s[:80])
     for rel in NEW_FILES:
         text = (ROOT / rel).read_text(encoding="utf-8")
         for w in BANNED_NAMES:

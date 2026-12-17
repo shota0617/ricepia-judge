@@ -51,7 +51,8 @@
       xlNo: raw.no, noLabel: raw.no, no,
       meisho: kind === 'spot' || kind === 'station',
       place: kind === 'spot' || kind === 'station' ? name : '',
-      spotId: kind === 'spot' ? raw.id : '',
+      spotId: raw.spot_id || (kind === 'spot' ? raw.id : ''),
+      photoFace: !!(raw.art && raw.art.kind === 'photo'),
       aerial: false, air: false, major: kind === 'spot' || kind === 'station',
       subject: '', caption: '', license: raw.credit || '', artist: '', source: '',
       desc: raw.story || '', url: '',
@@ -65,6 +66,8 @@
     if (!G || !G.cityCards || !pack || merged) return;
     const list = G.cityCards.list();
     if (!list || !list.length) return;
+    // 山を ほぐした あと に 足す。先に 足すと、同じ マスの 既存カードが いっしょに 動いて しまう
+    if (!window.nsgCardsOn) return;
     for (let i = list.length - 1; i >= 0; i--) {
       const c = list[i];
       if (c && (c.file === '18_230941_103997_dot.png' || /殉国七士廟前の広場/.test(c.name || ''))) list.splice(i, 1);
@@ -86,12 +89,42 @@
     for (const raw of pack.cards || []) {
       if (!raw || !raw.id || seen.has(raw.id) || skipName(raw.name)) continue;
       seen.add(raw.id);
-      list.push(asCard(raw, ++no));
+      const card = asCard(raw, ++no);
+      // 既存の 点と 同じ マスに 乗る 新しい カードは、少し ずらして 置く。もと の 緯度経度は そのまま（着いた 判定と 保存は 動かさない）
+      if (card.photoFace && typeof card.lat === 'number') {
+        let near = 0;
+        for (const o of list) {
+          if (!o || o === card || typeof o.lat !== 'number') continue;
+          if (meters(card.lat, card.lng, o.lat, o.lng) <= 8) near++;
+        }
+        if (near) {
+          const ang = near * 2.399963229728653;
+          let dx = Math.round(Math.cos(ang) * 2.4 * 10) / 10;
+          let dy = Math.round(Math.sin(ang) * 2.4 * 10) / 10;
+          if (!dx && !dy) dx = 2.4;
+          card.dx = dx;
+          card.dy = dy;
+          card.laid = true;
+          card.sp = true;
+          card.wantNudge = { dx, dy };
+        }
+      }
+      list.push(card);
     }
     merged = true;
     if (G._forgetPlaces) G._forgetPlaces();
   }
 
+  function fixNudge() {
+    const G = window.nishioGotouchiCards;
+    if (!G || !G.cityCards) return;
+    for (const c of G.cityCards.list()) {
+      if (!c || !c.wantNudge) continue;
+      if (!c.dx && !c.dy) { c.dx = c.wantNudge.dx; c.dy = c.wantNudge.dy; }
+      c.laid = true;
+      c.sp = true;
+    }
+  }
   function here() {
     const P = window.nishioPixel;
     if (!P || !P.roll || typeof P.toLatLng !== 'function') return null;
@@ -205,5 +238,5 @@
     if (typeof ask !== 'function') return;
     ask(dir + 'cards.json').then(r => (r.ok ? r.json() : null)).catch(() => null).then(j => { pack = j; tryMerge(); });
   });
-  setInterval(() => { try { tryMerge(); arrive(); watchGot(); tapButton(); dexLink(); goal(); } catch (e) { /* 足せなくても 歩きは そのまま */ } }, 500);
+  setInterval(() => { try { tryMerge(); fixNudge(); arrive(); watchGot(); tapButton(); dexLink(); goal(); } catch (e) { /* 足せなくても 歩きは そのまま */ } }, 500);
 })();

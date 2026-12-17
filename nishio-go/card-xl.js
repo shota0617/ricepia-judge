@@ -113,6 +113,7 @@
     root = document.createElement('div');
     root.id = 'gcXl';
     root.setAttribute('role', 'dialog');
+    root.hidden = true;   // とじて いる 間は hidden。pixel.js の mapCovered は [role="dialog"]:not([hidden]) を 見るので、.on だけ だと とじた あとも 歩きと 手本が 止まった まま に なる
     root.setAttribute('aria-modal', 'true');
     root.setAttribute('aria-label', '特大カード');
     root.innerHTML = '<article class="xl-sheet"></article><button type="button" class="xl-x" aria-label="とじる">✕</button><button type="button" class="xl-nav xl-prev" aria-label="まえの カード">‹</button><button type="button" class="xl-nav xl-next" aria-label="つぎの カード">›</button>';
@@ -197,13 +198,14 @@
     current = card;
     showingBack = false;
     pending = null;
+    root.hidden = false;
     root.classList.add('on');
     paint();
     const x = root.querySelector('.xl-x');
     if (x) x.focus();
   }
   function close() {
-    if (root) root.classList.remove('on');
+    if (root) { root.classList.remove('on'); root.hidden = true; }
     current = null;
   }
   function queue(card) {
@@ -242,6 +244,7 @@
     const ans = by.get(picked.id);
     ensure();
     const sheet = root.querySelector('.xl-sheet');
+    root.hidden = false;
     root.classList.add('on');
     const choices = picked.choices.map(id => {
       const c = by.get(id);

@@ -14,7 +14,8 @@ def func_body(head):
 
 
 def git(*a):
-    return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    out = subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True, check=True).stdout   # //y1216：ぴょーん・ぽよん花・かくれ星（店主 2026-12-16「Add all three」）の 文・保存の 行は のぞく
+    return "\n".join(l for l in out.split("\n") if "//y1216" not in l)
 
 
 BODY = func_body("function drawMzTrail(")

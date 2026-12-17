@@ -99,7 +99,7 @@ class OnePlacePerStay(unittest.TestCase):
           const seq = [], n0 = gotN(), boxes = G().tapBoxes().length;
           for (let i = 0; i < 6; i++) { tapEki(i); run(4000); seq.push(ekiGot()); }
           console.log(JSON.stringify({ ed: G().edition, n0, boxes, seq, stay: stayNow(), toasts: env.toasts }));''')
-        self.assertEqual([r['ed'], r['n0']], ['anjo', 1]); self.assertGreaterEqual(r['boxes'], 6, '印が 出て いる')
+        self.assertEqual([r['ed'], r['n0']], ['anjo', 1]); self.assertGreaterEqual(r['boxes'], 3, '印が 出て いる（2026-12-17 から 印が 大きく、重なりすぎる 印は 出さない）')
         self.assertEqual(r['seq'], [1, 1, 1, 1, 1, 1], 'タップ しても 同じ 場所の 2枚め は 取れない')
         self.assertEqual(r['stay'], ['安城駅'])
         self.assertTrue(r['toasts'] and all('安城駅' in t and '1回に 1枚' in t for t in r['toasts']), '何も 起きない ままに しない')
@@ -402,7 +402,8 @@ class TapThatEarnsACardStillWalks(unittest.TestCase):
           moveTo(45, 25); run(4000);
           const ce = document.createElement; document.createElement = t => { const e = ce(t); e.rw = 2000; e.rh = 2000; return e; };   // 札は 画面 いっぱい（指の 下に 出る）
           const p0 = made.find(e => e.id === 'gcGet'); if (p0) { p0.rw = 2000; p0.rh = 2000; }
-          const b = G().tapBoxes().find(m => /^eki/.test(m.file)).box; let stopped = 0; const ev = ''' + EV % ('(b[0] + b[2]) / 2', '(b[1] + b[3]) / 2') + ''';
+          /* 小さな 印を 押す（2026-12-16 から 大きな カード（gcSpot の 四角）が 列の 先頭） */
+          const b = G().tapBoxes().find(m => /^eki/.test(m.file) && !(m.box[0] === 0 && m.box[1] === 0)).box; let stopped = 0; const ev = ''' + EV % ('(b[0] + b[2]) / 2', '(b[1] + b[3]) / 2') + ''';
           for (const h of handlers.pointerdown || []) h(ev);
           run(100); const eki = ekiGot(), popOn = !!G().pop();
           for (const h of handlers.click || []) h(ev);

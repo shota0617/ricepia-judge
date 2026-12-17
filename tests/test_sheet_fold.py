@@ -162,7 +162,7 @@ assert.equal(fold.isOpen(), false);
 assert.equal(n.sheet.classList.contains('sheet-open'), false);
 const handle = n.window.document.getElementById('sheetFold');
 assert.equal(handle.attrs['aria-expanded'], 'false');
-assert.equal(handle.attrs['aria-label'], '案内を ひらく');
+assert.equal(handle.attrs['aria-label'], 'ほかの 名所を さがす');   // 店主 2026-12-17：つまみの 字は だれにも 同じ
 assert.equal(n.window.document.getElementById('sheetDir'), null);
 assert.equal(fold.dirMark({ lat: 34.8, lng: 137 }, { lat: 34.9, lng: 137 }), '↑');
 assert.equal(fold.dirMark({ lat: 34.8, lng: 137 }, { lat: 34.8, lng: 137.1 }), '→');

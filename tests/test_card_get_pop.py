@@ -92,7 +92,7 @@ console.log(JSON.stringify([G.popTopFor(100, 112, 40, 844), G.popTopFor(100, 112
         i = ADDON.index('    function drawSpot(P, T, kx, ky, r) {')
         body = ADDON[i:ADDON.index('    window.nishioGotouchiCards.spot', i)]
         self.assertIn('const c = big && !gotSet.has(big.file) ? cards.find(x => x.file === big.file) : null;', body, 'まだの カード だけ')
-        self.assertIn('spot.innerHTML = cardFrontHTML(c);', body)
+        self.assertIn('${richDetailHTML(c, false)}</div></div>`;', body)   # 大きな カードも リッチカード（店主 2026-12-17「全てのカード」）
         self.assertNotIn('addEventListener', body)
         self.assertIn('#gcSpot{position:absolute;left:0;top:0;width:132px;transform-origin:0 0;pointer-events:none}', ADDON, 'さわれない')
         self.assertIn('        drawSpot(P, T, kx, ky, r);\n        drawShows(P, T, kx, ky, r);', ADDON)

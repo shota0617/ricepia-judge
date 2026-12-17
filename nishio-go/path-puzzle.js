@@ -395,18 +395,13 @@
     ctx.translate(x,y);ctx.scale(size/20,size/20);
     const box=(color,a,b,w,h)=>{ctx.fillStyle=color;ctx.fillRect(a,b,w,h);};
     const color=colors[shape];
+    const disc=(c,r,dy=0)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(0,dy,r,0,2*Math.PI);ctx.fill();};
     if(highlight){
-      // 金色の角飾りは色だけに頼らず、正しい穴を見つけられるようにする。
-      for(const dx of [-1,1]) for(const dy of [-1,1]){
-        ctx.save(); ctx.scale(dx,dy);
-        box('#563519',8,9,7,4); box('#563519',11,6,4,6);
-        box('#ffdf4a',9,10,5,2); box('#ffdf4a',12,7,2,4);
-        ctx.restore();
-      }
+      // 正しい穴は、四すみの かぎ（四角）では なく、まるい 金の 光の 輪で しめす（店主 2026-12-16「四角い要素などは削除。優しい世界」）。
+      disc('rgba(255,223,74,.35)',15.5);disc('rgba(255,236,150,.55)',13);
     }
-    box('#14233c',-9,-8,18,18);box('#14233c',-11,-6,22,14);
-    box(hole?color:'#fffbe4',-8,-7,16,15);
-    box(hole?color:'#fffbe4',-10,-5,20,11);
+    disc('rgba(90,70,50,.35)',11.2,1.2);   // やわらかい かげ（濃紺の 四角い ふちは やめた）
+    disc(hole?color:'#fffbe4',10.6);
     if(chest) {
       box('#9d3713',-8,-5,16,12);box('#ffc329',-7,-4,14,10);
       box('#b74012',-5,-4,10,10);box('#ffe970',-7,-4,14,2);
@@ -416,7 +411,7 @@
       if(shape===0) {ctx.moveTo(0,-6);ctx.lineTo(7,.5);ctx.lineTo(0,7);ctx.lineTo(-7,.5);}
       else if(shape===1) ctx.arc(0,.5,6.3,0,2*Math.PI);
       else {ctx.moveTo(0,-6);ctx.lineTo(7,6);ctx.lineTo(-7,6);}
-      ctx.closePath();ctx.lineWidth=1.5;ctx.strokeStyle='#12243d';
+      ctx.closePath();ctx.lineWidth=1.2;ctx.strokeStyle='rgba(70,60,50,.6)';
       ctx.fillStyle=hole?'#132c45':color;ctx.fill();ctx.stroke();
       if(!hole) box('#fffdec',-2,-2,3,2);
     }

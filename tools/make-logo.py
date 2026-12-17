@@ -4,6 +4,7 @@
 # かなは お米の白 → 稲穂の金色、1文字ごとに 上下にずらして ころころ転がる感じに。
 # GO の O は 主人公のお米（art/rice-logo.png の 口をあけた にっこり顔。ゲームと同じ絵）で、頭から 芽（ふた葉）が出ている。
 # 大きさは前のロゴと同じ 272×40（2倍の 544×80 で表示。ricepia.jp・OGP・宣伝の画像も同じ大きさで読む）。出力：nishio-go/logo.svg
+# ※ 2026-12-16 から nishio-go/logo.svg は まちの しるし つき（tools/make-logo-city.py の 抹茶。logo-title.svg と 同じ）。この ツールで logo.svg を 作りなおすと 前の ロゴに もどる ので、--stack の ほかは 使わない
 # --stack：「にしおさんぽ」と「GO」を 2段に 積んだ ロゴ（LINE リッチメニューの マスなど、四角に 近い 所で 大きく 見せる）。出力：nishio-go/logo-stack.svg
 import os
 import sys

@@ -4,7 +4,7 @@
 //
 // ・実験（experiment）＝ 名前 と 2つ 以上の 組（arm）。下の EXPERIMENTS に 書く か、部品から nsgAB.define(名前, [組…]) で 足す。
 // ・組の 決め方：
-//     1) URL の ?ab=名前:組（いくつも なら , で 区切る。例 ?ab=fold_label:place）→ その 組（ためし・確かめ 用。保存 しない）
+//     1) URL の ?ab=名前:組（いくつも なら , で 区切る。例 ?ab=rice:light）→ その 組（ためし・確かめ 用。保存 しない）
 //     2) この 端末に おぼえた 組（localStorage の nsg_ab:名前）→ 同じ 組（次に 開いても 同じ）
 //     3) 等しい わりあいで くじ（crypto が あれば crypto）→ おぼえる
 //   保存が 無い・こわれて いる・こばまれる ときも 止まらない：開いて いる 間 だけ その 組。
@@ -33,8 +33,9 @@ window.nsgAB = (() => {
   const EV = /^[a-z0-9_]{1,32}$/;
   const BATCH = 20, BYTES = 2048, SOON = 10, CARD_CAP = 20, GA_QUEUE = 40;
   // いま 動いて いる 実験（運営者が 決めた ときに ここへ 足す・外す）。
-  // fold_label（2026-12-16）：下の 案内の つまみ の 字。いままで の「ひらく」を、ひらいた 中身の 楽しさを 言う 2つの 言いかた に して くらべる。
-  //   meibutsu：「いまの 名物を 見る」／ place：「ほかの 名所を さがす」（字は nishio-go/city-pr.js の FOLD_LABEL）。ねらい：つまみ で 案内を ひらいた（fold_label_open）
+  // fold_label（2026-12-16〜12-17。おわり）：下の 案内の つまみ の 字「いまの 名物を 見る」／「ほかの 名所を さがす」。
+  //   店主 2026-12-17「そろえてから 入れる」で、だれにも「ほかの 名所を さがす」（nishio-go/city-pr.js の FOLD_LABEL）。
+  //   見せて いない 組を 記録しない よう に、ここから 外した（端末に のこった nsg_ab:fold_label は 読まない）
   // rice（2026-12-16 運営者「ゲームプレイの 中身にも A/B」）：heavy＝いまの 重い 米つぶの 物理（#1658）／ light＝#1658 より 前の 手ざわり（nishio-go/pixel.js の RICE_AB）
   // hedge：firm＝生け垣の はね返り係数 0.3（いま）／ bouncy＝1.0（ぽよんぽよん。rice が heavy の とき だけ 効く）
   // dash（岡崎・安城・碧南 だけ）：on＝時間内に 着く 挑戦（nishio-go/city-dash.js）が いま の とおり／ off＝挑戦 なし
@@ -42,7 +43,6 @@ window.nsgAB = (() => {
   // style（2026-12-17。nishio-go/ab-style.js が define する。docs/city-style.md）：simple／rich。dash は style が ある 版 では style に したがう（follow：simple → off・rich → on）
   //   ので 自分の くじ を 引かず、送る 組（arms）にも 入れない（2つが まざって 見分けられなく ならない ように）。ab.js だけ の とき（style が 無い）は 今まで どおり。
   const EXPERIMENTS = {
-    fold_label: { arms: ['meibutsu', 'place'] },
     rice: { arms: ['heavy', 'light'] },
     hedge: { arms: ['firm', 'bouncy'] },
     dash: { arms: ['on', 'off'], eds: ['okazaki', 'anjo', 'hekinan'] },

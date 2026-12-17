@@ -106,19 +106,22 @@ def _plan(body):
 
 def test_simple_map_cards_are_small_and_plain_rich_cards_grow_near_the_rice():
     o = _plan(r"""
-const items = [0.5, 3, 8, 20].map((d, i) => ({ file: 'c' + i, d2: d * d, cx: 60 + i * 300, cy: 600, c: {}, star: false, goal: i === 0 }));
-const view = { w: 1170, h: 2532 };
-const rich = richMarkPlan(items, view), plain = richMarkPlan(items, Object.assign({ plain: true }, view));
-console.log(JSON.stringify({ rich: rich.map(p => Math.round(p.w)), plain: plain.map(p => Math.round(p.w)) }));
+const items = [0.5, 3, 8, 20].map((d, i) => ({ file: 'c' + i, d2: d * d, cx: 40 + i * 110, cy: 400 + i * 120, c: {}, star: false, goal: i === 0 }));
+const view = { w: 390, h: 844 };
+const rich = richMarkPlan(items, view), plain = richMarkPlan(items, Object.assign({ plain: true }, view)), none = richMarkPlan(items, Object.assign({ plain: false }, view));
+console.log(JSON.stringify({ rich: rich.map(p => Math.round(p.w)), plain: plain.map(p => Math.round(p.w)), same: JSON.stringify(rich) === JSON.stringify(none), P: RICH_MARK_PLAIN, MIN: RICH_MARK_MIN }));
 """)
     assert len(o["rich"]) == len(o["plain"]) == 4
-    assert len(set(o["plain"])) == 1                      # simple：近くても 大きく しない（みな 同じ 小さな 印）
-    assert max(o["plain"]) < min(o["rich"][:2])           # 近い カード は rich の ほう が 大きい
+    assert o["same"] is True                               # rich・組 なし は main の まま（plain が 無い・false なら 同じ 置き方）
+    assert set(o["plain"]) == {o["P"]} and o["P"] <= 64    # simple：近くても・ゴール でも 大きく しない（みな 同じ 小さな 印）
+    assert max(o["plain"]) < o["MIN"] <= min(o["rich"])    # rich の カード は どれ も simple の 印 より 大きい
     assert o["rich"][0] > o["rich"][3]
-    # 名前 を 書くのは simple で ない とき だけ・simple は 組 から 読む
+    # simple は 組 から 読み、印 に gc-mm-plain を つけて 名前・番号 を 出さない（絵 だけ）
     assert "const plainMarks = !!(window.nsgStyle && window.nsgStyle.simple);" in CARDS
-    assert "if (window.nsgRichMark && !plainMarks) window.nsgRichMark.letter(" in CARDS
-    assert "plain: plainMarks });" in CARDS
+    assert "avoid, plain: plainMarks });" in CARDS
+    assert "placed.push(plainMarks ? Object.assign({ plain: true }, p) : p);" in CARDS
+    assert "el.classList.toggle('gc-mm-plain', !!m.plain);" in CARDS
+    assert ".gc-mm.gc-mm-plain .gr-top,.gc-mm.gc-mm-plain .gr-title,.gc-mm.gc-mm-plain .gr-bottom{visibility:hidden}" in CARDS
     # simple：取った カード を 全画面の 特大 で 出さない・「大きく 見る」も 出さない（shared/card-boot.js）
     boot = (ROOT / "shared" / "card-boot.js").read_text(encoding="utf-8")
     assert "const plain = () => { try { return !!(window.nsgStyle && window.nsgStyle.simple); }" in boot
@@ -500,7 +503,7 @@ console.log(JSON.stringify({ items: b.items(), bad, ga: b.ga }));
     assert o["bad"] is False
     for i in items:
         assert set(i) == {"ed", "sid", "ev", "ms", "arms"}
-        assert i["arms"] == {"fold_label": "meibutsu", "rice": "heavy", "hedge": "firm", "style": "rich"}   # style が 入る・dash は 入らない（style で 決まる）
+        assert i["arms"] == {"rice": "heavy", "hedge": "firm", "style": "rich"}   # style が 入る・dash は 入らない（style で 決まる）。fold_label は 店主 2026-12-17「そろえてから 入れる」で おわり（20b74271）
         text = json.dumps(i, ensure_ascii=False)
         assert not re.search(r"\d+\.\d{3,}", text) and not re.search(r"[\u3040-\u30ff\u4e00-\u9fff]", text)   # 座標・名前（日本語）は 無い
     # 送る 名前 は 決まった もの だけ（style-think.js・pixel.js からの 数え）

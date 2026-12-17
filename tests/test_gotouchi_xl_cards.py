@@ -9,11 +9,6 @@ EXPECT_NEW = {
     "nishio": 167, "okazaki": 624, "anjo": 595, "hekinan": 264,
     "gamagori": 236, "takahama": 618, "kota": 91,
 }
-# 出典の 文に もとから ある 最上級。意味は 変えず、報告に 出す。これ以外の 文では 落とす。
-ALLOW_SOURCE = {
-    "NSO-R040", "ANJ-R004", "ANJ-R014", "HKN-R029", "HKN-R034",
-    "TKH-R001", "TKH-R006", "TKH-R009", "TKH-R038",
-}
 EXPECT_UP = {
     "nishio": 227, "okazaki": 19, "anjo": 14, "hekinan": 15,
     "gamagori": 3, "takahama": 8, "kota": 10,
@@ -93,12 +88,7 @@ def test_no_superlatives_or_banned_names_in_new_text():
                 assert w not in s, s[:80]
         for c in pack["cards"]:
             for s in _strings(c):
-                for w in BANNED_NAMES:
-                    assert w not in s, (c.get("no"), s[:80])
-            if c.get("no") in ALLOW_SOURCE:
-                continue
-            for s in _strings(c):
-                for w in BANNED_TEXT:
+                for w in BANNED_TEXT + BANNED_NAMES:
                     assert w not in s, (c.get("no"), s[:80])
     for rel in NEW_FILES:
         text = (ROOT / rel).read_text(encoding="utf-8")

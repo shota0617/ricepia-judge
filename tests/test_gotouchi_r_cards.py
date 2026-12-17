@@ -19,6 +19,7 @@ OLD_COUNTS = {
 }
 SKIPPED = {"TKH-R007", "TKH-R023"}
 BANNED_NAMES = ["殉国七士廟", "衣浦観音", "上条弁財天", "水分神社", "水神社", "坂崎城", "きーぼー", "キーボー"]
+BANNED_TEXT = ["日本一", "最大", "最古", "最安", "No.1", "随一", "屈指", "唯一", "有数"]
 
 
 def _packs():
@@ -103,3 +104,15 @@ def test_existing_card_numbers_and_save_keys_stay():
     assert "非公式・らいすぴあ制作" in xl
     for field in ("trivia", "address", "access", "source_url", "photo_license"):
         assert field in xl
+
+
+def test_placed_cards_have_no_superlatives():
+    """置いた 230枚の 文に、最上級の ことばが ない。"""
+    n = 0
+    for pack in _packs().values():
+        for c in _fresh(pack):
+            n += 1
+            blob = json.dumps(c, ensure_ascii=False)
+            for w in BANNED_TEXT:
+                assert w not in blob, (c["no"], w)
+    assert n == 230

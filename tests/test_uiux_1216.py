@@ -98,7 +98,7 @@ console.log(JSON.stringify({ url, kept: store.get('nsg_ab:rice'), bad, t, tItems
     assert o["bad"] == "light" and o["t"] == "heavy"       # 保存が こわれて いても 止まらない
     assert o["tItems"] >= 0
     assert o["junk"] == "heavy"                            # 知らない 値は 使わない
-    assert o["three"] in ("slow", "fast", "turbo") and o["arms"] == ["rice", "hedge", "dash", "speed_test"]
+    assert o["three"] in ("slow", "fast", "turbo") and o["arms"] == ["rice", "hedge", "dash", "xl", "cheer", "speed_test"]   # 2026-12-17 xl・cheer を 足した（docs/ab-more-1217.md）
     # fold_label は おわった 実験（店主 2026-12-17）：端末に のこった 組・?ab= が あっても 組を 読まず、記録の arms にも 出ない
     assert o["ended"] == "" and "fold_label" not in o["endedArms"]
 
@@ -125,11 +125,11 @@ console.log(JSON.stringify(res));
     for i in pub["items"]:
         assert set(i) == {"ed", "sid", "ev", "ms", "arms"}
         assert i["ed"] == "okazaki" and re.fullmatch(r"[a-z0-9]{8,32}", i["sid"])
-        assert i["arms"] == {"rice": "heavy", "hedge": "firm", "dash": "on"}   # 実験は ぜんぶ の 組つき（くじ 0.1 → 1つめ の 組）
+        assert i["arms"] == {"rice": "heavy", "hedge": "firm", "dash": "on", "xl": "on", "cheer": "off"}   # 実験は ぜんぶ の 組つき（くじ 0.1 → 1つめ の 組）
         assert re.fullmatch(r"[a-z0-9_]{1,32}", i["ev"])
     assert len({i["sid"] for i in pub["items"]}) == 1
     assert o["vercel"]["n"] == 1 and o["vercel"]["items"][0]["ed"] == "nishio"
-    assert o["vercel"]["items"][0]["arms"] == {"rice": "heavy", "hedge": "firm"}   # 西尾には dash が 無い
+    assert o["vercel"]["items"][0]["arms"] == {"rice": "heavy", "hedge": "firm", "xl": "on", "cheer": "off"}   # 西尾には dash が 無い
     for name in ("local", "off", "offCity"):
         assert o[name]["n"] == 0, name
     assert "ab_exposure" in pub["ga"] and "ab_goal" in pub["ga"]
@@ -491,6 +491,6 @@ for (let i = 0; i < 400; i++) {
 }
 console.log(JSON.stringify({ first: Object.fromEntries(Object.entries(ex).map(([k, v]) => [k, v.arms[0]])), dashEds: ex.dash.eds, pairs }));
 """)
-    assert o["first"] == {"rice": "heavy", "hedge": "firm", "dash": "on"}
+    assert o["first"] == {"rice": "heavy", "hedge": "firm", "dash": "on", "xl": "on", "cheer": "off"}   # どれ も 1つめ が いま
     assert o["dashEds"] == ["okazaki", "anjo", "hekinan"]
     assert len(o["pairs"]) == 8 and min(o["pairs"].values()) >= 20, o["pairs"]   # 3つの 実験は べつべつの くじ（8とおり ぜんぶ 出る）

@@ -23,7 +23,10 @@ const TOKEN = process.env.LINE_CHANNEL_ACCESS_TOKEN || '';
 // 絵に 描いた マス（tools/make-promo.js の richMenu() の tileBox の 位置。x0, y0, x1, y1）。
 // 前の メニューの タップ範囲は、それぞれ 1つの マスを ぜんぶ ふくみ、ほかの マスに かからない こと（すきまの 白い ところで 区切る）。そうで なければ 止まる
 const decemberMenu = IMAGE === path.resolve('mkt/nishio-go/richmenu-20261214.png');
-const TILES = decemberMenu ? [
+// 12月17日：同じ 6マスの マインドマップ風の 絵（いまの 既定 richmenu-0dca5241… の タップ範囲と リンクを そのまま 使う）
+const mindmapMenu = IMAGE === path.resolve('mkt/nishio-go/richmenu-mindmap-20261217.png');
+const sixTiles = decemberMenu || mindmapMenu;
+const TILES = sixTiles ? [
   ['にしおさんぽGO', 0, 0, 833, 843],
   ['のし餅予約', 833, 0, 1666, 843],
   ['お米の価格表PDF', 1666, 0, 2500, 843],
@@ -113,9 +116,10 @@ const show = a => {
   for (const t of TILES) { const n = [...tileOf.values()].filter(x => x === t).length; if (n !== 1) bad.push(`${t[0]}：タップ範囲が ${n} こ`); }
   if (bad.length) throw new Error(`いまの タップ範囲が 新しい 絵の マスと 合いません（何も 変えて いません）：\n  ${bad.join('\n  ')}`);
 
-  if (decemberMenu) {
-    if (!KEEP || cur !== 'richmenu-9080624f67c5b11bb1188d50b8cff403') {
-      throw new Error('12月14日版は確認済みのメニューと既存のリンクが必要です');
+  if (sixTiles) {
+    const expected = mindmapMenu ? 'richmenu-0dca5241db555bc18b97a177ee757713' : 'richmenu-9080624f67c5b11bb1188d50b8cff403';
+    if (!KEEP || cur !== expected) {
+      throw new Error('6マスの絵は確認済みのメニューと既存のリンクが必要です（keep_game_link を つける）');
     }
     for (const area of scaled) {
       if (area.action.label !== tileOf.get(area)[0]) throw new Error('ボタン名が一致しません');

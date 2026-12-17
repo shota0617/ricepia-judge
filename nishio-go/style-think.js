@@ -235,7 +235,7 @@ window.nsgStyleThink = (() => {
     done(r);
   }
   // ぜったい に かからない もの：手本の 指・時間の 札・おかえり の 帯・上 の 棒・下 の 札（1こま も かからない。かかる こま は 見えなく する）
-  const NEVER = ['#tapDemo', '#dashChip', '#nsgBack', 'header.bar', '#sheet'];
+  const NEVER = ['#tapDemo', '#dashChip', '#nsgBack', 'header.bar', '#sheet', '#gcGet.on'];   // #gcGet.on：カードを 取った 知らせ
   function neverRects() {
     const out = [];
     for (const sel of NEVER) {

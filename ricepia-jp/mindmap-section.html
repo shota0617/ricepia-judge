@@ -1,0 +1,205 @@
+<!-- kome-mindmap:start お米のマインドマップ（2026-12-17 店主「のし餅セクションのすぐ下に追加して」。tools/build-ricepia-jp.py が のし餅の欄のすぐ下に入れる。消すときは この start から kome-mindmap:end まで） -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Yusei+Magic&display=swap" rel="stylesheet">
+<section id="kome-mindmap" aria-labelledby="km-h">
+<style>
+#kome-mindmap{--bg:light-dark(#ffffff,#1f2925);--ink:light-dark(#2b2b2b,#f2efe6);--sub:light-dark(#5b5b5b,#c9c6bb);--rule:light-dark(#e4eef8,#2b3832);
+--g:light-dark(#1f9445,#7fe39b);--b:light-dark(#1f6fd0,#8fc2ff);--o:light-dark(#e07300,#ffb35a);--r:light-dark(#d8344b,#ff8b9a);--p:light-dark(#8a42c8,#d6a9ff);--y:light-dark(#c08a00,#ffd65e);
+background:repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px) var(--bg);color:var(--ink);padding:44px 16px 36px;font:17px/1.6 "Klee One","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;overflow-x:clip}
+#kome-mindmap *{box-sizing:border-box;min-width:0}
+#kome-mindmap .km-in{max-width:1240px;margin:0 auto}
+#kome-mindmap h2{font:400 clamp(32px,6vw,50px)/1.1 "Yusei Magic","Klee One",sans-serif;margin:0 0 10px;text-align:center}
+#kome-mindmap .km-lead{margin:0 auto 14px;text-align:center;color:var(--sub);max-width:36em}
+#kome-mindmap .km-bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#kome-mindmap button{font:600 16px "Klee One",sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:22px 18px 24px 16px;min-height:44px;padding:6px 18px;cursor:pointer}
+#kome-mindmap button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#kome-mindmap button:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+#kome-mindmap .km-map svg{display:block;width:100%;height:auto;overflow:visible;transition:opacity .7s}
+#kome-mindmap .km-map.out svg{opacity:0}
+#kome-mindmap svg text{fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:7px;stroke-linejoin:round}
+#kome-mindmap .lf{font:600 17px "Klee One",sans-serif}
+#kome-mindmap .bt{font:400 27px "Yusei Magic","Klee One",sans-serif;fill:var(--c)}
+#kome-mindmap .ct{font:400 40px "Yusei Magic","Klee One",sans-serif}
+#kome-mindmap .br{cursor:pointer;transition:opacity .4s}
+#kome-mindmap .br:focus{outline:none}
+#kome-mindmap .br:focus-visible .bt{text-decoration:underline}
+#kome-mindmap .km-map.sel .br:not(.on){opacity:.15}
+#kome-mindmap .d{stroke-dasharray:1;stroke-dashoffset:1;animation:km-draw 1.7s cubic-bezier(.45,.05,.35,1) forwards}
+#kome-mindmap .f{opacity:0;animation:km-fade 1.1s ease forwards;transform-box:fill-box;transform-origin:center}
+#kome-mindmap .km-map:not(.go) .d,#kome-mindmap .km-map:not(.go) .f{animation-play-state:paused}
+#kome-mindmap .km-map.done .d{animation:none;stroke-dashoffset:0}
+#kome-mindmap .km-map.done .f{animation:none;opacity:1}
+@keyframes km-draw{to{stroke-dashoffset:0}}
+@keyframes km-fade{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#kome-mindmap .d{animation:none;stroke-dashoffset:0}#kome-mindmap .f{animation:none;opacity:1}#kome-mindmap .km-map svg{transition:none}}
+#kome-mindmap .km-foot{display:flex;justify-content:center;margin-top:10px}
+#kome-mindmap details{margin:14px auto 0;max-width:760px;color:var(--sub);font-size:16px}
+#kome-mindmap summary{cursor:pointer;text-align:center;min-height:44px;padding-top:10px}
+#kome-mindmap h3{font:600 17px "Klee One",sans-serif;color:var(--ink);margin:14px 0 4px}
+#kome-mindmap .km-src{columns:3 12em;margin:0;padding-left:1.2em}
+#kome-mindmap .km-src>li{break-inside:avoid;margin-bottom:6px}
+#kome-mindmap .km-src ul{margin:0;padding-left:1.2em}
+</style>
+<div class="km-in">
+<h2 id="km-h">お米のマインドマップ</h2>
+<p class="km-lead">まんなかのテーマから、枝がゆっくり広がります。テーマを選ぶか、枝をタップしてじっくり見てください。</p>
+<div class="km-bar" role="group" aria-label="テーマ"></div>
+<div class="km-map" role="img" aria-label="お米にまつわるテーマを中心に、枝が広がっていく手書き風のマインドマップ"></div>
+<div class="km-foot"><button type="button" id="km-replay">もう一度ひろげる</button></div>
+<details>
+<summary>文字で見る</summary>
+<h3>お米</h3>
+<ul class="km-src" data-name="お米" data-center="お米">
+<li data-c="g"><b>品種</b><ul><li>コシヒカリ</li><li>あいちのかおり</li><li>ミルキークイーン</li><li>もち米</li></ul></li>
+<li data-c="b"><b>精米</b><ul><li>玄米</li><li>分づき米</li><li>白米</li><li>無洗米</li></ul></li>
+<li data-c="o"><b>炊き方</b><ul><li>やさしく研ぐ</li><li>浸水30分以上</li><li>水加減</li><li>蒸らし10分</li></ul></li>
+<li data-c="r"><b>食べ方</b><ul><li>おにぎり</li><li>のし餅</li><li>炊き込みご飯</li><li>お弁当</li></ul></li>
+<li data-c="p"><b>保存</b><ul><li>涼しい所に</li><li>密閉容器</li><li>野菜室もOK</li><li>早めに食べる</li></ul></li>
+<li data-c="y"><b>らいすぴあ</b><ul><li>翔米（五代目）</li><li>秀幸米（四代目）</li><li>1892年創業</li><li>1年360日精米</li></ul></li>
+</ul>
+<h3>おにぎり</h3>
+<ul class="km-src" data-name="おにぎり" data-center="おにぎり">
+<li data-c="r"><b>具</b><ul><li>梅干し</li><li>鮭</li><li>昆布</li><li>ツナマヨ</li></ul></li>
+<li data-c="o"><b>握り方</b><ul><li>ふんわり三回</li><li>塩は手のひらに</li><li>三角・俵・まる</li></ul></li>
+<li data-c="g"><b>海苔</b><ul><li>パリパリ派</li><li>しっとり派</li><li>巻かない派</li></ul></li>
+<li data-c="y"><b>ご飯</b><ul><li>炊きたてを</li><li>少しかために</li><li>冷めてもおいしく</li></ul></li>
+<li data-c="b"><b>持ち歩き</b><ul><li>ラップで包む</li><li>夏は保冷剤</li><li>早めに食べる</li></ul></li>
+<li data-c="p"><b>楽しみ方</b><ul><li>焼きおにぎり</li><li>お茶漬け</li><li>ピクニック</li></ul></li>
+</ul>
+<h3>田んぼから食卓へ</h3>
+<ul class="km-src" data-name="田んぼから食卓へ" data-center="田んぼから|食卓へ" data-flow>
+<li data-c="g"><b>農家さん</b><ul><li>種まき・苗づくり</li><li>田植え</li><li>水の管理・草取り</li><li>穂が出る</li><li>稲刈り</li></ul></li>
+<li data-c="o"><b>乾燥</b><ul><li>乾燥</li><li>もみすり</li><li>玄米に</li></ul></li>
+<li data-c="p"><b>検査</b><ul><li>農産物検査</li><li>等級を決める</li></ul></li>
+<li data-c="b"><b>精米</b><ul><li>玄米から白米へ</li><li>精米したて</li></ul></li>
+<li data-c="y"><b>お米屋さん</b><ul><li>店頭に並ぶ</li><li>新米の季節</li></ul></li>
+<li data-c="r"><b>食卓</b><ul><li>炊きたてご飯</li><li>おにぎり</li><li>お餅</li></ul></li>
+</ul>
+<h3>ごはんの炊き方</h3>
+<ul class="km-src" data-name="ごはんの炊き方" data-center="ごはんの|炊き方">
+<li data-c="b"><b>計る</b><ul><li>すりきり1合</li><li>1合は約150g</li></ul></li>
+<li data-c="g"><b>研ぐ</b><ul><li>最初の水は手早く</li><li>やさしく2〜3回</li></ul></li>
+<li data-c="p"><b>浸水</b><ul><li>夏は30分</li><li>冬は1時間</li></ul></li>
+<li data-c="o"><b>水加減</b><ul><li>目盛りどおり</li><li>新米は少なめ</li></ul></li>
+<li data-c="r"><b>炊く</b><ul><li>炊飯器でも</li><li>土鍋でも</li></ul></li>
+<li data-c="y"><b>蒸らす</b><ul><li>10分そのまま</li><li>さっくり混ぜる</li></ul></li>
+</ul>
+<h3>お米と伝統文化</h3>
+<ul class="km-src" data-name="お米と伝統文化" data-center="お米と|伝統文化">
+<li data-c="g"><b>季節</b><ul><li>苗代づくり</li><li>田植え</li><li>稲刈り</li><li>新米</li></ul></li>
+<li data-c="r"><b>祭り</b><ul><li>豊作を祈る</li><li>御田植祭</li><li>秋祭り</li><li>新嘗祭</li></ul></li>
+<li data-c="o"><b>田植え</b><ul><li>田植え歌</li><li>早乙女</li><li>結い（助け合い）</li></ul></li>
+<li data-c="p"><b>民俗</b><ul><li>田の神さま</li><li>案山子</li><li>しめ縄</li><li>鏡餅</li></ul></li>
+<li data-c="y"><b>虫送り</b><ul><li>松明を灯す</li><li>鉦や太鼓</li><li>村はずれへ送る</li></ul></li>
+<li data-c="b"><b>里山</b><ul><li>棚田</li><li>ため池</li><li>雑木林</li><li>田んぼの生きもの</li></ul></li>
+</ul>
+<h3>らいすぴあ</h3>
+<ul class="km-src" data-name="らいすぴあ" data-center="らいすぴあ">
+<li data-c="y"><b>歴史</b><ul><li>1892年創業</li><li>134年</li><li>五代目</li></ul></li>
+<li data-c="g"><b>お米</b><ul><li>翔米（五代目）</li><li>秀幸米（四代目）</li></ul></li>
+<li data-c="b"><b>精米</b><ul><li>1年360日精米</li><li>精米したて</li></ul></li>
+<li data-c="o"><b>お店</b><ul><li>本店（米津町）</li><li>らいすぴあ（永吉）</li><li>ドライブスルー</li></ul></li>
+<li data-c="r"><b>季節</b><ul><li>新米</li><li>年末ののし餅</li></ul></li>
+<li data-c="p"><b>西尾</b><ul><li>西尾市のお米屋</li><li>にしおさんぽGO</li></ul></li>
+</ul>
+</details>
+</div>
+<script>
+{
+const sec=document.getElementById('kome-mindmap'),box=sec.querySelector('.km-map'),bar=sec.querySelector('.km-bar');
+const TH=[...sec.querySelectorAll('.km-src')].map(ul=>({flow:'flow' in ul.dataset,name:ul.dataset.name,center:ul.dataset.center.split('|'),B:[...ul.children].map(li=>({t:li.querySelector('b').textContent,c:li.dataset.c,k:[...li.querySelectorAll('li')].map(x=>x.textContent)}))}));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=s=>s.replace(/[&<>"']/g,m=>'&#'+m.charCodeAt(0)+';');
+const rnd=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const f=n=>n.toFixed(1);
+const blob=(cx,cy,rx,ry,seed)=>{const R=rnd(seed),n=11,p=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2,j=1+(R()-.5)*.14;p.push([cx+Math.cos(a)*rx*j,cy+Math.sin(a)*ry*j])}
+ let d='M'+f((p[n-1][0]+p[0][0])/2)+' '+f((p[n-1][1]+p[0][1])/2);for(let i=0;i<=n;i++){const a=p[i%n],b=p[(i+1)%n];d+=' Q'+f(a[0])+' '+f(a[1])+' '+f((a[0]+b[0])/2)+' '+f((a[1]+b[1])/2)}return d};
+// ゆるやかな曲線（中心線）と、根元が太く先が細くなる筆の線
+const ctrl=(x1,y1,x2,y2,bend)=>{const dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy)||1;return[(x1+x2)/2-dy/l*bend,(y1+y2)/2+dx/l*bend]};
+const mid=(x1,y1,x2,y2,bend)=>{const[c1,c2]=ctrl(x1,y1,x2,y2,bend);return'M'+f(x1)+' '+f(y1)+' Q'+f(c1)+' '+f(c2)+' '+f(x2)+' '+f(y2)};
+const taper=(x1,y1,x2,y2,bend,w1,w2)=>{const[cx,cy]=ctrl(x1,y1,x2,y2,bend),N=32,A=[],Z=[];let tx=0,ty=0,px=0,py=0;
+ for(let i=0;i<=N;i++){const t=i/N,u=1-t,x=u*u*x1+2*u*t*cx+t*t*x2,y=u*u*y1+2*u*t*cy+t*t*y2;let dx=2*u*(cx-x1)+2*t*(x2-cx),dy=2*u*(cy-y1)+2*t*(y2-cy);const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;
+  const w=(w1+(w2-w1)*Math.pow(t,.75))/2;A.push([x-dy*w,y+dx*w]);Z.push([x+dy*w,y-dx*w]);if(!i){tx=-dx*w1/2;ty=-dy*w1/2}else if(i==N){px=x+dx*w;py=y+dy*w}}
+ const P=a=>f(a[0])+' '+f(a[1]);let d='M'+P(A[0]);for(let i=1;i<=N;i++)d+=' L'+P(A[i]);
+ d+=' Q'+f(px)+' '+f(py)+' '+P(Z[N]);for(let i=N-1;i>=0;i--)d+=' L'+P(Z[i]);
+ d+=' Q'+f(Z[0][0]+A[0][0]-Z[0][0]+tx*2-(A[0][0]-Z[0][0])/2)+' '+f(Z[0][1]+(A[0][1]-Z[0][1])/2+ty*2)+' '+P(A[0])+'Z';return d};
+let uid=0;
+const stroke=(W,H,x1,y1,x2,y2,bend,w1,w2,col,delay)=>{const id='kmm'+(++uid);
+ return'<mask id="'+id+'" maskUnits="userSpaceOnUse" x="-50" y="-50" width="'+(W+100)+'" height="'+(H+100)+'"><path class="d" pathLength="1" style="animation-delay:'+f(delay)+'s" d="'+mid(x1,y1,x2,y2,bend)+'" fill="none" stroke="#fff" stroke-width="'+(Math.max(w1,w2)+10)+'" stroke-linecap="round"/></mask>'+
+ '<path d="'+taper(x1,y1,x2,y2,bend,w1,w2)+'" fill="'+col+'" mask="url(#'+id+')"/>'};
+
+function layout(th,narrow){
+ const B=[],n=th.B.length,lines=th.center,ml=Math.max(...lines.map(s=>s.length));
+ if(!narrow&&th.flow){
+  // 田んぼから食卓へ：工程が一本の流れでつながる
+  const W=1200,H=840,cx=175,cy=420,crx=Math.max(100,ml*21+46),cry=lines.length*24+62,step=n>1?710/(n-1):0;let px=cx+crx*.92,py=cy;
+  th.B.forEach((d,i)=>{const up=i%2==0,x=400+i*step,y=up?320:520,hw=d.t.length*14+8,k=d.k.length,lx=x-46;
+   B.push({x,y,hw,side:1,fx:px,fy:py,ex:x-hw-6,ey:y-6,sx:x-hw*.4,sy:up?y-24:y+16,L:d.k.map((t,j)=>({x:lx,y:up?y-48-(k-1-j)*34:y+52+j*34,t}))});px=x+hw+4;py=y-6});
+  return{W,H,cx,cy,crx,cry,B,narrow};
+ }
+ if(!narrow){
+  const W=1200,H=840,cx=600,cy=420,crx=Math.max(100,ml*21+46),cry=lines.length*24+62;
+  th.B.forEach((d,i)=>{const a=(-90-180/n+i*360/n)*Math.PI/180,c=Math.cos(a),s=Math.sin(a),x=cx+305*c,y=cy+240*s,hw=d.t.length*14+8,side=c>=0?1:-1,ax=x+c*125,ay=y+s*118;
+   B.push({x,y,hw,side,fx:cx+c*crx*.92,fy:cy+s*cry*.92,ex:x-c*(hw+8),ey:y-s*22,sx:x+side*(hw+4),sy:y-4,L:d.k.map((t,j)=>({x:ax+(j%2?10:-6)*side,y:ay+(j-(d.k.length-1)/2)*36,t}))})});
+  return{W,H,cx,cy,crx,cry,B,narrow};
+ }
+ const W=420,cx=210,cy=105,crx=Math.max(88,ml*19+36),cry=lines.length*22+54,top=cy+cry+110,step=178;
+ th.B.forEach((d,i)=>{const y=top+i*step,hw=d.t.length*12+6,x=62+hw,lx=x+hw+46;
+  B.push({x,y,hw,side:1,fx:34,fy:y-30,ex:x-hw-8,ey:y-6,sx:x+hw+4,sy:y-4,L:d.k.map((t,j)=>({x:lx+(j%2?8:0),y:y+(j-(d.k.length-1)/2)*36,t}))})});
+ return{W,H:top+(n-1)*step+100,cx,cy,crx,cry,B,narrow,trunk:[34,top-80,34,top+(n-1)*step-30]};
+}
+
+let cur=Math.max(0,TH.findIndex(t=>t.flow)),auto=!reduce,vis=false,timers=[],mode=null;
+const T0=1.1,BR=1.15;
+const total=th=>T0+(mode?.9:0)+(th.B.length-1)*BR+2.2+.15*4+1.2;
+function draw(){
+ const th=TH[cur],narrow=box.clientWidth<640,Lo=layout(th,narrow),{W,H,cx,cy,crx,cry}=Lo,R=rnd(7+cur);mode=narrow;
+ let s='<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">';
+ s+='<defs><filter id="km-rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="'+(4+cur)+'"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter></defs>';
+ for(let i=0;i<(narrow?10:18);i++){const x=R()*W,y=R()*H,r=R()*180;s+='<ellipse cx="'+f(x)+'" cy="'+f(y)+'" rx="5" ry="3" transform="rotate('+f(r)+' '+f(x)+' '+f(y)+')" fill="var(--'+'gbopry'[i%6]+')" opacity=".2"/>'}
+ // 枝（中心から外へ。根元は太く、先へ行くほど細く）
+ let L='<g filter="url(#km-rough)">',T='';
+ if(Lo.trunk){const[x1,y1,x2,y2]=Lo.trunk;L+=stroke(W,H,cx-30,cy+cry*.85,x1,y1,-40,18,12,'var(--ink)',T0-.2)+stroke(W,H,x1,y1,x2,y2,6,12,4,'var(--ink)',T0+.4)}
+ Lo.B.forEach((b,i)=>{const d=th.B[i],t=T0+(Lo.trunk?.9:0)+i*BR,col='var(--'+d.c+')',bend=(i%2?1:-1)*(narrow?14:34);
+  T+='<g class="br" data-i="'+i+'" tabindex="0" role="button" aria-label="'+esc(d.t)+'" style="--c:'+col+'">';
+  T+='<g filter="url(#km-rough)">'+stroke(W,H,b.fx,b.fy,b.ex,b.ey,bend,narrow?11:20,narrow?6:8,col,t);
+  b.L.forEach((l,j)=>{T+=stroke(W,H,b.sx,b.sy,l.x-b.side*6,l.y,(j-(b.L.length-1)/2)*9*b.side,narrow?5:6,1.3,col,t+1.05+j*.15)});
+  T+='</g><text class="bt f" style="animation-delay:'+f(t+.9)+'s" x="'+f(b.x)+'" y="'+f(b.y+9)+'" text-anchor="middle">'+esc(d.t)+'</text>';
+  b.L.forEach((l,j)=>{const lt=t+2+j*.15,gx=l.x-b.side*2;
+   const uw=[...l.t].reduce((a,ch)=>a+(ch.charCodeAt(0)<256?9.5:17),0)+12,ux=l.x-b.side*6;
+   T+='<path class="d" pathLength="1" filter="url(#km-rough)" style="animation-delay:'+f(t+1.9+j*.15)+'s" d="M'+f(ux)+' '+f(l.y)+' q'+f(b.side*uw/2)+' 3 '+f(b.side*uw)+' -1" fill="none" stroke="var(--c)" stroke-width="2" stroke-linecap="round"/>';
+   T+='<text class="lf f" style="animation-delay:'+f(lt)+'s" x="'+f(ux+b.side*6)+'" y="'+f(l.y-7)+'" text-anchor="'+(b.side>0?'start':'end')+'">'+esc(l.t)+'</text>'});
+  T+='</g>'});
+ s+=L+'</g>';
+ // 中心のテーマ
+ s+='<g filter="url(#km-rough)" fill="none" stroke="var(--ink)" stroke-linecap="round">';
+ s+='<path class="d" pathLength="1" style="animation-delay:0s" d="'+blob(cx,cy,crx,cry,11+cur)+'" stroke-width="3.4" fill="var(--bg)"/>';
+ s+='<path class="d" pathLength="1" style="animation-delay:.15s" d="'+blob(cx+2,cy-1,crx-5,cry-4,21+cur)+'" stroke-width="1.3" opacity=".5"/></g>';
+ [[-22,-16],[-4,-24],[16,-18],[30,-8],[-34,-4]].forEach(([dx,dy],i)=>{const x=cx+dx*crx/70,y=cy-cry+22+dy*.4;s+='<ellipse class="f" style="animation-delay:'+(.5+i*.08)+'s" cx="'+f(x)+'" cy="'+f(y)+'" rx="6" ry="3.6" transform="rotate('+(i*37-30)+' '+f(x)+' '+f(y)+')" fill="var(--'+'yogbr'[i]+')"/>'});
+ const ln=th.center,lh=narrow?40:46;
+ ln.forEach((t,i)=>{s+='<text class="ct f" style="animation-delay:'+(.45+i*.2)+'s" x="'+cx+'" y="'+f(cy+14+(i-(ln.length-1)/2)*lh)+'" text-anchor="middle">'+esc(t)+'</text>'});
+ s+=T+'</svg>';
+ box.innerHTML=s;
+ box.querySelectorAll('.br').forEach(g=>{const pick=e=>{e.stopPropagation();stop();const on=g.classList.contains('on');box.querySelectorAll('.br.on').forEach(x=>x.classList.remove('on'));if(!on)g.classList.add('on');box.classList.toggle('sel',!on)};
+  g.addEventListener('click',pick);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}})});
+ bar.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===cur));
+}
+const clear=()=>{timers.forEach(clearTimeout);timers=[]};
+const stop=()=>{auto=false;clear();timers.push(setTimeout(()=>box.classList.add('done'),total(TH[cur])*1000))};
+function play(){
+ clear();box.classList.remove('go','done','sel','out');draw();void box.offsetWidth;
+ if(!vis)return;box.classList.add('go');
+ const end=total(TH[cur])*1000;timers.push(setTimeout(()=>box.classList.add('done'),end));
+ if(auto)timers.push(setTimeout(()=>{box.classList.add('out');timers.push(setTimeout(()=>{cur=(cur+1)%TH.length;play()},800))},end+5000));
+}
+bar.innerHTML=TH.map((t,i)=>'<button type="button" data-i="'+i+'" aria-pressed="false">'+esc(t.name)+'</button>').join('');
+bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;auto=false;cur=+b.dataset.i;play()});
+box.addEventListener('click',()=>{box.classList.remove('sel');box.querySelectorAll('.br.on').forEach(x=>x.classList.remove('on'))});
+sec.querySelector('#km-replay').addEventListener('click',()=>{auto=false;play()});
+new ResizeObserver(()=>{const n=box.clientWidth<640;if(n!==mode){if(box.classList.contains('go'))play();else draw()}}).observe(box);
+new IntersectionObserver(es=>{const v=es.some(e=>e.isIntersecting);if(v&&!vis){vis=true;play()}else if(!v)vis=vis},{threshold:.2}).observe(box);
+}
+</script>
+</section>
+<!-- kome-mindmap:end -->

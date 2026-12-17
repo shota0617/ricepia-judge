@@ -99,7 +99,7 @@ class OnePlacePerStay(unittest.TestCase):
           const seq = [], n0 = gotN(), boxes = G().tapBoxes().length;
           for (let i = 0; i < 6; i++) { tapEki(i); run(4000); seq.push(ekiGot()); }
           console.log(JSON.stringify({ ed: G().edition, n0, boxes, seq, stay: stayNow(), toasts: env.toasts }));''')
-        self.assertEqual([r['ed'], r['n0']], ['anjo', 1]); self.assertGreaterEqual(r['boxes'], 6, '印が 出て いる')
+        self.assertEqual([r['ed'], r['n0']], ['anjo', 1]); self.assertGreaterEqual(r['boxes'], 3, '印が 出て いる（2026-12-17 から 印が 大きく、重なりすぎる 印は 出さない）')
         self.assertEqual(r['seq'], [1, 1, 1, 1, 1, 1], 'タップ しても 同じ 場所の 2枚め は 取れない')
         self.assertEqual(r['stay'], ['安城駅'])
         self.assertTrue(r['toasts'] and all('安城駅' in t and '1回に 1枚' in t for t in r['toasts']), '何も 起きない ままに しない')

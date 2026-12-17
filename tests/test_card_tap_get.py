@@ -56,9 +56,9 @@ def test_tap_listener_only_watches_and_skips_buttons_second_fingers_and_right_cl
 
 def test_tapped_card_is_taken_in_the_next_frame_and_boxes_are_the_marks_on_screen():
     assert "if (tapFile) { const f = tapFile; tapFile = ''; if (!gotSet.has(f)) collect(P, f); }" in JS
-    assert re.search(r"tb\.push\(\{ file: c\.file, box: \[r\.left \+ x0 / kx, r\.top \+ y0 / ky, r\.left \+ \(x0 \+ w\) / kx, r\.top \+ \(y0 \+ h\) / ky\] \}\);", JS)
-    k = JS.index('tb.push({ file: c.file')
-    assert JS.rindex('if (cx < -w || cx > cv.width + w || cy < -h || cy > cv.height + h) continue;', 0, k) > JS.rindex('for (const [, c, star] of marks)', 0, k)   # 画面の 外の 印は 入れない
+    # 印の 四角は 地図に 置いた リッチカードの 四角（画面の px。店主 2026-12-17「カードをこのように表示。大きく見やすく。全てのカード」）
+    assert "tb.push({ file: p.c.file, box: [r.left + x0, r.top + y0, r.left + x0 + w, r.top + y0 + h] });" in JS
+    assert "if (it.cx < -w || it.cx > vw + w || it.cy < -h || it.cy > vh + h) continue;" in JS   # 画面の 外の 印は 入れない（richMarkPlan）
     assert 'if (spot && !spot.hidden && spotFile && !gotSet.has(spotFile)) { const sr = spot.getBoundingClientRect();' in JS   # 大きな カードも
     assert JS.index('drawShows(P, T, kx, ky, r);') < JS.index('tapBoxes = tb;')   # 取った ときの 絵の 順は 変えない（tests/test_card_get_pop.py）
 

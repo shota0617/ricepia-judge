@@ -698,7 +698,7 @@ def test_real_card_part_still_awards_the_card_when_the_addon_throws():
       moveTo(90, 25); run(4000); const den = G().state().got.includes('den.png');
       run(1000);
       console.log(JSON.stringify({ n0, boxes0, n1, eki: ekiGot(), den, calls, more: calls.draw > d1 }));""")
-    assert r["n0"] == 1 and r["boxes0"] >= 6, "カードの 印が 出て いる（draw が こけても 印は 描く）"
+    assert r["n0"] == 1 and r["boxes0"] >= 3, "カードの 印が 出て いる（draw が こけても 印は 描く。2026-12-17 から 印が 大きく、重なりすぎる 印は 出さない）"
     assert r["n1"] == 2 and r["eki"] == 1, "タップした カードは 取れる"
     assert r["den"] is True, "つぎの カードも 取れる"
     assert r["calls"]["took"] >= 2 and r["calls"]["draw"] >= 10 and r["more"], "足しは 呼ばれて いる（こけて いる）・こまは 回り つづける"

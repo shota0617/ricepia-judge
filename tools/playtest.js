@@ -5458,6 +5458,28 @@ function crashFailures(R, fail) {   // 安全網（guardEvaluate）に かかっ
       return { shots: shots.length, bad, missing, cards, uses, same, ok: !!man.id && shots.length >= 1 && !bad.length && !missing.length && cards === 10 && uses === 10 && same };
     } catch (e) { return { ok: false, err: String(e) }; }
   })();
+  // まちの なぞとき（nishio-go/nazotoki.js。運営者の声「マップ上を歩いてヒントを集めて謎を解く」「西尾さんぽGOの謎の導入は、順次進めて」「景品は今のところなしで」2026-12-18）：
+  // ヒントと こたえの 名所が spots.json に ある・合言葉は 4問の 文字で できる・こたえは 書き方を かえても 通る・お店と 景品は 出さない・ゲームの ページが 読みこむ
+  R.checks.nazotoki = (() => {
+    const root = path.join(__dirname, '..'), src = fs.readFileSync(path.join(root, 'nishio-go', 'nazotoki.js'), 'utf8');
+    const html = fs.readFileSync(path.join(root, 'nishio-go.html'), 'utf8');
+    const ids = new Set(JSON.parse(fs.readFileSync(path.join(root, 'nishio-go', 'spots.json'), 'utf8')).spots.map(s => s.id));
+    try {
+      const win = { NSG_EDITION: { id: 'none' } };
+      new Function('window', src)(win);
+      const T = win.NSG_NAZO_TOWNS || {}, out = {};
+      const norm = s => String(s || '').trim().replace(/[\s\u3000・、。]/g, '').replace(/[ァ-ン]/g, c => String.fromCharCode(c.charCodeAt(0) - 96)).replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248)).toLowerCase();
+      for (const [k, z] of Object.entries(T)) {
+        const p1 = z.quests.filter(q => q.part === 1), places = [...z.quests.flatMap(q => [q.from, q.to]), ...z.tips.map(t => t.spot)];
+        out[k] = { missing: places.filter(id => !ids.has(id)), shop: places.filter(id => /ricepia|kondo/.test(id)),
+          word: [...p1.map(q => q.letter)].sort().join('') === [...norm(z.word)].sort().join('') && [...z.shuf].sort().join('') === [...norm(z.word)].sort().join(''),
+          cards: z.quests.every(q => q.cards.length >= 2 && q.a.length && q.q) };
+      }
+      const n = out.nishio || {};
+      const tag = /<script defer src="nishio-go\/nazotoki\.js"><\/script>/.test(html), prize = /const PRIZE = null;/.test(src);
+      return { towns: Object.keys(T), out, tag, prize, ok: !!out.nishio && Object.values(out).every(o => !o.missing.length && !o.shop.length && o.word && o.cards) && tag && prize && !/らいすぴあ|近藤米穀/.test(src) };
+    } catch (e) { return { ok: false, err: String(e) }; }
+  })();
   // 合格の条件：どれか1つでも外れたら、理由を failures に書いて終了コード1
   const c = R.checks, fail = [];
   const need = (ok, why) => { if (!ok) fail.push(why); };
@@ -5485,6 +5507,7 @@ function crashFailures(R, fail) {   // 安全網（guardEvaluate）に かかっ
   need(c.worldToast && c.worldToast.ok, `せかいちずの「ゴール：…」の 札に 知らせが 重なる（${JSON.stringify(c.worldToast)}）`);
   need(c.spinCompact && c.spinCompact.ok, `めいろの 名所の 札が 1行で ない（小さい 画面で 下の 欄が 大きく のびて めいろが かくれる・長い 名前が はみ出す・短い 名前が 縮んで 読めない）（${JSON.stringify(c.spinCompact)}）`);
   need(c.entryPrint && c.entryPrint.ok, '店頭POP・配るカード・ホーム画面に追加の 画面写真（manifest）の どれかが そろっていない（写真が ない・大きさが ちがう・カードの QR が POP と ちがう）');
+  need(c.nazotoki && c.nazotoki.ok, `まちの なぞとき：名所が ない・合言葉が そろわない・お店や 景品が 出る・ページが 読みこまない（${JSON.stringify(c.nazotoki)}）`);
   need(c.npcBump && c.npcBump.ok, '人に こつんと 押しつづけると、とじる たびに また 話しかけて しまう');
   need(c.rollStartTilt && c.rollStartTilt.ok, '転がり方「ぴたっ」で 草の 上だと、少し 傾けても お米が 動きださない（めいろで 詰まる）');
   need(c.mzFarWorld && c.mzFarWorld.ok, '遠い ゴールの 矢印を タップしても、せかいちずで ゴールの 場所（🏁）が 見られない');

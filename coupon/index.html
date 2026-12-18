@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>らいすぴあ お米クーポン</title>
+<script src="https://static.line-scdn.net/liff/edge/versions/2.27.1/sdk.js"></script>
+<style>
+  :root {
+    --primary: #4a9050;
+    --primary-dark: #3a7540;
+    --primary-light: #eaf4ec;
+    --accent: #d98c2b;
+    --accent-dark: #b9741f;
+    --accent-light: #fdf3e3;
+    --text: #2c3e2e;
+    --text-soft: #6b7868;
+    --bg: #fbf9f4;
+    --card: #ffffff;
+    --warn: #c98a3a;
+    --error: #b94a48;
+    --shadow: 0 6px 20px rgba(74, 144, 80, 0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* LINEミニアプリのセーフエリア (公式ガイドライン)
+     ノーマル: 下34px / ランドスケープ: 左右44px・下21px
+     ノッチ端末の実測値(env)とガイドラインの大きい方を採る */
+  body {
+    display: flex;
+    flex-direction: column;
+    padding-top: max(20px, env(safe-area-inset-top));
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+    padding-bottom: max(34px, env(safe-area-inset-bottom));
+  }
+  @media (orientation: landscape) {
+    body {
+      padding-left: max(44px, env(safe-area-inset-left));
+      padding-right: max(44px, env(safe-area-inset-right));
+      padding-bottom: max(21px, env(safe-area-inset-bottom));
+    }
+  }
+  .hidden { display: none !important; }
+
+  .header { text-align: center; margin-bottom: 18px; }
+  .header .logo { font-size: 30px; line-height: 1; }
+  .header h1 { font-size: 17px; font-weight: 700; margin-top: 6px; }
+  .header .subtitle { font-size: 12px; color: var(--text-soft); margin-top: 2px; }
+
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 20px 18px;
+    box-shadow: var(--shadow);
+  }
+  .card + .card { margin-top: 14px; }
+
+  /* --- クーポン本体 --- */
+  .cp-head { text-align: center; }
+  .cp-title { font-size: 18px; font-weight: 800; color: var(--accent-dark); }
+  .cp-period { font-size: 12px; color: var(--text-soft); margin-top: 4px; }
+  .cp-tiers { margin: 16px 0 6px; }
+  .cp-tier {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 10px 12px; border-radius: 10px; background: var(--accent-light);
+  }
+  .cp-tier + .cp-tier { margin-top: 8px; }
+  .cp-tier-label { font-size: 15px; font-weight: 700; }
+  .cp-tier-off { font-size: 20px; font-weight: 800; color: var(--accent-dark); }
+  .cp-tier-off small { font-size: 13px; font-weight: 700; margin-left: 1px; }
+
+  .cp-terms {
+    margin-top: 14px; padding: 12px; border-radius: 10px;
+    background: #f6f5f0; font-size: 12px; line-height: 1.7; color: var(--text-soft);
+  }
+
+  .btn {
+    display: block; width: 100%; padding: 16px; margin-top: 16px;
+    border: none; border-radius: 14px; font-size: 17px; font-weight: 700;
+    cursor: pointer; text-align: center; text-decoration: none;
+  }
+  .btn:active { opacity: .85; transform: translateY(1px); }
+  .btn:disabled { opacity: .5; cursor: default; transform: none; }
+  .btn-primary { background: var(--accent); color: #fff; box-shadow: var(--shadow); }
+  .btn-go { background: var(--primary); color: #fff; box-shadow: var(--shadow); }
+  .btn-quiet {
+    background: #fff; color: var(--text-soft); border: 1px solid var(--primary-light);
+    font-size: 14px; font-weight: 600; padding: 12px;
+  }
+
+  /* --- 使用中の画面 --- */
+  .used-icon { font-size: 44px; text-align: center; }
+  .used-headline { text-align: center; font-size: 20px; font-weight: 800; color: var(--accent-dark); margin-top: 6px; }
+  .used-time { margin-top: 14px; padding: 12px; border-radius: 10px; background: var(--accent-light); text-align: center; }
+  .used-time-label { font-size: 11px; color: var(--text-soft); }
+  .used-time-value { font-size: 19px; font-weight: 800; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+  .used-show {
+    margin-top: 14px; text-align: center; font-size: 14px; font-weight: 700;
+    color: var(--primary-dark); background: var(--primary-light);
+    padding: 10px; border-radius: 10px;
+  }
+  .used-hint { margin-top: 10px; font-size: 11px; color: var(--text-soft); text-align: center; line-height: 1.7; }
+  /* 押すと戻せない操作の注意は、ボタンの「上」に、読める大きさで置く */
+  .caution {
+    margin-top: 14px; padding: 11px 12px; border-radius: 10px;
+    background: var(--accent-light); border: 1px solid #f0d9ae;
+    color: #8a5a12; font-size: 13.5px; font-weight: 700;
+    text-align: center; line-height: 1.7;
+  }
+
+  /* --- ポイントへの導線 --- */
+  .nx { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--primary-light); }
+  .nx-lead { font-size: 14px; color: var(--text-soft); margin-bottom: 4px; }
+  .nx-strong { font-size: 15px; font-weight: 700; color: var(--primary-dark); margin-bottom: 10px; }
+  .nx-note { margin-top: 8px; font-size: 12px; color: var(--text-soft); line-height: 1.7; }
+
+  .msg { margin-top: 14px; padding: 13px; border-radius: 10px; background: var(--primary-light); text-align: center; }
+  .msg-headline { font-size: 15px; font-weight: 700; color: var(--primary-dark); }
+  .msg-headline.warn { color: var(--warn); }
+  .msg-headline.error { color: var(--error); }
+  .msg-sub { margin-top: 4px; font-size: 12px; color: var(--text-soft); line-height: 1.7; }
+
+  .empty { text-align: center; padding: 10px 0; }
+  .empty-icon { font-size: 38px; }
+  .empty-headline { font-size: 16px; font-weight: 700; margin-top: 8px; }
+  .empty-sub { font-size: 13px; color: var(--text-soft); margin-top: 8px; line-height: 1.8; }
+
+  .footer {
+    margin-top: auto; padding-top: 26px; text-align: center;
+    color: var(--text-soft); font-size: 11px; line-height: 1.7;
+  }
+  .footer a { color: var(--text-soft); }
+  .footer .sep { margin: 0 6px; }
+
+  /* --- 確認の窓 --- */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.45);
+    display: flex; align-items: center; justify-content: center; padding: 22px; z-index: 50;
+  }
+  .modal { background: var(--card); border-radius: 16px; padding: 22px 18px; width: 100%; max-width: 340px; }
+  .modal-icon { font-size: 34px; text-align: center; }
+  .modal-title { font-size: 17px; font-weight: 700; text-align: center; margin-top: 8px; }
+  .modal-sub { font-size: 13px; color: var(--text-soft); text-align: center; margin-top: 8px; line-height: 1.8; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 18px; }
+  .modal-actions .btn { margin-top: 0; }
+  .modal-err { margin-top: 10px; font-size: 13px; color: var(--error); text-align: center; min-height: 1em; }
+
+  /* 読み込み中アイコン: LINE公式のスピナー(30x30・画面中央) */
+  .loading {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 12px; min-height: 45vh;
+  }
+  .loading svg { width: 30px; height: 30px; }
+  .loading-text { color: var(--text-soft); font-size: 13px; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">🌾</div>
+  <h1>らいすぴあ お米クーポン</h1>
+  <p class="subtitle">近藤米穀店</p>
+</header>
+
+<!-- 読み込み中 -->
+<main id="screen-loading">
+  <div class="loading">
+    <svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="30px" height="30px" viewBox="0 0 30 30" class="lds-ring">    <circle cx="15" cy="15" fill="none" r="13"        stroke="#b7b7b7" stroke-width="2" stroke-linecap="round" transform="rotate(216.567 15 15)">        <animateTransform attributeName="transform" type="rotate" calcMode="linear" values="0 15 15;320 15 15;720 15 15"            keyTimes="0;0.5;1" dur="1s" begin="0s" repeatCount="indefinite" />        <animate attributeName="stroke-dasharray" calcMode="linear"            values="0 80; 70 80; 00 80"            keyTimes="0;0.5;1" dur="1" begin="0s" repeatCount="indefinite" />    </circle></svg>
+    <div class="loading-text">読み込んでいます…</div>
+  </div>
+</main>
+
+<!-- クーポンが出ていないとき -->
+<main id="screen-empty" class="hidden">
+  <section class="card empty">
+    <div class="empty-icon">🌾</div>
+    <div class="empty-headline">いまお使いいただけるクーポンはありません</div>
+    <p class="empty-sub">
+      売り出しの日になると、この画面にクーポンが出ます。<br>
+      またのご来店をお待ちしております。
+    </p>
+    <button class="btn btn-go hidden" id="empty-points-btn" type="button">常連さまポイントを見る</button>
+  </section>
+</main>
+
+<!-- チャネル作成前 (LIFF IDが未設定) -->
+<main id="screen-setup" class="hidden">
+  <section class="card empty">
+    <div class="empty-icon">🌾</div>
+    <div class="empty-headline">準備中です</div>
+    <p class="empty-sub">
+      もうしばらくお待ちください。<br>
+      ご用のある方は、LINE(@wxh6702b)か 0563-54-4001 までどうぞ。
+    </p>
+  </section>
+</main>
+
+<!-- 開けなかったとき -->
+<main id="screen-error" class="hidden">
+  <section class="card empty">
+    <div class="empty-icon">🙏</div>
+    <div class="empty-headline">うまく開けませんでした</div>
+    <p class="empty-sub">
+      お手数ですが、LINEアプリのトーク画面にあるメニューから開き直してください。<br>
+      それでも開かないときは、店頭かLINEでお知らせください。
+    </p>
+  </section>
+</main>
+
+<!-- クーポン (未使用) -->
+<main id="screen-coupon" class="hidden">
+  <section class="card">
+    <div class="cp-head">
+      <div class="cp-title" id="cp-title">—</div>
+      <div class="cp-period" id="cp-period">—</div>
+    </div>
+    <div class="cp-tiers" id="cp-tiers"></div>
+    <div class="cp-terms" id="cp-terms"></div>
+    <div class="caution">レジで店主にお見せになってから押してください</div>
+    <button class="btn btn-primary" id="cp-use-btn" type="button">クーポンを使う</button>
+    <p class="used-hint">押すとお1人さま1回ぶんを使ったことになります</p>
+  </section>
+</main>
+
+<!-- 使用中 (店主に見せる画面) -->
+<main id="screen-used" class="hidden">
+  <section class="card">
+    <div class="used-icon">🎫</div>
+    <div class="used-headline" id="used-title">—</div>
+    <div class="cp-tiers" id="used-tiers"></div>
+    <div class="used-time">
+      <div class="used-time-label">使用日時</div>
+      <div class="used-time-value" id="used-time">----/--/-- --:--</div>
+    </div>
+    <div class="used-show">店主にこの画面をお見せください</div>
+    <div class="used-hint" id="used-clock" style="font-variant-numeric:tabular-nums"></div>
+    <div class="caution">店主の確認が終わってから押してください</div>
+    <button class="btn btn-primary" id="used-mark-btn" type="button">使用済みにする</button>
+    <div class="modal-err" id="used-mark-err"></div>
+    <p class="used-hint" id="used-hint">※ 店主の確認が終わってから押してください<br>※ この画面は使用から15分で見られなくなります</p>
+  </section>
+</main>
+
+<!-- 使用済み。提示できる時間を過ぎている -->
+<main id="screen-spent" class="hidden">
+  <section class="card empty">
+    <div class="empty-icon">✅</div>
+    <div class="empty-headline">このクーポンは使用済みです</div>
+    <p class="empty-sub">
+      <span id="spent-when"></span>にご利用いただきました。<br>
+      お1人さま1回かぎりのため、もう一度はお使いいただけません。<br>
+      またの売り出しをお待ちください。
+    </p>
+  </section>
+</main>
+
+<!-- 使用済みのあと → 常連さまポイントへ -->
+<main id="screen-done" class="hidden">
+  <section class="card">
+    <div class="used-icon">🙏</div>
+    <div class="used-headline" style="color:var(--primary-dark)">ご利用ありがとうございました</div>
+    <p class="used-hint">またのご来店をお待ちしております</p>
+
+    <div class="nx hidden" id="nx-block">
+      <div class="nx-lead">このついでに</div>
+      <div class="nx-strong">常連さまポイントも貯められます</div>
+      <button class="btn btn-go" id="nx-scan-btn" type="button">📷 店内のQRを読み取る</button>
+      <p class="nx-note">レジ横の二次元コードを読み取ると +1pt(お1人さま1日1回)<br>10pt で 100円引きになります</p>
+    </div>
+
+    <div class="msg hidden" id="nx-msg">
+      <div class="msg-headline" id="nx-msg-headline"></div>
+      <div class="msg-sub" id="nx-msg-sub"></div>
+    </div>
+
+    <button class="btn btn-quiet" id="done-close-btn" type="button">閉じる</button>
+  </section>
+</main>
+
+<!-- 確認の窓 -->
+<div class="overlay hidden" id="confirm">
+  <div class="modal">
+    <div class="modal-icon">🎫</div>
+    <div class="modal-title">クーポンを使いますか?</div>
+    <p class="modal-sub">
+      <strong>お1人さま1回かぎり</strong>です。<br>
+      レジで店主にお見せになる直前に押してください。
+    </p>
+    <div class="loading hidden" id="confirm-wait" style="min-height:0;padding:10px 0"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="30px" height="30px" viewBox="0 0 30 30" class="lds-ring">    <circle cx="15" cy="15" fill="none" r="13"        stroke="#b7b7b7" stroke-width="2" stroke-linecap="round" transform="rotate(216.567 15 15)">        <animateTransform attributeName="transform" type="rotate" calcMode="linear" values="0 15 15;320 15 15;720 15 15"            keyTimes="0;0.5;1" dur="1s" begin="0s" repeatCount="indefinite" />        <animate attributeName="stroke-dasharray" calcMode="linear"            values="0 80; 70 80; 00 80"            keyTimes="0;0.5;1" dur="1" begin="0s" repeatCount="indefinite" />    </circle></svg></div>
+    <div class="modal-err" id="confirm-err"></div>
+    <div class="modal-actions">
+      <button class="btn btn-quiet" id="confirm-cancel" type="button">やめる</button>
+      <button class="btn btn-primary" id="confirm-ok" type="button">使う</button>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <p>近藤米穀店 らいすぴあ</p>
+  <p>愛知県西尾市米津町蓮台3-1(本店) / 永吉4丁目62(らいすぴあ秀幸)</p>
+  <p>
+    <a href="https://ricepia.jp/privacy.html" rel="noopener">プライバシーポリシー</a>
+    <span class="sep">/</span>
+    <a href="https://ricepia.jp/terms.html" rel="noopener">利用規約</a>
+  </p>
+  <p>お問い合わせ: LINE @wxh6702b / 0563-54-4001</p>
+</footer>
+
+<script>
+  // ========================================================================
+  // 設定
+  //   ※ 既存の常連さまポイント(raispia-points / Supabase)には書き込まない。
+  //      ポイントを貯める操作は、読み取った二次元コードのURLをそのまま開いて
+  //      既存の仕組みに任せる。こちらは一切手を出さない。
+  // ========================================================================
+  var CONFIG = {
+    api: 'https://raispia-coupon.ricepia.workers.dev',
+    liffId: '2011636017-xNYWe6pn',            // ミニアプリのチャネル作成後に差し替える
+
+    // ★ 既存の常連さまポイントとの接続スイッチ。
+    //   店主の「OK」が出るまでは false。false の間、このアプリは
+    //   既存システムのURLを開くことも、APIを呼ぶこともしない(完全分離)。
+    linkPoints: false,
+
+    // linkPoints を true にしたときだけ使う。それまでは参照されない
+    pointsLiffId: '2009895912-radRSLVI',
+    pointsLiffUrl: 'https://liff.line.me/2009895912-radRSLVI'
+  };
+
+  var state = { idToken: null, coupon: null, busy: false };
+
+  // ------------------------------------------------------------------ 画面
+  var SCREENS = ['loading', 'setup', 'empty', 'error', 'coupon', 'used', 'spent', 'done'];
+  function show(name) {
+    SCREENS.forEach(function (s) {
+      document.getElementById('screen-' + s).classList.toggle('hidden', s !== name);
+    });
+  }
+
+  function fmtDateTime(iso) {
+    var d = iso ? new Date(iso) : new Date();
+    if (isNaN(d.getTime())) return '----/--/-- --:--';
+    var p = function (n) { return String(n).padStart(2, '0'); };
+    return d.getFullYear() + '/' + p(d.getMonth() + 1) + '/' + p(d.getDate()) +
+           ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  function fmtDay(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    var w = ['日', '月', '火', '水', '木', '金', '土'][d.getDay()];
+    return (d.getMonth() + 1) + '月' + d.getDate() + '日(' + w + ')';
+  }
+
+  function renderTiers(el, tiers) {
+    el.innerHTML = '';
+    (tiers || []).forEach(function (t) {
+      var row = document.createElement('div');
+      row.className = 'cp-tier';
+      var a = document.createElement('span');
+      a.className = 'cp-tier-label';
+      a.textContent = String(t.label || '');
+      var b = document.createElement('span');
+      b.className = 'cp-tier-off';
+      b.textContent = Number(t.off || 0).toLocaleString();
+      var small = document.createElement('small');
+      small.textContent = '円引き';
+      b.appendChild(small);
+      row.appendChild(a); row.appendChild(b);
+      el.appendChild(row);
+    });
+  }
+
+  function renderCoupon(c) {
+    state.coupon = c;
+    document.getElementById('cp-title').textContent = c.title;
+    document.getElementById('cp-period').textContent = fmtDay(c.endsAt) + ' まで・お1人さま1回かぎり';
+    renderTiers(document.getElementById('cp-tiers'), c.tiers);
+    document.getElementById('cp-terms').textContent = c.terms;
+    document.getElementById('used-title').textContent = c.title;
+    renderTiers(document.getElementById('used-tiers'), c.tiers);
+  }
+
+  // 画面に動く時計を出す。止まっていればスクリーンショットだと分かる。
+  // あわせて、提示できる時間(既定15分)が過ぎたら自動で「使用済み」画面へ切り替える。
+  // これが無いと、画面を開いたまま持ち歩けば期限後も値引き画面を見せられてしまう。
+  var clockTimer = null;
+  function startClock() {
+    stopClock();
+    var el = document.getElementById('used-clock');
+    if (!el) return;
+    var c = state.coupon || {};
+    var until = c.usedAt ? Date.parse(c.usedAt) + (c.presentWindowMinutes || 15) * 60000 : null;
+
+    var tick = function () {
+      var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
+      var now = d.getTime();
+      if (until && now >= until) {
+        // 期限切れ。開いたままでも、ここで提示画面を閉じる
+        stopClock();
+        document.getElementById('spent-when').textContent = fmtDateTime(c.usedAt);
+        show('spent');
+        return;
+      }
+      var left = until ? Math.max(0, Math.ceil((until - now) / 1000)) : null;
+      el.textContent = 'ただいま ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()) +
+        (left === null ? '' : '(この画面はあと ' + Math.floor(left / 60) + '分' + p(left % 60) + '秒)');
+    };
+    tick();
+    clockTimer = setInterval(tick, 1000);
+  }
+  function stopClock() {
+    if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
+  }
+
+  function setMsg(kind, headline, sub) {
+    var box = document.getElementById('nx-msg');
+    var h = document.getElementById('nx-msg-headline');
+    h.className = 'msg-headline' + (kind === 'ok' ? '' : ' ' + kind);
+    h.textContent = headline;
+    document.getElementById('nx-msg-sub').textContent = sub || '';
+    box.classList.remove('hidden');
+  }
+
+  // ------------------------------------------------------------------ 通信
+  function api(path, options) {
+    return fetch(CONFIG.api + path, options).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        return { status: r.status, ok: r.ok, data: d };
+      });
+    });
+  }
+
+  function track(name) {
+    var key = state.coupon ? state.coupon.couponKey : null;
+    api('/event', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: name, couponKey: key })
+    })['catch'](function () {});
+  }
+
+  // ------------------------------------------------------------------ 起動
+  (function main() {
+    // チャネルを作る前は、エラー画面ではなく「準備中」を出す
+    if (/^__|^$/.test(CONFIG.liffId)) { show('setup'); return; }
+    if (typeof liff === 'undefined') { show('error'); return; }
+    liff.init({ liffId: CONFIG.liffId, withLoginOnExternalBrowser: true }).then(function () {
+      if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
+      try { state.idToken = liff.getIDToken(); } catch (_) { state.idToken = null; }
+      return loadState();
+    })['catch'](function (err) {
+      console.error('[coupon] init error:', err);
+      show('error');   // 「クーポンがない」と混同させない
+    });
+  })();
+
+  function loadState() {
+    var opt = state.idToken
+      ? { headers: { Authorization: 'Bearer ' + state.idToken } }   // URLには載せない
+      : undefined;
+    return api('/state', opt).then(function (r) {
+      // 通信・サーバーの失敗を「クーポンがない」と混同しない
+      if (!r.ok || !r.data || r.data.ok !== true) { show('error'); return; }
+      if (!r.data.coupon) { show('empty'); bindEmpty(); return; }
+      // 本人が分からないのに「使えます」と見せない
+      if (r.data.anonymous) { show('error'); return; }
+
+      var c = r.data.coupon;
+      renderCoupon(c);
+      bind();
+      track('open');
+
+      // 開き直したときは「ご利用ありがとうございました」ではなく
+      // 「使用済みです」を出す。店主が一目で使用済みと分かるようにするため。
+      // 'done'(お礼)は、いま押した直後だけに使う。
+      if (c.marked) {
+        document.getElementById('spent-when').textContent = fmtDateTime(c.usedAt);
+        show('spent');
+        return;
+      }
+      if (c.used && c.presentable) {
+        document.getElementById('used-time').textContent = fmtDateTime(c.usedAt);
+        var hint = document.getElementById('used-hint');
+        if (hint && c.presentWindowMinutes) {
+          hint.innerHTML = '※ 店主の確認が終わってから押してください<br>※ この画面は使用から' +
+            Number(c.presentWindowMinutes) + '分で見られなくなります';
+        }
+        startClock();
+        show('used');
+        return;
+      }
+      if (c.used) {   // 使ったが、提示できる時間を過ぎている
+        document.getElementById('spent-when').textContent = fmtDateTime(c.usedAt);
+        show('spent');
+        return;
+      }
+      show('coupon');
+    })['catch'](function (err) {
+      console.error('[coupon] state error:', err);
+      show('error');
+    });
+  }
+
+  // ------------------------------------------------------------------ 操作
+  var bound = false, boundEmpty = false;
+  function bindEmpty() {
+    if (boundEmpty) return;
+    boundEmpty = true;
+    var b = document.getElementById('empty-points-btn');
+    b.addEventListener('click', openPoints);
+    if (CONFIG.linkPoints) b.classList.remove('hidden');
+  }
+  function bind() {
+    if (bound) return;
+    bound = true;
+    document.getElementById('cp-use-btn').addEventListener('click', openConfirm);
+    document.getElementById('confirm-cancel').addEventListener('click', closeConfirm);
+    document.getElementById('confirm-ok').addEventListener('click', doUse);
+    document.getElementById('used-mark-btn').addEventListener('click', doMark);
+    document.getElementById('nx-scan-btn').addEventListener('click', doScan);
+    document.getElementById('done-close-btn').addEventListener('click', function () {
+      if (typeof liff !== 'undefined' && liff.closeWindow) liff.closeWindow();
+    });
+    document.getElementById('empty-points-btn').addEventListener('click', openPoints);
+
+    // 接続スイッチが入っているときだけ、既存ポイントへの導線を出す
+    if (CONFIG.linkPoints) {
+      document.getElementById('nx-block').classList.remove('hidden');
+      document.getElementById('empty-points-btn').classList.remove('hidden');
+    }
+  }
+
+  function openConfirm() {
+    document.getElementById('confirm-err').textContent = '';
+    document.getElementById('confirm').classList.remove('hidden');
+  }
+  function closeConfirm() {
+    document.getElementById('confirm').classList.add('hidden');
+  }
+
+  function doUse() {
+    if (state.busy) return;
+    state.busy = true;
+    var ok = document.getElementById('confirm-ok');
+    var cancel = document.getElementById('confirm-cancel');
+    var wait = document.getElementById('confirm-wait');
+    ok.disabled = true; cancel.disabled = true;
+    wait.classList.remove('hidden');
+    document.getElementById('confirm-err').textContent = '';
+
+    var done = false;
+    var giveUp = setTimeout(function () {
+      if (done) return;
+      done = true;
+      state.busy = false;
+      wait.classList.add('hidden');
+      ok.disabled = false; cancel.disabled = false;
+      document.getElementById('confirm-err').textContent =
+        '時間がかかっています。電波の良いところでもう一度お試しください';
+    }, 12000);
+    var finish = function () {
+      if (done) return true;
+      done = true;
+      clearTimeout(giveUp);
+      wait.classList.add('hidden');
+      return false;
+    };
+
+    api('/use', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ idToken: state.idToken, couponKey: state.coupon.couponKey })
+    }).then(function (r) {
+      if (finish()) return;
+      state.busy = false;
+      ok.disabled = false; cancel.disabled = false;
+      if (r.data && r.data.error === 'already_used') {
+        closeConfirm();
+        var c0 = r.data.coupon;
+        renderCoupon(c0);
+        if (c0.marked) { show('done'); return; }
+        if (c0.presentable) {
+          document.getElementById('used-time').textContent = fmtDateTime(c0.usedAt);
+          startClock();
+          show('used');
+        } else {
+          document.getElementById('spent-when').textContent = fmtDateTime(c0.usedAt);
+          show('spent');
+        }
+        return;
+      }
+      if (!r.ok || !r.data.ok) {
+        var e = (r.data && r.data.error) || '';
+        var msg = 'もう一度お試しください';
+        if (e === 'unauthorized') msg = 'LINEの確認ができませんでした。一度閉じて開き直してください';
+        else if (e === 'no_active_coupon') msg = 'このクーポンの期間は終了しました';
+        else if (e === 'stale_coupon') msg = 'クーポンが新しくなりました。一度閉じて開き直してください';
+        document.getElementById('confirm-err').textContent = msg;
+        return;
+      }
+      closeConfirm();
+      renderCoupon(r.data.coupon);
+      document.getElementById('used-time').textContent = fmtDateTime(r.data.coupon.usedAt);
+      startClock();
+      show('used');
+    })['catch'](function (err) {
+      if (finish()) return;
+      console.error('[coupon] use error:', err);
+      state.busy = false;
+      ok.disabled = false; cancel.disabled = false;
+      document.getElementById('confirm-err').textContent = '通信できませんでした。もう一度お試しください';
+    });
+  }
+
+  function doMark() {
+    var btn = document.getElementById('used-mark-btn');
+    if (btn.disabled) return;
+    btn.disabled = true;
+    var label = btn.textContent;
+    btn.textContent = '記録しています…';
+    api('/marked', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ idToken: state.idToken, couponKey: state.coupon.couponKey })
+    }).then(function (r) {
+      btn.textContent = label;
+      if (r.ok && r.data && r.data.ok) { stopClock(); show('done'); return; }
+      // 成功したふりをしない
+      btn.disabled = false;
+      setMsgOn('used-mark-err', '記録できませんでした。もう一度押してください');
+    })['catch'](function () {
+      btn.textContent = label;
+      btn.disabled = false;
+      setMsgOn('used-mark-err', '通信できませんでした。もう一度押してください');
+    });
+  }
+
+  function setMsgOn(id, text) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = text;
+  }
+
+  // --- ここが「そのまま常連さまポイントへ」 -----------------------------
+  //     読み取った二次元コードのURLをそのまま開くだけ。
+  //     ポイントの加算は既存の仕組みが行う。こちらは何も書き込まない。
+  // 文字列の部分一致ではなく、URLとして解釈してホスト名で判定する
+  // ('token=' を含むだけの他所のQRで、外部サイトへ飛ばされないようにする)
+  function isStoreQr(value) {
+    if (!value) return false;
+    var u;
+    try { u = new URL(String(value)); } catch (_) { return false; }
+    if (u.protocol !== 'https:') return false;
+    if (u.hostname === 'ricepia.jp' || u.hostname === 'www.ricepia.jp') return true;
+    if (u.hostname === 'liff.line.me' || u.hostname === 'miniapp.line.me') {
+      return u.pathname.indexOf('/' + CONFIG.pointsLiffId) === 0;
+    }
+    return false;
+  }
+
+  function canScan() {
+    try {
+      if (typeof liff === 'undefined') return false;
+      if (typeof liff.isApiAvailable === 'function') return liff.isApiAvailable('scanCodeV2');
+      return typeof liff.scanCodeV2 === 'function';
+    } catch (_) { return false; }
+  }
+
+  function doScan() {
+    if (!CONFIG.linkPoints) return;   // 接続前は何もしない
+    var btn = document.getElementById('nx-scan-btn');
+    if (btn.disabled) return;
+    track('scan_tapped');
+
+    if (!canScan()) {
+      document.getElementById('nx-block').classList.add('hidden');
+      setMsg('warn', 'この端末では読み取りボタンが使えません',
+        'レジ横の二次元コードを、LINEのQRリーダーで読み取ってください');
+      return;
+    }
+    btn.disabled = true;
+    liff.scanCodeV2().then(function (result) {
+      var value = result && result.value;
+      if (!value) { btn.disabled = false; return; }
+      if (!isStoreQr(value)) {
+        setMsg('warn', '当店の二次元コードではないようです', '店内に掲示しているものを読み取ってください');
+        btn.disabled = false;
+        return;
+      }
+      track('scan_done');
+      // 既存のポイント画面を開く。以降の加算は既存の仕組みに任せる
+      location.href = value;
+    })['catch'](function (err) {
+      if (err && err.code === 'USER_CANCEL') { btn.disabled = false; return; }
+      console.error('[coupon] scan error:', err);
+      track('scan_failed');
+      document.getElementById('nx-block').classList.add('hidden');
+      setMsg('warn', 'カメラを開けませんでした',
+        'レジ横の二次元コードを、LINEのQRリーダーで読み取ってください');
+    });
+  }
+
+  function openPoints() {
+    if (!CONFIG.linkPoints) return;   // 接続前は何もしない
+    location.href = CONFIG.pointsLiffUrl;
+  }
+</script>
+</body>
+</html>

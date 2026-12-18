@@ -5,7 +5,7 @@
 // ・4つの こたえの 1文字ずつを ならべかえて 合言葉。合言葉が わかると「なぞとき証」。そのあと 裏の なぞ 4問。
 // ・景品は いまは なし。足す ときは PRIZE に 書くと、なぞとき証の 窓に 出る（受けとり方は 運営者が 決める）。
 // ・ポイントは つけない。ほかの 人と くらべない（数は 自分の 進み だけ）。記録は localStorage（nsg_nazo_<版>）。
-// ・町ごとに 順に 入れる：西尾（お店の版・西尾市版）、安城、岡崎。碧南は TOWNS に 足して いく。
+// ・町ごとに 順に 入れる：西尾（お店の版・西尾市版）、安城、岡崎、碧南。
 // ・はじまりは マップの 上（運営者の声「アルバムとかではなくて、マップ上に自然に始まるようにしたい」2026-12-18）：
 //   ヒントの ある 名所に 近づくと「なにか ありそう」と 知らせ、着くと なぞの 窓が ひとりでに 開く。
 //   マップの 左上に「🔎 なぞ」の 札が 出て、いつでも ひらける（きろく の 札は のこす）。
@@ -40,6 +40,15 @@
     o_bashi: ['桜城橋（岡崎おでかけナビ）', 'https://okazaki-kanko.jp/point/3741'],
     o_statue: ['徳川家康公像（岡崎おでかけナビ）', 'https://okazaki-kanko.jp/point/3605'],
     o_ryukai: ['龍海院（岡崎おでかけナビ）', 'https://okazaki-kanko.jp/point/505'],
+    // 碧南（出典は hekinan-go/spots.json の 名所の src と 同じ）
+    h_kaitoku: ['海徳寺の 阿弥陀如来坐像（文化遺産オンライン）', 'https://online.bunka.go.jp/db/heritages/detail/158558'],
+    h_rinsen: ['林泉寺（碧南市）', 'https://www.city.hekinan.lg.jp/soshiki/kyouiku/bunkazai/bunkazaikakari/1_6/13643.html'],
+    h_myofuku: ['妙福寺（碧南市）', 'https://www.city.hekinan.lg.jp/soshiki/kyouiku/bunkazai/bunkazaikakari/1_6/13584.html'],
+    h_nakayama: ['中山神明社の 由緒', 'https://n-shinmeisya.jp/yui.htm'],
+    h_shomyo: ['称名寺（へきなん観光ナビ）', 'https://www.hekinan-kanko.jp/highlight/detail/23/'],
+    h_akashi: ['碧南市明石公園（Aichi Now）', 'https://aichinow.pref.aichi.jp/spots/detail/1015/'],
+    h_kokonoe: ['九重味淋（へきなん観光ナビ）', 'https://www.hekinan-kanko.jp/highlight/detail/39/'],
+    h_police: ['旧大浜警察署（碧南市）', 'https://www.city.hekinan.lg.jp/soshiki/kyouiku/bunkazai/bunkazaikakari/bunkazaisisetu/1098.html'],
   };
 
   // 町の なぞ。from＝ヒントが 見つかる 名所、to＝こたえが 見つかる 名所（spots.json の id）。letter＝合言葉の 1文字、rule＝こたえの どこを とるか
@@ -166,6 +175,47 @@
         { spot: 'okazaki-maruya', t: 'この 蔵は 1337年 創業と 伝わる。木桶の 上に、職人が 石を 積む。' },
         { spot: 'okazaki-sakuranoshiro-bashi', t: '橋を わたると、駅から 籠田公園まで 歩いて いける。' },
         { spot: 'okazaki-higashi-okazaki-sta', t: '合言葉は ひらがな 4文字。岡崎城で 生まれた 人の 名前。' },
+      ],
+    },
+    hekinan: {
+      name: '碧南', word: 'にんじん', shuf: ['ん', 'じ', 'ん', 'に'],
+      wordHint: '碧南の 畑で そだつ、だいだい色の 野菜。',
+      quests: [
+        { id: 'q1', part: 1, from: 'hekinan-station', to: 'hekinan-kaitokuji', letter: 'に', rule: 'こたえの はじめの 文字', src: ['h_kaitoku'],
+          cards: ['駅から 歩いて すぐの 大浜てらまち。明治の はじめ、伊勢の 寺から 仏さまが うつって きた 寺が ある。',
+            'その 仏さまは 国の 重要文化財。どんな 仏さまか、行って たしかめよう。'],
+          q: '本尊の「阿弥陀〇〇坐像」。〇〇は？（漢字2文字か ひらがなで）', a: ['にょらい', '如来'] },
+        { id: 'q2', part: 1, from: 'hekinan-shomyoji', to: 'hekinan-rinsenji', letter: 'ん', rule: 'こたえの おわりの 文字', src: ['h_rinsen'],
+          cards: ['同じ てらまちに、鎌倉時代の 仏画を もつ 曹洞宗の 寺が ある。',
+            'その 絵は 2024年に 国の 重要文化財に なった。絹に 描かれた 絵だよ。'],
+          q: '国の 重要文化財「〇〇著色釈迦三尊像」。〇〇は？（漢字2文字か ひらがなで）', a: ['けんぽん', '絹本'] },
+        { id: 'q3', part: 1, from: 'hekinan-rail-park', to: 'hekinan-myofukuji', letter: 'じ', rule: 'こたえの はじめの 文字', src: ['h_myofuku'],
+          cards: ['線路の あとの 公園を 東へ。「志貴毘沙門天」で 知られる 寺が ある。',
+            '元禄2年、毘沙門天を 別の お堂に うつした。市の 文化財の 仏さまも いる。'],
+          q: '市の 指定文化財「木造〇〇菩薩半跏像」。〇〇は？（漢字2文字か ひらがなで）', a: ['じぞう', '地蔵'] },
+        { id: 'q4', part: 1, from: 'hekinan-cityhall', to: 'hekinan-nakayama-shinmeisha', letter: 'ん', rule: 'こたえの 2番めの 文字', src: ['h_nakayama'],
+          cards: ['1948年、4つの 町と 村が 合わさって 碧南市が できた。その ひとつが 棚尾村。',
+            '棚尾村の 神社は、1622年に 今の 場所へ うつったと 伝わる。もとの 名前には、ある 武士の 一族の 名が 入って いた。'],
+          q: 'この 神社の もとの 名前「〇〇神明宮」。〇〇は？（漢字2文字か ひらがなで）', a: ['げんじ', '源氏'] },
+        { id: 'u1', part: 2, from: 'hekinan-shomyoji', to: 'hekinan-shomyoji', src: ['h_shomyo'],
+          cards: ['のちの 家康公の 子どもの ころの 名前は、この 寺の 和尚が 名づけたと される。', '岡崎や 安城でも 聞く 名前だよ。'],
+          q: '家康公の 幼名は？（ひらがなか 漢字で）', a: ['たけちよ', '竹千代'] },
+        { id: 'u2', part: 2, from: 'hekinan-akashi-park', to: 'hekinan-akashi-park', src: ['h_akashi'],
+          cards: ['入園は 無料。1回 100円で 乗れる 乗りものが ならぶ。', '衣浦港が 見わたせる 観覧車を 見上げて ごらん。'],
+          q: '観覧車の 高さは 何メートル？（数字で）', a: ['30'] },
+        { id: 'u3', part: 2, from: 'hekinan-kokonoe-mirin', to: 'hekinan-kokonoe-mirin', src: ['h_kokonoe'],
+          cards: ['安永元年に 始まった みりんの 蔵。時代館では 古い 道具を 見られる（見学は 予約が いる）。', '安永元年は 西暦で いうと…。'],
+          q: '九重味淋の 創業は 西暦 何年？（数字で）', a: ['1772'] },
+        { id: 'u4', part: 2, from: 'hekinan-old-ohama-police', to: 'hekinan-old-ohama-police', src: ['h_police'],
+          cards: ['鉄筋コンクリート造の 2階建て（一部 3階）。1948年まで 警察署だった。', '大正13年から 使われた。西暦では？'],
+          q: 'この 建物が 大浜警察署に なったのは 西暦 何年？（数字で）', a: ['1924'] },
+      ],
+      tips: [
+        { spot: 'hekinan-station', t: 'この まちにも なぞが かくれて いる。まずは 駅の 西の 大浜てらまちへ。' },
+        { spot: 'hekinan-fujii-museum', t: 'この 美術館は 2008年、市制60周年の 記念日に ひらいた。' },
+        { spot: 'hekinan-saihoji', t: '明治の 思想家・清沢満之が 最後の 日々を すごした 寺。' },
+        { spot: 'hekinan-aoi-park', t: 'ここでは 野菜の 直売と、もぎとり体験が できる。' },
+        { spot: 'hekinan-station', t: '合言葉は ひらがな 4文字。碧南の 畑で そだつ 野菜。' },
       ],
     },
   };

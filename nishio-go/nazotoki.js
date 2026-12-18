@@ -5,7 +5,10 @@
 // ・4つの こたえの 1文字ずつを ならべかえて 合言葉。合言葉が わかると「なぞとき証」。そのあと 裏の なぞ 4問。
 // ・景品は いまは なし。足す ときは PRIZE に 書くと、なぞとき証の 窓に 出る（受けとり方は 運営者が 決める）。
 // ・ポイントは つけない。ほかの 人と くらべない（数は 自分の 進み だけ）。記録は localStorage（nsg_nazo_<版>）。
-// ・町ごとに 順に 入れる：いまは 西尾（お店の版・西尾市版）だけ。安城・岡崎・碧南は TOWNS に 足して いく。
+// ・町ごとに 順に 入れる：西尾（お店の版・西尾市版）と 安城。岡崎・碧南は TOWNS に 足して いく。
+// ・はじまりは マップの 上（運営者の声「アルバムとかではなくて、マップ上に自然に始まるようにしたい」2026-12-18）：
+//   ヒントの ある 名所に 近づくと「なにか ありそう」と 知らせ、着くと なぞの 窓が ひとりでに 開く。
+//   マップの 左上に「🔎 なぞ」の 札が 出て、いつでも ひらける（きろく の 札は のこす）。
 // ・西尾市版（?ed=city）は 店を 出さない きまり なので、なぞにも お店は 出さない。
 (() => {
   'use strict';
@@ -18,6 +21,16 @@
     kogane: ['黄金堤（旅する愛知）', 'https://tabi-mag.jp/ai0360/'],
     chochin: ['三河一色大提灯まつり（旅する愛知）', 'https://tabi-mag.jp/mikawaissiki-chochin/'],
     iwase: ['西尾市岩瀬文庫（インターネットミュージアム）', 'https://www.museum.or.jp/museum/11501'],
+    // 安城（出典は anjo-go/spots.json の 名所の src と 同じ）
+    a_station: ['安城七夕まつり（Aichi Now）', 'https://aichinow.pref.aichi.jp/events/detail/136/'],
+    a_park: ['安城桜まつり（Aichi Now）', 'https://aichinow.pref.aichi.jp/events/detail/1299/'],
+    a_den: ['デンパーク（愛知県の資料）', 'https://www.pref.aichi.jp/uploaded/attachment/554128.pdf'],
+    a_meiji: ['明治川神社（安城市の資料）', 'https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/2tokaidotokamakurakaido.pdf'],
+    a_honsho: ['本證寺境内（文化遺産オンライン）', 'https://online.bunka.go.jp/heritages/detail/278366'],
+    a_castle: ['安祥城址（安城市の資料）', 'https://www.city.anjo.aichi.jp/shisei/shisetsu/kyoikushisetsu/documents/ieyasukankokaido.pdf'],
+    a_horiuchi: ['堀内公園（Aichi Now）', 'https://www.aichinow.pref.aichi.jp/spots/detail/2472/'],
+    a_shinkansen: ['三河安城駅（旅する愛知）', 'https://tabi-mag.jp/mikawaanjost/'],
+    a_jozan: ['丈山苑（Aichi Now）', 'https://aichinow.pref.aichi.jp/spots/detail/122/'],
   };
 
   // 町の なぞ。from＝ヒントが 見つかる 名所、to＝こたえが 見つかる 名所（spots.json の id）。letter＝合言葉の 1文字、rule＝こたえの どこを とるか
@@ -57,11 +70,52 @@
       ],
       // あちこちに ちらした ひとこと（その 名所に 着くと ふえる）
       tips: [
-        { spot: 'nishio-station', t: 'お城の 跡は、この 駅から 歩いて 15分ほど。' },
+        { spot: 'nishio-station', t: 'この まちには なぞが かくれて いる。まずは お城の 跡へ。駅から 歩いて 15分ほど。' },
         { spot: 'konoe-tei', t: 'この 屋敷では 西尾の 抹茶が 飲める。抹茶の 始まりの 話は、北の ほうの 古い 寺に 伝わる。' },
         { spot: 'jissoji', t: 'この 寺は 1271年に 吉良満氏が 建てた。吉良氏の 名は、東の 吉良町にも 残る。' },
         { spot: 'isshiki-manabi', t: '一色の 大提灯は、いちばん 大きい もので 長さ 10メートル。' },
         { spot: 'nishio-station', t: '合言葉は ひらがな 4文字。お米の 農家さんが 一年で いちばん 待ちわびる もの。' },
+      ],
+    },
+    anjo: {
+      name: '安城', word: 'ようすい', shuf: ['す', 'い', 'よ', 'う'],
+      wordHint: '安城の かわいた 台地に 水を ひき、田んぼを ふやした もの。',
+      quests: [
+        { id: 'q1', part: 1, from: 'anjo-station', to: 'anjo-park', letter: 'よ', rule: 'こたえの 4番めの 文字', src: ['a_station', 'a_park'],
+          cards: ['この 駅の まわりは、夏の 七夕まつりの 会場。でも 春の 主役は、桜町の 公園だ。',
+            'その 公園には、桜が およそ 170本 ある。どんな 桜か、行って 見て みよう。'],
+          q: 'この 公園に およそ 170本 ある 桜の 種類は？（ひらがなか カタカナで）', a: ['そめいよしの', 'ソメイヨシノ'] },
+        { id: 'q2', part: 1, from: 'anjo-castle', to: 'anjo-denpark', letter: 'う', rule: 'こたえの 2番めの 文字', src: ['a_den'],
+          cards: ['安城は むかし、農業の すすんだ 北の 国に たとえられ「日本デンマーク」と よばれた。',
+            'その 名に ちなむ 花の 公園に、高さ 19メートルの 大きな ものが 立って いる。'],
+          q: '高さ 19メートルの、羽の ついた 建物は？（ひらがなで）', a: ['ふうしゃ', '風車'] },
+        { id: 'q3', part: 1, from: 'anjo-museum', to: 'anjo-meijigawa-jinja', letter: 'す', rule: 'こたえの はじめの 文字', src: ['a_meiji'],
+          cards: ['明治の ころ、安城の かわいた 台地に 水を ひいて、田んぼを ふやした 用水が できた。',
+            'その 用水を ひらいた 都築弥厚らを まつる 神社が ある。むかしの 名前に、水の 字が 入って いるよ。'],
+          q: 'この 神社の もとの 名前は？（漢字3文字か ひらがなで）', a: ['すいじんしゃ', '水神社'] },
+        { id: 'q4', part: 1, from: 'anjo-meijigawa-jinja', to: 'anjo-honshoji', letter: 'い', rule: 'こたえの はじめの 文字', src: ['a_honsho'],
+          cards: ['安城には、二重の 堀と 土塁に かこまれた、お城の ような お寺が ある。',
+            '戦国の ころ、三河で おきた 大きな 争いの 拠点に なった お寺だ。行って、その 名を たしかめよう。'],
+          q: 'この お寺が 拠点に なった 争いは「三河一向〇〇」。〇〇は？（ひらがな3文字）', a: ['いっき', '一揆', 'みかわいっこういっき', '三河一向一揆'] },
+        { id: 'u1', part: 2, from: 'anjo-castle', to: 'anjo-castle', src: ['a_castle'],
+          cards: ['安城松平家は、この 城を およそ 50年の あいだ 本拠に した。', '何代 つづいたか、城あとで たしかめて ごらん。'],
+          q: '安城松平家は 何代、ここを 本拠に した？（数字で）', a: ['4', '四'] },
+        { id: 'u2', part: 2, from: 'anjo-horiuchi-park', to: 'anjo-horiuchi-park', src: ['a_horiuchi'],
+          cards: ['この 公園は 入園無料。電動汽車の「メルヘン号」も 走る。', 'いちばん 目立つ 乗りものを 見上げて ごらん。'],
+          q: '大観覧車の 高さは 何メートル？（数字で）', a: ['35'] },
+        { id: 'u3', part: 2, from: 'anjo-mikawa-anjo-station', to: 'anjo-mikawa-anjo-station', src: ['a_shinkansen'],
+          cards: ['この 新幹線の 駅は、地元が 工事費を 出した「請願駅」。', 'ひらいた 年は、昭和の おわりごろ。'],
+          q: '三河安城駅が ひらいたのは 何年？（西暦の 数字で）', a: ['1988'] },
+        { id: 'u4', part: 2, from: 'anjo-jozanen', to: 'anjo-jozanen', src: ['a_jozan'],
+          cards: ['ここは、江戸の はじめの 文人・石川丈山が 生まれた 町。', 'この 庭は、丈山が 京都に のこした お堂を お手本に つくられた。'],
+          q: 'お手本に なった、京都の お堂の 名前は？', a: ['しせんどう', '詩仙堂'] },
+      ],
+      tips: [
+        { spot: 'anjo-station', t: 'この まちにも なぞが かくれて いる。名所を めぐって、ヒントを あつめよう。' },
+        { spot: 'anjo-denpark', t: 'この 公園の 名は「日本デンマーク」から。安城の 農業の 歩みが わかる。' },
+        { spot: 'anjo-tanabata-jinja', t: '願いごとは 短冊に 書いて、境内の 笹に 奉納できる。' },
+        { spot: 'anjo-museum', t: 'この 博物館は 安祥城址公園の 中。城あとは すぐ そば。' },
+        { spot: 'anjo-station', t: '合言葉は ひらがな 4文字。安城の 田んぼを うるおした もの。' },
       ],
     },
   };
@@ -87,8 +141,13 @@
 
   const G = () => window.nishioGo;
   const visits = () => { try { return (G() && G().state && G().state.visits) || {}; } catch (e) { return {}; } };
-  const been = id => !!visits()['f-' + id];
-  const spotName = id => { try { const s = G().spots.find(x => x.id === 'f-' + id); return s ? s.name : id; } catch (e) { return id; } };
+  // 西尾の 版は 名所の id に「f-」が つく。安城などの 版は spots.json の id の まま
+  const been = id => { const v = visits(); return !!(v['f-' + id] || v[id]); };
+  const spotOf = id => { try { return G().spots.find(x => x.id === 'f-' + id || x.id === id) || null; } catch (e) { return null; } };
+  const spotName = id => { const s = spotOf(id); return s ? s.name : id; };
+  const meters = (a, b) => { const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2; return 12742000 * Math.asin(Math.min(1, Math.sqrt(h))); };
+  const here = () => { try { const m = G().me; return m && Number.isFinite(m.lat) && Number.isFinite(m.lng) ? m : null; } catch (e) { return null; } };
 
   const part1 = () => Z.quests.filter(q => q.part === 1);
   const part2 = () => Z.quests.filter(q => q.part === 2);
@@ -96,7 +155,8 @@
   const gotHint = q => live(q) && been(q.from);
   const canAnswer = q => gotHint(q) && been(q.to);
   const allPart1 = () => part1().every(q => S.solved[q.id]);
-  const items = () => [...Z.quests.filter(gotHint).map(q => 'q:' + q.id), ...Z.tips.map((t, i) => been(t.spot) ? 't:' + i : '').filter(Boolean)];
+  const items = () => [...Z.quests.filter(gotHint).map(q => 'q:' + q.id), ...Z.quests.filter(q => canAnswer(q) && !S.solved[q.id]).map(q => 'a:' + q.id),
+    ...Z.tips.map((t, i) => been(t.spot) ? 't:' + i : '').filter(Boolean)];
 
   // 見た 目（ゲームの 色に 合わせ、文字は 大きめ・少なめ）
   const css = document.createElement('style');
@@ -115,7 +175,13 @@
 .nazo-q small,.nazo-src{color:#7a6a50}
 .nazo-src{font-size:.8em;margin-top:12px}
 .nazo-src a{color:inherit}
-.nazo-cert{text-align:center;border:3px double #c9a75a;border-radius:12px;padding:12px;margin:10px 0;background:#fff6dc}`;
+.nazo-cert{text-align:center;border:3px double #c9a75a;border-radius:12px;padding:12px;margin:10px 0;background:#fff6dc}
+.nazo-q.now{border:2px solid #c9a75a;background:#fff6dc}
+.nazo-fab{position:absolute;left:8px;top:44px;z-index:5;background:rgba(0,0,0,.75);color:#fff;font:13px/1.4 "DotGothic16",monospace;padding:4px 9px;border:2px solid #fff;border-radius:4px;cursor:pointer}
+.nazo-fab[hidden]{display:none}
+.nazo-fab.ping{animation:nazoPing 1s ease-in-out 4}
+@keyframes nazoPing{50%{transform:scale(1.15);background:#8a6a1e}}
+body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
   document.head.appendChild(css);
 
   const win = document.createElement('div');
@@ -125,13 +191,14 @@
   const box = win.querySelector('#nazoBox');
   win.addEventListener('click', e => { if (e.target === win) close(); });
 
+  let focus = '';   // いま 見つけた なぞ（窓を 開いた とき その 札まで 送る）
   function questHtml(q) {
     if (!gotHint(q)) return `<div class="nazo-q" data-q="${q.id}"><p>❓ <b>？？？</b></p><p><small>📍 ${esc(spotName(q.from))}に 着くと ヒントが 見つかる</small></p></div>`;
     const say = q.cards.map((t, i) => `<p class="${i ? 'say' : ''}">${i ? '🗣 ' : '🪧 '}${esc(t)}</p>`).join('');
     if (S.solved[q.id]) return `<div class="nazo-q done" data-q="${q.id}">${say}<p>✅ <b>${esc(q.a[0])}</b>${q.letter ? `　→「${esc(q.letter)}」` : ''}</p></div>`;
     const ask = `<p><b>${esc(q.q)}</b></p>`;
-    if (!canAnswer(q)) return `<div class="nazo-q" data-q="${q.id}">${say}${ask}<p><small>📍 こたえの 場所に 着いたら 書ける${q.from === q.to ? '（この 名所で）' : ''}</small></p></div>`;
-    return `<div class="nazo-q" data-q="${q.id}">${say}${ask}${q.rule ? `<p><small>合言葉には ${esc(q.rule)}を つかう</small></p>` : ''}<form data-ans="${q.id}"><input name="a" autocomplete="off" aria-label="こたえ"><button type="submit" class="btn">こたえる</button></form><p class="nazo-msg" aria-live="polite"></p></div>`;
+    if (!canAnswer(q)) return `<div class="nazo-q${focus === q.id ? ' now' : ''}" data-q="${q.id}">${say}${ask}<p><small>📍 ${q.from === q.to ? 'この 名所で' : esc(spotName(q.to)) + 'に 着いたら'} こたえが 書ける</small></p></div>`;
+    return `<div class="nazo-q${focus === q.id ? ' now' : ''}" data-q="${q.id}">${say}${ask}${q.rule ? `<p><small>合言葉には ${esc(q.rule)}を つかう</small></p>` : ''}<form data-ans="${q.id}"><input name="a" autocomplete="off" aria-label="こたえ"><button type="submit" class="btn">こたえる</button></form><p class="nazo-msg" aria-live="polite"></p></div>`;
   }
 
   function render() {
@@ -170,8 +237,35 @@
   });
 
   const toast = t => { try { G().toast(t); } catch (e) {} };
-  function open() { render(); win.hidden = false; markSeen(); }
-  function close() { win.hidden = true; refreshCard(); }
+  function open(qid) {
+    focus = typeof qid === 'string' ? qid : '';
+    render(); win.hidden = false; markSeen();
+    const el = focus && box.querySelector(`[data-q="${focus}"]`);
+    if (el && el.scrollIntoView) { try { el.scrollIntoView({ block: 'center' }); } catch (e) {} }
+  }
+  function close() { win.hidden = true; focus = ''; refreshCard(); refreshFab(); }
+
+  // マップの 左上の 札「🔎 なぞ 1/4」。なにか 見つけるまでは 出さない（歩いて いると 自然に 出会う）
+  let fab = null;
+  function mountFab() {
+    const map = document.getElementById('pxView');
+    if (fab || !map) return;
+    fab = document.createElement('button');
+    fab.type = 'button'; fab.className = 'nazo-fab'; fab.id = 'nazoFab'; fab.hidden = true;
+    fab.setAttribute('aria-label', 'まちの なぞとき を ひらく');
+    fab.addEventListener('click', () => open());
+    map.appendChild(fab);
+    refreshFab();
+  }
+  function refreshFab() {
+    if (!fab) return;
+    const n = part1().filter(q => S.solved[q.id]).length;
+    fab.hidden = !(items().length || S.near && S.near.length || n);
+    fab.textContent = S.word ? '🔎 なぞ 📜' : `🔎 なぞ ${n}/${part1().length}`;
+  }
+  function ping() { if (!fab) return; fab.classList.remove('ping'); void fab.offsetWidth; fab.classList.add('ping'); }
+  // ほかの 窓（名所の 札・カード など）が 出て いる 間は、なぞの 窓を 重ねない
+  const busy = () => !!document.querySelector('dialog[open], #pxInfo:not([hidden]), .howto:not([hidden]), [aria-modal="true"]:not([hidden]):not(#nazoWin)');
   function markSeen() { S.seen = items(); save(); }
 
   // きろく の 画面に 入口の 札を 置く（モデルコースの 札の あと）
@@ -195,19 +289,46 @@
   }
 
   // 名所に 着いて 新しい ヒントが ふえたら、小さく 知らせる（はじめて 読み込んだ ときは、もう ある ぶんを 知らせない）
+  // 近づいたら「なにか ありそう」（ヒントの まだ ない 名所から 250m 以内。名所ごとに 1度だけ）
+  const NEAR = 250;
+  function nearCheck() {
+    const me = here();
+    if (!me) return;
+    S.near = Array.isArray(S.near) ? S.near : [];
+    for (const q of Z.quests) {
+      if (!live(q) || gotHint(q) || S.near.includes(q.from)) continue;
+      const sp = spotOf(q.from);
+      if (!sp || !Number.isFinite(sp.lat) || meters(me, sp) > NEAR) continue;
+      S.near.push(q.from); save();
+      toast(`🔎 ${sp.short || sp.name}に、なにか なぞが ありそう`);
+      refreshFab(); ping();
+      return;
+    }
+  }
+
+  let pending = null, pendingAt = 0;   // ほかの 窓が 閉じたら 開く なぞ（20秒 待っても だめなら 札を 光らせる だけ）
   function watch() {
     if (!G() || !G().state) return;
     const now = items();
-    if (!S.seen) { S.seen = now; save(); return; }
+    if (!S.seen) { S.seen = now; save(); refreshFab(); return; }
+    nearCheck();
     const fresh = now.filter(k => !S.seen.includes(k));
-    if (!fresh.length) return;
-    S.seen = [...S.seen, ...fresh]; save();
-    toast(fresh.some(k => k[0] === 'q') ? '🔎 なぞの ヒントを みつけた（きろく）' : '💬 なぞの ひとことを みつけた（きろく）');
-    if (!win.hidden) render();
+    if (fresh.length) {
+      S.seen = [...S.seen, ...fresh]; save();
+      const q = fresh.find(k => k[0] === 'q'), a = fresh.find(k => k[0] === 'a');
+      if (q || a) { pending = (a || q).slice(2); pendingAt = Date.now(); toast(a ? '✍ ここで なぞの こたえが 書ける' : '🔎 なぞの ヒントを みつけた'); }
+      else toast('💬 なぞの ひとことを みつけた');
+      refreshFab(); ping();
+      if (!win.hidden) render();
+    }
+    if (pending && win.hidden) {
+      if (!busy()) { const id = pending; pending = null; setTimeout(() => { if (win.hidden && !busy()) open(id); }, 1200); }
+      else if (Date.now() - pendingAt > 20000) pending = null;
+    }
   }
 
-  const start = () => { mount(); watch(); setInterval(watch, 3000); };
+  const start = () => { mount(); mountFab(); watch(); setInterval(watch, 2000); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true }); else start();
 
-  window.nsgNazo = { open, close, render, norm, get state() { return S; }, TOWNS, get town() { return townId; }, PRIZE };   // テスト用
+  window.nsgNazo = { open, close, render, norm, watch, get state() { return S; }, TOWNS, get town() { return townId; }, PRIZE };   // テスト用
 })();

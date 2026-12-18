@@ -5463,21 +5463,24 @@ function crashFailures(R, fail) {   // 安全網（guardEvaluate）に かかっ
   R.checks.nazotoki = (() => {
     const root = path.join(__dirname, '..'), src = fs.readFileSync(path.join(root, 'nishio-go', 'nazotoki.js'), 'utf8');
     const html = fs.readFileSync(path.join(root, 'nishio-go.html'), 'utf8');
-    const ids = new Set(JSON.parse(fs.readFileSync(path.join(root, 'nishio-go', 'spots.json'), 'utf8')).spots.map(s => s.id));
+    // 町ごとの 名所の 表（西尾＝nishio-go/spots.json、安城＝anjo-go/spots.json）と、なぞを 読みこむ ページ
+    const idsOf = k => new Set(JSON.parse(fs.readFileSync(path.join(root, k === 'nishio' ? 'nishio-go' : k + '-go', 'spots.json'), 'utf8')).spots.map(s => s.id));
+    const pageOf = k => fs.readFileSync(path.join(root, k + '-go.html'), 'utf8');
     try {
       const win = { NSG_EDITION: { id: 'none' } };
       new Function('window', src)(win);
       const T = win.NSG_NAZO_TOWNS || {}, out = {};
       const norm = s => String(s || '').trim().replace(/[\s\u3000・、。]/g, '').replace(/[ァ-ン]/g, c => String.fromCharCode(c.charCodeAt(0) - 96)).replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248)).toLowerCase();
       for (const [k, z] of Object.entries(T)) {
-        const p1 = z.quests.filter(q => q.part === 1), places = [...z.quests.flatMap(q => [q.from, q.to]), ...z.tips.map(t => t.spot)];
+        const ids = idsOf(k), p1 = z.quests.filter(q => q.part === 1), places = [...z.quests.flatMap(q => [q.from, q.to]), ...z.tips.map(t => t.spot)];
         out[k] = { missing: places.filter(id => !ids.has(id)), shop: places.filter(id => /ricepia|kondo/.test(id)),
           word: [...p1.map(q => q.letter)].sort().join('') === [...norm(z.word)].sort().join('') && [...z.shuf].sort().join('') === [...norm(z.word)].sort().join(''),
-          cards: z.quests.every(q => q.cards.length >= 2 && q.a.length && q.q) };
+          cards: z.quests.every(q => q.cards.length >= 2 && q.a.length && q.q),
+          page: /<script defer src="nishio-go\/nazotoki\.js"><\/script>/.test(pageOf(k)) };
       }
       const n = out.nishio || {};
       const tag = /<script defer src="nishio-go\/nazotoki\.js"><\/script>/.test(html), prize = /const PRIZE = null;/.test(src);
-      return { towns: Object.keys(T), out, tag, prize, ok: !!out.nishio && Object.values(out).every(o => !o.missing.length && !o.shop.length && o.word && o.cards) && tag && prize && !/らいすぴあ|近藤米穀/.test(src) };
+      return { towns: Object.keys(T), out, tag, prize, ok: !!out.nishio && Object.values(out).every(o => !o.missing.length && !o.shop.length && o.word && o.cards && o.page) && tag && prize && !/らいすぴあ|近藤米穀/.test(src) };
     } catch (e) { return { ok: false, err: String(e) }; }
   })();
   // 合格の条件：どれか1つでも外れたら、理由を failures に書いて終了コード1

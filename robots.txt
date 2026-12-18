@@ -1,0 +1,10 @@
+User-agent: *
+# 内部用のJSONエンドポイント(ページではないためクロール不要)
+Disallow: /instagram.php
+Disallow: /line_friends.php
+Disallow: /seimaibi/
+# LINE友だち追加ボタンの計測用転送(ページではない・lin.ee へ302)
+Disallow: /go/
+Allow: /
+
+Sitemap: https://ricepia.jp/sitemap.xml

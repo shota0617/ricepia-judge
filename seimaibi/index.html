@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>精米年月日｜近藤米穀店 らいすぴあ</title>
+<style>
+  :root { --main:#7a5c2e; --bg:#faf7f0; --line:#e0d8c8; }
+  * { box-sizing:border-box; }
+  body { font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
+         margin:0; background:var(--bg); color:#332f28; }
+  header { background:var(--main); color:#fff; padding:14px 16px; font-size:16px; font-weight:bold; }
+  main { max-width:520px; margin:0 auto; padding:18px 16px 56px; }
+  .steps { display:flex; gap:6px; margin-bottom:16px; }
+  .steps span { flex:1; height:4px; border-radius:2px; background:var(--line); }
+  .steps span.on { background:var(--main); }
+  h1 { font-size:17px; margin:0 0 14px; color:var(--main); }
+  .picked { font-size:13px; color:#6b6558; margin:-8px 0 14px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .grid.one { grid-template-columns:1fr; }
+  .grid button { padding:18px 8px; font-size:17px; font-weight:bold; color:#4a4030;
+                 background:#fff; border:2px solid var(--line); border-radius:12px;
+                 cursor:pointer; line-height:1.3; }
+  .grid button:active { background:#f3ead9; border-color:var(--main); }
+  .result { background:#fff; border:1px solid var(--line); border-radius:14px;
+            padding:24px 18px; text-align:center; }
+  .result .cond { font-size:14px; color:#6b6558; margin:0 0 12px; line-height:1.6; white-space:pre-line; }
+  .result .label { font-size:13px; letter-spacing:.15em; color:var(--main); margin:0 0 6px; }
+  .result .date { font-size:clamp(26px,7.4vw,34px); font-weight:bold; line-height:1.3; margin:0; }
+  .result .none { font-size:16px; color:#c62828; font-weight:bold; }
+  input[type=date] { width:100%; padding:14px; font-size:17px; border:2px solid var(--line);
+                     border-radius:12px; background:#fff; color:inherit; }
+  .go { display:block; width:100%; margin-top:14px; padding:16px; font-size:17px;
+        font-weight:bold; color:#fff; background:var(--main); border:none;
+        border-radius:12px; cursor:pointer; }
+  .back { display:block; width:100%; margin-top:16px; padding:14px; font-size:16px;
+          font-weight:bold; color:var(--main); background:#fff; border:2px solid var(--line);
+          border-radius:12px; cursor:pointer; }
+  .note { margin-top:20px; font-size:12px; line-height:1.7; color:#7a7466; }
+  .foot { margin-top:18px; font-size:12px; color:#7a7466; }
+  .foot a { color:var(--main); }
+  .err { color:#c62828; font-size:15px; }
+  .hide { display:none; }
+  /* 商品表の長い銘柄名と高齢の方にも読みやすい文字サイズ。 */
+  body { font-size:20px; line-height:1.65; color:#241f18; }
+  header { font-size:24px; padding:16px; }
+  main { max-width:680px; }
+  h1 { font-size:24px; line-height:1.5; }
+  .picked, .result .cond, .note, .foot, .err { font-size:18px; color:#40382d; overflow-wrap:anywhere; }
+  .grid button, .go, .back, input[type=date] { min-height:60px; font-size:22px; line-height:1.5; }
+  .grid button { padding:16px 12px; overflow-wrap:anywhere; }
+  input[type=date] { min-width:0; color:#241f18; }
+  .result .label { font-size:20px; }
+  .result .date { font-size:clamp(28px,7.4vw,40px); line-height:1.5; overflow-wrap:anywhere; }
+  .result .none { font-size:22px; line-height:1.6; }
+  @media (max-width:600px) {
+    main { padding:18px 12px 56px; }
+    .grid { grid-template-columns:1fr; }
+    .result { padding:20px 12px; }
+  }
+</style>
+
+<!-- Google tag (gtag.js) AW-18316764348 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-18316764348"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-18316764348');
+</script>
+</head>
+<body>
+<header>近藤米穀店 らいすぴあ</header>
+<main>
+  <div class="steps"><span id="s1"></span><span id="s2"></span><span id="s3"></span><span id="s4"></span></div>
+
+  <section id="step1">
+    <h1 id="t1">買ったお米を選んでください</h1>
+    <div class="grid" id="brands"></div>
+  </section>
+
+  <section id="step2" class="hide">
+    <h1>買った袋の大きさを選んでください</h1>
+    <p class="picked" id="p2"></p>
+    <div class="grid" id="sizes"></div>
+    <button type="button" class="back" id="b2">お米を選び直す</button>
+  </section>
+
+  <section id="step3" class="hide">
+    <h1>買ったお店を選んでください</h1>
+    <p class="picked" id="p3"></p>
+    <div class="grid" id="stores"></div>
+    <button type="button" class="back" id="b3">大きさを選び直す</button>
+  </section>
+
+  <section id="step4" class="hide">
+    <h1>買った日を選んでください</h1>
+    <p class="picked" id="p4"></p>
+    <input type="date" id="bought">
+    <button type="button" class="go" id="go">精米年月日を見る</button>
+    <button type="button" class="back" id="b4">お店を選び直す</button>
+  </section>
+
+  <section id="step5" class="hide">
+    <div class="result">
+      <p class="cond" id="cond"></p>
+      <p class="label">精米年月日</p>
+      <p class="date" id="date"></p>
+    </div>
+    <button type="button" class="back" id="b5">はじめから</button>
+  </section>
+
+  <p class="foot"><a href="https://ricepia.jp/">ricepia.jp</a>｜愛知県西尾市 近藤米穀店</p>
+</main>
+<script>
+(function () {
+  var local = location.hostname === "localhost" ||
+              location.hostname.indexOf("workers.dev") >= 0;
+  var API = local ? "" : "https://seimai-log.ricepia.workers.dev";
+  var WD = ["日", "月", "火", "水", "木", "金", "土"];
+  var sel = { brand: null, store: null };
+  var sizesByBrand = {};
+  var lookupRequest = 0;
+
+  // 本文の読み取りを含め12秒で終了する。自動再送はしない。
+  function fetchJson(url, opt) {
+    opt = opt || {};
+    var ac = typeof window.AbortController === "function" ? new window.AbortController() : null;
+    if (ac) opt.signal = ac.signal;
+    return new Promise(function (resolve, reject) {
+      var done = false;
+      function finish(err, data) {
+        if (done) return;
+        done = true; clearTimeout(to);
+        if (err) reject(err); else resolve(data);
+      }
+      var to = setTimeout(function () {
+        finish(new Error("timeout"));
+        if (ac) ac.abort();
+      }, 12000);
+      Promise.resolve().then(function () { return fetch(url, opt); })
+        .then(function (r) {
+          if (!r.ok) throw new Error("http");
+          return r.json();
+        }).then(function (data) { finish(null, data); }, function (e) { finish(e); });
+    });
+  }
+
+  function fmt(ymd) {
+    var p = String(ymd).split("-");
+    if (p.length !== 3) return String(ymd);
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    return Number(p[0]) + "年" + Number(p[1]) + "月" + Number(p[2]) + "日(" + WD[d.getDay()] + ")";
+  }
+  function show(n) {
+    for (var i = 1; i <= 5; i++) {
+      document.getElementById("step" + i).className = (i === n ? "" : "hide");
+    }
+    for (var j = 1; j <= 4; j++) {
+      document.getElementById("s" + j).className = (j <= Math.min(n, 4) ? "on" : "");
+    }
+    window.scrollTo(0, 0);
+  }
+  function todayJst() {
+    return new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+  }
+  function buttons(box, items, onPick, oneCol) {
+    box.innerHTML = "";
+    box.className = "grid" + (oneCol ? " one" : "");
+    items.forEach(function (v) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = v;
+      b.onclick = function () { onPick(v); };
+      box.appendChild(b);
+    });
+  }
+
+  // 並び(2026-09-25 店主指定): 買ったお米 → 大きさ → お店 → 買った日 →「精米年月日を見る」で結果。
+  // 大きさが1つだけの商品(コスパ米白米30kg・愛知もち米)は大きさを聞かない。
+  var stores = [];
+  function sizesOf(brand) {
+    var sizes = sizesByBrand[brand];
+    sizes = Array.isArray(sizes) ? sizes.filter(function (s) { return ["1", "1.4", "5", "10", "30"].indexOf(s) !== -1; }) : [];
+    return sizes.length ? sizes : ["10", "5"];
+  }
+  function riceText() {   // 大きさが1つだけの商品は名前だけ(「コスパ米白米30kg」)
+    return sel.brand + (sel.size && sizesOf(sel.brand).length > 1 ? " " + sel.size + "kg" : "");
+  }
+  function pickBrand(v) {
+    sel.brand = v;
+    sel.size = null;
+    var sizes = sizesOf(v);
+    if (sizes.length === 1) { sel.size = sizes[0]; askStore(); return; }
+    document.getElementById("p2").textContent = "お米: " + v;
+    buttons(document.getElementById("sizes"), sizes.map(function (s) { return s + "kg"; }), function (x) {
+      sel.size = x.replace(/kg$/, "");
+      askStore();
+    });
+    show(2);
+  }
+  function askStore() {
+    document.getElementById("p3").textContent = "お米: " + riceText();
+    document.getElementById("b3").textContent = sizesOf(sel.brand).length > 1 ? "大きさを選び直す" : "お米を選び直す";
+    buttons(document.getElementById("stores"), stores, function (s) {
+      sel.store = s;
+      document.getElementById("p4").textContent = "お米: " + riceText() + " ／ お店: " + s;
+      var bt = document.getElementById("bought");
+      bt.max = todayJst();
+      if (!bt.value) bt.value = todayJst();
+      show(4);
+    }, stores.length < 3);
+    show(3);
+  }
+  document.getElementById("b2").onclick = function () { show(1); };
+  document.getElementById("b3").onclick = function () { show(sizesOf(sel.brand).length > 1 ? 2 : 1); };
+  document.getElementById("b4").onclick = function () { show(3); };
+  document.getElementById("go").onclick = function () {
+    var bt = document.getElementById("bought");
+    if (!bt.value) { bt.value = todayJst(); }
+    if (bt.value > todayJst()) { bt.value = todayJst(); }
+    sel.date = bt.value;
+    lookup();
+  };
+  document.getElementById("b5").onclick = function () { lookupRequest++; show(1); };
+
+  fetchJson(API + "/api/seimai-options", { cache: "no-store" })
+    .then(function (o) {
+      if (!o.brands || !o.brands.length) {
+        document.getElementById("t1").textContent = "ただいま準備中です";
+        return;
+      }
+      sizesByBrand = o.sizesByBrand || {};
+      stores = o.stores || [];
+      buttons(document.getElementById("brands"), o.brands, pickBrand);
+      show(1);
+    })
+    .catch(function () {
+      document.getElementById("t1").innerHTML = '<span class="err">ただいま表示できません</span>';
+    });
+
+  function lookup() {
+    var requestId = ++lookupRequest;
+    var q = "?brand=" + encodeURIComponent(sel.brand) +
+            "&store=" + encodeURIComponent(sel.store) +
+            "&date=" + encodeURIComponent(sel.date || todayJst()) +
+            "&size=" + encodeURIComponent(sel.size || "");
+    document.getElementById("cond").textContent =
+      riceText() + " ／ " + sel.store +
+      "\n" + fmt(sel.date || todayJst()) + " お買い上げ";
+    document.getElementById("date").className = "date";
+    document.getElementById("date").textContent = "確認中…";
+    show(5);
+    fetchJson(API + "/api/seimai-lookup" + q, { cache: "no-store" })
+      .then(function (res) {
+        if (requestId !== lookupRequest) return;
+        var el = document.getElementById("date");
+        if (res && res.seimai_date) {
+          el.className = "date";
+          el.textContent = fmt(res.seimai_date);
+        } else {
+          el.className = "none";
+          el.textContent = "ただいま表示できる記録がありません";
+        }
+      })
+      .catch(function () {
+        if (requestId !== lookupRequest) return;
+        var el = document.getElementById("date");
+        el.className = "none";
+        el.textContent = "ただいま表示できません";
+      });
+  }
+})();
+</script></body></html>

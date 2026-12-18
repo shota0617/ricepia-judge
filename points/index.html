@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>🌾 らいすぴあ ポイントカード</title>
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <style>
+    :root {
+      --primary: #4a9050;
+      --primary-dark: #3a7540;
+      --primary-light: #eaf4ec;
+      --accent: #e09a3a;
+      --accent-dark: #b87a20;
+      --accent-light: #fdf3e2;
+      --text: #2c3e2e;
+      --text-soft: #6b7868;
+      --bg: #fbf9f4;
+      --card: #ffffff;
+      --error: #b94a48;
+      --shadow: 0 6px 20px rgba(74, 144, 80, 0.12);
+      --shadow-lg: 0 14px 40px rgba(74, 144, 80, 0.22);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      padding: 24px 20px 40px;
+    }
+
+    .header { text-align: center; padding: 8px 0 20px; }
+    .header .logo { font-size: 36px; line-height: 1; }
+    .header h1 {
+      font-size: 18px;
+      color: var(--primary-dark);
+      font-weight: 600;
+      margin-top: 6px;
+      letter-spacing: 0.04em;
+    }
+    .header .subtitle {
+      font-size: 13px;
+      color: var(--primary-dark);
+      font-weight: 700;
+      margin-top: 4px;
+      letter-spacing: 0.08em;
+    }
+
+    /* ===== 残高カード ===== */
+    .balance-card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 28px 24px 24px;
+      box-shadow: var(--shadow);
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .balance-label {
+      font-size: 12px;
+      color: var(--text-soft);
+      letter-spacing: 0.1em;
+      margin-bottom: 6px;
+    }
+    .balance-row {
+      display: flex;
+      justify-content: center;
+      align-items: baseline;
+      gap: 4px;
+      margin-bottom: 18px;
+    }
+    .balance-value {
+      font-size: 56px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      letter-spacing: 0.02em;
+      line-height: 1;
+    }
+    .balance-unit { font-size: 16px; color: var(--text-soft); }
+
+    .progress-text {
+      font-size: 14px;
+      color: var(--text-soft);
+      margin-bottom: 10px;
+    }
+    .progress-text strong { color: var(--primary-dark); font-weight: 700; }
+    .progress-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .dot {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: #e1e6dc;
+      transition: background 0.3s ease;
+    }
+    .dot.filled { background: var(--primary); }
+
+    .reward-banner {
+      margin-top: 14px;
+      background: linear-gradient(135deg, #f7c873, #e09a3a);
+      color: #fff;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+
+    /* ===== 「使う」ボタン (オレンジ系で目立たせる) ===== */
+    .redeem-action {
+      margin-bottom: 16px;
+    }
+    .btn-redeem {
+      display: block;
+      width: 100%;
+      padding: 18px 16px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #fff;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(224, 154, 58, 0.32);
+      transition: transform 0.12s, box-shadow 0.12s, opacity 0.12s;
+    }
+    .btn-redeem:active {
+      transform: translateY(1px);
+      box-shadow: 0 4px 14px rgba(224, 154, 58, 0.28);
+    }
+    .btn-redeem:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .btn-redeem .pt-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.22);
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-left: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* ===== 案内カード ===== */
+    .info-card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 22px 22px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .info-card h2 {
+      font-size: 15px;
+      color: var(--primary-dark);
+      font-weight: 600;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .info-card .lead {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+    .info-card ol {
+      padding-left: 20px;
+      font-size: 13px;
+      line-height: 1.85;
+      color: var(--text-soft);
+    }
+    .info-card ol li::marker { color: var(--primary); font-weight: 700; }
+    .info-card .note {
+      font-size: 12px;
+      color: var(--text-soft);
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed #e1e6dc;
+      line-height: 1.6;
+    }
+
+    .skeleton {
+      display: inline-block;
+      background: linear-gradient(90deg, #eee, #f6f6f6, #eee);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+      border-radius: 6px;
+      width: 60px;
+      height: 48px;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .footer {
+      margin-top: auto;
+      padding-top: 24px;
+      text-align: center;
+      color: var(--text-soft);
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ===== 友だち追加(任意・控えめ) ===== */
+    .friend-add {
+      margin: 4px 0 20px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-soft);
+      line-height: 1.6;
+    }
+    .friend-add a {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 6px 16px;
+      border: 1px solid var(--primary);
+      border-radius: 999px;
+      color: var(--primary-dark);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .friend-add a:active { opacity: 0.7; }
+
+    /* ===== モーダル(確認) ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 30, 25, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 1000;
+      animation: fade-in 0.2s ease-out;
+    }
+    @keyframes fade-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .modal-card {
+      background: var(--card);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 360px;
+      padding: 28px 24px 22px;
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+      animation: pop-in 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes pop-in {
+      from { transform: scale(0.92); opacity: 0; }
+      to   { transform: scale(1);    opacity: 1; }
+    }
+    .modal-icon { font-size: 44px; line-height: 1; margin-bottom: 8px; }
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .modal-sub {
+      font-size: 13px;
+      color: var(--text-soft);
+      margin-bottom: 22px;
+    }
+    .modal-error {
+      color: var(--error);
+      font-size: 13px;
+      margin-top: -16px;
+      margin-bottom: 18px;
+      min-height: 18px;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+    .btn {
+      display: block;
+      flex: 1;
+      padding: 13px 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: opacity 0.15s, transform 0.12s;
+    }
+    .btn:active { transform: translateY(1px); opacity: 0.85; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-secondary {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+    .btn-accent {
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #fff;
+    }
+
+    /* ===== QRスキャンボタン ===== */
+    .scan-action {
+      margin: 0 0 18px;
+    }
+    .btn-scan {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 16px 18px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(74, 144, 80, 0.3);
+      transition: transform 0.12s, opacity 0.12s;
+    }
+    .btn-scan:active { transform: translateY(1px); opacity: 0.92; }
+    .btn-scan .scan-emoji { font-size: 20px; line-height: 1; }
+    .scan-fallback-message {
+      margin: 8px 0 24px;
+      font-size: 22px;
+      font-size: min(26px, 7vw);
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* ===== クーポン画面 ===== */
+    .coupon-card {
+      background: var(--card);
+      border-radius: 24px;
+      padding: 32px 24px 28px;
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+      margin-bottom: 20px;
+      border: 3px dashed var(--accent);
+      position: relative;
+    }
+    .coupon-icon {
+      font-size: 72px;
+      line-height: 1;
+      margin-bottom: 12px;
+      animation: pop-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .coupon-headline {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--accent-dark);
+      letter-spacing: 0.02em;
+      margin-bottom: 6px;
+    }
+    .coupon-amount {
+      font-size: 15px;
+      color: var(--text-soft);
+      margin-bottom: 24px;
+    }
+    .coupon-time-block {
+      background: var(--accent-light);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 20px;
+    }
+    .coupon-time-label {
+      font-size: 11px;
+      color: var(--text-soft);
+      letter-spacing: 0.1em;
+      margin-bottom: 4px;
+    }
+    .coupon-time-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--accent-dark);
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      letter-spacing: 0.04em;
+    }
+    .coupon-instruction {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 22px;
+      line-height: 1.6;
+    }
+    .coupon-instruction span {
+      color: var(--primary-dark);
+      background: var(--primary-light);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .btn-mark-used {
+      display: block;
+      width: 100%;
+      padding: 22px 16px;
+      border: none;
+      border-radius: 16px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(74, 144, 80, 0.32);
+      transition: transform 0.12s, opacity 0.12s;
+    }
+    .btn-mark-used:active { transform: translateY(1px); opacity: 0.92; }
+    .btn-mark-used:disabled { opacity: 0.55; cursor: not-allowed; }
+    .coupon-hint {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-soft);
+      line-height: 1.6;
+    }
+
+    /* ===== 感謝画面 ===== */
+    .thanks-card {
+      background: var(--card);
+      border-radius: 24px;
+      padding: 44px 24px 36px;
+      box-shadow: var(--shadow);
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .thanks-icon {
+      font-size: 64px;
+      line-height: 1;
+      margin-bottom: 14px;
+      animation: pop-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .thanks-headline {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+    }
+    .thanks-sub {
+      font-size: 14px;
+      color: var(--text-soft);
+      margin-bottom: 26px;
+    }
+    .thanks-balance-block {
+      display: inline-block;
+      background: var(--primary-light);
+      border-radius: 14px;
+      padding: 14px 22px;
+      margin-bottom: 20px;
+    }
+    .thanks-balance-label {
+      font-size: 11px;
+      color: var(--text-soft);
+      letter-spacing: 0.1em;
+      margin-bottom: 2px;
+    }
+    .thanks-balance-value {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+    .thanks-balance-unit { font-size: 14px; color: var(--text-soft); margin-left: 4px; }
+    .thanks-countdown {
+      font-size: 12px;
+      color: var(--text-soft);
+      margin-top: 6px;
+    }
+
+    /* ===== NFCチェックイン結果画面 ===== */
+    .nfc-result-card {
+      background: var(--card);
+      border-radius: 24px;
+      padding: 44px 24px 36px;
+      box-shadow: var(--shadow);
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .nfc-result-icon {
+      font-size: 64px;
+      line-height: 1;
+      margin-bottom: 14px;
+      animation: pop-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .nfc-result-headline {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+    }
+    .nfc-result-headline.warn  { color: var(--warn); }
+    .nfc-result-headline.error { color: var(--error); }
+    .nfc-result-sub {
+      font-size: 14px;
+      color: var(--text-soft);
+      margin-bottom: 26px;
+    }
+    .nfc-balance-block {
+      display: inline-block;
+      background: var(--primary-light);
+      border-radius: 14px;
+      padding: 14px 22px;
+      margin-bottom: 24px;
+    }
+    .nfc-balance-label {
+      font-size: 11px;
+      color: var(--text-soft);
+      letter-spacing: 0.1em;
+      margin-bottom: 2px;
+    }
+    .nfc-balance-value {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+    .nfc-balance-unit { font-size: 14px; color: var(--text-soft); margin-left: 4px; }
+    .nfc-actions { margin-top: 6px; }
+    .nfc-actions .btn { width: 100%; }
+
+    /* ===== ローディングオーバーレイ ===== */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.85);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 2000;
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+    }
+    .spinner-large {
+      width: 52px;
+      height: 52px;
+      border: 5px solid var(--primary-light);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-msg {
+      font-size: 14px;
+      color: var(--text-soft);
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="logo">🌾</div>
+    <h1>らいすぴあ ポイント</h1>
+    <p class="subtitle">常連さまポイント</p>
+  </header>
+
+  <!-- ============================================== -->
+  <!-- ▼ 通常画面: 残高表示 + 「使う」ボタン         -->
+  <!-- ============================================== -->
+  <main id="screen-home" class="screen">
+    <section class="scan-action">
+      <button class="btn-scan" id="scan-btn" type="button">
+        <span class="scan-emoji" aria-hidden="true">📷</span>
+        <span>QRコードを読み取る</span>
+      </button>
+    </section>
+
+    <section class="balance-card">
+      <div class="balance-label">現在のポイント</div>
+      <div class="balance-row">
+        <span class="balance-value" id="balance"><span class="skeleton"></span></span>
+        <span class="balance-unit" id="balance-unit"></span>
+      </div>
+
+      <div class="progress-text" id="progress-message">読み込み中…</div>
+      <div class="progress-dots" id="progress-dots"></div>
+
+      <div class="reward-banner hidden" id="reward-banner">
+        🎁 100円引き券が使えます!下のボタンからどうぞ
+      </div>
+    </section>
+
+    <section class="redeem-action hidden" id="redeem-action">
+      <button class="btn-redeem" id="redeem-btn">
+        100円引きを使う
+        <span class="pt-pill">10pt</span>
+      </button>
+    </section>
+
+    <section class="info-card">
+      <h2>🌾 ポイントの使い方</h2>
+      <p class="lead">10pt 貯まったら、いつでもLINEから100円引きとしてご利用いただけます。</p>
+      <ol>
+        <li>店内のQRコードを読み取る → +1pt</li>
+        <li>10pt 貯まると「100円引きを使う」ボタンが押せるようになります</li>
+        <li>レジでこの画面をお見せください</li>
+      </ol>
+      <p class="note">※ ポイントはお1人さま 1日1回 加算されます(0:00リセット)<br>※ クーポンは使用済みボタンを押す前に必ず店主にご提示ください</p>
+    </section>
+
+    <div class="friend-add">
+      LINEで友だち追加すると、いつでも残高確認できます
+      <br>
+      <a href="https://ricepia.jp/go/lin.ee/uPhkiiv?from=points-1" id="friend-add-link" rel="noopener">友だち追加する</a>
+    </div>
+  </main>
+
+  <!-- ============================================== -->
+  <!-- ▼ クーポン画面                                -->
+  <!-- ============================================== -->
+  <main id="screen-coupon" class="screen hidden">
+    <section class="coupon-card">
+      <div class="coupon-icon">✅</div>
+      <div class="coupon-headline">100円引きクーポン</div>
+      <div class="coupon-amount">10pt を引き換えました</div>
+
+      <div class="coupon-time-block">
+        <div class="coupon-time-label">使用日時</div>
+        <div class="coupon-time-value" id="coupon-time">----/--/-- --:--</div>
+      </div>
+
+      <div class="coupon-instruction">
+        <span>店主にこの画面をお見せください</span>
+      </div>
+
+      <button class="btn-mark-used" id="mark-used-btn">使用済みにする</button>
+      <p class="coupon-hint">※ 店主の確認が終わってから押してください</p>
+    </section>
+  </main>
+
+  <!-- ============================================== -->
+  <!-- ▼ 感謝画面                                    -->
+  <!-- ============================================== -->
+  <main id="screen-thanks" class="screen hidden">
+    <section class="thanks-card">
+      <div class="thanks-icon">🙏</div>
+      <div class="thanks-headline">ご利用ありがとうございました🌾</div>
+      <div class="thanks-sub">またのご来店をお待ちしております</div>
+
+      <div class="thanks-balance-block">
+        <div class="thanks-balance-label">現在のポイント</div>
+        <div>
+          <span class="thanks-balance-value" id="thanks-balance">--</span><span class="thanks-balance-unit">pt</span>
+        </div>
+      </div>
+
+      <div class="thanks-countdown" id="thanks-countdown">あと 5 秒で戻ります</div>
+    </section>
+  </main>
+
+  <!-- ============================================== -->
+  <!-- ▼ NFC来店チェックイン結果画面                  -->
+  <!-- ============================================== -->
+  <main id="screen-nfc-result" class="screen hidden">
+    <section class="nfc-result-card">
+      <div class="nfc-result-icon" id="nfc-result-icon">🌾</div>
+      <div class="nfc-result-headline" id="nfc-result-headline">チェックイン中…</div>
+      <div class="nfc-result-sub" id="nfc-result-sub"></div>
+
+      <div class="nfc-balance-block hidden" id="nfc-balance-block">
+        <div class="nfc-balance-label">現在のポイント</div>
+        <div>
+          <span class="nfc-balance-value" id="nfc-balance">--</span>
+          <span class="nfc-balance-unit">pt</span>
+        </div>
+      </div>
+
+      <div class="nfc-actions hidden" id="nfc-actions">
+        <button class="btn btn-primary" id="nfc-goto-home" type="button">ホームに戻る</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>近藤米穀店 らいすぴあ</p>
+    <p>愛知県西尾市米津町蓮台3-1</p>
+  </footer>
+
+  <!-- ============================================== -->
+  <!-- ▼ 確認モーダル                                -->
+  <!-- ============================================== -->
+  <div id="confirm-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-icon">🎁</div>
+      <div class="modal-title">100円引きクーポンを使いますか?</div>
+      <div class="modal-sub">10pt を消費します</div>
+      <div class="modal-error" id="modal-error"></div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="modal-cancel">キャンセル</button>
+        <button class="btn btn-accent" id="modal-confirm">使う</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- ▼ QRスキャン フォールバックモーダル          -->
+  <!-- ============================================== -->
+  <div id="scan-fallback-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-icon">📷</div>
+      <div class="scan-fallback-message">PayPayのスキャンか<br>内蔵のカメラで<br>読み取ってください</div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="scan-fallback-close" type="button">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ▼ ローディングオーバーレイ -->
+  <div id="loading-overlay" class="loading-overlay hidden">
+    <div class="spinner-large"></div>
+    <div class="loading-msg" id="loading-msg">クーポンを発行しています…</div>
+  </div>
+
+  <script>
+    // ========================================
+    // 設定
+    // ========================================
+    const API_BASE = 'https://raispia-points.ricepia.workers.dev';
+    const LIFF_ID  = '2009895912-radRSLVI';
+    const REDEEM_POINTS = 10;
+    const THANKS_REDIRECT_SEC = 5;
+
+    // ========================================
+    // 状態
+    // ========================================
+    let lineUserId = null;
+    let currentTotal = 0;
+    let isProcessing = false;
+
+    // ========================================
+    // メイン
+    // ========================================
+    (async function main() {
+      try {
+        await liff.init({ liffId: LIFF_ID });
+        if (!liff.isLoggedIn()) {
+          liff.login();
+          return;
+        }
+        const profile = await liff.getProfile();
+        lineUserId = profile.userId;
+
+        // === NFC来店チェックイン (?src=nfc&tag=xxx 時のみ実行) ===
+        const params = new URLSearchParams(location.search);
+        if (params.get('src') === 'nfc' && params.get('tag')) {
+          await handleNfcCheckin(params.get('tag'));
+          return;  // 既存処理 (loadBalance/bindEvents/maybeAutoOpenRedeem) を呼ばずに終了
+        }
+
+        await loadBalance();
+        bindEvents();
+        maybeAutoOpenRedeem();
+      } catch (err) {
+        console.error('[home] init error:', err);
+        showLoadError();
+      }
+    })();
+
+    function maybeAutoOpenRedeem() {
+      const params = new URLSearchParams(location.search);
+      if (params.get('redeem') !== '1') return;
+
+      // URL から ?redeem=1 を除去(リロード時の再オープン防止)
+      params.delete('redeem');
+      const cleanQuery = params.toString();
+      const cleanUrl = location.pathname + (cleanQuery ? '?' + cleanQuery : '') + location.hash;
+      try { history.replaceState(null, '', cleanUrl); } catch (_) {}
+
+      // 残高不足や引換ボタンが無効なら開かない
+      if (currentTotal < REDEEM_POINTS) return;
+      const btn = document.getElementById('redeem-btn');
+      if (!btn || btn.disabled) return;
+
+      // LIFF WebView のレンダリング保険として 300ms 待ってから開く
+      setTimeout(openConfirmModal, 300);
+    }
+
+    async function loadBalance() {
+      try {
+        const res = await fetch(`${API_BASE}/qr/balance?lineUserId=${encodeURIComponent(lineUserId)}`);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          showLoadError();
+          return;
+        }
+        renderBalance(data.total);
+      } catch (err) {
+        console.error('[home] balance fetch error:', err);
+        showLoadError();
+      }
+    }
+
+    // ========================================
+    // 描画
+    // ========================================
+    function renderBalance(total) {
+      currentTotal = total;
+      document.getElementById('balance').textContent = Number(total).toLocaleString();
+      document.getElementById('balance-unit').textContent = 'pt';
+      setProgress(total);
+
+      // 「使う」ボタンの表示制御
+      const action = document.getElementById('redeem-action');
+      if (total >= REDEEM_POINTS) {
+        action.classList.remove('hidden');
+      } else {
+        action.classList.add('hidden');
+      }
+    }
+
+    function showLoadError() {
+      document.getElementById('balance').textContent = '---';
+      document.getElementById('balance-unit').textContent = '';
+      document.getElementById('progress-message').textContent =
+        '残高を読み込めませんでした。少し時間をおいてもう一度お試しください。';
+      document.getElementById('progress-dots').innerHTML = '';
+      document.getElementById('redeem-action').classList.add('hidden');
+    }
+
+    function setProgress(total) {
+      const filled = total % 10;
+      const messageEl = document.getElementById('progress-message');
+      const dotsEl    = document.getElementById('progress-dots');
+      const banner    = document.getElementById('reward-banner');
+
+      const dotCount = filled === 0 && total > 0 ? 10 : filled;
+      let html = '';
+      for (let i = 0; i < 10; i++) {
+        html += `<div class="dot${i < dotCount ? ' filled' : ''}"></div>`;
+      }
+      dotsEl.innerHTML = html;
+
+      if (total >= 10) {
+        if (filled === 0) {
+          messageEl.innerHTML = '<strong>100円引き</strong> が使えます!';
+        } else {
+          messageEl.innerHTML = `あと <strong>${10 - filled}回</strong> で次の100円引き!`;
+        }
+        banner.classList.remove('hidden');
+      } else if (total === 0) {
+        messageEl.innerHTML = '店内QRを読み取ってポイントを貯めましょう🌾';
+        banner.classList.add('hidden');
+      } else {
+        messageEl.innerHTML = `あと <strong>${10 - filled}回</strong> で100円引き!`;
+        banner.classList.add('hidden');
+      }
+    }
+
+    // ========================================
+    // イベント
+    // ========================================
+    function bindEvents() {
+      document.getElementById('redeem-btn').addEventListener('click', openConfirmModal);
+      document.getElementById('modal-cancel').addEventListener('click', closeConfirmModal);
+      document.getElementById('modal-confirm').addEventListener('click', performRedeem);
+      document.getElementById('mark-used-btn').addEventListener('click', goToThanks);
+      document.getElementById('confirm-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'confirm-modal') closeConfirmModal();
+      });
+      document.getElementById('scan-btn').addEventListener('click', handleScan);
+      document.getElementById('scan-fallback-close').addEventListener('click', closeScanFallback);
+      document.getElementById('scan-fallback-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'scan-fallback-modal') closeScanFallback();
+      });
+
+      const friendAddLink = document.getElementById('friend-add-link');
+      if (friendAddLink) {
+        friendAddLink.addEventListener('click', (e) => {
+          e.preventDefault();
+          const url = 'https://lin.ee/uPhkiiv';
+          if (typeof liff !== 'undefined' && typeof liff.openWindow === 'function') {
+            liff.openWindow({ url, external: true });
+          } else {
+            window.location.href = url;
+          }
+        });
+      }
+    }
+
+    // ========================================
+    // QRスキャン
+    // ========================================
+    const STORE_QR_PATTERNS = [
+      'liff.line.me/2009895912-radRSLVI',
+      'ricepia.jp/points/',
+      'token=',
+    ];
+
+    function isStoreQr(value) {
+      if (!value) return false;
+      return STORE_QR_PATTERNS.some((p) => value.includes(p));
+    }
+
+    async function handleScan() {
+      if (typeof liff === 'undefined' || typeof liff.scanCodeV2 !== 'function') {
+        openScanFallback();
+        return;
+      }
+      try {
+        const result = await liff.scanCodeV2();
+        const value = result && result.value;
+        if (!value) return;
+        if (isStoreQr(value)) {
+          location.href = value;
+        } else {
+          alert('当店のQRではないようです。店内に掲示しているQRコードを読み取ってください。');
+        }
+      } catch (err) {
+        if (err && err.code === 'USER_CANCEL') return;
+        console.error('[home] scanCodeV2 error:', err);
+        openScanFallback();
+      }
+    }
+
+    function openScanFallback() {
+      document.getElementById('scan-fallback-modal').classList.remove('hidden');
+    }
+    function closeScanFallback() {
+      document.getElementById('scan-fallback-modal').classList.add('hidden');
+    }
+
+    function openConfirmModal() {
+      if (isProcessing) return;
+      document.getElementById('modal-error').textContent = '';
+      document.getElementById('modal-confirm').disabled = false;
+      document.getElementById('modal-cancel').disabled = false;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    // ========================================
+    // 引換 API 呼び出し
+    // ========================================
+    async function performRedeem() {
+      if (isProcessing) return;
+      isProcessing = true;
+
+      // ボタン連打防止
+      document.getElementById('modal-confirm').disabled = true;
+      document.getElementById('modal-cancel').disabled = true;
+      document.getElementById('redeem-btn').disabled = true;
+
+      showLoading('クーポンを発行しています…');
+
+      try {
+        const res = await fetch(`${API_BASE}/qr/redeem`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ lineUserId, points: REDEEM_POINTS }),
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok || !data.ok) {
+          // 残高不足は事前チェックで弾けているはずだが念のため
+          if (data.error === 'insufficient_balance') {
+            showModalError(`残高が不足しています(現在 ${data.current ?? '?'} pt)`);
+          } else {
+            showModalError('もう一度お試しください');
+          }
+          // ボタン再有効化
+          document.getElementById('modal-confirm').disabled = false;
+          document.getElementById('modal-cancel').disabled = false;
+          document.getElementById('redeem-btn').disabled = false;
+          isProcessing = false;
+          hideLoading();
+          return;
+        }
+
+        // 成功 → クーポン画面へ
+        hideLoading();
+        closeConfirmModal();
+        showCoupon(data.redeemedAt, data.balanceAfter);
+        currentTotal = data.balanceAfter;
+        // isProcessing は使用済みボタン押下までロックを保つ
+      } catch (err) {
+        console.error('[redeem] network error:', err);
+        showModalError('通信エラーです。もう一度お試しください');
+        document.getElementById('modal-confirm').disabled = false;
+        document.getElementById('modal-cancel').disabled = false;
+        document.getElementById('redeem-btn').disabled = false;
+        isProcessing = false;
+        hideLoading();
+      }
+    }
+
+    function showModalError(msg) {
+      document.getElementById('modal-error').textContent = msg;
+    }
+
+    // ========================================
+    // クーポン画面
+    // ========================================
+    function showCoupon(redeemedAtIso, balanceAfter) {
+      document.getElementById('coupon-time').textContent = formatJstDateTime(redeemedAtIso);
+      // 使用済みボタンを念のためリセット
+      document.getElementById('mark-used-btn').disabled = false;
+      // 感謝画面で使う残高を保持
+      document.getElementById('thanks-balance').textContent = Number(balanceAfter).toLocaleString();
+      switchScreen('coupon');
+    }
+
+    function goToThanks() {
+      const btn = document.getElementById('mark-used-btn');
+      if (btn.disabled) return;
+      btn.disabled = true;
+      switchScreen('thanks');
+      startCountdown();
+    }
+
+    function startCountdown() {
+      const countdownEl = document.getElementById('thanks-countdown');
+      let remaining = THANKS_REDIRECT_SEC;
+      countdownEl.textContent = `あと ${remaining} 秒で戻ります`;
+      const timer = setInterval(() => {
+        remaining -= 1;
+        if (remaining <= 0) {
+          clearInterval(timer);
+          backToHome();
+          return;
+        }
+        countdownEl.textContent = `あと ${remaining} 秒で戻ります`;
+      }, 1000);
+    }
+
+    function backToHome() {
+      // 残高を最新状態で再描画してホーム画面へ
+      renderBalance(currentTotal);
+      switchScreen('home');
+      isProcessing = false;
+      // 「使う」ボタンを再有効化
+      document.getElementById('redeem-btn').disabled = false;
+    }
+
+    // ========================================
+    // 画面切替
+    // ========================================
+    function switchScreen(name) {
+      const screens = ['home', 'coupon', 'thanks'];
+      screens.forEach((s) => {
+        const el = document.getElementById('screen-' + s);
+        if (s === name) el.classList.remove('hidden');
+        else el.classList.add('hidden');
+      });
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    // ========================================
+    // ローディング
+    // ========================================
+    function showLoading(msg) {
+      if (msg) document.getElementById('loading-msg').textContent = msg;
+      document.getElementById('loading-overlay').classList.remove('hidden');
+    }
+    function hideLoading() {
+      document.getElementById('loading-overlay').classList.add('hidden');
+    }
+
+    // ========================================
+    // ユーティリティ
+    // ========================================
+    function formatJstDateTime(iso) {
+      if (!iso) return '----/--/-- --:--';
+      const d = new Date(iso);
+      // JST に変換 (UTC+9)
+      const jst = new Date(d.getTime() + 9 * 3600 * 1000);
+      const pad = (n) => String(n).padStart(2, '0');
+      const y = jst.getUTCFullYear();
+      const m = pad(jst.getUTCMonth() + 1);
+      const day = pad(jst.getUTCDate());
+      const hh = pad(jst.getUTCHours());
+      const mm = pad(jst.getUTCMinutes());
+      return `${y}/${m}/${day}  ${hh}:${mm}`;
+    }
+
+    // ========================================
+    // NFC来店チェックイン (?src=nfc&tag=xxx 経路)
+    // ========================================
+    async function handleNfcCheckin(tagId) {
+      showNfcScreen();
+      try {
+        const res = await fetch(`${API_BASE}/api/checkin/nfc`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ lineUserId, tagId }),
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok || !data.ok) {
+          const code = data.error || '';
+          if (code === 'invalid_tag' || code === 'tag_disabled') {
+            renderNfcError('🙏', 'このタグはご利用いただけません',
+              '店内に掲示の他のタグ、またはスタッフへお声かけください。');
+          } else {
+            renderNfcError('🙏', '通信エラー',
+              '少し時間をおいて再度お試しください。');
+          }
+          return;
+        }
+
+        if (data.already_checked_in) {
+          renderNfcAlready(data.total_points);
+        } else {
+          renderNfcSuccess(data.points_granted, data.total_points);
+        }
+      } catch (err) {
+        console.error('[nfc] checkin error:', err);
+        renderNfcError('🙏', '通信エラー', '少し時間をおいて再度お試しください。');
+      }
+    }
+
+    function showNfcScreen() {
+      document.getElementById('screen-home').classList.add('hidden');
+      document.getElementById('screen-nfc-result').classList.remove('hidden');
+    }
+
+    function renderNfcSuccess(pointsGranted, total) {
+      setNfc('🎉', 'チェックインしました', `+${pointsGranted}pt 加算されました🌾`);
+      showNfcBalance(total);
+      showNfcActions();
+    }
+
+    function renderNfcAlready(total) {
+      setNfc('🌾', '本日はすでに加算済みです', 'ポイントは1日1回加算されます。', 'warn');
+      showNfcBalance(total);
+      showNfcActions();
+    }
+
+    function renderNfcError(icon, headline, sub) {
+      setNfc(icon, headline, sub, 'error');
+      document.getElementById('nfc-balance-block').classList.add('hidden');
+      showNfcActions();
+    }
+
+    function setNfc(icon, headline, sub, kind /* 'warn' | 'error' | undefined */) {
+      document.getElementById('nfc-result-icon').textContent = icon;
+      const h = document.getElementById('nfc-result-headline');
+      h.textContent = headline;
+      h.classList.remove('warn', 'error');
+      if (kind) h.classList.add(kind);
+      document.getElementById('nfc-result-sub').textContent = sub || '';
+    }
+
+    function showNfcBalance(total) {
+      document.getElementById('nfc-balance').textContent = Number(total).toLocaleString();
+      document.getElementById('nfc-balance-block').classList.remove('hidden');
+    }
+
+    function showNfcActions() {
+      const actions = document.getElementById('nfc-actions');
+      actions.classList.remove('hidden');
+      const btn = document.getElementById('nfc-goto-home');
+      if (btn && btn.dataset.bound !== '1') {
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', () => {
+          // ?src=nfc&tag=... を取り除いてホーム画面に再ロード
+          location.href = location.pathname;
+        });
+      }
+    }
+  </script>
+</body>
+</html>

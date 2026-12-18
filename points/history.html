@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>ポイント履歴 | らいすぴあ</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>📋 ポイント履歴</h1>
+    </header>
+
+    <section class="balance-card balance-card-small">
+      <p class="balance-label">現在のポイント</p>
+      <p class="balance-value" id="balance">---<span class="balance-unit">pt</span></p>
+    </section>
+
+    <section class="history-list" id="history-list">
+      <p class="placeholder">読み込み中...</p>
+    </section>
+
+    <a href="index.html" class="btn btn-secondary">← 戻る</a>
+  </main>
+
+  <script src="assets/app.js"></script>
+  <script>
+    initLiff('history');
+  </script>
+</body>
+</html>

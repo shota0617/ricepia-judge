@@ -1,0 +1,325 @@
+/* らいすぴあ LIFF スタイル
+   モバイル前提・米屋らしい温かみのある配色 */
+
+:root {
+  --color-primary: #5b7c3f;       /* 稲穂のような落ち着いた緑 */
+  --color-primary-dark: #3f5a2c;
+  --color-accent: #d4a76a;        /* 玄米のような温かい茶 */
+  --color-bg: #faf7f0;            /* 米色 */
+  --color-card: #ffffff;
+  --color-text: #2c2c2c;
+  --color-text-soft: #666;
+  --color-border: #e5e0d3;
+  --color-success: #5b7c3f;
+  --color-danger: #c54545;
+  --shadow-card: 0 2px 8px rgba(91, 124, 63, 0.1);
+  --radius: 12px;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", sans-serif;
+  background: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.6;
+}
+
+.container {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 16px;
+  padding-bottom: 32px;
+}
+
+/* === Header === */
+.header {
+  text-align: center;
+  padding: 16px 0;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 28px;
+  color: var(--color-primary);
+}
+
+.subtitle {
+  margin: 4px 0 0;
+  color: var(--color-text-soft);
+  font-size: 14px;
+}
+
+/* === Balance Card === */
+.balance-card {
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+  color: white;
+  border-radius: var(--radius);
+  padding: 32px 24px;
+  text-align: center;
+  margin: 16px 0 24px;
+  box-shadow: var(--shadow-card);
+}
+
+.balance-label {
+  margin: 0;
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+.balance-value {
+  margin: 8px 0 0;
+  font-size: 56px;
+  font-weight: bold;
+  letter-spacing: -1px;
+  font-feature-settings: 'tnum';
+}
+
+.balance-unit {
+  font-size: 18px;
+  font-weight: normal;
+  margin-left: 4px;
+}
+
+.balance-card-small {
+  padding: 16px;
+}
+.balance-card-small .balance-value {
+  font-size: 32px;
+}
+
+/* === Buttons === */
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.btn {
+  display: block;
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+  transition: opacity 0.15s, transform 0.1s;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--color-primary);
+  color: white;
+}
+
+.btn-secondary {
+  background: var(--color-card);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+
+.btn-success {
+  background: var(--color-accent);
+  color: white;
+}
+
+/* === Info Card === */
+.info-card {
+  background: var(--color-card);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-card);
+}
+
+.info-card h2 {
+  margin: 0 0 12px;
+  font-size: 16px;
+  color: var(--color-primary);
+}
+
+.info-card ol, .info-card ul {
+  margin: 0;
+  padding-left: 24px;
+  font-size: 14px;
+}
+
+.info-card li {
+  margin: 6px 0;
+}
+
+.note {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: var(--color-text-soft);
+  padding-top: 12px;
+  border-top: 1px dashed var(--color-border);
+}
+
+/* === Upload Section === */
+.upload-section {
+  background: var(--color-card);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-card);
+}
+
+.instruction {
+  margin: 0 0 16px;
+  font-size: 14px;
+  text-align: center;
+  color: var(--color-text-soft);
+}
+
+.preview-area {
+  width: 100%;
+  min-height: 200px;
+  background: var(--color-bg);
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.preview-area img {
+  max-width: 100%;
+  max-height: 400px;
+  object-fit: contain;
+}
+
+.placeholder {
+  color: var(--color-text-soft);
+  font-size: 14px;
+  margin: 0;
+  text-align: center;
+}
+
+/* === History === */
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.history-item {
+  background: var(--color-card);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  box-shadow: var(--shadow-card);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "date amount"
+    "desc balance";
+  gap: 4px 12px;
+}
+
+.history-date {
+  grid-area: date;
+  font-size: 12px;
+  color: var(--color-text-soft);
+}
+
+.history-desc {
+  grid-area: desc;
+  font-size: 14px;
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-amount {
+  grid-area: amount;
+  font-size: 18px;
+  font-weight: bold;
+  text-align: right;
+}
+
+.history-amount.positive { color: var(--color-success); }
+.history-amount.negative { color: var(--color-danger); }
+
+.history-balance {
+  grid-area: balance;
+  font-size: 12px;
+  color: var(--color-text-soft);
+  text-align: right;
+}
+
+/* === Status Overlay === */
+.status-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.status-overlay.hidden {
+  display: none;
+}
+
+.status-box {
+  background: white;
+  border-radius: var(--radius);
+  padding: 32px;
+  text-align: center;
+  max-width: 280px;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid var(--color-border);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  margin: 0 auto 16px;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+#status-message {
+  margin: 0;
+  font-size: 14px;
+  white-space: pre-line;
+}
+
+/* === Footer === */
+.footer {
+  text-align: center;
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+  font-size: 12px;
+  color: var(--color-text-soft);
+}
+
+.footer p {
+  margin: 4px 0;
+}

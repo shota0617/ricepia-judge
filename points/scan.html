@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>🌾 らいすぴあ ポイント加算</title>
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <style>
+    :root {
+      --primary: #4a9050;
+      --primary-dark: #3a7540;
+      --primary-light: #eaf4ec;
+      --text: #2c3e2e;
+      --text-soft: #6b7868;
+      --bg: #fbf9f4;
+      --card: #ffffff;
+      --warn: #c98a3a;
+      --error: #b94a48;
+      --shadow: 0 6px 20px rgba(74, 144, 80, 0.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      padding: 24px 20px 40px;
+    }
+    .header { text-align: center; padding: 8px 0 24px; }
+    .header .logo { font-size: 36px; line-height: 1; }
+    .header h1 {
+      font-size: 18px;
+      color: var(--primary-dark);
+      font-weight: 600;
+      margin-top: 6px;
+      letter-spacing: 0.04em;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 32px 24px;
+      box-shadow: var(--shadow);
+      text-align: center;
+      transition: opacity 0.3s ease;
+    }
+    .loading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      padding: 48px 0;
+    }
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 4px solid var(--primary-light);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text { color: var(--text-soft); font-size: 14px; }
+
+    .result-icon { font-size: 56px; line-height: 1; margin-bottom: 12px; }
+    .result-headline {
+      font-size: 22px; font-weight: 700;
+      color: var(--primary-dark); margin-bottom: 4px;
+    }
+    .result-headline.warn  { color: var(--warn); }
+    .result-headline.error { color: var(--error); }
+    .result-sub { color: var(--text-soft); font-size: 14px; margin-bottom: 24px; }
+
+    .points-block {
+      background: var(--primary-light);
+      border-radius: 14px; padding: 18px 20px; margin-bottom: 18px;
+    }
+    .points-label {
+      font-size: 12px; color: var(--text-soft);
+      letter-spacing: 0.08em; margin-bottom: 4px;
+    }
+    .points-value {
+      font-size: 36px; font-weight: 700;
+      color: var(--primary-dark); letter-spacing: 0.02em;
+    }
+    .points-unit { font-size: 14px; color: var(--text-soft); margin-left: 4px; }
+
+    .progress-block { margin: 8px 0 4px; }
+    .progress-text { font-size: 13px; color: var(--text-soft); margin-bottom: 8px; }
+    .progress-text strong { color: var(--primary-dark); font-weight: 700; }
+    .progress-dots {
+      display: flex; justify-content: center; gap: 6px; flex-wrap: wrap;
+    }
+    .dot {
+      width: 18px; height: 18px; border-radius: 50%;
+      background: #e1e6dc; transition: background 0.3s ease;
+    }
+    .dot.filled { background: var(--primary); }
+
+    .reward-banner {
+      margin-top: 14px;
+      background: linear-gradient(135deg, #f7c873, #e09a3a);
+      color: #fff; border-radius: 12px; padding: 10px 12px;
+      font-size: 13px; font-weight: 600; letter-spacing: 0.03em;
+    }
+
+    .actions { margin-top: 24px; display: flex; flex-direction: column; gap: 10px; }
+    .btn {
+      display: block; width: 100%; padding: 14px;
+      border: none; border-radius: 12px;
+      font-size: 15px; font-weight: 600;
+      cursor: pointer; text-decoration: none; text-align: center;
+      transition: opacity 0.15s;
+    }
+    .btn:active { opacity: 0.7; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary {
+      background: transparent; color: var(--primary-dark);
+      border: 1px solid var(--primary);
+    }
+    .btn-redeem {
+      background: linear-gradient(135deg, #f7c873, #e09a3a);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(224, 154, 58, 0.28);
+      font-size: 16px;
+      letter-spacing: 0.02em;
+    }
+    .btn-redeem:active { opacity: 0.85; transform: translateY(1px); }
+
+    .footer {
+      margin-top: auto;
+      padding-top: 28px; text-align: center;
+      color: var(--text-soft); font-size: 11px; line-height: 1.6;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ===== 友だち追加(任意・控えめ) ===== */
+    .friend-add {
+      margin-top: 22px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-soft);
+      line-height: 1.6;
+    }
+    .friend-add a {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 6px 16px;
+      border: 1px solid var(--primary);
+      border-radius: 999px;
+      color: var(--primary-dark);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .friend-add a:active { opacity: 0.7; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="logo">🌾</div>
+    <h1>らいすぴあ ポイント</h1>
+  </header>
+
+  <main class="card" id="card">
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <div class="loading-text">QRを読み取っています…</div>
+    </div>
+
+    <div id="result" class="hidden">
+      <div class="result-icon" id="result-icon"></div>
+      <div class="result-headline" id="result-headline"></div>
+      <div class="result-sub" id="result-sub"></div>
+
+      <div class="points-block" id="points-block">
+        <div class="points-label">現在のポイント</div>
+        <div>
+          <span class="points-value" id="points-value">--</span><span class="points-unit">pt</span>
+        </div>
+      </div>
+
+      <div class="progress-block" id="progress-block">
+        <div class="progress-text"><span id="progress-message"></span></div>
+        <div class="progress-dots" id="progress-dots"></div>
+      </div>
+
+      <div class="reward-banner hidden" id="reward-banner">
+        🎁 100円引き券が使えます!レジでお声かけください
+      </div>
+
+      <div class="actions">
+        <a class="btn btn-redeem hidden" id="btn-redeem" href="index.html?redeem=1">🎁 100円引きを使う</a>
+        <button class="btn btn-primary" id="close-btn">閉じる</button>
+      </div>
+
+      <div class="friend-add" id="friend-add">
+        LINEで友だち追加すると、いつでも残高確認できます
+        <br>
+        <a href="https://ricepia.jp/go/lin.ee/uPhkiiv?from=points-scan-1" id="friend-add-link" rel="noopener">友だち追加する</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>近藤米穀店 らいすぴあ</p>
+    <p>愛知県西尾市米津町蓮台3-1</p>
+  </footer>
+
+  <script>
+    // ========================================
+    // 設定
+    // ========================================
+    const API_BASE = 'https://raispia-points.ricepia.workers.dev';
+    const LIFF_ID  = '2009895912-radRSLVI';
+    const MAX_LOGIN_ATTEMPTS = 3;
+    const LOOP_GUARD_KEY = 'liff_login_attempts_scan';
+
+    // ========================================
+    // メイン
+    // ========================================
+    (async function main() {
+      try {
+        // --- ループガード ---
+        const attempts = parseInt(sessionStorage.getItem(LOOP_GUARD_KEY) || '0', 10);
+        if (attempts >= MAX_LOGIN_ATTEMPTS) {
+          sessionStorage.removeItem(LOOP_GUARD_KEY);
+          throw new Error('LIFFログインがループしています(' + attempts + '回)。LINEアプリのトーク画面からリッチメニュー経由で開き直してください。');
+        }
+
+        // --- Step 1: liff.init を最初に呼ぶ(login state を確定させる) ---
+        await liff.init({
+          liffId: LIFF_ID,
+          withLoginOnExternalBrowser: true,
+        });
+
+        // --- Step 2: 未ログインなら login(現在URLを redirectUri に明示) ---
+        if (!liff.isLoggedIn()) {
+          sessionStorage.setItem(LOOP_GUARD_KEY, String(attempts + 1));
+          liff.login({ redirectUri: window.location.href });
+          return; // 以降の処理はリダイレクト後に再実行される
+        }
+        // ログイン成功 → ループカウンタリセット
+        sessionStorage.removeItem(LOOP_GUARD_KEY);
+
+        // --- Step 3: プロフィール取得 ---
+        const profile = await liff.getProfile();
+
+        // --- Step 4: token を取得(URL params + liff.state 両対応) ---
+        const params = new URLSearchParams(location.search);
+        const stateRaw = params.get('liff.state');
+        const stateParams = stateRaw
+          ? new URLSearchParams(stateRaw.replace(/^\?/, ''))
+          : null;
+        const token = params.get('token') || (stateParams && stateParams.get('token'));
+
+        if (!token) {
+          location.replace('index.html');
+          return;
+        }
+
+        // --- Step 5: API 呼び出し ---
+        const url = `${API_BASE}/qr/scan?token=${encodeURIComponent(token)}&lineUserId=${encodeURIComponent(profile.userId)}`;
+        const res = await fetch(url);
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok || !data.ok) {
+          if (res.status === 401) {
+            showError('QRコードが無効です', '最新の店内QRをお試しください');
+          } else {
+            showError('申し訳ありません', '少し時間をおいてもう一度お試しください');
+          }
+          return;
+        }
+
+        // --- Step 6: 結果表示 ---
+        if (data.alreadyToday) {
+          showAlreadyToday(data.total);
+        } else {
+          showSuccess(data.total);
+        }
+      } catch (err) {
+        const msg = (err && err.message) || String(err);
+        console.error('[scan] error:', err);
+        showError('申し訳ありません', msg.slice(0, 140));
+      }
+    })();
+
+    // ========================================
+    // 表示関数
+    // ========================================
+    function show(elId) {
+      document.getElementById('loading').classList.add('hidden');
+      document.getElementById(elId).classList.remove('hidden');
+    }
+
+    function showSuccess(total) {
+      setIcon('✅');
+      setHeadline('+1pt 加算しました', 'ok');
+      setSub('ご来店ありがとうございます🌾');
+      setPoints(total);
+      setProgress(total);
+      setRedeemAction(total);
+      bindClose();
+      setupFriendAddLink();
+      show('result');
+    }
+
+    function showAlreadyToday(total) {
+      setIcon('🌾');
+      setHeadline('本日はすでに加算済みです', 'warn');
+      setSub('ポイントは1日1回加算できます');
+      setPoints(total);
+      setProgress(total);
+      setRedeemAction(total);
+      bindClose();
+      setupFriendAddLink();
+      show('result');
+    }
+
+    function showError(headline, sub) {
+      setIcon('🙏');
+      setHeadline(headline, 'error');
+      setSub(sub || '');
+      document.getElementById('points-block').classList.add('hidden');
+      document.getElementById('progress-block').classList.add('hidden');
+      document.getElementById('friend-add').classList.add('hidden');
+      document.getElementById('btn-redeem').classList.add('hidden');
+      bindClose();
+      show('result');
+    }
+
+    function setRedeemAction(total) {
+      const btn = document.getElementById('btn-redeem');
+      if (!btn) return;
+      if (total >= 10) {
+        btn.classList.remove('hidden');
+      } else {
+        btn.classList.add('hidden');
+      }
+    }
+
+    function setIcon(emoji) {
+      document.getElementById('result-icon').textContent = emoji;
+    }
+    function setHeadline(text, kind) {
+      const el = document.getElementById('result-headline');
+      el.textContent = text;
+      el.classList.remove('warn', 'error');
+      if (kind === 'warn')  el.classList.add('warn');
+      if (kind === 'error') el.classList.add('error');
+    }
+    function setSub(text) {
+      document.getElementById('result-sub').textContent = text;
+    }
+    function setPoints(total) {
+      document.getElementById('points-value').textContent = Number(total).toLocaleString();
+    }
+
+    function setProgress(total) {
+      const filled = total % 10;
+      const remaining = filled === 0 && total > 0 ? 0 : 10 - filled;
+      const messageEl = document.getElementById('progress-message');
+      const dotsEl    = document.getElementById('progress-dots');
+      const banner    = document.getElementById('reward-banner');
+
+      const dotCount = filled === 0 && total > 0 ? 10 : (filled || 0);
+      let dotsHtml = '';
+      for (let i = 0; i < 10; i++) {
+        dotsHtml += `<div class="dot${i < dotCount ? ' filled' : ''}"></div>`;
+      }
+      dotsEl.innerHTML = dotsHtml;
+
+      if (total >= 10) {
+        if (filled === 0) {
+          messageEl.innerHTML = '<strong>100円引き</strong> が使えます!';
+        } else {
+          messageEl.innerHTML = `あと <strong>${remaining}回</strong> で次の100円引き!`;
+        }
+        banner.classList.remove('hidden');
+      } else {
+        messageEl.innerHTML = `あと <strong>${10 - filled}回</strong> で100円引き!`;
+        banner.classList.add('hidden');
+      }
+    }
+
+    function bindClose() {
+      const btn = document.getElementById('close-btn');
+      btn.addEventListener('click', () => {
+        if (window.liff && liff.isInClient && liff.isInClient()) {
+          liff.closeWindow();
+        } else {
+          history.length > 1 ? history.back() : window.close();
+        }
+      });
+    }
+
+    function setupFriendAddLink() {
+      const friendAddLink = document.getElementById('friend-add-link');
+      if (!friendAddLink || friendAddLink.dataset.bound === '1') return;
+      friendAddLink.dataset.bound = '1';
+      friendAddLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        const url = 'https://lin.ee/uPhkiiv';
+        if (typeof liff !== 'undefined' && typeof liff.openWindow === 'function') {
+          liff.openWindow({ url, external: true });
+        } else {
+          window.location.href = url;
+        }
+      });
+    }
+  </script>
+</body>
+</html>

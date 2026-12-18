@@ -32,6 +32,7 @@ jobs:
         run: |
           mkdir site && cd site
           wget -r -l 6 -np -nH -p -e robots=off --no-verbose \
+            --wait=1 --random-wait --tries=6 --waitretry=20 --retry-on-http-error=429,503 \
             -D ricepia.jp --user-agent 'Mozilla/5.0 (ricepia-jp mirror)' \
             --restrict-file-names=unix --reject-regex '\.bak-' \
             -o ../wget.log \
@@ -39,6 +40,8 @@ jobs:
             https://ricepia.jp/favicon.ico https://ricepia.jp/points/ https://ricepia.jp/points/privacy.html \
             https://ricepia.jp/kakaku1.pdf https://ricepia.jp/llms.txt || true
           cd ..
+          # ?v=... などの付いた同じファイルは、元の名前に1つだけ残す
+          find site -type f -name '*\?*' -print0 | while IFS= read -r -d '' f; do b="${f%%\?*}"; if [ -e "$b" ]; then rm -f "$f"; else mv "$f" "$b"; fi; done
           echo "== errors/redirects"; grep -iE 'error|failed|30[1278] ' wget.log | head -60 || true
           echo "== files: $(find site -type f | wc -l), size: $(du -sh site | cut -f1)"
           echo "== largest"; find site -type f -printf '%s %p\n' | sort -rn | head -15
@@ -49,11 +52,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p site/_mirror && cp wget.log site/_mirror/
-          cd site
+          git clone -q --depth 1 -b ricepia-jp-site "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" out
+          rsync -a --delete --exclude .git site/ out/
+          cd out
           printf '# ricepia.jp の写し\n\n公開中の https://ricepia.jp/ を HTTP で写し取ったもの（控え・Cloudflare 用）。さくらのサーバーのファイルはそのまま。\n写し取りの記録は _mirror/wget.log。\n' > README-ricepia-mirror.md
-          git init -q -b ricepia-jp-site
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add -A
+          git diff --cached --quiet && { echo "変化なし"; exit 0; }
           git commit -qm "ricepia.jp を写し取り（$(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M')）"
-          git push "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" HEAD:refs/heads/ricepia-jp-site
+          git push origin HEAD:refs/heads/ricepia-jp-site

@@ -5463,7 +5463,7 @@ function crashFailures(R, fail) {   // 安全網（guardEvaluate）に かかっ
   R.checks.nazotoki = (() => {
     const root = path.join(__dirname, '..'), src = fs.readFileSync(path.join(root, 'nishio-go', 'nazotoki.js'), 'utf8');
     const html = fs.readFileSync(path.join(root, 'nishio-go.html'), 'utf8');
-    // 町ごとの 名所の 表（西尾＝nishio-go/spots.json、安城＝anjo-go/spots.json）と、なぞを 読みこむ ページ
+    // 町ごとの 名所の 表（西尾＝nishio-go/spots.json、ほかは <町>-go/spots.json）と、なぞを 読みこむ ページ
     const idsOf = k => new Set(JSON.parse(fs.readFileSync(path.join(root, k === 'nishio' ? 'nishio-go' : k + '-go', 'spots.json'), 'utf8')).spots.map(s => s.id));
     const pageOf = k => fs.readFileSync(path.join(root, k + '-go.html'), 'utf8');
     try {

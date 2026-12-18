@@ -5,7 +5,7 @@
 // ・4つの こたえの 1文字ずつを ならべかえて 合言葉。合言葉が わかると「なぞとき証」。そのあと 裏の なぞ 4問。
 // ・景品は いまは なし。足す ときは PRIZE に 書くと、なぞとき証の 窓に 出る（受けとり方は 運営者が 決める）。
 // ・ポイントは つけない。ほかの 人と くらべない（数は 自分の 進み だけ）。記録は localStorage（nsg_nazo_<版>）。
-// ・町ごとに 順に 入れる：西尾（お店の版・西尾市版）と 安城。岡崎・碧南は TOWNS に 足して いく。
+// ・町ごとに 順に 入れる：西尾（お店の版・西尾市版）、安城、岡崎。碧南は TOWNS に 足して いく。
 // ・はじまりは マップの 上（運営者の声「アルバムとかではなくて、マップ上に自然に始まるようにしたい」2026-12-18）：
 //   ヒントの ある 名所に 近づくと「なにか ありそう」と 知らせ、着くと なぞの 窓が ひとりでに 開く。
 //   マップの 左上に「🔎 なぞ」の 札が 出て、いつでも ひらける（きろく の 札は のこす）。
@@ -31,6 +31,15 @@
     a_horiuchi: ['堀内公園（Aichi Now）', 'https://www.aichinow.pref.aichi.jp/spots/detail/2472/'],
     a_shinkansen: ['三河安城駅（旅する愛知）', 'https://tabi-mag.jp/mikawaanjost/'],
     a_jozan: ['丈山苑（Aichi Now）', 'https://aichinow.pref.aichi.jp/spots/detail/122/'],
+    // 岡崎（出典は okazaki-go/spots.json の 名所の src と 同じ）
+    o_daiju: ['大樹寺（Aichi Now）', 'https://aichinow.pref.aichi.jp/spots/detail/38/'],
+    o_kakukyu: ['八丁味噌の蔵 カクキュー（Aichi Now）', 'https://aichinow.pref.aichi.jp/spots/detail/1818/'],
+    o_tatsumi: ['竜美ヶ丘公園（岡崎市）', 'https://www.city.okazaki.lg.jp/shisei/machi/1002990/1012419/1003024.html'],
+    o_sugo: ['菅生神社（岡崎おでかけナビ）', 'https://okazaki-kanko.jp/point/496'],
+    o_tatsuki: ['龍城神社（岡崎おでかけナビ）', 'https://okazaki-kanko.jp/point/6'],
+    o_bashi: ['桜城橋（岡崎おでかけナビ）', 'https://okazaki-kanko.jp/point/3741'],
+    o_statue: ['徳川家康公像（岡崎おでかけナビ）', 'https://okazaki-kanko.jp/point/3605'],
+    o_ryukai: ['龍海院（岡崎おでかけナビ）', 'https://okazaki-kanko.jp/point/505'],
   };
 
   // 町の なぞ。from＝ヒントが 見つかる 名所、to＝こたえが 見つかる 名所（spots.json の id）。letter＝合言葉の 1文字、rule＝こたえの どこを とるか
@@ -116,6 +125,47 @@
         { spot: 'anjo-tanabata-jinja', t: '願いごとは 短冊に 書いて、境内の 笹に 奉納できる。' },
         { spot: 'anjo-museum', t: 'この 博物館は 安祥城址公園の 中。城あとは すぐ そば。' },
         { spot: 'anjo-station', t: '合言葉は ひらがな 4文字。安城の 田んぼを うるおした もの。' },
+      ],
+    },
+    okazaki: {
+      name: '岡崎', word: 'いえやす', shuf: ['や', 'す', 'い', 'え'],
+      wordHint: '岡崎城で 生まれ、のちに 天下を とった 人の 名前。',
+      quests: [
+        { id: 'q1', part: 1, from: 'okazaki-castle', to: 'okazaki-daijuji', letter: 'い', rule: 'こたえの はじめの 文字', src: ['o_daiju'],
+          cards: ['城の 北に、松平家と 徳川将軍家の 菩提寺が ある。1475年に 松平親忠が 建てたと 伝わる 寺だ。',
+            'その 寺には、歴代将軍の 背の 高さに あわせた ものが ならぶ。行って たしかめよう。'],
+          q: '歴代将軍の 等身大の「〇〇〇」が 安置されて いる。〇〇〇は？（ひらがな3文字か 漢字で）', a: ['いはい', '位牌'] },
+        { id: 'q2', part: 1, from: 'okazaki-castle', to: 'okazaki-kakukyu', letter: 'え', rule: 'こたえの はじめの 文字', src: ['o_kakukyu'],
+          cards: ['城から 西へ 八丁（およそ 870メートル）。その 町の 名が ついた 味噌が ある。',
+            '大豆と 塩だけで 仕込み、二夏二冬 ねかせる。その 蔵は、いつの 時代から 造って いるのだろう。'],
+          q: 'この 蔵が 八丁味噌を 造って きたのは、何時代から？', a: ['えど', '江戸', 'えどじだい', '江戸時代'] },
+        { id: 'q3', part: 1, from: 'okazaki-higashi-okazaki-sta', to: 'okazaki-tatsumi-park', letter: 'や', rule: 'こたえの はじめの 文字', src: ['o_tatsumi'],
+          cards: ['駅の 南の 丘に、まちを 見わたす 展望台の ある 公園が ある。',
+            'その 公園には、鳥たちの すむ 森も ある。森の 名前を 見て こよう。'],
+          q: '竜美ヶ丘公園に ある「〇〇の森」。〇〇は？（ひらがなか 漢字で）', a: ['やちょう', '野鳥'] },
+        { id: 'q4', part: 1, from: 'okazaki-tatsuki-jinja', to: 'okazaki-sugo-jinja', letter: 'す', rule: 'こたえの はじめの 文字', src: ['o_sugo'],
+          cards: ['岡崎三大祭の ひとつに、乙川に 鉾船を うかべ、花火を ささげる 祭りが ある。',
+            'その 祭りを おこなう 神社は、城の 東、乙川の そば。家康公も 厄除けを 祈ったと 伝わる。'],
+          q: '鉾船と 花火の、その 祭りの 名前は？（〇〇祭）', a: ['すごうまつり', '菅生祭', 'すごう', '菅生', '菅生まつり'] },
+        { id: 'u1', part: 2, from: 'okazaki-tatsuki-jinja', to: 'okazaki-tatsuki-jinja', src: ['o_tatsuki'],
+          cards: ['家康公が 生まれた 朝、城の 上に ある ものが 現れたと 伝わる。', '神社の 名前の 1文字めが、こたえの 手がかり。'],
+          q: '家康公 生誕の 朝、城の 上に 現れたと 伝わる ものは？', a: ['りゅう', '龍', '竜', 'きんのりゅう', '金の龍', '金の竜', 'きんりゅう', '金龍'] },
+        { id: 'u2', part: 2, from: 'okazaki-sakuranoshiro-bashi', to: 'okazaki-sakuranoshiro-bashi', src: ['o_bashi'],
+          cards: ['乙川に かかる、人だけが 通れる 橋。表面には 岡崎 額田の 木が 使われて いる。', '端から 端まで 歩くと、思ったより 長い。'],
+          q: '桜城橋の 長さは 何メートル？（数字で）', a: ['121.5'] },
+        { id: 'u3', part: 2, from: 'okazaki-ieyasu-statue', to: 'okazaki-ieyasu-statue', src: ['o_statue'],
+          cards: ['東岡崎駅の デッキの 上に、大きな 騎馬像が 立って いる。', '天下を とる ずっと 前、若いころの すがただ。'],
+          q: 'この 像の 家康公は、何歳の ときの すがたと される？（数字で）', a: ['25', '25歳', '二十五'] },
+        { id: 'u4', part: 2, from: 'okazaki-ryukaiin', to: 'okazaki-ryukaiin', src: ['o_ryukai'],
+          cards: ['松平清康公が、ある 字を にぎる 夢を 見たと 伝わる 寺。', 'その 夢から、別の 名前で よばれて いる。'],
+          q: 'この 寺の 別名は「〇之字寺」。〇に 入る 漢字1文字は？（ひらがなでも）', a: ['是', 'ぜ'] },
+      ],
+      tips: [
+        { spot: 'okazaki-higashi-okazaki-sta', t: 'この まちにも なぞが かくれて いる。まずは 岡崎城へ。' },
+        { spot: 'okazaki-ieyasukan', t: 'ここでは 刀や 兜の 重さを ためせる。三河武士の 話が わかる。' },
+        { spot: 'okazaki-maruya', t: 'この 蔵は 1337年 創業と 伝わる。木桶の 上に、職人が 石を 積む。' },
+        { spot: 'okazaki-sakuranoshiro-bashi', t: '橋を わたると、駅から 籠田公園まで 歩いて いける。' },
+        { spot: 'okazaki-higashi-okazaki-sta', t: '合言葉は ひらがな 4文字。岡崎城で 生まれた 人の 名前。' },
       ],
     },
   };

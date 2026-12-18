@@ -57,9 +57,10 @@
       name: '西尾', word: 'しんまい', shuf: ['い', 'ま', 'ん', 'し'],
       wordHint: 'お米の 農家さんが 一年で いちばん 待ちわびる もの。',
       quests: [
-        { id: 'q1', part: 1, from: 'nishio-castle', to: 'jissoji', letter: 'し', rule: 'こたえの はじめの 文字', src: ['castle', 'jisso'],
-          cards: ['本丸の すみに、鬼門を まもる 櫓が ある。その 名に 入る 2つの 動物を おぼえて おこう。',
-            '牛と 虎か。西尾の 抹茶は、吉良氏が 建てた 古い 寺に 植えた 茶の 実が 始まりと 伝わる。次は その 寺だね。'],
+        // 最初の ヒントは 出発の 駅で 見つかる（運営者の 「はい、お願いします」2026-12-18：「最初の ヒントを 名鉄西尾駅の そばに」）
+        { id: 'q1', part: 1, from: 'nishio-station', to: 'jissoji', letter: 'し', rule: 'こたえの はじめの 文字', src: ['jisso'],
+          cards: ['ようこそ 西尾へ。この まちの 名物の 抹茶は、吉良氏が 建てた 古い 寺に 植えた 茶の 実が 始まりと 伝わる。',
+            'その 寺は 駅から 北西へ 2.5kmほど。寺の 名前は、地図で さがして ごらん。'],
           q: '境内の まんなかに 建つ、県の 文化財の お堂の 名前は？', a: ['しゃかどう', '釈迦堂'] },
         { id: 'q2', part: 1, from: 'iwase-bunko', to: 'nishio-castle', letter: 'ん', rule: 'こたえの おわりの 文字', src: ['iwase', 'castle'],
           cards: ['古い 本には、真鍮（しんちゅう）を「鍮石（ちゅうじゃく）」と よぶ 書き方が 出て くる。',
@@ -88,7 +89,8 @@
       ],
       // あちこちに ちらした ひとこと（その 名所に 着くと ふえる）
       tips: [
-        { spot: 'nishio-station', t: 'この まちには なぞが かくれて いる。まずは お城の 跡へ。駅から 歩いて 15分ほど。' },
+        { spot: 'nishio-station', t: 'この まちには なぞが かくれて いる。お城の 跡は 駅から 歩いて 15分ほど。' },
+        { spot: 'nishio-castle', t: '本丸の すみには、鬼門を まもる 丑寅櫓が ある。丑は 牛、寅は 虎の こと。' },
         { spot: 'konoe-tei', t: 'この 屋敷では 西尾の 抹茶が 飲める。抹茶の 始まりの 話は、北の ほうの 古い 寺に 伝わる。' },
         { spot: 'jissoji', t: 'この 寺は 1271年に 吉良満氏が 建てた。吉良氏の 名は、東の 吉良町にも 残る。' },
         { spot: 'isshiki-manabi', t: '一色の 大提灯は、いちばん 大きい もので 長さ 10メートル。' },
@@ -361,7 +363,7 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
   function refreshFab() {
     if (!fab) return;
     const n = part1().filter(q => S.solved[q.id]).length;
-    fab.hidden = !(items().length || S.near && S.near.length || n);
+    fab.hidden = false;   // はじめから 見せる（西尾で 入口が 見えないと わかった 2026-12-18。ヒントの 場所は 窓の 中に 出る）
     fab.textContent = S.word ? '🔎 なぞ 📜' : `🔎 なぞ ${n}/${part1().length}`;
   }
   function ping() { if (!fab) return; fab.classList.remove('ping'); void fab.offsetWidth; fab.classList.add('ping'); }

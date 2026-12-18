@@ -1,0 +1,59 @@
+# ricepia.jp を Cloudflare に移すための下準備（さくらのサーバーには何も書かない）
+# 1. ドメインの向き先（DNS）を調べてログに出す
+# 2. 公開中の ricepia.jp を HTTP で丸ごと写し取り、orphan ブランチ ricepia-jp-site に入れる
+#    （控えとしても使う。Cloudflare Pages はこのブランチから公開する予定）
+name: ricepia.jp mirror for Cloudflare
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - claude/ricepia-jp-cloudflare
+    paths:
+      - .github/workflows/ricepia-jp-mirror.yml
+      - ricepia-jp/cloudflare/**
+permissions:
+  contents: write
+concurrency:
+  group: ricepia-jp-mirror
+  cancel-in-progress: false
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: DNS
+        run: |
+          sudo apt-get install -y -qq dnsutils whois >/dev/null 2>&1 || true
+          for t in NS SOA A AAAA MX TXT CAA; do echo "== ricepia.jp $t"; dig +short ricepia.jp $t; done
+          for h in www.ricepia.jp go.ricepia.jp; do echo "== $h"; dig +short $h; done
+          echo "== whois"; whois ricepia.jp | grep -iE 'registrar|name server|ネームサーバ|登録者名|状態|Registrant' | head -20 || true
+          echo "== headers"; curl -sSI https://ricepia.jp/ | head -20
+      - name: Mirror over HTTP
+        run: |
+          mkdir site && cd site
+          wget -r -l 6 -np -nH -p -e robots=off --no-verbose \
+            -D ricepia.jp --user-agent 'Mozilla/5.0 (ricepia-jp mirror)' \
+            --restrict-file-names=unix --reject-regex '\.bak-' \
+            -o ../wget.log \
+            https://ricepia.jp/ https://ricepia.jp/robots.txt https://ricepia.jp/sitemap.xml \
+            https://ricepia.jp/favicon.ico https://ricepia.jp/points/ https://ricepia.jp/points/privacy.html \
+            https://ricepia.jp/kakaku1.pdf https://ricepia.jp/llms.txt || true
+          cd ..
+          echo "== errors/redirects"; grep -iE 'error|failed|30[1278] ' wget.log | head -60 || true
+          echo "== files: $(find site -type f | wc -l), size: $(du -sh site | cut -f1)"
+          echo "== largest"; find site -type f -printf '%s %p\n' | sort -rn | head -15
+          echo "== over 25MiB"; find site -type f -size +25M -printf '%s %p\n'
+          echo "== top level"; find site -maxdepth 1 | sort | head -80
+      - name: Push to orphan branch ricepia-jp-site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p site/_mirror && cp wget.log site/_mirror/
+          cd site
+          printf '# ricepia.jp の写し\n\n公開中の https://ricepia.jp/ を HTTP で写し取ったもの（控え・Cloudflare 用）。さくらのサーバーのファイルはそのまま。\n写し取りの記録は _mirror/wget.log。\n' > README-ricepia-mirror.md
+          git init -q -b ricepia-jp-site
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add -A
+          git commit -qm "ricepia.jp を写し取り（$(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M')）"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" HEAD:refs/heads/ricepia-jp-site

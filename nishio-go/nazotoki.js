@@ -308,6 +308,7 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
     h += `<div class="nazo-word" aria-label="合言葉の 文字">${letters}</div>`;
     if (allPart1() && !S.word) h += `<div class="nazo-q"><p><b>4つの 文字を ならべかえて、合言葉は？</b></p><p><small>${esc(Z.wordHint)}</small></p><form data-word="1"><input name="a" autocomplete="off" aria-label="合言葉"><button type="submit" class="btn">こたえる</button></form><p class="nazo-msg" aria-live="polite"></p></div>`;
     if (S.word) h += `<div class="nazo-cert"><p>📜 <b>${esc(Z.name)} なぞとき証</b></p><p>合言葉「${esc(Z.word)}」</p>${PRIZE && PRIZE.main ? `<p>🎁 ${esc(PRIZE.main)}</p>` : ''}</div>`;
+    if (S.word && typeof window.nsgLineBox === 'function') h += window.nsgLineBox('nazo');   // お店の版（西尾）だけ：LINE の 友だち登録と お店の地図
     h += part1().map(questHtml).join('');
     if (S.word) {
       h += `<h2><span>🌙 裏の なぞ</span></h2>` + part2().map(questHtml).join('');

@@ -86,6 +86,13 @@ img.pi{width:16px;height:16px;image-rendering:pixelated;vertical-align:-3px;flex
 .btn.line{background:#06c755;color:#fff;border-color:#06c755;text-decoration:none}
 .px-info .shop-info .shop-line{background:rgba(6,199,85,.15)}
 .px-info .btn.line{background:#06c755;border-color:#06c755;color:#fff}
+/* お店の LINE の 友だち登録で もらえる もの と、お店の地図（お店の版だけ） */
+.line-box{background:#eefaf0;border:1px solid #bfe8c9;border-radius:10px;padding:8px 10px;margin:8px 0;text-align:left;color:#1d3a24}
+.line-box .lb-ttl{margin:0 0 4px;font-weight:700}
+.line-box .lb-list{list-style:none;margin:0 0 6px;padding:0;font-size:.92em;line-height:1.5}
+.line-box .lb-list small{color:#4b6b53}
+.line-box .shop-links{margin:4px 0 0}
+.px-info .line-box{background:rgba(6,199,85,.15);border-color:rgba(6,199,85,.4);color:inherit}
 .px-info .shop-info .open{color:#7ee2a0}
 .px-info .shop-info .shut{color:#ff8a80}
 .px-info .shop-info a[href^="tel"]{color:inherit}

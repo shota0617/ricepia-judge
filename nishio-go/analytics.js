@@ -64,7 +64,7 @@
       return;
     }
     let host = ''; try { host = new URL(a.href, location.href).hostname; } catch (err) { /* noop */ }
-    if (host === 'ricepia.jp' || host === 'www.ricepia.jp') window.nsgTrack('shop_link', { link: 'site', transport_type: 'beacon' });   // 店の サイト だけ（go.ricepia.jp の 中の リンク・シェアの URL は 数えない）
+    if (host === 'ricepia.jp' || host === 'www.ricepia.jp') window.nsgTrack('shop_link', { link: /^\/map\//.test(new URL(a.href, location.href).pathname) ? 'map' : 'site', transport_type: 'beacon' });   // お店の地図は map で 分ける   // 店の サイト だけ（go.ricepia.jp の 中の リンク・シェアの URL は 数えない）
     else if (/google\.com\/maps\/dir/.test(a.href) && a.closest('.shop-links')) window.nsgTrack('shop_link', { link: 'directions', transport_type: 'beacon' });
   }, true);
 })();

@@ -1190,6 +1190,13 @@ const SHOP_NOTE = '西尾のお米屋さん（明治25年創業）。車に乗�
 // 当店の LINE（常連さまポイント：1日1回の来店で+1pt、10ptで100円引き。LINE の友だち登録から。ricepia.jp と同じ）。from でゲームのどこから来たかを分ける
 const SHOP_LINE = 'https://ricepia.jp/go/lin.ee/uPhkiiv';
 const lineUrl = from => `${SHOP_LINE}?from=game-${from}`;
+const SHOP_MAP = 'https://ricepia.jp/map/';   // 2店舗の 地図と 営業時間（ricepia.jp の ページ）
+// LINE の 友だち登録で もらえる もの（店主が 2026-12-18 に 言った とおり）。お店の版だけで 出す（西尾市版・ほかの町の 版には 出さない）
+const LINE_PERKS = ['🎟 登録すると 月1個目の クーポンが もらえる', '🍚 常連さまポイントが たまる <small>（1日1回の 来店で +1pt、10ptで 100円引き）</small>', '📣 月1の 売り出しの お知らせが とどく', '🎫 月1の 売り出しの LINE クーポンが もらえる'];
+const lineBoxHtml = from => `<div class="line-box"><p class="lb-ttl">💬 お店の LINE に 友だち登録すると</p>
+  <ul class="lb-list">${LINE_PERKS.map(t => `<li>${t}</li>`).join('')}</ul>
+  <div class="shop-links"><a class="btn line" href="${esc(lineUrl(from))}" target="_blank" rel="noopener">LINEで友だち追加</a><a class="btn" href="${SHOP_MAP}" target="_blank" rel="noopener">🗺 お店の地図</a></div></div>`;
+if (ED.shops) window.nsgLineBox = lineBoxHtml;   // なぞときの 窓（nazotoki.js）から つかう
 const hm = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
 function shopOpen(s, t = Date.now()) {   // 当店の いま営業中か（spots.json の hours。お店の時刻＝日本時間で）。次にあく時刻も
   const h = s.hours;
@@ -1208,8 +1215,7 @@ function shopInfoHtml(s) {   // 当店の窓：営業時間・電話・来店ス
   return `<div class="shop-info">
     ${h ? `<p>🕘 ${esc(h.open)}〜${esc(h.close)}（${(h.closed || []).length ? (h.closed || []).map(w => WEEK[w]).join('・') + '曜休み' : '年中無休'}）　<b class="${o.open ? 'open' : 'shut'}">${esc(o.text)}</b><br><small>年末年始などは 営業日・時間が かわることが あります（くわしくは お電話で）</small></p>` : ''}
     ${s.tel ? `<p>📞 <a href="tel:${esc(s.tel.replace(/-/g, ''))}">${esc(s.tel)}</a>${n ? `　🍚 来店スタンプ ${n}こ` : ''}</p>` : ''}
-    <p class="shop-line">📱 <b>常連さまポイント</b>：お店で1日1回の来店で+1pt、10ptで100円引き（LINE の友だち登録から）<br>
-      <a class="btn mini line" href="${esc(lineUrl('card'))}" target="_blank" rel="noopener">LINEで友だち追加</a></p></div>`;
+    ${lineBoxHtml('card')}</div>`;
 }
 const SHOP_STAMP = { 3: 100, 5: 200, 10: 500 };   // 来店スタンプ（当店に来た日の数）のごほうびポイント
 // めぐりの れんさ：ちがう名所でチェックインすると つながる、静かな記録だけ（バッジ・きろくに使う）。
@@ -2973,7 +2979,7 @@ function showEnding() {
     <ul class="seals">${seals}</ul>
     <p class="say">🏃 ${esc(RIVAL)}「おめでとう！ つぎは となりの市町も いっしょに歩こまい」</p>
     ${ED.shops ? `<p class="say">🍚 お米屋さん（らいすぴあ・近藤米穀店）「西尾を歩いてくれて ありがとう。おなかが すいたら、お米を買いに 寄ってってね」</p>
-    <p><a class="btn mini line" href="${esc(lineUrl('ending'))}" target="_blank" rel="noopener">LINEで友だち追加（常連さまポイント）</a></p>` : ''}
+    ${lineBoxHtml('ending')}` : ''}
     <p class="note">このあとも そのまま遊べます。きろく の バッジ「👑 殿堂入り」から、いつでも この記録を見られます</p>
     <button type="button" class="btn mini" data-rw-close>とじる</button></div>`;
   toastHold(); el.classList.add('show'); clearTimeout(showReward.t);
@@ -4871,6 +4877,11 @@ renderHeader();
 loadSpots(false);
 loadAreas();
 if (ED.shops) { loadRewards(); loadCampaigns(); }
+{ // きろく の 窓：お店の版だけ LINE の 友だち登録と お店の地図。西尾市版では 当店の ボタン（価格表も）を 出さない
+  const box = $('logLineBox');
+  if (box) { if (ED.shops) box.innerHTML = lineBoxHtml('log'); else box.remove(); }
+  if (!ED.shops) document.querySelectorAll('.shop-only').forEach(el => el.remove());
+}
 // 別画面の盤ではなく、初回から地図で転がす。傾き許可は従来どおり実際のクリックだけ。
 $('meiroBtn').addEventListener('click', e => {
   window.nishioPixel?.meiroApi?.tiltAsk(e);

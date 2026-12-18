@@ -1,0 +1,230 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>挑戦！お米クイズゲーム</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #fdfaf4;
+            color: #3d2c21;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        #quiz-container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-width: 600px;
+            width: 100%;
+        }
+        h1 {
+            color: #8c7851;
+            font-size: 1.8em;
+            margin-bottom: 10px;
+        }
+        #question-counter {
+            font-size: 1.2em;
+            color: #a0522d;
+            margin-bottom: 20px;
+        }
+        #question {
+            font-size: 1.3em;
+            margin-bottom: 30px;
+            min-height: 70px;
+            line-height: 1.6;
+        }
+        #answer-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .btn {
+            padding: 15px 20px;
+            font-size: 1.1em;
+            color: #fff;
+            background-color: #a0522d;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+        .btn:hover:not([disabled]) {
+            background-color: #c67c4d;
+        }
+        .btn.correct {
+            background-color: #5cb85c; /* Green */
+        }
+        .btn.wrong {
+            background-color: #d9534f; /* Red */
+        }
+        #score-container {
+            display: none;
+        }
+        #score-text {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+        }
+        #restart-button {
+             background-color: #5bc0de;
+        }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <h1>挑戦！お米クイズゲーム</h1>
+
+    <div id="game-area">
+        <div id="question-counter"></div>
+        <p id="question"></p>
+        <div id="answer-buttons"></div>
+    </div>
+
+    <div id="score-container">
+        <p id="score-text"></p>
+        <button id="restart-button" class="btn">もう一度挑戦する</button>
+    </div>
+</div>
+
+<script>
+const questions = [
+    {
+        question: 'お米を研ぐ必要がなく、水を加えて炊くだけの便利なお米を何と呼ぶでしょう？',
+        answers: [
+            { text: '無洗米', correct: true },
+            { text: '玄米', correct: false },
+            { text: '新米', correct: false }
+        ]
+    },
+    {
+        question: 'らいすぴあさんのサイトで「冷めても美味しい」と紹介され、お弁当やおにぎりに最適なことで知られるお米は？',
+        answers: [
+            { text: 'あいちのかおり', correct: false },
+            { text: 'ミルキークイーン', correct: true },
+            { text: '山形雪若丸', correct: false }
+        ]
+    },
+    {
+        question: 'お米の胚芽（はいが）を残して精米した、栄養価が高いお米は何でしょう？',
+        answers: [
+            { text: '五分づき米', correct: false },
+            { text: 'もち米', correct: false },
+            { text: 'ハイガ米', correct: true }
+        ]
+    },
+    {
+        question: 'お米の王様とも呼ばれ、日本で最も有名な銘柄の一つである新潟県のお米といえば？',
+        answers: [
+            { text: 'ひとめぼれ', correct: false },
+            { text: 'コシヒカリ', correct: true },
+            { text: 'つや姫', correct: false }
+        ]
+    },
+    {
+        question: 'らいすぴあさんのオリジナル米で、甘みと粘りのバランスが絶妙な、贈答用にも人気のお米の名前は？',
+        answers: [
+            { text: '翔米', correct: true },
+            { text: '秀幸米', correct: false },
+            { text: '幻の米', correct: false }
+        ]
+    }
+];
+
+const gameArea = document.getElementById('game-area');
+const scoreContainer = document.getElementById('score-container');
+const questionCounterEl = document.getElementById('question-counter');
+const questionEl = document.getElementById('question');
+const answerButtonsEl = document.getElementById('answer-buttons');
+const scoreTextEl = document.getElementById('score-text');
+const restartButton = document.getElementById('restart-button');
+
+let shuffledQuestions, currentQuestionIndex;
+let score = 0;
+
+function startGame() {
+    score = 0;
+    scoreContainer.style.display = 'none';
+    gameArea.style.display = 'block';
+    shuffledQuestions = questions.sort(() => Math.random() - 0.5);
+    currentQuestionIndex = 0;
+    setNextQuestion();
+}
+
+function setNextQuestion() {
+    resetState();
+    showQuestion(shuffledQuestions[currentQuestionIndex]);
+}
+
+function showQuestion(question) {
+    questionCounterEl.innerText = `問題 ${currentQuestionIndex + 1} / ${questions.length}`;
+    questionEl.innerText = question.question;
+    question.answers.forEach(answer => {
+        const button = document.createElement('button');
+        button.innerText = answer.text;
+        button.classList.add('btn');
+        if (answer.correct) {
+            button.dataset.correct = answer.correct;
+        }
+        button.addEventListener('click', selectAnswer);
+        answerButtonsEl.appendChild(button);
+    });
+}
+
+function resetState() {
+    while (answerButtonsEl.firstChild) {
+        answerButtonsEl.removeChild(answerButtonsEl.firstChild);
+    }
+}
+
+function selectAnswer(e) {
+    const selectedButton = e.target;
+    const correct = selectedButton.dataset.correct === 'true';
+    if (correct) {
+        score++;
+    }
+    Array.from(answerButtonsEl.children).forEach(button => {
+        setStatusClass(button, button.dataset.correct === 'true');
+        button.disabled = true;
+    });
+
+    setTimeout(() => {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+            setNextQuestion();
+        } else {
+            showScore();
+        }
+    }, 1500);
+}
+
+function setStatusClass(element, correct) {
+    if (correct) {
+        element.classList.add('correct');
+    } else {
+        element.classList.add('wrong');
+    }
+}
+
+function showScore() {
+    gameArea.style.display = 'none';
+    scoreContainer.style.display = 'block';
+    scoreTextEl.innerText = `${questions.length}問中 ${score}問 正解！`;
+}
+
+restartButton.addEventListener('click', startGame);
+
+// Start Game
+startGame();
+
+</script>
+</body>
+</html>

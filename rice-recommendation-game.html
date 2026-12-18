@@ -1,0 +1,304 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>あなたにピッタリ！お米診断ゲーム</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #fdfaf4;
+            color: #3d2c21;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        #quiz-container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-width: 600px;
+            width: 100%;
+        }
+        h1 {
+            color: #8c7851;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+        }
+        #question {
+            font-size: 1.3em;
+            margin-bottom: 30px;
+            min-height: 50px;
+        }
+        #options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .option-btn {
+            padding: 15px 20px;
+            font-size: 1.1em;
+            color: #fff;
+            background-color: #a0522d;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+            border-bottom: 4px solid #8b4513;
+        }
+        .option-btn:hover {
+            background-color: #c67c4d;
+            transform: translateY(-2px);
+        }
+        .option-btn:active {
+            transform: translateY(2px);
+            border-bottom-width: 2px;
+        }
+        #result-container {
+            display: none;
+        }
+        #result-title {
+            font-size: 1.4em;
+            color: #a0522d;
+        }
+        #result-rice {
+            font-size: 2.2em;
+            font-weight: bold;
+            color: #d9534f;
+            margin: 10px 0;
+        }
+        #result-description {
+            font-size: 1.1em;
+            margin-bottom: 30px;
+        }
+        #restart-btn {
+            padding: 15px 30px;
+            font-size: 1.2em;
+            color: #fff;
+            background-color: #5cb85c;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            border-bottom: 4px solid #4cae4c;
+        }
+        #restart-btn:hover {
+            background-color: #6cd96c;
+        }
+
+        /* diagnosis-visit-links:start */
+        .visit-links { margin: 26px 0; padding-top: 22px; border-top: 1px solid #e6ddcd; }
+        .visit-links p { font-size: .95rem; line-height: 1.7; }
+        .visit-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .visit-link { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 14px; box-sizing: border-box; border: 2px solid #795b3b; border-radius: 8px; color: #fff; background: #795b3b; text-decoration: none; font-weight: bold; }
+        .visit-link.secondary { color: #61462d; background: #fff; }
+        .visit-link:hover { background: #62482e; color: #fff; }
+        .visit-links .line-link, .shop-home a { color: #61462d; text-underline-offset: .2em; }
+        .visit-links a:focus-visible, .shop-home a:focus-visible { outline: 3px solid #18614a; outline-offset: 4px; }
+        .shop-home { margin: 24px 0 0; font-size: .9rem; line-height: 1.6; }
+        @media (max-width: 480px) {
+            body { margin: 0; padding: 14px; }
+            #quiz-container { padding: 24px 18px; box-sizing: border-box; }
+            .visit-actions { grid-template-columns: 1fr; }
+            #result-rice { overflow-wrap: anywhere; }
+        }
+        /* diagnosis-visit-links:end */
+    </style>
+
+<!-- rice-diagnosis-measurement:start -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-3R0SBHBEW4"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-3R0SBHBEW4');
+  // Record actions only; never send quiz answers or the recommended rice.
+  function trackRiceDiagnosis(action, destination) {
+    var params = {send_to: 'G-3R0SBHBEW4', transport_type: 'beacon'};
+    if (destination) params.destination = destination;
+    gtag('event', action, params);
+  }
+  document.addEventListener('click', function (event) {
+    var link = event.target.closest ? event.target.closest('a[href]') : null;
+    if (!link) return;
+    var destinations = {
+      'https://ricepia.jp/#pricelist-pdf': 'price',
+      'https://ricepia.jp/map/': 'map',
+      'https://ricepia.jp/go/lin.ee/AULbClm?from=rice-diagnosis-result': 'line',
+      'https://ricepia.jp/': 'home'
+    };
+    var destination = destinations[link.getAttribute('href')];
+    if (destination) trackRiceDiagnosis('rice_diagnosis_link', destination);
+  });
+</script>
+<!-- rice-diagnosis-measurement:end -->
+</head>
+<body>
+
+    <div id="quiz-container">
+        <h1>あなたにピッタリ！お米診断ゲーム</h1>
+        
+        <div id="question-area">
+            <div id="question"></div>
+            <div id="options"></div>
+        </div>
+
+        <div id="result-container">
+            <p id="result-title">あなたにおすすめのお米は...</p>
+            <h2 id="result-rice"></h2>
+            <p id="result-description"></p>
+            <!-- diagnosis-visit-links:start -->
+            <div class="visit-links" aria-label="お店でお米を選ぶ">
+                <p>気になるお米が見つかったら、最新の価格やお店の場所をご確認ください。</p>
+                <nav class="visit-actions" aria-label="価格と店舗案内">
+                    <a class="visit-link" href="https://ricepia.jp/#pricelist-pdf">最新の価格を見る</a>
+                    <a class="visit-link secondary" href="https://ricepia.jp/map/">地図・営業時間を見る</a>
+                </nav>
+                <p>取扱い・在庫は時期により異なります。<br><a class="line-link" href="https://ricepia.jp/go/lin.ee/AULbClm?from=rice-diagnosis-result">LINEで在庫・お米選びを相談する</a></p>
+            </div>
+            <!-- diagnosis-visit-links:end -->
+            <button id="restart-btn">もう一度診断する</button>
+        </div>
+        <p class="shop-home"><a href="https://ricepia.jp/">らいすぴあ・近藤米穀店のホームページへ</a></p>
+    </div>
+
+    <script>
+        const riceData = {
+            '翔米':         { score: 0, tags: ['premium', 'sweet', 'sticky', 'balanced'], description: '甘みと粘りのバランスが絶妙な、らいすぴあ自慢の逸品。特別な日の食卓にどうぞ。' },
+            '秀幸米':       { score: 0, tags: ['sticky', 'bento', 'sweet'], description: '粘りが強く、冷めても美味しいのでお弁当やおにぎりに最適。もちもち食感が好きな方へ。' },
+            'ミルキークイーン': { score: 0, tags: ['sticky', 'bento', 'sweet'], description: '強い粘りと甘みが特徴。名前の通り、ミルキーで豊かな風味を楽しめます。' },
+            'ひとめぼれ':   { score: 0, tags: ['balanced', 'sticky', 'sweet'], description: '粘り、甘み、ツヤのバランスが良く、どんな料理にも合うオールラウンダーです。' },
+            '新潟コシヒカリ': { score: 0, tags: ['balanced', 'sticky', 'sweet', 'premium'], description: 'お米の王様。しっかりとした旨味と香りで、食卓を豊かにします。' },
+            'あいちのかおり': { score: 0, tags: ['light', 'curry'], description: 'あっさりとした口当たりで、粒がしっかりしています。カレーや丼ものによく合います。' },
+            'おにぎりがうまい米': { score: 0, tags: ['bento', 'sticky', 'balanced'], description: 'その名の通り、おにぎりのためにブレンドされたお米。程よい粘りで握りやすいです。' },
+            '幻の米':       { score: 0, tags: ['premium', 'large_grain'], description: '大粒で食べごたえがあり、生産量が少ない希少なお米。お米好きの方にぜひ。' },
+            '減農薬姫さま(つや姫）': { score: 0, tags: ['healthy', 'sweet', 'balanced'], description: '農薬を減らして栽培された、安全と美味しさを両立したお米。際立つ白さとツヤが特徴です。' },
+            '山形雪若丸':   { score: 0, tags: ['light', 'curry', 'large_grain'], description: 'しっかりとした粒感と、粘りのバランスが特徴。カレーや炒飯にもおすすめです。' },
+            '減農薬愛知コシヒカリ': { score: 0, tags: ['healthy', 'balanced', 'sticky'], description: '愛知県で育ったコシヒカリを、農薬を減らして栽培。安心して毎日食べられるお米です。' },
+            '玄米':         { score: 0, tags: ['healthy', 'brown_rice'], description: '栄養価が高く、食物繊維も豊富。健康を気遣うあなたの食生活をサポートします。' }
+        };
+
+        const questions = [
+            {
+                question: "どんな食感のお米が好きですか？",
+                options: [
+                    { text: "もちもちで、粘りが強いのが好き", effect: (rice) => ['sticky'].includes(rice) ? 2 : 0 },
+                    { text: "あっさりしていて、粒がしっかりしているのが好き", effect: (rice) => ['light'].includes(rice) ? 2 : 0 },
+                    { text: "どちらかと言えば、バランスが取れているのが良い", effect: (rice) => ['balanced'].includes(rice) ? 1 : 0 }
+                ]
+            },
+            {
+                question: "お米の甘みは、どのくらいが好みですか？",
+                options: [
+                    { text: "しっかりとした甘みを感じたい", effect: (rice) => ['sweet'].includes(rice) ? 2 : 0 },
+                    { text: "甘さは控えめで、おかずの味を引き立てる方が良い", effect: (rice) => ['light'].includes(rice) ? 1 : 0 },
+                ]
+            },
+            {
+                question: "主にどんな料理に使いますか？",
+                options: [
+                    { text: "お弁当やおにぎり", effect: (rice) => ['bento'].includes(rice) ? 2 : 0 },
+                    { text: "カレーや丼もの", effect: (rice) => ['curry'].includes(rice) ? 2 : 0 },
+                    { text: "まずは白米だけで味わいたい", effect: (rice) => ['premium'].includes(rice) ? 1 : 0 }
+                ]
+            },
+            {
+                question: "健康へのこだわりはありますか？",
+                options: [
+                    { text: "特にない、美味しさ重視！", effect: (rice) => 0 },
+                    { text: "できるだけ農薬は少ない方が嬉しい", effect: (rice) => ['healthy'].includes(rice) ? 3 : 0 },
+                    { text: "栄養価の高い玄米に興味がある", effect: (rice) => ['brown_rice'].includes(rice) ? 5 : 0 }
+                ]
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+
+        const questionArea = document.getElementById('question-area');
+        const resultContainer = document.getElementById('result-container');
+        const questionEl = document.getElementById('question');
+        const optionsEl = document.getElementById('options');
+        const restartBtn = document.getElementById('restart-btn');
+
+        function showQuestion() {
+            const currentQuestion = questions[currentQuestionIndex];
+            questionEl.textContent = currentQuestion.question;
+            optionsEl.innerHTML = '';
+
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option.text;
+                button.classList.add('option-btn');
+                button.addEventListener('click', () => selectOption(option.effect));
+                optionsEl.appendChild(button);
+            });
+        }
+
+        function selectOption(effect) {
+            if (currentQuestionIndex === 0) trackRiceDiagnosis('rice_diagnosis_start');
+            Object.keys(riceData).forEach(riceName => {
+                riceData[riceName].tags.forEach(tag => {
+                    riceData[riceName].score += effect(tag);
+                });
+            });
+
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            questionArea.style.display = 'none';
+            resultContainer.style.display = 'block';
+            trackRiceDiagnosis('rice_diagnosis_complete');
+
+            let bestMatch = '';
+            let highestScore = -1;
+
+            // To break ties, add a little randomness
+            const shuffledRice = Object.keys(riceData).sort(() => Math.random() - 0.5);
+
+            shuffledRice.forEach(riceName => {
+                if (riceData[riceName].score > highestScore) {
+                    highestScore = riceData[riceName].score;
+                    bestMatch = riceName;
+                }
+            });
+            
+            // Handle case where玄米 was specifically chosen
+            if (riceData['玄米'].score >= 5) {
+                bestMatch = '玄米';
+            }
+
+
+            document.getElementById('result-rice').textContent = bestMatch;
+            document.getElementById('result-description').textContent = riceData[bestMatch].description;
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            Object.keys(riceData).forEach(riceName => {
+                riceData[riceName].score = 0;
+            });
+            resultContainer.style.display = 'none';
+            questionArea.style.display = 'block';
+            showQuestion();
+        }
+
+        restartBtn.addEventListener('click', restartQuiz);
+
+        // Start the quiz
+        showQuestion();
+
+    </script>
+</body>
+</html>

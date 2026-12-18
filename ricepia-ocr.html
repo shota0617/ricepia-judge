@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>らいすぴあ 納品書よみとり帳</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f5f1e8;
+    --paper-dark: #ebe4d3;
+    --ink: #2a241c;
+    --ink-soft: #4a4138;
+    --ink-faint: #8a7e6e;
+    --rice: #d4c5a0;
+    --rice-dark: #a89870;
+    --vermilion: #b54434;
+    --vermilion-soft: #d96a5a;
+    --green: #5a7a4a;
+    --line: #c8bda5;
+    --warning: #d4a437;
+    --error-bg: #f5e4dd;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.7;
+    min-height: 100vh;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 28px, rgba(168, 152, 112, 0.04) 28px, rgba(168, 152, 112, 0.04) 29px);
+  }
+
+  header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 24px 32px;
+    border-bottom: 4px double var(--rice-dark);
+  }
+
+  .header-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .brand {
+    font-family: 'Shippori Mincho', serif;
+    font-weight: 600;
+    font-size: 28px;
+    letter-spacing: 0.05em;
+  }
+
+  .brand .accent { color: var(--vermilion-soft); }
+
+  .subtitle {
+    font-size: 13px;
+    color: var(--rice);
+    letter-spacing: 0.15em;
+  }
+
+  main {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 32px;
+  }
+
+  .panel {
+    background: white;
+    border: 1px solid var(--line);
+    margin-bottom: 24px;
+    box-shadow: 2px 2px 0 var(--rice);
+  }
+
+  .panel-header {
+    background: var(--paper-dark);
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--line);
+    font-family: 'Shippori Mincho', serif;
+    font-weight: 600;
+    font-size: 16px;
+    letter-spacing: 0.1em;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .panel-header .num {
+    background: var(--vermilion);
+    color: white;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .panel-body { padding: 24px; }
+
+  /* === 設定パネル === */
+  .settings-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 800px) {
+    .settings-grid { grid-template-columns: 1fr; }
+  }
+
+  label {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+    letter-spacing: 0.1em;
+  }
+
+  input[type="text"], input[type="password"], textarea {
+    width: 100%;
+    padding: 10px 14px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--ink);
+  }
+
+  input[type="text"]:focus, input[type="password"]:focus, textarea:focus {
+    outline: none;
+    border-color: var(--vermilion);
+    background: white;
+  }
+
+  textarea {
+    min-height: 120px;
+    resize: vertical;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .help {
+    font-size: 11px;
+    color: var(--ink-faint);
+    margin-top: 6px;
+  }
+
+  /* === アップロード === */
+  .dropzone {
+    border: 2px dashed var(--rice-dark);
+    background: var(--paper);
+    padding: 40px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .dropzone:hover, .dropzone.dragging {
+    background: var(--paper-dark);
+    border-color: var(--vermilion);
+  }
+
+  .dropzone-icon {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 48px;
+    color: var(--rice-dark);
+    margin-bottom: 8px;
+  }
+
+  .dropzone-text {
+    font-size: 15px;
+    color: var(--ink-soft);
+  }
+
+  .dropzone-hint {
+    font-size: 12px;
+    color: var(--ink-faint);
+    margin-top: 8px;
+  }
+
+  .file-list {
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 12px;
+  }
+
+  .file-thumb {
+    position: relative;
+    aspect-ratio: 1;
+    background: var(--paper-dark);
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+
+  .file-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .file-thumb .remove {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    background: var(--ink);
+    color: white;
+    border: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+  }
+
+  .file-thumb .index {
+    position: absolute;
+    bottom: 4px;
+    left: 4px;
+    background: rgba(42, 36, 28, 0.8);
+    color: white;
+    padding: 2px 8px;
+    font-size: 11px;
+  }
+
+  /* === ボタン === */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border: none;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-primary {
+    background: var(--vermilion);
+    color: white;
+  }
+  .btn-primary:hover { background: #9a3a2c; }
+  .btn-primary:disabled {
+    background: var(--ink-faint);
+    cursor: not-allowed;
+  }
+
+  .btn-secondary {
+    background: white;
+    color: var(--ink);
+    border: 1px solid var(--ink);
+  }
+  .btn-secondary:hover { background: var(--paper-dark); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--ink-soft);
+    border: 1px solid var(--line);
+  }
+  .btn-ghost:hover { background: var(--paper); }
+
+  .actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+
+  /* === 進捗 === */
+  .progress {
+    background: var(--paper-dark);
+    height: 6px;
+    margin-top: 16px;
+    overflow: hidden;
+    display: none;
+  }
+
+  .progress.active { display: block; }
+
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green), var(--rice-dark));
+    width: 0%;
+    transition: width 0.3s;
+  }
+
+  .progress-text {
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 6px;
+    text-align: center;
+  }
+
+  /* === 結果テーブル === */
+  .results-empty {
+    padding: 60px 20px;
+    text-align: center;
+    color: var(--ink-faint);
+    font-size: 14px;
+  }
+
+  .summary-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 24px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .summary-stats {
+    display: flex;
+    gap: 24px;
+    font-size: 13px;
+  }
+
+  .stat-label { color: var(--ink-faint); margin-right: 6px; }
+  .stat-value { font-weight: 600; color: var(--ink); }
+  .stat-value.warn { color: var(--warning); }
+  .stat-value.err { color: var(--vermilion); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  thead {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  th {
+    padding: 12px 10px;
+    text-align: left;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    font-size: 12px;
+  }
+
+  td {
+    padding: 10px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+  }
+
+  tbody tr:hover { background: var(--paper); }
+
+  tbody tr.low-confidence { background: var(--error-bg); }
+  tbody tr.low-confidence:hover { background: #f0d9ce; }
+
+  td input {
+    width: 100%;
+    border: 1px solid transparent;
+    background: transparent;
+    padding: 4px 6px;
+    font-family: inherit;
+    font-size: 13px;
+  }
+
+  td input:hover { border-color: var(--line); background: white; }
+  td input:focus {
+    outline: none;
+    border-color: var(--vermilion);
+    background: white;
+  }
+
+  td.num input { text-align: right; }
+
+  .thumb-cell {
+    width: 60px;
+  }
+
+  .thumb-cell img {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    cursor: pointer;
+    border: 1px solid var(--line);
+  }
+
+  .row-actions {
+    display: flex;
+    gap: 4px;
+  }
+
+  .icon-btn {
+    background: none;
+    border: 1px solid var(--line);
+    width: 28px;
+    height: 28px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-soft);
+    font-size: 14px;
+  }
+
+  .icon-btn:hover { background: var(--paper); color: var(--ink); }
+  .icon-btn.danger:hover { background: var(--vermilion); color: white; border-color: var(--vermilion); }
+
+  .conf-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 2px;
+  }
+
+  .conf-high { background: #e0eadb; color: var(--green); }
+  .conf-medium { background: #f5e8c8; color: #8a6a1a; }
+  .conf-low { background: #f5d4cc; color: var(--vermilion); }
+
+  /* === モーダル === */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(42, 36, 28, 0.85);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal-overlay.active { display: flex; }
+
+  .modal-content {
+    max-width: 90vw;
+    max-height: 90vh;
+  }
+
+  .modal-content img {
+    max-width: 100%;
+    max-height: 90vh;
+    box-shadow: 0 0 40px rgba(0,0,0,0.5);
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    color: white;
+    font-size: 32px;
+    cursor: pointer;
+    background: none;
+    border: none;
+  }
+
+  /* === メッセージ === */
+  .alert {
+    padding: 12px 18px;
+    border-left: 4px solid;
+    margin-bottom: 16px;
+    font-size: 13px;
+    background: var(--paper);
+  }
+
+  .alert-info { border-color: var(--green); }
+  .alert-warning { border-color: var(--warning); background: #fdf5e0; }
+  .alert-error { border-color: var(--vermilion); background: var(--error-bg); }
+
+  /* === 集計セクション === */
+  .group-header {
+    background: var(--paper-dark);
+    font-weight: 600;
+    font-family: 'Shippori Mincho', serif;
+  }
+
+  .group-header td {
+    padding: 14px 10px;
+    border-top: 2px solid var(--rice-dark);
+    border-bottom: 1px solid var(--rice-dark);
+  }
+
+  .group-total {
+    background: #faf5e8;
+    font-weight: 600;
+  }
+
+  .group-total td {
+    border-bottom: 2px solid var(--rice-dark);
+  }
+
+  /* === タブ === */
+  .tabs {
+    display: flex;
+    border-bottom: 2px solid var(--ink);
+    margin-bottom: 0;
+  }
+
+  .tab {
+    padding: 12px 24px;
+    background: var(--paper-dark);
+    border: 1px solid var(--line);
+    border-bottom: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--ink-soft);
+    margin-right: 4px;
+    margin-bottom: -2px;
+  }
+
+  .tab.active {
+    background: var(--ink);
+    color: white;
+    border-color: var(--ink);
+  }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  footer {
+    text-align: center;
+    padding: 32px;
+    font-size: 11px;
+    color: var(--ink-faint);
+    letter-spacing: 0.15em;
+  }
+
+  /* スピナー */
+  .spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--rice);
+    border-top-color: var(--vermilion);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <div class="brand">らいすぴあ <span class="accent">納品書よみとり帳</span></div>
+      <div class="subtitle">月末バッチ請求作成 ・ Phase 1 試作</div>
+    </div>
+    <div class="subtitle" id="todayDate"></div>
+  </div>
+</header>
+
+<main>
+
+  <!-- パネル0: 設定 -->
+  <div class="panel">
+    <div class="panel-header">
+      <span class="num">0</span>
+      <span>はじめに ・ 設定</span>
+      <button class="btn-ghost btn" style="margin-left:auto; padding: 6px 14px; font-size: 12px;" onclick="toggleSettings()">開閉</button>
+    </div>
+    <div class="panel-body" id="settingsBody">
+      <div class="alert alert-info">
+        このアプリは、お店のPCのブラウザだけで動きます。納品書の画像をAnthropicのAPIに送って読み取り、画面で確認・修正します。データはお店のPCの中だけに残ります(送信ボタンを押した時だけAPIにデータが送られます)。
+      </div>
+
+      <div class="settings-grid">
+        <div>
+          <label>① Anthropic APIキー(sk-ant-... で始まるもの)</label>
+          <input type="password" id="apiKey" placeholder="sk-ant-api03-...">
+          <div class="help">console.anthropic.com で取得。このブラウザにのみ保存されます。</div>
+        </div>
+        <div>
+          <label>② お店の名前(納品書に書かれている屋号)</label>
+          <input type="text" id="shopName" placeholder="例: 近藤米穀店 / らいすぴあ">
+          <div class="help">AIに「この屋号は『売り手』として無視してね」と教えるためです。</div>
+        </div>
+      </div>
+
+      <div style="margin-top: 20px;">
+        <label>③ 商品マスタ(1行に1商品。AIが認識する商品候補です)</label>
+        <textarea id="productMaster" placeholder="例:
+翔米5kg
+翔米10kg
+秀幸米5kg
+秀幸米10kg
+コシヒカリ5kg
+コシヒカリ10kg
+玄米30kg
+玄米1俵(60kg)
+配達料"></textarea>
+        <div class="help">手書きの揺れ(例:「翔米5」「しょうまい5kg」)をこのリストに正規化します。多めに登録しておくと精度が上がります。</div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" onclick="saveSettings()">設定を保存</button>
+        <button class="btn btn-ghost" onclick="loadSampleProducts()">サンプル商品を入れる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- パネル1: アップロード -->
+  <div class="panel">
+    <div class="panel-header">
+      <span class="num">1</span>
+      <span>納品書を取り込む</span>
+    </div>
+    <div class="panel-body">
+      <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+        <div class="dropzone-icon">米</div>
+        <div class="dropzone-text">納品書の画像をここにドラッグ、またはクリックして選択</div>
+        <div class="dropzone-hint">複数枚まとめて選べます ・ JPEG / PNG / HEIC 対応</div>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" multiple style="display:none">
+
+      <div class="file-list" id="fileList"></div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="processBtn" onclick="processAll()" disabled>
+          <span id="processBtnLabel">AIで読み取る</span>
+        </button>
+        <button class="btn btn-ghost" id="clearBtn" onclick="clearFiles()" style="display:none">画像を全部消す</button>
+      </div>
+
+      <div class="progress" id="progress">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      <div class="progress-text" id="progressText"></div>
+    </div>
+  </div>
+
+  <!-- パネル2: 結果 -->
+  <div class="panel">
+    <div class="panel-header">
+      <span class="num">2</span>
+      <span>読み取り結果 ・ 確認と修正</span>
+    </div>
+    <div id="resultsContainer">
+      <div class="results-empty">まだ読み取り結果はありません。上のパネルから画像をアップロードしてください。</div>
+    </div>
+  </div>
+
+  <!-- パネル3: 集計 -->
+  <div class="panel" id="summaryPanel" style="display:none">
+    <div class="panel-header">
+      <span class="num">3</span>
+      <span>取引先ごとの月次集計</span>
+    </div>
+    <div class="panel-body">
+      <div class="actions" style="margin-top: 0; margin-bottom: 20px;">
+        <button class="btn btn-primary" onclick="exportCSV()">CSVをダウンロード</button>
+        <button class="btn btn-secondary" onclick="exportJSON()">JSONバックアップ</button>
+        <button class="btn btn-ghost" onclick="window.print()">印刷</button>
+      </div>
+      <div id="summaryContent"></div>
+    </div>
+  </div>
+
+</main>
+
+<!-- 画像拡大モーダル -->
+<div class="modal-overlay" id="modal" onclick="closeModal()">
+  <button class="modal-close" onclick="closeModal()">×</button>
+  <div class="modal-content">
+    <img id="modalImg" src="" alt="">
+  </div>
+</div>
+
+<footer>
+  RICEPIA  ・  納品書よみとり帳  ・  Phase 1 prototype
+</footer>
+
+<script>
+  // === グローバル状態 ===
+  let uploadedFiles = []; // { id, file, dataUrl }
+  let extractedRecords = []; // { id, fileId, customer, date, items: [...], total, confidence, notes, rawResponse }
+
+  // === 起動時 ===
+  window.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('todayDate').textContent = new Date().toLocaleDateString('ja-JP', {
+      year: 'numeric', month: 'long', day: 'numeric', weekday: 'long'
+    });
+    loadSettings();
+    setupDropzone();
+  });
+
+  // === 設定 ===
+  async function loadSettings() {
+    try {
+      if (window.storage) {
+        const apiKey = await window.storage.get('apiKey').catch(() => null);
+        const shopName = await window.storage.get('shopName').catch(() => null);
+        const products = await window.storage.get('productMaster').catch(() => null);
+        if (apiKey) document.getElementById('apiKey').value = apiKey.value;
+        if (shopName) document.getElementById('shopName').value = shopName.value;
+        if (products) document.getElementById('productMaster').value = products.value;
+      } else {
+        // window.storage が無い環境(通常のブラウザで開いた場合)
+        const apiKey = sessionStorage.getItem('apiKey');
+        const shopName = sessionStorage.getItem('shopName');
+        const products = sessionStorage.getItem('productMaster');
+        if (apiKey) document.getElementById('apiKey').value = apiKey;
+        if (shopName) document.getElementById('shopName').value = shopName;
+        if (products) document.getElementById('productMaster').value = products;
+      }
+    } catch (e) { console.warn('設定の読み込みに失敗', e); }
+  }
+
+  async function saveSettings() {
+    const apiKey = document.getElementById('apiKey').value.trim();
+    const shopName = document.getElementById('shopName').value.trim();
+    const products = document.getElementById('productMaster').value.trim();
+
+    try {
+      if (window.storage) {
+        await window.storage.set('apiKey', apiKey);
+        await window.storage.set('shopName', shopName);
+        await window.storage.set('productMaster', products);
+      } else {
+        sessionStorage.setItem('apiKey', apiKey);
+        sessionStorage.setItem('shopName', shopName);
+        sessionStorage.setItem('productMaster', products);
+      }
+      alert('設定を保存しました。');
+    } catch (e) {
+      alert('保存に失敗: ' + e.message);
+    }
+  }
+
+  function loadSampleProducts() {
+    document.getElementById('productMaster').value =
+`翔米5kg
+翔米10kg
+秀幸米5kg
+秀幸米10kg
+コシヒカリ5kg
+コシヒカリ10kg
+あいちのかおり5kg
+あいちのかおり10kg
+ミルキークイーン5kg
+玄米30kg
+玄米1俵(60kg)
+もち米
+配達料`;
+  }
+
+  function toggleSettings() {
+    const body = document.getElementById('settingsBody');
+    body.style.display = body.style.display === 'none' ? 'block' : 'none';
+  }
+
+  // === ドラッグ&ドロップ ===
+  function setupDropzone() {
+    const dz = document.getElementById('dropzone');
+    const fi = document.getElementById('fileInput');
+
+    fi.addEventListener('change', (e) => addFiles(e.target.files));
+
+    ['dragenter', 'dragover'].forEach(ev => {
+      dz.addEventListener(ev, (e) => {
+        e.preventDefault();
+        dz.classList.add('dragging');
+      });
+    });
+    ['dragleave', 'drop'].forEach(ev => {
+      dz.addEventListener(ev, (e) => {
+        e.preventDefault();
+        dz.classList.remove('dragging');
+      });
+    });
+    dz.addEventListener('drop', (e) => addFiles(e.dataTransfer.files));
+  }
+
+  async function addFiles(files) {
+    for (const file of files) {
+      if (!file.type.startsWith('image/')) continue;
+      const dataUrl = await fileToDataUrl(file);
+      uploadedFiles.push({
+        id: 'f' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+        file,
+        dataUrl
+      });
+    }
+    renderFileList();
+  }
+
+  function fileToDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderFileList() {
+    const list = document.getElementById('fileList');
+    list.innerHTML = uploadedFiles.map((f, i) => `
+      <div class="file-thumb">
+        <img src="${f.dataUrl}" alt="">
+        <span class="index">${i + 1}</span>
+        <button class="remove" onclick="removeFile('${f.id}')" title="削除">×</button>
+      </div>
+    `).join('');
+
+    document.getElementById('processBtn').disabled = uploadedFiles.length === 0;
+    document.getElementById('clearBtn').style.display = uploadedFiles.length > 0 ? 'inline-flex' : 'none';
+  }
+
+  function removeFile(id) {
+    uploadedFiles = uploadedFiles.filter(f => f.id !== id);
+    renderFileList();
+  }
+
+  function clearFiles() {
+    if (!confirm('画像を全部消してよいですか?')) return;
+    uploadedFiles = [];
+    renderFileList();
+  }
+
+  // === AI処理 ===
+  async function processAll() {
+    const apiKey = document.getElementById('apiKey').value.trim();
+    if (!apiKey) {
+      alert('まず設定パネルでAPIキーを入れてください。');
+      return;
+    }
+    if (uploadedFiles.length === 0) return;
+
+    const btn = document.getElementById('processBtn');
+    const label = document.getElementById('processBtnLabel');
+    const progress = document.getElementById('progress');
+    const bar = document.getElementById('progressBar');
+    const txt = document.getElementById('progressText');
+
+    btn.disabled = true;
+    label.innerHTML = '<span class="spinner"></span> 読み取り中...';
+    progress.classList.add('active');
+
+    extractedRecords = [];
+    const total = uploadedFiles.length;
+    let done = 0;
+
+    for (const f of uploadedFiles) {
+      txt.textContent = `${done + 1} / ${total} 枚目を読み取り中...`;
+      try {
+        const result = await callClaudeVision(apiKey, f);
+        extractedRecords.push(result);
+      } catch (e) {
+        console.error('Vision API error:', e);
+        extractedRecords.push({
+          id: 'r' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+          fileId: f.id,
+          customer: '',
+          date: '',
+          items: [],
+          total: 0,
+          confidence: 'low',
+          notes: '読み取り失敗: ' + e.message,
+          error: true
+        });
+      }
+      done++;
+      bar.style.width = (done / total * 100) + '%';
+      renderResults();
+    }
+
+    txt.textContent = `完了: ${done} 枚を読み取りました。`;
+    label.textContent = 'もう一度読み取る';
+    btn.disabled = false;
+    setTimeout(() => progress.classList.remove('active'), 2000);
+  }
+
+  async function callClaudeVision(apiKey, fileObj) {
+    const shopName = document.getElementById('shopName').value.trim() || 'らいすぴあ';
+    const productList = document.getElementById('productMaster').value.trim();
+
+    // 画像のbase64部分とMIMEタイプを取得
+    const [meta, base64] = fileObj.dataUrl.split(',');
+    const mimeMatch = meta.match(/data:(.+?);base64/);
+    const mediaType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+
+    const prompt = `あなたは米屋(${shopName})の納品書を読み取るアシスタントです。
+画像は手書きの複写式納品書の控えです。
+以下の情報を抽出して、JSONのみを返してください(前後に説明文を付けないこと)。
+
+商品マスタ(候補):
+${productList || '(商品マスタなし - 画像から商品名をそのまま読み取ってください)'}
+
+抽出ルール:
+- 商品名は、商品マスタにある名前に正規化してください。マスタにないものはそのまま。
+- 日付は YYYY-MM-DD 形式。年が書かれていなければ今年(${new Date().getFullYear()}年)と仮定。
+- 数量は数字のみ。単位は別フィールドに。
+- 金額は数字のみ(カンマや円記号なし)。
+- 取引先名(納品先)は屋号や会社名。${shopName}は売り手なので無視してください。
+- 手書きで読みづらい場合は confidence を "low" に。
+- 確実に読めた場合は "high"、迷う部分があれば "medium"。
+
+返すJSON形式:
+{
+  "customer": "取引先名",
+  "date": "YYYY-MM-DD",
+  "items": [
+    {
+      "product_name": "商品名",
+      "quantity": 数量(数字),
+      "unit": "袋/kg/俵 など",
+      "unit_price": 単価(数字またはnull),
+      "subtotal": 小計(数字またはnull)
+    }
+  ],
+  "total": 合計金額(数字),
+  "notes": "備考や読み取り上の注意",
+  "confidence": "high" | "medium" | "low"
+}`;
+
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-5',
+        max_tokens: 2000,
+        messages: [{
+          role: 'user',
+          content: [
+            {
+              type: 'image',
+              source: { type: 'base64', media_type: mediaType, data: base64 }
+            },
+            { type: 'text', text: prompt }
+          ]
+        }]
+      })
+    });
+
+    if (!response.ok) {
+      const err = await response.text();
+      throw new Error(`API ${response.status}: ${err.slice(0, 200)}`);
+    }
+
+    const data = await response.json();
+    const text = data.content[0].text.trim();
+
+    // JSONを抽出(```json で囲まれている可能性に対応)
+    let jsonText = text;
+    const jsonMatch = text.match(/\{[\s\S]*\}/);
+    if (jsonMatch) jsonText = jsonMatch[0];
+
+    const parsed = JSON.parse(jsonText);
+
+    return {
+      id: 'r' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+      fileId: fileObj.id,
+      customer: parsed.customer || '',
+      date: parsed.date || '',
+      items: parsed.items || [],
+      total: parsed.total || 0,
+      confidence: parsed.confidence || 'medium',
+      notes: parsed.notes || '',
+      rawResponse: text
+    };
+  }
+
+  // === 結果表示 ===
+  function renderResults() {
+    const container = document.getElementById('resultsContainer');
+    if (extractedRecords.length === 0) {
+      container.innerHTML = '<div class="results-empty">まだ読み取り結果はありません。</div>';
+      document.getElementById('summaryPanel').style.display = 'none';
+      return;
+    }
+
+    const lowCount = extractedRecords.filter(r => r.confidence === 'low').length;
+    const errCount = extractedRecords.filter(r => r.error).length;
+    const totalAmount = extractedRecords.reduce((s, r) => s + (Number(r.total) || 0), 0);
+
+    let html = `
+      <div class="summary-bar">
+        <div class="summary-stats">
+          <div><span class="stat-label">読み取り枚数:</span><span class="stat-value">${extractedRecords.length}</span></div>
+          <div><span class="stat-label">要確認:</span><span class="stat-value warn">${lowCount}</span></div>
+          ${errCount > 0 ? `<div><span class="stat-label">失敗:</span><span class="stat-value err">${errCount}</span></div>` : ''}
+          <div><span class="stat-label">合計:</span><span class="stat-value">¥${totalAmount.toLocaleString()}</span></div>
+        </div>
+        <div>
+          <button class="btn btn-secondary" onclick="renderSummary()" style="padding: 8px 16px; font-size: 13px;">取引先ごとに集計</button>
+        </div>
+      </div>
+      <div style="overflow-x: auto;">
+      <table>
+        <thead>
+          <tr>
+            <th class="thumb-cell">画像</th>
+            <th>取引先</th>
+            <th>日付</th>
+            <th>商品明細</th>
+            <th style="width:100px">合計</th>
+            <th style="width:70px">信頼度</th>
+            <th style="width:90px">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+    `;
+
+    extractedRecords.forEach((rec, idx) => {
+      const file = uploadedFiles.find(f => f.id === rec.fileId);
+      const itemsHtml = rec.items.length === 0
+        ? '<em style="color:var(--ink-faint)">明細なし</em>'
+        : rec.items.map((item, ii) => `
+            <div style="display: grid; grid-template-columns: 2fr 60px 60px 90px 90px; gap: 4px; align-items:center; margin-bottom: 4px;">
+              <input value="${escapeHtml(item.product_name || '')}" onchange="updateItem(${idx}, ${ii}, 'product_name', this.value)" placeholder="商品名">
+              <input class="num" value="${item.quantity ?? ''}" onchange="updateItem(${idx}, ${ii}, 'quantity', this.value)" placeholder="数量">
+              <input value="${escapeHtml(item.unit || '')}" onchange="updateItem(${idx}, ${ii}, 'unit', this.value)" placeholder="単位">
+              <input class="num" value="${item.unit_price ?? ''}" onchange="updateItem(${idx}, ${ii}, 'unit_price', this.value)" placeholder="単価">
+              <input class="num" value="${item.subtotal ?? ''}" onchange="updateItem(${idx}, ${ii}, 'subtotal', this.value)" placeholder="小計">
+            </div>
+          `).join('');
+
+      html += `
+        <tr class="${rec.confidence === 'low' ? 'low-confidence' : ''}">
+          <td class="thumb-cell">
+            ${file ? `<img src="${file.dataUrl}" onclick="openModal('${file.dataUrl}')" alt="">` : '-'}
+          </td>
+          <td><input value="${escapeHtml(rec.customer)}" onchange="updateRecord(${idx}, 'customer', this.value)" placeholder="取引先名"></td>
+          <td><input value="${escapeHtml(rec.date)}" onchange="updateRecord(${idx}, 'date', this.value)" placeholder="YYYY-MM-DD" style="width:115px"></td>
+          <td>${itemsHtml}<button class="icon-btn" onclick="addItem(${idx})" title="明細追加" style="margin-top:4px">+</button></td>
+          <td class="num"><input class="num" value="${rec.total ?? ''}" onchange="updateRecord(${idx}, 'total', this.value)"></td>
+          <td><span class="conf-badge conf-${rec.confidence}">${rec.confidence}</span></td>
+          <td>
+            <div class="row-actions">
+              <button class="icon-btn" onclick="recalcTotal(${idx})" title="小計から合計を再計算">∑</button>
+              <button class="icon-btn danger" onclick="deleteRecord(${idx})" title="この行を削除">×</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    });
+
+    html += '</tbody></table></div>';
+    container.innerHTML = html;
+  }
+
+  function updateRecord(idx, field, value) {
+    if (field === 'total') value = Number(value) || 0;
+    extractedRecords[idx][field] = value;
+    renderResults();
+  }
+
+  function updateItem(idx, itemIdx, field, value) {
+    if (['quantity', 'unit_price', 'subtotal'].includes(field)) {
+      value = value === '' ? null : Number(value);
+    }
+    extractedRecords[idx].items[itemIdx][field] = value;
+  }
+
+  function addItem(idx) {
+    extractedRecords[idx].items.push({
+      product_name: '', quantity: null, unit: '', unit_price: null, subtotal: null
+    });
+    renderResults();
+  }
+
+  function recalcTotal(idx) {
+    const sum = extractedRecords[idx].items.reduce((s, it) => s + (Number(it.subtotal) || 0), 0);
+    extractedRecords[idx].total = sum;
+    renderResults();
+  }
+
+  function deleteRecord(idx) {
+    if (!confirm('この行を削除しますか?')) return;
+    extractedRecords.splice(idx, 1);
+    renderResults();
+  }
+
+  // === 集計 ===
+  function renderSummary() {
+    const panel = document.getElementById('summaryPanel');
+    const content = document.getElementById('summaryContent');
+
+    // 取引先ごとにグルーピング
+    const groups = {};
+    extractedRecords.forEach(rec => {
+      const key = rec.customer || '(取引先未入力)';
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(rec);
+    });
+
+    let html = `
+      <table>
+        <thead>
+          <tr>
+            <th>取引先 / 日付</th>
+            <th>商品</th>
+            <th style="width:80px">数量</th>
+            <th style="width:80px">単位</th>
+            <th style="width:100px">単価</th>
+            <th style="width:120px">金額</th>
+          </tr>
+        </thead>
+        <tbody>
+    `;
+
+    let grandTotal = 0;
+    Object.keys(groups).sort().forEach(customer => {
+      const records = groups[customer];
+      const customerTotal = records.reduce((s, r) => s + (Number(r.total) || 0), 0);
+      grandTotal += customerTotal;
+
+      html += `<tr class="group-header"><td colspan="6">${escapeHtml(customer)} ・ ${records.length}件</td></tr>`;
+
+      records.forEach(rec => {
+        rec.items.forEach((item, i) => {
+          html += `
+            <tr>
+              <td>${i === 0 ? escapeHtml(rec.date || '-') : ''}</td>
+              <td>${escapeHtml(item.product_name || '')}</td>
+              <td class="num">${item.quantity ?? ''}</td>
+              <td>${escapeHtml(item.unit || '')}</td>
+              <td class="num">${item.unit_price != null ? '¥' + Number(item.unit_price).toLocaleString() : ''}</td>
+              <td class="num">${item.subtotal != null ? '¥' + Number(item.subtotal).toLocaleString() : ''}</td>
+            </tr>
+          `;
+        });
+      });
+
+      html += `
+        <tr class="group-total">
+          <td colspan="5" style="text-align:right">${escapeHtml(customer)} 合計</td>
+          <td class="num">¥${customerTotal.toLocaleString()}</td>
+        </tr>
+      `;
+    });
+
+    html += `
+        <tr style="background:var(--ink); color:white;">
+          <td colspan="5" style="text-align:right; padding: 14px 10px;">総合計</td>
+          <td class="num" style="padding: 14px 10px; font-size:15px;">¥${grandTotal.toLocaleString()}</td>
+        </tr>
+      </tbody>
+      </table>
+    `;
+
+    content.innerHTML = html;
+    panel.style.display = 'block';
+    panel.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // === エクスポート ===
+  function exportCSV() {
+    const rows = [['取引先', '日付', '商品名', '数量', '単位', '単価', '小計', '伝票合計', '信頼度', '備考']];
+    extractedRecords.forEach(rec => {
+      if (rec.items.length === 0) {
+        rows.push([rec.customer, rec.date, '', '', '', '', '', rec.total, rec.confidence, rec.notes]);
+      } else {
+        rec.items.forEach((item, i) => {
+          rows.push([
+            i === 0 ? rec.customer : '',
+            i === 0 ? rec.date : '',
+            item.product_name || '',
+            item.quantity ?? '',
+            item.unit || '',
+            item.unit_price ?? '',
+            item.subtotal ?? '',
+            i === 0 ? rec.total : '',
+            i === 0 ? rec.confidence : '',
+            i === 0 ? rec.notes : ''
+          ]);
+        });
+      }
+    });
+
+    const csv = '\uFEFF' + rows.map(r => r.map(cell => {
+      const s = String(cell ?? '');
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    }).join(',')).join('\n');
+
+    downloadFile(csv, `納品書_${todayStr()}.csv`, 'text/csv');
+  }
+
+  function exportJSON() {
+    const json = JSON.stringify(extractedRecords, null, 2);
+    downloadFile(json, `納品書バックアップ_${todayStr()}.json`, 'application/json');
+  }
+
+  function downloadFile(content, filename, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function todayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+  }
+
+  // === モーダル ===
+  function openModal(src) {
+    document.getElementById('modalImg').src = src;
+    document.getElementById('modal').classList.add('active');
+  }
+
+  function closeModal() {
+    document.getElementById('modal').classList.remove('active');
+  }
+
+  // === ユーティリティ ===
+  function escapeHtml(str) {
+    if (str == null) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+</script>
+
+</body>
+</html>

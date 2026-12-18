@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>タイムカード</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#f5f4f0;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;color:#1a1a1a;}
+.wrap{padding:1.5rem 1rem 3rem;max-width:560px;margin:0 auto;}
+.header{text-align:center;margin-bottom:1.5rem;}
+.header h1{font-size:28px;font-weight:600;color:#1a1a1a;}
+.header .date{font-size:17px;color:#555;margin-top:6px;}
+.card{background:#fff;border:1px solid rgba(0,0,0,0.1);border-radius:16px;padding:1.5rem;margin-bottom:1.2rem;}
+.lbl{font-size:16px;color:#666;margin-bottom:10px;font-weight:500;}
+.staff-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.staff-btn{background:#f5f4f0;border:2px solid rgba(0,0,0,0.1);border-radius:10px;padding:14px 4px;font-size:18px;color:#1a1a1a;cursor:pointer;text-align:center;transition:all 0.15s;font-family:inherit;font-weight:500;}
+.staff-btn:hover{border-color:rgba(0,0,0,0.25);}
+.staff-btn.active{background:#E6F1FB;border-color:#378ADD;color:#0C447C;font-weight:700;}
+.action-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:1.2rem;}
+.action-btn{border:2px solid rgba(0,0,0,0.15);border-radius:12px;padding:20px 8px;font-size:20px;font-weight:700;cursor:pointer;transition:all 0.15s;display:flex;flex-direction:column;align-items:center;gap:8px;font-family:inherit;}
+.action-btn:active{transform:scale(0.97);}
+.btn-in{background:#EAF3DE;border-color:#7ab648;color:#2d5a0e;}
+.btn-in:hover:not(:disabled){background:#C0DD97;}
+.btn-in:disabled{opacity:0.3;cursor:not-allowed;transform:none;}
+.btn-out{background:#FCEBEB;border-color:#e07070;color:#8b1a1a;}
+.btn-out:hover:not(:disabled){background:#F7C1C1;}
+.btn-out:disabled{opacity:0.3;cursor:not-allowed;transform:none;}
+.tab-row{display:flex;gap:6px;margin-bottom:1.2rem;}
+.tab{background:#f5f4f0;border:2px solid rgba(0,0,0,0.1);border-radius:10px;padding:10px 18px;font-size:16px;color:#666;cursor:pointer;transition:all 0.15s;font-family:inherit;font-weight:500;}
+.tab.active{background:#fff;border-color:rgba(0,0,0,0.3);color:#1a1a1a;font-weight:700;}
+.panel{display:none;}
+.panel.show{display:block;}
+.log-table{width:100%;border-collapse:collapse;font-size:15px;table-layout:fixed;}
+.log-table th{text-align:left;color:#888;font-weight:500;font-size:14px;padding:0 0 10px;border-bottom:2px solid rgba(0,0,0,0.08);}
+.log-table th:last-child,.log-table td:last-child{text-align:right;}
+.log-table td{padding:12px 0;border-bottom:1px solid rgba(0,0,0,0.06);color:#1a1a1a;vertical-align:middle;}
+.log-table tr:last-child td{border-bottom:none;}
+.badge-name{background:#E6F1FB;color:#185FA5;padding:4px 10px;border-radius:100px;font-size:15px;font-weight:600;}
+.badge-in{background:#EAF3DE;color:#2d5a0e;padding:4px 10px;border-radius:100px;font-size:14px;font-weight:600;}
+.badge-out{background:#FCEBEB;color:#8b1a1a;padding:4px 10px;border-radius:100px;font-size:14px;font-weight:600;}
+.empty-log{text-align:center;color:#aaa;font-size:16px;padding:2rem 0;}
+.sel-info{font-size:17px;color:#555;margin-top:12px;min-height:24px;}
+.sel-info span{color:#185FA5;font-weight:700;}
+.month-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem;}
+.month-nav button{background:#f5f4f0;border:2px solid rgba(0,0,0,0.1);border-radius:10px;padding:8px 20px;font-size:22px;color:#1a1a1a;cursor:pointer;font-family:inherit;line-height:1;}
+.month-nav button:hover{border-color:rgba(0,0,0,0.25);}
+.month-title{font-size:20px;font-weight:700;color:#1a1a1a;}
+.summary-table{width:100%;border-collapse:collapse;font-size:15px;table-layout:fixed;}
+.summary-table th{text-align:left;color:#888;font-weight:500;font-size:14px;padding:0 0 10px;border-bottom:2px solid rgba(0,0,0,0.08);}
+.summary-table th:not(:first-child){text-align:right;}
+.summary-table td{padding:12px 0;border-bottom:1px solid rgba(0,0,0,0.06);color:#1a1a1a;vertical-align:middle;}
+.summary-table td:not(:first-child){text-align:right;}
+.summary-table tr:last-child td{border-bottom:none;}
+.metric-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1.2rem;}
+.metric{background:#f5f4f0;border-radius:10px;padding:1.1rem;}
+.metric .m-lbl{font-size:14px;color:#888;margin-bottom:6px;font-weight:500;}
+.metric .m-val{font-size:26px;font-weight:700;color:#1a1a1a;}
+.metric .m-sub{font-size:13px;color:#aaa;margin-top:4px;}
+.top-badge{background:#E6F1FB;color:#0C447C;padding:3px 10px;border-radius:100px;font-size:13px;font-weight:600;}
+.reset-row{text-align:right;margin-top:0.75rem;}
+.reset-btn{background:none;border:none;font-size:14px;color:#aaa;cursor:pointer;text-decoration:underline;font-family:inherit;padding:6px;}
+.reset-btn:hover{color:#8b1a1a;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <h1>タイムカード</h1>
+    <div class="date" id="todayDisp"></div>
+  </div>
+  <div class="card">
+    <div class="lbl">スタッフ選択</div>
+    <div class="staff-grid" id="staffGrid"></div>
+    <div class="sel-info" id="selInfo">スタッフを選択してください</div>
+  </div>
+  <div class="action-row">
+    <button class="action-btn btn-in" id="btnIn" disabled onclick="punchIn()">
+      <span style="font-size:28px;">&#x25B6;</span>出勤
+    </button>
+    <button class="action-btn btn-out" id="btnOut" disabled onclick="punchOut()">
+      <span style="font-size:28px;">&#x25A0;</span>退勤
+    </button>
+  </div>
+  <div class="tab-row">
+    <div class="tab active" id="tabLog" onclick="showPanel('log')">打刻ログ</div>
+    <div class="tab" id="tabMonth" onclick="showPanel('month')">月次集計</div>
+  </div>
+  <div class="card">
+    <div class="panel show" id="panelLog">
+      <table class="log-table">
+        <thead><tr><th style="width:27%">スタッフ</th><th style="width:18%">打刻</th><th style="width:28%">時刻</th><th style="width:27%">勤務時間</th></tr></thead>
+        <tbody id="logBody"></tbody>
+      </table>
+      <div class="empty-log" id="emptyLog">打刻履歴がありません</div>
+    </div>
+    <div class="panel" id="panelMonth">
+      <div class="month-nav">
+        <button onclick="changeMonth(-1)">&#x2039;</button>
+        <span class="month-title" id="monthTitle"></span>
+        <button onclick="changeMonth(1)">&#x203A;</button>
+      </div>
+      <div class="metric-row" id="metricRow"></div>
+      <div class="lbl">スタッフ別明細</div>
+      <table class="summary-table">
+        <thead><tr><th style="width:30%">氏名</th><th style="width:22%">出勤日数</th><th style="width:48%">合計勤務時間</th></tr></thead>
+        <tbody id="monthBody"></tbody>
+      </table>
+      <div class="empty-log" id="emptyMonth">この月のデータがありません</div>
+    </div>
+  </div>
+  <div class="reset-row">
+    <button class="reset-btn" onclick="resetAll()">データをリセット</button>
+  </div>
+</div>
+
+<script>
+var STAFF = ['飯田','日高','甲斐','大橋','斎藤','杉田'];
+var STORAGE_KEY = 'timecard_records';
+var ACTIVE_KEY  = 'timecard_active';
+
+var selected = null;
+var records  = [];
+var activeIn = {};
+var viewYear  = new Date().getFullYear();
+var viewMonth = new Date().getMonth();
+
+function saveData() {
+  var serialized = records.map(function(r) {
+    return { name: r.name, type: r.type, time: r.time.getTime(), duration: r.duration };
+  });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(serialized));
+  var activeSerial = {};
+  Object.keys(activeIn).forEach(function(k) { activeSerial[k] = activeIn[k].getTime(); });
+  localStorage.setItem(ACTIVE_KEY, JSON.stringify(activeSerial));
+}
+
+function loadData() {
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      records = JSON.parse(raw).map(function(r) {
+        return { name: r.name, type: r.type, time: new Date(r.time), duration: r.duration };
+      });
+    }
+    var rawActive = localStorage.getItem(ACTIVE_KEY);
+    if (rawActive) {
+      var parsed = JSON.parse(rawActive);
+      Object.keys(parsed).forEach(function(k) { activeIn[k] = new Date(parsed[k]); });
+    }
+  } catch(e) { records = []; activeIn = {}; }
+}
+
+function resetAll() {
+  if (!confirm('打刻データをすべて削除しますか？')) return;
+  records = []; activeIn = {}; selected = null;
+  document.querySelectorAll('.staff-btn').forEach(function(b){ b.classList.remove('active'); });
+  document.getElementById('selInfo').textContent = 'スタッフを選択してください';
+  document.getElementById('btnIn').disabled = true;
+  document.getElementById('btnOut').disabled = true;
+  saveData(); renderLog(); renderMonth();
+}
+
+document.getElementById('todayDisp').textContent = new Date().toLocaleDateString('ja-JP', {
+  year:'numeric', month:'long', day:'numeric', weekday:'short'
+});
+
+var grid = document.getElementById('staffGrid');
+STAFF.forEach(function(name) {
+  var btn = document.createElement('button');
+  btn.className = 'staff-btn';
+  btn.textContent = name;
+  btn.onclick = function(){ selectStaff(name, btn); };
+  grid.appendChild(btn);
+});
+
+loadData();
+renderLog();
+renderMonth();
+
+function selectStaff(name, el) {
+  document.querySelectorAll('.staff-btn').forEach(function(b){ b.classList.remove('active'); });
+  el.classList.add('active');
+  selected = name;
+  var isIn = !!activeIn[name];
+  document.getElementById('selInfo').innerHTML = '選択中：<span>' + name + '</span>' + (isIn ? '&nbsp; ⏱ 出勤中' : '');
+  document.getElementById('btnIn').disabled  = isIn;
+  document.getElementById('btnOut').disabled = !isIn;
+}
+
+function punchIn() {
+  if (!selected) return;
+  var t = new Date();
+  activeIn[selected] = t;
+  records.push({ name: selected, type: 'in', time: t, duration: null });
+  saveData(); updateUI();
+}
+
+function punchOut() {
+  if (!selected || !activeIn[selected]) return;
+  var t = new Date();
+  var diff = t - activeIn[selected];
+  records.push({ name: selected, type: 'out', time: t, duration: diff });
+  delete activeIn[selected];
+  saveData(); updateUI();
+}
+
+function updateUI() {
+  var isIn = selected && !!activeIn[selected];
+  if (selected) {
+    document.getElementById('selInfo').innerHTML = '選択中：<span>' + selected + '</span>' + (isIn ? '&nbsp; ⏱ 出勤中' : '');
+  }
+  document.getElementById('btnIn').disabled  = !selected || isIn;
+  document.getElementById('btnOut').disabled = !selected || !isIn;
+  renderLog(); renderMonth();
+}
+
+function fmtTime(d) {
+  return d.toLocaleTimeString('ja-JP', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+}
+
+function fmtDurLog(ms) {
+  if (ms == null) return '';
+  var s = Math.floor(ms / 1000);
+  var h = Math.floor(s / 3600);
+  var m = Math.floor((s % 3600) / 60);
+  var sc = s % 60;
+  if (h > 0) return h + '時間' + m + '分';
+  if (m > 0) return m + '分' + sc + '秒';
+  return sc + '秒';
+}
+
+function fmtMinutes(ms) {
+  return Math.floor(ms / 60000) + '分';
+}
+
+function renderLog() {
+  var body  = document.getElementById('logBody');
+  var empty = document.getElementById('emptyLog');
+  if (!records.length) { body.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  var html = '';
+  for (var i = records.length - 1; i >= 0; i--) {
+    var r  = records[i];
+    var bc = r.type === 'in' ? 'badge-in' : 'badge-out';
+    var tl = r.type === 'in' ? '出勤' : '退勤';
+    var dur = r.type === 'out' && r.duration != null ? fmtDurLog(r.duration) : '&mdash;';
+    html += '<tr><td><span class="badge-name">' + r.name + '</span></td>'
+          + '<td><span class="' + bc + '">' + tl + '</span></td>'
+          + '<td style="color:#888;font-size:14px;">' + fmtTime(r.time) + '</td>'
+          + '<td style="font-weight:600;">' + dur + '</td></tr>';
+  }
+  body.innerHTML = html;
+}
+
+function changeMonth(d) {
+  viewMonth += d;
+  if (viewMonth < 0)  { viewMonth = 11; viewYear--; }
+  if (viewMonth > 11) { viewMonth = 0;  viewYear++; }
+  renderMonth();
+}
+
+function renderMonth() {
+  document.getElementById('monthTitle').textContent = viewYear + '年' + (viewMonth + 1) + '月';
+  var totals = {}, days = {};
+  STAFF.forEach(function(n){ totals[n] = 0; days[n] = new Set(); });
+  records.forEach(function(r) {
+    if (r.type === 'out' && r.duration != null) {
+      var d = r.time;
+      if (d.getFullYear() === viewYear && d.getMonth() === viewMonth) {
+        totals[r.name] = (totals[r.name] || 0) + r.duration;
+        days[r.name].add(d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate());
+      }
+    }
+  });
+  var allMs   = STAFF.reduce(function(a,n){ return a + totals[n]; }, 0);
+  var allDays = STAFF.reduce(function(a,n){ return a + days[n].size; }, 0);
+  var topStaff = null, topMs = 0;
+  STAFF.forEach(function(n){ if (totals[n] > topMs){ topMs = totals[n]; topStaff = n; } });
+
+  document.getElementById('metricRow').innerHTML =
+    '<div class="metric"><div class="m-lbl">全体合計時間</div><div class="m-val">' + (allMs > 0 ? fmtMinutes(allMs) : '&mdash;') + '</div></div>'
+    + '<div class="metric"><div class="m-lbl">全体合計日数</div><div class="m-val">' + (allDays > 0 ? allDays + '日' : '&mdash;') + '</div>'
+    + (topStaff && topMs > 0 ? '<div class="m-sub">最多勤務：' + topStaff + '</div>' : '') + '</div>';
+
+  var hasData = STAFF.some(function(n){ return totals[n] > 0; });
+  var body  = document.getElementById('monthBody');
+  var empty = document.getElementById('emptyMonth');
+  if (!hasData) { body.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+
+  var sorted = STAFF.slice().sort(function(a,b){ return totals[b] - totals[a]; });
+  var html = '';
+  sorted.forEach(function(n, i) {
+    var dc  = days[n].size;
+    var top = (i === 0 && totals[n] > 0) ? '&nbsp;<span class="top-badge">トップ</span>' : '';
+    html += '<tr><td><span class="badge-name">' + n + '</span>' + top + '</td>'
+          + '<td style="color:#888;">' + (dc > 0 ? dc + '日' : '&mdash;') + '</td>'
+          + '<td style="font-weight:600;">' + (totals[n] > 0 ? fmtMinutes(totals[n]) : '&mdash;') + '</td></tr>';
+  });
+  body.innerHTML = html;
+}
+
+function showPanel(id) {
+  document.getElementById('tabLog').classList.toggle('active', id === 'log');
+  document.getElementById('tabMonth').classList.toggle('active', id === 'month');
+  document.getElementById('panelLog').classList.toggle('show', id === 'log');
+  document.getElementById('panelMonth').classList.toggle('show', id === 'month');
+  if (id === 'month') renderMonth();
+}
+</script>
+</body>
+</html>

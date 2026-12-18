@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>つながる - ビデオ通話</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+  :root {
+    --washi: #f5efe3;
+    --washi-dark: #ebe3d2;
+    --sumi: #2a241c;
+    --sumi-soft: #4a4038;
+    --beni: #a84232;
+    --beni-soft: #c66856;
+    --matcha: #6b7a3a;
+    --kincha: #b8904a;
+    --line-soft: rgba(42, 36, 28, 0.15);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    background: var(--washi);
+    color: var(--sumi);
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    background-image:
+      radial-gradient(ellipse at 20% 10%, rgba(184, 144, 74, 0.08), transparent 50%),
+      radial-gradient(ellipse at 80% 90%, rgba(107, 122, 58, 0.06), transparent 50%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 0.16 0 0 0 0 0.14 0 0 0 0 0.11 0 0 0 0.04 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ---- ロビー画面 ---- */
+  #lobby {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    gap: 1.5rem;
+    z-index: 10;
+  }
+  .lobby-card {
+    width: 100%;
+    max-width: 520px;
+    background: rgba(255, 252, 244, 0.7);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--line-soft);
+    border-radius: 24px;
+    padding: 2.5rem 2rem;
+    box-shadow: 0 20px 60px -20px rgba(42, 36, 28, 0.2);
+  }
+  .brand {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  .brand-mark {
+    display: inline-block;
+    font-family: 'Shippori Mincho', serif;
+    font-size: 2.8rem;
+    font-weight: 700;
+    color: var(--sumi);
+    letter-spacing: 0.1em;
+    line-height: 1;
+    position: relative;
+    padding: 0 0.2em;
+  }
+  .brand-mark::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 2px;
+    background: var(--beni);
+  }
+  .brand-sub {
+    margin-top: 1.2rem;
+    font-size: 0.82rem;
+    color: var(--sumi-soft);
+    letter-spacing: 0.2em;
+  }
+  .field {
+    margin-bottom: 1.2rem;
+  }
+  .field label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--sumi-soft);
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.05em;
+  }
+  .field input {
+    width: 100%;
+    padding: 0.9rem 1.1rem;
+    font-size: 1.05rem;
+    font-family: inherit;
+    color: var(--sumi);
+    background: rgba(255, 255, 255, 0.6);
+    border: 1px solid var(--line-soft);
+    border-radius: 12px;
+    outline: none;
+    transition: all 0.2s;
+  }
+  .field input:focus {
+    border-color: var(--beni);
+    background: rgba(255, 255, 255, 0.9);
+  }
+  .btn-primary {
+    width: 100%;
+    padding: 1rem;
+    font-family: 'Shippori Mincho', serif;
+    font-size: 1.1rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    color: #fff;
+    background: var(--sumi);
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-primary:hover { background: var(--beni); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 1.5rem 0;
+    color: var(--sumi-soft);
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--line-soft);
+  }
+  .hint {
+    font-size: 0.78rem;
+    color: var(--sumi-soft);
+    line-height: 1.7;
+    text-align: center;
+    padding: 0.8rem 1rem;
+    background: rgba(184, 144, 74, 0.08);
+    border-radius: 10px;
+    margin-top: 1rem;
+  }
+
+  /* ---- 通話画面 ---- */
+  #room {
+    display: none;
+    position: fixed;
+    inset: 0;
+    flex-direction: column;
+  }
+  #room.active { display: flex; }
+
+  .room-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.8rem 1.2rem;
+    background: rgba(255, 252, 244, 0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--line-soft);
+    z-index: 5;
+  }
+  .room-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .room-label {
+    font-size: 0.7rem;
+    color: var(--sumi-soft);
+    letter-spacing: 0.2em;
+  }
+  .room-name {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--sumi);
+  }
+  .participants-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.9rem;
+    background: var(--washi-dark);
+    border-radius: 20px;
+    font-size: 0.85rem;
+    color: var(--sumi);
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    background: var(--matcha);
+    border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(0.85); }
+  }
+
+  .video-grid {
+    flex: 1;
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    overflow: hidden;
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr;
+  }
+  .video-grid.count-2 { grid-template-rows: 1fr 1fr; }
+  .video-grid.count-3 { grid-template-rows: 1fr 1fr 1fr; }
+  .video-grid.count-4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+
+  @media (orientation: landscape) {
+    .video-grid.count-2 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
+    .video-grid.count-3 { grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr; }
+  }
+
+  .video-tile {
+    position: relative;
+    background: var(--sumi);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px -5px rgba(0, 0, 0, 0.2);
+  }
+  .video-tile video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: #000;
+  }
+  .video-tile.self video { transform: scaleX(-1); }
+  .tile-name {
+    position: absolute;
+    bottom: 0.7rem;
+    left: 0.7rem;
+    padding: 0.3rem 0.75rem;
+    background: rgba(42, 36, 28, 0.75);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #fff;
+    font-size: 0.8rem;
+    border-radius: 8px;
+    letter-spacing: 0.05em;
+  }
+  .tile-waiting {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.9rem;
+    font-family: 'Shippori Mincho', serif;
+    letter-spacing: 0.2em;
+  }
+  .mute-indicator {
+    position: absolute;
+    top: 0.7rem;
+    right: 0.7rem;
+    width: 32px;
+    height: 32px;
+    background: var(--beni);
+    border-radius: 50%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 0.85rem;
+  }
+  .video-tile.muted .mute-indicator { display: flex; }
+
+  .controls {
+    display: flex;
+    justify-content: center;
+    gap: 0.9rem;
+    padding: 1rem 1.2rem calc(1rem + env(safe-area-inset-bottom));
+    background: rgba(255, 252, 244, 0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid var(--line-soft);
+  }
+  .ctrl {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    border: 1px solid var(--line-soft);
+    background: rgba(255, 255, 255, 0.7);
+    color: var(--sumi);
+    font-size: 1.3rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+  .ctrl:active { transform: scale(0.92); }
+  .ctrl.off { background: var(--beni); color: #fff; border-color: var(--beni); }
+  .ctrl.hangup { background: var(--beni); color: #fff; border-color: var(--beni); }
+  .ctrl svg { width: 22px; height: 22px; }
+
+  .toast {
+    position: fixed;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    background: var(--sumi);
+    color: #fff;
+    padding: 0.7rem 1.3rem;
+    border-radius: 24px;
+    font-size: 0.88rem;
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 20;
+    pointer-events: none;
+    max-width: 90%;
+    text-align: center;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .copy-btn {
+    background: none;
+    border: none;
+    color: var(--kincha);
+    font-size: 0.75rem;
+    cursor: pointer;
+    text-decoration: underline;
+    margin-left: 0.5rem;
+    font-family: inherit;
+  }
+</style>
+</head>
+<body>
+
+<!-- ロビー -->
+<div id="lobby">
+  <div class="lobby-card">
+    <div class="brand">
+      <div class="brand-mark">繋</div>
+      <div class="brand-sub">T S U N A G A R U</div>
+    </div>
+
+    <div class="field">
+      <label for="nameInput">お名前</label>
+      <input type="text" id="nameInput" placeholder="例:しょうた" maxlength="12">
+    </div>
+
+    <div class="field">
+      <label for="roomInput">部屋の合言葉</label>
+      <input type="text" id="roomInput" placeholder="例:kondo-home" maxlength="30">
+    </div>
+
+    <button class="btn-primary" id="joinBtn">部屋に入る</button>
+
+    <div class="hint">
+      3台とも 同じ「部屋の合言葉」を入れてください。<br>
+      最初に入った人がホストになります。
+    </div>
+  </div>
+</div>
+
+<!-- 通話画面 -->
+<div id="room">
+  <div class="room-header">
+    <div class="room-info">
+      <span class="room-label">ROOM</span>
+      <span class="room-name" id="roomNameDisplay">—</span>
+    </div>
+    <div class="participants-badge">
+      <span class="dot"></span>
+      <span id="countDisplay">1</span>人
+    </div>
+  </div>
+
+  <div class="video-grid" id="videoGrid"></div>
+
+  <div class="controls">
+    <button class="ctrl" id="micBtn" title="マイク">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+    </button>
+    <button class="ctrl" id="camBtn" title="カメラ">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+    </button>
+    <button class="ctrl" id="flipBtn" title="カメラ切替">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>
+    </button>
+    <button class="ctrl hangup" id="hangBtn" title="退室">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/><line x1="23" y1="1" x2="1" y2="23"/></svg>
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ---- 状態 ----
+  const state = {
+    peer: null,
+    localStream: null,
+    myName: '',
+    roomId: '',
+    myId: '',
+    connections: {},       // peerId -> DataConnection
+    calls: {},             // peerId -> MediaConnection
+    peerNames: {},         // peerId -> 名前
+    knownPeers: new Set(), // この部屋で把握しているpeerIdの一覧
+    facingMode: 'user',
+    micOn: true,
+    camOn: true,
+  };
+
+  // ---- ユーティリティ ----
+  const $ = id => document.getElementById(id);
+  const toast = (msg) => {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2500);
+  };
+
+  // 部屋IDから決定論的なpeer IDを作る
+  // 最初の1人は roomId + "-host"、それ以外は roomId + ランダム
+  const makePeerId = (roomId, suffix) => {
+    const safe = roomId.toLowerCase().replace(/[^a-z0-9]/g, '');
+    return `tsunagaru-${safe}-${suffix}`;
+  };
+
+  // ---- 参加処理 ----
+  $('joinBtn').addEventListener('click', async () => {
+    const name = $('nameInput').value.trim();
+    const room = $('roomInput').value.trim();
+    if (!name || !room) {
+      toast('お名前と合言葉を入れてください');
+      return;
+    }
+    $('joinBtn').disabled = true;
+    $('joinBtn').textContent = '接続中...';
+    state.myName = name;
+    state.roomId = room;
+
+    try {
+      await getLocalStream();
+      await connectPeer();
+    } catch (err) {
+      console.error(err);
+      toast('接続に失敗しました: ' + err.message);
+      $('joinBtn').disabled = false;
+      $('joinBtn').textContent = '部屋に入る';
+    }
+  });
+
+  async function getLocalStream() {
+    state.localStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: state.facingMode },
+      audio: { echoCancellation: true, noiseSuppression: true }
+    });
+  }
+
+  // ---- Peer接続 ----
+  // ホスト方式: roomId-host を最初に試す。既に使われていれば、ランダムIDで参加しホストにDC
+  async function connectPeer() {
+    const hostId = makePeerId(state.roomId, 'host');
+
+    // まずホストIDで試す
+    await tryOpenPeer(hostId, true).catch(async () => {
+      // ホスト取れず → ランダムIDで参加
+      const randomId = makePeerId(state.roomId, 'g' + Math.random().toString(36).slice(2, 8));
+      await tryOpenPeer(randomId, false);
+      // ホストに接続要求
+      connectToHost(hostId);
+    });
+  }
+
+  function tryOpenPeer(id, isHost) {
+    return new Promise((resolve, reject) => {
+      const peer = new Peer(id, { debug: 1 });
+      let settled = false;
+
+      peer.on('open', (openId) => {
+        if (settled) return;
+        settled = true;
+        state.peer = peer;
+        state.myId = openId;
+        state.knownPeers.add(openId);
+        state.peerNames[openId] = state.myName;
+        setupPeerHandlers(peer);
+        enterRoom();
+        if (isHost) toast('部屋を開きました');
+        else toast('部屋に参加しました');
+        resolve();
+      });
+
+      peer.on('error', (err) => {
+        if (settled) return;
+        // ID が既に使われているエラー → reject
+        if (err.type === 'unavailable-id') {
+          settled = true;
+          peer.destroy();
+          reject(err);
+        } else {
+          // その他のエラー
+          console.warn('Peer error:', err.type, err.message);
+          if (!state.peer) {
+            settled = true;
+            peer.destroy();
+            reject(err);
+          }
+        }
+      });
+    });
+  }
+
+  function setupPeerHandlers(peer) {
+    // 他の端末から接続要求が来たとき(DataConnection)
+    peer.on('connection', (conn) => {
+      handleDataConnection(conn);
+    });
+    // 他の端末からビデオ通話がかかってきたとき
+    peer.on('call', (call) => {
+      call.answer(state.localStream);
+      state.calls[call.peer] = call;
+      call.on('stream', (remoteStream) => {
+        addRemoteTile(call.peer, remoteStream);
+      });
+      call.on('close', () => removeTile(call.peer));
+      call.on('error', (e) => console.warn('Call error:', e));
+    });
+
+    peer.on('error', (err) => {
+      console.error('Peer runtime error:', err);
+      if (err.type === 'peer-unavailable') {
+        // 対象ピアが居ない → 無視してOK
+        return;
+      }
+      toast('通信エラー: ' + err.type);
+    });
+
+    peer.on('disconnected', () => {
+      toast('サーバから切断されました 再接続中...');
+      peer.reconnect();
+    });
+  }
+
+  // ホストへ接続 → ホストから参加者リストを貰う
+  function connectToHost(hostId) {
+    const conn = state.peer.connect(hostId, { metadata: { name: state.myName } });
+    handleDataConnection(conn);
+  }
+
+  function handleDataConnection(conn) {
+    state.connections[conn.peer] = conn;
+
+    conn.on('open', () => {
+      state.knownPeers.add(conn.peer);
+      // 自分の名前を送信
+      conn.send({ type: 'hello', name: state.myName, id: state.myId });
+
+      // 自分が把握している全員のリストを相手に送る(メッシュ構築)
+      conn.send({
+        type: 'peers',
+        list: Array.from(state.knownPeers).filter(id => id !== conn.peer)
+      });
+
+      // この相手とまだビデオ通話していなければ発信
+      if (!state.calls[conn.peer]) {
+        callPeer(conn.peer);
+      }
+    });
+
+    conn.on('data', (data) => {
+      if (data.type === 'hello') {
+        state.peerNames[data.id || conn.peer] = data.name;
+        updateTileName(data.id || conn.peer, data.name);
+      } else if (data.type === 'peers') {
+        // 未接続のピアに自分から接続しにいく
+        data.list.forEach(pid => {
+          if (pid !== state.myId && !state.connections[pid]) {
+            const newConn = state.peer.connect(pid, { metadata: { name: state.myName } });
+            handleDataConnection(newConn);
+          }
+        });
+      } else if (data.type === 'mute') {
+        const tile = document.getElementById('tile-' + conn.peer);
+        if (tile) tile.classList.toggle('muted', data.muted);
+      }
+    });
+
+    conn.on('close', () => {
+      delete state.connections[conn.peer];
+      state.knownPeers.delete(conn.peer);
+      removeTile(conn.peer);
+    });
+
+    conn.on('error', (e) => console.warn('DC error:', e));
+  }
+
+  function callPeer(peerId) {
+    const call = state.peer.call(peerId, state.localStream, {
+      metadata: { name: state.myName }
+    });
+    if (!call) return;
+    state.calls[peerId] = call;
+    call.on('stream', (remoteStream) => {
+      addRemoteTile(peerId, remoteStream);
+    });
+    call.on('close', () => removeTile(peerId));
+    call.on('error', (e) => console.warn('Call error:', e));
+  }
+
+  // ---- UI: 部屋入室 ----
+  function enterRoom() {
+    $('lobby').style.display = 'none';
+    $('room').classList.add('active');
+    $('roomNameDisplay').textContent = state.roomId;
+    addSelfTile();
+    updateCount();
+  }
+
+  function addSelfTile() {
+    const tile = document.createElement('div');
+    tile.className = 'video-tile self';
+    tile.id = 'tile-' + state.myId;
+    tile.innerHTML = `
+      <video autoplay muted playsinline></video>
+      <div class="tile-name">${escapeHtml(state.myName)}(自分)</div>
+      <div class="mute-indicator">🔇</div>
+    `;
+    $('videoGrid').appendChild(tile);
+    tile.querySelector('video').srcObject = state.localStream;
+    updateGridLayout();
+  }
+
+  function addRemoteTile(peerId, stream) {
+    let tile = document.getElementById('tile-' + peerId);
+    if (tile) {
+      tile.querySelector('video').srcObject = stream;
+      return;
+    }
+    const name = state.peerNames[peerId] || '相手';
+    tile = document.createElement('div');
+    tile.className = 'video-tile remote';
+    tile.id = 'tile-' + peerId;
+    tile.innerHTML = `
+      <video autoplay playsinline></video>
+      <div class="tile-name">${escapeHtml(name)}</div>
+      <div class="mute-indicator">🔇</div>
+    `;
+    $('videoGrid').appendChild(tile);
+    tile.querySelector('video').srcObject = stream;
+    updateGridLayout();
+    updateCount();
+  }
+
+  function updateTileName(peerId, name) {
+    const tile = document.getElementById('tile-' + peerId);
+    if (tile) {
+      const nameEl = tile.querySelector('.tile-name');
+      nameEl.textContent = peerId === state.myId ? `${name}(自分)` : name;
+    }
+  }
+
+  function removeTile(peerId) {
+    const tile = document.getElementById('tile-' + peerId);
+    if (tile) tile.remove();
+    delete state.calls[peerId];
+    updateGridLayout();
+    updateCount();
+  }
+
+  function updateGridLayout() {
+    const grid = $('videoGrid');
+    const count = grid.children.length;
+    grid.className = 'video-grid count-' + Math.min(count, 4);
+  }
+
+  function updateCount() {
+    $('countDisplay').textContent = $('videoGrid').children.length;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[<>&"']/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  // ---- コントロール ----
+  $('micBtn').addEventListener('click', () => {
+    state.micOn = !state.micOn;
+    state.localStream.getAudioTracks().forEach(t => t.enabled = state.micOn);
+    $('micBtn').classList.toggle('off', !state.micOn);
+    const selfTile = document.getElementById('tile-' + state.myId);
+    if (selfTile) selfTile.classList.toggle('muted', !state.micOn);
+    // 相手にミュート状態を通知
+    Object.values(state.connections).forEach(conn => {
+      if (conn.open) conn.send({ type: 'mute', muted: !state.micOn });
+    });
+  });
+
+  $('camBtn').addEventListener('click', () => {
+    state.camOn = !state.camOn;
+    state.localStream.getVideoTracks().forEach(t => t.enabled = state.camOn);
+    $('camBtn').classList.toggle('off', !state.camOn);
+  });
+
+  $('flipBtn').addEventListener('click', async () => {
+    state.facingMode = state.facingMode === 'user' ? 'environment' : 'user';
+    try {
+      const newStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: state.facingMode },
+        audio: true
+      });
+      const oldVideoTrack = state.localStream.getVideoTracks()[0];
+      const newVideoTrack = newStream.getVideoTracks()[0];
+
+      // 全通話に新しいトラックを差し替え
+      Object.values(state.calls).forEach(call => {
+        const sender = call.peerConnection.getSenders().find(s => s.track && s.track.kind === 'video');
+        if (sender) sender.replaceTrack(newVideoTrack);
+      });
+
+      // 自分の表示も切り替え
+      oldVideoTrack.stop();
+      state.localStream.removeTrack(oldVideoTrack);
+      state.localStream.addTrack(newVideoTrack);
+      const selfVideo = document.querySelector('#tile-' + state.myId + ' video');
+      if (selfVideo) selfVideo.srcObject = state.localStream;
+      // 外向きカメラのときは鏡像解除
+      const selfTile = document.getElementById('tile-' + state.myId);
+      if (selfTile) selfTile.style.setProperty('--flip', state.facingMode === 'user' ? '-1' : '1');
+      selfVideo.style.transform = state.facingMode === 'user' ? 'scaleX(-1)' : 'scaleX(1)';
+    } catch (e) {
+      toast('カメラ切替に失敗しました');
+      state.facingMode = state.facingMode === 'user' ? 'environment' : 'user';
+    }
+  });
+
+  $('hangBtn').addEventListener('click', () => {
+    if (!confirm('退室しますか?')) return;
+    Object.values(state.calls).forEach(c => c.close());
+    Object.values(state.connections).forEach(c => c.close());
+    if (state.localStream) state.localStream.getTracks().forEach(t => t.stop());
+    if (state.peer) state.peer.destroy();
+    location.reload();
+  });
+
+  // iOS: 画面スリープ防止の軽いヒント(WakeLock API)
+  if ('wakeLock' in navigator) {
+    document.addEventListener('visibilitychange', async () => {
+      if (document.visibilityState === 'visible' && state.peer) {
+        try { await navigator.wakeLock.request('screen'); } catch(e) {}
+      }
+    });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>未来のお米づくり協議会｜現場と未来をつなぐ活動記録</title>
+  <meta name="description" content="愛知・岐阜の農家・研究者・行政が連携し、持続可能な米づくりを推進する『未来のお米づくり協議会』。">
+  <meta name="keywords" content="お米, 稲作, 持続可能, 農業, GFP, 愛知, 岐阜, 農家, テクノロジー, 輸出, 協議会">
+  <style>
+    body { font-family: 'Noto Sans JP', sans-serif; background: #f8fbe6; color: #4b6022; margin: 0; }
+    header {
+      position: relative;
+      min-height: 270px;
+      overflow: hidden;
+      padding: 0;
+      color: #3d4e15;
+      background: #e4d944;
+    }
+    .header-bg {
+      position: absolute;
+      inset: 0;
+      /* 2つの画像をカンマで重ねる（ineho.pngが最前面、左下） */
+      background:
+        url('ineho.png') left bottom/220px auto no-repeat,
+        url('/mnt/data/mirai0.webp') center center/cover no-repeat;
+      z-index: 1;
+    }
+    .header-bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      /* 黄金色から黄緑への半透明グラデ */
+      background: linear-gradient(135deg, rgba(226, 218, 88, 0.63) 50%, rgba(178, 215, 64, 0.53) 100%);
+      z-index: 2;
+    }
+    .header-inner {
+      position: relative;
+      z-index: 3;
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 2.4rem 1rem 1.4rem 1rem;
+      text-align: center;
+    }
+    header h1 {
+      margin: 0 0 1.1rem 0;
+      font-size: 2.1rem;
+      letter-spacing: 0.08em;
+      text-align: center;
+      white-space: normal;
+      text-shadow: 0 2px 9px rgba(240,240,170,0.23), 0 0 4px #fff7;
+      color: #4b6022;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.6em;
+    }
+    nav a {
+      color: #4b6022;
+      background: rgba(226, 218, 88, 0.89);
+      text-decoration: none;
+      padding: 0.38em 1em;
+      border-radius: 1.5em;
+      font-size: 1rem;
+      font-weight: bold;
+      transition: background 0.2s, color 0.2s;
+      margin: 0;
+      white-space: nowrap;
+      display: inline-block;
+      box-shadow: 0 1px 6px #d9d58342;
+    }
+    nav a:hover { 
+      background: #b2d740; 
+      color: #233800;
+    }
+    main { max-width: 900px; margin: 2rem auto; background: #fff; border-radius: 16px; box-shadow: 0 2px 18px rgba(0,0,0,0.07); padding: 2rem; }
+    section { margin-bottom: 2.7rem; }
+    h2 { color: #b2d740; border-left: 5px solid #e2da58; padding-left: 0.7em; font-size: 1.4rem;}
+    .content-img { width: 92%; max-width: 600px; border-radius: 10px; box-shadow: 0 2px 12px rgba(178,215,64,0.13); display: block; margin: 1.1em auto 1.5em auto;}
+    .news-list, .farmer-list { list-style: none; padding: 0; margin: 0;}
+    .news-list li, .farmer-list li { margin: 1.1em 0; background: #f6fad9; border-radius: 9px; padding: 1em;}
+    .farmer-list a { color: #8eb907; text-decoration: underline; }
+    form label { display: block; margin-top: 1.1em;}
+    form input, form textarea { width: 100%; padding: 0.7em; border: 1px solid #c7e97e; border-radius: 5px; margin-top: 0.3em; font-size: 1rem;}
+    form button { margin-top: 1em; background: #b2d740; color: #fff; border: none; padding: 0.7em 2em; border-radius: 5px; font-size: 1.1rem;}
+    form button:hover { background: #e2da58; color: #233800;}
+    footer { text-align: center; font-size: 0.95em; padding: 1.2rem 0; color: #aab664;}
+    @media (max-width: 700px) {
+      .header-bg {
+        background:
+          url('ineho.png') left bottom/100px auto no-repeat,
+          url('/mnt/data/mirai0.webp') center center/cover no-repeat;
+      }
+    }
+    @media (max-width: 600px) {
+      .header-inner { padding: 1.2rem 0.2rem 1.2rem 0.2rem; }
+      header h1 { font-size: 1.08rem;}
+      nav a { font-size: 0.91rem; padding: 0.26em 0.6em; }
+      nav { gap: 0.23em; }
+      header { min-height: 130px; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="header-bg"></div>
+  <div class="header-inner">
+    <h1>未来のお米づくり協議会</h1>
+    <nav>
+      <a href="#about">協議会とは</a>
+      <a href="#overview">取組概要</a>
+      <a href="#farmers">参加農家</a>
+      <a href="#gfp">GFP登録情報</a>
+      <a href="#meeting">会議・プロジェクト</a>
+      <a href="#policy">政策提言</a>
+      <a href="#machine">スマート農業</a>
+      <a href="#tractor">現場力</a>
+      <a href="#seedling">苗づくり</a>
+      <a href="#news">ニュース</a>
+      <a href="#contact">お問い合わせ</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <section id="about">
+    <h2>未来のお米づくり協議会とは？</h2>
+    <p>
+      愛知県西尾市・知多市、岐阜県関市の農業者が集まり、新しい技術の活用や環境負荷の軽減に取り組むとともに、<br>
+      情報・技術のシェアリングを通じてコストを抑え、環境負荷の少ない農業の仕組みづくりを進めています。
+    </p>
+  </section>
+
+  <section id="overview">
+    <h2>取組概要</h2>
+    <p>
+      愛知県と岐阜県にて、水稲（213ha）・麦（80ha）・大豆（16ha）を生産。<br>
+      最新技術の導入や情報共有により、コスト低減と環境配慮を両立した農業経営を実現。<br>
+      <strong>生産・目標・実証プロジェクトにかける想い</strong>を胸に、持続可能な農業を具現化しています。
+    </p>
+    <ul>
+      <li>水稲：213ha</li>
+      <li>麦：80ha</li>
+      <li>大豆：16ha</li>
+    </ul>
+  </section>
+
+  <section id="farmers">
+    <h2>参加農家</h2>
+    <ul class="farmer-list">
+      <li>
+        <strong>藤田トラクター</strong>（愛知県西尾市）<br>
+        <a href="https://www.agri-navi.com/jobdetail/41891" target="_blank" rel="noopener">求人・詳細はこちら</a>
+      </li>
+    </ul>
+  </section>
+
+  <section id="gfp">
+    <h2>GFP（農林水産物・食品輸出プロジェクト）登録情報</h2>
+    <p>
+      <strong>事業者名：</strong>未来のお米づくり協議会<br>
+      <strong>担当者：</strong>事務局／石井孝諭<br>
+      <strong>業種：</strong>生産者（専業）<br>
+      <strong>取扱商品：</strong>コメ・コメ加工品<br>
+      <strong>所在地：</strong>〒445‑0879 愛知県西尾市住崎3‑28‑1<br>
+      <strong>公式HP：</strong><a href="https://www.rice-farming.jp/" target="_blank" rel="noopener">rice-farming.jp</a>
+    </p>
+    <p>
+      GFP登録により、輸出も視野に入れた活動体制を整備。国内外への発信基盤を確保しています。
+    </p>
+  </section>
+
+  <section id="meeting">
+    <h2>定期会議・プロジェクト打合せ</h2>
+    <img src="mirai1.webp" alt="協議会の会議風景" class="content-img">
+    <p>
+      農家・研究者・行政が一堂に会し、活発な議論を通じて方向性を決定。<br>
+      スマート農業やブランド化など多方面の内容を協働で検討しています。
+    </p>
+  </section>
+
+  <section id="policy">
+    <h2>政策提言・全国への発信</h2>
+    <img src="mirai2.webp" alt="国会議事堂前集合写真" class="content-img">
+    <p>
+      国会前での活動を通じて、持続可能な稲作の声を政府に届けています。<br>
+      現場の実態を反映した提案で、農業政策にも働きかけています。
+    </p>
+  </section>
+
+  <section id="machine">
+    <h2>スマート農業機械の導入</h2>
+    <img src="mirai3.webp" alt="最新農業機械の搬入" class="content-img">
+    <p>
+      ドローンや自動運転田植え機を試験導入し、現場での効果を検証。<br>
+      労力軽減と生産効率アップを目指す技術を実地で実証しています。
+    </p>
+  </section>
+
+  <section id="tractor">
+    <h2>地域農家による現場力</h2>
+    <img src="mirai4.webp" alt="トラクター作業" class="content-img">
+    <p>
+      農機操作に熟練する農家の姿は、品質へのこだわりの証。<br>
+      多世代が現場で連携し、持続可能性を保つ基盤となっています。
+    </p>
+  </section>
+
+  <section id="seedling">
+    <h2>苗づくりへのこだわり</h2>
+    <img src="mirai5.webp" alt="育苗ハウス" class="content-img">
+    <p>
+      育苗ハウスで環境を整え、丈夫な苗を育成。<br>
+      安定した品質の実現は、ここから始まります。
+    </p>
+  </section>
+
+  <section id="news">
+    <h2>最新ニュース</h2>
+    <ul class="news-list">
+      <li><strong>2025/06/10</strong>　田植えイベント開催報告を掲載しました。</li>
+      <li><strong>2025/05/25</strong>　「未来米」新商品発表会を行いました。</li>
+      <li><strong>2025/04/08</strong>　協議会公式サイトを公開しました。</li>
+    </ul>
+  </section>
+
+  <section id="contact">
+    <h2>お問い合わせ</h2>
+    <form>
+      <label>お名前
+        <input type="text" name="name" required>
+      </label>
+      <label>メールアドレス
+        <input type="email" name="email" required>
+      </label>
+      <label>お問い合わせ内容
+        <textarea name="message" rows="4" required></textarea>
+      </label>
+      <button type="submit" disabled>送信（デモ用・無効）</button>
+      <p style="color:#888; font-size:0.95em;">※実際の送信はできません。ご連絡は info@futurerice.jp まで。</p>
+    </form>
+  </section>
+</main>
+<footer>
+  &copy; 2025 未来のお米づくり協議会｜All Rights Reserved.<br>
+  運営：未来のお米づくり協議会（愛知・岐阜）｜info@futurerice.jp
+</footer>
+</body>
+</html>

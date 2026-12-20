@@ -600,6 +600,12 @@
      前は いちばん 後ろで、開いて 4〜5秒 たたないと カードの 部品が 来なかった。照合に 使う photodots と いっしょに 先頭へ。上の 並びは そのまま */
   var first = ["photodots", "gotouchi-cards"];
   files = first.concat(files.filter(function (n) { return first.indexOf(n) < 0; }));
+  /* かるい ことばは 既存の ならびの うしろ（はじめの 表示は 変えない。読めなくても 次へ 進む） */
+  var aiTail = ["nishio-go/ai-kotoba.js"];
+  for (var ti = 0; ti < aiTail.length; ti++) {
+    var aiName = aiTail[ti].replace(/^nishio-go\//, "").replace(/\.js$/, "");
+    if (files.indexOf(aiName) < 0) files.push(aiName);
+  }
   /* カードの 表（JSON）は 部品と ならべて 取りはじめる（部品が 読めた ときには もう 手元に ある）。失敗しても 部品が 自分で 取り直す */
   function warm() {
     if (window.__nsgWarm || typeof fetch !== 'function') return;

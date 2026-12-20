@@ -80,8 +80,11 @@ console.log(JSON.stringify(paths));
         result = subprocess.run(["node", "-e", run], input=loader, text=True, capture_output=True,
                                 check=True, timeout=5)
         first = ["photodots", "gotouchi-cards"]
+        # 既存の ならびは そのまま。ai-kotoba だけ その うしろ（かるい ことば。はじめの 読みこみは 変えない）
         order = first + [s for s in LAZY_MOVED + LAZY_OLD if s not in first]
-        self.assertEqual(json.loads(result.stdout), [f"nishio-go/{s}.js" for s in order])
+        paths = json.loads(result.stdout)
+        self.assertEqual(paths[:-1], [f"nishio-go/{s}.js" for s in order])
+        self.assertEqual(paths[-1], "nishio-go/ai-kotoba.js")
 
     def test_loader_behaviour_kept(self):
         for s in ["el.async = false;", "el.onload = next;", "el.onerror = function ()", "window.__nsgLazyDone = true;",

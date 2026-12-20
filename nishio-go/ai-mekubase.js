@@ -410,6 +410,7 @@
   }
 
   function tickBody(now) {
+    try { if (root.__nsgAiRest && root.__nsgAiRest.on()) { hide(); return; } } catch (eR) { /* 休みが 読めなくても つづける */ }
     var roll = readRoll();
     var me = herePos();
     var blocked = isBlocked();
@@ -452,6 +453,7 @@
     if (root.__nsgAiMekubaseBoot) return;
     root.__nsgAiMekubaseBoot = 1;
     try { if (root.__nsgAiSay) root.__nsgAiSay.onLose('mekubase', hide); } catch (e) { /* 席が 無くても 出す */ }
+    try { if (root.__nsgAiRest) root.__nsgAiRest.listen(function (on) { if (on) hide(); }); } catch (eR) { /* 休みが 無くても 出す */ }
     ensureDom();
     ['pointerdown', 'touchstart', 'wheel'].forEach(function (t) {
       root.document.addEventListener(t, onInput, { capture: true, passive: true });

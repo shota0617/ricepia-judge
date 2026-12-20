@@ -414,6 +414,7 @@
     hideCard();
   }
   function tick(now) {
+    if (root.__nsgAiRest && root.__nsgAiRest.on()) { hideCard(); return; }
     var d0 = doc();
     if (d0 && d0.hidden) return;
     now = +now || Date.now();

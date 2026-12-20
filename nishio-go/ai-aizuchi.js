@@ -298,6 +298,7 @@
       return m;
     }
     function show(mark) {
+      if(win.__nsgAiRest&&win.__nsgAiRest.on()){hide();return;}
       if (!allowed(mark)) return false;
       if (win.__nsgAiSay && !win.__nsgAiSay.claim('aizuchi', 10)) return false;
       var pt = ricePoint(win, doc);
@@ -329,7 +330,7 @@
     }
     function tick() {
       try {
-        if (doc.hidden) return;
+        if (doc.hidden || (win.__nsgAiRest && win.__nsgAiRest.on())) { hide(); return; }
         var now = (win.Date && typeof win.Date.now === 'function') ? win.Date.now() : Date.now();
         var mot = readMotion(win, prevMe, prevT, now);
         if (mot.me) prevMe = mot.me;

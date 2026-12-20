@@ -333,21 +333,31 @@
     card.appendChild(play);
     panel.appendChild(card);
     function stop(e) { e.preventDefault(); e.stopPropagation(); }
+    var backEl = null;
     function hidePlay() {
       try { if (root.__nsgAiStack) root.__nsgAiStack.shut('narabe'); } catch (e0) { /* 束が 無くても しまえる */ }
       play.hidden = true;
       openBtn.hidden = false;
+      try { if (backEl && backEl.focus) backEl.focus(); } catch (eF) { /* 戻れなくても しまえる */ }
+      backEl = null;
     }
     openBtn.addEventListener('click', function (e) {
       stop(e);
+      try { backEl = document.activeElement || openBtn; } catch (eB) { backEl = openBtn; }
       ensureToday();
       play.hidden = false;
       openBtn.hidden = true;
       paint();
       try { if (root.__nsgAiStack) root.__nsgAiStack.open('narabe', hidePlay, 800); } catch (e1) { /* 束が 無くても 開く */ }
+      try { if (closeBtn.focus) closeBtn.focus(); } catch (eC) { /* フォーカスが 無くても さわれる */ }
     });
     closeBtn.addEventListener('click', function (e) {
       stop(e);
+      hidePlay();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (play.hidden || !e || (e.key !== 'Escape' && e.key !== 'Esc')) return;
+      if (e.preventDefault) e.preventDefault();
       hidePlay();
     });
     tiles.addEventListener('click', function (e) {

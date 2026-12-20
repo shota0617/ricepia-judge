@@ -197,6 +197,7 @@
 
   function shouldShow(opts) {
     opts = opts || {};
+    try { if (g.__nsgAiRest && g.__nsgAiRest.on()) return false; } catch (eR) { /* 休みが 読めなくても 出す */ }
     if (!opts.logOpen || opts.covered) return false;
     if (opts.sessionDay && opts.sessionDay === opts.today) return false;
     if (closedToday(opts.closed, opts.today)) return false;
@@ -457,6 +458,16 @@
       if (boot) mo.observe(boot, { attributes: true, attributeFilter: ['class'] });
     }
     if (typeof doc.addEventListener === 'function') doc.addEventListener('visibilitychange', function () { refresh(); watch(); });
+    try { if (g.__nsgAiRest) g.__nsgAiRest.listen(function () { refresh(); }); } catch (eR) { /* 休みが 無くても 出す */ }
+    if (typeof doc.addEventListener === 'function') doc.addEventListener('keydown', function (ev) {
+      if (!ev || (ev.key !== 'Escape' && ev.key !== 'Esc') || !card || card.hidden) return;
+      var a = null;
+      try { a = doc.activeElement; } catch (eA) { a = null; }
+      if (!a || !card.contains(a)) return;
+      closeCard();
+      var back = doc.getElementById('aiRestBtn') || doc.getElementById('logTab');
+      try { if (back && back.focus) back.focus(); } catch (eF) { /* 戻れなくても しまえる */ }
+    });
     refresh();
     watch();
   }

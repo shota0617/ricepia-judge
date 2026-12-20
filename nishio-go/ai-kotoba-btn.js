@@ -81,6 +81,7 @@
     try {
       var box = root.document.getElementById('nsgAiKotoba');
       if (!box) return;
+      try { if (root.__nsgAiRest && root.__nsgAiRest.on()) { closeMenu(); setHidden(box, true); return; } } catch (eR) { /* 休みが 読めなくても つづける */ }
       if (covered()) {
         closeMenu();
         setHidden(box, true);
@@ -96,10 +97,14 @@
     try { if (root.__nsgAiStack) root.__nsgAiStack.shut('kotoba'); } catch (e0) { /* 束が 無くても しまえる */ }
     var box = root.document.getElementById('nsgAiKotoba');
     if (!box) return;
-    setHidden(box.querySelector('.kb-list'), true);
+    var listEl = box.querySelector('.kb-list');
+    var inside = false;
+    try { inside = listEl && !listEl.hidden && box.contains(root.document.activeElement); } catch (eI) { inside = false; }
+    setHidden(listEl, true);
     setHidden(box.querySelector('.kb-quick'), true);
     var fab = box.querySelector('.kb-fab');
     if (fab && fab.getAttribute('aria-expanded') !== 'false') fab.setAttribute('aria-expanded', 'false');
+    if (inside && fab && fab.focus) { try { fab.focus(); } catch (eF) { /* 戻れなくても しまえる */ } }
   }
 
   function openMenu() {
@@ -210,7 +215,7 @@
     root.document.body.appendChild(box);
 
     root.document.addEventListener('keydown', function (ev) {
-      if (!ev || ev.key !== 'Escape') return;
+      if (!ev || (ev.key !== 'Escape' && ev.key !== 'Esc')) return;
       closeMenu();
     });
     root.document.addEventListener('click', function (ev) {
@@ -228,6 +233,7 @@
     root.document.addEventListener('DOMContentLoaded', refresh);
     root.addEventListener('load', refresh);
     root.setInterval(refresh, 1200);
+    try { if (root.__nsgAiRest) root.__nsgAiRest.listen(function () { refresh(); }); } catch (eR) { /* 休みが 無くても 出す */ }
     refresh();
   }
 

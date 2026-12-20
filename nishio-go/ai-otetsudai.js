@@ -300,6 +300,16 @@
       if (clickWait) return;
       clickWait = setTimeout(function () { clickWait = 0; sync(); }, 32);
     }, true);
+    document.addEventListener('keydown', function (ev) {
+      if (!ev || (ev.key !== 'Escape' && ev.key !== 'Esc')) return;
+      var card = document.getElementById('aiOtetsudai');
+      if (!card) return;
+      var note = card.querySelector('.ai-note');
+      if (!note || note.hidden) return;
+      var pressed = card.querySelector('button.ai-role[aria-pressed="true"]');
+      clearRole(card);
+      try { if (pressed && pressed.focus) pressed.focus(); } catch (eF) { /* 戻れなくても しまう */ }
+    });
     document.addEventListener('visibilitychange', sync);
     window.addEventListener('pagehide', sync);
     window.addEventListener('pageshow', sync);

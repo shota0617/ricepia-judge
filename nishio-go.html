@@ -669,6 +669,34 @@
     };
   }
   /* ai-stack:end */
+  /* ai-rest:start */
+  if (!window.__nsgAiRest) {
+    var restKey = 'nsg_ai_rest', restFns = [];
+    function restOn() {
+      try { return localStorage.getItem(restKey) === '1'; } catch (e) { return false; }
+    }
+    window.__nsgAiRest = {
+      key: restKey,
+      on: restOn,
+      set: function (v) {
+        try { localStorage.setItem(restKey, v ? '1' : '0'); } catch (e) { /* 保存が 無くても いまは 休む */ }
+        for (var i = 0; i < restFns.length; i++) { try { restFns[i](!!v); } catch (e2) { /* 1つ 失敗しても つづける */ } }
+      },
+      listen: function (fn) { if (typeof fn === 'function') restFns.push(fn); },
+      clearAi: function () {
+        var keys = [], i, k;
+        try {
+          for (i = 0; i < localStorage.length; i++) {
+            k = localStorage.key(i);
+            if (k && k.indexOf('nsg_ai_') === 0) keys.push(k);
+          }
+          for (i = 0; i < keys.length; i++) localStorage.removeItem(keys[i]);
+        } catch (e2) { /* 消せなくても セーブは 残る */ }
+        return keys;
+      }
+    };
+  }
+  /* ai-rest:end */
   /* カードの 表（JSON）は 部品と ならべて 取りはじめる（部品が 読めた ときには もう 手元に ある）。失敗しても 部品が 自分で 取り直す */
   function warm() {
     if (window.__nsgWarm || typeof fetch !== 'function') return;

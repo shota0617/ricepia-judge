@@ -189,7 +189,12 @@
     S._week = true;
   }
 
-  var CSS = '#aiShioriOpen,#aiShioriHelp,#aiShioriClose,#aiShioriWeek{box-sizing:border-box;min-height:44px;min-width:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
+  var CSS = '#aiShioriOpen,#aiShioriHelp,#aiShioriClose,#aiShioriWeek,#aiRestBtn,#aiResetAsk,#aiResetYes,#aiResetNo{box-sizing:border-box;min-height:44px;min-width:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
+    '#aiRestBtn,#aiResetAsk{display:block;width:100%;margin:8px 0;padding:8px 12px;border-radius:12px;border:2px solid #2f5d3a;background:#fff;color:#1f2a22;font:700 16px/1.3 sans-serif}' +
+    '#aiRestBtn[aria-pressed="true"]{background:#efe8d4}' +
+    '#aiResetRow{display:flex;gap:8px}' +
+    '#aiResetYes,#aiResetNo{flex:1 1 44px;border:0;border-radius:10px;font:700 16px/1.2 sans-serif}' +
+    '#aiResetYes{background:#2f5d3a;color:#fff}#aiResetNo{background:#efe8d4;color:#1f2a22}' +
     '#aiShioriOpen{display:block;width:100%;margin:12px 0;padding:10px 12px;border-radius:12px;border:2px solid #2f5d3a;background:#fff;color:#1f2a22;font:700 16px/1.3 sans-serif}' +
     '#aiShioriWin{position:fixed;inset:0;z-index:2150;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;overflow:hidden;max-width:100vw;max-height:100vh;background:#f6f4ec;color:#1f2a22;' +
     'padding:calc(8px + env(safe-area-inset-top,0px)) calc(8px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) calc(8px + env(safe-area-inset-left,0px))}' +
@@ -252,6 +257,25 @@
     openBtn.id = 'aiShioriOpen';
     openBtn.textContent = 'あそびかた';
     log.appendChild(openBtn);
+    var restBtn = doc.createElement('button');
+    restBtn.type = 'button';
+    restBtn.id = 'aiRestBtn';
+    function paintRest() {
+      var on = false;
+      try { on = !!(root.__nsgAiRest && root.__nsgAiRest.on && root.__nsgAiRest.on()); } catch (e) { on = false; }
+      restBtn.textContent = on ? 'おやすみ中' : 'おやすみ';
+      restBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    restBtn.addEventListener('click', function (ev) {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      var on = false;
+      try { on = !!(root.__nsgAiRest && root.__nsgAiRest.on && root.__nsgAiRest.on()); } catch (e) { on = false; }
+      try { if (root.__nsgAiRest && root.__nsgAiRest.set) root.__nsgAiRest.set(!on); } catch (e2) { /* 保存が 無くても ボタンは 動く */ }
+      paintRest();
+    });
+    paintRest();
+    log.appendChild(restBtn);
+    try { if (root.__nsgAiRest) root.__nsgAiRest.listen(paintRest); } catch (e3) { /* 知らせが 無くても 押せる */ }
     var howto = doc.querySelector ? doc.querySelector('#howto .howto-box, #howto') : null;
     if (howto && howto !== log) {
       var helpBtn = doc.createElement('button');
@@ -278,9 +302,47 @@
     closeBtn.id = 'aiShioriClose';
     closeBtn.textContent = 'とじる';
     closeBtn.setAttribute('aria-label', 'とじる');
+    var resetAsk = doc.createElement('button');
+    resetAsk.type = 'button';
+    resetAsk.id = 'aiResetAsk';
+    resetAsk.textContent = 'AIの記録を消す';
+    var resetRow = doc.createElement('div');
+    resetRow.id = 'aiResetRow';
+    resetRow.hidden = true;
+    var resetYes = doc.createElement('button');
+    resetYes.type = 'button';
+    resetYes.id = 'aiResetYes';
+    resetYes.textContent = 'ほんとうに消す';
+    var resetNo = doc.createElement('button');
+    resetNo.type = 'button';
+    resetNo.id = 'aiResetNo';
+    resetNo.textContent = 'やめる';
+    resetRow.appendChild(resetYes);
+    resetRow.appendChild(resetNo);
+    function armReset(on) {
+      resetRow.hidden = !on;
+      resetAsk.hidden = !!on;
+      try { (on ? resetYes : resetAsk).focus(); } catch (e) { /* フォーカスが 無くても 押せる */ }
+    }
+    resetAsk.addEventListener('click', function (ev) {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      armReset(true);
+    });
+    resetNo.addEventListener('click', function (ev) {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      armReset(false);
+    });
+    resetYes.addEventListener('click', function (ev) {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      try { if (root.__nsgAiRest && root.__nsgAiRest.clearAi) root.__nsgAiRest.clearAi(); } catch (e) { /* 消せなくても セーブは 残る */ }
+      armReset(false);
+      paintRest();
+    });
     win.appendChild(h);
     win.appendChild(closeBtn);
     win.appendChild(list);
+    win.appendChild(resetAsk);
+    win.appendChild(resetRow);
     (doc.body || log).appendChild(win);
     var giveBack = function () {};
     function takeFocus(el) {
@@ -314,7 +376,10 @@
     });
     if (doc.addEventListener) {
       doc.addEventListener('keydown', function (ev) {
-        if (!win.hidden && ev && (ev.key === 'Escape' || ev.key === 'Esc')) hide();
+        if (!win.hidden && ev && (ev.key === 'Escape' || ev.key === 'Esc')) {
+          if (!resetRow.hidden) { armReset(false); return; }
+          hide();
+        }
       });
     }
     var card = doc.getElementById('aiSanpocho');

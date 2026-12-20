@@ -467,7 +467,7 @@ class Ai2BatchATests(unittest.TestCase):
             self.assertEqual(subprocess.run(['node', '--check', str(GO / (name + '.js'))]).returncode, 0, name)
             self.assertIn('"nishio-go/%s.js"' % name, html)
             self.assertIn('files.push(name)', html)
-            self.assertLess(html.index('"ai-shiori"'), html.index('"nishio-go/%s.js"' % name))
+            self.assertLess(html.index('"gotouchi-cards"'), html.index('"nishio-go/%s.js"' % name))
             self.assertIn("var KEY = '%s';" % key, src)
             self.assertEqual(src.count('localStorage.setItem'), 1, name)
             self.assertIn('localStorage.setItem(KEY, text)', src)

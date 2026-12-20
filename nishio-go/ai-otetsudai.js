@@ -219,6 +219,11 @@
     note.classList.add('on');
     for (i = 0; i < buttons.length; i++) buttons[i].setAttribute('aria-pressed', buttons[i].getAttribute('data-role') === id ? 'true' : 'false');
     try {
+      var H = root.NISHIO_AI_SANPOCHO && root.NISHIO_AI_SANPOCHO.help && root.NISHIO_AI_SANPOCHO.help(id);
+      var badge = card.querySelector('.ai-badges');
+      if (badge && H) badge.textContent = 'ちかく ' + (H.chikaku || 0) + '  きろく ' + (H.kiroku || 0) + '  やすみ ' + (H.yasumi || 0);
+    } catch (e1) { /* 回数は 無くても 案は 見える */ }
+    try {
       var noted = root.NISHIO_AI_SANPOCHO && root.NISHIO_AI_SANPOCHO.note && root.NISHIO_AI_SANPOCHO.note('tetsudai');
       if (noted && root.NISHIO_AI_AIZUCHI && root.NISHIO_AI_AIZUCHI.cheer) root.NISHIO_AI_AIZUCHI.cheer('いいね');
     } catch (e) { /* さんぽ帳が 無くても 係は 見える */ }
@@ -234,6 +239,7 @@
     var card = el('section', 'card ai-otetsudai');
     card.id = 'aiOtetsudai';
     card.appendChild(el('h3', 'ai-title', '🤝 おてつだい'));
+    card.appendChild(el('p', 'ai-badges', ''));
     var lead = el('p', 'ai-lead', '3つの 係の 案。決めるのは あなた。');
     lead.id = 'aiOteLead';
     card.appendChild(lead);

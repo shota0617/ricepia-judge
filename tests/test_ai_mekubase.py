@@ -13,7 +13,7 @@ NODE_PATH = os.environ.get('MEKUBASE_NODE_PATH', '/tmp/pw-mekubase/node_modules'
 CHROME = os.environ.get('CHROME') or os.environ.get('CHROMIUM') or '/usr/bin/google-chrome'
 AI_TAIL = [
     'ai-narabe', 'ai-mekubase', 'ai-sakimawari', 'ai-kotoba', 'ai-kotoba-btn',
-    'ai-kangaeru', 'ai-aizuchi', 'ai-sanpocho', 'ai-kirehashi', 'ai-otetsudai',
+    'ai-kangaeru', 'ai-aizuchi', 'ai-sanpocho', 'ai-kirehashi', 'ai-otetsudai', 'ai-shiori',
 ]
 
 LOGIC = r"""

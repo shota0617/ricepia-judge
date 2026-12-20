@@ -114,6 +114,35 @@
     }
     return { v: VER, days: days, solved: solved };
   }
+  var RUN = 'nsg_ai_narabe_run';
+  function prevDay(day) {
+    var p = String(day || '').split('-');
+    var dt = new Date(Date.UTC(+p[0], (+p[1] || 1) - 1, +p[2] || 1));
+    if (!isFinite(dt.getTime())) return '';
+    dt.setUTCDate(dt.getUTCDate() - 1);
+    function p2(n) { return (n < 10 ? '0' : '') + n; }
+    return dt.getUTCFullYear() + '-' + p2(dt.getUTCMonth() + 1) + '-' + p2(dt.getUTCDate());
+  }
+  function readRun() {
+    try {
+      var st = store();
+      var o = JSON.parse(st && st.getItem ? (st.getItem(RUN) || 'null') : 'null');
+      if (!o || o.v !== 1 || !(o.n > 0)) return 0;
+      return Math.min(1000000, o.n | 0);
+    } catch (e) { return 0; }
+  }
+  function bumpRun(day) {
+    var st = store();
+    var o = { v: 1, n: 0, day: '' };
+    try {
+      var p = JSON.parse(st && st.getItem ? (st.getItem(RUN) || 'null') : 'null');
+      if (p && p.v === 1) o = p;
+    } catch (e) { o = { v: 1, n: 0, day: '' }; }
+    if (o.day === day) return o.n || 1;
+    var n = o.day === prevDay(day) ? Math.min(1000000, (o.n | 0) + 1) : 1;
+    try { if (st && st.setItem) st.setItem(RUN, JSON.stringify({ v: 1, n: n, day: day })); } catch (e2) { /* 回数は 出せなくても 算は 終わる */ }
+    return n;
+  }
   function store() {
     try { return root.localStorage || null; } catch (e) { return null; }
   }
@@ -161,7 +190,10 @@
     markDay: markDay,
     readSave: readSave,
     writeSave: writeSave,
-    applyTap: applyTap
+    applyTap: applyTap,
+    bumpRun: bumpRun,
+    readRun: readRun,
+    prevDay: prevDay
   };
   root.nsgAiNarabe = api;
 
@@ -189,11 +221,17 @@
     title.textContent = mem.puzzle.title;
     msg.textContent = mem.done ? 'たしかめた！' : '';
     hint.textContent = (!mem.done && mem.pick >= 0) ? 'もう 1枚' : '';
+    var runEl = document.getElementById('aiNarabeRun');
+    if (runEl) {
+      var runN = readRun();
+      runEl.textContent = runN > 0 ? ('つづけて ' + runN) : '';
+    }
     while (tiles.firstChild) tiles.removeChild(tiles.firstChild);
     for (var i = 0; i < mem.order.length; i++) {
       var b = document.createElement('button');
       b.type = 'button';
-      b.className = 'ai-narabe-tile' + (i === mem.pick ? ' is-on' : '');
+      var placed = mem.order[i] === mem.puzzle.items[i];
+      b.className = 'ai-narabe-tile' + (i === mem.pick ? ' is-on' : '') + (placed ? ' is-ok' : '');
       b.setAttribute('data-i', String(i));
       b.setAttribute('aria-pressed', i === mem.pick ? 'true' : 'false');
       b.disabled = !!mem.done;
@@ -207,6 +245,7 @@
     mem = r.state;
       if (r.solvedNow) {
         writeSave(markDay(readSave(), mem.day));
+        bumpRun(mem.day);
         try {
           var noted = root.NISHIO_AI_SANPOCHO && root.NISHIO_AI_SANPOCHO.note && root.NISHIO_AI_SANPOCHO.note('narabe');
           if (noted && root.NISHIO_AI_AIZUCHI && root.NISHIO_AI_AIZUCHI.cheer) root.NISHIO_AI_AIZUCHI.cheer('できた');
@@ -226,6 +265,7 @@
       '#aiNarabe .ai-narabe-tiles{display:flex;flex-direction:column;gap:8px;margin:8px 0}',
       '#aiNarabe .ai-narabe-tile{border:2px solid #2f5d3a;border-radius:10px;background:#fff;color:#1f3f27;text-align:left;padding:10px 12px;font-weight:700;font-size:16px}',
       '#aiNarabe .ai-narabe-tile.is-on{background:#e7f5ea}',
+      '#aiNarabe .ai-narabe-tile.is-ok{box-shadow:inset 4px 0 0 #2f5d3a}',
       '#aiNarabe .ai-narabe-tile:disabled{opacity:1}',
       '#aiNarabe .ai-narabe-hint,#aiNarabe .ai-narabe-msg{margin:0 0 8px;font-size:14px;font-weight:700}',
       '#aiNarabe .ai-narabe-hint:empty,#aiNarabe .ai-narabe-msg:empty{display:none}',
@@ -266,6 +306,9 @@
     hint = document.createElement('p');
     hint.className = 'ai-narabe-hint';
     hint.id = 'aiNarabeHint';
+    var runEl = document.createElement('p');
+    runEl.id = 'aiNarabeRun';
+    runEl.className = 'ai-narabe-hint';
     msg = document.createElement('p');
     msg.className = 'ai-narabe-msg';
     msg.id = 'aiNarabeMsg';
@@ -277,6 +320,7 @@
     play.appendChild(title);
     play.appendChild(tiles);
     play.appendChild(hint);
+    play.appendChild(runEl);
     play.appendChild(msg);
     play.appendChild(closeBtn);
     card.appendChild(head);

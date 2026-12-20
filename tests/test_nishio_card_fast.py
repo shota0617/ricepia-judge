@@ -64,7 +64,7 @@ def test_cards_part_is_read_first_and_list_is_kept():
     names = re.findall(r'"([\w-]+)"', m.group(1)) if m else []
     ai_tail = [
         'ai-narabe', 'ai-mekubase', 'ai-sakimawari', 'ai-kotoba', 'ai-kotoba-btn',
-        'ai-kangaeru', 'ai-aizuchi', 'ai-sanpocho', 'ai-kirehashi', 'ai-otetsudai',
+        'ai-kangaeru', 'ai-aizuchi', 'ai-sanpocho', 'ai-kirehashi', 'ai-otetsudai', 'ai-shiori',
     ]
     # もとの 並びは gotouchi-cards まで そのまま。10機能は その うしろだけ
     assert names[names.index('gotouchi-cards') + 1:] == ai_tail

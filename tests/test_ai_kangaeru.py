@@ -14,7 +14,7 @@ SRC = JS.read_text(encoding="utf-8")
 BANNED = ["最高", "一番", "いちばん", "日本一", "世界一", "最大", "唯一", "有数", "任天堂", "カービィ", "Kirby", "Nintendo", "No.1"]
 AI_TAIL = [
     "ai-narabe", "ai-mekubase", "ai-sakimawari", "ai-kotoba", "ai-kotoba-btn",
-    "ai-kangaeru", "ai-aizuchi", "ai-sanpocho", "ai-kirehashi", "ai-otetsudai",
+    "ai-kangaeru", "ai-aizuchi", "ai-sanpocho", "ai-kirehashi", "ai-otetsudai", "ai-shiori",
 ]
 
 LOGIC = r"""

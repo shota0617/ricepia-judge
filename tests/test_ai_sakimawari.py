@@ -23,7 +23,7 @@ PREV_LAZY = [
 # 10機能を 同時に 読む。前の 並びは そのまま、うしろに この 順で 足す。
 AI_TAIL = [
     "ai-narabe", "ai-mekubase", "ai-sakimawari", "ai-kotoba", "ai-kotoba-btn",
-    "ai-kangaeru", "ai-aizuchi", "ai-sanpocho", "ai-kirehashi", "ai-otetsudai",
+    "ai-kangaeru", "ai-aizuchi", "ai-sanpocho", "ai-kirehashi", "ai-otetsudai", "ai-shiori",
 ]
 
 

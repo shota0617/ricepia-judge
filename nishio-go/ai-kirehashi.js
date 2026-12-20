@@ -63,11 +63,24 @@
     } catch (e) { return 0; }
   }
 
+  var PLAY = 'nsg_ai_kire_play';
+  var KINDS = [5, 4, 6];
   function writeSolved(st) {
     try {
       if (!st || typeof st.setItem !== 'function') return;
       st.setItem(KEY, JSON.stringify({ v: 1, solved: 1 }));
     } catch (e) { /* 保存が こわれていても あそびは つづく */ }
+  }
+  function recordPlay(st, moves) {
+    var last = Math.max(0, Math.floor(+moves || 0));
+    var best = last;
+    try {
+      var prev = JSON.parse(st && st.getItem ? (st.getItem(PLAY) || 'null') : 'null');
+      if (prev && prev.v === 1 && prev.best > 0 && prev.best < best) best = prev.best;
+    } catch (e) { best = last; }
+    var obj = { v: 1, best: best, last: last };
+    try { if (st && st.setItem) st.setItem(PLAY, JSON.stringify(obj)); } catch (e2) { /* 手数は 残せなくても 絵は 戻る */ }
+    return obj;
   }
 
   function has(el, c) {
@@ -141,7 +154,7 @@
       canvas.height = h;
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
-      const sh = im.naturalHeight / N;
+      const sh = im.naturalHeight / (canvas._bands || N);
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(im, 0, piece * sh, im.naturalWidth, sh, 0, 0, w, h);
     } catch (e) { /* 絵が 描けなくても 入れかえは できる */ }
@@ -207,6 +220,9 @@
     done.id = 'kireDone';
     done.hidden = true;
     done.textContent = 'そろった';
+    const stat = doc.createElement('p');
+    stat.id = 'kireStat';
+    stat.hidden = true;
     const again = doc.createElement('button');
     again.type = 'button';
     again.id = 'kireAgain';
@@ -217,13 +233,16 @@
     win.appendChild(hint);
     win.appendChild(board);
     win.appendChild(done);
+    win.appendChild(stat);
     win.appendChild(again);
     (doc.body || panel).appendChild(win);
 
-    let order = shuffle(N);
+    let kind = 0;
+    let order = shuffle(KINDS[kind]);
     let sel = -1;
     let timer = 0;
     let praised = false;
+    let moves = 0;
 
     function paint() {
       while (board.firstChild) board.removeChild(board.firstChild);
@@ -242,6 +261,7 @@
         b.appendChild(img);
         const canvas = doc.createElement('canvas');
         canvas.height = 44;
+        canvas._bands = order.length;
         canvas.setAttribute('aria-hidden', 'true');
         b.appendChild(canvas);
         b.setAttribute('aria-pressed', sel === i ? 'true' : 'false');
@@ -252,10 +272,24 @@
       }
       done.hidden = !ok;
       again.hidden = !ok;
+      if (stat) {
+        if (!moves && !ok) { stat.hidden = true; stat.textContent = ''; }
+        else {
+          var rec = null;
+          try { rec = JSON.parse(storage && storage.getItem ? (storage.getItem(PLAY) || 'null') : 'null'); } catch (e1) { rec = null; }
+          stat.hidden = false;
+          stat.textContent = moves + '手' + (ok && rec && rec.best ? (rec.best >= moves ? '　じぶんの きろく' : '　まえは ' + rec.best + '手') : '');
+        }
+      }
       if (ok) {
         writeSolved(storage);
         if (!praised) {
+          var savedPlay = recordPlay(storage, moves);
           praised = true;
+          if (stat && savedPlay) {
+            stat.hidden = false;
+            stat.textContent = moves + '手' + (savedPlay.best >= moves ? '　じぶんの きろく' : '　まえは ' + savedPlay.best + '手');
+          }
           try {
             var noted = root.NISHIO_AI_SANPOCHO && root.NISHIO_AI_SANPOCHO.note && root.NISHIO_AI_SANPOCHO.note('kire');
             if (noted && root.NISHIO_AI_AIZUCHI && root.NISHIO_AI_AIZUCHI.cheer) root.NISHIO_AI_AIZUCHI.cheer('もどった');
@@ -284,6 +318,7 @@
       order[sel] = order[i];
       order[i] = t;
       sel = -1;
+      moves += 1;
       paint();
     }
 
@@ -315,8 +350,10 @@
     function open() {
       if (busy(doc)) return false;
       if (isSolved(order)) {
-        order = shuffle(N);
+        order = shuffle(KINDS[kind]);
         sel = -1;
+        moves = 0;
+        praised = false;
       }
       win.hidden = false;
       paint();
@@ -340,8 +377,11 @@
       });
     }
     again.addEventListener('click', function () {
-      order = shuffle(N);
+      kind = (kind + 1) % KINDS.length;
+      order = shuffle(KINDS[kind]);
       sel = -1;
+      moves = 0;
+      praised = false;
       paint();
     });
 
@@ -375,6 +415,8 @@
     CSS: CSS,
     shuffle: shuffle,
     isSolved: isSolved,
+    recordPlay: recordPlay,
+    KINDS: KINDS,
     readSolved: readSolved,
     writeSolved: writeSolved,
     busy: busy,

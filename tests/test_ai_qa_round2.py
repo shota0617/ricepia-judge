@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 HTML = (ROOT / "nishio-go.html").read_text(encoding="utf-8")
 AI = [
     "ai-narabe", "ai-mekubase", "ai-sakimawari", "ai-kotoba", "ai-kotoba-btn",
-    "ai-kangaeru", "ai-aizuchi", "ai-sanpocho", "ai-kirehashi", "ai-otetsudai",
+    "ai-kangaeru", "ai-aizuchi", "ai-sanpocho", "ai-kirehashi", "ai-otetsudai", "ai-shiori",
 ]
 PAUSE = ["ai-mekubase", "ai-sakimawari", "ai-aizuchi", "ai-otetsudai"]
 BUBBLES = ["ai-mekubase", "ai-sakimawari", "ai-aizuchi"]

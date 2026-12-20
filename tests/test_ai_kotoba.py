@@ -19,7 +19,7 @@ BANNED = ['最高', '一番', 'いちばん', '日本一', '世界一', 'No.1', 
 # 10機能を 同時に 読む。前の 並びは そのまま、うしろに この 順で 足す。
 AI_TAIL = [
     'ai-narabe', 'ai-mekubase', 'ai-sakimawari', 'ai-kotoba', 'ai-kotoba-btn',
-    'ai-kangaeru', 'ai-aizuchi', 'ai-sanpocho', 'ai-kirehashi', 'ai-otetsudai',
+    'ai-kangaeru', 'ai-aizuchi', 'ai-sanpocho', 'ai-kirehashi', 'ai-otetsudai', 'ai-shiori',
 ]
 PREV_LAZY = [
     'komebanashi', 'michikusa', 'otomo', 'nimotsu', 'yume', 'deai', 'kobore', 'otedama', 'kasa', 'meguri',

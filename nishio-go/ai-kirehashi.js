@@ -9,15 +9,15 @@
   const CSS = [
     '#kireWin{position:fixed;inset:0;z-index:2200;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;',
     'padding:calc(8px + env(safe-area-inset-top,0px)) calc(8px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) calc(8px + env(safe-area-inset-left,0px));background:#f6f4ec;color:#1f2a22;',
-    'overflow:auto;max-width:100vw;max-height:100vh;}',
+    'overflow:hidden;max-width:100vw;max-height:100vh;}',
     '#kireWin[hidden]{display:none !important;}',
     'body:has(#kireWin:not([hidden])) .toast{opacity:0;visibility:hidden}',
     '#kireCard{margin:0 0 12px;}',
     '#kireOpen,#kireClose,#kireAgain,#kireWin button{min-height:44px;min-width:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}',
     '#kireOpen{flex:1 0 auto;width:100%;}',
-    '#kireWin .kire-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;flex:0 0 auto;}',
+    '#kireWin .kire-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;flex:0 0 auto;background:#f6f4ec;}',
     '#kireWin .kire-hint{margin:0;flex:0 0 auto;}',
-    '#kireBoard{display:flex;flex-direction:column;gap:4px;width:100%;flex:0 0 auto;}',
+    '#kireBoard{display:flex;flex-direction:column;gap:4px;width:100%;flex:1 1 auto;min-height:0;overflow:auto;}',
     '#kireBoard .kire-strip{position:relative;display:block;width:100%;max-width:100%;box-sizing:border-box;min-height:44px;height:44px;flex:0 0 44px;',
     'padding:0;border:2px solid #1f4d2b;border-radius:8px;background:#fffdf8;overflow:hidden;touch-action:manipulation;}',
     '#kireBoard .kire-strip img{display:none;}',
@@ -72,11 +72,11 @@
     } catch (e) { /* 保存が こわれていても あそびは つづく */ }
   }
   function recordPlay(st, moves) {
-    var last = Math.max(0, Math.floor(+moves || 0));
+    var last = Math.max(0, Math.min(100000, Math.floor(+moves || 0)));
     var best = last;
     try {
       var prev = JSON.parse(st && st.getItem ? (st.getItem(PLAY) || 'null') : 'null');
-      if (prev && prev.v === 1 && prev.best > 0 && prev.best < best) best = prev.best;
+      if (prev && prev.v === 1 && prev.best > 0 && prev.best <= 100000 && prev.best < best) best = Math.floor(prev.best);
     } catch (e) { best = last; }
     var obj = { v: 1, best: best, last: last };
     try { if (st && st.setItem) st.setItem(PLAY, JSON.stringify(obj)); } catch (e2) { /* 手数は 残せなくても 絵は 戻る */ }
@@ -243,6 +243,16 @@
     let timer = 0;
     let praised = false;
     let moves = 0;
+    let giveBack = function () {};
+    function takeFocus(el) {
+      var back = null;
+      try { back = doc.activeElement; } catch (e) { back = null; }
+      if (root.__nsgFocus) {
+        try { return root.__nsgFocus(el) || function () {}; } catch (e2) { /* 下で 自分で 戻す */ }
+      }
+      try { if (el && el.focus) el.focus(); } catch (e3) { /* フォーカスが 無くても さわれる */ }
+      return function () { try { if (back && back.focus) back.focus(); } catch (e4) {} };
+    }
 
     function paint() {
       while (board.firstChild) board.removeChild(board.firstChild);
@@ -331,6 +341,8 @@
     function hide() {
       win.hidden = true;
       disarm();
+      try { giveBack(); } catch (e) { /* 戻れなくても 札は しまえる */ }
+      giveBack = function () {};
     }
 
     function guard() {
@@ -358,7 +370,7 @@
       win.hidden = false;
       paint();
       arm();
-      try { closeBtn.focus(); } catch (e) { /* フォーカスが 無くても さわれる */ }
+      giveBack = takeFocus(closeBtn);
       return true;
     }
 

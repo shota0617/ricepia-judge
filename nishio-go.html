@@ -620,6 +620,28 @@
       holder: function () { return sayHolder ? sayHolder.kind : ''; }
     };
   }
+  /* 日付と フォーカスは 各機能が 同じ やり方で 使う。部品が 無い テストは 自分の 関数に 戻る */
+  if (!window.__nsgDay) {
+    window.__nsgDay = {
+      ymd: function (ms) {
+        var n = ms == null ? Date.now() : Number(ms);
+        if (!isFinite(n)) n = Date.now();
+        var t = new Date(n + 9 * 3600 * 1000);
+        function p2(x) { return (x < 10 ? '0' : '') + x; }
+        return t.getUTCFullYear() + '-' + p2(t.getUTCMonth() + 1) + '-' + p2(t.getUTCDate());
+      }
+    };
+  }
+  if (!window.__nsgFocus) {
+    window.__nsgFocus = function (el) {
+      var back = null;
+      try { back = document.activeElement; } catch (e) { back = null; }
+      try { if (el && el.focus) el.focus(); } catch (e2) { /* なくても さわれる */ }
+      return function () {
+        try { if (back && back.focus) back.focus(); } catch (e3) { /* 戻れなくても つづく */ }
+      };
+    };
+  }
   /* カードの 表（JSON）は 部品と ならべて 取りはじめる（部品が 読めた ときには もう 手元に ある）。失敗しても 部品が 自分で 取り直す */
   function warm() {
     if (window.__nsgWarm || typeof fetch !== 'function') return;

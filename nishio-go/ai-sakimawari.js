@@ -368,25 +368,13 @@
     var d = doc();
     var body = $('pxInfoBody'), info = $('pxInfo');
     if (!d || !body || !info || !s) return false;
-    var html = '';
-    try {
-      var G = root.nishioGo;
-      if (G && typeof G.popupHtml === 'function' && s.raw) html = String(G.popupHtml(s.raw) || '');
-    } catch (e) { html = ''; }
-    var box = d.createElement('div');
-    if (html) box.innerHTML = html;
-    else {
-      var h = d.createElement('h4');
-      h.textContent = s.name || '';
-      var p = d.createElement('p');
-      p.textContent = s.desc || '';
-      box.appendChild(h);
-      box.appendChild(p);
-    }
-    var nodes = box.querySelectorAll('button, a');
-    for (var i = nodes.length - 1; i >= 0; i--) nodes[i].remove();
+    var h = d.createElement('h4');
+    h.textContent = String(s.name || '');
+    var p = d.createElement('p');
+    p.textContent = String(s.desc || '');
     body.textContent = '';
-    while (box.firstChild) body.appendChild(box.firstChild);
+    body.appendChild(h);
+    body.appendChild(p);
     info.hidden = false;
     return true;
   }

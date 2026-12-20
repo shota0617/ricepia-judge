@@ -348,7 +348,18 @@
     wrap.hidden = true;
     var btn = doc.createElement('button');
     btn.type = 'button';
-    btn.innerHTML = '<span class="eyes" aria-hidden="true">👀</span><span class="ar" aria-hidden="true">→</span><span class="nm"></span>';
+    function mark(cls, text) {
+      var s = doc.createElement('span');
+      s.className = cls;
+      s.setAttribute('aria-hidden', 'true');
+      s.textContent = text;
+      return s;
+    }
+    btn.appendChild(mark('eyes', '👀'));
+    btn.appendChild(mark('ar', '→'));
+    var nm0 = doc.createElement('span');
+    nm0.className = 'nm';
+    btn.appendChild(nm0);
     btn.addEventListener('click', function (e) {
       e.preventDefault();
       e.stopPropagation();

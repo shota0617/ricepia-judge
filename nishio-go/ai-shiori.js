@@ -21,6 +21,7 @@
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function ymd(ms) {
+    try { if (root.__nsgDay && root.__nsgDay.ymd) return root.__nsgDay.ymd(ms); } catch (e) { /* 共通が 無い ときは 下 */ }
     var n = ms == null ? Date.now() : Number(ms);
     if (!isFinite(n)) n = Date.now();
     var t = new Date(n + 9 * 3600 * 1000);
@@ -45,9 +46,28 @@
     } catch (e) { return null; }
   }
   function blank() { return { narabe: 0, kire: 0, tetsudai: 0, walk: 0 }; }
+  function capWalk(n) {
+    n = Number(n);
+    if (!isFinite(n) || n < 0) return 0;
+    return Math.min(9999, Math.floor(n));
+  }
+  function cleanRow(row) {
+    var o = blank();
+    if (!row || typeof row !== 'object' || Array.isArray(row)) return o;
+    o.narabe = row.narabe ? 1 : 0;
+    o.kire = row.kire ? 1 : 0;
+    o.tetsudai = row.tetsudai ? 1 : 0;
+    o.walk = capWalk(row.walk);
+    return o;
+  }
   function book(st) {
     var o = readJson(st, WEEK);
-    var days = o && o.v === 1 && o.days && typeof o.days === 'object' ? o.days : {};
+    var src = o && o.v === 1 && o.days && typeof o.days === 'object' && !Array.isArray(o.days) ? o.days : {};
+    var keys = [], days = {}, i;
+    for (var k in src) if (Object.prototype.hasOwnProperty.call(src, k) && /^\d{4}-\d{2}-\d{2}$/.test(k)) keys.push(k);
+    keys.sort();
+    if (keys.length > 7) keys = keys.slice(keys.length - 7);
+    for (i = 0; i < keys.length; i++) days[keys[i]] = cleanRow(src[keys[i]]);
     return { v: 1, days: days };
   }
   function prune(days) {
@@ -73,7 +93,7 @@
     var o = book(st);
     var row = o.days[day] || blank();
     row[kind] = 1;
-    row.walk = walkOf(day);
+    row.walk = capWalk(walkOf(day));
     o.days[day] = row;
     prune(o.days);
     try { st.setItem(WEEK, JSON.stringify(o)); } catch (e) { return null; }
@@ -101,20 +121,29 @@
     if (bits.length === 1) bits.push('きろく');
     return bits.join('　');
   }
+  function capCount(n) {
+    n = Number(n);
+    if (!isFinite(n) || n < 0) return 0;
+    return Math.min(1000000, Math.floor(n));
+  }
+  function helpCounts(o) {
+    return { v: 1, chikaku: capCount(o && o.chikaku), kiroku: capCount(o && o.kiroku), yasumi: capCount(o && o.yasumi) };
+  }
   function help(role) {
     if (ROLES.indexOf(role) < 0) return null;
     var st = store();
     if (!st || !st.setItem) return null;
     var o = readJson(st, HELP);
     if (!o || o.v !== 1) o = { v: 1, chikaku: 0, kiroku: 0, yasumi: 0 };
-    o[role] = Math.min(1000000, (o[role] | 0) + 1);
-    try { st.setItem(HELP, JSON.stringify({ v: 1, chikaku: o.chikaku | 0, kiroku: o.kiroku | 0, yasumi: o.yasumi | 0 })); } catch (e) { return null; }
-    return { v: 1, chikaku: o.chikaku | 0, kiroku: o.kiroku | 0, yasumi: o.yasumi | 0 };
+    o = helpCounts(o);
+    o[role] = Math.min(1000000, o[role] + 1);
+    try { st.setItem(HELP, JSON.stringify(o)); } catch (e) { return null; }
+    return o;
   }
   function helps() {
     var o = readJson(store(), HELP);
     if (!o || o.v !== 1) return { v: 1, chikaku: 0, kiroku: 0, yasumi: 0 };
-    return { v: 1, chikaku: o.chikaku | 0, kiroku: o.kiroku | 0, yasumi: o.yasumi | 0 };
+    return helpCounts(o);
   }
   function easy() {
     try { return !!(root.nsgAiKotoba && root.nsgAiKotoba.more && !root.nsgAiKotoba.more()); } catch (e) { return false; }
@@ -139,11 +168,15 @@
 
   var CSS = '#aiShioriOpen,#aiShioriHelp,#aiShioriClose,#aiShioriWeek{box-sizing:border-box;min-height:44px;min-width:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
     '#aiShioriOpen{display:block;width:100%;margin:12px 0;padding:10px 12px;border-radius:12px;border:2px solid #2f5d3a;background:#fff;color:#1f2a22;font:700 16px/1.3 sans-serif}' +
-    '#aiShioriWin{position:fixed;inset:0;z-index:2150;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;overflow:auto;max-width:100vw;max-height:100vh;background:#f6f4ec;color:#1f2a22;' +
+    '#aiShioriWin{position:fixed;inset:0;z-index:2150;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;overflow:hidden;max-width:100vw;max-height:100vh;background:#f6f4ec;color:#1f2a22;' +
     'padding:calc(8px + env(safe-area-inset-top,0px)) calc(8px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) calc(8px + env(safe-area-inset-left,0px))}' +
     '#aiShioriWin[hidden]{display:none!important}' +
+    '#aiShioriWin h2,#aiShioriClose{flex:0 0 auto}' +
     '#aiShioriWin h2{margin:0;font-size:18px;line-height:1.3}' +
+    '#aiShioriWin ol{flex:1 1 auto;min-height:0;overflow:auto;margin:0;padding-left:1.2em}' +
     '#aiShioriWin li{margin:0 0 8px;line-height:1.45;overflow-wrap:anywhere}' +
+    '#nsgAiKotoba .kb-list{max-height:min(220px,calc(100vh - 170px));overflow:auto}' +
+    '#aiOtetsudai,#aiSanpocho{max-height:calc(100vh - 120px);overflow:auto}' +
     '#aiShioriClose{border:0;border-radius:10px;background:#2f5d3a;color:#fff;font:700 16px/1.2 sans-serif;padding:10px 14px}' +
     '#aiShioriWeek{display:block;width:100%;margin-top:8px;border:0;border-radius:10px;background:#efe8d4;color:#1f2a22;font:700 15px/1.2 sans-serif}' +
     '#aiShioriDays{margin:8px 0 0;font-size:14px;line-height:1.45}' +
@@ -223,12 +256,26 @@
     win.appendChild(closeBtn);
     win.appendChild(list);
     (doc.body || log).appendChild(win);
+    var giveBack = function () {};
+    function takeFocus(el) {
+      var back = null;
+      try { back = doc.activeElement; } catch (e) { back = null; }
+      if (root.__nsgFocus) {
+        try { return root.__nsgFocus(el) || function () {}; } catch (e2) { /* 下で 自分で 戻す */ }
+      }
+      try { if (el && el.focus) el.focus(); } catch (e3) { /* フォーカスが 無くても さわれる */ }
+      return function () { try { if (back && back.focus) back.focus(); } catch (e4) {} };
+    }
     function open() {
       paintGuide(list);
       win.hidden = false;
-      try { closeBtn.focus(); } catch (e) { /* フォーカスが 無くても さわれる */ }
+      giveBack = takeFocus(closeBtn);
     }
-    function hide() { win.hidden = true; }
+    function hide() {
+      win.hidden = true;
+      try { giveBack(); } catch (e) { /* 戻れなくても しまえる */ }
+      giveBack = function () {};
+    }
     openBtn.addEventListener('click', function (ev) {
       if (ev && ev.preventDefault) ev.preventDefault();
       if (win.hidden) open(); else hide();

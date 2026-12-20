@@ -138,6 +138,7 @@
       var p = JSON.parse(st && st.getItem ? (st.getItem(RUN) || 'null') : 'null');
       if (p && p.v === 1) o = p;
     } catch (e) { o = { v: 1, n: 0, day: '' }; }
+    if (!validDay(day)) return readRun();
     if (o.day === day) return o.n || 1;
     var n = o.day === prevDay(day) ? Math.min(1000000, (o.n | 0) + 1) : 1;
     try { if (st && st.setItem) st.setItem(RUN, JSON.stringify({ v: 1, n: n, day: day })); } catch (e2) { /* 回数は 出せなくても 算は 終わる */ }
@@ -268,6 +269,8 @@
       '#aiNarabe .ai-narabe-tile.is-ok{box-shadow:inset 4px 0 0 #2f5d3a}',
       '#aiNarabe .ai-narabe-tile:disabled{opacity:1}',
       '#aiNarabe .ai-narabe-hint,#aiNarabe .ai-narabe-msg{margin:0 0 8px;font-size:14px;font-weight:700}',
+      '#aiNarabePlay{max-height:calc(100vh - 130px);overflow:auto}',
+      '#aiNarabeClose{position:sticky;bottom:0;z-index:1}',
       '#aiNarabe .ai-narabe-hint:empty,#aiNarabe .ai-narabe-msg:empty{display:none}',
       '@media (prefers-reduced-motion: reduce){#aiNarabe,#aiNarabe *{animation:none !important;transition:none !important}}'
     ].join('');

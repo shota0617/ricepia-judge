@@ -1442,14 +1442,20 @@
       }
       if (departure) {
         // 手本と米つぶを中央に残し、地図左側に置く。取得は既存のタップ判定を共用。
+        // 横の 短い 画面では 右の 案内と 右上の なぞときに かからず、左の 列だけ に おさめる。
         const tilt = document.getElementById('pxTilt'), guide = document.getElementById(ED.id ? 'sheet' : 'guide');
         const tr = tilt && !tilt.hidden && tilt.getBoundingClientRect();
         const gr = guide && !guide.hidden && guide.getBoundingClientRect();
-        const top = tr && tr.width ? Math.max(6, tr.bottom - r.top + 4) : 6;
-        const bottom = Math.min(r.height, gr && gr.height ? gr.top - r.top : Infinity) - 5;
-        const w = Math.min(124, r.width * 0.32, (bottom - top) / 1.4);
+        const nazo = document.getElementById('nazoFab');
+        const nr = nazo && !nazo.hidden ? nazo.getBoundingClientRect() : null;
+        const land = r.width > r.height && r.height <= 500;
+        let top = tr && tr.width ? Math.max(6, tr.bottom - r.top + 4) : 6;
+        if (nr && nr.width && nr.left < r.left + 160) top = Math.max(top, nr.bottom - r.top + 6);
+        const sideSheet = !!(gr && gr.height && gr.left > r.left + r.width * 0.4);
+        const bottom = Math.min(r.height, !sideSheet && gr && gr.height ? gr.top - r.top : r.height) - 5;
+        const w = Math.min(land ? 108 : 124, r.width * (land ? 0.24 : 0.32), Math.max(0, bottom - top) / 1.45);
         if (w < 42) { spot.hidden = true; return; }
-        const y = Math.min(bottom - w * 1.4, Math.max(top, (r.height - w * 1.4) * 0.47));
+        const y = Math.min(bottom - w * 1.45, Math.max(top, (r.height - w * 1.45) * (land ? 0.28 : 0.47)));
         spot.style.transform = `translate(12px,${y.toFixed(1)}px) scale(${(w / 132).toFixed(3)})`;
         spot.hidden = false;
         return;
@@ -2014,7 +2020,7 @@
 #gcDex[hidden]{display:none}
 /* アルバムを 開いて いる 間の 知らせは、アルバムに かぶらない いちばん 上へ（「地図を タップして 遊べるよ」が アルバムの 上に 重なって いた。実プレイ検証 #027） */
 body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6px);bottom:auto;left:50%;max-width:calc(100% - 24px)}
-#gcDex .gd{background:#f4f1e6;width:min(100%,560px);max-height:88vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;box-shadow:0 -6px 24px rgba(0,0,0,.25)}
+#gcDex .gd{background:#f4f1e6;width:min(100%,560px);max-height:88vh;max-height:min(88dvh,calc(100dvh - env(safe-area-inset-top,0px) - 8px));padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;border-radius:18px 18px 0 0;display:flex;flex-direction:column;box-shadow:0 -6px 24px rgba(0,0,0,.25)}
 #gcDex header{padding:14px 16px 8px;border-bottom:1px solid #ddd5ba}
 #gcDex h3{margin:0 0 4px;font-size:1.1rem}
 #gcDex .gd-cnt{font-size:.85rem;color:#6a6250}

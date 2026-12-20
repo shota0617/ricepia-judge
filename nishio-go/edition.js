@@ -8,9 +8,9 @@
 (() => {
   'use strict';
   const EDITIONS = {
-    shop: { id: 'shop', shops: true },
+    shop: { id: 'shop', shops: true, cardDir: 'nishio-go/' },
     city: {
-      id: 'city', shops: false,
+      id: 'city', shops: false, cardDir: 'nishio-go/',
       tag: '🏛 西尾市版（提案用デモ）',
       title: 'にしおさんぽGO｜西尾市版（提案用デモ）',
       by: '<b>西尾市</b>が、歩いてまちを知ってもらうためにつくったお散歩ゲーム──と仮定した<b>提案用のデモ</b>です。西尾市の公式のものではありません（試作：西尾のお米屋さん 近藤米穀店・らいすぴあ）。',

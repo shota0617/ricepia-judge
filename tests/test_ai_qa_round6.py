@@ -141,6 +141,7 @@ const executable = candidates.find((p) => fs.existsSync(p));
         names,
         box: { top: r.top, bottom: r.bottom, left: r.left, right: r.right, h: r.height, w: r.width },
         overflow: document.documentElement.scrollWidth > 321,
+        pad: parseFloat(getComputedStyle(win.querySelector('ol')).paddingLeft),
         help: !!document.getElementById('aiShioriHelp'),
         week: !!document.getElementById('aiShioriWeek')
       };
@@ -154,6 +155,7 @@ const executable = candidates.find((p) => fs.existsSync(p));
     assert.ok(opened.box.top >= 0 && opened.box.bottom <= 568.5);
     assert.ok(opened.box.left >= -0.5 && opened.box.right <= 320.5);
     assert.equal(opened.overflow, false);
+    assert.ok(opened.pad >= 36, '10番の 番号が 切れない 余白');
     assert.equal(opened.help, true);
     assert.equal(opened.week, true);
     await page.evaluate(() => document.getElementById('aiShioriWeek').click());

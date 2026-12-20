@@ -196,7 +196,7 @@
     '#aiShioriWin[hidden]{display:none!important}' +
     '#aiShioriWin h2,#aiShioriClose{flex:0 0 auto}' +
     '#aiShioriWin h2{margin:0;font-size:18px;line-height:1.3}' +
-    '#aiShioriWin ol{flex:1 1 auto;min-height:0;overflow:auto;margin:0;padding-left:1.2em}' +
+    '#aiShioriWin ol{flex:1 1 auto;min-height:0;overflow:auto;margin:0;padding-left:2.6em}' +
     '#aiShioriWin li{margin:0 0 8px;line-height:1.45;overflow-wrap:anywhere}' +
     '#nsgAiKotoba .kb-list{max-height:min(220px,calc(100vh - 170px));overflow:auto}' +
     '#aiOtetsudai,#aiSanpocho{max-height:calc(100vh - 120px);overflow:auto}' +

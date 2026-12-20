@@ -11,6 +11,7 @@
     'padding:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));background:#f6f4ec;color:#1f2a22;',
     'overflow:auto;max-width:100vw;max-height:100vh;}',
     '#kireWin[hidden]{display:none !important;}',
+    'body:has(#kireWin:not([hidden])) .toast{opacity:0;visibility:hidden}',
     '#kireCard{margin:0 0 12px;}',
     '#kireOpen,#kireClose,#kireAgain,#kireWin button{min-height:44px;min-width:44px;touch-action:manipulation;}',
     '#kireOpen{flex:1 0 auto;width:100%;}',
@@ -313,6 +314,18 @@
 
     openBtn.addEventListener('click', function () { open(); });
     closeBtn.addEventListener('click', function () { hide(); });
+    var logPanel = byId(doc, 'panel-log');
+    if (logPanel && typeof MutationObserver === 'function') {
+      new MutationObserver(function () { if (logPanel.hidden) hide(); }).observe(logPanel, { attributes: true, attributeFilter: ['hidden'] });
+    }
+    if (doc.body && typeof MutationObserver === 'function') {
+      new MutationObserver(function () { if (has(doc.body, 'pxw')) hide(); }).observe(doc.body, { attributes: true, attributeFilter: ['class'] });
+    }
+    if (doc.addEventListener) {
+      doc.addEventListener('keydown', function (e) {
+        if (!win.hidden && e && (e.key === 'Escape' || e.key === 'Esc')) hide();
+      });
+    }
     again.addEventListener('click', function () {
       order = shuffle(N);
       sel = -1;

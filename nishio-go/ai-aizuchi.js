@@ -297,6 +297,7 @@
     }
     function tick() {
       try {
+        if (doc.hidden) return;
         var now = (win.Date && typeof win.Date.now === 'function') ? win.Date.now() : Date.now();
         var mot = readMotion(win, prevMe, prevT, now);
         if (mot.me) prevMe = mot.me;

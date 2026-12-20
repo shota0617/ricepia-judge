@@ -405,6 +405,8 @@
     hideCard();
   }
   function tick(now) {
+    var d0 = doc();
+    if (d0 && d0.hidden) return;
     now = +now || Date.now();
     if (!bootAt) { bootAt = now; idleAt = now; }
     var hard = hardBlocked();

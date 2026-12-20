@@ -146,7 +146,7 @@
         place();
       });
       if (typeof setInterval === 'function') {
-        var timer = setInterval(function () { place(); }, 1000);
+        var timer = setInterval(function () { if (document.hidden) return; place(); }, 1000);
         if (timer && typeof timer.unref === 'function') timer.unref();
       }
     } catch (e) { /* 読めなくても ゲームは 止まらない */ }

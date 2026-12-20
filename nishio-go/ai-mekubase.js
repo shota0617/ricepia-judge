@@ -380,6 +380,7 @@
 
   function tick(now) {
     if (!root.document) return;
+    if (root.document.hidden) return;
     try { tickBody(+now || Date.now()); } catch (e) { hide(); }
   }
 

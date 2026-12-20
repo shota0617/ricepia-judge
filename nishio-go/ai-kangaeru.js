@@ -207,6 +207,7 @@
       paint();
     }
     function sync() {
+      if (doc.hidden) { card.hidden = true; return; }
       var show = !blocked(doc);
       if (show) ensure();
       card.hidden = !show;

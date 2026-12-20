@@ -64,7 +64,7 @@ function overlap(a, b) {
     headless: true, executablePath: chrome,
     args: ['--no-sandbox', '--disable-dev-shm-usage']
   });
-  const views = [[320, 568], [390, 844]];
+  const views = [[320, 568], [390, 844], [768, 1024]];
   const report = [];
   try {
     for (const [w, h] of views) {
@@ -153,12 +153,16 @@ function overlap(a, b) {
         const sel = '#aiNarabe button, #aiKotoba button, #aiKangaeru button, #aiSanpocho button, #aiOtetsudai button, #kireCard button, #aiSakimawari button';
         const buttons = [...panel.querySelectorAll(sel)].filter((el) => el.offsetParent).map((el) => {
           const r = el.getBoundingClientRect();
-          return { id: el.id || el.textContent.slice(0, 12), h: r.height, w: r.width, right: r.right, left: r.left };
+          return { id: el.id || el.textContent.slice(0, 12), h: r.height, w: r.width, top: r.top, bottom: r.bottom, right: r.right, left: r.left };
         });
+        const toast = document.querySelector('.toast.show');
+        const tr = toast ? toast.getBoundingClientRect() : null;
+        const toastHit = (tr && tr.width > 2) ? buttons.filter((b) => b.left < tr.right - 2 && tr.left < b.right - 2 && b.top < tr.bottom - 2 && tr.top < b.bottom - 2).map((b) => b.id) : [];
         return {
           scrollW: panel.scrollWidth, clientW: panel.clientWidth, right: pr.right,
           buttons,
-          spill: buttons.filter((b) => b.right > pr.right + 2 || b.left < pr.left - 2).map((b) => b.id)
+          spill: buttons.filter((b) => b.right > pr.right + 2 || b.left < pr.left - 2).map((b) => b.id),
+          toastHit
         };
       });
       await page.waitForTimeout(200);
@@ -273,6 +277,7 @@ console.log(JSON.stringify(out));
                 self.assertGreaterEqual(b["w"], 44, label + " " + str(b))
             self.assertLessEqual(view["logFit"]["scrollW"], view["logFit"]["clientW"] + 1, label)
             self.assertEqual(view["logFit"]["spill"], [], label)
+            self.assertEqual(view["logFit"]["toastHit"], [], label)
             iw, ih = view["w"], view["h"]
             for box in view["fixed"]:
                 if box["pos"] != "fixed":

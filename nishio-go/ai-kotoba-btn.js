@@ -14,6 +14,7 @@
 
   function covered() {
     try {
+      if (root.document.hidden) return true;
       if (root.document.readyState === 'loading') return true;
       var intro = root.document.getElementById('intro');
       if (intro && !intro.hidden) return true;
@@ -36,29 +37,41 @@
     el.hidden = !!on;
   }
 
+  function liveBox(el) {
+    if (!el || el.hidden) return null;
+    if (el.classList && el.classList.contains('is-log')) return null;
+    var s = root.getComputedStyle ? root.getComputedStyle(el) : null;
+    if (s && (s.display === 'none' || s.visibility === 'hidden')) return null;
+    var r = el.getBoundingClientRect();
+    if (!r || r.width < 8 || r.height < 8) return null;
+    return r;
+  }
+
   function nudge(box) {
-    var doc = root.document, i, el, block = null, ids = ['aiSakimawari', 'aiMekubase'];
-    for (i = 0; i < ids.length; i++) {
-      el = doc.getElementById(ids[i]);
-      if (!el || el.hidden) continue;
-      if (el.classList && el.classList.contains('is-log')) continue;
-      block = el;
-      break;
-    }
-    if (!block) { box.style.top = ''; return; }
-    var bumped = box.style.top;
+    var doc = root.document, i, el, nodes = [], ids = ['aiSakimawari', 'aiMekubase', 'nazoFab'];
+    for (i = 0; i < ids.length; i++) nodes.push(doc.getElementById(ids[i]));
+    try {
+      var extra = doc.querySelectorAll('.nazo-fab, .px-count, #pxGoal');
+      for (i = 0; i < extra.length; i++) nodes.push(extra[i]);
+    } catch (e) { /* 目印が 無くても ボタンは 出す */ }
     box.style.top = '';
-    var r = block.getBoundingClientRect();
     var mine = box.getBoundingClientRect();
-    var hit = mine.width > 0 && r.width > 0 && r.left < mine.right - 1 && mine.left < r.right - 1 && r.top < mine.bottom - 1 && mine.top < r.bottom - 1;
+    var low = 0, hit = false;
+    for (i = 0; i < nodes.length; i++) {
+      var r = liveBox(nodes[i]);
+      if (!r || mine.width < 1) continue;
+      var over = r.left < mine.right - 1 && mine.left < r.right - 1 && r.top < mine.bottom - 1 && mine.top < r.bottom - 1;
+      if (!over) continue;
+      hit = true;
+      if (r.bottom > low) low = r.bottom;
+    }
     if (!hit) return;
     var h = mine.height || 44;
-    var next = Math.round(r.bottom + 8);
+    var next = Math.round(low + 8);
     var limit = (root.innerHeight || 568) - 58 - h;
-    if (next > limit) next = Math.max(8, Math.round(r.top - h - 8));
+    if (next > limit) next = Math.max(8, Math.round(low - h - 8));
     if (next < 8) next = 8;
     box.style.top = next + 'px';
-    if (bumped && box.style.top === bumped) return;
   }
 
   var refreshing = false;
@@ -169,7 +182,7 @@
 
     if (root.MutationObserver) {
       var mo = new root.MutationObserver(function () { refresh(); });
-      mo.observe(root.document.documentElement, { subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+      mo.observe(root.document.documentElement, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
     }
     root.document.addEventListener('DOMContentLoaded', refresh);
     root.addEventListener('load', refresh);

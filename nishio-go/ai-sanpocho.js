@@ -9,6 +9,7 @@
     '#aiSanpocho .ai-sanpocho-title{margin:0 0 6px;font-size:16px;line-height:1.3}' +
     '#aiSanpocho .ai-sanpocho-line{margin:0 0 4px;font-size:15px;line-height:1.4;overflow-wrap:anywhere}' +
     '#aiSanpocho .ai-sanpocho-close{display:block;box-sizing:border-box;width:100%;min-width:44px;min-height:44px;margin-top:8px;padding:10px 14px;border:0;border-radius:10px;background:var(--green,#2f5d3a);color:#fff;font:inherit;font-weight:700;font-size:16px}' +
+    'body:has(#panel-log:not([hidden])) .toast.show{top:calc(var(--bar-h, 52px) + 6px);bottom:auto;transform:translate(-50%,0)}' +
     '@media (prefers-reduced-motion:reduce){#aiSanpocho,#aiSanpocho *{animation:none!important;transition:none!important}}';
 
   function ymd(ms) {
@@ -215,9 +216,27 @@
     }
   }
 
+  function liftToast() {
+    var doc = docRef;
+    if (!doc || !doc.getElementById) return;
+    var log = doc.getElementById('panel-log');
+    if (!log) return;
+    var toast = null;
+    try { toast = doc.querySelector('.toast.show'); } catch (e) { toast = null; }
+    if (log.hidden || !toast) {
+      if (log.style && log.style.paddingTop) log.style.paddingTop = '';
+      return;
+    }
+    var h = 48;
+    try { h = Math.ceil(toast.getBoundingClientRect().height) || 48; } catch (e2) { h = 48; }
+    log.style.paddingTop = (h + 18) + 'px';
+  }
+
   function refresh() {
     try {
       if (!card || !docRef) return;
+      if (docRef.hidden) { card.hidden = true; return; }
+      liftToast();
       var day = ymd();
       var show = shouldShow({ logOpen: logOpen(docRef), covered: coverOn(docRef), sessionDay: sessionDay, closed: loadClosed(storage()), today: day });
       if (!show) { card.hidden = true; return; }
@@ -231,7 +250,10 @@
   function watch() {
     if (timer || !docRef) return;
     timer = setInterval(function () {
-      if (!docRef || !logOpen(docRef)) { clearInterval(timer); timer = 0; return; }
+      if (!docRef || docRef.hidden || !logOpen(docRef)) {
+        liftToast();
+        clearInterval(timer); timer = 0; return;
+      }
       refresh();
     }, 700);
   }

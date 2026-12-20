@@ -8,21 +8,26 @@
   const N = 5;
   const CSS = [
     '#kireWin{position:fixed;inset:0;z-index:2200;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;',
-    'padding:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));background:#f6f4ec;color:#1f2a22;',
-    'overflow:auto;max-width:100vw;max-height:100vh;}',
+    'padding:calc(8px + env(safe-area-inset-top,0px)) calc(8px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) calc(8px + env(safe-area-inset-left,0px));background:#f6f4ec;color:#1f2a22;',
+    'overflow:hidden;max-width:100vw;max-height:100vh;}',
     '#kireWin[hidden]{display:none !important;}',
+    'body:has(#kireWin:not([hidden])) .toast{opacity:0;visibility:hidden}',
     '#kireCard{margin:0 0 12px;}',
-    '#kireOpen,#kireClose,#kireAgain,#kireWin button{min-height:44px;min-width:44px;touch-action:manipulation;}',
+    '#kireOpen,#kireClose,#kireAgain,#kireWin button{min-height:44px;min-width:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}',
     '#kireOpen{flex:1 0 auto;width:100%;}',
-    '#kireWin .kire-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;flex:0 0 auto;}',
+    '#kireWin .kire-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;flex:0 0 auto;background:#f6f4ec;}',
     '#kireWin .kire-hint{margin:0;flex:0 0 auto;}',
-    '#kireBoard{display:flex;flex-direction:column;gap:4px;width:100%;flex:0 0 auto;}',
+    '#kireBoard{display:flex;flex-direction:column;gap:4px;width:100%;flex:1 1 auto;min-height:0;overflow:auto;}',
     '#kireBoard .kire-strip{position:relative;display:block;width:100%;max-width:100%;box-sizing:border-box;min-height:44px;height:44px;flex:0 0 44px;',
     'padding:0;border:2px solid #1f4d2b;border-radius:8px;background:#fffdf8;overflow:hidden;touch-action:manipulation;}',
     '#kireBoard .kire-strip img{display:none;}',
-    '#kireBoard .kire-strip canvas{display:block;width:100%;height:44px;}',
+    '#kireBoard .kire-strip canvas{display:block;width:100%;height:100%;}',
     '#kireBoard .kire-strip{transition:outline-color .15s linear;}',
     '#kireBoard .kire-strip[aria-pressed="true"]{outline:3px solid #c79100;outline-offset:-3px;}',
+    '#kireBoard .kire-strip[aria-pressed="true"]::after{content:"▶";position:absolute;left:6px;top:0;height:100%;display:flex;align-items:center;font:700 18px/1 sans-serif;color:#1f2a22;pointer-events:none}',
+    '#kireBoard .kire-strip.is-hint{box-shadow:inset 0 0 0 3px #2f6d3a;}',
+    '#kireBoard .kire-strip.is-hint::before{content:"ヒント";position:absolute;right:6px;top:8px;padding:2px 4px;border:2px solid #1f2a22;border-radius:6px;background:#fff;color:#1f2a22;font:700 14px/1.2 sans-serif;pointer-events:none}',
+    '#kireDone.is-yay::before{content:"✓ "}',
     '#kireDone{margin:0;font-weight:700;color:#1f4d2b;}',
     '#kireDone[hidden],#kireAgain[hidden]{display:none !important;}',
     '@media (prefers-reduced-motion:reduce){#kireWin,#kireWin *{animation:none !important;transition:none !important;}}'
@@ -50,6 +55,15 @@
   function isSolved(order) {
     return Array.isArray(order) && order.length > 1 && order.every(function (v, i) { return v === i; });
   }
+  function hintMove(order) {
+    if (!Array.isArray(order)) return null;
+    for (var i = 0; i < order.length; i++) {
+      if (order[i] === i) continue;
+      var j = order.indexOf(i);
+      if (j >= 0 && j !== i) return [i, j];
+    }
+    return null;
+  }
 
   function readSolved(st) {
     try {
@@ -62,11 +76,24 @@
     } catch (e) { return 0; }
   }
 
+  var PLAY = 'nsg_ai_kire_play';
+  var KINDS = [5, 4, 6];
   function writeSolved(st) {
     try {
       if (!st || typeof st.setItem !== 'function') return;
       st.setItem(KEY, JSON.stringify({ v: 1, solved: 1 }));
     } catch (e) { /* 保存が こわれていても あそびは つづく */ }
+  }
+  function recordPlay(st, moves) {
+    var last = Math.max(0, Math.min(100000, Math.floor(+moves || 0)));
+    var best = last;
+    try {
+      var prev = JSON.parse(st && st.getItem ? (st.getItem(PLAY) || 'null') : 'null');
+      if (prev && prev.v === 1 && prev.best > 0 && prev.best <= 100000 && prev.best < best) best = Math.floor(prev.best);
+    } catch (e) { best = last; }
+    var obj = { v: 1, best: best, last: last };
+    try { if (st && st.setItem) st.setItem(PLAY, JSON.stringify(obj)); } catch (e2) { /* 手数は 残せなくても 絵は 戻る */ }
+    return obj;
   }
 
   function has(el, c) {
@@ -135,12 +162,12 @@
       if (!canvas || typeof canvas.getContext !== 'function' || !im || !im.naturalWidth) return;
       const parent = canvas.parentNode;
       const w = Math.max(8, (parent && parent.clientWidth) || 300);
-      const h = 44;
+      const h = Math.max(8, (parent && parent.clientHeight) || 40);
       canvas.width = w;
       canvas.height = h;
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
-      const sh = im.naturalHeight / N;
+      const sh = im.naturalHeight / (canvas._bands || N);
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(im, 0, piece * sh, im.naturalWidth, sh, 0, 0, w, h);
     } catch (e) { /* 絵が 描けなくても 入れかえは できる */ }
@@ -182,6 +209,7 @@
     win.id = 'kireWin';
     win.hidden = true;
     win.setAttribute('role', 'dialog');
+    win.setAttribute('aria-modal', 'true');
     win.setAttribute('aria-label', 'きれはし');
     const top = doc.createElement('div');
     top.className = 'kire-top';
@@ -191,11 +219,20 @@
     closeBtn.type = 'button';
     closeBtn.id = 'kireClose';
     closeBtn.textContent = 'とじる';
+    closeBtn.setAttribute('aria-label', 'とじる');
+    const hintBtn = doc.createElement('button');
+    hintBtn.type = 'button';
+    hintBtn.id = 'kireHintBtn';
+    hintBtn.textContent = 'ヒント';
+    hintBtn.setAttribute('aria-label', '1手ヒント');
+    hintBtn.style.minHeight = '44px';
     closeBtn.style.minHeight = '44px';
     top.appendChild(title);
+    top.appendChild(hintBtn);
     top.appendChild(closeBtn);
     const hint = doc.createElement('p');
     hint.className = 'kire-hint';
+    hint.id = 'kireHint';
     hint.textContent = 'タップで 入れかえ';
     const board = doc.createElement('div');
     board.id = 'kireBoard';
@@ -203,6 +240,9 @@
     done.id = 'kireDone';
     done.hidden = true;
     done.textContent = 'そろった';
+    const stat = doc.createElement('p');
+    stat.id = 'kireStat';
+    stat.hidden = true;
     const again = doc.createElement('button');
     again.type = 'button';
     again.id = 'kireAgain';
@@ -213,12 +253,27 @@
     win.appendChild(hint);
     win.appendChild(board);
     win.appendChild(done);
+    win.appendChild(stat);
     win.appendChild(again);
     (doc.body || panel).appendChild(win);
 
-    let order = shuffle(N);
+    let kind = 0;
+    let order = shuffle(KINDS[kind]);
     let sel = -1;
     let timer = 0;
+    let praised = false;
+    let moves = 0;
+    let hintAt = null;
+    let giveBack = function () {};
+    function takeFocus(el) {
+      var back = null;
+      try { back = doc.activeElement; } catch (e) { back = null; }
+      if (root.__nsgFocus) {
+        try { return root.__nsgFocus(el) || function () {}; } catch (e2) { /* 下で 自分で 戻す */ }
+      }
+      try { if (el && el.focus) el.focus(); } catch (e3) { /* フォーカスが 無くても さわれる */ }
+      return function () { try { if (back && back.focus) back.focus(); } catch (e4) {} };
+    }
 
     function paint() {
       while (board.firstChild) board.removeChild(board.firstChild);
@@ -237,17 +292,43 @@
         b.appendChild(img);
         const canvas = doc.createElement('canvas');
         canvas.height = 44;
+        canvas._bands = order.length;
         canvas.setAttribute('aria-hidden', 'true');
         b.appendChild(canvas);
+        if (hintAt && (hintAt[0] === i || hintAt[1] === i)) b.className += ' is-hint';
         b.setAttribute('aria-pressed', sel === i ? 'true' : 'false');
         b.setAttribute('aria-label', '帯 ' + (i + 1));
         b.disabled = ok;
         b.addEventListener('click', function () { onTap(i); });
         board.appendChild(b);
       }
+      done.className = ok ? 'is-yay' : '';
       done.hidden = !ok;
       again.hidden = !ok;
-      if (ok) writeSolved(storage);
+      if (stat) {
+        if (!moves && !ok) { stat.hidden = true; stat.textContent = ''; }
+        else {
+          var rec = null;
+          try { rec = JSON.parse(storage && storage.getItem ? (storage.getItem(PLAY) || 'null') : 'null'); } catch (e1) { rec = null; }
+          stat.hidden = false;
+          stat.textContent = moves + '手' + (ok && rec && rec.best ? (rec.best >= moves ? '　じぶんの きろく' : '　まえは ' + rec.best + '手') : '');
+        }
+      }
+      if (ok) {
+        writeSolved(storage);
+        if (!praised) {
+          var savedPlay = recordPlay(storage, moves);
+          praised = true;
+          if (stat && savedPlay) {
+            stat.hidden = false;
+            stat.textContent = moves + '手' + (savedPlay.best >= moves ? '　じぶんの きろく' : '　まえは ' + savedPlay.best + '手');
+          }
+          try {
+            var noted = root.NISHIO_AI_SANPOCHO && root.NISHIO_AI_SANPOCHO.note && root.NISHIO_AI_SANPOCHO.note('kire');
+            if (noted && root.NISHIO_AI_AIZUCHI && root.NISHIO_AI_AIZUCHI.cheer) root.NISHIO_AI_AIZUCHI.cheer('もどった');
+          } catch (e2) { /* さんぽ帳が 無くても 絵は 戻る */ }
+        }
+      }
       whenPicture(function (im) {
         if (!im || !board.querySelectorAll) return;
         const nodes = board.querySelectorAll('canvas');
@@ -261,6 +342,7 @@
 
     function onTap(i) {
       if (isSolved(order)) return;
+      hintAt = null;
       if (sel < 0 || sel === i) {
         sel = sel === i ? -1 : i;
         paint();
@@ -270,6 +352,7 @@
       order[sel] = order[i];
       order[i] = t;
       sel = -1;
+      moves += 1;
       paint();
     }
 
@@ -280,8 +363,11 @@
     }
 
     function hide() {
+      try { if (root.__nsgAiStack) root.__nsgAiStack.shut('kire'); } catch (e0) { /* 束が 無くても しまえる */ }
       win.hidden = true;
       disarm();
+      try { giveBack(); } catch (e) { /* 戻れなくても 札は しまえる */ }
+      giveBack = function () {};
     }
 
     function guard() {
@@ -301,21 +387,45 @@
     function open() {
       if (busy(doc)) return false;
       if (isSolved(order)) {
-        order = shuffle(N);
+        order = shuffle(KINDS[kind]);
         sel = -1;
+        moves = 0;
+        praised = false;
       }
       win.hidden = false;
       paint();
       arm();
-      try { closeBtn.focus(); } catch (e) { /* フォーカスが 無くても さわれる */ }
+      giveBack = takeFocus(closeBtn);
+      try { if (root.__nsgAiStack) root.__nsgAiStack.open('kire', hide, 2200); } catch (e0) { /* 束が 無くても 開く */ }
+      try { root.__nsgPlay && root.__nsgPlay('kire'); } catch (eP) {}
       return true;
     }
 
+    hintBtn.addEventListener('click', function () {
+      if (isSolved(order)) return;
+      hintAt = hintMove(order);
+      paint();
+    });
     openBtn.addEventListener('click', function () { open(); });
     closeBtn.addEventListener('click', function () { hide(); });
+    var logPanel = byId(doc, 'panel-log');
+    if (logPanel && typeof MutationObserver === 'function') {
+      new MutationObserver(function () { if (logPanel.hidden) hide(); }).observe(logPanel, { attributes: true, attributeFilter: ['hidden'] });
+    }
+    if (doc.body && typeof MutationObserver === 'function') {
+      new MutationObserver(function () { if (has(doc.body, 'pxw')) hide(); }).observe(doc.body, { attributes: true, attributeFilter: ['class'] });
+    }
+    if (doc.addEventListener) {
+      doc.addEventListener('keydown', function (e) {
+        if (!win.hidden && e && (e.key === 'Escape' || e.key === 'Esc')) hide();
+      });
+    }
     again.addEventListener('click', function () {
-      order = shuffle(N);
+      kind = (kind + 1) % KINDS.length;
+      order = shuffle(KINDS[kind]);
       sel = -1;
+      moves = 0;
+      praised = false;
       paint();
     });
 
@@ -349,6 +459,9 @@
     CSS: CSS,
     shuffle: shuffle,
     isSolved: isSolved,
+    hintMove: hintMove,
+    recordPlay: recordPlay,
+    KINDS: KINDS,
     readSolved: readSolved,
     writeSolved: writeSolved,
     busy: busy,

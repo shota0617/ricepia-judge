@@ -9,7 +9,11 @@ HTML = (ROOT / "nishio-go.html").read_text(encoding="utf-8")
 # サイクル183：任意機能の後読みを先頭に足した（元の文書順）
 LAZY183 = ["komebanashi", "michikusa", "otomo", "nimotsu", "yume", "deai", "kobore", "otedama", "kasa", "meguri", "tsun", "kage", "nedoko", "yuami", "horidashi", "chasetsu", "shimatabi", "isshiki", "chochinyoru", "hazusanpo", "kawabe", "tombolo", "mangekyo", "youkoso", "shirushi", "monosashi", "okaeri", "furusato", "jokamachi", "chatsumi", "tsutsumi", "kiri", "shopmap", "shomai", "idlecard"]
 REMOVED = ["runner", "harvest", "dankyu", "hiryoyama", "nazonazo", "kirara", "yatsumushi", "meiro"]
-LAZY = ["movie", "dots", "photodots", "dotlike", "godot-field", "gotouchi-cards", "ai-kirehashi"]   # ご当地カードの あと。きれはしは 末尾に 足した
+LAZY = ["movie", "dots", "photodots", "dotlike", "godot-field", "gotouchi-cards"]   # ご当地カード：末尾に足した
+LAZY_AI = [
+    "ai-narabe", "ai-mekubase", "ai-sakimawari", "ai-kotoba", "ai-kotoba-btn",
+    "ai-kangaeru", "ai-aizuchi", "ai-sanpocho", "ai-kirehashi", "ai-otetsudai", "ai-shiori",
+]   # 10機能。ご当地カードの うしろ。前の 並びは そのまま
 SYNC = ["icons", "analytics", "game", "pixel", "share"]
 
 
@@ -32,7 +36,7 @@ class Lazy93(unittest.TestCase):
     def test_loader(self):
         m = re.search(r"var files = \[([^\]]*)\];", HTML)
         self.assertTrue(m)
-        self.assertEqual(re.findall(r'"([\w-]+)"', m.group(1)), LAZY183 + LAZY)
+        self.assertEqual(re.findall(r'"([\w-]+)"', m.group(1)), LAZY183 + LAZY + LAZY_AI)
         self.assertIn('var first = ["photodots", "gotouchi-cards"]', HTML)
         self.assertIn('files = first.concat(files.filter(', HTML)
         self.assertIn("el.async = false", HTML)

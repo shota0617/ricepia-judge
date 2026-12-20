@@ -19,6 +19,11 @@ PREVIOUS = [
     "chatsumi", "tsutsumi", "kiri", "shopmap", "shomai", "idlecard",
     "movie", "dots", "photodots", "dotlike", "godot-field", "gotouchi-cards",
 ]
+# 10機能を 同時に 読む。前の 並びは そのまま、うしろに この 順で 足す。
+AI_TAIL = [
+    "ai-narabe", "ai-mekubase", "ai-sakimawari", "ai-kotoba", "ai-kotoba-btn",
+    "ai-kangaeru", "ai-aizuchi", "ai-sanpocho", "ai-kirehashi", "ai-otetsudai", "ai-shiori",
+]
 
 
 def lazy_names():
@@ -29,8 +34,9 @@ def lazy_names():
 
 def test_lazy_list_appends_only_kirehashi():
     names = lazy_names()
-    assert names[:-1] == PREVIOUS
-    assert names[-1] == "ai-kirehashi"
+    assert [n for n in names if n not in AI_TAIL] == PREVIOUS
+    assert [n for n in names if n in AI_TAIL] == AI_TAIL
+    assert names.count("ai-kirehashi") == 1
     assert JS.is_file()
 
 
@@ -52,8 +58,8 @@ def test_source_stays_inside_the_rules():
     assert "panel-log" in SRC
     imgs = set(re.findall(r"[\w./-]+\.(?:svg|png|webp|jpe?g|gif)", SRC))
     assert imgs == {"nishio-go/logo-title.svg"}
-    assert re.findall(r"setItem\(\s*([^,)]+)", SRC) == ["KEY"]
-    assert re.findall(r"getItem\(\s*([^,)]+)", SRC) == ["KEY"]
+    assert re.findall(r"setItem\(\s*([^,)]+)", SRC) == ["KEY", "PLAY"]
+    assert re.findall(r"getItem\(\s*([^,)]+)", SRC) == ["KEY", "PLAY", "PLAY"]
     for word in ["最高", "No.1", "日本一", "一番", "任天堂", "カービィ", "Kirby"]:
         assert word not in SRC
     settings = HTML.split('id="panel-settings"', 1)[1].split("</section>", 1)[0]
@@ -261,7 +267,9 @@ assert.equal(doc.getElementById('kireAgain').hidden, false);
 assert.deepEqual(JSON.parse(st.mem.nsg_ai_kirehashi), { v: 1, solved: 1 });
 assert.equal(st.mem.nsg_state, '{"pts":9}');
 assert.equal(st.mem['nsg_puzzle_v1:nishio'], '["a"]');
-assert.ok(st.calls.every(c => c[1] === 'nsg_ai_kirehashi'));
+assert.ok(st.calls.every(c => c[1] === 'nsg_ai_kirehashi' || c[1] === 'nsg_ai_kire_play'));
+assert.equal(JSON.parse(st.mem.nsg_ai_kire_play).v, 1);
+assert.ok(JSON.parse(st.mem.nsg_ai_kire_play).best > 0);
 assert.ok(!st.calls.some(c => c[0] === 'del'));
 
 const med = el('div'); med.className = 'medashi'; med.hidden = false; doc.body.appendChild(med);

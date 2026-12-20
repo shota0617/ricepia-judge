@@ -21,7 +21,7 @@
     '#kireBoard .kire-strip{position:relative;display:block;width:100%;max-width:100%;box-sizing:border-box;min-height:44px;height:44px;flex:0 0 44px;',
     'padding:0;border:2px solid #1f4d2b;border-radius:8px;background:#fffdf8;overflow:hidden;touch-action:manipulation;}',
     '#kireBoard .kire-strip img{display:none;}',
-    '#kireBoard .kire-strip canvas{display:block;width:100%;height:44px;}',
+    '#kireBoard .kire-strip canvas{display:block;width:100%;height:100%;}',
     '#kireBoard .kire-strip{transition:outline-color .15s linear;}',
     '#kireBoard .kire-strip[aria-pressed="true"]{outline:3px solid #c79100;outline-offset:-3px;}',
     '#kireBoard .kire-strip.is-hint{box-shadow:inset 0 0 0 3px #2f6d3a;}',
@@ -160,7 +160,7 @@
       if (!canvas || typeof canvas.getContext !== 'function' || !im || !im.naturalWidth) return;
       const parent = canvas.parentNode;
       const w = Math.max(8, (parent && parent.clientWidth) || 300);
-      const h = 44;
+      const h = Math.max(8, (parent && parent.clientHeight) || 40);
       canvas.width = w;
       canvas.height = h;
       const ctx = canvas.getContext('2d');

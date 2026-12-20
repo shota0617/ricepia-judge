@@ -594,6 +594,58 @@
 /* スタートの1分：転がるのに要らない任意機能（お米つぶの ひとこと・出会い・イベント・ムービー・ドット絵帳・Godot 描画）は、load のあとに 1本ずつ順に読む。
    入口は game.js / pixel.js 側の window.X && ... で守られているので、読み込み前は何もしない。失敗しても console に残すだけ */
 (function () {
+  /* ai-store:start */
+  if (!window.__nsgGuardStorage) {
+    window.__nsgGuardStorage = function (ls, host) {
+      if (!ls || ls.__nsgSafe) return ls || null;
+      var mem = {};
+      function has(k) { return Object.prototype.hasOwnProperty.call(mem, k); }
+      var rawGet = typeof ls.getItem === 'function' ? ls.getItem.bind(ls) : function () { return null; };
+      var rawSet = typeof ls.setItem === 'function' ? ls.setItem.bind(ls) : function () {};
+      var rawDel = typeof ls.removeItem === 'function' ? ls.removeItem.bind(ls) : function () {};
+      var rawKey = typeof ls.key === 'function' ? ls.key.bind(ls) : function () { return null; };
+      function getItem(k) {
+        if (has(k)) return mem[k];
+        try { return rawGet(k); } catch (e) { return null; }
+      }
+      function setItem(k, v) {
+        var s = String(v);
+        try { rawSet(k, s); if (has(k)) delete mem[k]; } catch (e) { mem[k] = s; }
+      }
+      function removeItem(k) {
+        try { rawDel(k); } catch (e) {}
+        if (has(k)) delete mem[k];
+      }
+      function keys() {
+        var out = [], i, k, seen = {};
+        for (k in mem) if (has(k)) { out.push(k); seen[k] = 1; }
+        try {
+          var n = ls.length;
+          for (i = 0; i < n; i++) {
+            k = rawKey(i);
+            if (k && !seen[k]) out.push(k);
+          }
+        } catch (e) { /* 一覧が 取れなくても メモリ分は 返す */ }
+        return out;
+      }
+      var fake = { getItem: getItem, setItem: setItem, removeItem: removeItem, __nsgSafe: 1, __nsgKeys: keys };
+      try {
+        ls.getItem = getItem;
+        ls.setItem = setItem;
+        ls.removeItem = removeItem;
+      } catch (e2) { /* 上書きできない 保存は 下で 差し替える */ }
+      if (ls.getItem === getItem && ls.setItem === setItem && ls.removeItem === removeItem) {
+        ls.__nsgSafe = 1;
+        ls.__nsgKeys = keys;
+        return ls;
+      }
+      var box = host || window;
+      try { Object.defineProperty(box, 'localStorage', { configurable: true, get: function () { return fake; } }); } catch (e4) { /* 差し替えも できなければ 呼んだ側が 受け取る */ }
+      return fake;
+    };
+    try { window.__nsgGuardStorage(window.localStorage, window); } catch (e3) { /* 保存が 無くても 遊びは つづく */ }
+  }
+  /* ai-store:end */
   var files = ["komebanashi", "michikusa", "otomo", "nimotsu", "yume", "deai", "kobore", "otedama", "kasa", "meguri", "tsun", "kage", "nedoko", "yuami", "horidashi", "chasetsu", "shimatabi", "isshiki", "chochinyoru", "hazusanpo", "kawabe", "tombolo", "mangekyo", "youkoso", "shirushi", "monosashi", "okaeri", "furusato", "jokamachi", "chatsumi", "tsutsumi", "kiri", "shopmap", "shomai", "idlecard",
     "movie", "dots", "photodots", "dotlike", "godot-field", "gotouchi-cards",
     "ai-narabe", "ai-mekubase", "ai-sakimawari", "ai-kotoba", "ai-kotoba-btn", "ai-kangaeru", "ai-aizuchi", "ai-sanpocho", "ai-kirehashi", "ai-otetsudai", "ai-shiori"];
@@ -685,14 +737,22 @@
       },
       listen: function (fn) { if (typeof fn === 'function') restFns.push(fn); },
       clearAi: function () {
-        var keys = [], i, k;
-        try {
-          for (i = 0; i < localStorage.length; i++) {
-            k = localStorage.key(i);
-            if (k && k.indexOf('nsg_ai_') === 0) keys.push(k);
-          }
-          for (i = 0; i < keys.length; i++) localStorage.removeItem(keys[i]);
-        } catch (e2) { /* 消せなくても セーブは 残る */ }
+        var src = [], keys = [], i, k;
+        try { src = localStorage.__nsgKeys ? localStorage.__nsgKeys() : []; } catch (e0) { src = []; }
+        if (!src.length) {
+          try {
+            for (i = 0; i < localStorage.length; i++) {
+              k = localStorage.key(i);
+              if (k) src.push(k);
+            }
+          } catch (e1) { /* 一覧が 取れなくても 消せる 分だけ */ }
+        }
+        for (i = 0; i < src.length; i++) {
+          k = src[i];
+          if (!k || k.indexOf('nsg_ai_') !== 0) continue;
+          keys.push(k);
+          try { localStorage.removeItem(k); } catch (e2) { /* 1つ 失敗しても ほかは 消す */ }
+        }
         return keys;
       }
     };

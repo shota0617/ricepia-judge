@@ -8,7 +8,7 @@
   var CSS = '#aiSanpocho{box-sizing:border-box;width:100%;max-width:100%;margin:0 auto 10px;padding:12px;border:1px solid var(--line,#e3e0d3);border-radius:12px;background:var(--card,#fff);color:inherit}' +
     '#aiSanpocho .ai-sanpocho-title{margin:0 0 6px;font-size:16px;line-height:1.3}' +
     '#aiSanpocho .ai-sanpocho-line{margin:0 0 4px;font-size:15px;line-height:1.4;overflow-wrap:anywhere}' +
-    '#aiSanpocho .ai-sanpocho-close{display:block;box-sizing:border-box;width:100%;min-width:44px;min-height:44px;margin-top:8px;padding:10px 14px;border:0;border-radius:10px;background:var(--green,#2f5d3a);color:#fff;font:inherit;font-weight:700;font-size:16px}' +
+    '#aiSanpocho .ai-sanpocho-close{display:block;box-sizing:border-box;width:100%;min-width:44px;min-height:44px;margin-top:8px;padding:10px 14px;border:0;border-radius:10px;background:var(--green,#2f5d3a);color:#fff;font:inherit;font-weight:700;font-size:16px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
     'body:has(#panel-log:not([hidden])) .toast.show{top:calc(var(--bar-h, 52px) + 6px);bottom:auto;transform:translate(-50%,0)}' +
     '@media (prefers-reduced-motion:reduce){#aiSanpocho,#aiSanpocho *{animation:none!important;transition:none!important}}';
 

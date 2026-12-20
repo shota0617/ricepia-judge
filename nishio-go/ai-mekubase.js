@@ -289,6 +289,11 @@
       cut(doc.querySelector('nav.tabs'), 'bottom');
       var sheet = doc.getElementById('sheet');
       if (sheet && !sheet.hidden) cut(sheet, 'bottom');
+      var cs = root.getComputedStyle(doc.documentElement);
+      var sl = parseFloat(cs.getPropertyValue('--ai-sl')) || 0;
+      var sr = parseFloat(cs.getPropertyValue('--ai-sr')) || 0;
+      if (sl) left = Math.max(left, sl + 8);
+      if (sr) right = Math.min(right, w - sr - 8);
       ['nazoFab', 'nsgAiKotoba'].forEach(function (id) {
         var el = doc.getElementById(id);
         if (!el || el.hidden) return;
@@ -330,9 +335,10 @@
     if (!doc || doc.getElementById('aiMekubase')) return;
     var css = doc.createElement('style');
     css.id = 'aiMekubaseStyle';
-    css.textContent = '#aiMekubase{position:fixed;z-index:940;margin:0;padding:0;border:0;background:transparent;pointer-events:none}'
+    css.textContent = ':root{--ai-sl:env(safe-area-inset-left,0px);--ai-sr:env(safe-area-inset-right,0px)}'
+      + '#aiMekubase{position:fixed;z-index:940;margin:0;padding:0;border:0;background:transparent;pointer-events:none}'
       + '#aiMekubase[hidden]{display:none !important}'
-      + '#aiMekubase button{pointer-events:auto;min-height:44px;min-width:44px;max-width:calc(100vw - 16px);box-sizing:border-box;padding:8px 12px;border-radius:14px;border:2px solid #6b5a3a;background:#fffdf6;color:#3d3426;font:700 15px/1.2 sans-serif;display:flex;align-items:center;gap:6px;text-align:left;cursor:pointer;white-space:nowrap}'
+      + '#aiMekubase button{pointer-events:auto;min-height:44px;min-width:44px;max-width:calc(100vw - 16px);box-sizing:border-box;padding:8px 12px;border-radius:14px;border:2px solid #6b5a3a;background:#fffdf6;color:#3d3426;font:700 15px/1.2 sans-serif;display:flex;align-items:center;gap:6px;text-align:left;cursor:pointer;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}'
       + '#aiMekubase .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:10em}'
       + '#aiMekubase .eyes{display:inline-block;transition:transform .25s linear}'
       + '@media (prefers-reduced-motion:reduce){#aiMekubase .eyes{transform:none !important;transition:none !important;animation:none !important}}';
@@ -432,11 +438,21 @@
       root.document.addEventListener(t, onInput, { capture: true, passive: true });
     });
     root.document.addEventListener('keydown', onInput, true);
+    var pulse = 0;
+    function arm() {
+      if (pulse || (root.document && root.document.hidden)) return;
+      pulse = setInterval(function () { tick(Date.now()); }, 400);
+    }
+    function disarm() { if (pulse) { clearInterval(pulse); pulse = 0; } }
+    function away() { idleSince = Date.now(); hide(); disarm(); }
+    function back() { arm(); tick(Date.now()); }
     root.document.addEventListener('visibilitychange', function () {
-      if (root.document.hidden) { idleSince = Date.now(); hide(); }
+      if (root.document.hidden) away(); else back();
     });
+    root.addEventListener('pagehide', away);
+    root.addEventListener('pageshow', back);
     root.addEventListener('resize', function () { layout(); });
-    setInterval(function () { tick(Date.now()); }, 400);
+    arm();
     tick(Date.now());
   }
 

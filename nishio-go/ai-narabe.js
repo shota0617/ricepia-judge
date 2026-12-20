@@ -214,7 +214,7 @@
       '#aiNarabe{box-sizing:border-box;max-width:100%;position:static}',
       '#aiNarabe .ai-narabe-head{margin:0 0 4px;font-size:16px}',
       '#aiNarabe .ai-narabe-lead{margin:0 0 8px;font-size:13px}',
-      '#aiNarabe .btn,#aiNarabe .ai-narabe-tile{display:block;width:100%;min-height:44px;box-sizing:border-box;touch-action:manipulation}',
+      '#aiNarabe .btn,#aiNarabe .ai-narabe-tile{display:block;width:100%;min-height:44px;box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}',
       '#aiNarabe .ai-narabe-tiles{display:flex;flex-direction:column;gap:8px;margin:8px 0}',
       '#aiNarabe .ai-narabe-tile{border:2px solid #2f5d3a;border-radius:10px;background:#fff;color:#1f3f27;text-align:left;padding:10px 12px;font-weight:700;font-size:16px}',
       '#aiNarabe .ai-narabe-tile.is-on{background:#e7f5ea}',

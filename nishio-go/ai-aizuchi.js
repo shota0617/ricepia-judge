@@ -230,8 +230,15 @@
   function viewBox(win, doc) {
     var b = boxOf(byId(doc, 'pxView')) || boxOf(byId(doc, 'pxCanvas')) || boxOf(byId(doc, 'map'));
     if (b) return b;
-    var w = win.innerWidth || 320, h = win.innerHeight || 568;
-    return { left: 0, top: 0, right: w, bottom: h };
+    var w = win.innerWidth || 320, h = win.innerHeight || 568, l = 0, t = 0, r = 0, btm = 0;
+    try {
+      var cs = win.getComputedStyle(doc.documentElement);
+      l = parseFloat(cs.getPropertyValue('--ai-sl')) || 0;
+      t = parseFloat(cs.getPropertyValue('--ai-st')) || 0;
+      r = parseFloat(cs.getPropertyValue('--ai-sr')) || 0;
+      btm = parseFloat(cs.getPropertyValue('--ai-sb')) || 0;
+    } catch (e) { /* 余白が 読めなくても 画面の 中 */ }
+    return { left: l, top: t, right: w - r, bottom: h - btm };
   }
   function blocksOf(doc) {
     var ids = ['tapDemo', 'koyomi', 'pxTilt', 'sheet', 'pxMsg', 'nsgAiKotoba', 'aiSakimawari', 'aiMekubase', 'nazoFab'];
@@ -244,7 +251,8 @@
     }
     return out;
   }
-  var CSS = '#nsgAiAizuchi{position:fixed;z-index:4;width:28px;height:28px;margin:0;padding:0;border:0;pointer-events:none;font:22px/28px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;text-align:center;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35));animation:nsgAiAizuchi 1s ease-out both}' +
+  var CSS = ':root{--ai-sl:env(safe-area-inset-left,0px);--ai-st:env(safe-area-inset-top,0px);--ai-sr:env(safe-area-inset-right,0px);--ai-sb:env(safe-area-inset-bottom,0px)}' +
+    '#nsgAiAizuchi{position:fixed;z-index:4;width:28px;height:28px;margin:0;padding:0;border:0;pointer-events:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;font:22px/28px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;text-align:center;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35));animation:nsgAiAizuchi 1s ease-out both}' +
     '@keyframes nsgAiAizuchi{0%{opacity:0;transform:translateY(6px)}18%{opacity:1;transform:translateY(0)}75%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}' +
     '#nsgAiAizuchi.still{animation:none;opacity:1;transform:none}' +
     '@media (prefers-reduced-motion:reduce){#nsgAiAizuchi{animation:none;opacity:1;transform:none}}';
@@ -313,7 +321,14 @@
         if (r.mark) show(r.mark);
       } catch (e) { /* あいづちが こわれても 遊びは つづく */ }
     }
-    if (win.setInterval) win.setInterval(tick, 250);
+    var pulse = 0;
+    function arm() { if (pulse || doc.hidden || !win.setInterval) return; pulse = win.setInterval(tick, 250); }
+    function disarm() { if (pulse && win.clearInterval) win.clearInterval(pulse); pulse = 0; }
+    function away() { hide(); disarm(); }
+    function back() { arm(); }
+    if (doc.addEventListener) doc.addEventListener('visibilitychange', function () { if (doc.hidden) away(); else back(); });
+    if (win.addEventListener) { win.addEventListener('pagehide', away); win.addEventListener('pageshow', back); }
+    arm();
     api.tick = tick;
     api.hide = hide;
     return true;

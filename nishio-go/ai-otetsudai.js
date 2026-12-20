@@ -153,6 +153,7 @@
 
   function blocked() {
     try {
+      if (document.hidden) return 'away';
       var boot = document.getElementById('bootCover');
       if (boot && !boot.classList.contains('off')) return 'boot';
       var intro = document.getElementById('intro');
@@ -170,7 +171,7 @@
       '#aiOtetsudai .ai-title{margin:0 0 4px;font-size:16px}',
       '#aiOtetsudai .ai-lead{margin:0 0 8px;font-size:13px;line-height:1.4;color:#5d6b60}',
       '#aiOtetsudai .ai-roles{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}',
-      '#aiOtetsudai button.ai-role{flex:1 1 44px;min-width:44px;min-height:44px;height:auto;box-sizing:border-box;white-space:normal;overflow-wrap:break-word;padding:8px 4px;font-size:14px;line-height:1.25;font-weight:700}',
+      '#aiOtetsudai button.ai-role{flex:1 1 44px;min-width:44px;min-height:44px;height:auto;box-sizing:border-box;white-space:normal;overflow-wrap:break-word;padding:8px 4px;font-size:14px;line-height:1.25;font-weight:700;touch-action:manipulation;-webkit-tap-highlight-color:transparent}',
       '#aiOtetsudai button.ai-role[aria-pressed="true"]{background:#e3a42b;color:#3a2a00}',
       '#aiOtetsudai button.ai-role:focus-visible{outline:3px solid #ffd54f;outline-offset:2px}',
       '#aiOtetsudai .ai-note{margin:8px 0 0;font-size:15px;line-height:1.5}',
@@ -261,6 +262,9 @@
       new MutationObserver(function () { sync(); }).observe(dialogs[i], { attributes: true, attributeFilter: ['hidden'] });
     }
     document.addEventListener('click', function () { setTimeout(sync, 0); }, true);
+    document.addEventListener('visibilitychange', sync);
+    window.addEventListener('pagehide', sync);
+    window.addEventListener('pageshow', sync);
     sync();
   }
 

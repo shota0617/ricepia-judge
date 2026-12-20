@@ -8,12 +8,12 @@
   const N = 5;
   const CSS = [
     '#kireWin{position:fixed;inset:0;z-index:2200;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;',
-    'padding:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));background:#f6f4ec;color:#1f2a22;',
+    'padding:calc(8px + env(safe-area-inset-top,0px)) calc(8px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) calc(8px + env(safe-area-inset-left,0px));background:#f6f4ec;color:#1f2a22;',
     'overflow:auto;max-width:100vw;max-height:100vh;}',
     '#kireWin[hidden]{display:none !important;}',
     'body:has(#kireWin:not([hidden])) .toast{opacity:0;visibility:hidden}',
     '#kireCard{margin:0 0 12px;}',
-    '#kireOpen,#kireClose,#kireAgain,#kireWin button{min-height:44px;min-width:44px;touch-action:manipulation;}',
+    '#kireOpen,#kireClose,#kireAgain,#kireWin button{min-height:44px;min-width:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}',
     '#kireOpen{flex:1 0 auto;width:100%;}',
     '#kireWin .kire-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;flex:0 0 auto;}',
     '#kireWin .kire-hint{margin:0;flex:0 0 auto;}',
@@ -183,6 +183,7 @@
     win.id = 'kireWin';
     win.hidden = true;
     win.setAttribute('role', 'dialog');
+    win.setAttribute('aria-modal', 'true');
     win.setAttribute('aria-label', 'きれはし');
     const top = doc.createElement('div');
     top.className = 'kire-top';
@@ -192,6 +193,7 @@
     closeBtn.type = 'button';
     closeBtn.id = 'kireClose';
     closeBtn.textContent = 'とじる';
+    closeBtn.setAttribute('aria-label', 'とじる');
     closeBtn.style.minHeight = '44px';
     top.appendChild(title);
     top.appendChild(closeBtn);

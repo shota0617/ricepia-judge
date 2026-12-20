@@ -257,11 +257,11 @@
     s.textContent = [
       '#aiSakimawari{box-sizing:border-box;background:#fffdf6;border:2px solid #6b5a3a;border-radius:14px;padding:10px 12px;color:#3d3426}',
       '#aiSakimawari[hidden]{display:none !important}',
-      '#aiSakimawari.is-map{position:fixed;z-index:940;left:8px;top:calc(var(--bar-h, 52px) + 60px);width:min(280px, calc(100vw - 72px));margin:0}',
+      '#aiSakimawari.is-map{position:fixed;z-index:940;left:max(8px,env(safe-area-inset-left,0px));top:calc(var(--bar-h,52px) + 60px);width:min(280px,calc(100vw - 72px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));margin:0}',
       '#aiSakimawari.is-log{position:static;width:100%;max-width:100%;z-index:auto;margin:8px 0}',
       '#aiSakimawari p{margin:0 0 8px;font-size:15px;line-height:1.4}',
       '#aiSakimawari .ai-saki-btns{display:flex;gap:8px}',
-      '#aiSakimawari button{flex:1 1 44px;min-height:44px;min-width:44px;box-sizing:border-box;border:0;border-radius:10px;padding:8px 10px;background:#2f5d3a;color:#fff;font-weight:700;font-size:16px}',
+      '#aiSakimawari button{flex:1 1 44px;min-height:44px;min-width:44px;box-sizing:border-box;border:0;border-radius:10px;padding:8px 10px;background:#2f5d3a;color:#fff;font-weight:700;font-size:16px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}',
       '#aiSakimawari button.ghost{background:#fff;color:#2f5d3a;border:2px solid #2f5d3a}',
       '@media (prefers-reduced-motion: reduce){#aiSakimawari,#aiSakimawari *{animation:none !important;transition:none !important}}'
     ].join('');
@@ -444,8 +444,25 @@
     ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(function (t) {
       d.addEventListener(t, onInput, { capture: true, passive: true });
     });
-    d.addEventListener('visibilitychange', function () { if (d.hidden) { idleAt = Date.now(); if (where === 'map') hideCard(); } });
-    setInterval(function () { try { tick(Date.now()); } catch (e) { hideCard(); } }, 500);
+    var pulse = 0;
+    function arm() {
+      if (pulse || d.hidden) return;
+      pulse = setInterval(function () { try { tick(Date.now()); } catch (e) { hideCard(); } }, 500);
+    }
+    function disarm() { if (pulse) { clearInterval(pulse); pulse = 0; } }
+    function away() {
+      disarm();
+      idleAt = Date.now();
+      if (where === 'map') { var card = $('aiSakimawari'); if (card) card.hidden = true; }
+    }
+    function back() {
+      arm();
+      if (where === 'map' && spot) { var card = $('aiSakimawari'); if (card) card.hidden = false; }
+      try { tick(Date.now()); } catch (e) { /* もどっても 札が 無くても 続ける */ }
+    }
+    d.addEventListener('visibilitychange', function () { if (d.hidden) away(); else back(); });
+    if (root.addEventListener) { root.addEventListener('pagehide', away); root.addEventListener('pageshow', back); }
+    arm();
     try { tick(Date.now()); } catch (e2) { /* 札が 出せなくても ゲームは 止めない */ }
   }
   api.poke = function (now) { try { tick(now); } catch (e) { hideCard(); } };

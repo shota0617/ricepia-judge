@@ -24,7 +24,7 @@
     '#aiKotoba .ai-kotoba-h{margin:0 0 6px;font-size:16px;line-height:1.4}',
     '#aiKotoba .ai-kotoba-h,#aiKotoba .ai-kotoba-line{word-break:keep-all;line-height:1.5}',
     '#aiKotoba .ai-kotoba-line{margin:0 0 10px;font-size:16px}',
-    '#aiKotoba .ai-kotoba-close{display:block;width:100%;max-width:100%;min-height:48px;box-sizing:border-box;padding:12px 14px}',
+    '#aiKotoba .ai-kotoba-close{display:block;width:100%;max-width:100%;min-height:48px;box-sizing:border-box;padding:12px 14px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}',
     '@media (prefers-reduced-motion: reduce){#aiKotoba,#aiKotoba *{animation:none !important;transition:none !important}}'
   ].join('');
 

@@ -141,7 +141,7 @@
       '#aiKangaeru .ai-kan-q{margin:0 0 8px;font-weight:700;line-height:1.5}' +
       '#aiKangaeru .ai-kan-hints{margin:0 0 4px;line-height:1.5;white-space:pre-line}' +
       '#aiKangaeru .ai-kan-hints:empty{display:none}' +
-      '#aiKangaeru button.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:8px;white-space:normal;line-height:1.35;padding:8px 12px;box-sizing:border-box}' +
+      '#aiKangaeru button.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:8px;white-space:normal;line-height:1.35;padding:8px 12px;box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
       '#aiKangaeru .ai-kan-say{margin:8px 0 0;line-height:1.5}' +
       '@media (prefers-reduced-motion:reduce){#aiKangaeru,#aiKangaeru *{animation:none!important;transition:none!important}}';
     var style = doc.createElement('style');
@@ -230,6 +230,7 @@
       if (t && t.closest && t.closest('[data-tab="log"], #panel-log')) sync();
     }, true);
     doc.addEventListener('visibilitychange', sync);
+    if (root.addEventListener) { root.addEventListener('pagehide', sync); root.addEventListener('pageshow', sync); }
     root.setInterval(sync, 400);
     sync();
   }

@@ -61,7 +61,8 @@ def test_cards_part_is_read_first_and_list_is_kept():
     assert 'var first = ["photodots", "gotouchi-cards"];' in HTML
     assert 'files = first.concat(files.filter(' in HTML
     m = re.search(r'var files = \[([^\]]*)\]', HTML)
-    assert m and m.group(1).rstrip().endswith('"gotouchi-cards"')   # もとの 並びは そのまま
+    # もとの 並びは gotouchi-cards まで そのまま。新しい 機能は その 直後の 末尾だけ
+    assert m and re.search(r'"gotouchi-cards"\s*,\s*"ai-sanpocho"\s*$', m.group(1).rstrip())
     for u in ('photodots.json', 'spots.json', 'osm-spots.json', 'landmarks.json', 'photodot-places.json', 'photodot-pins.json'):
         assert f'"nishio-go/{u}"' in HTML   # 表は 部品と ならべて 取りはじめる
     assert 'window.__nsgWarm && window.__nsgWarm[u]' in ADDON

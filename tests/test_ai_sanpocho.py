@@ -22,6 +22,11 @@ FILES_BEFORE = [
     'monosashi', 'okaeri', 'furusato', 'jokamachi', 'chatsumi', 'tsutsumi', 'kiri', 'shopmap',
     'shomai', 'idlecard', 'movie', 'dots', 'photodots', 'dotlike', 'godot-field', 'gotouchi-cards',
 ]
+# 10機能を 同時に 読む。前の 並びは そのまま、うしろに この 順で 足す。
+AI_TAIL = [
+    'ai-narabe', 'ai-mekubase', 'ai-sakimawari', 'ai-kotoba', 'ai-kotoba-btn',
+    'ai-kangaeru', 'ai-aizuchi', 'ai-sanpocho', 'ai-kirehashi', 'ai-otetsudai', 'ai-shiori',
+]
 
 LOGIC_JS = r"""
 const fs = require('fs');
@@ -269,7 +274,7 @@ function cdp(wsUrl) {
     eq(first === 'yes', true, 'card mounted');
     first = await look(`(() => {
       const card = document.getElementById('aiSanpocho');
-      const btn = card && card.querySelector('button');
+      const btn = card && [...card.querySelectorAll('button')].find((b) => b.textContent === 'とじる');
       const r = btn ? btn.getBoundingClientRect() : null;
       const lines = card ? [...card.querySelectorAll('.ai-sanpocho-line')].filter(p => !p.hidden).map(p => p.textContent) : [];
       return {
@@ -342,7 +347,7 @@ function cdp(wsUrl) {
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
     const motion = await look(`(() => {
       const card = document.getElementById('aiSanpocho');
-      const btn = card.querySelector('button');
+      const btn = [...card.querySelectorAll('button')].find((b) => b.textContent === 'とじる');
       btn.click();
       const r = btn.getBoundingClientRect();
       return {
@@ -382,8 +387,8 @@ class SanpochoTests(unittest.TestCase):
     def test_source_rules(self):
         src = SRC_PATH.read_text(encoding='utf-8')
         html = HTML_PATH.read_text(encoding='utf-8')
-        # 目安は 10KB（軽い 読み込み）。遅延読み込みの 末尾なので、ふくらみの 上限だけ 見る。
-        self.assertLess(len(src.encode('utf-8')), 16 * 1024, 'ファイルが 大きい')
+        # 目安は 10KB。メモのコピーと戻る束を足したので、上限は 20KB。
+        self.assertLess(len(src.encode('utf-8')), 20 * 1024, 'ファイルが 大きい')
         for word in ('最高', '一番', '日本一', 'No.1', '任天堂', 'カービィ', 'Kirby', 'Nintendo'):
             self.assertNotIn(word, src)
         for needle in ('fetch(', 'XMLHttpRequest', 'WebSocket', 'sendBeacon', 'geolocation', 'getUserMedia', 'aria-live', 'http://', 'https://'):
@@ -397,7 +402,9 @@ class SanpochoTests(unittest.TestCase):
         lazy = re.search(r'var files = \[(.*?)\];', html, re.S)
         self.assertIsNotNone(lazy)
         names = re.findall(r'"([a-z0-9-]+)"', lazy.group(1))
-        self.assertEqual(names, FILES_BEFORE + ['ai-sanpocho'])
+        self.assertEqual([n for n in names if n not in AI_TAIL], FILES_BEFORE)
+        self.assertEqual([n for n in names if n in AI_TAIL], AI_TAIL)
+        self.assertEqual(names.count('ai-sanpocho'), 1)
         first = re.search(r'var first = \[(.*?)\];', html, re.S)
         self.assertIsNotNone(first)
         self.assertNotIn('ai-sanpocho', first.group(1))
@@ -413,7 +420,7 @@ class SanpochoTests(unittest.TestCase):
         self.assertEqual(run.returncode, 0, run.stderr[-2000:])
         data = json.loads(run.stdout.strip().splitlines()[-1])
         self.assertEqual(data['fails'], [], json.dumps(data, ensure_ascii=False))
-        self.assertLess(data['bytes'], 16 * 1024)
+        self.assertLess(data['bytes'], 20 * 1024)
 
     def test_layout_and_close_in_browser(self):
         node = shutil.which('node')

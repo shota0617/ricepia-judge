@@ -109,16 +109,17 @@ class MainActivity : AppCompatActivity() {
 
     private fun onBack() {
         if (backBusy) return
-        if (webView.canGoBack()) {
-            webView.goBack()
-            return
-        }
         backBusy = true
         webView.evaluateJavascript(
             "(function(){try{return !!(window.__nishiogoOnBack&&window.__nishiogoOnBack());}catch(e){return false;}})()",
         ) { raw ->
             backBusy = false
-            if (raw != "true") moveTaskToBack(true)
+            if (raw == "true") return@evaluateJavascript
+            if (webView.canGoBack()) {
+                webView.goBack()
+                return@evaluateJavascript
+            }
+            moveTaskToBack(true)
         }
     }
 

@@ -1,0 +1,26 @@
+# ビルドの出力と、端末ごとの SDK の場所
+.gradle/
+build/
+app/build/
+local.properties
+captures/
+.cxx/
+.externalNativeBuild/
+
+# 署名。実物の鍵とパスワードは置かない
+keystore.properties
+*.jks
+*.keystore
+*.p12
+
+# 同期したゲーム本体（nishio-go/ と shared/ のコピー）。リポジトリには置かない
+app/src/main/assets/www/**
+!app/src/main/assets/www/.gitkeep
+.sync-stamp.json
+
+# できたパッケージ
+*.apk
+*.aab
+*.ap_
+*.idsig
+output-metadata.json

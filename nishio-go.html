@@ -598,8 +598,8 @@
     "movie", "dots", "photodots", "dotlike", "godot-field", "gotouchi-cards",
     "ai-narabe", "ai-mekubase", "ai-sakimawari", "ai-kotoba", "ai-kotoba-btn", "ai-kangaeru", "ai-aizuchi", "ai-sanpocho", "ai-kirehashi", "ai-otetsudai", "ai-shiori"];
   /* ご当地カード（はじめの 1枚）は 先に 読む（運営者 2026-12-09「西尾のカードが出るまでの時間を短くして」）：
-     前は いちばん 後ろで、開いて 4〜5秒 たたないと カードの 部品が 来なかった。照合に 使う photodots と いっしょに 先頭へ。上の 並びは そのまま。
-     うしろの ai- は 10個の 足しもの。前の 並びは 動かさない */
+     前は 列の うしろで、開いて 4〜5秒 たたないと カードの 部品が 来なかった。照合に 使う photodots と いっしょに 先頭へ。上の 並びは そのまま。
+     うしろの ai- は 10機能と しおり。前の 並びは 動かさない */
   var first = ["photodots", "gotouchi-cards"];
   files = first.concat(files.filter(function (n) { return first.indexOf(n) < 0; }));
   /* お米の 吹き出し（めくばせ・さきまわり・あいづち）は 同時に 出さない。

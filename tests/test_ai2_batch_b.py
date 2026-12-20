@@ -58,7 +58,8 @@ window.prompt = () => { window.__dialogs++; return null; };
 <script src="/nishio-go/ai2-issei.js"></script>
 </body></html>`;
 
-function clipReport() {
+function clipReport(expectCount) {
+  const want = expectCount || 5;
   const problems = [];
   const panel = document.getElementById('panel-log');
   const w = window.innerWidth;
@@ -67,7 +68,7 @@ function clipReport() {
   if (!panel) { problems.push('no panel'); return { problems, w, cards: [] }; }
   if (panel.scrollWidth > panel.clientWidth + 1) problems.push('panel ' + panel.scrollWidth + '>' + panel.clientWidth);
   const cards = [...document.querySelectorAll('#panel-log .ai2-card')];
-  if (cards.length !== 5) problems.push('cards ' + cards.length);
+  if (cards.length !== want) problems.push('cards ' + cards.length);
   for (const card of cards) {
     card.scrollIntoView({ block: 'center', inline: 'nearest' });
     const r = card.getBoundingClientRect();
@@ -246,7 +247,7 @@ function clipReport() {
       try { if (window.nishioGo && nishioGo.openTab) nishioGo.openTab('log'); } catch (e) { window.__openTabErr = String(e); }
       if (panel) panel.hidden = false;
     });
-    const realClip = await realPage.evaluate(clipReport);
+    const realClip = await realPage.evaluate(clipReport, 10);
     const ai2Errors = realErrors.filter(e => /ai2-|NSG_AI2/.test(e));
     console.log(JSON.stringify({
       errors, early, jikkuri, clipJikkuri, prunedOff, tasukiOn, tasukiDone, tejunDone, tejunReset,

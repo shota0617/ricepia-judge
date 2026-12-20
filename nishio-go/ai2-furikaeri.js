@@ -116,11 +116,21 @@
     return load();
   }
 
+  function scopeHome(css) {
+    return String(css).replace(/(^|})([^@{}]+)\{/g, function (_all, brace, sel) {
+      const parts = sel.split(',').map(function (s) {
+        s = s.trim();
+        if (!s || s.charAt(0) === '@' || s.indexOf('#ai2-home') === 0) return s;
+        return '#ai2-home ' + s;
+      });
+      return brace + parts.join(',') + '{';
+    });
+  }
   function css() {
     if (document.getElementById('ai2-furikaeri-css') || document.getElementById('ai2-mode-css')) return;
     const s = document.createElement('style');
     s.id = 'ai2-furikaeri-css';
-    s.textContent = '.ai2-card{box-sizing:border-box;width:100%;max-width:100%;margin:0 0 10px;padding:12px;border:1px solid #d7e2cc;border-radius:14px;background:#fff}.ai2-card *{box-sizing:border-box}.ai2-btn{min-height:44px;max-width:100%;padding:8px 10px;border-radius:12px;border:1px solid #8aab78;background:#f7fbf3;white-space:normal}.ai2-list{list-style:none;margin:8px 0 0;padding:0}.ai2-list li{padding:6px 0;border-top:1px solid #e3ecd8;overflow-wrap:anywhere}#ai2-home{max-width:100%}';
+    s.textContent = scopeHome('.ai2-card{box-sizing:border-box;width:100%;max-width:100%;margin:0 0 10px;padding:12px;border:1px solid #d7e2cc;border-radius:14px;background:#fff}.ai2-card *{box-sizing:border-box}.ai2-btn{min-height:44px;max-width:100%;padding:8px 10px;border-radius:12px;border:1px solid #8aab78;background:#f7fbf3;white-space:normal}.ai2-list{list-style:none;margin:8px 0 0;padding:0}.ai2-list li{padding:6px 0;border-top:1px solid #e3ecd8;overflow-wrap:anywhere}#ai2-home{max-width:100%}');
     (document.head || document.documentElement).appendChild(s);
   }
   function home() {
@@ -131,7 +141,9 @@
       box = document.createElement('div');
       box.id = 'ai2-home';
       const h2 = panel.querySelector('h2');
-      if (h2 && h2.nextSibling) panel.insertBefore(box, h2.nextSibling);
+      const dock = document.getElementById('ai2-dock');
+      if (dock && dock.parentNode === panel) panel.insertBefore(box, dock.nextSibling);
+      else if (h2 && h2.nextSibling) panel.insertBefore(box, h2.nextSibling);
       else panel.appendChild(box);
     }
     return box;

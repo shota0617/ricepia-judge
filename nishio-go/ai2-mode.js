@@ -113,11 +113,21 @@
 
   const CSS = '.ai2-card{box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin:0 0 10px;padding:12px;border:1px solid #d7e2cc;border-radius:14px;background:#fff;color:#1f2a22}.ai2-card *{box-sizing:border-box}.ai2-card h3{margin:0 0 6px;font-size:16px;line-height:1.4;color:#2f5d3a}.ai2-card p,.ai2-card li,.ai2-card label,.ai2-note{margin:0;font-size:14px;line-height:1.5;overflow-wrap:anywhere}.ai2-row{display:flex;flex-wrap:wrap;gap:6px;max-width:100%;min-width:0;margin:8px 0}.ai2-btn{flex:1 1 auto;min-width:0;max-width:100%;min-height:44px;padding:8px 10px;border-radius:12px;border:1px solid #8aab78;background:#f7fbf3;color:#1f2a22;font-size:14px;line-height:1.3;white-space:normal;overflow-wrap:anywhere;text-align:center}.ai2-btn[aria-pressed="true"]{background:#2f5d3a;color:#fff;border-color:#2f5d3a}.ai2-list{list-style:none;margin:8px 0 0;padding:0;max-width:100%}.ai2-list li{padding:6px 0;border-top:1px solid #e3ecd8;overflow-wrap:anywhere}.ai2-check{display:flex;align-items:flex-start;gap:8px;min-height:44px;max-width:100%;padding:4px 0}.ai2-check input{width:22px;height:22px;margin-top:2px;flex:none}.ai2-field{display:block;width:100%;max-width:100%;min-width:0;min-height:44px;margin:8px 0;padding:8px 10px;border-radius:12px;border:1px solid #c9d7be;font:inherit;font-size:16px}.ai2-note{margin-top:8px;color:#3d5244}#ai2-home{max-width:100%;min-width:0;margin:0}';
 
+  function scopeHome(css) {
+    return String(css).replace(/(^|})([^@{}]+)\{/g, function (_all, brace, sel) {
+      const parts = sel.split(',').map(function (s) {
+        s = s.trim();
+        if (!s || s.charAt(0) === '@' || s.indexOf('#ai2-home') === 0) return s;
+        return '#ai2-home ' + s;
+      });
+      return brace + parts.join(',') + '{';
+    });
+  }
   function css() {
     if (document.getElementById('ai2-mode-css')) return;
     const s = document.createElement('style');
     s.id = 'ai2-mode-css';
-    s.textContent = CSS;
+    s.textContent = scopeHome(CSS);
     (document.head || document.documentElement).appendChild(s);
   }
   function home() {
@@ -129,7 +139,9 @@
       box.id = 'ai2-home';
       box.className = 'ai2-home';
       const h2 = panel.querySelector('h2');
-      if (h2 && h2.nextSibling) panel.insertBefore(box, h2.nextSibling);
+      const dock = document.getElementById('ai2-dock');
+      if (dock && dock.parentNode === panel) panel.insertBefore(box, dock.nextSibling);
+      else if (h2 && h2.nextSibling) panel.insertBefore(box, h2.nextSibling);
       else panel.appendChild(box);
     }
     return box;

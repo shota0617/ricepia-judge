@@ -153,10 +153,10 @@
     var s = document.createElement('style');
     s.id = 'ai2-houiban-style';
     s.textContent = [
-      '.ai2-dock{display:flex;flex-direction:column;gap:8px;margin:8px 0;max-width:100%}',
-      '.ai2-card{box-sizing:border-box;max-width:100%;padding:10px 12px;border-radius:14px;background:#fff8ee;border:1px solid #e6d3b0}',
+      '.ai2-dock{display:flex;flex-direction:column;gap:8px;margin:8px 0;max-width:100%;min-width:0}',
+      '#ai2-dock .ai2-card,.ai2-modal .ai2-card{box-sizing:border-box;max-width:100%;padding:10px 12px;border-radius:14px;background:#fff8ee;border:1px solid #e6d3b0}',
       '.ai2-title{margin:0 0 4px;font-size:18px;line-height:1.4;color:#3d2a12}',
-      '.ai2-lead,.ai2-note{margin:0 0 8px;font-size:15px;line-height:1.5;color:#3d2a12;overflow-wrap:anywhere}',
+      '#ai2-dock .ai2-lead,.ai2-modal .ai2-lead,#ai2-dock .ai2-note,.ai2-modal .ai2-note{margin:0 0 8px;font-size:15px;line-height:1.5;color:#3d2a12;overflow-wrap:anywhere}',
       '.ai2-open,.ai2-close,.ai2-chip{box-sizing:border-box;min-height:44px;max-width:100%;padding:8px 12px;border-radius:12px;border:1px solid #d7b57a;background:#fff;color:#3d2a12;font-size:16px;line-height:1.3;overflow-wrap:anywhere;touch-action:manipulation}',
       '.ai2-open,.ai2-close{width:100%}',
       '.ai2-modal{position:fixed;inset:0;z-index:2800;box-sizing:border-box;padding:8px;background:rgba(61,42,18,.35);display:flex;align-items:flex-end;justify-content:center}',
@@ -244,11 +244,16 @@
     state = read();
     if (state.checks < 1000000) state.checks += 1;
     write(state);
+    if (window.NSG_AI2_SHELL) window.NSG_AI2_SHELL.claim(modal);
     modal.hidden = false;
     draw();
     try { closeBtn.focus(); } catch (e) { /* noop */ }
   }
-  function close() { if (modal) modal.hidden = true; }
+  function close() {
+    if (!modal || modal.hidden) return;
+    if (window.NSG_AI2_SHELL) window.NSG_AI2_SHELL.release(modal);
+    else modal.hidden = true;
+  }
 
   function mount() {
     if (built || document.getElementById('ai2-houiban-card')) return;
@@ -279,7 +284,9 @@
     modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
     document.body.appendChild(modal);
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && modal && !modal.hidden) close();
+      if (window.NSG_AI2_SHELL) return;
+      var back = e.key === 'Escape' || e.key === 'BrowserBack' || e.key === 'GoBack' || e.key === 'XF86Back' || e.keyCode === 4;
+      if (back && modal && !modal.hidden) close();
     });
   }
 

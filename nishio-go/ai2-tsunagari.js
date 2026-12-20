@@ -3,6 +3,92 @@
 // 事実の メモは 同梱の 名所と 公開の 案内を 短く 言い換えた もの（丸写しは しない）。
 // 出典：Aichi Now「西尾城と旧近衛邸」https://aichinow.pref.aichi.jp/spots/detail/213/
 // 岩瀬文庫 https://www.museum.or.jp/museum/11501  実相寺 https://tabi-mag.jp/ai0369  黄金堤 https://tabi-mag.jp/ai0360/
+/* 第2弾の 窓の 係。札は 1枚だけ 開き、Escape と 戻るで とじる。保存は しない。 */
+(function () {
+  'use strict';
+  if (window.NSG_AI2_SHELL) return;
+  var swapping = 0;
+  var fromPop = false;
+  var pendingBack = false;
+  var needPush = false;
+  function others(keep) {
+    var nodes = document.querySelectorAll('.ai2-modal');
+    for (var i = 0; i < nodes.length; i++) {
+      var m = nodes[i];
+      if (m === keep || m.hidden) continue;
+      var btn = m.querySelector('.ai2-close');
+      if (btn) btn.click();
+      if (!m.hidden) m.hidden = true;
+    }
+  }
+  function pushed() {
+    try { return !!(history.state && history.state.nsgAi2 === 1); }
+    catch (e) { return false; }
+  }
+  function push() {
+    try { history.pushState({ nsgAi2: 1 }, ''); }
+    catch (e) { /* 履歴が 使えない ときも 窓は 開く */ }
+  }
+  function claim(modal) {
+    if (!modal) return;
+    swapping++;
+    try { others(modal); }
+    finally { swapping--; }
+    if (pendingBack) { needPush = true; return; }
+    if (!pushed()) push();
+  }
+  function release(modal) {
+    if (modal) modal.hidden = true;
+    if (swapping || fromPop || pendingBack) return;
+    if (document.querySelector('.ai2-modal:not([hidden])') || !pushed()) return;
+    pendingBack = true;
+    try { history.back(); }
+    catch (e2) { pendingBack = false; }
+  }
+  function shut() {
+    var open = document.querySelector('.ai2-modal:not([hidden])');
+    if (!open) return false;
+    var btn = open.querySelector('.ai2-close');
+    if (btn) btn.click();
+    else open.hidden = true;
+    return true;
+  }
+  function backKey(e) {
+    var k = e.key;
+    return k === 'Escape' || k === 'BrowserBack' || k === 'GoBack' || k === 'XF86Back' || e.keyCode === 4;
+  }
+  document.addEventListener('keydown', function (e) {
+    if (!backKey(e)) return;
+    if (!document.querySelector('.ai2-modal:not([hidden])')) return;
+    e.preventDefault();
+    shut();
+  });
+  window.addEventListener('popstate', function () {
+    if (pendingBack) {
+      pendingBack = false;
+      if (needPush) { needPush = false; push(); }
+      return;
+    }
+    if (!document.querySelector('.ai2-modal:not([hidden])')) return;
+    fromPop = true;
+    try { shut(); }
+    finally { fromPop = false; }
+  });
+  var style = document.createElement('style');
+  style.id = 'ai2-shell-style';
+  style.textContent = [
+    '#ai2-dock,#ai2-home{box-sizing:border-box;max-width:100%;min-width:0;position:static;clear:both}',
+    '#ai2-dock .ai2-card,#ai2-home .ai2-card{box-sizing:border-box;max-width:100%;min-width:0;overflow-wrap:anywhere}',
+    '.ai2-modal{position:fixed;inset:0;z-index:2800;box-sizing:border-box;padding:8px;display:flex;align-items:flex-end;justify-content:center;max-width:100vw}',
+    '.ai2-modal[hidden]{display:none !important}',
+    '.ai2-modal .ai2-sheet{box-sizing:border-box;width:100%;max-width:min(420px,100%);max-height:calc(100vh - 16px);max-height:calc(100svh - 16px);min-height:0;display:flex;flex-direction:column;overflow:hidden}',
+    '.ai2-modal .ai2-body{min-height:0;overflow:auto}',
+    '.ai2-modal .ai2-foot{flex:none}',
+    '.ai2-modal .ai2-close{box-sizing:border-box;max-width:100%;min-height:44px}'
+  ].join('');
+  (document.head || document.documentElement).appendChild(style);
+  window.NSG_AI2_SHELL = { claim: claim, release: release, shut: shut };
+})();
 (function () {
   'use strict';
   var KEY = 'nsg_ai2_tsunagari';
@@ -129,14 +215,14 @@
     var s = document.createElement('style');
     s.id = 'ai2-tsunagari-style';
     s.textContent = [
-      '.ai2-dock{display:flex;flex-direction:column;gap:8px;margin:8px 0;max-width:100%}',
-      '.ai2-card{box-sizing:border-box;max-width:100%;padding:10px 12px;border-radius:14px;background:#fff8ee;border:1px solid #e6d3b0}',
+      '.ai2-dock{display:flex;flex-direction:column;gap:8px;margin:8px 0;max-width:100%;min-width:0}',
+      '#ai2-dock .ai2-card,.ai2-modal .ai2-card{box-sizing:border-box;max-width:100%;padding:10px 12px;border-radius:14px;background:#fff8ee;border:1px solid #e6d3b0}',
       '.ai2-title{margin:0 0 4px;font-size:18px;line-height:1.4;color:#3d2a12}',
-      '.ai2-lead,.ai2-note{margin:0 0 8px;font-size:15px;line-height:1.5;color:#3d2a12;overflow-wrap:anywhere}',
+      '#ai2-dock .ai2-lead,.ai2-modal .ai2-lead,#ai2-dock .ai2-note,.ai2-modal .ai2-note{margin:0 0 8px;font-size:15px;line-height:1.5;color:#3d2a12;overflow-wrap:anywhere}',
       '.ai2-open,.ai2-close,.ai2-chip,.ai2-nodebtn{box-sizing:border-box;min-height:44px;max-width:100%;padding:8px 12px;border-radius:12px;border:1px solid #d7b57a;background:#fff;color:#3d2a12;font-size:16px;line-height:1.3;overflow-wrap:anywhere;touch-action:manipulation}',
       '.ai2-open,.ai2-close{width:100%}',
-      '.ai2-row{display:flex;flex-wrap:wrap;gap:8px;max-width:100%}',
-      '.ai2-row>*{flex:1 1 120px;min-width:0;max-width:100%}',
+      '#ai2-dock .ai2-row,.ai2-modal .ai2-row{display:flex;flex-wrap:wrap;gap:8px;max-width:100%}',
+      '#ai2-dock .ai2-row>*,.ai2-modal .ai2-row>*{flex:1 1 120px;min-width:0;max-width:100%}',
       '.ai2-modal{position:fixed;inset:0;z-index:2800;box-sizing:border-box;padding:8px;background:rgba(61,42,18,.35);display:flex;align-items:flex-end;justify-content:center}',
       '.ai2-modal[hidden]{display:none !important}',
       '.ai2-sheet{box-sizing:border-box;width:100%;max-width:420px;max-height:calc(100vh - 16px);max-height:calc(100svh - 16px);display:flex;flex-direction:column;background:#fffaf3;border-radius:16px;overflow:hidden}',
@@ -262,11 +348,16 @@
   }
   function open() {
     if (!modal) return;
+    if (window.NSG_AI2_SHELL) window.NSG_AI2_SHELL.claim(modal);
     modal.hidden = false;
     draw();
     try { closeBtn.focus(); } catch (e) { /* フォーカスが 使えなくても 札は 出る */ }
   }
-  function close() { if (modal) modal.hidden = true; }
+  function close() {
+    if (!modal || modal.hidden) return;
+    if (window.NSG_AI2_SHELL) window.NSG_AI2_SHELL.release(modal);
+    else modal.hidden = true;
+  }
 
   function mount() {
     if (built || document.getElementById('ai2-tsunagari-card')) return;
@@ -297,7 +388,9 @@
     modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
     document.body.appendChild(modal);
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && modal && !modal.hidden) close();
+      if (window.NSG_AI2_SHELL) return;
+      var back = e.key === 'Escape' || e.key === 'BrowserBack' || e.key === 'GoBack' || e.key === 'XF86Back' || e.keyCode === 4;
+      if (back && modal && !modal.hidden) close();
     });
   }
 

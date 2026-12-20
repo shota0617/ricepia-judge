@@ -11,7 +11,11 @@
     '空を 見て、また 歩こう',
     '肩の ちからを ぬいて、ひと休み',
     'きょうは ここまで でも いいよ',
-    '風に あたって、また いこう'
+    '風に あたって、また いこう',
+    '稲の 話を 思いうかべて',
+    '足もとを 見て、また いこう',
+    'きょうの 風を 感じて',
+    'お茶を 一口、想像して ひと休み'
   ];
   var ROLES = [
     { id: 'chikaku', name: 'ちかく係' },
@@ -132,6 +136,13 @@
     var chikaku = '場所が 分かると、近い 名所を 出すよ。';
     var kiroku = '地区は ひととおり 見たよ。すきな ところを どうぞ。';
     var yasumi = REST[hash(day) % REST.length];
+    try {
+      var K = root.nsgAiKotoba;
+      if (K && K.tone) {
+        var warm = K.tone('yasumi', hash(day));
+        if (warm) yasumi = warm;
+      }
+    } catch (e) { /* ことばが 無くても 休みの 文は 出す */ }
     try { chikaku = chikakuText(ctx.spots, ctx.me); } catch (e) { /* データが 変でも 案は 出す */ }
     try { kiroku = kirokuText(ctx.areas, ctx.spots, ctx.visits, day); } catch (e) { /* 同上 */ }
     return [
@@ -153,6 +164,7 @@
 
   function blocked() {
     try {
+      if (document.hidden) return 'away';
       var boot = document.getElementById('bootCover');
       if (boot && !boot.classList.contains('off')) return 'boot';
       var intro = document.getElementById('intro');
@@ -169,9 +181,10 @@
       '#aiOtetsudai.ai-otetsudai{margin:0 0 10px}',
       '#aiOtetsudai .ai-title{margin:0 0 4px;font-size:16px}',
       '#aiOtetsudai .ai-lead{margin:0 0 8px;font-size:13px;line-height:1.4;color:#5d6b60}',
-      '#aiOtetsudai .ai-roles{display:flex;flex-wrap:nowrap;gap:6px;align-items:stretch}',
-      '#aiOtetsudai button.ai-role{flex:1 1 0;min-width:0;min-height:44px;height:auto;box-sizing:border-box;white-space:normal;overflow-wrap:break-word;padding:8px 4px;font-size:14px;line-height:1.25;font-weight:700}',
-      '#aiOtetsudai button.ai-role[aria-pressed="true"]{background:#e3a42b;color:#3a2a00}',
+      '#aiOtetsudai .ai-roles{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}',
+      '#aiOtetsudai button.ai-role{flex:1 1 44px;min-width:44px;min-height:44px;height:auto;box-sizing:border-box;white-space:normal;overflow-wrap:break-word;padding:8px 4px;border:2px solid #1f2a22;font-size:16px;line-height:1.4;font-weight:700;touch-action:manipulation;-webkit-tap-highlight-color:transparent}',
+      '#aiOtetsudai button.ai-role[aria-pressed="true"]{background:#e3a42b;color:#3a2a00;border-width:3px}',
+      '#aiOtetsudai button.ai-role[aria-pressed="true"]::before{content:"▶ "}',
       '#aiOtetsudai button.ai-role:focus-visible{outline:3px solid #ffd54f;outline-offset:2px}',
       '#aiOtetsudai .ai-note{margin:8px 0 0;font-size:15px;line-height:1.5}',
       '#aiOtetsudai .ai-note.on{animation:aiOtetsudaiIn .28s ease}',
@@ -195,6 +208,16 @@
     return n;
   }
 
+  function clearRole(card) {
+    try { if (root.__nsgAiStack) root.__nsgAiStack.shut('otetsudai'); } catch (e0) { /* 束が 無くても しまえる */ }
+    if (!card) return;
+    var note = card.querySelector('.ai-note');
+    var buttons = card.querySelectorAll('button.ai-role');
+    var i;
+    if (note) { note.hidden = true; note.textContent = ''; note.classList.remove('on'); }
+    for (i = 0; i < buttons.length; i++) buttons[i].setAttribute('aria-pressed', 'false');
+  }
+
   function showRole(card, id) {
     var list = ideas(liveCtx()), one = null, i, buttons, note;
     for (i = 0; i < list.length; i++) if (list[i].id === id) one = list[i];
@@ -206,6 +229,17 @@
     note.textContent = one.text;
     note.classList.add('on');
     for (i = 0; i < buttons.length; i++) buttons[i].setAttribute('aria-pressed', buttons[i].getAttribute('data-role') === id ? 'true' : 'false');
+    try {
+      var H = root.NISHIO_AI_SANPOCHO && root.NISHIO_AI_SANPOCHO.help && root.NISHIO_AI_SANPOCHO.help(id);
+      var badge = card.querySelector('.ai-badges');
+      if (badge && H) badge.textContent = 'ちかく ' + (H.chikaku || 0) + '  きろく ' + (H.kiroku || 0) + '  やすみ ' + (H.yasumi || 0);
+    } catch (e1) { /* 回数は 無くても 案は 見える */ }
+    try {
+      var noted = root.NISHIO_AI_SANPOCHO && root.NISHIO_AI_SANPOCHO.note && root.NISHIO_AI_SANPOCHO.note('tetsudai');
+      if (noted && root.NISHIO_AI_AIZUCHI && root.NISHIO_AI_AIZUCHI.cheer) root.NISHIO_AI_AIZUCHI.cheer('いいね');
+    } catch (e) { /* さんぽ帳が 無くても 係は 見える */ }
+    try { if (root.__nsgAiStack) root.__nsgAiStack.open('otetsudai', function () { clearRole(card); }, 40); } catch (e2) { /* 束が 無くても 案は 出る */ }
+    try { root.__nsgPlay && root.__nsgPlay('otetsudai'); } catch (eP) {}
   }
 
   function mount() {
@@ -218,7 +252,10 @@
     var card = el('section', 'card ai-otetsudai');
     card.id = 'aiOtetsudai';
     card.appendChild(el('h3', 'ai-title', '🤝 おてつだい'));
-    card.appendChild(el('p', 'ai-lead', '3つの 係の 案。決めるのは あなた。'));
+    card.appendChild(el('p', 'ai-badges', ''));
+    var lead = el('p', 'ai-lead', '3つの 係の 案。決めるのは あなた。');
+    lead.id = 'aiOteLead';
+    card.appendChild(lead);
     var row = el('div', 'ai-roles');
     var note = el('p', 'ai-note');
     note.hidden = true;
@@ -260,7 +297,24 @@
     for (var i = 0; i < dialogs.length; i++) {
       new MutationObserver(function () { sync(); }).observe(dialogs[i], { attributes: true, attributeFilter: ['hidden'] });
     }
-    document.addEventListener('click', function () { setTimeout(sync, 0); }, true);
+    var clickWait = 0;
+    document.addEventListener('click', function () {
+      if (clickWait) return;
+      clickWait = setTimeout(function () { clickWait = 0; sync(); }, 32);
+    }, true);
+    document.addEventListener('keydown', function (ev) {
+      if (!ev || (ev.key !== 'Escape' && ev.key !== 'Esc')) return;
+      var card = document.getElementById('aiOtetsudai');
+      if (!card) return;
+      var note = card.querySelector('.ai-note');
+      if (!note || note.hidden) return;
+      var pressed = card.querySelector('button.ai-role[aria-pressed="true"]');
+      clearRole(card);
+      try { if (pressed && pressed.focus) pressed.focus(); } catch (eF) { /* 戻れなくても しまう */ }
+    });
+    document.addEventListener('visibilitychange', sync);
+    window.addEventListener('pagehide', sync);
+    window.addEventListener('pageshow', sync);
     sync();
   }
 

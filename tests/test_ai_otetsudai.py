@@ -17,6 +17,11 @@ OLD_FILES = [
     'okaeri', 'furusato', 'jokamachi', 'chatsumi', 'tsutsumi', 'kiri', 'shopmap', 'shomai', 'idlecard',
     'movie', 'dots', 'photodots', 'dotlike', 'godot-field', 'gotouchi-cards',
 ]
+# 10機能を 同時に 読む。前の 並びは そのまま、うしろに この 順で 足す。
+AI_TAIL = [
+    'ai-narabe', 'ai-mekubase', 'ai-sakimawari', 'ai-kotoba', 'ai-kotoba-btn',
+    'ai-kangaeru', 'ai-aizuchi', 'ai-sanpocho', 'ai-kirehashi', 'ai-otetsudai', 'ai-shiori',
+]
 BANNED = ('最高', '一番', 'いちばん', 'No.1', 'Ｎｏ．１', '日本一', '任天堂', 'カービィ', '公式')
 
 
@@ -30,7 +35,9 @@ def files_array():
 class AiOtetsudaiTests(unittest.TestCase):
     def test_lazy_list_appends_only(self):
         names = files_array()
-        self.assertEqual(names, OLD_FILES + ['ai-otetsudai'])
+        self.assertEqual([n for n in names if n not in AI_TAIL], OLD_FILES)
+        self.assertEqual([n for n in names if n in AI_TAIL], AI_TAIL)
+        self.assertEqual(names.count('ai-otetsudai'), 1)
         self.assertIn('nishio-go/ai-otetsudai.js', str(ROOT / 'nishio-go' / 'ai-otetsudai.js'))
         self.assertTrue((ROOT / 'nishio-go' / 'ai-otetsudai.js').is_file())
 

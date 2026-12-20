@@ -132,6 +132,94 @@
     return keys;
   }
 
+  // WebKit の localStorage は、setItem への代入を「メソッドの差し替え」ではなく
+  // キー setItem への保存にする。原型のメソッドを包む。
+  function storageOriginals(ls) {
+    var proto = Object.getPrototypeOf(ls) || {};
+    function pick(name) {
+      return typeof proto[name] === 'function' ? proto[name] : ls[name];
+    }
+    return {
+      proto: proto,
+      get: pick('getItem'),
+      set: pick('setItem'),
+      remove: pick('removeItem'),
+      clear: pick('clear')
+    };
+  }
+
+  function noteWrite(postHaptic, schedule, k, prev, next) {
+    if (String(k).indexOf('nsg_') !== 0) return;
+    var kind = hapticForStorage(String(k), prev, String(next));
+    if (kind) postHaptic(kind);
+    if (k !== 'nsg_ios_saved_at') schedule();
+  }
+
+  function hookStorage(ls, raw, postHaptic, schedule) {
+    ['setItem', 'removeItem', 'clear'].forEach(function (name) {
+      try {
+        var junk = raw.get.call(ls, name);
+        if (typeof junk === 'string' && junk.indexOf('function') >= 0) raw.remove.call(ls, name);
+      } catch (e) { /* 残骸が無くてもよい */ }
+    });
+    var saw = false;
+    var token = 'nsg_ios_hook_probe';
+    var assignWorks = typeof raw.proto.setItem !== 'function';
+    if (!assignWorks) {
+      try {
+        ls.setItem = function (k, v) { saw = true; return raw.set.call(ls, k, v); };
+        if (typeof ls.setItem === 'function' && ls.setItem !== raw.proto.setItem) ls.setItem(token, '1');
+      } catch (e) { saw = false; }
+      assignWorks = saw && raw.get.call(ls, token) === '1';
+      try { raw.remove.call(ls, token); } catch (e2) { /* 試し書きは消す */ }
+      try {
+        var leftover = raw.get.call(ls, 'setItem');
+        if (typeof leftover === 'string' && leftover.indexOf('function') >= 0) raw.remove.call(ls, 'setItem');
+      } catch (e3) { /* 試しの代入がキーに残っても、次の起動で消す */ }
+      if (!assignWorks) { try { delete ls.setItem; } catch (e4) { /* 消せない実装は原型を包む */ } }
+    }
+    if (assignWorks) {
+      ls.setItem = function (k, v) {
+        var prev = null;
+        try { prev = raw.get.call(ls, k); } catch (e) { prev = null; }
+        var out = raw.set.call(ls, k, v);
+        noteWrite(postHaptic, schedule, k, prev, v);
+        return out;
+      };
+      ls.removeItem = function (k) {
+        var out = raw.remove.call(ls, k);
+        if (String(k).indexOf('nsg_') === 0) schedule();
+        return out;
+      };
+      ls.clear = function () {
+        var out = raw.clear.call(ls);
+        schedule();
+        return out;
+      };
+      return 'instance';
+    }
+    var proto = raw.proto;
+    proto.setItem = function (k, v) {
+      var prev = null;
+      var mine = this === ls;
+      if (mine) { try { prev = raw.get.call(this, k); } catch (e) { prev = null; } }
+      var out = raw.set.call(this, k, v);
+      if (mine) noteWrite(postHaptic, schedule, k, prev, v);
+      return out;
+    };
+    proto.removeItem = function (k) {
+      var out = raw.remove.call(this, k);
+      if (this === ls && String(k).indexOf('nsg_') === 0) schedule();
+      return out;
+    };
+    proto.clear = function () {
+      var out = raw.clear.call(this);
+      if (this === ls) schedule();
+      return out;
+    };
+    return 'prototype';
+  }
+
   function install(post, opts) {
     opts = opts || {};
     var win = opts.window || (typeof window !== 'undefined' ? window : null);
@@ -140,10 +228,7 @@
     var snapshot = opts.snapshot || win.__NSG_IOS_PROGRESS__ || null;
     applySnapshot(ls, snapshot);
 
-    var rawGet = ls.getItem.bind(ls);
-    var rawSet = ls.setItem.bind(ls);
-    var rawRemove = ls.removeItem.bind(ls);
-    var rawClear = ls.clear.bind(ls);
+    var raw = storageOriginals(ls);
     var timer = null;
     var lastHaptic = {};
 
@@ -157,7 +242,7 @@
     function flush() {
       timer = null;
       var savedAt = Date.now();
-      try { rawSet('nsg_ios_saved_at', String(savedAt)); } catch (e) { /* 保存できなくても遊びは続ける */ }
+      try { raw.set.call(ls, 'nsg_ios_saved_at', String(savedAt)); } catch (e) { /* 保存できなくても遊びは続ける */ }
       var keys = collectKeys(ls);
       keys.nsg_ios_saved_at = String(savedAt);
       post({ type: 'progress', savedAt: savedAt, keys: keys });
@@ -168,25 +253,8 @@
       timer = setTimeout(flush, 350);
     }
 
-    try {
-      ls.setItem = function (k, v) {
-        var prev = null;
-        try { prev = rawGet(k); } catch (e) { prev = null; }
-        rawSet(k, v);
-        if (String(k).indexOf('nsg_') !== 0) return;
-        var kind = hapticForStorage(String(k), prev, String(v));
-        if (kind) postHaptic(kind);
-        if (k !== 'nsg_ios_saved_at') schedule();
-      };
-      ls.removeItem = function (k) {
-        rawRemove(k);
-        if (String(k).indexOf('nsg_') === 0) schedule();
-      };
-      ls.clear = function () {
-        rawClear();
-        schedule();
-      };
-    } catch (e) { /* 包めなくても Web の保存はそのまま動く */ }
+    var hooked = 'none';
+    try { hooked = hookStorage(ls, raw, postHaptic, schedule); } catch (e) { hooked = 'none'; }
 
     if (win.navigator) {
       win.navigator.share = function (data) {
@@ -242,7 +310,7 @@
 
     var leave = function () { if (timer) { clearTimeout(timer); flush(); } };
     if (win.addEventListener) win.addEventListener('pagehide', leave);
-    return { ok: true, flush: flush };
+    return { ok: true, flush: flush, hooked: hooked };
   }
 
   root.NSGIOS = {

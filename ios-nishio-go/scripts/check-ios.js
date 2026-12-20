@@ -71,8 +71,44 @@ const posts = [];
 const live = memStore();
 const installed = NS.install(msg => posts.push(msg), { window: { localStorage: live, navigator: {} }, snapshot: null });
 ok(installed.ok === true, 'install');
+ok(installed.hooked === 'instance', 'plain storage hooks the instance');
 live.setItem('nsg_mzgoals', '1');
 ok(posts.some(p => p.type === 'haptic' && p.kind === 'success'), 'setItem posts haptic');
+
+// WebKit は localStorage.setItem = fn を、メソッドの差し替えではなくキーへの保存にする。
+function webkitStore() {
+  const bag = {};
+  const proto = {
+    get length() { return Object.keys(bag).length; },
+    key(i) { return Object.keys(bag)[i] || null; },
+    getItem(k) { return Object.prototype.hasOwnProperty.call(bag, k) ? bag[k] : null; },
+    setItem(k, v) { bag[k] = String(v); },
+    removeItem(k) { delete bag[k]; },
+    clear() { for (const k of Object.keys(bag)) delete bag[k]; }
+  };
+  const ls = Object.create(proto);
+  for (const name of ['setItem', 'removeItem', 'clear']) {
+    Object.defineProperty(ls, name, {
+      configurable: true,
+      enumerable: false,
+      get() { return proto[name]; },
+      set(fn) { proto.setItem.call(ls, name, String(fn)); }
+    });
+  }
+  ls.bag = bag;
+  return ls;
+}
+const wkPosts = [];
+const wk = webkitStore();
+const wkInstalled = NS.install(msg => wkPosts.push(msg), { window: { localStorage: wk, navigator: {} }, snapshot: null });
+ok(wkInstalled.hooked === 'prototype', 'webkit storage hooks the prototype');
+ok(!Object.prototype.hasOwnProperty.call(wk.bag, 'setItem'), 'webkit assign does not keep a setItem key');
+wk.setItem('nsg_mzgoals', '1');
+ok(wk.getItem('nsg_mzgoals') === '1', 'webkit setItem still stores');
+ok(wkPosts.some(p => p.type === 'haptic' && p.kind === 'success'), 'webkit setItem posts haptic');
+wk.setItem('theme', 'x');
+ok(!Object.prototype.hasOwnProperty.call(wk.bag, 'theme') || wk.bag.theme === 'x', 'webkit non nsg stored');
+ok(!wkPosts.some(p => p.type === 'progress' && p.keys && p.keys.theme), 'webkit non nsg key not scheduled');
 live.setItem('theme', 'x');
 ok(!posts.some(p => p.type === 'progress' && p.keys && p.keys.theme), 'non nsg key not scheduled');
 ok(typeof live.raw.navigator === 'undefined', 'store shape');
@@ -256,8 +292,14 @@ if (uniqMissing.length) {
 }
 
 function du(p) {
-  const out = execFileSync('du', ['-sb', p], { encoding: 'utf8' });
-  return Number(out.split('\t')[0]);
+  // macOS の du には -b が無い。ファイルのバイト数を足す（Linux でも同じ数になる）。
+  const st = fs.lstatSync(p);
+  if (st.isSymbolicLink()) return 0;
+  if (st.isFile()) return st.size;
+  if (!st.isDirectory()) return 0;
+  let n = 0;
+  for (const name of fs.readdirSync(p)) n += du(path.join(p, name));
+  return n;
 }
 const bytes = du(web);
 const mb = Math.round(bytes / 1024 / 1024);

@@ -150,7 +150,10 @@ final class GameSchemeHandler: NSObject, WKURLSchemeHandler {
             let html = HtmlRewrite.apply(String(decoding: data, as: UTF8.self), pairs: rewritePairs)
             body = Data(html.utf8)
         }
-        if let header = urlSchemeTask.request.value(forHTTPHeaderField: "Range"),
+        // 画像を 206 の断片で返すと、WebKit の ImageIO が webp を読めず画面の絵が欠ける。
+        // 範囲は音と動画だけ。絵・脚本・地図の区画は全体を 200 で返す。
+        if honorByteRange(file.pathExtension),
+           let header = urlSchemeTask.request.value(forHTTPHeaderField: "Range"),
            let range = OfflinePaths.parseByteRange(header, total: body.count) {
             let slice = body.subdata(in: range)
             let headers = [
@@ -164,13 +167,23 @@ final class GameSchemeHandler: NSObject, WKURLSchemeHandler {
             finish(urlSchemeTask, status: 206, body: slice, mime: mime, headers: headers)
             return
         }
-        finish(urlSchemeTask, status: 200, body: body, mime: mime, headers: [
+        var headers = [
             "Content-Type": mime,
             "Content-Length": String(body.count),
-            "Accept-Ranges": "bytes",
             "Access-Control-Allow-Origin": "*",
             "Cache-Control": "no-cache"
-        ])
+        ]
+        if honorByteRange(file.pathExtension) { headers["Accept-Ranges"] = "bytes" }
+        finish(urlSchemeTask, status: 200, body: body, mime: mime, headers: headers)
+    }
+
+    private func honorByteRange(_ ext: String) -> Bool {
+        switch ext.lowercased() {
+        case "mp3", "mp4", "m4a", "aac", "wav", "ogg", "webm":
+            return true
+        default:
+            return false
+        }
     }
 
     func webView(_ webView: WKWebView, stop urlSchemeTask: WKURLSchemeTask) {

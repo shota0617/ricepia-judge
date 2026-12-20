@@ -7172,6 +7172,14 @@ function setWorld(on) {
   firstWalkBtns();
   updatePad();
 }
+// なぞときの 行き先ボタン：せかいちずの カメラだけ その 場所へ（記録・ポイント・ゴールは 変えない）
+function showOnWorld(lat, lng) {
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return false;
+  if (!worldMode) setWorld(true);
+  const p = llToW(lat, lng);
+  wcam = { x: p.x, y: p.y }; wcamOnMe = false; dirty = true;
+  return true;
+}
 $('pxWorld').addEventListener('click', () => setWorld(!worldMode));
 function firstWalkBtns() {   // はじめてのさんぽの間は 🌏せかいちず の ボタンを 出さない（3つめの ゴールから 従来どおり）
   const fw = firstWalk();
@@ -12935,6 +12943,7 @@ window.nishioPixel = { soundContext, cheerSound: grainSound, get houseCut() { re
   get hereFresh() { return active && !worldMode && !!G.me && performance.now() - here.at < 2000; }, spotSprites, spriteOf: sp => spriteOf(sp)[0], npcSprite: look => (npcSprites[look] || npcSprites.man)[0], art: { hiCanvas, shopCanvas, tileRoof, spanRows, pix, genSprite, GEN_DRAW }, get towns() { return towns; }, get here() { return here; }, npcTile, rasterize, chunkQuery, chunkBox, chunkInPlay, luReady, luAt, unrle, overpass, toTile, toLatLng, codeAt, rawAt, C, CHUNK, chunks, setActive, centerOnMe, demFor, get worldMode() { return worldMode; }, merc, buildWorld, setWorld, llToW, WORLD_KEY, WW, WH, get world() { return world; }, get worldPois() { return worldPois; }, get worldLabels() { return worldLabels; }, get pois() { return poiCache.list; }, BUILDING_ART, get worldState() { return worldState; }, get areaBoxes() { return areaBoxes; }, get shopHits() { return shopHits; }, get chests() { return chests; }, get traffic() { return traffic; }, get driving() { return driving; }, toggleCar, floatText, onPaddy, get tapGoal() { return tapS.goal; }, swipeHoldCfg: { ms: SWIPE_HOLD_MS, px: SWIPE_HOLD_PX, min: SWIPE_MIN }, tapStepCfg: { ms: TAP_STEP_MS, min: TAP_STEP_MIN }, trailWalk, trailHas, trailClear, get trailCells() { return TRAIL.world.size; }, get trailWorld() { return [...TRAIL.world]; },
   demoHitAt: (cx, cy) => demoWinAt(cx, cy),   // テスト用（サイクル209 の 直し）：画面の この 点の タップで 名所・人・当店の 窓が 開くか
   tileToClient: tileClient, flick: { vec: riceFlickVec, NEAR: RICE_FLICK_NEAR, MS: RICE_FLICK_MS, MIN: RICE_FLICK_MIN, K: RICE_FLICK_K }, get tapDemo() { return { on: !!tapDemo.el && !tapDemo.el.hidden, world: !!tapDemo.world, worldMs: DEMO_WORLD_MS, n: tapDemo.n, first: !!tapDemo.el && tapDemo.el.classList.contains('first'), side: tapDemo.side, up: tapDemo.up, walked: tapDemo.walked, tapMs: DEMO_TAP_MS, missT: tapDemo.missT || 0, ahead: DEMO_AHEAD, walks: (q, slop = 0) => tapDemoWalks(q, slop), spot: (first = false) => (mzRt.path && mzRt.path.length > 1 ? tapDemoSpot(mzRt.path, first) : null), phone: !!tapDemo.ph && !tapDemo.ph.hidden, idleMs: DEMO_IDLE_MS, fresh: !!tapDemo.fresh, wait: [!active && 'active', rp.x === null && 'rice', !mazeOn() && 'maze', !howtoEl.hidden && 'howto', mapCovered() && 'covered', !!tapS.goal && 'walking', !(mzRt.path && mzRt.path.length > 1) && 'route'].filter(Boolean) }; }, tiltBtnCfg: TILT_BTN, ensureAround(lat, lng) { const q = toTile(lat, lng); ensureChunk(Math.floor(q.x / CHUNK), Math.floor(q.y / CHUNK)); } };
+window.nishioPixel.showOnWorld = showOnWorld;
 window.nishioPixel.routeOf = () => (mazeOn() && mzRt.path ? mzRt.gid || '' : '');   // サイクル236b：めいろの 道すじ（route）が どの 行き先の ものか（game.js の 帯の 灯り）
 window.nishioPixel.goalArrowAngle = () => (mzMap.arrow && mzMap.pin ? mzMap.pin[3] : null);   // 確かめ用：縁の 矢印の 向き（ラジアン。右が 0・下が π/2。出て いなければ null）
 window.nishioPixel.rollDyn = () => ({ cfg: { ...ROLL_DYN }, calm: !!calmMotion, kb: roll.kb || 0, kbA: roll.kbA || 0, kotoN: roll.kotoN || 0, st: roll.dynSt || 0, sq: roll.sq, dust: roll.dust.length, lift: (t, amp) => rollKotoLift(t, amp) });   // テスト用：ダイナミックな 転がりの いまの 値

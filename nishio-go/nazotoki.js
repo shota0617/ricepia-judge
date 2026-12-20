@@ -262,9 +262,9 @@
 
   // 見た 目（ゲームの 色に 合わせ、文字は 大きめ・少なめ）
   const css = document.createElement('style');
-  css.textContent = `.nazo-win{position:fixed;inset:0;z-index:4000;background:rgba(20,16,8,.55);display:flex;align-items:flex-end;justify-content:center}
+  css.textContent = `.nazo-win{position:fixed;inset:0;z-index:4000;background:rgba(20,16,8,.55);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden;box-sizing:border-box;padding-top:max(8px,env(safe-area-inset-top,0px))}
 .nazo-win[hidden]{display:none}
-.nazo-box{background:var(--card,#fffaf0);color:var(--ink,#3a2e1f);width:min(560px,100%);max-height:88vh;max-height:min(88dvh,calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 8px));overflow:auto;border-radius:16px 16px 0 0;padding:14px 14px max(22px,calc(12px + env(safe-area-inset-bottom,0px)));box-shadow:0 -4px 20px rgba(0,0,0,.25)}
+.nazo-box{background:var(--card,#fffaf0);color:var(--ink,#3a2e1f);width:min(560px,100%);box-sizing:border-box;flex:0 1 auto;min-height:0;max-height:88vh;max-height:min(88dvh,calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 8px));overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scroll-padding-bottom:16px;border-radius:16px 16px 0 0;padding:14px 14px max(28px,calc(20px + env(safe-area-inset-bottom,0px)));box-shadow:0 -4px 20px rgba(0,0,0,.25)}
 .nazo-box h2{font-size:1.15em;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
 .nazo-word{display:flex;gap:8px;justify-content:center;margin:6px 0 12px}
 .nazo-word i{font-style:normal;width:2.2em;height:2.2em;border:2px solid #c9a75a;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:1.3em;background:#fff6dc}
@@ -272,7 +272,12 @@
 .nazo-q.done{opacity:.8;background:#f2f7e8}
 .nazo-q p{margin:4px 0;line-height:1.55}
 .nazo-q .say{padding-left:.6em;border-left:3px solid #c9a75a}
-.nazo-q form{display:flex;gap:6px;margin-top:6px}
+.nazo-q form{display:flex;gap:6px;margin-top:6px;align-items:center}
+.nazo-win .nazo-box h2{position:sticky;top:0;z-index:1;background:var(--card,#fffaf0);margin:0 0 8px;padding-bottom:6px}
+.nazo-win .nazo-box .btn{min-height:44px;box-sizing:border-box}
+.nazo-win .nazo-box .nazo-go{display:flex;width:100%;margin-top:8px;white-space:normal;text-align:left;align-items:center}
+.nazo-pad{height:max(20px,env(safe-area-inset-bottom,0px));flex:none;pointer-events:none}
+@media (max-width:360px),(max-height:640px){.nazo-box{max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 12px);max-height:calc(100svh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 12px)}}
 .nazo-q input{flex:1;font-size:1em;padding:6px;border:1px solid #c9a75a;border-radius:6px;min-width:0}
 .nazo-q small,.nazo-src{color:#7a6a50}
 .nazo-src{font-size:.8em;margin-top:12px}
@@ -295,13 +300,15 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
   win.addEventListener('click', e => { if (e.target === win) close(); });
 
   let focus = '';   // いま 見つけた なぞ（窓を 開いた とき その 札まで 送る）
+  // 行き先の ボタン（俯瞰で その 場所を 見る。記録・ポイント・いまの ゴールは 変えない）
+  const goBtn = (id) => `<button type="button" class="btn nazo-go" data-nazo-go="${esc(id)}">📍 ${esc(spotName(id))}へ</button>`;
   function questHtml(q) {
-    if (!gotHint(q)) return `<div class="nazo-q" data-q="${q.id}"><p>❓ <b>？？？</b></p><p><small>📍 ${esc(spotName(q.from))}に 着くと ヒントが 見つかる</small></p></div>`;
+    if (!gotHint(q)) return `<div class="nazo-q" data-q="${q.id}"><p>❓ <b>？？？</b></p><p><small>📍 ${esc(spotName(q.from))}に 着くと ヒントが 見つかる</small></p>${goBtn(q.from)}</div>`;
     const say = q.cards.map((t, i) => `<p class="${i ? 'say' : ''}">${i ? '🗣 ' : '🪧 '}${esc(t)}</p>`).join('');
-    if (S.solved[q.id]) return `<div class="nazo-q done" data-q="${q.id}">${say}<p>✅ <b>${esc(q.a[0])}</b>${q.letter ? `　→「${esc(q.letter)}」` : ''}</p></div>`;
+    if (S.solved[q.id]) return `<div class="nazo-q done" data-q="${q.id}">${say}<p>✅ <b>${esc(q.a[0])}</b>${q.letter ? `　→「${esc(q.letter)}」` : ''}</p>${goBtn(q.to)}</div>`;
     const ask = `<p><b>${esc(q.q)}</b></p>`;
-    if (!canAnswer(q)) return `<div class="nazo-q${focus === q.id ? ' now' : ''}" data-q="${q.id}">${say}${ask}<p><small>📍 ${q.from === q.to ? 'この 名所で' : esc(spotName(q.to)) + 'に 着いたら'} こたえが 書ける</small></p></div>`;
-    return `<div class="nazo-q${focus === q.id ? ' now' : ''}" data-q="${q.id}">${say}${ask}${q.rule ? `<p><small>合言葉には ${esc(q.rule)}を つかう</small></p>` : ''}<form data-ans="${q.id}"><input name="a" autocomplete="off" aria-label="こたえ"><button type="submit" class="btn">こたえる</button></form><p class="nazo-msg" aria-live="polite"></p></div>`;
+    if (!canAnswer(q)) return `<div class="nazo-q${focus === q.id ? ' now' : ''}" data-q="${q.id}">${say}${ask}<p><small>📍 ${q.from === q.to ? 'この 名所で' : esc(spotName(q.to)) + 'に 着いたら'} こたえが 書ける</small></p>${goBtn(q.to)}</div>`;
+    return `<div class="nazo-q${focus === q.id ? ' now' : ''}" data-q="${q.id}">${say}${ask}${q.rule ? `<p><small>合言葉には ${esc(q.rule)}を つかう</small></p>` : ''}<form data-ans="${q.id}"><input name="a" autocomplete="off" aria-label="こたえ"><button type="submit" class="btn">こたえる</button></form><p class="nazo-msg" aria-live="polite"></p>${goBtn(q.to)}</div>`;
   }
 
   function render() {
@@ -321,10 +328,17 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
     if (tips.length) h += `<h2><span>📝 あつめた ひとこと</span></h2>` + tips.map(t => `<p class="nazo-q">💬 ${esc(t.t)}</p>`).join('');
     const used = [...new Set(Z.quests.filter(gotHint).flatMap(q => q.src || []))];
     if (used.length) h += `<p class="nazo-src">出典：${used.map(k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`).join('・')}</p>`;
-    box.innerHTML = h;
+    box.innerHTML = h + '<div class="nazo-pad" aria-hidden="true"></div>';
   }
 
-  box.addEventListener('click', e => { if (e.target.closest('[data-nazo-close]')) close(); });
+  box.addEventListener('click', e => {
+    if (e.target.closest('[data-nazo-close]')) { close(); return; }
+    const go = e.target.closest('[data-nazo-go]');
+    if (!go) return;
+    const sp = spotOf(go.getAttribute('data-nazo-go'));
+    const P = window.nishioPixel;
+    if (sp && P && typeof P.showOnWorld === 'function') P.showOnWorld(sp.lat, sp.lng);
+  });
   box.addEventListener('submit', e => {
     e.preventDefault();
     const f = e.target, inp = f.querySelector('input'), v = norm(inp && inp.value), msg = f.parentNode.querySelector('.nazo-msg');
@@ -341,13 +355,15 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
   });
 
   const toast = t => { try { G().toast(t); } catch (e) {} };
+  let coverAtOpen = false;   // 開いた とき、すでに ほかの 窓が 地図を おおう か（きろく から ひらいた ときは すぐ とじない）
   function open(qid) {
     focus = typeof qid === 'string' ? qid : '';
     render(); win.hidden = false; markSeen();
+    coverAtOpen = otherCover();
     const el = focus && box.querySelector(`[data-q="${focus}"]`);
     if (el && el.scrollIntoView) { try { el.scrollIntoView({ block: 'center' }); } catch (e) {} }
   }
-  function close() { win.hidden = true; focus = ''; refreshCard(); refreshFab(); }
+  function close() { win.hidden = true; focus = ''; coverAtOpen = false; refreshCard(); refreshFab(); }
 
   // マップの 左上の 札「🔎 なぞ 1/4」。なにか 見つけるまでは 出さない（歩いて いると 自然に 出会う）
   let fab = null;
@@ -370,6 +386,18 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
   function ping() { if (!fab) return; fab.classList.remove('ping'); void fab.offsetWidth; fab.classList.add('ping'); }
   // ほかの 窓（名所の 札・カード など）が 出て いる 間は、なぞの 窓を 重ねない
   const busy = () => !!document.querySelector('dialog[open], #pxInfo:not([hidden]), .howto:not([hidden]), [aria-modal="true"]:not([hidden]):not(#nazoWin)');
+  // 地図を おおう ほかの 窓（パネル・ダイアログ・名所の 札）。なぞの 一覧 自身は 入れない。俯瞰（worldMode）も 入れない。
+  const otherCover = () => {
+    try {
+      return !!document.querySelector('dialog[open], #pxInfo:not([hidden]), .howto:not([hidden]), .panel:not([hidden]), [aria-modal="true"]:not([hidden]):not(#nazoWin), [role="dialog"]:not([hidden]):not(#nazoWin):not(#a2hs)');
+    } catch (e) { return false; }
+  };
+  // 0.35秒 ごとの 見回り。俯瞰へ 切りかえた だけでは とじない（一覧を 開いた まま 行き先を さわれる）。
+  // 開いた あと に、ほかの 窓が 地図を おおう ときだけ とじる。開いた とき すでに おおう 窓が ある（きろく から）ときは そのまま。
+  function watchCover() {
+    if (win.hidden || coverAtOpen) return;
+    if (otherCover()) close();
+  }
   function markSeen() { S.seen = items(); save(); }
 
   // きろく の 画面に 入口の 札を 置く（モデルコースの 札の あと）
@@ -431,7 +459,7 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
     }
   }
 
-  const start = () => { mount(); mountFab(); watch(); setInterval(watch, 2000); };
+  const start = () => { mount(); mountFab(); watch(); setInterval(watch, 2000); setInterval(watchCover, 350); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true }); else start();
 
   window.nsgNazo = { open, close, render, norm, watch, get state() { return S; }, TOWNS, get town() { return townId; }, PRIZE };   // テスト用

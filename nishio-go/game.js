@@ -3113,12 +3113,19 @@ function renderHeader() {
   const lo = needFor(lv), hi = needFor(lv + 1);
   $('lvNum').textContent = lv;
   $('lvFill').style.width = Math.min(100, ((S.total - lo) / (hi - lo)) * 100) + '%';
-  $('ptsNum').textContent = S.points.toLocaleString();
+  const gained = renderHeader.gained; renderHeader.gained = 0;
   const ptsEl = $('ptsNum').closest('.pts'); if (ptsEl) ptsEl.hidden = !(S.points > 0);   // 0pt の間は 数字を 出さない
+  // 読み上げ（VoiceOver / TalkBack）：歩いた 距離の +1 などが 続くと、札の 数字が ほかの 案内を 消す（130秒で 何十回も 読む）。
+  // 5pt 以上（札が 光る とき）だけ polite。それ以外は off。HTML の 初期値 aria-live="polite" は そのまま（0pt の あいだは hidden）。
+  if (ptsEl && typeof ptsEl.setAttribute === 'function' && typeof ptsEl.getAttribute === 'function') {
+    const live = gained >= PTS_POP_MIN ? 'polite' : 'off';
+    if (ptsEl.getAttribute('aria-live') !== live) ptsEl.setAttribute('aria-live', live);
+  }
+  const ptsText = S.points.toLocaleString();
+  if ($('ptsNum').textContent !== ptsText) $('ptsNum').textContent = ptsText;
   // サイクル204（はじめの 1分）：ポイントが ふえたら、上の 数字の 札が ぽんと ふくらんで 金色に 光る（字は 足さない）。
   // はじめてのさんぽの 間は 数の 浮き文字・知らせを 出さない（サイクル122・123）ので、たからばこ・クエスト・ゴールで ふえても 小さな 数字が かわるだけ だった
   // ふえた 数は gainPoints が わたす（記録の 読みこみ・あるいて移動との 切りかえで 数字が かわっても 光らない）
-  const gained = renderHeader.gained; renderHeader.gained = 0;
   if (ptsEl && gained >= PTS_POP_MIN) ptsPop(ptsEl);
   document.querySelectorAll('.mode-sw [data-mode]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.mode === 'demo') === demo)));
 }

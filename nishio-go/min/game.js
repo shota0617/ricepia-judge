@@ -3113,12 +3113,19 @@ function renderHeader() {
   const lo = needFor(lv), hi = needFor(lv + 1);
   $('lvNum').textContent = lv;
   $('lvFill').style.width = Math.min(100, ((S.total - lo) / (hi - lo)) * 100) + '%';
-  $('ptsNum').textContent = S.points.toLocaleString();
+  const gained = renderHeader.gained; renderHeader.gained = 0;
   const ptsEl = $('ptsNum').closest('.pts'); if (ptsEl) ptsEl.hidden = !(S.points > 0);
 
 
+  if (ptsEl && typeof ptsEl.setAttribute === 'function' && typeof ptsEl.getAttribute === 'function') {
+    const live = gained >= PTS_POP_MIN ? 'polite' : 'off';
+    if (ptsEl.getAttribute('aria-live') !== live) ptsEl.setAttribute('aria-live', live);
+  }
+  const ptsText = S.points.toLocaleString();
+  if ($('ptsNum').textContent !== ptsText) $('ptsNum').textContent = ptsText;
 
-  const gained = renderHeader.gained; renderHeader.gained = 0;
+
+
   if (ptsEl && gained >= PTS_POP_MIN) ptsPop(ptsEl);
   document.querySelectorAll('.mode-sw [data-mode]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.mode === 'demo') === demo)));
 }

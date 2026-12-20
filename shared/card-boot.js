@@ -2,8 +2,16 @@
 // 西尾の 起動の 読みこみ順と、いまの カードの ファイルは そのまま。
 (() => {
   'use strict';
-  const city = (window.NSG_EDITION && window.NSG_EDITION.id) || 'nishio';
-  const dir = city + '-go/';
+  // 西尾の 版 id は shop / city（フォルダは nishio-go）。まちの 版は id と フォルダが 同じ。
+  function bootDir() {
+    const ed = window.NSG_EDITION;
+    const named = ed && ed.cardDir;
+    if (named) return /\/$/.test(named) ? named : named + '/';
+    const id = ed && ed.id;
+    if (!id || id === 'shop' || id === 'city' || id === 'nishio') return 'nishio-go/';
+    return id + '-go/';
+  }
+  const dir = bootDir();
 
   function loadChain(list, done) {
     let i = 0;

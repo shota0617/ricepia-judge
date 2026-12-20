@@ -264,7 +264,7 @@
   const css = document.createElement('style');
   css.textContent = `.nazo-win{position:fixed;inset:0;z-index:4000;background:rgba(20,16,8,.55);display:flex;align-items:flex-end;justify-content:center}
 .nazo-win[hidden]{display:none}
-.nazo-box{background:var(--card,#fffaf0);color:var(--ink,#3a2e1f);width:min(560px,100%);max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px 14px 22px;box-shadow:0 -4px 20px rgba(0,0,0,.25)}
+.nazo-box{background:var(--card,#fffaf0);color:var(--ink,#3a2e1f);width:min(560px,100%);max-height:88vh;max-height:min(88dvh,calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 8px));overflow:auto;border-radius:16px 16px 0 0;padding:14px 14px max(22px,calc(12px + env(safe-area-inset-bottom,0px)));box-shadow:0 -4px 20px rgba(0,0,0,.25)}
 .nazo-box h2{font-size:1.15em;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
 .nazo-word{display:flex;gap:8px;justify-content:center;margin:6px 0 12px}
 .nazo-word i{font-style:normal;width:2.2em;height:2.2em;border:2px solid #c9a75a;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:1.3em;background:#fff6dc}
@@ -279,7 +279,8 @@
 .nazo-src a{color:inherit}
 .nazo-cert{text-align:center;border:3px double #c9a75a;border-radius:12px;padding:12px;margin:10px 0;background:#fff6dc}
 .nazo-q.now{border:2px solid #c9a75a;background:#fff6dc}
-.nazo-fab{position:absolute;left:8px;top:44px;z-index:5;background:rgba(0,0,0,.75);color:#fff;font:13px/1.4 "DotGothic16",monospace;padding:4px 9px;border:2px solid #fff;border-radius:4px;cursor:pointer}
+.nazo-fab{position:absolute;left:8px;top:8px;z-index:8;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;background:rgba(0,0,0,.75);color:#fff;font:13px/1.2 "DotGothic16",monospace;padding:0 12px;border:2px solid #fff;border-radius:8px;cursor:pointer}
+@media (orientation:landscape) and (max-height:500px){.nazo-fab{left:auto;right:10px;top:8px}}
 .nazo-fab[hidden]{display:none}
 .nazo-fab.ping{animation:nazoPing 1s ease-in-out 4}
 @keyframes nazoPing{50%{transform:scale(1.15);background:#8a6a1e}}

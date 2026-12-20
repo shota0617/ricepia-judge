@@ -351,6 +351,7 @@
       openBtn.hidden = true;
       paint();
       try { if (root.__nsgAiStack) root.__nsgAiStack.open('narabe', hidePlay, 800); } catch (e1) { /* 束が 無くても 開く */ }
+      try { root.__nsgPlay && root.__nsgPlay('narabe'); } catch (eP) {}
       try { if (closeBtn.focus) closeBtn.focus(); } catch (eC) { /* フォーカスが 無くても さわれる */ }
     });
     closeBtn.addEventListener('click', function (e) {

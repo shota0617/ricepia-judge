@@ -613,6 +613,7 @@
         var prev = sayHolder && sayHolder.kind !== kind ? sayHolder.kind : '';
         sayHolder = { kind: kind, pri: pri };
         if (prev && sayLose[prev]) { try { sayLose[prev](); } catch (e) { /* しまえなくても つづける */ } }
+        try { if (window.__nsgPlay) window.__nsgPlay(kind); } catch (eP) { /* 印が 無くても 出す */ }
         return true;
       },
       release: function (kind) { if (sayHolder && sayHolder.kind === kind) sayHolder = null; },
@@ -697,6 +698,37 @@
     };
   }
   /* ai-rest:end */
+  /* ai-play:start */
+  if (!window.__nsgPlay) {
+    var playKey = 'nsg_ai_played';
+    var playIds = ['narabe', 'mekubase', 'sakimawari', 'kotoba', 'btn', 'kangaeru', 'aizuchi', 'sanpocho', 'kire', 'otetsudai'];
+    var playFns = [];
+    function playBag() {
+      var o = null, bag = {}, i, id;
+      try { o = JSON.parse(localStorage.getItem(playKey) || 'null'); } catch (e) { o = null; }
+      var list = o && o.v === 1 && Object.prototype.toString.call(o.ids) === '[object Array]' ? o.ids : [];
+      for (i = 0; i < list.length; i++) {
+        id = list[i];
+        if (playIds.indexOf(id) >= 0) bag[id] = 1;
+      }
+      return bag;
+    }
+    window.__nsgPlay = function (id) {
+      if (playIds.indexOf(id) < 0) return false;
+      var bag = playBag();
+      if (bag[id]) return false;
+      bag[id] = 1;
+      var ids = [], i;
+      for (i = 0; i < playIds.length; i++) if (bag[playIds[i]]) ids.push(playIds[i]);
+      try { localStorage.setItem(playKey, JSON.stringify({ v: 1, ids: ids })); } catch (e) { /* 保存が 無くても 今は 覚える */ }
+      for (i = 0; i < playFns.length; i++) { try { playFns[i](ids.length); } catch (e2) { /* 1つ 失敗しても つづける */ } }
+      return true;
+    };
+    window.__nsgPlay.read = playBag;
+    window.__nsgPlay.ids = playIds;
+    window.__nsgPlay.listen = function (fn) { if (typeof fn === 'function') playFns.push(fn); };
+  }
+  /* ai-play:end */
   /* カードの 表（JSON）は 部品と ならべて 取りはじめる（部品が 読めた ときには もう 手元に ある）。失敗しても 部品が 自分で 取り直す */
   function warm() {
     if (window.__nsgWarm || typeof fetch !== 'function') return;

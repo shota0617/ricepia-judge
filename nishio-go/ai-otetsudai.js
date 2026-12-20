@@ -239,6 +239,7 @@
       if (noted && root.NISHIO_AI_AIZUCHI && root.NISHIO_AI_AIZUCHI.cheer) root.NISHIO_AI_AIZUCHI.cheer('いいね');
     } catch (e) { /* さんぽ帳が 無くても 係は 見える */ }
     try { if (root.__nsgAiStack) root.__nsgAiStack.open('otetsudai', function () { clearRole(card); }, 40); } catch (e2) { /* 束が 無くても 案は 出る */ }
+    try { root.__nsgPlay && root.__nsgPlay('otetsudai'); } catch (eP) {}
   }
 
   function mount() {

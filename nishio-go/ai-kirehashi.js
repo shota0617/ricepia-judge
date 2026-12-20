@@ -397,6 +397,7 @@
       arm();
       giveBack = takeFocus(closeBtn);
       try { if (root.__nsgAiStack) root.__nsgAiStack.open('kire', hide, 2200); } catch (e0) { /* 束が 無くても 開く */ }
+      try { root.__nsgPlay && root.__nsgPlay('kire'); } catch (eP) {}
       return true;
     }
 

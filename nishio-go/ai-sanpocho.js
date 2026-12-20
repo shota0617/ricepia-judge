@@ -368,6 +368,7 @@
       lastSig = sig;
       paint(model);
       card.hidden = false;
+      try { g.__nsgPlay && g.__nsgPlay('sanpocho'); } catch (eP) {}
       pokeStack(1, 'sanpocho', closeCard, 20);
       var copyBtn = card.querySelector ? card.querySelector('#aiSanpoCopy') : null;
       if (copyBtn) copyBtn.textContent = copyLabel();

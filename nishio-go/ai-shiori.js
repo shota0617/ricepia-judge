@@ -201,6 +201,8 @@
     '#aiShioriWin[hidden]{display:none!important}' +
     '#aiShioriWin h2,#aiShioriClose{flex:0 0 auto}' +
     '#aiShioriWin h2{margin:0;font-size:18px;line-height:1.3}' +
+    '#aiShioriProg{margin:0;font:700 16px/1.4 sans-serif}' +
+    '#aiShioriWin li .ai-played{font-weight:700}' +
     '#aiShioriWin ol{flex:1 1 auto;min-height:0;overflow:auto;margin:0;padding-left:2.6em}' +
     '#aiShioriWin li{margin:0 0 8px;line-height:1.45;overflow-wrap:anywhere}' +
     '#nsgAiKotoba .kb-list{max-height:min(220px,calc(100vh - 170px));overflow:auto}' +
@@ -214,16 +216,31 @@
     '#kireDone.is-yay,#aiNarabe.is-yay .ai-narabe-msg,#aiKangaeru .ai-kan-say.is-yay{animation:nsgYay .45s ease}' +
     '@media (prefers-reduced-motion:reduce){#aiShioriWin,#aiShioriWin *,#kireDone.is-yay,#aiNarabe.is-yay .ai-narabe-msg,#aiKangaeru .ai-kan-say.is-yay{animation:none!important;transition:none!important}}';
 
+  var PLAY_IDS = ['narabe', 'mekubase', 'sakimawari', 'kotoba', 'btn', 'kangaeru', 'aizuchi', 'sanpocho', 'kire', 'otetsudai'];
+  function playedBag() {
+    try { return root.__nsgPlay && root.__nsgPlay.read ? root.__nsgPlay.read() : {}; } catch (e) { return {}; }
+  }
   function paintGuide(list) {
     while (list.firstChild) list.removeChild(list.firstChild);
-    for (var i = 0; i < GUIDE.length; i++) {
+    var bag = playedBag(), n = 0, i, id;
+    for (i = 0; i < GUIDE.length; i++) {
+      id = PLAY_IDS[i];
       var li = root.document.createElement('li');
       var b = root.document.createElement('b');
       b.textContent = GUIDE[i][0];
       li.appendChild(b);
       li.appendChild(root.document.createTextNode('　' + guideText(GUIDE[i])));
+      if (bag[id]) {
+        n++;
+        var mark = root.document.createElement('b');
+        mark.className = 'ai-played';
+        mark.textContent = ' ✓';
+        li.appendChild(mark);
+      }
       list.appendChild(li);
     }
+    var prog = root.document.getElementById('aiShioriProg');
+    if (prog) prog.textContent = n >= 10 ? '10個あそんだ！' : ('あそんだ ' + n + ' / 10');
   }
   function paintWeek(box) {
     while (box.firstChild) box.removeChild(box.firstChild);
@@ -276,6 +293,7 @@
     paintRest();
     log.appendChild(restBtn);
     try { if (root.__nsgAiRest) root.__nsgAiRest.listen(paintRest); } catch (e3) { /* 知らせが 無くても 押せる */ }
+    try { if (root.__nsgPlay) root.__nsgPlay.listen(function () { if (!win.hidden) paintGuide(list); }); } catch (e4) { /* 印が 無くても 案内は 出る */ }
     var howto = doc.querySelector ? doc.querySelector('#howto .howto-box, #howto') : null;
     if (howto && howto !== log) {
       var helpBtn = doc.createElement('button');
@@ -296,6 +314,9 @@
     win.setAttribute('aria-label', 'あそびかた');
     var h = doc.createElement('h2');
     h.textContent = 'あそびかた';
+    var prog = doc.createElement('p');
+    prog.id = 'aiShioriProg';
+    prog.textContent = 'あそんだ 0 / 10';
     var list = doc.createElement('ol');
     var closeBtn = doc.createElement('button');
     closeBtn.type = 'button';
@@ -337,8 +358,10 @@
       try { if (root.__nsgAiRest && root.__nsgAiRest.clearAi) root.__nsgAiRest.clearAi(); } catch (e) { /* 消せなくても セーブは 残る */ }
       armReset(false);
       paintRest();
+      paintGuide(list);
     });
     win.appendChild(h);
+    win.appendChild(prog);
     win.appendChild(closeBtn);
     win.appendChild(list);
     win.appendChild(resetAsk);

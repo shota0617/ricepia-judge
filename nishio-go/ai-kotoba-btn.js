@@ -117,6 +117,7 @@
     var fab = box.querySelector('.kb-fab');
     if (fab && fab.getAttribute('aria-expanded') !== 'true') fab.setAttribute('aria-expanded', 'true');
     try { if (root.__nsgAiStack) root.__nsgAiStack.open('kotoba', closeMenu, 930); } catch (e1) { /* 束が 無くても 開く */ }
+    try { if(!(root.__nsgAiRest&&root.__nsgAiRest.on())) root.__nsgPlay&&root.__nsgPlay('btn'); } catch (eP) {}
   }
 
   function press(sel) {

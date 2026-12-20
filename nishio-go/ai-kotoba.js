@@ -180,6 +180,7 @@
       if (!card) card = build(log);
       var hide = dialogOn();
       if (card.hidden !== hide) card.hidden = hide;
+      if (!hide) { try { window.__nsgPlay && window.__nsgPlay('kotoba'); } catch (eP) {} }
       apply();
     } catch (e) { /* 画面が 足りなくても 遊びは 止めない */ }
   }

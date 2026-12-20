@@ -1,6 +1,5 @@
 // きろくの なぞなぞ。答えは 押してから。ヒントは 押した ときだけ。
-// ポイント・行き先・ゴール・カード・ゲームの 記録は 変えない。保存は nsg_ai_kangaeru だけ。
-// 文は 短い。事実は docs/nishio-rashisa-brief.md の 範囲。
+// ポイント・行き先・ゴール・カードは 変えない。保存は nsg_ai_kangaeru だけ。
 (function (root) {
   'use strict';
   var KEY = 'nsg_ai_kangaeru';
@@ -221,6 +220,7 @@
       var show = !blocked(doc);
       if (show) ensure();
       if (card.hidden !== !show) card.hidden = !show;
+      if(show)try{root.__nsgPlay&&root.__nsgPlay('kangaeru')}catch(e){}
     }
     function choose(side) {
       if (!cur || cur.done) return;

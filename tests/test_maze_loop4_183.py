@@ -14,7 +14,7 @@ LAZY_MOVED = [
     "kawabe", "tombolo", "mangekyo", "youkoso", "shirushi", "monosashi", "okaeri", "furusato", "jokamachi",
     "chatsumi", "tsutsumi", "kiri", "shopmap", "shomai", "idlecard",
 ]
-LAZY_OLD = ["movie", "dots", "photodots", "dotlike", "godot-field", "gotouchi-cards"]   # ご当地カード：末尾に足した
+LAZY_OLD = ["movie", "dots", "photodots", "dotlike", "godot-field", "gotouchi-cards", "ai-mekubase"]   # ご当地カードの うしろに めくばせを 足した
 SYNC = [
     "icons", "analytics", "events", "npcs", "meibutsu", "shizen", "kome", "sangyo", "machi", "edition", "region", "landmark-art",
     "season", "weather", "osm-query", "gochiso", "kometalk", "course", "daystamp", "rollsync",

@@ -114,6 +114,36 @@
     }
     return { v: VER, days: days, solved: solved };
   }
+  var RUN = 'nsg_ai_narabe_run';
+  function prevDay(day) {
+    var p = String(day || '').split('-');
+    var dt = new Date(Date.UTC(+p[0], (+p[1] || 1) - 1, +p[2] || 1));
+    if (!isFinite(dt.getTime())) return '';
+    dt.setUTCDate(dt.getUTCDate() - 1);
+    function p2(n) { return (n < 10 ? '0' : '') + n; }
+    return dt.getUTCFullYear() + '-' + p2(dt.getUTCMonth() + 1) + '-' + p2(dt.getUTCDate());
+  }
+  function readRun() {
+    try {
+      var st = store();
+      var o = JSON.parse(st && st.getItem ? (st.getItem(RUN) || 'null') : 'null');
+      if (!o || o.v !== 1 || !(o.n > 0)) return 0;
+      return Math.min(1000000, o.n | 0);
+    } catch (e) { return 0; }
+  }
+  function bumpRun(day) {
+    var st = store();
+    var o = { v: 1, n: 0, day: '' };
+    try {
+      var p = JSON.parse(st && st.getItem ? (st.getItem(RUN) || 'null') : 'null');
+      if (p && p.v === 1) o = p;
+    } catch (e) { o = { v: 1, n: 0, day: '' }; }
+    if (!validDay(day)) return readRun();
+    if (o.day === day) return o.n || 1;
+    var n = o.day === prevDay(day) ? Math.min(1000000, (o.n | 0) + 1) : 1;
+    try { if (st && st.setItem) st.setItem(RUN, JSON.stringify({ v: 1, n: n, day: day })); } catch (e2) { /* 回数は 出せなくても 算は 終わる */ }
+    return n;
+  }
   function store() {
     try { return root.localStorage || null; } catch (e) { return null; }
   }
@@ -161,7 +191,10 @@
     markDay: markDay,
     readSave: readSave,
     writeSave: writeSave,
-    applyTap: applyTap
+    applyTap: applyTap,
+    bumpRun: bumpRun,
+    readRun: readRun,
+    prevDay: prevDay
   };
   root.nsgAiNarabe = api;
 
@@ -183,15 +216,24 @@
   }
   function paint() {
     if (!card || !mem) return;
-    lead.textContent = mem.done ? 'きょうは たしかめた' : 'タップで 入れかえ';
+    card.className = 'card ai-narabe' + (mem.done ? ' is-yay' : '');
+    var easy = false;
+    try { easy = !!(root.nsgAiKotoba && root.nsgAiKotoba.more && !root.nsgAiKotoba.more()); } catch (e) { easy = false; }
+    lead.textContent = mem.done ? 'きょうは たしかめた' : (easy ? 'タップで いれかえ' : 'タップで 入れかえ');
     title.textContent = mem.puzzle.title;
     msg.textContent = mem.done ? 'たしかめた！' : '';
     hint.textContent = (!mem.done && mem.pick >= 0) ? 'もう 1枚' : '';
+    var runEl = document.getElementById('aiNarabeRun');
+    if (runEl) {
+      var runN = readRun();
+      runEl.textContent = runN > 0 ? ('つづけて ' + runN) : '';
+    }
     while (tiles.firstChild) tiles.removeChild(tiles.firstChild);
     for (var i = 0; i < mem.order.length; i++) {
       var b = document.createElement('button');
       b.type = 'button';
-      b.className = 'ai-narabe-tile' + (i === mem.pick ? ' is-on' : '');
+      var placed = mem.order[i] === mem.puzzle.items[i];
+      b.className = 'ai-narabe-tile' + (i === mem.pick ? ' is-on' : '') + (placed ? ' is-ok' : '');
       b.setAttribute('data-i', String(i));
       b.setAttribute('aria-pressed', i === mem.pick ? 'true' : 'false');
       b.disabled = !!mem.done;
@@ -203,7 +245,14 @@
     if (ensureToday()) { paint(); return; }
     var r = applyTap(mem, i);
     mem = r.state;
-    if (r.solvedNow) writeSave(markDay(readSave(), mem.day));
+      if (r.solvedNow) {
+        writeSave(markDay(readSave(), mem.day));
+        bumpRun(mem.day);
+        try {
+          var noted = root.NISHIO_AI_SANPOCHO && root.NISHIO_AI_SANPOCHO.note && root.NISHIO_AI_SANPOCHO.note('narabe');
+          if (noted && root.NISHIO_AI_AIZUCHI && root.NISHIO_AI_AIZUCHI.cheer) root.NISHIO_AI_AIZUCHI.cheer('できた');
+        } catch (e) { /* さんぽ帳が 無くても 算は 終わる */ }
+      }
     paint();
   }
   function injectStyle() {
@@ -214,12 +263,17 @@
       '#aiNarabe{box-sizing:border-box;max-width:100%;position:static}',
       '#aiNarabe .ai-narabe-head{margin:0 0 4px;font-size:16px}',
       '#aiNarabe .ai-narabe-lead{margin:0 0 8px;font-size:13px}',
-      '#aiNarabe .btn,#aiNarabe .ai-narabe-tile{display:block;width:100%;min-height:44px;box-sizing:border-box;touch-action:manipulation}',
+      '#aiNarabe .btn,#aiNarabe .ai-narabe-tile{display:block;width:100%;min-height:44px;box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}',
       '#aiNarabe .ai-narabe-tiles{display:flex;flex-direction:column;gap:8px;margin:8px 0}',
-      '#aiNarabe .ai-narabe-tile{border:2px solid #2f5d3a;border-radius:10px;background:#fff;color:#1f3f27;text-align:left;padding:10px 12px;font-weight:700;font-size:16px}',
-      '#aiNarabe .ai-narabe-tile.is-on{background:#e7f5ea}',
+      '#aiNarabe .ai-narabe-tile{border:2px solid #2f5d3a;border-radius:10px;background:#fff;color:#1f3f27;text-align:left;padding:10px 12px;font-weight:700;font-size:16px;line-height:1.45}',
+      '#aiNarabe .ai-narabe-tile.is-on{background:#e7f5ea;border-width:3px}',
+      '#aiNarabe .ai-narabe-tile.is-on::before{content:"▶ "}',
+      '#aiNarabe .ai-narabe-tile.is-ok{box-shadow:inset 4px 0 0 #2f5d3a}',
+      '#aiNarabe .ai-narabe-tile.is-ok::after{content:" ✓"}',
       '#aiNarabe .ai-narabe-tile:disabled{opacity:1}',
       '#aiNarabe .ai-narabe-hint,#aiNarabe .ai-narabe-msg{margin:0 0 8px;font-size:14px;font-weight:700}',
+      '#aiNarabePlay{max-height:calc(100vh - 130px);overflow:auto}',
+      '#aiNarabeClose{position:sticky;bottom:0;z-index:1}',
       '#aiNarabe .ai-narabe-hint:empty,#aiNarabe .ai-narabe-msg:empty{display:none}',
       '@media (prefers-reduced-motion: reduce){#aiNarabe,#aiNarabe *{animation:none !important;transition:none !important}}'
     ].join('');
@@ -258,6 +312,9 @@
     hint = document.createElement('p');
     hint.className = 'ai-narabe-hint';
     hint.id = 'aiNarabeHint';
+    var runEl = document.createElement('p');
+    runEl.id = 'aiNarabeRun';
+    runEl.className = 'ai-narabe-hint';
     msg = document.createElement('p');
     msg.className = 'ai-narabe-msg';
     msg.id = 'aiNarabeMsg';
@@ -269,6 +326,7 @@
     play.appendChild(title);
     play.appendChild(tiles);
     play.appendChild(hint);
+    play.appendChild(runEl);
     play.appendChild(msg);
     play.appendChild(closeBtn);
     card.appendChild(head);
@@ -277,17 +335,33 @@
     card.appendChild(play);
     panel.appendChild(card);
     function stop(e) { e.preventDefault(); e.stopPropagation(); }
+    var backEl = null;
+    function hidePlay() {
+      try { if (root.__nsgAiStack) root.__nsgAiStack.shut('narabe'); } catch (e0) { /* 束が 無くても しまえる */ }
+      play.hidden = true;
+      openBtn.hidden = false;
+      try { if (backEl && backEl.focus) backEl.focus(); } catch (eF) { /* 戻れなくても しまえる */ }
+      backEl = null;
+    }
     openBtn.addEventListener('click', function (e) {
       stop(e);
+      try { backEl = document.activeElement || openBtn; } catch (eB) { backEl = openBtn; }
       ensureToday();
       play.hidden = false;
       openBtn.hidden = true;
       paint();
+      try { if (root.__nsgAiStack) root.__nsgAiStack.open('narabe', hidePlay, 800); } catch (e1) { /* 束が 無くても 開く */ }
+      try { root.__nsgPlay && root.__nsgPlay('narabe'); } catch (eP) {}
+      try { if (closeBtn.focus) closeBtn.focus(); } catch (eC) { /* フォーカスが 無くても さわれる */ }
     });
     closeBtn.addEventListener('click', function (e) {
       stop(e);
-      play.hidden = true;
-      openBtn.hidden = false;
+      hidePlay();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (play.hidden || !e || (e.key !== 'Escape' && e.key !== 'Esc')) return;
+      if (e.preventDefault) e.preventDefault();
+      hidePlay();
     });
     tiles.addEventListener('click', function (e) {
       var node = e.target;

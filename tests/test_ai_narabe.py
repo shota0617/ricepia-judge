@@ -19,6 +19,11 @@ PREV_LAZY = [
     "chatsumi", "tsutsumi", "kiri", "shopmap", "shomai", "idlecard",
     "movie", "dots", "photodots", "dotlike", "godot-field", "gotouchi-cards",
 ]
+# 10機能を 同時に 読む。前の 並びは そのまま、うしろに この 順で 足す。
+AI_TAIL = [
+    "ai-narabe", "ai-mekubase", "ai-sakimawari", "ai-kotoba", "ai-kotoba-btn",
+    "ai-kangaeru", "ai-aizuchi", "ai-sanpocho", "ai-kirehashi", "ai-otetsudai", "ai-shiori",
+]
 
 
 def lazy_names():
@@ -196,7 +201,10 @@ const errors = [];
 (async () => {
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const port = server.address().port;
-  const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+  const launch = { args: ['--no-sandbox', '--disable-dev-shm-usage'] };
+  const chrome = ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/opt/google/chrome/chrome'].find((p) => fs.existsSync(p));
+  if (chrome) launch.executablePath = chrome;
+  const browser = await chromium.launch(launch);
   try {
     const page = await browser.newPage({
       viewport: { width: 320, height: 568 },
@@ -318,7 +326,7 @@ const errors = [];
     assert.equal(after.state, STATE);
     assert.equal(after.inMap, false);
     assert.equal(after.live, 0);
-    assert.deepEqual(after.sets, ['nsg_ai_narabe']);
+    assert.deepEqual(after.sets, ['nsg_ai_narabe', 'nsg_ai_narabe_run']);
     const saved = JSON.parse(after.save);
     const today = await page.evaluate(() => window.nsgAiNarabe.dayKey());
     assert.equal(saved.v, 1);
@@ -349,8 +357,8 @@ const errors = [];
 class AiNarabeTests(unittest.TestCase):
     def test_lazy_list_keeps_order_and_appends(self):
         names = lazy_names()
-        self.assertEqual(names, PREV_LAZY + ["ai-narabe"])
-        self.assertEqual(names[-1], "ai-narabe")
+        self.assertEqual([n for n in names if n not in AI_TAIL], PREV_LAZY)
+        self.assertEqual([n for n in names if n in AI_TAIL], AI_TAIL)
         self.assertEqual(names.count("ai-narabe"), 1)
         self.assertIn('var first = ["photodots", "gotouchi-cards"];', HTML)
 

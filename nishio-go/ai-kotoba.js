@@ -24,7 +24,7 @@
     '#aiKotoba .ai-kotoba-h{margin:0 0 6px;font-size:16px;line-height:1.4}',
     '#aiKotoba .ai-kotoba-h,#aiKotoba .ai-kotoba-line{word-break:keep-all;line-height:1.5}',
     '#aiKotoba .ai-kotoba-line{margin:0 0 10px;font-size:16px}',
-    '#aiKotoba .ai-kotoba-close{display:block;width:100%;max-width:100%;min-height:48px;box-sizing:border-box;padding:12px 14px}',
+    '#aiKotoba .ai-kotoba-close{display:block;width:100%;max-width:100%;min-height:48px;box-sizing:border-box;padding:12px 14px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}',
     '@media (prefers-reduced-motion: reduce){#aiKotoba,#aiKotoba *{animation:none !important;transition:none !important}}'
   ].join('');
 
@@ -48,6 +48,24 @@
   function text(id) {
     var row = LINES[id];
     if (!row) return '';
+    return more() ? row[1] : row[0];
+  }
+
+  /* 短い 文が かるい ことば。長い 文は「文字を多め」。名所の 名前や 数字は 入れない。 */
+  var ALT = {
+    mekubase: [['近くを 見る', '近くを そっと 見る'], ['あっちを 見る', 'あっちの ほうを 見る'], ['お米が 見た', 'お米が そっと 見た']],
+    sakiS: [['🍚 %s？', '🍚 %s？'], ['🍚 %s を 見る？', '🍚 %s を 見て みる？'], ['🍚 %s はどう？', '🍚 %s に 行って みる？']],
+    saki: [['🍚 つぎは %s を 見に行く？', '🍚 つぎは %s を 見に行く？'], ['🍚 %s に 寄る？', '🍚 よかったら %s に 寄って みる？'], ['🍚 つぎは %s？', '🍚 つぎの さんぽは %s を 見に行く？']],
+    kanHit: [['そのとおり', 'そのとおり。つぎも どうぞ'], ['わかったね', 'わかったね。つぎも どうぞ'], ['そうそう', 'そうそう。つぎも どうぞ']],
+    yasumi: [['ひと休み', 'ひと息 ついて、また ころころ'], ['お茶を 思いうかべて', 'お茶を 思いうかべて、ゆっくり'], ['空を 見て', '空を 見て、また 歩こう']],
+    sanpo: [['歩こう', 'いっしょに 歩こう'], ['ゆっくり', 'きょうは ゆっくり'], ['いい 風', 'いい 風が ふいている']]
+  };
+
+  function tone(id, i) {
+    var rows = ALT[id];
+    if (!rows || !rows.length) return '';
+    var n = i == null ? 0 : Math.abs(i | 0) % rows.length;
+    var row = rows[n];
     return more() ? row[1] : row[0];
   }
 
@@ -90,6 +108,33 @@
     if (line.textContent !== next) line.textContent = next;
   }
 
+  function swapText(id, easy, full) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var now = el.textContent;
+    if (now !== easy && now !== full) return;
+    var next = more() ? full : easy;
+    if (now !== next) el.textContent = next;
+  }
+
+  function friends() {
+    swapText('aiNarabeLead', 'タップで いれかえ', 'タップで 入れかえ');
+    swapText('aiKanTitle', '🤔 なぞなぞ', '🤔 かんがえる なぞなぞ');
+    swapText('aiOteLead', '3つの 案。すきな のを 見てね。', '3つの 係の 案。決めるのは あなた。');
+    swapText('aiSanpoTitle', '📒 きょうの さんぽ', '📒 きょうの さんぽ帳');
+    swapText('kireHint', 'タップで いれかえ', 'タップで 入れかえ');
+    if (!document.querySelectorAll) return;
+    var btns = document.querySelectorAll('#nsgAiKotoba .kb-act');
+    var soft = !more();
+    for (var i = 0; i < btns.length; i++) {
+      var full = btns[i].getAttribute('data-full');
+      var easy = btns[i].getAttribute('data-easy');
+      if (!full || !easy || full === easy) continue;
+      var next = soft ? easy : full;
+      if (btns[i].textContent !== next) btns[i].textContent = next;
+    }
+  }
+
   function build(log) {
     ensureCss();
     var card = document.createElement('div');
@@ -122,6 +167,7 @@
 
   function place() {
     try {
+      friends();
       if (closed) return;
       if (starting()) {
         var early = document.getElementById('aiKotoba');
@@ -132,7 +178,9 @@
       if (!log) return;
       var card = document.getElementById('aiKotoba');
       if (!card) card = build(log);
-      card.hidden = dialogOn();
+      var hide = dialogOn();
+      if (card.hidden !== hide) card.hidden = hide;
+      if (!hide) { try { window.__nsgPlay && window.__nsgPlay('kotoba'); } catch (eP) {} }
       apply();
     } catch (e) { /* 画面が 足りなくても 遊びは 止めない */ }
   }
@@ -146,7 +194,7 @@
         place();
       });
       if (typeof setInterval === 'function') {
-        var timer = setInterval(function () { place(); }, 1000);
+        var timer = setInterval(function () { if (document.hidden) return; place(); }, 1000);
         if (timer && typeof timer.unref === 'function') timer.unref();
       }
     } catch (e) { /* 読めなくても ゲームは 止まらない */ }
@@ -155,6 +203,7 @@
   window.nsgAiKotoba = {
     text: text,
     more: more,
+    tone: tone,
     put: put,
     place: place,
     ids: function () { return Object.keys(LINES); },

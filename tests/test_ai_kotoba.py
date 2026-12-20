@@ -16,6 +16,18 @@ HTML = (ROOT / 'nishio-go.html').read_text(encoding='utf-8')
 SRC = JS.read_text(encoding='utf-8')
 BANNED = ['最高', '一番', 'いちばん', '日本一', '世界一', 'No.1', '最安', '最強', '最大', '唯一', '有数',
           '任天堂', 'カービィ', 'マリオ', '公式ロゴ', '西尾市公式']
+# 10機能を 同時に 読む。前の 並びは そのまま、うしろに この 順で 足す。
+AI_TAIL = [
+    'ai-narabe', 'ai-mekubase', 'ai-sakimawari', 'ai-kotoba', 'ai-kotoba-btn',
+    'ai-kangaeru', 'ai-aizuchi', 'ai-sanpocho', 'ai-kirehashi', 'ai-otetsudai', 'ai-shiori',
+]
+PREV_LAZY = [
+    'komebanashi', 'michikusa', 'otomo', 'nimotsu', 'yume', 'deai', 'kobore', 'otedama', 'kasa', 'meguri',
+    'tsun', 'kage', 'nedoko', 'yuami', 'horidashi', 'chasetsu', 'shimatabi', 'isshiki', 'chochinyoru', 'hazusanpo',
+    'kawabe', 'tombolo', 'mangekyo', 'youkoso', 'shirushi', 'monosashi', 'okaeri', 'furusato', 'jokamachi',
+    'chatsumi', 'tsutsumi', 'kiri', 'shopmap', 'shomai', 'idlecard',
+    'movie', 'dots', 'photodots', 'dotlike', 'godot-field', 'gotouchi-cards',
+]
 
 
 def node(code, timeout=30):
@@ -36,9 +48,9 @@ class AiKotobaTests(unittest.TestCase):
         m = re.search(r'var files = \[([^\]]*)\]', HTML)
         self.assertTrue(m)
         names = re.findall(r'"([\w-]+)"', m.group(1))
-        self.assertTrue(m.group(1).rstrip().endswith('"gotouchi-cards"'))
-        self.assertNotIn('ai-kotoba', names)
-        self.assertLess(HTML.index('files = first.concat'), HTML.index('var aiTail = ["nishio-go/ai-kotoba.js"]'))
+        self.assertEqual([n for n in names if n not in AI_TAIL], PREV_LAZY)
+        self.assertEqual([n for n in names if n in AI_TAIL], AI_TAIL)
+        self.assertLess(names.index('gotouchi-cards'), names.index('ai-kotoba'))
         loader, = [s for s in re.findall(r'<script>(.*?)</script>', HTML, re.S) if 'var files = [' in s]
         run = r"""
 const assert = require('node:assert/strict'), vm = require('node:vm'), fs = require('node:fs');
@@ -54,10 +66,20 @@ console.log(JSON.stringify(paths));
 """ % json.dumps(loader)
         paths = node(run)
         first = ['photodots', 'gotouchi-cards']
-        base = first + [n for n in names if n not in first]
-        self.assertEqual(paths[:-1], ['nishio-go/%s.js' % n for n in base])
-        self.assertEqual(paths[-1], 'nishio-go/ai-kotoba.js')
-        self.assertLess(paths.index('nishio-go/idlecard.js'), paths.index('nishio-go/ai-kotoba.js'))
+        order = first + [n for n in names if n not in first]
+        want = []
+        for n in order:
+            src = 'nishio-go/%s.js' % n
+            if n.startswith('ai-'):
+                src += '?v=ai12'
+            if not want:
+                want.append(src)
+                want.append(src + ('&r=1' if '?' in src else '?r=1'))
+            else:
+                want.append(src)
+        self.assertEqual(paths, want)
+        self.assertLess(paths.index('nishio-go/idlecard.js'), paths.index('nishio-go/ai-kotoba.js?v=ai12'))
+        self.assertLess(paths.index('nishio-go/gotouchi-cards.js'), paths.index('nishio-go/ai-kotoba.js?v=ai12'))
 
     def test_source_stays_local_and_plain(self):
         for word in BANNED:

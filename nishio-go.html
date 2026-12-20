@@ -594,201 +594,12 @@
 /* スタートの1分：転がるのに要らない任意機能（お米つぶの ひとこと・出会い・イベント・ムービー・ドット絵帳・Godot 描画）は、load のあとに 1本ずつ順に読む。
    入口は game.js / pixel.js 側の window.X && ... で守られているので、読み込み前は何もしない。失敗しても console に残すだけ */
 (function () {
-  /* ai-store:start */
-  if (!window.__nsgGuardStorage) {
-    window.__nsgGuardStorage = function (ls, host) {
-      if (!ls || ls.__nsgSafe) return ls || null;
-      var mem = {};
-      function has(k) { return Object.prototype.hasOwnProperty.call(mem, k); }
-      var rawGet = typeof ls.getItem === 'function' ? ls.getItem.bind(ls) : function () { return null; };
-      var rawSet = typeof ls.setItem === 'function' ? ls.setItem.bind(ls) : function () {};
-      var rawDel = typeof ls.removeItem === 'function' ? ls.removeItem.bind(ls) : function () {};
-      var rawKey = typeof ls.key === 'function' ? ls.key.bind(ls) : function () { return null; };
-      function getItem(k) {
-        if (has(k)) return mem[k];
-        try { return rawGet(k); } catch (e) { return null; }
-      }
-      function setItem(k, v) {
-        var s = String(v);
-        try { rawSet(k, s); if (has(k)) delete mem[k]; } catch (e) { mem[k] = s; }
-      }
-      function removeItem(k) {
-        try { rawDel(k); } catch (e) {}
-        if (has(k)) delete mem[k];
-      }
-      function keys() {
-        var out = [], i, k, seen = {};
-        for (k in mem) if (has(k)) { out.push(k); seen[k] = 1; }
-        try {
-          var n = ls.length;
-          for (i = 0; i < n; i++) {
-            k = rawKey(i);
-            if (k && !seen[k]) out.push(k);
-          }
-        } catch (e) { /* 一覧が 取れなくても メモリ分は 返す */ }
-        return out;
-      }
-      var fake = { getItem: getItem, setItem: setItem, removeItem: removeItem, __nsgSafe: 1, __nsgKeys: keys };
-      try {
-        ls.getItem = getItem;
-        ls.setItem = setItem;
-        ls.removeItem = removeItem;
-      } catch (e2) { /* 上書きできない 保存は 下で 差し替える */ }
-      if (ls.getItem === getItem && ls.setItem === setItem && ls.removeItem === removeItem) {
-        ls.__nsgSafe = 1;
-        ls.__nsgKeys = keys;
-        return ls;
-      }
-      var box = host || window;
-      try { Object.defineProperty(box, 'localStorage', { configurable: true, get: function () { return fake; } }); } catch (e4) { /* 差し替えも できなければ 呼んだ側が 受け取る */ }
-      return fake;
-    };
-    try { window.__nsgGuardStorage(window.localStorage, window); } catch (e3) { /* 保存が 無くても 遊びは つづく */ }
-  }
-  /* ai-store:end */
   var files = ["komebanashi", "michikusa", "otomo", "nimotsu", "yume", "deai", "kobore", "otedama", "kasa", "meguri", "tsun", "kage", "nedoko", "yuami", "horidashi", "chasetsu", "shimatabi", "isshiki", "chochinyoru", "hazusanpo", "kawabe", "tombolo", "mangekyo", "youkoso", "shirushi", "monosashi", "okaeri", "furusato", "jokamachi", "chatsumi", "tsutsumi", "kiri", "shopmap", "shomai", "idlecard",
-    "movie", "dots", "photodots", "dotlike", "godot-field", "gotouchi-cards",
-    "ai-narabe", "ai-mekubase", "ai-sakimawari", "ai-kotoba", "ai-kotoba-btn", "ai-kangaeru", "ai-aizuchi", "ai-sanpocho", "ai-kirehashi", "ai-otetsudai", "ai-shiori"];
+    "movie", "dots", "photodots", "dotlike", "godot-field", "gotouchi-cards"];
   /* ご当地カード（はじめの 1枚）は 先に 読む（運営者 2026-12-09「西尾のカードが出るまでの時間を短くして」）：
-     前は 列の うしろで、開いて 4〜5秒 たたないと カードの 部品が 来なかった。照合に 使う photodots と いっしょに 先頭へ。上の 並びは そのまま。
-     うしろの ai- は 10機能と しおり。前の 並びは 動かさない */
+     前は いちばん 後ろで、開いて 4〜5秒 たたないと カードの 部品が 来なかった。照合に 使う photodots と いっしょに 先頭へ。上の 並びは そのまま */
   var first = ["photodots", "gotouchi-cards"];
   files = first.concat(files.filter(function (n) { return first.indexOf(n) < 0; }));
-  /* お米の 吹き出し（めくばせ・さきまわり・あいづち）は 同時に 出さない。
-     優先は さきまわり 30、めくばせ 20、あいづち 10。高い ほうが 低い ほうを しまう */
-  if (!window.__nsgAiSay) {
-    var sayHolder = null, sayLose = {};
-    window.__nsgAiSay = {
-      claim: function (kind, pri) {
-        pri = +pri || 0;
-        if (sayHolder && sayHolder.kind !== kind && sayHolder.pri >= pri) return false;
-        var prev = sayHolder && sayHolder.kind !== kind ? sayHolder.kind : '';
-        sayHolder = { kind: kind, pri: pri };
-        if (prev && sayLose[prev]) { try { sayLose[prev](); } catch (e) { /* しまえなくても つづける */ } }
-        try { if (window.__nsgPlay) window.__nsgPlay(kind); } catch (eP) { /* 印が 無くても 出す */ }
-        return true;
-      },
-      release: function (kind) { if (sayHolder && sayHolder.kind === kind) sayHolder = null; },
-      onLose: function (kind, fn) { sayLose[kind] = fn; },
-      holder: function () { return sayHolder ? sayHolder.kind : ''; }
-    };
-  }
-  /* 日付と フォーカスは 各機能が 同じ やり方で 使う。部品が 無い テストは 自分の 関数に 戻る */
-  if (!window.__nsgDay) {
-    window.__nsgDay = {
-      ymd: function (ms) {
-        var n = ms == null ? Date.now() : Number(ms);
-        if (!isFinite(n)) n = Date.now();
-        var t = new Date(n + 9 * 3600 * 1000);
-        function p2(x) { return (x < 10 ? '0' : '') + x; }
-        return t.getUTCFullYear() + '-' + p2(t.getUTCMonth() + 1) + '-' + p2(t.getUTCDate());
-      }
-    };
-  }
-  if (!window.__nsgFocus) {
-    window.__nsgFocus = function (el) {
-      var back = null;
-      try { back = document.activeElement; } catch (e) { back = null; }
-      try { if (el && el.focus) el.focus(); } catch (e2) { /* なくても さわれる */ }
-      return function () {
-        try { if (back && back.focus) back.focus(); } catch (e3) { /* 戻れなくても つづく */ }
-      };
-    };
-  }
-  /* ai-stack:start */
-  if (!window.__nsgCloseTopAiModal) {
-    var aiStack = [];
-    window.__nsgAiStack = {
-      open: function (id, close, z) {
-        if (!id || typeof close !== 'function') return;
-        var i, next = [];
-        for (i = 0; i < aiStack.length; i++) if (aiStack[i].id !== id) next.push(aiStack[i]);
-        next.push({ id: id, close: close, z: +z || 0 });
-        aiStack = next;
-      },
-      shut: function (id) {
-        var i, next = [];
-        for (i = 0; i < aiStack.length; i++) if (aiStack[i].id !== id) next.push(aiStack[i]);
-        aiStack = next;
-      }
-    };
-    window.__nsgCloseTopAiModal = function () {
-      if (!aiStack.length) return false;
-      var top = aiStack[0], i;
-      for (i = 1; i < aiStack.length; i++) if (aiStack[i].z >= top.z) top = aiStack[i];
-      var fn = top.close;
-      window.__nsgAiStack.shut(top.id);
-      try { fn(); return true; } catch (e) { return false; }
-    };
-  }
-  /* ai-stack:end */
-  /* ai-rest:start */
-  if (!window.__nsgAiRest) {
-    var restKey = 'nsg_ai_rest', restFns = [];
-    function restOn() {
-      try { return localStorage.getItem(restKey) === '1'; } catch (e) { return false; }
-    }
-    window.__nsgAiRest = {
-      key: restKey,
-      on: restOn,
-      set: function (v) {
-        try { localStorage.setItem(restKey, v ? '1' : '0'); } catch (e) { /* 保存が 無くても いまは 休む */ }
-        for (var i = 0; i < restFns.length; i++) { try { restFns[i](!!v); } catch (e2) { /* 1つ 失敗しても つづける */ } }
-      },
-      listen: function (fn) { if (typeof fn === 'function') restFns.push(fn); },
-      clearAi: function () {
-        var src = [], keys = [], i, k;
-        try { src = localStorage.__nsgKeys ? localStorage.__nsgKeys() : []; } catch (e0) { src = []; }
-        if (!src.length) {
-          try {
-            for (i = 0; i < localStorage.length; i++) {
-              k = localStorage.key(i);
-              if (k) src.push(k);
-            }
-          } catch (e1) { /* 一覧が 取れなくても 消せる 分だけ */ }
-        }
-        for (i = 0; i < src.length; i++) {
-          k = src[i];
-          if (!k || k.indexOf('nsg_ai_') !== 0) continue;
-          keys.push(k);
-          try { localStorage.removeItem(k); } catch (e2) { /* 1つ 失敗しても ほかは 消す */ }
-        }
-        return keys;
-      }
-    };
-  }
-  /* ai-rest:end */
-  /* ai-play:start */
-  if (!window.__nsgPlay) {
-    var playKey = 'nsg_ai_played';
-    var playIds = ['narabe', 'mekubase', 'sakimawari', 'kotoba', 'btn', 'kangaeru', 'aizuchi', 'sanpocho', 'kire', 'otetsudai'];
-    var playFns = [];
-    function playBag() {
-      var o = null, bag = {}, i, id;
-      try { o = JSON.parse(localStorage.getItem(playKey) || 'null'); } catch (e) { o = null; }
-      var list = o && o.v === 1 && Object.prototype.toString.call(o.ids) === '[object Array]' ? o.ids : [];
-      for (i = 0; i < list.length; i++) {
-        id = list[i];
-        if (playIds.indexOf(id) >= 0) bag[id] = 1;
-      }
-      return bag;
-    }
-    window.__nsgPlay = function (id) {
-      if (playIds.indexOf(id) < 0) return false;
-      var bag = playBag();
-      if (bag[id]) return false;
-      bag[id] = 1;
-      var ids = [], i;
-      for (i = 0; i < playIds.length; i++) if (bag[playIds[i]]) ids.push(playIds[i]);
-      try { localStorage.setItem(playKey, JSON.stringify({ v: 1, ids: ids })); } catch (e) { /* 保存が 無くても 今は 覚える */ }
-      for (i = 0; i < playFns.length; i++) { try { playFns[i](ids.length); } catch (e2) { /* 1つ 失敗しても つづける */ } }
-      return true;
-    };
-    window.__nsgPlay.read = playBag;
-    window.__nsgPlay.ids = playIds;
-    window.__nsgPlay.listen = function (fn) { if (typeof fn === 'function') playFns.push(fn); };
-  }
-  /* ai-play:end */
   /* カードの 表（JSON）は 部品と ならべて 取りはじめる（部品が 読めた ときには もう 手元に ある）。失敗しても 部品が 自分で 取り直す */
   function warm() {
     if (window.__nsgWarm || typeof fetch !== 'function') return;
@@ -801,16 +612,11 @@
   function next() {
     if (i === 0) warm();
     if (i >= files.length) { window.__nsgLazyDone = true; return; }
-    var name = files[i++];
     var el = document.createElement('script');
-    el.src = 'nishio-go/' + name + '.js' + (name.indexOf('ai-') === 0 ? '?v=ai12' : '');
+    el.src = 'nishio-go/' + files[i++] + '.js';
     el.async = false;
     el.onload = next;
-    el.onerror = function () {
-      if (String(el.src).indexOf('r=1') >= 0) { try { console.warn('lazy load failed: ' + el.src); } catch (e) { /* noop */ } next(); return; }
-      el.src += (String(el.src).indexOf('?') < 0 ? '?' : '&') + 'r=1';
-      document.body.appendChild(el);
-    };
+    el.onerror = function () { try { console.warn('lazy load failed: ' + el.src); } catch (e) { /* noop */ } next(); };
     document.body.appendChild(el);
   }
   if (document.readyState === 'complete') next(); else window.addEventListener('load', next);

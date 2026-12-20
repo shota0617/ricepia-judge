@@ -67,9 +67,6 @@
     return true;
   }
   window.__nishiogoOnBack = function () {
-    try {
-      if (typeof window.__nsgCloseTopAiModal === 'function' && window.__nsgCloseTopAiModal()) return true;
-    } catch (e) { /* モーダルが 無くても 下の 窓を 見る */ }
     var nodes = document.querySelectorAll('#share, #coupon, #pxInfo, #meetBox, .jump, [role="dialog"]');
     for (var i = nodes.length - 1; i >= 0; i--) {
       var el = nodes[i];

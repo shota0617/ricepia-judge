@@ -12,6 +12,10 @@ HTML = (ROOT / "nishio-go.html").read_text(encoding="utf-8")
 SRC = JS.read_text(encoding="utf-8")
 
 BANNED = ["最高", "一番", "いちばん", "日本一", "世界一", "最大", "唯一", "有数", "任天堂", "カービィ", "Kirby", "Nintendo", "No.1"]
+AI_TAIL = [
+    "ai-narabe", "ai-mekubase", "ai-sakimawari", "ai-kotoba", "ai-kotoba-btn",
+    "ai-kangaeru", "ai-aizuchi", "ai-sanpocho", "ai-kirehashi", "ai-otetsudai", "ai-shiori",
+]
 
 LOGIC = r"""
 const assert = require('node:assert/strict');
@@ -253,7 +257,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       const right = await look();
       const fittedBoxes = await fit();
       const fitted = await look();
-      await page.evaluate(() => { document.getElementById('reward').hidden = false; });
+      await page.evaluate(() => { const r = document.getElementById('reward'); r.hidden = false; r.classList.add('show'); });
       await sleep(500);
       const covered = await page.locator('#aiKangaeru').isHidden();
       await page.reload({ waitUntil: 'load' });
@@ -292,7 +296,7 @@ class AiKangaeruTests(unittest.TestCase):
             self.assertNotIn("ai-kangaeru", (ROOT / "nishio-go" / name).read_text(encoding="utf-8"))
         m = __import__("re").search(r"var files = \[([^\]]*)\]", HTML)
         names = __import__("re").findall(r'"([\w-]+)"', m.group(1))
-        self.assertEqual(names[-1], "ai-kangaeru")
+        self.assertEqual(names[names.index("gotouchi-cards") + 1:], AI_TAIL)
         self.assertLess(names.index("gotouchi-cards"), names.index("ai-kangaeru"))
         self.assertNotIn('"ai-kangaeru"', HTML[:HTML.index("var files = [")])
 

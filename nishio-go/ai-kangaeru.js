@@ -1,6 +1,5 @@
-// きろくの なぞなぞ。答えは 押してから。ヒントは 押した ときだけ 1段ずつ。きろくの 中だけ。
-// ポイント・行き先・ゴール・カード・ゲームの 記録は 変えない。保存は nsg_ai_kangaeru だけ。
-// 文は ここで 書いた 短い 文。事実の 範囲は docs/nishio-rashisa-brief.md。
+// きろくの なぞなぞ。答えは 押してから。ヒントは 押した ときだけ。
+// ポイント・行き先・ゴール・カードは 変えない。保存は nsg_ai_kangaeru だけ。
 (function (root) {
   'use strict';
   var KEY = 'nsg_ai_kangaeru';
@@ -22,7 +21,9 @@
     { id: 'yama', q: '幡豆の 山並みは どの 山？', a: '三ヶ根山', b: '富士山', hints: ['幡豆から 見える 山', '山の 上に 道が のぼる'] },
     { id: 'hana', q: '幡豆で 知られる 花は？', a: 'カーネーション', b: 'チューリップ', hints: ['花きの 産地の 花', '畑で 育てる 花'] },
     { id: 'yahagi', q: '矢作川は 西尾で どこへ 注ぐ？', a: '三河湾', b: '伊勢湾', hints: ['まちの 南の 海', '名前に 三河が 入る'] },
-    { id: 'medaka', q: '田んぼに いる 絶滅危惧II類の 魚は？', a: 'メダカ', b: 'ドジョウ', hints: ['田んぼの 水に すむ', '小さい 淡水の 魚'] }
+    { id: 'medaka', q: '田んぼに いる 絶滅危惧II類の 魚は？', a: 'メダカ', b: 'ドジョウ', hints: ['田んぼの 水に すむ', '小さい 淡水の 魚'] },
+    { id: 'togu', q: 'お米を といだ あとは？', a: '炊く', b: '乾かす', hints: ['水を きって から', 'お鍋か 炊飯器'] },
+    { id: 'ho', q: '稲が 黄金色に なる ころは？', a: '秋', b: '春', hints: ['すずしく なる ころ', '実が 入った あと'] }
   ];
 
   function num(v) {
@@ -66,7 +67,9 @@
   }
   function sayOf(q) {
     if (!q || !q.done) return '';
-    return q.hit ? 'そのとおり' : ('こたえは ' + q.choices[q.answer]);
+    if (!q.hit) return 'こたえは ' + q.choices[q.answer];
+    try { var t = root.nsgAiKotoba.tone('kanHit', q.id.length); if (t) return t; } catch (e) {}
+    return 'そのとおり';
   }
   function view(q) {
     if (!q) return null;
@@ -114,7 +117,10 @@
       var ids = ['howto', 'share', 'coupon', 'pxInfo', 'nazoWin', 'reward'];
       for (var i = 0; i < ids.length; i++) {
         var el = doc.getElementById(ids[i]);
-        if (el && !el.hidden) return true;
+        if (!el || el.hidden) continue;
+        // ごほうびの 枠は いつも ページに ある。出ている とき（show）だけ 止める
+        if (ids[i] === 'reward' && el.classList && el.classList.contains && !el.classList.contains('show')) continue;
+        return true;
       }
       return false;
     } catch (e) { return true; }
@@ -138,7 +144,7 @@
       '#aiKangaeru .ai-kan-q{margin:0 0 8px;font-weight:700;line-height:1.5}' +
       '#aiKangaeru .ai-kan-hints{margin:0 0 4px;line-height:1.5;white-space:pre-line}' +
       '#aiKangaeru .ai-kan-hints:empty{display:none}' +
-      '#aiKangaeru button.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:8px;white-space:normal;line-height:1.35;padding:8px 12px;box-sizing:border-box}' +
+      '#aiKangaeru button.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:8px;white-space:normal;line-height:1.35;padding:8px 12px;box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
       '#aiKangaeru .ai-kan-say{margin:8px 0 0;line-height:1.5}' +
       '@media (prefers-reduced-motion:reduce){#aiKangaeru,#aiKangaeru *{animation:none!important;transition:none!important}}';
     var style = doc.createElement('style');
@@ -169,7 +175,9 @@
     sayEl.hidden = true;
     var nextBtn = button('つぎ');
     nextBtn.hidden = true;
-    card.appendChild(node('p', 'ai-kan-title', '🤔 かんがえる なぞなぞ'));
+    var title = node('p', 'ai-kan-title', '🤔 かんがえる なぞなぞ');
+    title.id = 'aiKanTitle';
+    card.appendChild(title);
     card.appendChild(qEl);
     card.appendChild(hEl);
     card.appendChild(hintBtn);
@@ -192,6 +200,7 @@
       b0.textContent = v.choices[0];
       b1.textContent = v.choices[1];
       sayEl.textContent = v.say;
+      sayEl.className = 'ai-kan-say' + (v.hit ? ' is-yay' : '');
       sayEl.hidden = !v.done;
       nextBtn.hidden = !v.done;
       b0.disabled = v.done;
@@ -204,9 +213,14 @@
       paint();
     }
     function sync() {
+      if (doc.hidden) {
+        if (!card.hidden) card.hidden = true;
+        return;
+      }
       var show = !blocked(doc);
       if (show) ensure();
-      card.hidden = !show;
+      if (card.hidden !== !show) card.hidden = !show;
+      if(show)try{root.__nsgPlay&&root.__nsgPlay('kangaeru')}catch(e){}
     }
     function choose(side) {
       if (!cur || cur.done) return;
@@ -226,6 +240,7 @@
       if (t && t.closest && t.closest('[data-tab="log"], #panel-log')) sync();
     }, true);
     doc.addEventListener('visibilitychange', sync);
+    if (root.addEventListener) { root.addEventListener('pagehide', sync); root.addEventListener('pageshow', sync); }
     root.setInterval(sync, 400);
     sync();
   }

@@ -379,7 +379,15 @@
     if (!looking && nm) nm.textContent = label;
     btn.setAttribute('data-id', spot.id || '');
     btn.setAttribute('data-full', spot.name);
-    btn.setAttribute('aria-label', '近くを 見る ' + label);
+    var look = '近くを 見る';
+    try {
+      var K = root.nsgAiKotoba, id = String(spot.id || ''), h = 0, hi;
+      if (K && K.tone) {
+        for (hi = 0; hi < id.length; hi++) h = (h + id.charCodeAt(hi)) % 97;
+        look = K.tone('mekubase', h) || look;
+      }
+    } catch (e) { look = '近くを 見る'; }
+    btn.setAttribute('aria-label', look + ' ' + label);
     wrap.hidden = false;
     layout();
   }

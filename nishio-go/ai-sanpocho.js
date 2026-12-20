@@ -241,8 +241,19 @@
     return false;
   }
 
+  function seasonLine() {
+    var today = ymd(), m = Number(String(today).slice(5, 7)) || 1, n = 0, i;
+    var sets = (m <= 2 || m === 12) ? ['寒い 日は ゆっくり', '日だまりで 歩こう']
+      : m <= 5 ? ['春の 風と 歩こう', 'やわらかい 日だね']
+      : m <= 8 ? ['木かげで ひと息', '水を 忘れずに']
+      : ['新米の ころ', 'すずしい 風'];
+    for (i = 0; i < today.length; i++) n += today.charCodeAt(i);
+    return sets[n % 2];
+  }
+
   function paint(model) {
-    var lines = model && model.lines || [];
+    var lines = model && model.lines ? model.lines.slice() : [];
+    if (lines.length) lines.push(seasonLine());
     var btn = card.querySelector ? card.querySelector('button') : null;
     var ps = card.querySelectorAll ? card.querySelectorAll('.ai-sanpocho-line') : [];
     var i;
@@ -275,15 +286,22 @@
     log.style.paddingTop = (h + 18) + 'px';
   }
 
+  var lastSig = '';
   function refresh() {
     try {
       if (!card || !docRef) return;
-      if (docRef.hidden) { card.hidden = true; return; }
+      if (docRef.hidden) { card.hidden = true; lastSig = ''; return; }
       liftToast();
       var day = ymd();
       var show = shouldShow({ logOpen: logOpen(docRef), covered: coverOn(docRef), sessionDay: sessionDay, closed: loadClosed(storage()), today: day });
-      if (!show) { card.hidden = true; return; }
-      paint(summary(readState(storage()).state, spotList(), here(), day));
+      if (!show) { card.hidden = true; lastSig = ''; return; }
+      var model = summary(readState(storage()).state, spotList(), here(), day);
+      var soft = 0;
+      try { soft = g.nsgAiKotoba && g.nsgAiKotoba.more && !g.nsgAiKotoba.more() ? 1 : 0; } catch (e1) { soft = 0; }
+      var sig = day + ':' + soft + ':' + (model.lines || []).join('\n');
+      if (sig === lastSig && card.hidden === false) return;
+      lastSig = sig;
+      paint(model);
       card.hidden = false;
     } catch (e) {
       try { if (card) card.hidden = true; } catch (e2) { /* 出せなくても ゲームは 続ける */ }

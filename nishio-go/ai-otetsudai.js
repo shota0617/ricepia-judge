@@ -11,7 +11,11 @@
     '空を 見て、また 歩こう',
     '肩の ちからを ぬいて、ひと休み',
     'きょうは ここまで でも いいよ',
-    '風に あたって、また いこう'
+    '風に あたって、また いこう',
+    '稲の 話を 思いうかべて',
+    '足もとを 見て、また いこう',
+    'きょうの 風を 感じて',
+    'お茶を 一口、想像して ひと休み'
   ];
   var ROLES = [
     { id: 'chikaku', name: 'ちかく係' },
@@ -132,6 +136,13 @@
     var chikaku = '場所が 分かると、近い 名所を 出すよ。';
     var kiroku = '地区は ひととおり 見たよ。すきな ところを どうぞ。';
     var yasumi = REST[hash(day) % REST.length];
+    try {
+      var K = root.nsgAiKotoba;
+      if (K && K.tone) {
+        var warm = K.tone('yasumi', hash(day));
+        if (warm) yasumi = warm;
+      }
+    } catch (e) { /* ことばが 無くても 休みの 文は 出す */ }
     try { chikaku = chikakuText(ctx.spots, ctx.me); } catch (e) { /* データが 変でも 案は 出す */ }
     try { kiroku = kirokuText(ctx.areas, ctx.spots, ctx.visits, day); } catch (e) { /* 同上 */ }
     return [
@@ -267,7 +278,11 @@
     for (var i = 0; i < dialogs.length; i++) {
       new MutationObserver(function () { sync(); }).observe(dialogs[i], { attributes: true, attributeFilter: ['hidden'] });
     }
-    document.addEventListener('click', function () { setTimeout(sync, 0); }, true);
+    var clickWait = 0;
+    document.addEventListener('click', function () {
+      if (clickWait) return;
+      clickWait = setTimeout(function () { clickWait = 0; sync(); }, 32);
+    }, true);
     document.addEventListener('visibilitychange', sync);
     window.addEventListener('pagehide', sync);
     window.addEventListener('pageshow', sync);

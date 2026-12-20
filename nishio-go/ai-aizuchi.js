@@ -286,6 +286,14 @@
     function allowed(mark) {
       return mark === '♪' || mark === '！' || mark === 'できた' || mark === 'もどった' || mark === 'いいね';
     }
+    var softN = 0;
+    function face(mark) {
+      if (mark !== '♪') return mark;
+      var list = ['♪', 'うん', 'いい'];
+      var m = list[softN % list.length];
+      softN += 1;
+      return m;
+    }
     function show(mark) {
       if (!allowed(mark)) return false;
       if (win.__nsgAiSay && !win.__nsgAiSay.claim('aizuchi', 10)) return false;
@@ -297,13 +305,14 @@
         el.setAttribute('aria-hidden', 'true');
         doc.body.appendChild(el);
       }
-      el.textContent = mark;
+      var shown = face(mark);
+      el.textContent = shown;
       el.className = reduced(win) ? 'still' : '';
       if (el.style) {
         el.style.left = Math.round(pos.x) + 'px';
         el.style.top = Math.round(pos.y) + 'px';
-        el.style.width = mark.length > 1 ? 'auto' : '';
-        el.style.fontSize = mark.length > 1 ? '15px' : '';
+        el.style.width = shown.length > 1 ? 'auto' : '';
+        el.style.fontSize = shown.length > 1 ? '15px' : '';
       }
       if (hideTimer && win.clearTimeout) win.clearTimeout(hideTimer);
       hideTimer = win.setTimeout ? win.setTimeout(hide, SHOW_MS) : 0;

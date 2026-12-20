@@ -34,10 +34,15 @@
     if (chars.length > 14) return chars.slice(0, 13).join('') + '…';
     return s;
   }
-  function line(name) {
-    var n = shortName(name), soft = false;
-    try { soft = !!(root.nsgAiKotoba && root.nsgAiKotoba.more && !root.nsgAiKotoba.more()); } catch (e) { soft = false; }
-    return soft ? ('🍚 ' + n + '？') : ('🍚 つぎは ' + n + ' を 見に行く？');
+  function line(name, n) {
+    var s = shortName(name), soft = false, t = '', i = n > 0 ? (n % 3) : 0;
+    try {
+      var K = root.nsgAiKotoba;
+      soft = !!(K && K.more && !K.more());
+      if (K && K.tone) t = K.tone(soft ? 'sakiS' : 'saki', i) || '';
+    } catch (e) { soft = false; t = ''; }
+    if (t) return t.split('%s').join(s);
+    return soft ? ('🍚 ' + s + '？') : ('🍚 つぎは ' + s + ' を 見に行く？');
   }
   function dist(a, b) {
     if (!a || !b || !isFinite(+a.lat) || !isFinite(+b.lat) || !isFinite(+a.lng) || !isFinite(+b.lng)) return 1e12;
@@ -314,7 +319,7 @@
     var card = ensureCard();
     if (!card || !spot) return;
     var text = $('aiSakimawariText');
-    if (text) text.textContent = line(spot.name);
+    if (text) text.textContent = line(spot.name, (spot.id || '').length);
     card.classList.remove('is-map', 'is-log');
     card.classList.add(next === 'log' ? 'is-log' : 'is-map');
     if (next === 'log') {

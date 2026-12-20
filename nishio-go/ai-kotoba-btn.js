@@ -219,11 +219,13 @@
 
     if (root.MutationObserver) {
       var mo = new root.MutationObserver(function () { refresh(); });
-      mo.observe(root.document.documentElement, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+      mo.observe(root.document.body || root.document.documentElement, { attributes: true, attributeFilter: ['hidden', 'class'] });
+      var logPanel = root.document.getElementById('panel-log');
+      if (logPanel) mo.observe(logPanel, { attributes: true, attributeFilter: ['hidden'] });
     }
     root.document.addEventListener('DOMContentLoaded', refresh);
     root.addEventListener('load', refresh);
-    root.setInterval(refresh, 700);
+    root.setInterval(refresh, 1200);
     refresh();
   }
 

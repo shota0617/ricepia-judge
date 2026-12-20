@@ -22,7 +22,9 @@
     { id: 'yama', q: '幡豆の 山並みは どの 山？', a: '三ヶ根山', b: '富士山', hints: ['幡豆から 見える 山', '山の 上に 道が のぼる'] },
     { id: 'hana', q: '幡豆で 知られる 花は？', a: 'カーネーション', b: 'チューリップ', hints: ['花きの 産地の 花', '畑で 育てる 花'] },
     { id: 'yahagi', q: '矢作川は 西尾で どこへ 注ぐ？', a: '三河湾', b: '伊勢湾', hints: ['まちの 南の 海', '名前に 三河が 入る'] },
-    { id: 'medaka', q: '田んぼに いる 絶滅危惧II類の 魚は？', a: 'メダカ', b: 'ドジョウ', hints: ['田んぼの 水に すむ', '小さい 淡水の 魚'] }
+    { id: 'medaka', q: '田んぼに いる 絶滅危惧II類の 魚は？', a: 'メダカ', b: 'ドジョウ', hints: ['田んぼの 水に すむ', '小さい 淡水の 魚'] },
+    { id: 'togu', q: 'お米を といだ あとは？', a: '炊く', b: '乾かす', hints: ['水を きって から', 'お鍋か 炊飯器'] },
+    { id: 'ho', q: '稲が 黄金色に なる ころは？', a: '秋', b: '春', hints: ['すずしく なる ころ', '実が 入った あと'] }
   ];
 
   function num(v) {
@@ -66,7 +68,9 @@
   }
   function sayOf(q) {
     if (!q || !q.done) return '';
-    return q.hit ? 'そのとおり' : ('こたえは ' + q.choices[q.answer]);
+    if (!q.hit) return 'こたえは ' + q.choices[q.answer];
+    try { var t = root.nsgAiKotoba.tone('kanHit', q.id.length); if (t) return t; } catch (e) {}
+    return 'そのとおり';
   }
   function view(q) {
     if (!q) return null;
@@ -209,10 +213,13 @@
       paint();
     }
     function sync() {
-      if (doc.hidden) { card.hidden = true; return; }
+      if (doc.hidden) {
+        if (!card.hidden) card.hidden = true;
+        return;
+      }
       var show = !blocked(doc);
       if (show) ensure();
-      card.hidden = !show;
+      if (card.hidden !== !show) card.hidden = !show;
     }
     function choose(side) {
       if (!cur || cur.done) return;

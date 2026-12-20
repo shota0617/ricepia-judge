@@ -51,6 +51,24 @@
     return more() ? row[1] : row[0];
   }
 
+  /* 短い 文が かるい ことば。長い 文は「文字を多め」。名所の 名前や 数字は 入れない。 */
+  var ALT = {
+    mekubase: [['近くを 見る', '近くを そっと 見る'], ['あっちを 見る', 'あっちの ほうを 見る'], ['お米が 見た', 'お米が そっと 見た']],
+    sakiS: [['🍚 %s？', '🍚 %s？'], ['🍚 %s を 見る？', '🍚 %s を 見て みる？'], ['🍚 %s はどう？', '🍚 %s に 行って みる？']],
+    saki: [['🍚 つぎは %s を 見に行く？', '🍚 つぎは %s を 見に行く？'], ['🍚 %s に 寄る？', '🍚 よかったら %s に 寄って みる？'], ['🍚 つぎは %s？', '🍚 つぎの さんぽは %s を 見に行く？']],
+    kanHit: [['そのとおり', 'そのとおり。つぎも どうぞ'], ['わかったね', 'わかったね。つぎも どうぞ'], ['そうそう', 'そうそう。つぎも どうぞ']],
+    yasumi: [['ひと休み', 'ひと息 ついて、また ころころ'], ['お茶を 思いうかべて', 'お茶を 思いうかべて、ゆっくり'], ['空を 見て', '空を 見て、また 歩こう']],
+    sanpo: [['歩こう', 'いっしょに 歩こう'], ['ゆっくり', 'きょうは ゆっくり'], ['いい 風', 'いい 風が ふいている']]
+  };
+
+  function tone(id, i) {
+    var rows = ALT[id];
+    if (!rows || !rows.length) return '';
+    var n = i == null ? 0 : Math.abs(i | 0) % rows.length;
+    var row = rows[n];
+    return more() ? row[1] : row[0];
+  }
+
   function put(id, shortText, longText) {
     if (typeof id !== 'string' || typeof shortText !== 'string' || typeof longText !== 'string') return false;
     if (!shortText || longText.indexOf(shortText) !== 0 || longText.length <= shortText.length) return false;
@@ -160,7 +178,8 @@
       if (!log) return;
       var card = document.getElementById('aiKotoba');
       if (!card) card = build(log);
-      card.hidden = dialogOn();
+      var hide = dialogOn();
+      if (card.hidden !== hide) card.hidden = hide;
       apply();
     } catch (e) { /* 画面が 足りなくても 遊びは 止めない */ }
   }
@@ -183,6 +202,7 @@
   window.nsgAiKotoba = {
     text: text,
     more: more,
+    tone: tone,
     put: put,
     place: place,
     ids: function () { return Object.keys(LINES); },

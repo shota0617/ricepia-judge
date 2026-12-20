@@ -207,6 +207,10 @@
     note.textContent = one.text;
     note.classList.add('on');
     for (i = 0; i < buttons.length; i++) buttons[i].setAttribute('aria-pressed', buttons[i].getAttribute('data-role') === id ? 'true' : 'false');
+    try {
+      var noted = root.NISHIO_AI_SANPOCHO && root.NISHIO_AI_SANPOCHO.note && root.NISHIO_AI_SANPOCHO.note('tetsudai');
+      if (noted && root.NISHIO_AI_AIZUCHI && root.NISHIO_AI_AIZUCHI.cheer) root.NISHIO_AI_AIZUCHI.cheer('いいね');
+    } catch (e) { /* さんぽ帳が 無くても 係は 見える */ }
   }
 
   function mount() {
@@ -219,7 +223,9 @@
     var card = el('section', 'card ai-otetsudai');
     card.id = 'aiOtetsudai';
     card.appendChild(el('h3', 'ai-title', '🤝 おてつだい'));
-    card.appendChild(el('p', 'ai-lead', '3つの 係の 案。決めるのは あなた。'));
+    var lead = el('p', 'ai-lead', '3つの 係の 案。決めるのは あなた。');
+    lead.id = 'aiOteLead';
+    card.appendChild(lead);
     var row = el('div', 'ai-roles');
     var note = el('p', 'ai-note');
     note.hidden = true;

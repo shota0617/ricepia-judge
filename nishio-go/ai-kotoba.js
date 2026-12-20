@@ -90,6 +90,33 @@
     if (line.textContent !== next) line.textContent = next;
   }
 
+  function swapText(id, easy, full) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var now = el.textContent;
+    if (now !== easy && now !== full) return;
+    var next = more() ? full : easy;
+    if (now !== next) el.textContent = next;
+  }
+
+  function friends() {
+    swapText('aiNarabeLead', 'タップで いれかえ', 'タップで 入れかえ');
+    swapText('aiKanTitle', '🤔 なぞなぞ', '🤔 かんがえる なぞなぞ');
+    swapText('aiOteLead', '3つの 案。すきな のを 見てね。', '3つの 係の 案。決めるのは あなた。');
+    swapText('aiSanpoTitle', '📒 きょうの さんぽ', '📒 きょうの さんぽ帳');
+    swapText('kireHint', 'タップで いれかえ', 'タップで 入れかえ');
+    if (!document.querySelectorAll) return;
+    var btns = document.querySelectorAll('#nsgAiKotoba .kb-act');
+    var soft = !more();
+    for (var i = 0; i < btns.length; i++) {
+      var full = btns[i].getAttribute('data-full');
+      var easy = btns[i].getAttribute('data-easy');
+      if (!full || !easy || full === easy) continue;
+      var next = soft ? easy : full;
+      if (btns[i].textContent !== next) btns[i].textContent = next;
+    }
+  }
+
   function build(log) {
     ensureCss();
     var card = document.createElement('div');
@@ -122,6 +149,7 @@
 
   function place() {
     try {
+      friends();
       if (closed) return;
       if (starting()) {
         var early = document.getElementById('aiKotoba');

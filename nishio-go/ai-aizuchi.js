@@ -3,13 +3,13 @@
 // ポイント・行き先・セーブは 変えない。pixel.js は 変えない（公開の 位置と 速さだけ 読む）。
 (function (root) {
   'use strict';
-  var GAP_MS = 8000;     // あいづちの 間隔（出し始め から 次の 出し始め まで）
-  var SHOW_MS = 1000;    // 出して いる 時間。動きを へらす 設定でも 短く しない
-  var TURN_DEG = 55;     // これ 以上 向きが かわると 曲がり角
-  var STOP_HOLD = 700;   // 動いた あと、これ だけ 止まって いたら 止まり
-  var SPEED_ON = 0.45;   // マス/秒。これ 以上を 動いて いる と みる（1マス = TILE_M）
-  var NEAR_M = 70;       // 行き先の 名所に、この 近さ まで 入った とき
-  var TILE_M = 8;        // 歩く 地図の 1マス（pixel.js の TILE_M と 同じ 単位に するため）
+  var GAP_MS = 8000;
+  var SHOW_MS = 1000;
+  var TURN_DEG = 55;
+  var STOP_HOLD = 700;
+  var SPEED_ON = 0.45;
+  var NEAR_M = 70;
+  var TILE_M = 8;
   var MARK = { turn: '♪', stop: '！', near: '♪' };
 
   function num(v) { return typeof v === 'number' && isFinite(v); }
@@ -283,9 +283,12 @@
       el = null;
       try { if (win.__nsgAiSay) win.__nsgAiSay.release('aizuchi'); } catch (e2) { /* 席が 無くても しまう */ }
     }
+    function allowed(mark) {
+      return mark === '♪' || mark === '！' || mark === 'できた' || mark === 'もどった' || mark === 'いいね';
+    }
     function show(mark) {
-      if (mark !== '♪' && mark !== '！') return;
-      if (win.__nsgAiSay && !win.__nsgAiSay.claim('aizuchi', 10)) return;
+      if (!allowed(mark)) return false;
+      if (win.__nsgAiSay && !win.__nsgAiSay.claim('aizuchi', 10)) return false;
       var pt = ricePoint(win, doc);
       var pos = place(pt.x, pt.y, viewBox(win, doc), 28, blocksOf(doc));
       if (!el) {
@@ -299,9 +302,18 @@
       if (el.style) {
         el.style.left = Math.round(pos.x) + 'px';
         el.style.top = Math.round(pos.y) + 'px';
+        el.style.width = mark.length > 1 ? 'auto' : '';
+        el.style.fontSize = mark.length > 1 ? '15px' : '';
       }
       if (hideTimer && win.clearTimeout) win.clearTimeout(hideTimer);
       hideTimer = win.setTimeout ? win.setTimeout(hide, SHOW_MS) : 0;
+      return true;
+    }
+    function cheer(word) {
+      var now = Date.now();
+      if (doc.hidden || now - st.lastShow < GAP_MS || !show(word)) return false;
+      st.lastShow = now;
+      return true;
     }
     function tick() {
       try {
@@ -331,6 +343,7 @@
     arm();
     api.tick = tick;
     api.hide = hide;
+    api.cheer = cheer;
     return true;
   }
 

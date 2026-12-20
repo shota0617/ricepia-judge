@@ -3,10 +3,7 @@
 // 1回の あそびで 1回まで。押さなくても 失う ものは ない。
 // 「見る」は 名所の 説明を 開くだけ。行き先・ゴール・ポイント・移動は 変えない。
 // 「あとで」は その 名所を その日のうち 出さない（次の 日に わすれる）。
-// 地図の 上に 出すのは、おかえりの 絵（約 5.5秒）より あと。きろくの 中では 休憩カードと 重ねない。
-// 窓・はじめの 画面・読み込み中・タップの 手本の あいだは 出さない。
-// 保存は nsg_ai_sakimawari だけ（{ v:1, lastDay, later:[id] }）。壊れて いても 止まらない。
-// せっていの 切り替えは 朝の 確認まで 足さない（既定で 出す。押し付けの 窓には しない）。
+// 保存は nsg_ai_sakimawari だけ。壊れて いても 止まらない。
 // 近藤米穀店らいすぴあ制作・非公式。
 (function (root) {
   'use strict';
@@ -37,7 +34,11 @@
     if (chars.length > 14) return chars.slice(0, 13).join('') + '…';
     return s;
   }
-  function line(name) { return '🍚 つぎは ' + shortName(name) + ' を 見に行く？'; }
+  function line(name) {
+    var n = shortName(name), soft = false;
+    try { soft = !!(root.nsgAiKotoba && root.nsgAiKotoba.more && !root.nsgAiKotoba.more()); } catch (e) { soft = false; }
+    return soft ? ('🍚 ' + n + '？') : ('🍚 つぎは ' + n + ' を 見に行く？');
+  }
   function dist(a, b) {
     if (!a || !b || !isFinite(+a.lat) || !isFinite(+b.lat) || !isFinite(+a.lng) || !isFinite(+b.lng)) return 1e12;
     var R = 6371000, rad = Math.PI / 180;

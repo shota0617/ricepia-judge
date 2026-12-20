@@ -199,6 +199,7 @@
     top.appendChild(closeBtn);
     const hint = doc.createElement('p');
     hint.className = 'kire-hint';
+    hint.id = 'kireHint';
     hint.textContent = 'タップで 入れかえ';
     const board = doc.createElement('div');
     board.id = 'kireBoard';
@@ -222,6 +223,7 @@
     let order = shuffle(N);
     let sel = -1;
     let timer = 0;
+    let praised = false;
 
     function paint() {
       while (board.firstChild) board.removeChild(board.firstChild);
@@ -250,7 +252,16 @@
       }
       done.hidden = !ok;
       again.hidden = !ok;
-      if (ok) writeSolved(storage);
+      if (ok) {
+        writeSolved(storage);
+        if (!praised) {
+          praised = true;
+          try {
+            var noted = root.NISHIO_AI_SANPOCHO && root.NISHIO_AI_SANPOCHO.note && root.NISHIO_AI_SANPOCHO.note('kire');
+            if (noted && root.NISHIO_AI_AIZUCHI && root.NISHIO_AI_AIZUCHI.cheer) root.NISHIO_AI_AIZUCHI.cheer('もどった');
+          } catch (e2) { /* さんぽ帳が 無くても 絵は 戻る */ }
+        }
+      }
       whenPicture(function (im) {
         if (!im || !board.querySelectorAll) return;
         const nodes = board.querySelectorAll('canvas');

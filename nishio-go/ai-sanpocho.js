@@ -65,6 +65,29 @@
     return { key: key, raw: raw, state: state };
   }
 
+  var NOTE = 'nsg_ai_sanpo_note';
+  function readNote(storage, today) {
+    var o = readVal(storage, NOTE);
+    if (!o || o.v !== 1 || o.day !== today) return [];
+    var out = [];
+    if (o.narabe) out.push('たしかめ算 できた');
+    if (o.kire) out.push('きれはし もどした');
+    if (o.tetsudai) out.push('おてつだい みた');
+    return out;
+  }
+  function note(kind, today) {
+    if (kind !== 'narabe' && kind !== 'kire' && kind !== 'tetsudai') return false;
+    var st = storage();
+    var day = today || ymd();
+    var o = readVal(st, NOTE);
+    if (!o || o.v !== 1 || o.day !== day) o = { v: 1, day: day };
+    if (o[kind]) return false;
+    o[kind] = 1;
+    try { if (st && st.setItem) st.setItem(NOTE, JSON.stringify(o)); } catch (e) { return false; }
+    try { if (card) refresh(); } catch (e2) { /* 札が 無くても 記録は 残る */ }
+    return true;
+  }
+
   function loadClosed(storage) {
     var o = readVal(storage, KEY);
     if (!o || o.v !== 1 || typeof o.closedDay !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(o.closedDay)) return null;
@@ -149,12 +172,23 @@
 
   function summary(state, spots, me, today) {
     today = today || ymd();
-    if (!hasRecord(state)) return { kind: 'start', todayN: 0, near: null, lines: ['これから はじめよう'] };
+    if (!hasRecord(state)) {
+      var startLines = ['これから はじめよう'];
+      try {
+        var startExtra = readNote(g.localStorage, today);
+        for (var si = 0; si < startExtra.length; si++) startLines.push(startExtra[si]);
+      } catch (e0) { /* 名所が 無くても あそびの 行は 足せる */ }
+      return { kind: 'start', todayN: 0, near: null, lines: startLines };
+    }
     var visits = state.visits && typeof state.visits === 'object' && !Array.isArray(state.visits) ? state.visits : {};
     var n = todayCount(visits, today);
     var near = nearest(spots, visits, me);
     var lines = ['きょう 行った 名所 ' + n + 'か所'];
     if (near) lines.push('まだの 近い 名所 ' + near.name);
+    try {
+      var extra = readNote(g.localStorage, today);
+      for (var ei = 0; ei < extra.length; ei++) lines.push(extra[ei]);
+    } catch (e) { /* 記録が 読めなくても 名所の 行は 出す */ }
     return { kind: 'day', todayN: n, near: near, lines: lines };
   }
 
@@ -208,9 +242,18 @@
   }
 
   function paint(model) {
-    var ps = card.querySelectorAll ? card.querySelectorAll('.ai-sanpocho-line') : [];
     var lines = model && model.lines || [];
-    for (var i = 0; i < ps.length; i++) {
+    var btn = card.querySelector ? card.querySelector('button') : null;
+    var ps = card.querySelectorAll ? card.querySelectorAll('.ai-sanpocho-line') : [];
+    var i;
+    for (i = ps.length; i < lines.length; i++) {
+      var p = docRef.createElement('p');
+      p.className = 'ai-sanpocho-line';
+      if (btn && btn.parentNode === card) card.insertBefore(p, btn);
+      else card.appendChild(p);
+    }
+    ps = card.querySelectorAll('.ai-sanpocho-line');
+    for (i = 0; i < ps.length; i++) {
       if (lines[i]) { ps[i].hidden = false; ps[i].textContent = lines[i]; }
       else { ps[i].hidden = true; ps[i].textContent = ''; }
     }
@@ -281,6 +324,7 @@
     var title = doc.createElement('p');
     title.className = 'ai-sanpocho-title';
     var b = doc.createElement('b');
+    b.id = 'aiSanpoTitle';
     b.textContent = '📒 きょうの さんぽ帳';
     title.appendChild(b);
     card.appendChild(title);
@@ -319,7 +363,8 @@
   }
 
   g.NISHIO_AI_SANPOCHO = {
-    KEY: KEY, ymd: ymd, pickKey: pickKey, readState: readState, loadClosed: loadClosed, dismiss: dismiss,
+    KEY: KEY, NOTE: NOTE, ymd: ymd, pickKey: pickKey, readState: readState, loadClosed: loadClosed, dismiss: dismiss,
+    note: note, readNote: readNote,
     closedToday: closedToday, todayCount: todayCount, hasRecord: hasRecord, nearest: nearest, summary: summary,
     shouldShow: shouldShow, mount: mount, refresh: refresh
   };

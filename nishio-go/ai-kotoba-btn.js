@@ -1,15 +1,15 @@
-// ことばの ボタン（2026-12-21）。
-// 声で たのむ 便利さを、マイクなしで。押すと、画面に 元から ある ボタンの click() だけを 呼ぶ。
-// マイク・音声の 認識・外部通信は 使わない。保存は しない。ポイント・行き先・ゴール・セーブは 変えない。
-// 窓・パネル・はじめの 画面・読み込み中は 出さない。なぞとき一覧・名所の 札が 開いて いる あいだも 出さない。
+// ことばの ボタン（2026-12-21）。マイクなし。元の ボタンの click() だけ。保存も 外への 送信も しない。
 // 近藤米穀店らいすぴあ制作・非公式。
 (function (root) {
   'use strict';
   var ACTIONS = [
-    { label: 'きろくを ひらく', sel: '.tabs [data-tab="log"]' },
-    { label: 'アルバムを ひらく', sel: '.tabs [data-tab="album"]' },
-    { label: 'せっていを ひらく', sel: '.tabs [data-tab="settings"]' },
-    { label: 'いまの 場所の まわり', sel: '#locateBtn' }
+    { label: 'きろくを ひらく', easy: 'きろく', sel: '.tabs [data-tab="log"]' },
+    { label: 'アルバムを ひらく', easy: 'アルバム', sel: '.tabs [data-tab="album"]' },
+    { label: 'せっていを ひらく', easy: 'せってい', sel: '.tabs [data-tab="settings"]' },
+    { label: 'いまの 場所の まわり', easy: 'ここ', sel: '#locateBtn' },
+    { label: 'さんぽ帳', easy: 'さんぽ帳', sel: '.tabs [data-tab="log"]', focus: '#aiSanpocho', quick: true },
+    { label: 'きれはし', easy: 'きれはし', sel: '#kireOpen', quick: true },
+    { label: 'おてつだい', easy: 'おてつだい', sel: '.tabs [data-tab="log"]', focus: '#aiOtetsudai', quick: true }
   ];
 
   function covered() {
@@ -96,6 +96,7 @@
     var box = root.document.getElementById('nsgAiKotoba');
     if (!box) return;
     setHidden(box.querySelector('.kb-list'), true);
+    setHidden(box.querySelector('.kb-quick'), true);
     var fab = box.querySelector('.kb-fab');
     if (fab && fab.getAttribute('aria-expanded') !== 'false') fab.setAttribute('aria-expanded', 'false');
   }
@@ -106,6 +107,7 @@
     if (!box) return;
     setHidden(box, false);
     setHidden(box.querySelector('.kb-list'), false);
+    setHidden(box.querySelector('.kb-quick'), false);
     var fab = box.querySelector('.kb-fab');
     if (fab && fab.getAttribute('aria-expanded') !== 'true') fab.setAttribute('aria-expanded', 'true');
   }
@@ -114,6 +116,24 @@
     var el = $(sel);
     if (!el || typeof el.click !== 'function') return false;
     try { el.click(); return true; } catch (e) { return false; }
+  }
+
+  function face(a) {
+    try {
+      if (a.easy && root.nsgAiKotoba && root.nsgAiKotoba.more && !root.nsgAiKotoba.more()) return a.easy;
+    } catch (e) { /* ことばが 無くても もとの 文 */ }
+    return a.label;
+  }
+
+  function go(act) {
+    if (!act) return false;
+    var ok = act.sel ? press(act.sel) : false;
+    if (!act.focus) return ok;
+    var el = $(act.focus);
+    if (el && el.scrollIntoView) {
+      try { el.scrollIntoView({ block: 'nearest' }); ok = true; } catch (e) { /* 動けなくても 開いた まま */ }
+    }
+    return ok;
   }
 
   function mount() {
@@ -127,7 +147,11 @@
       + '#nsgAiKotoba .kb-fab,#nsgAiKotoba .kb-act{box-sizing:border-box;min-width:44px;min-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;'
       + 'border:2px solid #2f5d3a;border-radius:12px;background:#fffaf0;color:#1f2a22;'
       + 'font:13px/1.3 "Hiragino Sans","Noto Sans JP",sans-serif;pointer-events:auto;transition:transform .15s linear}'
-      + '#nsgAiKotoba .kb-fab{width:44px;height:44px;padding:0;text-align:center;font-size:20px;line-height:40px}'
+      + '#nsgAiKotoba .kb-top{display:flex;gap:6px;width:100%;align-items:stretch}'
+      + '#nsgAiKotoba .kb-fab{width:44px;height:44px;padding:0;text-align:center;font-size:20px;line-height:40px;flex:0 0 44px}'
+      + '#nsgAiKotoba .kb-quick{display:flex;gap:4px;flex:1;min-width:0}'
+      + '#nsgAiKotoba .kb-quick[hidden]{display:none!important}'
+      + '#nsgAiKotoba .kb-quick .kb-act{padding:4px 2px;font-size:12px;text-align:center;line-height:1.15}'
       + '#nsgAiKotoba .kb-list{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;pointer-events:auto}'
       + '#nsgAiKotoba .kb-list[hidden]{display:none!important}'
       + '#nsgAiKotoba .kb-act{width:100%;padding:6px 8px;text-align:left;white-space:normal}'
@@ -148,21 +172,26 @@
     list.hidden = true;
     list.setAttribute('role', 'group');
     list.setAttribute('aria-label', 'たのみごと');
+    var quick = root.document.createElement('div');
+    quick.className = 'kb-quick';
+    quick.hidden = true;
     ACTIONS.forEach(function (a, i) {
       var b = root.document.createElement('button');
       b.type = 'button';
       b.className = 'kb-act';
       b.setAttribute('data-i', String(i));
-      b.textContent = a.label;
+      b.setAttribute('data-full', a.label);
+      b.setAttribute('data-easy', a.easy || a.label);
+      b.textContent = face(a);
       b.addEventListener('click', function (ev) {
         ev.preventDefault();
         ev.stopPropagation();
         var act = ACTIONS[i];
         closeMenu();
-        if (act) press(act.sel);
+        if (act) go(act);
         refresh();
       });
-      list.appendChild(b);
+      (a.quick ? quick : list).appendChild(b);
     });
     fab.addEventListener('click', function (ev) {
       ev.preventDefault();
@@ -170,7 +199,11 @@
       if (covered()) return;
       if (list.hidden) openMenu(); else closeMenu();
     });
-    box.appendChild(fab);
+    var top = root.document.createElement('div');
+    top.className = 'kb-top';
+    top.appendChild(fab);
+    top.appendChild(quick);
+    box.appendChild(top);
     box.appendChild(list);
     root.document.body.appendChild(box);
 

@@ -172,7 +172,9 @@
     sayEl.hidden = true;
     var nextBtn = button('つぎ');
     nextBtn.hidden = true;
-    card.appendChild(node('p', 'ai-kan-title', '🤔 かんがえる なぞなぞ'));
+    var title = node('p', 'ai-kan-title', '🤔 かんがえる なぞなぞ');
+    title.id = 'aiKanTitle';
+    card.appendChild(title);
     card.appendChild(qEl);
     card.appendChild(hEl);
     card.appendChild(hintBtn);

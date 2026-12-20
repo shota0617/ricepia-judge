@@ -183,7 +183,9 @@
   }
   function paint() {
     if (!card || !mem) return;
-    lead.textContent = mem.done ? 'きょうは たしかめた' : 'タップで 入れかえ';
+    var easy = false;
+    try { easy = !!(root.nsgAiKotoba && root.nsgAiKotoba.more && !root.nsgAiKotoba.more()); } catch (e) { easy = false; }
+    lead.textContent = mem.done ? 'きょうは たしかめた' : (easy ? 'タップで いれかえ' : 'タップで 入れかえ');
     title.textContent = mem.puzzle.title;
     msg.textContent = mem.done ? 'たしかめた！' : '';
     hint.textContent = (!mem.done && mem.pick >= 0) ? 'もう 1枚' : '';
@@ -203,7 +205,13 @@
     if (ensureToday()) { paint(); return; }
     var r = applyTap(mem, i);
     mem = r.state;
-    if (r.solvedNow) writeSave(markDay(readSave(), mem.day));
+      if (r.solvedNow) {
+        writeSave(markDay(readSave(), mem.day));
+        try {
+          var noted = root.NISHIO_AI_SANPOCHO && root.NISHIO_AI_SANPOCHO.note && root.NISHIO_AI_SANPOCHO.note('narabe');
+          if (noted && root.NISHIO_AI_AIZUCHI && root.NISHIO_AI_AIZUCHI.cheer) root.NISHIO_AI_AIZUCHI.cheer('できた');
+        } catch (e) { /* さんぽ帳が 無くても 算は 終わる */ }
+      }
     paint();
   }
   function injectStyle() {

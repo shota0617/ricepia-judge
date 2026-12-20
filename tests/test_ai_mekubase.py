@@ -11,6 +11,10 @@ JS = ROOT / 'nishio-go' / 'ai-mekubase.js'
 HTML = ROOT / 'nishio-go.html'
 NODE_PATH = os.environ.get('MEKUBASE_NODE_PATH', '/tmp/pw-mekubase/node_modules')
 CHROME = os.environ.get('CHROME') or os.environ.get('CHROMIUM') or '/usr/bin/google-chrome'
+AI_TAIL = [
+    'ai-narabe', 'ai-mekubase', 'ai-sakimawari', 'ai-kotoba', 'ai-kotoba-btn',
+    'ai-kangaeru', 'ai-aizuchi', 'ai-sanpocho', 'ai-kirehashi', 'ai-otetsudai', 'ai-shiori',
+]
 
 LOGIC = r"""
 global.window = global;
@@ -214,7 +218,7 @@ const html = `<!doctype html><html><head><meta charset="utf-8">
       window.NISHIO_AI_MEKUBASE.tick(Date.now() + 40000);
     });
     const nazo = await page.evaluate(() => document.getElementById('aiMekubase').hidden);
-    if (!nazo) throw new Error('なぞとき一覧の あいだに 出た');
+    if (!nazo) throw new Error('なぞとき一覧の あいだ で 出た');
     await page.evaluate(() => {
       document.getElementById('nazoWin').hidden = true;
       document.getElementById('intro').hidden = false;
@@ -270,7 +274,7 @@ class MekubaseTests(unittest.TestCase):
         m = re.search(r'var files = \[([\s\S]*?)\];', html)
         self.assertTrue(m)
         names = re.findall(r'"([a-z0-9-]+)"', m.group(1))
-        self.assertEqual(names[-1], 'ai-mekubase')
+        self.assertEqual(names[names.index('gotouchi-cards') + 1:], AI_TAIL)
         self.assertLess(names.index('gotouchi-cards'), names.index('ai-mekubase'))
         for banned in ('getUserMedia', 'mediaDevices', 'setItem', 'removeItem', 'setGuide', 'decideGuide', 'aria-live', 'https://', 'http://', '最高', '一番', '日本一', '任天堂', 'カービィ'):
             self.assertNotIn(banned, src, banned)

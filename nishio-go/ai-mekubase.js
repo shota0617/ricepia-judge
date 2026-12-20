@@ -229,11 +229,7 @@
     if (typeof url !== 'string' || url.indexOf('http:') === 0 || url.indexOf('https:') === 0 || url.indexOf('//') === 0) return Promise.resolve(null);
     var warm = null;
     try { warm = root.__nsgWarm && root.__nsgWarm[url]; } catch (e) { warm = null; }
-    var p = null;
-    try {
-      p = warm || (typeof root.fetch === 'function' ? root.fetch(url).then(function (r) { return r && r.ok ? r.text() : null; }).catch(function () { return null; }) : null);
-    } catch (e2) { p = null; }
-    return Promise.resolve(p).then(asJson).catch(function () { return null; });
+    return Promise.resolve(warm).then(asJson).catch(function () { return null; });
   }
 
   function ensureLists(me, visited) {
@@ -293,6 +289,17 @@
       cut(doc.querySelector('nav.tabs'), 'bottom');
       var sheet = doc.getElementById('sheet');
       if (sheet && !sheet.hidden) cut(sheet, 'bottom');
+      var cs = root.getComputedStyle(doc.documentElement);
+      var sl = parseFloat(cs.getPropertyValue('--ai-sl')) || 0;
+      var sr = parseFloat(cs.getPropertyValue('--ai-sr')) || 0;
+      if (sl) left = Math.max(left, sl + 8);
+      if (sr) right = Math.min(right, w - sr - 8);
+      ['nazoFab', 'nsgAiKotoba'].forEach(function (id) {
+        var el = doc.getElementById(id);
+        if (!el || el.hidden) return;
+        var r = el.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0 && r.left < 96) left = Math.max(left, Math.min(r.right + 8, w * 0.45));
+      });
     } catch (e) { /* 帯が 無くても 画面の 中に 収める */ }
     if (bottom - top < 44) { top = 8; bottom = Math.max(52, h - 8); }
     if (right - left < 44) { left = 0; right = w; }
@@ -316,9 +323,11 @@
   function hide() {
     looking = false;
     var doc = root.document;
-    if (!doc) return;
-    var wrap = doc.getElementById('aiMekubase');
-    if (wrap) wrap.hidden = true;
+    if (doc) {
+      var wrap = doc.getElementById('aiMekubase');
+      if (wrap) wrap.hidden = true;
+    }
+    try { if (root.__nsgAiSay) root.__nsgAiSay.release('mekubase'); } catch (e) { /* 席が 無くても しまう */ }
   }
 
   function ensureDom() {
@@ -326,9 +335,10 @@
     if (!doc || doc.getElementById('aiMekubase')) return;
     var css = doc.createElement('style');
     css.id = 'aiMekubaseStyle';
-    css.textContent = '#aiMekubase{position:fixed;z-index:940;margin:0;padding:0;border:0;background:transparent;pointer-events:none}'
+    css.textContent = ':root{--ai-sl:env(safe-area-inset-left,0px);--ai-sr:env(safe-area-inset-right,0px)}'
+      + '#aiMekubase{position:fixed;z-index:940;margin:0;padding:0;border:0;background:transparent;pointer-events:none}'
       + '#aiMekubase[hidden]{display:none !important}'
-      + '#aiMekubase button{pointer-events:auto;min-height:44px;min-width:44px;max-width:calc(100vw - 16px);box-sizing:border-box;padding:8px 12px;border-radius:14px;border:2px solid #6b5a3a;background:#fffdf6;color:#3d3426;font:700 15px/1.2 sans-serif;display:flex;align-items:center;gap:6px;text-align:left;cursor:pointer;white-space:nowrap}'
+      + '#aiMekubase button{pointer-events:auto;min-height:44px;min-width:44px;max-width:calc(100vw - 16px);box-sizing:border-box;padding:8px 12px;border-radius:14px;border:2px solid #6b5a3a;background:#fffdf6;color:#3d3426;font:700 15px/1.2 sans-serif;display:flex;align-items:center;gap:6px;text-align:left;cursor:pointer;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}'
       + '#aiMekubase .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:10em}'
       + '#aiMekubase .eyes{display:inline-block;transition:transform .25s linear}'
       + '@media (prefers-reduced-motion:reduce){#aiMekubase .eyes{transform:none !important;transition:none !important;animation:none !important}}';
@@ -338,7 +348,18 @@
     wrap.hidden = true;
     var btn = doc.createElement('button');
     btn.type = 'button';
-    btn.innerHTML = '<span class="eyes" aria-hidden="true">👀</span><span class="ar" aria-hidden="true">→</span><span class="nm"></span>';
+    function mark(cls, text) {
+      var s = doc.createElement('span');
+      s.className = cls;
+      s.setAttribute('aria-hidden', 'true');
+      s.textContent = text;
+      return s;
+    }
+    btn.appendChild(mark('eyes', '👀'));
+    btn.appendChild(mark('ar', '→'));
+    var nm0 = doc.createElement('span');
+    nm0.className = 'nm';
+    btn.appendChild(nm0);
     btn.addEventListener('click', function (e) {
       e.preventDefault();
       e.stopPropagation();
@@ -354,6 +375,7 @@
   }
 
   function showSpot(me, spot) {
+    if (root.__nsgAiSay && !root.__nsgAiSay.claim('mekubase', 20)) { hide(); return; }
     ensureDom();
     var doc = root.document;
     var wrap = doc.getElementById('aiMekubase');
@@ -368,17 +390,27 @@
     if (!looking && nm) nm.textContent = label;
     btn.setAttribute('data-id', spot.id || '');
     btn.setAttribute('data-full', spot.name);
-    btn.setAttribute('aria-label', '近くを 見る ' + label);
+    var look = '近くを 見る';
+    try {
+      var K = root.nsgAiKotoba, id = String(spot.id || ''), h = 0, hi;
+      if (K && K.tone) {
+        for (hi = 0; hi < id.length; hi++) h = (h + id.charCodeAt(hi)) % 97;
+        look = K.tone('mekubase', h) || look;
+      }
+    } catch (e) { look = '近くを 見る'; }
+    btn.setAttribute('aria-label', look + ' ' + label);
     wrap.hidden = false;
     layout();
   }
 
   function tick(now) {
     if (!root.document) return;
+    if (root.document.hidden) return;
     try { tickBody(+now || Date.now()); } catch (e) { hide(); }
   }
 
   function tickBody(now) {
+    try { if (root.__nsgAiRest && root.__nsgAiRest.on()) { hide(); return; } } catch (eR) { /* 休みが 読めなくても つづける */ }
     var roll = readRoll();
     var me = herePos();
     var blocked = isBlocked();
@@ -420,16 +452,28 @@
   function boot() {
     if (root.__nsgAiMekubaseBoot) return;
     root.__nsgAiMekubaseBoot = 1;
+    try { if (root.__nsgAiSay) root.__nsgAiSay.onLose('mekubase', hide); } catch (e) { /* 席が 無くても 出す */ }
+    try { if (root.__nsgAiRest) root.__nsgAiRest.listen(function (on) { if (on) hide(); }); } catch (eR) { /* 休みが 無くても 出す */ }
     ensureDom();
     ['pointerdown', 'touchstart', 'wheel'].forEach(function (t) {
       root.document.addEventListener(t, onInput, { capture: true, passive: true });
     });
     root.document.addEventListener('keydown', onInput, true);
+    var pulse = 0;
+    function arm() {
+      if (pulse || (root.document && root.document.hidden)) return;
+      pulse = setInterval(function () { tick(Date.now()); }, 400);
+    }
+    function disarm() { if (pulse) { clearInterval(pulse); pulse = 0; } }
+    function away() { idleSince = Date.now(); hide(); disarm(); }
+    function back() { arm(); tick(Date.now()); }
     root.document.addEventListener('visibilitychange', function () {
-      if (root.document.hidden) { idleSince = Date.now(); hide(); }
+      if (root.document.hidden) away(); else back();
     });
+    root.addEventListener('pagehide', away);
+    root.addEventListener('pageshow', back);
     root.addEventListener('resize', function () { layout(); });
-    setInterval(function () { tick(Date.now()); }, 400);
+    arm();
     tick(Date.now());
   }
 

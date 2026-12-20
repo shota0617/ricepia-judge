@@ -201,7 +201,12 @@
     '#aiShioriWin[hidden]{display:none!important}' +
     '#aiShioriWin h2,#aiShioriClose{flex:0 0 auto}' +
     '#aiShioriWin h2{margin:0;font-size:18px;line-height:1.3}' +
-    '#aiShioriProg{margin:0;font:700 16px/1.4 sans-serif}' +
+    '#aiShioriProg,#aiShioriStamp{margin:0;flex:0 0 auto;font:700 16px/1.4 sans-serif}' +
+    '#aiShioriStamp{display:flex;align-items:center;gap:8px;max-width:100%;box-sizing:border-box;padding:6px 10px;border:2px solid #2f5d3a;border-radius:999px;background:#fff}' +
+    '#aiShioriStamp[hidden]{display:none!important}' +
+    '#aiShioriStamp .ai-seal{flex:0 0 auto;width:36px;height:36px;border:2px solid #2f5d3a;border-radius:50%;display:flex;align-items:center;justify-content:center}' +
+    '@keyframes nsgStamp{from{opacity:.45}to{opacity:1}}' +
+    '#aiShioriStamp{animation:nsgStamp .4s ease}' +
     '#aiShioriWin li .ai-played{font-weight:700}' +
     '#aiShioriWin ol{flex:1 1 auto;min-height:0;overflow:auto;margin:0;padding-left:2.6em}' +
     '#aiShioriWin li{margin:0 0 8px;line-height:1.45;overflow-wrap:anywhere}' +
@@ -214,7 +219,7 @@
     '@keyframes nsgYay{from{opacity:.55}to{opacity:1}}' +
     '#kireDone.is-yay::before,#aiNarabe.is-yay .ai-narabe-msg::before,#aiKangaeru .ai-kan-say.is-yay::before{content:"✓ "}' +
     '#kireDone.is-yay,#aiNarabe.is-yay .ai-narabe-msg,#aiKangaeru .ai-kan-say.is-yay{animation:nsgYay .45s ease}' +
-    '@media (prefers-reduced-motion:reduce){#aiShioriWin,#aiShioriWin *,#kireDone.is-yay,#aiNarabe.is-yay .ai-narabe-msg,#aiKangaeru .ai-kan-say.is-yay{animation:none!important;transition:none!important}}';
+    '@media (prefers-reduced-motion:reduce){#aiShioriWin,#aiShioriWin *,#aiShioriStamp,#kireDone.is-yay,#aiNarabe.is-yay .ai-narabe-msg,#aiKangaeru .ai-kan-say.is-yay{animation:none!important;transition:none!important}}';
 
   var PLAY_IDS = ['narabe', 'mekubase', 'sakimawari', 'kotoba', 'btn', 'kangaeru', 'aizuchi', 'sanpocho', 'kire', 'otetsudai'];
   function playedBag() {
@@ -240,7 +245,13 @@
       list.appendChild(li);
     }
     var prog = root.document.getElementById('aiShioriProg');
-    if (prog) prog.textContent = n >= 10 ? '10個あそんだ！' : ('あそんだ ' + n + ' / 10');
+    if (prog) prog.textContent = 'あそんだ ' + n + ' / 10';
+    var stamp = root.document.getElementById('aiShioriStamp');
+    if (stamp) {
+      stamp.hidden = n < 10;
+      var say = stamp.querySelector('.ai-stamp-say');
+      if (say) say.textContent = easy() ? 'ぜんぶ あそんだよ！' : 'ぜんぶ あそんだよ。10個 そろった';
+    }
   }
   function paintWeek(box) {
     while (box.firstChild) box.removeChild(box.firstChild);
@@ -317,6 +328,17 @@
     var prog = doc.createElement('p');
     prog.id = 'aiShioriProg';
     prog.textContent = 'あそんだ 0 / 10';
+    var stamp = doc.createElement('p');
+    stamp.id = 'aiShioriStamp';
+    stamp.hidden = true;
+    var seal = doc.createElement('span');
+    seal.className = 'ai-seal';
+    seal.setAttribute('aria-hidden', 'true');
+    seal.textContent = '✓';
+    var say = doc.createElement('span');
+    say.className = 'ai-stamp-say';
+    stamp.appendChild(seal);
+    stamp.appendChild(say);
     var list = doc.createElement('ol');
     var closeBtn = doc.createElement('button');
     closeBtn.type = 'button';
@@ -362,6 +384,7 @@
     });
     win.appendChild(h);
     win.appendChild(prog);
+    win.appendChild(stamp);
     win.appendChild(closeBtn);
     win.appendChild(list);
     win.appendChild(resetAsk);

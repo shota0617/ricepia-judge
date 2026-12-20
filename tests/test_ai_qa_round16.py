@@ -112,7 +112,7 @@ const executable = candidates.find((p) => fs.existsSync(p));
       return { marks, full, part, partMarks };
     });
     assert.equal(guide.marks, 10);
-    assert.equal(guide.full, '10個あそんだ！');
+    assert.equal(guide.full, 'あそんだ 10 / 10');
     assert.equal(guide.part, 'あそんだ 3 / 10');
     assert.equal(guide.partMarks, 3);
 

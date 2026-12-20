@@ -462,7 +462,7 @@ main().catch((e) => {
 class Ai2BatchATests(unittest.TestCase):
     def test_source_rules(self):
         html = HTML.read_text(encoding='utf-8')
-        block = html.split('var files = [', 1)[1].split('];', 1)[0]
+        block = html.split('var files = [', 1)[1].split('function warm', 1)[0]
         for name, key in FEATURES:
             src = (GO / (name + '.js')).read_text(encoding='utf-8')
             self.assertEqual(subprocess.run(['node', '--check', str(GO / (name + '.js'))]).returncode, 0, name)

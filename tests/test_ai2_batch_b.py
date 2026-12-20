@@ -262,7 +262,7 @@ class Ai2BatchB(unittest.TestCase):
     def test_source_rules(self):
         root = Path(__file__).resolve().parents[1]
         html = (root / 'nishio-go.html').read_text(encoding='utf-8')
-        block = html.split('var files = [', 1)[1].split('];', 1)[0]
+        block = html.split('var files = [', 1)[1].split('function warm', 1)[0]
         positions = []
         for name in NAMES:
             self.assertIn('"%s"' % name, block, name)

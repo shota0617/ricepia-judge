@@ -34,11 +34,19 @@
     swapping++;
     try { others(modal); }
     finally { swapping--; }
+    try {
+      if (window.__nsgAiStack && modal.id) {
+        window.__nsgAiStack.open(modal.id, function () {
+          if (window.NSG_AI2_SHELL) window.NSG_AI2_SHELL.release(modal);
+        }, 2800);
+      }
+    } catch (eStack) { /* 束が 無くても 窓は 開く */ }
     if (pendingBack) { needPush = true; return; }
     if (!pushed()) push();
   }
   function release(modal) {
     if (modal) modal.hidden = true;
+    try { if (window.__nsgAiStack && modal && modal.id) window.__nsgAiStack.shut(modal.id); } catch (eStack) { /* 束が 無くても しまえる */ }
     if (swapping || fromPop || pendingBack) return;
     if (document.querySelector('.ai2-modal:not([hidden])') || !pushed()) return;
     pendingBack = true;

@@ -399,7 +399,7 @@ class Ai2IntegrationTests(unittest.TestCase):
     def test_source_rules(self):
         html = HTML.read_text(encoding='utf-8')
         self.assertNotIn('<<<<<<<', html)
-        block = html.split('var files = [', 1)[1].split('];', 1)[0]
+        block = html.split('var files = [', 1)[1].split('function warm', 1)[0]
         positions = []
         for name in NAMES:
             self.assertEqual(block.count('"%s"' % name), 1, name)

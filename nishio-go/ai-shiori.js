@@ -191,7 +191,7 @@
 
   var CSS = '#aiShioriOpen,#aiShioriHelp,#aiShioriClose,#aiShioriWeek,#aiRestBtn,#aiResetAsk,#aiResetYes,#aiResetNo{box-sizing:border-box;min-height:44px;min-width:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
     '#aiRestBtn,#aiResetAsk{display:block;width:100%;margin:8px 0;padding:8px 12px;border-radius:12px;border:2px solid #2f5d3a;background:#fff;color:#1f2a22;font:700 16px/1.3 sans-serif}' +
-    '#aiRestBtn[aria-pressed="true"]{background:#efe8d4}' +
+    '#aiRestBtn[aria-pressed="true"]{background:#efe8d4;border-width:3px}' +
     '#aiResetRow{display:flex;gap:8px}' +
     '#aiResetYes,#aiResetNo{flex:1 1 44px;border:0;border-radius:10px;font:700 16px/1.2 sans-serif}' +
     '#aiResetYes{background:#2f5d3a;color:#fff}#aiResetNo{background:#efe8d4;color:#1f2a22}' +
@@ -263,7 +263,7 @@
     function paintRest() {
       var on = false;
       try { on = !!(root.__nsgAiRest && root.__nsgAiRest.on && root.__nsgAiRest.on()); } catch (e) { on = false; }
-      restBtn.textContent = on ? 'おやすみ中' : 'おやすみ';
+      restBtn.textContent = on ? 'おやすみ ON' : 'おやすみ OFF';
       restBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
     }
     restBtn.addEventListener('click', function (ev) {

@@ -1,6 +1,6 @@
-// きろくの なぞなぞ。答えは 押してから。ヒントは 押した ときだけ 1段ずつ。きろくの 中だけ。
+// きろくの なぞなぞ。答えは 押してから。ヒントは 押した ときだけ。
 // ポイント・行き先・ゴール・カード・ゲームの 記録は 変えない。保存は nsg_ai_kangaeru だけ。
-// 文は ここで 書いた 短い 文。事実の 範囲は docs/nishio-rashisa-brief.md。
+// 文は 短い。事実は docs/nishio-rashisa-brief.md の 範囲。
 (function (root) {
   'use strict';
   var KEY = 'nsg_ai_kangaeru';
@@ -201,6 +201,7 @@
       b0.textContent = v.choices[0];
       b1.textContent = v.choices[1];
       sayEl.textContent = v.say;
+      sayEl.className = 'ai-kan-say' + (v.hit ? ' is-yay' : '');
       sayEl.hidden = !v.done;
       nextBtn.hidden = !v.done;
       b0.disabled = v.done;

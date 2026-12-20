@@ -216,6 +216,7 @@
   }
   function paint() {
     if (!card || !mem) return;
+    card.className = 'card ai-narabe' + (mem.done ? ' is-yay' : '');
     var easy = false;
     try { easy = !!(root.nsgAiKotoba && root.nsgAiKotoba.more && !root.nsgAiKotoba.more()); } catch (e) { easy = false; }
     lead.textContent = mem.done ? 'きょうは たしかめた' : (easy ? 'タップで いれかえ' : 'タップで 入れかえ');

@@ -148,6 +148,29 @@
   function easy() {
     try { return !!(root.nsgAiKotoba && root.nsgAiKotoba.more && !root.nsgAiKotoba.more()); } catch (e) { return false; }
   }
+  function partOf(h) {
+    if (h >= 5 && h < 11) return '朝';
+    if (h >= 11 && h < 16) return '昼';
+    if (h >= 16 && h < 19) return '夕';
+    return '夜';
+  }
+  function seasonOf(m) {
+    if (m >= 3 && m <= 5) return '春';
+    if (m >= 6 && m <= 8) return '夏';
+    if (m >= 9 && m <= 11) return '秋';
+    return '冬';
+  }
+  function mood(date) {
+    var d = date instanceof Date ? date : new Date();
+    return { part: partOf(d.getHours()), season: seasonOf(d.getMonth() + 1) };
+  }
+  function moodLine(date, soft) {
+    var x = mood(date);
+    var tail = { 朝: 'ゆっくり 出よう', 昼: 'ひと息 つごう', 夕: '空が やわらかい', 夜: '足元を 見て いこう' };
+    var sea = { 春: '春の 風', 夏: '木かげ', 秋: '新米の ころ', 冬: '日だまり' };
+    if (soft) return x.part + 'の ' + x.season;
+    return x.season + 'は ' + sea[x.season] + '。' + x.part + 'は ' + tail[x.part];
+  }
   function guideText(row) { return easy() ? row[1] : row[2]; }
 
   function hook() {
@@ -181,7 +204,10 @@
     '#aiShioriWeek{display:block;width:100%;margin-top:8px;border:0;border-radius:10px;background:#efe8d4;color:#1f2a22;font:700 15px/1.2 sans-serif}' +
     '#aiShioriDays{margin:8px 0 0;font-size:14px;line-height:1.45}' +
     '#aiShioriDays p{margin:0 0 4px}' +
-    '@media (prefers-reduced-motion:reduce){#aiShioriWin,#aiShioriWin *{animation:none!important;transition:none!important}}';
+    '@keyframes nsgYay{from{opacity:.55}to{opacity:1}}' +
+    '#kireDone.is-yay::before,#aiNarabe.is-yay .ai-narabe-msg::before,#aiKangaeru .ai-kan-say.is-yay::before{content:"✓ "}' +
+    '#kireDone.is-yay,#aiNarabe.is-yay .ai-narabe-msg,#aiKangaeru .ai-kan-say.is-yay{animation:nsgYay .45s ease}' +
+    '@media (prefers-reduced-motion:reduce){#aiShioriWin,#aiShioriWin *,#kireDone.is-yay,#aiNarabe.is-yay .ai-narabe-msg,#aiKangaeru .ai-kan-say.is-yay{animation:none!important;transition:none!important}}';
 
   function paintGuide(list) {
     while (list.firstChild) list.removeChild(list.firstChild);
@@ -318,7 +344,8 @@
   }
   root.nsgAiShiori = {
     WEEK: WEEK, HELP: HELP, GUIDE: GUIDE, ymd: ymd, prevDay: prevDay,
-    keep: keep, week: week, lineOf: lineOf, help: help, helps: helps, guideText: guideText, hook: hook
+    keep: keep, week: week, lineOf: lineOf, help: help, helps: helps, guideText: guideText, hook: hook,
+    mood: mood, moodLine: moodLine, partOf: partOf, seasonOf: seasonOf
   };
   try { boot(); } catch (e) { /* しおりが 無くても あそびは つづく */ }
 })(typeof window !== 'undefined' ? window : globalThis);

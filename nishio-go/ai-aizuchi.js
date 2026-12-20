@@ -287,10 +287,13 @@
       return mark === '♪' || mark === '！' || mark === 'できた' || mark === 'もどった' || mark === 'いいね';
     }
     var softN = 0;
+    function dayPart() {
+      var h = new Date().getHours();
+      return h < 11 ? '朝' : h < 16 ? '昼' : h < 19 ? '夕' : '夜';
+    }
     function face(mark) {
       if (mark !== '♪') return mark;
-      var list = ['♪', 'うん', 'いい'];
-      var m = list[softN % list.length];
+      var m = softN ? dayPart() : '♪';
       softN += 1;
       return m;
     }

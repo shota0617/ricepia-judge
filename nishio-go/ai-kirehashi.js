@@ -24,6 +24,8 @@
     '#kireBoard .kire-strip canvas{display:block;width:100%;height:44px;}',
     '#kireBoard .kire-strip{transition:outline-color .15s linear;}',
     '#kireBoard .kire-strip[aria-pressed="true"]{outline:3px solid #c79100;outline-offset:-3px;}',
+    '#kireBoard .kire-strip.is-hint{box-shadow:inset 0 0 0 3px #2f6d3a;}',
+    '#kireDone.is-yay::before{content:"✓ "}',
     '#kireDone{margin:0;font-weight:700;color:#1f4d2b;}',
     '#kireDone[hidden],#kireAgain[hidden]{display:none !important;}',
     '@media (prefers-reduced-motion:reduce){#kireWin,#kireWin *{animation:none !important;transition:none !important;}}'
@@ -50,6 +52,15 @@
 
   function isSolved(order) {
     return Array.isArray(order) && order.length > 1 && order.every(function (v, i) { return v === i; });
+  }
+  function hintMove(order) {
+    if (!Array.isArray(order)) return null;
+    for (var i = 0; i < order.length; i++) {
+      if (order[i] === i) continue;
+      var j = order.indexOf(i);
+      if (j >= 0 && j !== i) return [i, j];
+    }
+    return null;
   }
 
   function readSolved(st) {
@@ -207,8 +218,15 @@
     closeBtn.id = 'kireClose';
     closeBtn.textContent = 'とじる';
     closeBtn.setAttribute('aria-label', 'とじる');
+    const hintBtn = doc.createElement('button');
+    hintBtn.type = 'button';
+    hintBtn.id = 'kireHintBtn';
+    hintBtn.textContent = 'ヒント';
+    hintBtn.setAttribute('aria-label', '1手ヒント');
+    hintBtn.style.minHeight = '44px';
     closeBtn.style.minHeight = '44px';
     top.appendChild(title);
+    top.appendChild(hintBtn);
     top.appendChild(closeBtn);
     const hint = doc.createElement('p');
     hint.className = 'kire-hint';
@@ -243,6 +261,7 @@
     let timer = 0;
     let praised = false;
     let moves = 0;
+    let hintAt = null;
     let giveBack = function () {};
     function takeFocus(el) {
       var back = null;
@@ -274,12 +293,14 @@
         canvas._bands = order.length;
         canvas.setAttribute('aria-hidden', 'true');
         b.appendChild(canvas);
+        if (hintAt && (hintAt[0] === i || hintAt[1] === i)) b.className += ' is-hint';
         b.setAttribute('aria-pressed', sel === i ? 'true' : 'false');
         b.setAttribute('aria-label', '帯 ' + (i + 1));
         b.disabled = ok;
         b.addEventListener('click', function () { onTap(i); });
         board.appendChild(b);
       }
+      done.className = ok ? 'is-yay' : '';
       done.hidden = !ok;
       again.hidden = !ok;
       if (stat) {
@@ -319,6 +340,7 @@
 
     function onTap(i) {
       if (isSolved(order)) return;
+      hintAt = null;
       if (sel < 0 || sel === i) {
         sel = sel === i ? -1 : i;
         paint();
@@ -374,6 +396,11 @@
       return true;
     }
 
+    hintBtn.addEventListener('click', function () {
+      if (isSolved(order)) return;
+      hintAt = hintMove(order);
+      paint();
+    });
     openBtn.addEventListener('click', function () { open(); });
     closeBtn.addEventListener('click', function () { hide(); });
     var logPanel = byId(doc, 'panel-log');
@@ -427,6 +454,7 @@
     CSS: CSS,
     shuffle: shuffle,
     isSolved: isSolved,
+    hintMove: hintMove,
     recordPlay: recordPlay,
     KINDS: KINDS,
     readSolved: readSolved,

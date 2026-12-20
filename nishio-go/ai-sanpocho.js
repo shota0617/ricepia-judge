@@ -242,13 +242,13 @@
   }
 
   function seasonLine() {
-    var today = ymd(), m = Number(String(today).slice(5, 7)) || 1, n = 0, i;
-    var sets = (m <= 2 || m === 12) ? ['寒い 日は ゆっくり', '日だまりで 歩こう']
-      : m <= 5 ? ['春の 風と 歩こう', 'やわらかい 日だね']
-      : m <= 8 ? ['木かげで ひと息', '水を 忘れずに']
-      : ['新米の ころ', 'すずしい 風'];
-    for (i = 0; i < today.length; i++) n += today.charCodeAt(i);
-    return sets[n % 2];
+    var soft = false;
+    try { soft = !!(g.nsgAiKotoba && g.nsgAiKotoba.more && !g.nsgAiKotoba.more()); } catch (e) { soft = false; }
+    try {
+      if (g.nsgAiShiori && g.nsgAiShiori.moodLine) return g.nsgAiShiori.moodLine(new Date(), soft);
+    } catch (e2) { /* しおりが 無くても 季節の 一行は 出す */ }
+    var m = Number(String(ymd()).slice(5, 7)) || 1;
+    return (m <= 2 || m === 12) ? '寒い 日は ゆっくり' : m <= 5 ? '春の 風と 歩こう' : m <= 8 ? '木かげで ひと息' : '新米の ころ';
   }
 
   function paint(model) {

@@ -287,6 +287,9 @@
     card.setAttribute('aria-label', 'さきまわりの ひとこと');
     var p = d.createElement('p');
     p.id = 'aiSakimawariText';
+    var when = d.createElement('p');
+    when.id = 'aiSakimawariWhen';
+    when.hidden = true;
     var row = d.createElement('div');
     row.className = 'ai-saki-btns';
     var see = d.createElement('button');
@@ -304,6 +307,7 @@
     row.appendChild(see);
     row.appendChild(later);
     card.appendChild(p);
+    card.appendChild(when);
     card.appendChild(row);
     d.body.appendChild(card);
     return card;
@@ -320,6 +324,17 @@
     if (!card || !spot) return;
     var text = $('aiSakimawariText');
     if (text) text.textContent = line(spot.name, (spot.id || '').length);
+    var when = $('aiSakimawariWhen');
+    if (when) {
+      var mood = '';
+      try {
+        var S = root.nsgAiShiori;
+        var soft = !!(root.nsgAiKotoba && root.nsgAiKotoba.more && !root.nsgAiKotoba.more());
+        if (S && S.moodLine) mood = S.moodLine(new Date(), soft);
+      } catch (e2) { mood = ''; }
+      when.hidden = !mood;
+      when.textContent = mood;
+    }
     card.classList.remove('is-map', 'is-log');
     card.classList.add(next === 'log' ? 'is-log' : 'is-map');
     if (next === 'log') {

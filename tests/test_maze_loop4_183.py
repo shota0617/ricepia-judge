@@ -15,7 +15,10 @@ LAZY_MOVED = [
     "chatsumi", "tsutsumi", "kiri", "shopmap", "shomai", "idlecard",
 ]
 LAZY_OLD = ["movie", "dots", "photodots", "dotlike", "godot-field", "gotouchi-cards"]   # ご当地カード：末尾に足した
-LAZY_AI = ["ai-aizuchi"]   # お米のあいづち。既存の並びのうしろに足す
+LAZY_AI = [
+    "ai-narabe", "ai-mekubase", "ai-sakimawari", "ai-kotoba", "ai-kotoba-btn",
+    "ai-kangaeru", "ai-aizuchi", "ai-sanpocho", "ai-kirehashi", "ai-otetsudai", "ai-shiori",
+]   # 10機能。ご当地カードの うしろ。前の 並びは そのまま
 SYNC = [
     "icons", "analytics", "events", "npcs", "meibutsu", "shizen", "kome", "sangyo", "machi", "edition", "region", "landmark-art",
     "season", "weather", "osm-query", "gochiso", "kometalk", "course", "daystamp", "rollsync",
@@ -82,7 +85,16 @@ console.log(JSON.stringify(paths));
                                 check=True, timeout=5)
         first = ["photodots", "gotouchi-cards"]
         order = first + [s for s in LAZY_MOVED + LAZY_OLD + LAZY_AI if s not in first]
-        self.assertEqual(json.loads(result.stdout), [f"nishio-go/{s}.js" for s in order])
+        got = json.loads(result.stdout)
+        want = []
+        for s in order:
+            src = f"nishio-go/{s}.js" + ("?v=ai12" if s.startswith("ai-") else "")
+            if not want:
+                want.append(src)
+                want.append(src + ("&r=1" if "?" in src else "?r=1"))
+            else:
+                want.append(src)
+        self.assertEqual(got, want)
 
     def test_loader_behaviour_kept(self):
         for s in ["el.async = false;", "el.onload = next;", "el.onerror = function ()", "window.__nsgLazyDone = true;",

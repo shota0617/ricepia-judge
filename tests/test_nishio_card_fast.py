@@ -61,8 +61,13 @@ def test_cards_part_is_read_first_and_list_is_kept():
     assert 'var first = ["photodots", "gotouchi-cards"];' in HTML
     assert 'files = first.concat(files.filter(' in HTML
     m = re.search(r'var files = \[([^\]]*)\]', HTML)
-    raw = re.sub(r'\s+', '', m.group(1)) if m else ''
-    assert raw.endswith('"gotouchi-cards","ai-aizuchi"')   # もとの 並びは そのまま。あいづちは その うしろ
+    names = re.findall(r'"([\w-]+)"', m.group(1)) if m else []
+    ai_tail = [
+        'ai-narabe', 'ai-mekubase', 'ai-sakimawari', 'ai-kotoba', 'ai-kotoba-btn',
+        'ai-kangaeru', 'ai-aizuchi', 'ai-sanpocho', 'ai-kirehashi', 'ai-otetsudai', 'ai-shiori',
+    ]
+    # もとの 並びは gotouchi-cards まで そのまま。10機能は その うしろだけ
+    assert names[names.index('gotouchi-cards') + 1:] == ai_tail
     for u in ('photodots.json', 'spots.json', 'osm-spots.json', 'landmarks.json', 'photodot-places.json', 'photodot-pins.json'):
         assert f'"nishio-go/{u}"' in HTML   # 表は 部品と ならべて 取りはじめる
     assert 'window.__nsgWarm && window.__nsgWarm[u]' in ADDON

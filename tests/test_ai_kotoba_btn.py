@@ -3,6 +3,7 @@
 地図のすみの 💬 から、きろく・アルバム・せってい・いまの場所のまわりを、
 画面に元からあるボタンの click() だけで開く。マイク・保存・外部通信は使わない。
 """
+import os
 import re
 import subprocess
 import unittest
@@ -283,7 +284,9 @@ function overlap(a, b) {
   }
 })().catch((e) => { console.error(e); process.exit(1); });
 """
-        r = subprocess.run(["node", "-e", script, str(ROOT)], cwd=ROOT, capture_output=True, text=True, timeout=90)
+        np = [os.environ.get("NODE_PATH", ""), str(ROOT / "node_modules"), "/opt/node-tools/node_modules"]
+        env = dict(os.environ, NODE_PATH=os.pathsep.join(p for p in np if p))
+        r = subprocess.run(["node", "-e", script, str(ROOT)], cwd=ROOT, capture_output=True, text=True, timeout=90, env=env)
         self.assertEqual(r.returncode, 0, r.stdout + "\n" + r.stderr)
         self.assertIn('"ok":true', r.stdout)
 

@@ -54,7 +54,7 @@ class Lazy183(unittest.TestCase):
         for m in LAZY_MOVED:
             self.assertNotIn(m, sync, m)
             self.assertTrue((ROOT / "nishio-go" / (m + ".js")).exists(), m)
-        self.assertEqual(lazy_files(), LAZY_MOVED + LAZY_OLD)
+        self.assertEqual(lazy_files(), LAZY_MOVED + LAZY_OLD + ["ai-kangaeru"])
 
     def test_runtime_order_survives_a_failed_script(self):
         # 配列の宣言だけでは、先読みの順番やエラー後の再開が壊れても分からない。
@@ -80,7 +80,7 @@ console.log(JSON.stringify(paths));
         result = subprocess.run(["node", "-e", run], input=loader, text=True, capture_output=True,
                                 check=True, timeout=5)
         first = ["photodots", "gotouchi-cards"]
-        order = first + [s for s in LAZY_MOVED + LAZY_OLD if s not in first]
+        order = first + [s for s in LAZY_MOVED + LAZY_OLD + ["ai-kangaeru"] if s not in first]
         self.assertEqual(json.loads(result.stdout), [f"nishio-go/{s}.js" for s in order])
 
     def test_loader_behaviour_kept(self):

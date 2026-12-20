@@ -10,6 +10,10 @@ HTML = (ROOT / "nishio-go.html").read_text(encoding="utf-8")
 LAZY183 = ["komebanashi", "michikusa", "otomo", "nimotsu", "yume", "deai", "kobore", "otedama", "kasa", "meguri", "tsun", "kage", "nedoko", "yuami", "horidashi", "chasetsu", "shimatabi", "isshiki", "chochinyoru", "hazusanpo", "kawabe", "tombolo", "mangekyo", "youkoso", "shirushi", "monosashi", "okaeri", "furusato", "jokamachi", "chatsumi", "tsutsumi", "kiri", "shopmap", "shomai", "idlecard"]
 REMOVED = ["runner", "harvest", "dankyu", "hiryoyama", "nazonazo", "kirara", "yatsumushi", "meiro"]
 LAZY = ["movie", "dots", "photodots", "dotlike", "godot-field", "gotouchi-cards"]   # ご当地カード：末尾に足した
+LAZY_AI = [
+    "ai-narabe", "ai-mekubase", "ai-sakimawari", "ai-kotoba", "ai-kotoba-btn",
+    "ai-kangaeru", "ai-aizuchi", "ai-sanpocho", "ai-kirehashi", "ai-otetsudai", "ai-shiori",
+]   # 10機能。ご当地カードの うしろ。前の 並びは そのまま
 SYNC = ["icons", "analytics", "game", "pixel", "share"]
 
 
@@ -32,8 +36,7 @@ class Lazy93(unittest.TestCase):
     def test_loader(self):
         m = re.search(r"var files = \[([^\]]*)\];", HTML)
         self.assertTrue(m)
-        # さきまわり（ai-sakimawari）は 末尾に 足す。それより 前の 並びは 変えない。
-        self.assertEqual(re.findall(r'"([\w-]+)"', m.group(1)), LAZY183 + LAZY + ["ai-sakimawari"])
+        self.assertEqual(re.findall(r'"([\w-]+)"', m.group(1)), LAZY183 + LAZY + LAZY_AI)
         self.assertIn('var first = ["photodots", "gotouchi-cards"]', HTML)
         self.assertIn('files = first.concat(files.filter(', HTML)
         self.assertIn("el.async = false", HTML)

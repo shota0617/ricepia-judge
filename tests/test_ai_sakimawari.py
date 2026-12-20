@@ -20,6 +20,11 @@ PREV_LAZY = [
     "chatsumi", "tsutsumi", "kiri", "shopmap", "shomai", "idlecard",
     "movie", "dots", "photodots", "dotlike", "godot-field", "gotouchi-cards",
 ]
+# 10機能を 同時に 読む。前の 並びは そのまま、うしろに この 順で 足す。
+AI_TAIL = [
+    "ai-narabe", "ai-mekubase", "ai-sakimawari", "ai-kotoba", "ai-kotoba-btn",
+    "ai-kangaeru", "ai-aizuchi", "ai-sanpocho", "ai-kirehashi", "ai-otetsudai", "ai-shiori",
+]
 
 
 def lazy_names():
@@ -420,8 +425,8 @@ function hit(a, b) {
 class AiSakimawariTests(unittest.TestCase):
     def test_lazy_list_keeps_order_and_appends(self):
         names = lazy_names()
-        self.assertEqual(names, PREV_LAZY + ["ai-sakimawari"])
-        self.assertEqual(names[-1], "ai-sakimawari")
+        self.assertEqual([n for n in names if n not in AI_TAIL], PREV_LAZY)
+        self.assertEqual([n for n in names if n in AI_TAIL], AI_TAIL)
         self.assertEqual(names.count("ai-sakimawari"), 1)
         self.assertIn('var first = ["photodots", "gotouchi-cards"];', HTML)
 

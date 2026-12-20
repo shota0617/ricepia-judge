@@ -1,0 +1,9 @@
+{
+  "replacements": [
+    ["https://unpkg.com/leaflet@1.9.4/dist/leaflet.css", "vendor/leaflet/leaflet.css"],
+    ["https://unpkg.com/leaflet@1.9.4/dist/leaflet.js", "vendor/leaflet/leaflet.js"],
+    ["nishio-go/privacy.html", "privacy-ios.html"],
+    ["Google・LINEヤフー・Meta に 使いかただけ送る（現在地は送らない）。", "このアプリは、遊び方を外へ送りません。記録はこの端末だけです。"],
+    ["現在地は送らない。記録はこのスマホだけ。地図表示で見ている場所は、地図のサービスに伝わる。「こえ」で「いまいる場所の近く」を選んだときだけ、約100mに丸めて送る。", "現在地も記録も、この端末の外へは送りません。記録はこのアプリの中だけです。"]
+  ]
+}

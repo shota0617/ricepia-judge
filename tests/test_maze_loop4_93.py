@@ -32,7 +32,7 @@ class Lazy93(unittest.TestCase):
     def test_loader(self):
         m = re.search(r"var files = \[([^\]]*)\];", HTML)
         self.assertTrue(m)
-        self.assertEqual(re.findall(r'"([\w-]+)"', m.group(1)), LAZY183 + LAZY)
+        self.assertEqual(re.findall(r'"([\w-]+)"', m.group(1)), LAZY183 + LAZY + ["ai-aizuchi"])
         self.assertIn('var first = ["photodots", "gotouchi-cards"]', HTML)
         self.assertIn('files = first.concat(files.filter(', HTML)
         self.assertIn("el.async = false", HTML)

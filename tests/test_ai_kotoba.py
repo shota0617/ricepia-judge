@@ -67,9 +67,19 @@ console.log(JSON.stringify(paths));
         paths = node(run)
         first = ['photodots', 'gotouchi-cards']
         order = first + [n for n in names if n not in first]
-        self.assertEqual(paths, ['nishio-go/%s.js' % n for n in order])
-        self.assertLess(paths.index('nishio-go/idlecard.js'), paths.index('nishio-go/ai-kotoba.js'))
-        self.assertLess(paths.index('nishio-go/gotouchi-cards.js'), paths.index('nishio-go/ai-kotoba.js'))
+        want = []
+        for n in order:
+            src = 'nishio-go/%s.js' % n
+            if n.startswith('ai-'):
+                src += '?v=ai12'
+            if not want:
+                want.append(src)
+                want.append(src + ('&r=1' if '?' in src else '?r=1'))
+            else:
+                want.append(src)
+        self.assertEqual(paths, want)
+        self.assertLess(paths.index('nishio-go/idlecard.js'), paths.index('nishio-go/ai-kotoba.js?v=ai12'))
+        self.assertLess(paths.index('nishio-go/gotouchi-cards.js'), paths.index('nishio-go/ai-kotoba.js?v=ai12'))
 
     def test_source_stays_local_and_plain(self):
         for word in BANNED:

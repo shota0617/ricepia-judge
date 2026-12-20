@@ -361,6 +361,7 @@
     }
 
     function hide() {
+      try { if (root.__nsgAiStack) root.__nsgAiStack.shut('kire'); } catch (e0) { /* 束が 無くても しまえる */ }
       win.hidden = true;
       disarm();
       try { giveBack(); } catch (e) { /* 戻れなくても 札は しまえる */ }
@@ -393,6 +394,7 @@
       paint();
       arm();
       giveBack = takeFocus(closeBtn);
+      try { if (root.__nsgAiStack) root.__nsgAiStack.open('kire', hide, 2200); } catch (e0) { /* 束が 無くても 開く */ }
       return true;
     }
 

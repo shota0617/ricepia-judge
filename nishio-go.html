@@ -642,6 +642,33 @@
       };
     };
   }
+  /* ai-stack:start */
+  if (!window.__nsgCloseTopAiModal) {
+    var aiStack = [];
+    window.__nsgAiStack = {
+      open: function (id, close, z) {
+        if (!id || typeof close !== 'function') return;
+        var i, next = [];
+        for (i = 0; i < aiStack.length; i++) if (aiStack[i].id !== id) next.push(aiStack[i]);
+        next.push({ id: id, close: close, z: +z || 0 });
+        aiStack = next;
+      },
+      shut: function (id) {
+        var i, next = [];
+        for (i = 0; i < aiStack.length; i++) if (aiStack[i].id !== id) next.push(aiStack[i]);
+        aiStack = next;
+      }
+    };
+    window.__nsgCloseTopAiModal = function () {
+      if (!aiStack.length) return false;
+      var top = aiStack[0], i;
+      for (i = 1; i < aiStack.length; i++) if (aiStack[i].z >= top.z) top = aiStack[i];
+      var fn = top.close;
+      window.__nsgAiStack.shut(top.id);
+      try { fn(); return true; } catch (e) { return false; }
+    };
+  }
+  /* ai-stack:end */
   /* カードの 表（JSON）は 部品と ならべて 取りはじめる（部品が 読めた ときには もう 手元に ある）。失敗しても 部品が 自分で 取り直す */
   function warm() {
     if (window.__nsgWarm || typeof fetch !== 'function') return;
@@ -654,11 +681,16 @@
   function next() {
     if (i === 0) warm();
     if (i >= files.length) { window.__nsgLazyDone = true; return; }
+    var name = files[i++];
     var el = document.createElement('script');
-    el.src = 'nishio-go/' + files[i++] + '.js';
+    el.src = 'nishio-go/' + name + '.js' + (name.indexOf('ai-') === 0 ? '?v=ai12' : '');
     el.async = false;
     el.onload = next;
-    el.onerror = function () { try { console.warn('lazy load failed: ' + el.src); } catch (e) { /* noop */ } next(); };
+    el.onerror = function () {
+      if (String(el.src).indexOf('r=1') >= 0) { try { console.warn('lazy load failed: ' + el.src); } catch (e) { /* noop */ } next(); return; }
+      el.src += (String(el.src).indexOf('?') < 0 ? '?' : '&') + 'r=1';
+      document.body.appendChild(el);
+    };
     document.body.appendChild(el);
   }
   if (document.readyState === 'complete') next(); else window.addEventListener('load', next);

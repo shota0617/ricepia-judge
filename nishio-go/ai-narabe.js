@@ -333,17 +333,22 @@
     card.appendChild(play);
     panel.appendChild(card);
     function stop(e) { e.preventDefault(); e.stopPropagation(); }
+    function hidePlay() {
+      try { if (root.__nsgAiStack) root.__nsgAiStack.shut('narabe'); } catch (e0) { /* 束が 無くても しまえる */ }
+      play.hidden = true;
+      openBtn.hidden = false;
+    }
     openBtn.addEventListener('click', function (e) {
       stop(e);
       ensureToday();
       play.hidden = false;
       openBtn.hidden = true;
       paint();
+      try { if (root.__nsgAiStack) root.__nsgAiStack.open('narabe', hidePlay, 800); } catch (e1) { /* 束が 無くても 開く */ }
     });
     closeBtn.addEventListener('click', function (e) {
       stop(e);
-      play.hidden = true;
-      openBtn.hidden = false;
+      hidePlay();
     });
     tiles.addEventListener('click', function (e) {
       var node = e.target;

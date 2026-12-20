@@ -8,7 +8,10 @@
   var CSS = '#aiSanpocho{box-sizing:border-box;width:100%;max-width:100%;margin:0 auto 10px;padding:12px;border:1px solid var(--line,#e3e0d3);border-radius:12px;background:var(--card,#fff);color:inherit}' +
     '#aiSanpocho .ai-sanpocho-title{margin:0 0 6px;font-size:16px;line-height:1.3}' +
     '#aiSanpocho .ai-sanpocho-line{margin:0 0 4px;font-size:15px;line-height:1.4;overflow-wrap:anywhere}' +
-    '#aiSanpocho .ai-sanpocho-close{display:block;box-sizing:border-box;width:100%;min-width:44px;min-height:44px;margin-top:8px;padding:10px 14px;border:0;border-radius:10px;background:var(--green,#2f5d3a);color:#fff;font:inherit;font-weight:700;font-size:16px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
+    '#aiSanpoActs{display:flex;gap:8px;margin-top:8px}' +
+    '#aiSanpocho .ai-sanpocho-close{display:block;box-sizing:border-box;flex:1 1 44px;min-width:44px;min-height:44px;padding:10px 8px;border:0;border-radius:10px;background:var(--green,#2f5d3a);color:#fff;font:inherit;font-weight:700;font-size:16px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
+    '#aiSanpoCopy{background:#efe8d4;color:#1f2a22}' +
+    '#aiSanpoCopyBox{margin:8px 0 0;padding:8px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}' +
     'body:has(#panel-log:not([hidden])) .toast.show{top:calc(var(--bar-h, 52px) + 6px);bottom:auto;transform:translate(-50%,0)}' +
     '@media (prefers-reduced-motion:reduce){#aiSanpocho,#aiSanpocho *{animation:none!important;transition:none!important}}';
 
@@ -254,7 +257,7 @@
   function paint(model) {
     var lines = model && model.lines ? model.lines.slice() : [];
     if (lines.length) lines.push(seasonLine());
-    var btn = card.querySelector ? card.querySelector('button') : null;
+    var btn = card.querySelector ? (card.querySelector('#aiSanpoActs') || card.querySelector('#aiSanpoCopy') || card.querySelector('button')) : null;
     var ps = card.querySelectorAll ? card.querySelectorAll('.ai-sanpocho-line') : [];
     var i;
     for (i = ps.length; i < lines.length; i++) {
@@ -286,23 +289,87 @@
     log.style.paddingTop = (h + 18) + 'px';
   }
 
+  function lightOn() {
+    try { return !!(g.nsgAiKotoba && g.nsgAiKotoba.more && !g.nsgAiKotoba.more()); } catch (e) { return false; }
+  }
+  function copyLabel() { return lightOn() ? 'コピー' : 'メモをコピー'; }
+  function memoText() {
+    var soft = lightOn(), lines = [], ps = card && card.querySelectorAll ? card.querySelectorAll('.ai-sanpocho-line') : [], i;
+    for (i = 0; i < ps.length; i++) if (!ps[i].hidden && ps[i].textContent) lines.push(ps[i].textContent);
+    if (!lines.length) lines.push(soft ? 'まだ ないよ' : 'まだ きょうの きろくは ないよ');
+    return (soft ? 'きょうの さんぽ' : 'きょうの さんぽ帳') + '\n' + lines.join('\n');
+  }
+  function showMemo(text) {
+    var box = docRef && docRef.getElementById && docRef.getElementById('aiSanpoCopyBox');
+    if (!box) return;
+    box.hidden = false;
+    box.textContent = text;
+    try {
+      var range = docRef.createRange(), sel = g.getSelection && g.getSelection();
+      range.selectNodeContents(box);
+      if (sel) { sel.removeAllRanges(); sel.addRange(range); }
+    } catch (e) { /* 選べなくても 文は 見える */ }
+  }
+  function copyMemo() {
+    var text = memoText(), clip = null;
+    try { clip = g.navigator.clipboard.writeText; } catch (e) { clip = null; }
+    if (typeof clip !== 'function') { showMemo(text); return; }
+    try {
+      var pending = clip.call(g.navigator.clipboard, text);
+      if (!pending || !pending.then) { showMemo(text); return; }
+      pending.then(function () {
+        var box = docRef.getElementById('aiSanpoCopyBox');
+        if (box) box.hidden = true;
+      }, function () { showMemo(text); });
+    } catch (e2) { showMemo(text); }
+  }
+  function pokeStack(open, id, fn, z) {
+    try {
+      var S = g.__nsgAiStack;
+      if (!S) return;
+      if (open) S.open(id, fn, z); else S.shut(id);
+    } catch (e) { /* 束が 無くても 札は 動く */ }
+  }
+  function closeCard() {
+    pokeStack(0, 'sanpocho');
+    sessionDay = ymd();
+    dismiss(storage(), sessionDay);
+    refresh();
+  }
+
   var lastSig = '';
   function refresh() {
     try {
       if (!card || !docRef) return;
-      if (docRef.hidden) { card.hidden = true; lastSig = ''; return; }
+      if (docRef.hidden) {
+        card.hidden = true;
+        lastSig = '';
+        pokeStack(0, 'sanpocho');
+        return;
+      }
       liftToast();
       var day = ymd();
       var show = shouldShow({ logOpen: logOpen(docRef), covered: coverOn(docRef), sessionDay: sessionDay, closed: loadClosed(storage()), today: day });
-      if (!show) { card.hidden = true; lastSig = ''; return; }
+      if (!show) {
+        card.hidden = true;
+        lastSig = '';
+        pokeStack(0, 'sanpocho');
+        return;
+      }
       var model = summary(readState(storage()).state, spotList(), here(), day);
       var soft = 0;
       try { soft = g.nsgAiKotoba && g.nsgAiKotoba.more && !g.nsgAiKotoba.more() ? 1 : 0; } catch (e1) { soft = 0; }
       var sig = day + ':' + soft + ':' + (model.lines || []).join('\n');
-      if (sig === lastSig && card.hidden === false) return;
+      if (sig === lastSig && card.hidden === false) {
+        pokeStack(1, 'sanpocho', closeCard, 20);
+        return;
+      }
       lastSig = sig;
       paint(model);
       card.hidden = false;
+      pokeStack(1, 'sanpocho', closeCard, 20);
+      var copyBtn = card.querySelector ? card.querySelector('#aiSanpoCopy') : null;
+      if (copyBtn) copyBtn.textContent = copyLabel();
     } catch (e) {
       try { if (card) card.hidden = true; } catch (e2) { /* 出せなくても ゲームは 続ける */ }
     }
@@ -352,18 +419,32 @@
       p.hidden = true;
       card.appendChild(p);
     }
+    var copyBtn = doc.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.id = 'aiSanpoCopy';
+    copyBtn.className = 'ai-sanpocho-close';
+    copyBtn.textContent = copyLabel();
+    copyBtn.addEventListener('click', function (ev) {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      copyMemo();
+    });
+    var memo = doc.createElement('p');
+    memo.id = 'aiSanpoCopyBox';
+    memo.hidden = true;
     var btn = doc.createElement('button');
     btn.type = 'button';
     btn.className = 'ai-sanpocho-close';
     btn.textContent = 'とじる';
     btn.addEventListener('click', function (ev) {
       if (ev && ev.preventDefault) ev.preventDefault();
-      var day = ymd();
-      sessionDay = day;
-      dismiss(storage(), day);
-      refresh();
+      closeCard();
     });
-    card.appendChild(btn);
+    var acts = doc.createElement('div');
+    acts.id = 'aiSanpoActs';
+    acts.appendChild(copyBtn);
+    acts.appendChild(btn);
+    card.appendChild(acts);
+    card.appendChild(memo);
     var h2 = typeof log.querySelector === 'function' ? log.querySelector('h2') : null;
     if (h2 && h2.parentNode) h2.parentNode.insertBefore(card, h2.nextSibling);
     else log.appendChild(card);
@@ -382,7 +463,7 @@
 
   g.NISHIO_AI_SANPOCHO = {
     KEY: KEY, NOTE: NOTE, ymd: ymd, pickKey: pickKey, readState: readState, loadClosed: loadClosed, dismiss: dismiss,
-    note: note, readNote: readNote,
+    note: note, readNote: readNote, memoText: memoText, copyMemo: copyMemo,
     closedToday: closedToday, todayCount: todayCount, hasRecord: hasRecord, nearest: nearest, summary: summary,
     shouldShow: shouldShow, mount: mount, refresh: refresh
   };

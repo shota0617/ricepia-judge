@@ -93,6 +93,7 @@
   }
 
   function closeMenu() {
+    try { if (root.__nsgAiStack) root.__nsgAiStack.shut('kotoba'); } catch (e0) { /* 束が 無くても しまえる */ }
     var box = root.document.getElementById('nsgAiKotoba');
     if (!box) return;
     setHidden(box.querySelector('.kb-list'), true);
@@ -110,6 +111,7 @@
     setHidden(box.querySelector('.kb-quick'), false);
     var fab = box.querySelector('.kb-fab');
     if (fab && fab.getAttribute('aria-expanded') !== 'true') fab.setAttribute('aria-expanded', 'true');
+    try { if (root.__nsgAiStack) root.__nsgAiStack.open('kotoba', closeMenu, 930); } catch (e1) { /* 束が 無くても 開く */ }
   }
 
   function press(sel) {

@@ -207,6 +207,16 @@
     return n;
   }
 
+  function clearRole(card) {
+    try { if (root.__nsgAiStack) root.__nsgAiStack.shut('otetsudai'); } catch (e0) { /* 束が 無くても しまえる */ }
+    if (!card) return;
+    var note = card.querySelector('.ai-note');
+    var buttons = card.querySelectorAll('button.ai-role');
+    var i;
+    if (note) { note.hidden = true; note.textContent = ''; note.classList.remove('on'); }
+    for (i = 0; i < buttons.length; i++) buttons[i].setAttribute('aria-pressed', 'false');
+  }
+
   function showRole(card, id) {
     var list = ideas(liveCtx()), one = null, i, buttons, note;
     for (i = 0; i < list.length; i++) if (list[i].id === id) one = list[i];
@@ -227,6 +237,7 @@
       var noted = root.NISHIO_AI_SANPOCHO && root.NISHIO_AI_SANPOCHO.note && root.NISHIO_AI_SANPOCHO.note('tetsudai');
       if (noted && root.NISHIO_AI_AIZUCHI && root.NISHIO_AI_AIZUCHI.cheer) root.NISHIO_AI_AIZUCHI.cheer('いいね');
     } catch (e) { /* さんぽ帳が 無くても 係は 見える */ }
+    try { if (root.__nsgAiStack) root.__nsgAiStack.open('otetsudai', function () { clearRole(card); }, 40); } catch (e2) { /* 束が 無くても 案は 出る */ }
   }
 
   function mount() {

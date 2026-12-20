@@ -85,7 +85,16 @@ console.log(JSON.stringify(paths));
                                 check=True, timeout=5)
         first = ["photodots", "gotouchi-cards"]
         order = first + [s for s in LAZY_MOVED + LAZY_OLD + LAZY_AI if s not in first]
-        self.assertEqual(json.loads(result.stdout), [f"nishio-go/{s}.js" for s in order])
+        got = json.loads(result.stdout)
+        want = []
+        for s in order:
+            src = f"nishio-go/{s}.js" + ("?v=ai12" if s.startswith("ai-") else "")
+            if not want:
+                want.append(src)
+                want.append(src + ("&r=1" if "?" in src else "?r=1"))
+            else:
+                want.append(src)
+        self.assertEqual(got, want)
 
     def test_loader_behaviour_kept(self):
         for s in ["el.async = false;", "el.onload = next;", "el.onerror = function ()", "window.__nsgLazyDone = true;",

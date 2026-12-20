@@ -292,15 +292,17 @@
       try { if (el && el.focus) el.focus(); } catch (e3) { /* フォーカスが 無くても さわれる */ }
       return function () { try { if (back && back.focus) back.focus(); } catch (e4) {} };
     }
+    function hide() {
+      try { if (root.__nsgAiStack) root.__nsgAiStack.shut('shiori'); } catch (e0) { /* 束が 無くても しまえる */ }
+      win.hidden = true;
+      try { giveBack(); } catch (e) { /* 戻れなくても しまえる */ }
+      giveBack = function () {};
+    }
     function open() {
       paintGuide(list);
       win.hidden = false;
       giveBack = takeFocus(closeBtn);
-    }
-    function hide() {
-      win.hidden = true;
-      try { giveBack(); } catch (e) { /* 戻れなくても しまえる */ }
-      giveBack = function () {};
+      try { if (root.__nsgAiStack) root.__nsgAiStack.open('shiori', hide, 2150); } catch (e1) { /* 束が 無くても 開く */ }
     }
     openBtn.addEventListener('click', function (ev) {
       if (ev && ev.preventDefault) ev.preventDefault();

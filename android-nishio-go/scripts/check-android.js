@@ -76,6 +76,8 @@ need(!/override fun onBackPressed\(/.test(bridgeKt), '古い onBackPressed は�
 need(bridgeKt.includes('nsg-progress.json'), 'nsg_ の書き出し');
 need(bridgeJs.includes('nsg_noanalytics'), '解析を送らない印');
 need(bridgeJs.includes('__nishiogoOnBack'), 'ページ側の戻る処理');
+need(bridgeJs.includes('__nsgCloseTopAiModal'), '戻るキーはいちばん上のモーダルを先に閉じる');
+need(bridgeKt.indexOf('__nishiogoOnBack()') >= 0 && bridgeKt.indexOf('__nishiogoOnBack()') < bridgeKt.indexOf('canGoBack()'), 'ページのとじるを履歴より先に聞く');
 need(!bridgeJs.includes('</script>'), '差し込むスクリプトが script タグを壊さない');
 need(backup.includes('nsg-progress.json') && extract.includes('nsg-progress.json'), 'バックアップに記録ファイル');
 

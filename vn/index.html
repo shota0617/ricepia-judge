@@ -9,112 +9,57 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&family=Noto+Serif:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root {
-  --ink:#1a1814; --ink-soft:#3d3a33; --paper:#faf7f0; --paper-warm:#f5efe1;
-  --green-deep:#1f4d2b; --green-primary:#2d6a3a; --green-soft:#e8efdf;
-  --gold:#b8893a; --gold-text:#8a6423; --gold-soft:#f5e8c8; --vermilion:#b54a33;
-  --text-mid:#524c42; --text-muted:#736c5e; --line:#d8cfb8;
-  --radius:14px;
-  --shadow-soft:0 1px 2px rgba(26,24,20,.04),0 8px 28px rgba(26,24,20,.07);
-}
+:root{--ink:#1a1814;--paper:#faf7f0;--paper-warm:#f5efe1;--green-deep:#1f4d2b;--gold:#b8893a;--gold-text:#8a6423;--vermilion:#b54a33;--text-mid:#524c42;--text-muted:#736c5e;--line:#d8cfb8;--radius:16px}
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;font-family:'Noto Sans',sans-serif;background:var(--paper);color:var(--ink);line-height:1.75;letter-spacing:.01em;-webkit-font-smoothing:antialiased;
-background-image:radial-gradient(circle at 20% 10%,rgba(184,137,58,.04) 0,transparent 50%),radial-gradient(circle at 80% 60%,rgba(31,77,43,.03) 0,transparent 60%)}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:'Noto Sans',sans-serif;background:var(--paper);color:var(--ink);line-height:1.6}
 img{max-width:100%;height:auto;display:block}
-a{text-decoration:none;color:inherit}
-.serif{font-family:'Noto Serif',serif}
-.header{position:sticky;top:0;z-index:50;background:rgba(250,247,240,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.header-inner{max-width:960px;margin:0 auto;padding:.7rem 1.2rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
-.brand{font-family:'Noto Serif',serif;font-weight:700;font-size:1rem;color:var(--green-deep)}
-.brand small{display:block;font-family:'Noto Sans',sans-serif;font-weight:400;font-size:.62rem;color:var(--text-muted);letter-spacing:.14em}
-.langs{display:flex;gap:.4rem;font-size:.72rem}
-.langs a{padding:.25rem .55rem;border:1px solid var(--line);border-radius:99px;color:var(--text-mid)}
+a{color:inherit;text-decoration:none}
+.header{position:sticky;top:0;z-index:50;background:rgba(250,247,240,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.header-inner{max-width:760px;margin:0 auto;padding:.6rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:.8rem}
+.brand{font-family:'Noto Serif',serif;font-weight:700;font-size:.95rem;color:var(--green-deep)}
+.brand small{display:block;font-family:'Noto Sans',sans-serif;font-weight:400;font-size:.58rem;color:var(--text-muted);letter-spacing:.12em}
+.langs{display:flex;gap:.35rem;font-size:.72rem}
+.langs a{padding:.25rem .5rem;border:1px solid var(--line);border-radius:99px;color:var(--text-mid)}
 .langs a.on{background:var(--green-deep);border-color:var(--green-deep);color:#fff}
-.section{padding:clamp(2.4rem,6vw,4rem) 1.2rem}
-.inner{max-width:760px;margin:0 auto}
-.eyebrow{font-size:.68rem;letter-spacing:.28em;color:var(--gold-text);font-weight:700;text-transform:uppercase;margin-bottom:.5rem}
-h1,h2{font-family:'Noto Serif',serif;line-height:1.35;margin:.2rem 0 .8rem}
-h1{font-size:clamp(1.6rem,4.5vw,2.3rem)}
-h2{font-size:clamp(1.35rem,3.5vw,1.8rem)}
-h3{font-family:'Noto Serif',serif;font-size:1.05rem;margin:.2rem 0 .5rem}
-.em{color:var(--green-primary)}
-.lead{color:var(--text-mid);font-size:.95rem}
-.hero{text-align:center;padding-top:clamp(2.8rem,7vw,4.5rem)}
-.hero-badges{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin-top:1.1rem}
-.badge{font-size:.75rem;background:#fff;border:1px solid var(--line);border-radius:99px;padding:.35rem .8rem;color:var(--ink-soft)}
-.cta{display:inline-flex;align-items:center;gap:.5rem;background:#06C755;color:#fff;font-weight:700;border-radius:99px;padding:.85rem 1.7rem;box-shadow:var(--shadow-soft);margin-top:1.4rem;font-size:.95rem}
-.cta.gold{background:var(--gold);color:var(--ink)}
-.price-hl{display:flex;flex-wrap:wrap;justify-content:center;gap:1rem;background:#fff;border:2px solid var(--vermilion);border-radius:var(--radius);padding:1.1rem 1.3rem;margin:1.4rem auto;max-width:600px}
-.price-item{text-align:center;min-width:120px}
-.price-label{font-size:.8rem;color:var(--text-muted);display:block}
-.price-old{font-size:.8rem;color:var(--text-muted);text-decoration:line-through;margin-right:.4rem}
-.price-val{font-size:1.45rem;font-weight:700;color:var(--vermilion);font-family:'Noto Serif',serif}
-.price-tax{width:100%;text-align:center;font-size:.7rem;color:var(--text-muted)}
-.cards3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.9rem;margin-top:1.4rem}
-.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:1.1rem 1.2rem;box-shadow:var(--shadow-soft)}
-.card .ic{font-size:1.5rem}
-.card h4{margin:.4rem 0 .3rem;font-size:.95rem}
-.card p{margin:0;font-size:.83rem;color:var(--ink-soft)}
-.qa{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:1.3rem 1.4rem;margin-top:1.6rem}
-.qrow{display:flex;gap:.8rem;margin-bottom:1rem}
-.qmark{flex:0 0 2rem;height:2rem;border-radius:50%;background:var(--vermilion);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:'Noto Serif',serif}
-.qmark.a{background:var(--green-primary)}
-.qrow p{margin:0;font-size:.9rem}
-.pdf-wrap{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:1.2rem;margin-top:1.3rem;text-align:center}
-.pdf-frame{width:100%;height:420px;border:1px solid var(--line);border-radius:8px}
-.pl-table{background:#fff;border:1px solid var(--line);border-radius:var(--radius);margin-top:1.3rem;overflow:hidden;text-align:left}
-.pl-cat{background:var(--paper-warm);font-family:'Noto Serif',serif;font-weight:700;font-size:.92rem;padding:.7rem 1.1rem;border-top:1px solid var(--line);color:var(--green-deep)}
-.pl-table .pl-cat:first-child{border-top:none}
-.pl-row{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.2rem .8rem;padding:.6rem 1.1rem;border-top:1px solid #efe9da}
-.pl-name{font-size:.88rem;font-weight:700;flex:1 1 240px}
-.pl-name small{display:block;font-weight:400;font-size:.74rem;color:var(--text-muted)}
-.pl-prices{display:flex;flex-wrap:wrap;gap:.35rem}
-.pl-chip{font-size:.8rem;background:var(--gold-soft);border-radius:99px;padding:.15rem .6rem;white-space:nowrap}
-.pl-chip b{color:var(--vermilion)}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin-top:1.2rem}
-.step{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:1rem;text-align:center}
-.step-num{width:2rem;height:2rem;margin:0 auto .5rem;border-radius:50%;background:var(--green-deep);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
-.step p{margin:0;font-size:.84rem}
-.banner{background:var(--green-deep);color:#fff;border-radius:var(--radius);text-align:center;padding:.9rem;margin-top:1rem;font-weight:700}
-.banner small{display:block;font-weight:400;font-size:.78rem;opacity:.9}
-.shops{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;margin-top:1.4rem}
-.shop{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-soft)}
-.shop img{width:100%;height:170px;object-fit:cover}
-.shop-body{padding:1rem 1.1rem}
-.shop-tag{display:inline-block;font-size:.62rem;letter-spacing:.2em;color:var(--gold-text);font-weight:700;margin-bottom:.3rem}
-.shop-row{font-size:.84rem;color:var(--ink-soft);margin:.25rem 0}
-.map-link{display:inline-block;margin-top:.6rem;font-size:.82rem;color:var(--green-primary);font-weight:700}
-.warm{background:var(--paper-warm)}
-.soft{background:var(--green-soft)}
-.footer{background:var(--green-deep);color:#fff;text-align:center;padding:2.2rem 1.2rem;font-size:.8rem}
+.inner{max-width:640px;margin:0 auto}
+.p1{background:linear-gradient(160deg,#b54a33 0%,#8f3220 100%);color:#fff;text-align:center;padding:1.6rem 1rem 2rem}
+.p1 .eb{font-size:.72rem;letter-spacing:.22em;font-weight:700;opacity:.9}
+.p1 h1{font-family:'Noto Serif',serif;font-size:clamp(1.6rem,6vw,2.2rem);line-height:1.3;margin:.3rem 0 1rem}
+.p1 .pkg{width:min(260px,62%);margin:0 auto;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.prices{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:1.2rem auto 0;max-width:460px}
+.pc{background:#fff;color:var(--vermilion);border-radius:var(--radius);padding:.8rem .4rem;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.pc .kg{display:block;font-size:1.5rem;font-weight:700;color:var(--ink);line-height:1.1}
+.pc .yen{display:block;font-family:'Noto Serif',serif;font-size:clamp(2rem,9vw,2.7rem);font-weight:700;line-height:1.15}
+.tax{font-size:.78rem;opacity:.9;margin:.6rem 0 0}
+.cta{display:inline-block;background:#06C755;color:#fff;font-weight:700;border-radius:99px;padding:.9rem 2rem;margin-top:1.1rem;font-size:1.05rem;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.cta-sub{display:block;font-size:.82rem;margin-top:.45rem;opacity:.95}
+.p2{padding:1.8rem 1rem;text-align:center}
+.p2 img{width:100%;border-radius:var(--radius)}
+.p2 h2,.p3 h2{font-family:'Noto Serif',serif;font-size:clamp(1.35rem,5vw,1.7rem);margin:1rem 0 .3rem;color:var(--green-deep)}
+.p2 p{margin:0;color:var(--text-mid);font-size:.95rem}
+.small-link{display:inline-block;margin-top:.6rem;font-size:.88rem;font-weight:700;color:var(--green-deep)}
+.p3{background:var(--paper-warm);padding:1.8rem 1rem 2.2rem}
+.p3 h2{text-align:center;margin-top:0}
+.shops{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:1rem}
+.shop{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.shop img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.shop-b{padding:.7rem .8rem .9rem;font-size:.86rem}
+.shop-b b{display:block;font-size:.95rem;color:var(--green-deep)}
+.shop-b span{display:block;color:var(--text-mid)}
+.shop-b a{display:inline-block;margin-top:.35rem;font-weight:700;color:var(--green-deep)}
+.p3 .btns{text-align:center;margin-top:1.2rem}
+.tel{display:inline-block;margin-top:.8rem;background:var(--gold);color:var(--ink);font-weight:700;border-radius:99px;padding:.75rem 1.6rem}
+@media(max-width:520px){.shops{grid-template-columns:1fr}}
+.footer{background:var(--green-deep);color:#fff;text-align:center;padding:1.6rem 1rem;font-size:.78rem}
 .footer .mark{font-family:'Noto Serif',serif;font-size:1rem;font-weight:700}
 .footer .sub{opacity:.75;letter-spacing:.2em;font-size:.65rem;display:block;margin-top:.2rem}
-.center{text-align:center}
-.note{font-size:.76rem;color:var(--text-muted);margin-top:.8rem}
 </style>
+
+
 
   <!-- Google tag (gtag.js) AW-18316764348 -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=AW-18316764348"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'AW-18316764348');
-    // flyer-ga4:start
-    gtag('config', 'G-3R0SBHBEW4');
-    // flyer-ga4:end
-
-    // LINE友だち追加クリック計測（lin.ee リンクを自動検知）
-    document.addEventListener('click', function (e) {
-      var a = e.target.closest ? e.target.closest('a[href*="lin.ee"]') : null;
-      if (!a) return;
-      gtag('event', 'conversion', {
-        'send_to': 'AW-18316764348/_h7ZCO-av9gcELzJjp5E',
-        'transport_type': 'beacon'
-      });
-    }, true);
-  </script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "@id": "https://ricepia.jp/#business", "name": "近藤米穀店 らいすぴあ", "url": "https://ricepia.jp/", "telephone": "+81563544001", "priceRange": "¥¥", "address": {"@type": "PostalAddress", "streetAddress": "Yonezucho Rendai 3-1", "addressLocality": "Nishio-shi", "addressRegion": "Aichi", "postalCode": "445-0802", "addressCountry": "JP"}, "description": "Tiệm gạo 134 năm tại Nishio, Aichi. Gạo Nhật xay xát mỗi ngày, có drive-thru. Nhận hàng tại cửa hàng hoặc drive-thru (không giao hàng tận nhà).", "sameAs": ["https://www.instagram.com/ricepiablog/", "https://www.youtube.com/@ricepia", "https://line.me/R/ti/p/@wxh6702b"], "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], "opens": "09:00", "closes": "19:30"}], "geo": {"@type": "GeoCoordinates", "latitude": 34.891914, "longitude": 137.058701}, "areaServed": [{"@type": "City", "name": "西尾市"}, {"@type": "City", "name": "碧南市"}, {"@type": "City", "name": "安城市"}, {"@type": "City", "name": "高浜市"}, {"@type": "City", "name": "岡崎市"}, {"@type": "City", "name": "刈谷市"}, {"@type": "City", "name": "知立市"}, {"@type": "City", "name": "幸田町"}], "department": {"@type": "LocalBusiness", "name": "らいすぴあ秀幸", "address": {"@type": "PostalAddress", "streetAddress": "Nagayoshi 4-62", "addressLocality": "Nishio-shi", "addressRegion": "Aichi", "postalCode": "445-0870", "addressCountry": "JP"}, "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "10:00", "closes": "19:00"}], "telephone": "+81563544001", "@id": "https://ricepia.jp/drivethru/#business", "url": "https://ricepia.jp/drivethru/", "alternateName": ["Ricepia Hideyuki (drive-thru)", "らいすぴあ・秀幸", "Ricepia Hideyuki", "近藤米穀店 ドライブスルー(永吉店)"]}, "alternateName": ["Kondo Beikokuten Ricepia", "近藤米穀店", "らいすぴあ", "Kondo Rice Nishio"], "knowsLanguage": ["ja", "pt-BR", "vi", "id"], "employee": [{"@id": "https://ricepia.jp/#shota"}]}</script>
 <link rel="canonical" href="https://ricepia.jp/vn/">
 <link rel="alternate" hreflang="ja" href="https://ricepia.jp/">
@@ -122,798 +67,52 @@ h3{font-family:'Noto Serif',serif;font-size:1.05rem;margin:.2rem 0 .5rem}
 <link rel="alternate" hreflang="vi" href="https://ricepia.jp/vn/">
 <link rel="alternate" hreflang="id" href="https://ricepia.jp/id/">
 <link rel="alternate" hreflang="x-default" href="https://ricepia.jp/">
-<style>
-/* store-prices-202609:start */
-.store-summary{background:var(--paper-warm);border-bottom:1px solid var(--line);padding:22px 20px;color:var(--ink)}
-.store-summary .inner,.store-summary .wrap{max-width:860px;margin:auto;padding:0}
-.store-summary h2{font-family:var(--font-sans);font-size:1.05rem;margin:0 0 10px;line-height:1.5;color:var(--green-deep)}
-.store-hours-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.store-hours-item{font-size:.9rem;line-height:1.65;border-left:3px solid var(--gold);padding-left:12px}
-.store-hours-item strong{display:block;color:var(--green-deep)}
-.store-hours-item .sale-end{display:block;font-weight:700;color:var(--vermilion);margin-top:5px}
-.store-price-actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 0}
-.store-price-actions a{display:inline-block;padding:11px 16px;border:1px solid var(--green-deep);border-radius:8px;text-decoration:none;font-size:.9rem;font-weight:700;color:var(--green-deep);background:var(--paper);line-height:1.5}
-.store-price-actions a:first-child{color:#fff;background:var(--green-deep)}
-.store-summary .pickup-note{font-size:.82rem;margin:10px 0 0;color:var(--text-mid)}
-.area-prices{background:var(--paper-warm);padding:32px 0}
-.area-prices .price-intro{font-size:.9rem;line-height:1.8;margin:10px 0 16px;color:var(--text-mid)}
-.area-price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.area-price-card{border:1px solid var(--line);border-radius:var(--radius);padding:18px 16px;background:var(--paper)}
-.area-price-card h3{font-size:1rem;line-height:1.5;color:var(--green-deep);margin:8px 0}
-.area-price-card .rice-tag{font-size:.75rem;line-height:1.5;color:var(--vermilion);font-weight:700}
-.area-price-card .rice-prices{display:flex;flex-wrap:wrap;gap:8px 14px}
-.rice-prices span{font-size:.85rem;white-space:nowrap}.rice-prices b{font-size:1.3rem;color:var(--vermilion)}
-.area-prices .price-note{font-size:.82rem;margin:12px 0 0;color:var(--text-mid)}
-@media(max-width:640px){.store-hours-grid,.area-price-grid{grid-template-columns:1fr}.store-price-actions a{width:100%;text-align:center}.store-hours-grid{gap:14px}}
-/* store-prices-202609:end */
-</style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "vi", "mainEntity": [{"@type": "Question", "name": "“Gạo rẻ chắc không ngon...” Có thật vậy không?", "acceptedAnswer": {"@type": "Answer", "text": "Gạo Cospa là gạo trộn riêng của tiệm: 50% gạo hạt to “Aichi no Kokoro” + 50% gạo hạt nhỏ của Nagano và Aichi, đều là gạo Nhật vụ mùa 2025. Gạo hạt nhỏ chỉ nhỏ hơn một chút — chất lượng gạo ăn hằng ngày vẫn như vậy. Đây là loại gạo được dùng lâu năm trong cơm nhà hàng, cơm nắm cửa hàng tiện lợi và cơm hộp ở Nhật."}}, {"@type": "Question", "name": "Cửa hàng chính cũng có drive-thru phải không?", "acceptedAnswer": {"@type": "Answer", "text": "Có. Kondo Beikokuten (Nishio, Yonezu-cho Rendai 3-1) và Ricepia Hideyuki (Nishio, Nagayoshi 4-62) đều có drive-thru. Bạn có thể mua gạo mà không cần xuống xe."}}, {"@type": "Question", "name": "Số điện thoại của Kondo Beikokuten và Ricepia Hideyuki là gì?", "acceptedAnswer": {"@type": "Answer", "text": "Hai cửa hàng dùng chung số điện thoại 0563-54-4001. Bạn có thể gọi số này để liên hệ Kondo Beikokuten hoặc Ricepia Hideyuki."}}, {"@type": "Question", "name": "Cửa hàng chỉ bán gạo không cần vo (musenmai) phải không?", "acceptedAnswer": {"@type": "Answer", "text": "Ngoài gạo không cần vo (musenmai), cửa hàng còn bán gạo lứt (genmai). Bạn có thể nhận bao gạo lứt 30kg tại cửa hàng hoặc drive-thru."}}, {"@type": "Question", "name": "Shomai (翔米) là loại gạo gì?", "acceptedAnswer": {"@type": "Answer", "text": "Shomai (翔米) là thương hiệu gạo của Kondo Beikokuten Ricepia, được chủ tiệm đời thứ năm Shota Kondo tuyển chọn và xay xát hằng ngày tại tiệm. Đây không phải là tên một giống lúa."}}, {"@type": "Question", "name": "Gạo Shomai có thích hợp để làm cơm nắm và cơm hộp không?", "acceptedAnswer": {"@type": "Answer", "text": "Có. Cơm Shomai vẫn ngon khi nguội, thích hợp để làm cơm nắm (onigiri) và cơm hộp (bento)."}}, {"@type": "Question", "name": "Mua gạo không cần vo (musenmai) ở đâu tại Nishio?", "acceptedAnswer": {"@type": "Answer", "text": "Bạn có thể mua tại Kondo Beikokuten, Yonezu-cho Rendai 3-1, hoặc Ricepia Hideyuki, Nagayoshi 4-62. Gạo trắng được xử lý theo kiểu musenmai; cửa hàng cũng bán gạo lứt. Cả hai cửa hàng đều có quầy bán hàng và drive-thru."}}, {"@type": "Question", "name": "Gạo Cospa 30kg là gạo trắng hay gạo lứt?", "acceptedAnswer": {"@type": "Answer", "text": "Gạo Cospa 30kg là gạo trắng đã xay xát, được xử lý theo kiểu musenmai. Có cả bao 5kg và 10kg. Gạo lứt 30kg là sản phẩm khác. Khi mua, vui lòng nói rõ “gạo trắng Cospa 30kg”."}}, {"@type": "Question", "name": "Tên Shomai (翔米) có nguồn gốc từ đâu?", "acceptedAnswer": {"@type": "Answer", "text": "Shomai là thương hiệu của Kondo Beikokuten Ricepia, lấy chữ 翔 từ tên chủ tiệm đời thứ năm Shota Kondo (近藤翔太). Đây không phải tên một giống lúa mà là thương hiệu dùng cho nhiều loại gạo do chủ tiệm tuyển chọn."}}, {"@type": "Question", "name": "Mua gạo ở đâu tại Nishio vào Chủ nhật?", "acceptedAnswer": {"@type": "Answer", "text": "Ricepia Hideyuki tại Nishio, Nagayoshi 4-62 mở cửa hằng ngày từ 10:00 đến 19:00, bán tại quầy và drive-thru. Cửa hàng chính ở Yonezu nghỉ Chủ nhật; từ thứ Hai đến thứ Bảy mở cửa từ 9:00 đến 19:30."}}, {"@type": "Question", "name": "Từ Hekinan đến mua gạo thì cửa hàng ở đâu?", "acceptedAnswer": {"@type": "Answer", "text": "Cả hai cửa hàng đều ở thành phố Nishio: Kondo Beikokuten tại Yonezucho Rendai 3-1 và Ricepia Hideyuki tại Nagayoshi 4-62. Bạn có thể mua tại quầy hoặc qua drive-thru mà không cần xuống xe ở cả hai cửa hàng."}}, {"@type": "Question", "name": "Có thể hỏi giá và loại gạo bằng tiếng Việt không?", "acceptedAnswer": {"@type": "Answer", "text": "Có. Chúng tôi hỗ trợ bằng tiếng Việt qua LINE chính thức. Hãy cho biết bạn muốn mua 5 kg, 10 kg hay 30 kg, ngân sách và độ dẻo của cơm mà bạn thích."}}, {"@type": "Question", "name": "Có giao gạo đến nhà tại Nishio hoặc Hekinan không?", "acceptedAnswer": {"@type": "Answer", "text": "Chúng tôi không giao đến nhà tại Nishio hoặc Hekinan. Vui lòng nhận gạo tại quầy hoặc drive-thru của Kondo Beikokuten ở Yonezucho hoặc Ricepia Hideyuki ở Nagayoshi."}}, {"@type": "Question", "name": "Tôi thấy gạo trên Instagram. Xem giá hiện tại ở đâu?", "acceptedAnswer": {"@type": "Answer", "text": "Giá hiện tại có trong bảng giá trên trang này và bản PDF giá mới nhất. Giá có thể khác với bài đăng cũ. Nếu muốn xác nhận bằng tiếng Việt, hãy hỏi qua LINE chính thức."}}]}</script>
-
-<!-- rice-shopping-guide:style:start -->
-<style>
-#rice-shopping-guide{background:var(--paper-warm);padding:clamp(2rem,4vw,3.2rem) 1.2rem;scroll-margin-top:100px}
-#rice-shopping-guide .section-inner,#rice-shopping-guide .inner{max-width:960px;margin:0 auto;padding:0}
-#rice-shopping-guide .shopping-heading{font-family:var(--font-serif,'Noto Serif',serif);font-size:clamp(1.4rem,3.5vw,2rem);line-height:1.5;color:var(--green-deep);margin:0 0 .55rem}
-#rice-shopping-guide .shopping-intro{font-size:.94rem;line-height:1.8;color:var(--text-mid);margin:0 0 1.2rem}
-#rice-shopping-guide .shopping-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
-#rice-shopping-guide .shopping-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:1.15rem 1.25rem;min-width:0}
-#rice-shopping-guide .shopping-card h3{font-family:var(--font-serif,'Noto Serif',serif);font-size:1.06rem;line-height:1.55;color:var(--green-deep);margin:0 0 .55rem}
-#rice-shopping-guide .shopping-card p{font-size:.87rem;line-height:1.85;color:var(--text-mid);margin:0}
-#rice-shopping-guide .shopping-links{display:flex;flex-wrap:wrap;gap:.35rem 1rem;margin-top:.7rem}
-#rice-shopping-guide a{font-size:.87rem;line-height:1.75;font-weight:700;color:var(--green-deep);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
-#rice-shopping-guide a:focus-visible{outline:3px solid var(--gold-text);outline-offset:4px}
-#rice-shopping-guide .shopping-stores{margin:1.1rem 0 0;font-size:.86rem;line-height:1.9;color:var(--text-mid)}
-#rice-shopping-guide .shopping-stores a{display:inline-block;margin-left:.5rem}
-@media(max-width:640px){#rice-shopping-guide .shopping-grid{grid-template-columns:1fr}#rice-shopping-guide .shopping-card{padding:1rem 1.1rem}#rice-shopping-guide .shopping-stores a{margin-left:0}}
-#cospa,#pricelist-pdf,#rice-radar,#shop-info{scroll-margin-top:90px}
-</style>
-<!-- rice-shopping-guide:style:end -->
-
-<!-- buy-rice-guide:style:start -->
-<style>
-#buy-rice-guide{background:var(--paper-warm,#f5efe1);padding:clamp(28px,5vw,56px) 20px;color:var(--ink,#1a1814);scroll-margin-top:100px}
-#buy-rice-guide .br-inner{max-width:960px;margin:auto}
-#buy-rice-guide .br-eyebrow{font:700 12px/1.5 sans-serif;letter-spacing:.15em;color:var(--gold-text,#8a6423);margin:0 0 8px}
-#buy-rice-guide h2{font-size:clamp(23px,3.5vw,34px);line-height:1.4;margin:0 0 12px;color:var(--green-deep,#1f4d2b)}
-#buy-rice-guide .br-intro{font-size:15px;line-height:1.8;margin:0 0 20px}
-#buy-rice-guide .br-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-#buy-rice-guide article{min-width:0;background:var(--paper,#faf7f0);border:1px solid var(--line,#d8cfb8);border-radius:14px;padding:20px}
-#buy-rice-guide h3{font-family:inherit;font-size:17px;line-height:1.55;margin:0 0 10px;color:var(--green-deep,#1f4d2b)}
-#buy-rice-guide .br-answer{font-size:14px;line-height:1.85;margin:0;overflow-wrap:anywhere}
-#buy-rice-guide .br-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-#buy-rice-guide .br-links a{font-size:14px;font-weight:700;line-height:1.6;padding:12px 16px;border:1px solid var(--green-deep,#1f4d2b);border-radius:8px;color:var(--green-deep,#1f4d2b);background:var(--paper,#faf7f0);text-decoration:none}
-#buy-rice-guide .br-links a:last-child{background:var(--green-deep,#1f4d2b);color:white}
-#buy-rice-guide a:focus-visible{outline:3px solid var(--gold-text,#8a6423);outline-offset:3px}
-@media(max-width:640px){#buy-rice-guide .br-grid{grid-template-columns:1fr}#buy-rice-guide .br-links a{width:100%;text-align:center}}
-</style>
-<!-- buy-rice-guide:style:end -->
-
-<!-- flyer-tracking:start -->
 <script src="/js/flyer-tracking.js" defer></script>
-<!-- flyer-tracking:end -->
-  <script defer src="/js/ricepia-openai-measurement.js"></script>
-<!-- price-store-cta:style:start -->
-<style id="price-store-cta-style">
-#pricelist-pdf .price-store-cta{max-width:880px;margin:0 auto 28px;padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px;background:#edf3e9;border:1px solid #c7d2c5;border-radius:12px;text-align:left;box-sizing:border-box}
-#pricelist-pdf .price-store-cta .price-store-note{margin:0;color:#253a31;font-size:14px;line-height:1.65;max-width:28em;overflow-wrap:anywhere}
-#pricelist-pdf .price-store-cta .price-store-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;flex-shrink:0;min-height:56px;padding:14px 20px;background:#214f3c;color:#fff;border:2px solid #214f3c;border-radius:9px;font-size:16px;font-weight:700;line-height:1.5;text-decoration:none;text-align:center;box-sizing:border-box;transition:background .15s,border-color .15s}
-#pricelist-pdf .price-store-cta .price-store-button:hover{background:#173e2d;border-color:#173e2d}
-#pricelist-pdf .price-store-cta .price-store-button:focus-visible{outline:3px solid #b8872e;outline-offset:4px}
-#pricelist-pdf .price-store-cta .price-store-button svg{width:20px;height:20px;flex-shrink:0}
-#pricelist-pdf .price-store-cta .price-store-button span{overflow-wrap:anywhere}
-@media(max-width:900px){#pricelist-pdf .price-store-cta{flex-direction:column;align-items:stretch;gap:12px;padding:18px}#pricelist-pdf .price-store-cta .price-store-note{max-width:none;text-align:center}#pricelist-pdf .price-store-cta .price-store-button{width:100%;flex-shrink:1}}
-@media(prefers-color-scheme:dark){#pricelist-pdf .price-store-cta{background:#243c30;border-color:#566652}#pricelist-pdf .price-store-cta .price-store-note{color:#edf3e9}#pricelist-pdf .price-store-cta .price-store-button{background:#edf3e9;color:#183226;border-color:#edf3e9}#pricelist-pdf .price-store-cta .price-store-button:hover{background:#d8e5d1;border-color:#d8e5d1}}
-</style>
-<!-- price-store-cta:style:end -->
-<!-- rp-videos:styles:start -->
-<style>
-  .rp-videos { background: var(--paper-warm); scroll-margin-top: 100px; padding-top: clamp(2rem, 5vw, 3rem); padding-bottom: clamp(2rem, 5vw, 3rem); }
-  .rp-videos__inner { max-width: 1200px; margin: 0 auto; }
-  .rp-videos__heading { text-align: center; margin-bottom: 1.25rem; }
-  .rp-videos__lead { margin-left: auto; margin-right: auto; }
-  .rp-videos__grid { display: flex; flex-wrap: nowrap; gap: 16px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; padding: 4px 4px 14px; scrollbar-width: thin; }
-  .rp-videos__item { flex: 0 0 260px; width: 260px; min-width: 0; margin: 0; scroll-snap-align: start; }
-  .rp-videos__frame { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; background: #000; box-shadow: var(--shadow-soft); }
-  .rp-videos__frame iframe, .rp-videos__frame video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: contain; }
-  .rp-videos__fallback { position: absolute; inset: 0; display: grid; place-content: center; padding: 16px; color: #fff; text-align: center; text-decoration: underline; }
-  .rp-videos__caption { margin-top: 8px; text-align: center; color: var(--ink); line-height: 1.55; overflow-wrap: anywhere; }
-  .rp-videos__caption strong { display: block; font-size: .95rem; }
-  .rp-videos__caption span { font-size: .82rem; color: var(--text-mid); }
-  @media (max-width: 599px) { .rp-videos__item { flex-basis: 232px; width: 232px; } }
-</style>
-<!-- rp-videos:styles:end -->
+<script defer src="/js/ricepia-openai-measurement.js"></script>
 </head>
 <body>
-<style id="shinmai-refresh-preserved">
-#shinmai-news .news-update{font-size:16px;font-weight:700;margin:0 0 12px}
-#shinmai-news .news-stock{text-align:left;background:#fffdf4;border:2px solid #baa46f;padding:20px;max-width:760px;margin:20px auto}
-#shinmai-news .news-stock h3{font-size:21px;margin:0 0 12px;color:#3e321f}
-#shinmai-news .news-stock ul{display:grid;grid-template-columns:1fr 1fr;gap:10px 28px;margin:0 0 22px;padding-left:1.3em;font-size:18px;line-height:1.6;font-weight:700}
-#shinmai-news .news-stock p{font-size:17px;line-height:1.8;margin:0 0 16px}
-#shinmai-news .news-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:20px 0}
-#shinmai-news .news-actions a{background:#175b2b;color:white;border-radius:4px;padding:14px 20px;font-size:17px;font-weight:800;text-decoration:none}
-#shinmai-news .news-archive{font-size:16px;line-height:1.7;padding:16px;background:#fff;border:1px solid #bca77b;margin-top:24px}
-@media(max-width:600px){#shinmai-news .news-stock{padding:18px 14px}#shinmai-news .news-stock ul{grid-template-columns:1fr}#shinmai-news .news-actions a{width:100%}}
-</style>
-
 <header class="header"><div class="header-inner">
   <div class="brand">近藤米穀店 らいすぴあ<small>KONDO BEIKOKUTEN RICEPIA — EST. 1892</small></div>
   <nav class="langs">
     <a href="../">日本語</a><a href="../pt/" >PT</a><a href="../vn/" class="on">VN</a><a href="../id/" >ID</a>
   </nav>
 </div></header>
-<!-- hero-normal-20260920:start -->
-<style>
-/* tentophoto:start */
-.tentophoto{background:var(--paper-warm);padding:clamp(1.5rem,3.8vw,2.4rem) 1.2rem clamp(1.6rem,4vw,2.6rem);}
-.tentophoto .inner{max-width:900px;}
-.tentophoto h2{margin:0 0 .8rem;font-size:clamp(1.15rem,4.2vw,1.55rem);line-height:1.4;}
-.tentophoto figure{margin:0;}
-.tentophoto img{width:100%;height:auto;display:block;border-radius:var(--radius);
-  border:1px solid var(--line);box-shadow:var(--shadow-soft);}
-.tentophoto figcaption{margin:.8rem 0 0;font-size:.88rem;line-height:1.8;color:var(--text-mid);}
-/* tentophoto:end */
-/* hero-normal-20260920 */
-.tentophoto{padding-top:clamp(1.1rem,3vw,1.8rem);}
-.tentophoto h2{margin:0 0 .65rem;}
-.tp-rows{list-style:none;margin:.9rem 0 0;padding:0;border-top:1px solid var(--line);}
-.tp-rows li{padding:.5rem 0;border-bottom:1px solid var(--line);}
-.tp-n{display:block;font-weight:700;font-size:clamp(.84rem,3.2vw,.95rem);line-height:1.45;color:var(--green-deep);}
-.tp-p{display:block;font-weight:800;font-size:clamp(1rem,4.2vw,1.25rem);color:var(--vermilion);font-variant-numeric:tabular-nums;line-height:1.4;}
-.tp-note{font-size:.8rem;line-height:1.8;color:var(--text-muted);margin:.6rem 0 0;}
-.tentophoto .cta{margin-top:.9rem;display:flex;justify-content:center;}
-.tentophoto .tp-lead{font-size:.88rem;line-height:1.7;color:var(--text-mid);margin:.5rem 0 0;text-align:center;}
-</style>
-<section class="section tentophoto" id="tentophoto" aria-label="Gạo chất từ sàn lên cao"><div class="inner">
-  <div class="eyebrow">TẠI CỬA HÀNG</div>
-  <h2>Gạo Cospa cho bữa cơm hằng ngày.</h2>
-  <figure>
-    <img src="../images/tento-rice-2026.jpg" alt="Bên trong cửa hàng Ricepia: các bao gạo xếp chồng cùng bảng giá viết tay" width="1280" height="720" decoding="async" fetchpriority="high">
-  <figcaption>Giá trên bảng trong ảnh là giá tại thời điểm chụp. Vui lòng xem giá hiện tại bên dưới.</figcaption>
-  </figure>
-  <ul class="tp-rows">
-    <li><span class="tp-n">Gạo Cospa · gạo trắng</span><span class="tp-p">5kg ¥1.900 · 10kg ¥3.300 · 30kg ¥9.600</span></li>
-    <li><span class="tp-n">Nodoka (Koshihikari của Aichi) · gạo mới vụ 2026</span><span class="tp-p">10kg ¥4.500 · 5kg ¥2.300</span></li>
-    <li><span class="tp-n">Milky Queen · gạo mới vụ 2026</span><span class="tp-p">10kg ¥4.600 · 5kg ¥2.350</span></li>
-  </ul>
-  <p class="tp-note">Đã bao gồm thuế. Nhận tại cửa hàng hoặc drive-thru — không giao hàng hoặc gửi hàng tận nhà.</p>
+
+<!-- simple-3part-20261221: 文字を減らし写真と価格中心に（ページは3つのまとまり） -->
+<section class="p1" id="cospa"><div class="inner">
+  <div class="eb">GẠO COSPA · GẠO TRẮNG</div>
+  <h1>Gạo ngon, giá rẻ<br>tại Nishio</h1>
+  <img class="pkg" src="../images/cospa/honobono-package.png" width="600" height="900" alt="Túi gạo Cospa (Honobono), gạo trắng">
+  <div class="prices">
+    <div class="pc"><span class="kg">10kg</span><span class="yen">¥3.300</span></div>
+    <div class="pc"><span class="kg">30kg</span><span class="yen">¥9.600</span></div>
+  </div>
+  <p class="tax">Đã bao gồm thuế</p>
   <a class="cta" href="https://ricepia.jp/go/lin.ee/5Rtvj84?from=vn-hero">Kết bạn LINE</a>
-  <p class="tp-lead">Xem giá và hỏi về cửa hàng bằng tiếng Việt trên LINE. Mỗi tháng chỉ 1 thông báo về đợt khuyến mãi.</p>
-</div></section>
-<!-- hero-normal-20260920:end -->
-
-<!-- store-hours:start -->
-<section class="store-summary" id="store-hours"><div class="wrap inner">
-<h2>Giờ mở cửa và nhận hàng</h2><div class="store-hours-grid">
-<div class="store-hours-item"><strong>Cửa hàng chính có drive-thru · Yonezu</strong>9:00–19:30 · nghỉ Chủ nhật</div>
-<div class="store-hours-item"><strong>Drive-thru · Nagayoshi</strong>10:00–19:00 · mở cửa mọi ngày</div>
-</div><p class="pickup-note">Chỉ nhận hàng tại cửa hàng hoặc drive-thru. Không giao hàng hoặc gửi hàng tận nhà.</p><div class="store-price-actions"><a href="/kakaku.pdf?from=vn-top-1&amp;v=20261012-normal" target="_blank" rel="noopener">Bảng giá PDF (tiếng Nhật)</a></div>
-</div></section>
-<!-- store-hours:end -->
-
-<!-- buy-rice-guide:start -->
-<section id="buy-rice-guide" aria-labelledby="buy-rice-guide-title"><div class="br-inner">
-<p class="br-eyebrow">NISHIO · RICEPIA</p>
-<h2 id="buy-rice-guide-title">Hướng dẫn mua và nhận gạo tại Nishio.</h2>
-<p class="br-intro">Dành cho khách từ Nishio và Hekinan: xem giá, tư vấn bằng tiếng Việt và nhận gạo tại hai cửa hàng.</p>
-<div class="br-grid"><article><h3 class="br-question">Từ Hekinan đến mua gạo thì cửa hàng ở đâu?</h3><p class="br-answer">Cả hai cửa hàng đều ở thành phố Nishio: Kondo Beikokuten tại Yonezucho Rendai 3-1 và Ricepia Hideyuki tại Nagayoshi 4-62. Bạn có thể mua tại quầy hoặc qua drive-thru mà không cần xuống xe ở cả hai cửa hàng.</p></article>
-<article><h3 class="br-question">Có thể hỏi giá và loại gạo bằng tiếng Việt không?</h3><p class="br-answer">Có. Chúng tôi hỗ trợ bằng tiếng Việt qua LINE chính thức. Hãy cho biết bạn muốn mua 5 kg, 10 kg hay 30 kg, ngân sách và độ dẻo của cơm mà bạn thích.</p></article>
-<article><h3 class="br-question">Có giao gạo đến nhà tại Nishio hoặc Hekinan không?</h3><p class="br-answer">Chúng tôi không giao đến nhà tại Nishio hoặc Hekinan. Vui lòng nhận gạo tại quầy hoặc drive-thru của Kondo Beikokuten ở Yonezucho hoặc Ricepia Hideyuki ở Nagayoshi.</p></article>
-<article><h3 class="br-question">Tôi thấy gạo trên Instagram. Xem giá hiện tại ở đâu?</h3><p class="br-answer">Giá hiện tại có trong bảng giá trên trang này và bản PDF giá mới nhất. Giá có thể khác với bài đăng cũ. Nếu muốn xác nhận bằng tiếng Việt, hãy hỏi qua LINE chính thức.</p></article></div>
-<nav class="br-links" aria-label="Hướng dẫn mua và nhận gạo tại Nishio."><a href="#pricelist-pdf">Xem giá hiện tại</a><a href="/vn/map/">Bản đồ và giờ mở cửa</a><a href="https://ricepia.jp/go/lin.ee/5Rtvj84?from=vn-buy-rice-guide">Tư vấn tiếng Việt qua LINE</a></nav>
-</div></section>
-<!-- buy-rice-guide:end -->
-<!-- videos-20261013:start -->
-<section id="videos" class="section rp-videos" aria-labelledby="rp-videos-title"><div class="rp-videos__inner inner">
-<div class="rp-videos__heading"><h2 id="rp-videos-title">Khám phá Ricepia qua video</h2><p class="lead">Những video ngắn về cuộc sống hằng ngày tại cửa hàng.</p></div>
-<div class="rp-videos__grid">
-      <!-- drive-thru-video-20261013:start -->
-      <figure class="rp-videos__item">
-        <div class="rp-videos__frame">
-          <video width="720" height="1280" aria-label="Nhận gạo ngay trên xe" controls playsinline preload="none" poster="../videos/drive-thru-20261013.jpg">
-            <source src="../videos/drive-thru-20261013.mp4" type="video/mp4">
-            <track kind="subtitles" src="../videos/drive-thru-20261013.vi.vtt" srclang="vi" label="Tiếng Việt" default>
-          </video>
-        </div>
-        <figcaption class="rp-videos__caption"><strong>Nhận gạo ngay trên xe</strong><span>Xem cách nhận gạo tại drive-thru trong khoảng 11 giây. Không có âm thanh.</span></figcaption>
-      </figure>
-      <!-- drive-thru-video-20261013:end -->
-</div></div></section>
-<!-- videos-20261013:end -->
-
-
-
-
-<!-- ===== 新米入荷速報 (VN) — 日本語トップ #shinmai-news と同構造・同マーカー ===== -->
-<style>
-  .shinmai-news-section{
-    background:#fdf8ec;
-    padding:clamp(2rem,4.5vw,3.2rem) 1rem clamp(2.2rem,5vw,3.4rem);
-  }
-  .shinmai-news-inner{max-width:900px;margin:0 auto;text-align:center;}
-  .shinmai-news-head{
-    display:inline-block;background:#d61f1f;color:#fff;
-    font-weight:900;letter-spacing:.06em;border-radius:999px;
-    padding:.4em 1.4em;font-size:clamp(1rem,3.4vw,1.3rem);
-    margin-bottom:1rem;box-shadow:0 6px 16px rgba(214,31,31,.25);
-  }
-  .shinmai-news-main{
-    font-weight:900;color:#1a1814;line-height:1.35;margin:0 0 .8rem;
-    font-size:clamp(1.4rem,5.5vw,2.4rem);
-  }
-  .shinmai-news-main .em2{color:#d61f1f;}
-  .shinmai-news-body{
-    color:#1a1814;font-weight:800;line-height:1.8;margin:0;
-    font-size:clamp(.95rem,3.2vw,1.15rem);
-  }
-  .shinmai-news-date{
-    display:inline-block;background:#ffe14d;color:#1a1814;
-    border-radius:8px;padding:.1em .6em;font-weight:900;
-    margin-right:.5em;font-size:.9em;
-  }
-  .shinmai-report{margin-top:2rem;}
-  .shinmai-report-head{
-    display:inline-block;background:#1a3aae;color:#fff;
-    font-weight:900;letter-spacing:.04em;border-radius:999px;
-    padding:.35em 1.2em;font-size:clamp(.9rem,3vw,1.1rem);
-    margin-bottom:.9rem;
-  }
-  .shinmai-report-photos{
-    display:grid;grid-template-columns:1fr 1fr;gap:12px;
-    max-width:760px;margin:0 auto;
-  }
-  .shinmai-report-photos.cols3{grid-template-columns:1fr 1fr 1fr;}
-  @media (max-width:600px){
-    .shinmai-report-photos{grid-template-columns:1fr;max-width:420px;}
-    .shinmai-report-photos.cols3{grid-template-columns:1fr;}
-  }
-  .shinmai-report-photos figure{margin:0;}
-  .shinmai-report-photos img{
-    display:block;width:100%;height:auto;border-radius:14px;
-    box-shadow:0 10px 24px rgba(0,0,0,.16);
-  }
-  .shinmai-report-photos figcaption{
-    font-size:clamp(.78rem,2.4vw,.9rem);font-weight:700;color:#5a5348;
-    margin-top:.4rem;line-height:1.5;
-  }
-  .shinmai-report-text{
-    max-width:760px;margin:1rem auto 0;color:#1a1814;font-weight:800;
-    line-height:1.9;font-size:clamp(.95rem,3.2vw,1.1rem);text-align:left;
-  }
-</style>
-<section class="shinmai-news-section" id="shinmai-news" aria-label="Tin gạo mới">
-  <div class="shinmai-news-inner">
-    <div class="shinmai-news-head">🌾 Tin gạo mới (shinmai)</div>
-    <!-- shinmai-news-status:start(入荷したらここを書き換える) -->
-    <p class="news-update"><time datetime="2026-11-27">Cập nhật ngày 27/11/2026</time></p>
-<p class="shinmai-news-main">Nhiều loại gạo vụ mới đã có tại tiệm!</p><p class="shinmai-news-body">Các loại gạo vụ mới chính đang bán:</p>
-<div class="news-stock"><h3>Gạo trắng</h3><ul><li>Nodoka (Koshihikari của Aichi)</li><li>Aichi no Kaori</li><li>Milky Queen</li><li>Koshihikari canh tác giảm thuốc bảo vệ thực vật</li><li>Onigiri ga Umai Mai (gạo ngon cho cơm nắm: Nikomaru + Hatsushimo)</li><li>Hitomebore của Iwate</li><li>Tsuyakko</li><li>Nikomaru của Nishio</li><li>Hatsushimo của Anjo</li><li>Yumeshizuku của tỉnh Saga</li></ul><h3>Gạo lứt 30 kg cũng đã có vụ mới</h3><p>Koshihikari của Aichi, Aichi no Kaori, Milky Queen và Koshihikari canh tác giảm thuốc bảo vệ thực vật.</p><p>Gạo giữ mầm, gạo xát một nửa (5-bu) và gạo lứt dùng để ăn cũng đã có vụ mới.</p></div>
-
-<p class="shinmai-news-body">Nhận hàng tại tiệm hoặc drive-thru.</p><div class="news-actions"><a href="/kakaku.pdf">Xem bảng giá mới nhất (PDF tiếng Nhật)</a></div><figure style="margin:1.4rem auto 0;max-width:360px;">
-      <img src="../images/shinmai-nyuka-2026.jpg" alt="Ông chủ đời thứ 5 Shota Kondo cầm bao gạo mới Nodoka (Koshihikari của Aichi) và Milky Queen 10kg, vụ 2026" width="1050" height="1400" loading="lazy"
-           style="width:100%;height:auto;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.15);">
-      <figcaption style="margin-top:.6rem;font-size:.9rem;font-weight:800;color:#5a4a2a;line-height:1.6;">Chủ tiệm cầm gạo vụ mới Nodoka và Milky Queen.</figcaption>
-    </figure>
-<!-- shinmai-news-status:end -->
-    <div style="text-align:center;margin-top:1.2rem;">
-      <button type="button" id="shinmai-reports-btn" aria-expanded="false" aria-controls="shinmai-reports" style="display:inline-block;background:#fff;border:1.5px solid #b8893a;color:#7a5a1e;font-weight:800;font-size:1rem;letter-spacing:.05em;padding:.8em 1.6em;border-radius:999px;cursor:pointer;">📷 Xem ảnh ruộng lúa tháng 8 (Nishio, Okazaki, Anjo, Hekinan) ▼</button>
-    </div>
-    <div id="shinmai-reports" hidden>
-<p class="news-archive">Các ảnh bên dưới ghi lại ruộng lúa ngày 12/08/2026. Thông tin gạo vụ mới hiện tại nằm ở phía trên.</p>
-    <!-- shinmai-report-nishio:start -->
-    <div class="shinmai-report" id="report-nishio">
-      <div class="shinmai-report-head">📷 Ruộng lúa Nishio — 12/08</div>
-      <div class="shinmai-report-photos">
-        <figure>
-          <img src="../shinmai-report-nishio1.jpg" alt="Chủ tiệm đời thứ 5 kiểm tra ruộng lúa ở Nishio" width="900" height="1200" loading="lazy">
-          <figcaption>Chủ tiệm đang kiểm tra ruộng lúa. Hứa hẹn vụ mùa bội thu</figcaption>
-        </figure>
-        <figure>
-          <img src="../shinmai-report-nishio2.jpg" alt="Bông lúa Nishio với hạt tròn, chắc mẩy" width="900" height="1200" loading="lazy">
-          <figcaption>Hạt tròn, chắc mẩy, sắp đến ngày thu hoạch</figcaption>
-        </figure>
-      </div>
-      <p class="shinmai-report-text">
-        Gạo mới Nishio sắp về rồi! Hạt lúa tròn và chắc mẩy.
-        Năm nay một số hạt có vết chấm nhỏ do bọ xít, nhưng chúng tôi tuyển chọn kỹ và chỉ giao những hạt đẹp — bạn cứ yên tâm.
-      </p>
-    </div>
-    <!-- shinmai-report-nishio:end -->
-    <!-- shinmai-report-okazaki:start -->
-    <div class="shinmai-report" id="report-okazaki">
-      <div class="shinmai-report-head">📷 Ruộng lúa Okazaki — 12/08</div>
-      <div class="shinmai-report-photos cols3">
-        <figure>
-          <img src="../shinmai-report-okazaki1.jpg" alt="Bông lúa Okazaki với hạt đều đặn" width="900" height="1200" loading="lazy">
-          <figcaption>Từng hạt đều đặn — nhìn đã thấy cơm ngon</figcaption>
-        </figure>
-        <figure>
-          <img src="../shinmai-report-okazaki2.jpg" alt="Bông lúa Okazaki trên lòng bàn tay" width="900" height="1200" loading="lazy">
-          <figcaption>Cầm trên tay thấy nặng trĩu. Vụ mùa bội thu</figcaption>
-        </figure>
-        <figure>
-          <img src="../shinmai-report-okazaki3.jpg" alt="Chuồn chuồn bay trên ruộng lúa Okazaki" width="900" height="1200" loading="lazy">
-          <figcaption>Chuồn chuồn bay trên ruộng lúa: mùa thu đang đến</figcaption>
-        </figure>
-      </div>
-      <p class="shinmai-report-text">
-        Gạo mới Okazaki cũng sắp sẵn sàng! Hạt lúa lớn đều và đẹp.
-        Chuồn chuồn đỏ đã bắt đầu bay trên ruộng — mùa gặt đang đến cùng mùa thu.
-      </p>
-    </div>
-    <!-- shinmai-report-okazaki:end -->
-    <!-- shinmai-report-anjo:start -->
-    <div class="shinmai-report" id="report-anjo">
-      <div class="shinmai-report-head">📷 Ruộng lúa Anjo — 12/08</div>
-      <div class="shinmai-report-photos">
-        <figure>
-          <img src="../shinmai-report-anjo1.jpg" alt="Bông lúa Anjo với hạt vàng và xanh xen lẫn" width="900" height="1200" loading="lazy">
-          <figcaption>Hạt vàng óng xen hạt xanh: lúa đang chín rộ</figcaption>
-        </figure>
-        <figure>
-          <img src="../shinmai-report-anjo2.jpg" alt="Ruộng lúa Anjo với bông lúa trĩu nặng" width="900" height="1200" loading="lazy">
-          <figcaption>Bông lúa bắt đầu trĩu xuống vì nặng hạt — sắp thu hoạch</figcaption>
-        </figure>
-      </div>
-      <p class="shinmai-report-text">
-        Ở Anjo, lúa đang giữa kỳ chín! Hạt vàng óng xen hạt xanh, chẳng bao lâu sẽ chín đều.
-        Bông lúa đã bắt đầu trĩu xuống.
-      </p>
-    </div>
-    <!-- shinmai-report-anjo:end -->
-    <!-- shinmai-report-hekinan:start -->
-    <div class="shinmai-report" id="report-hekinan">
-      <div class="shinmai-report-head">📷 Ruộng lúa Hekinan — 12/08</div>
-      <div class="shinmai-report-photos">
-        <figure>
-          <img src="../shinmai-report-koshi1.jpg" alt="Ruộng Koshihikari vàng óng ở Hekinan với một chú cò" width="900" height="1200" loading="lazy">
-          <figcaption>Màu vàng óng phía trước là Koshihikari. Cả cò trắng cũng ghé thăm ruộng lúa đầy sức sống này</figcaption>
-        </figure>
-        <figure>
-          <img src="../shinmai-report-koshi2.jpg" alt="Ruộng lúa Hekinan đã rút nước trước khi thu hoạch" width="900" height="1200" loading="lazy">
-          <figcaption>Bông lúa nặng trĩu. Nước đã rút: sắp thu hoạch rồi!</figcaption>
-        </figure>
-      </div>
-      <p class="shinmai-report-text">
-        Koshihikari của Hekinan năm nay rất đẹp. Ruộng đã bắt đầu rút nước, nên sắp thu hoạch.
-        Những thửa ruộng còn xanh phía sau là giống “Aichi no Kaori”, chín muộn hơn một chút. Chúng tôi sẽ đưa gạo mới về tiệm theo thứ tự thu hoạch!
-      </p>
-    </div>
-    <!-- shinmai-report-hekinan:end -->
-    </div>
-    <script>(function(){var b=document.getElementById("shinmai-reports-btn"),d=document.getElementById("shinmai-reports");if(b&&d)b.addEventListener("click",function(){d.hidden=false;b.setAttribute("aria-expanded","true");b.parentNode.style.display="none";},{once:true});})();</script>
-  </div>
-</section>
-
-<section class="section hero"><div class="inner">
-  <div class="eyebrow">NISHIO · AICHI — SINCE 1892</div>
-  <h1>Tiệm gạo 134 năm<br>tại Nishio</h1>
-  <p class="lead">Gạo Nhật xay xát mỗi ngày, luôn tươi mới 🌾<br>Drive-thru: mua gạo không cần xuống xe 🚗<br>Có túi 5kg, 10kg và bao 30kg, nhận tại cửa hàng hoặc drive-thru.</p>
-  <div class="hero-badges"><span class="badge">🌾 Xay xát mỗi ngày</span><span class="badge">🚗 Drive-thru</span><span class="badge">💬 Nhắn tin bằng tiếng Việt OK</span><span class="badge">💳 Thẻ · PayPay</span></div>
-  <a class="cta" href="https://ricepia.jp/go/lin.ee/5Rtvj84?from=vn-1">Kết bạn LINE</a>
-  <p class="note">Bạn có thể nhắn tin bằng tiếng Việt, chúng tôi sẽ cố gắng trả lời cẩn thận.</p>
+  <span class="cta-sub">Nhắn tin bằng tiếng Việt OK 💬</span>
 </div></section>
 
-<!-- rice-shopping-guide:start -->
-<section class="section" id="rice-shopping-guide" aria-labelledby="rice-shopping-guide-title">
-  <div class="inner">
-    <div class="eyebrow">RICE SHOPPING GUIDE</div>
-    <h2 class="shopping-heading" id="rice-shopping-guide-title">Chọn gạo theo khẩu vị và lượng dùng của bạn.</h2>
-    <p class="shopping-intro">Chọn gạo hằng ngày theo giá, độ dẻo và sự tiện lợi.</p>
-    <div class="shopping-grid">
-    <article class="shopping-card">
-      <h3>So sánh giá gạo túi 5kg và 10kg</h3>
-      <p>Gạo Cospa có túi 5 kg, 10 kg và 30 kg gạo trắng đã xay. Chưa biết có hợp khẩu vị không? Bạn có thể bắt đầu với túi 5 kg. Chọn lượng phù hợp với nhu cầu và cách mang về của bạn.</p>
-      <div class="shopping-links"><a href="#cospa">Tìm hiểu về gạo Cospa</a><a href="#pricelist-pdf">Xem bảng giá</a></div>
-    </article>
-    <article class="shopping-card">
-      <h3>Chọn theo giống gạo</h3>
-      <p>Aichi no Kaori có hạt to, cảm nhận rõ từng hạt; Milky Queen có độ dẻo cao; Nodoka là gạo Koshihikari trồng tại Aichi. Hãy chọn theo sở thích của bạn.</p>
-      <div class="shopping-links"><a href="#rice-radar">Tìm hiểu các loại gạo</a></div>
-    </article>
-    <article class="shopping-card">
-      <h3>Mua gạo không cần vo: musenmai</h3>
-      <p>Cửa hàng cũng có gạo được xử lý theo kiểu musenmai, có thể nấu mà không cần vo. Tham khảo giá và đặc điểm từng loại để chọn gạo dùng hằng ngày.</p>
-      <div class="shopping-links"><a href="#pricelist-pdf">Xem bảng giá</a><a href="#rice-radar">Tìm hiểu các loại gạo</a></div>
-    </article>
-    <article class="shopping-card">
-      <h3>Mua gạo trắng hoặc gạo lứt 30kg</h3>
-      <p>Bao 30kg của gạo Cospa là gạo trắng đã xay xát. Bao gạo lứt 30kg là sản phẩm khác. Vui lòng cho nhân viên biết loại gạo bạn muốn mua.</p>
-      <div class="shopping-links"><a href="#shop-info">Xem nơi nhận gạo</a></div>
-    </article>
-    </div>
-    <p class="shopping-stores">Nhận gạo tại hai cửa hàng ở Nishio: Kondo Beikokuten tại Yonezu và Ricepia Hideyuki tại Nagayoshi. Cả hai đều bán tại cửa hàng và có drive-thru. <a href="#shop-info">Xem địa chỉ và giờ mở cửa →</a></p>
-  </div>
-</section>
-<!-- rice-shopping-guide:end -->
-<!-- vn-local-purchase:start -->
-<style>
-#vn-local-purchase .shopping-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1.5rem 0}
-#vn-local-purchase .shopping-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:1.25rem}
-#vn-local-purchase .shopping-card h3{margin:0 0 .7rem}
-#vn-local-purchase .shopping-links a{color:var(--green-deep);text-decoration:underline;font-weight:700}
-@media(max-width:600px){#vn-local-purchase .shopping-grid{grid-template-columns:1fr}}
-</style>
-<section class="section" id="vn-local-purchase"><div class="inner">
-<div class="eyebrow">NISHIO · YONEZU · NAGAYOSHI</div>
-<h2>Xem giá trước, chọn túi phù hợp, ghé cửa hàng.</h2>
-<p class="lead">Bạn thích cơm dẻo hay ít dẻo? Hãy nhắn bằng tiếng Việt để hỏi trước khi chọn gạo. Cospa là gạo Nhật; hãy chọn theo khẩu vị của bạn.</p>
-<div class="shopping-grid">
-<article class="shopping-card"><h3>5 kg, 10 kg hay 30 kg?</h3><p>Túi 5 kg để bắt đầu. Túi 10 kg hoặc 30 kg khi phù hợp với lượng dùng và chỗ bảo quản của bạn. Gạo Cospa 30 kg là gạo trắng đã xay, không phải gạo lứt.</p><div class="shopping-links"><a href="#pricelist-pdf">Xem giá đã bao gồm thuế</a></div></article>
-<article class="shopping-card"><h3>Mua vào Chủ nhật</h3><p>Ricepia Hideyuki tại Nagayoshi mở 10:00–19:00, cả Chủ nhật. Cửa hàng Yonezu mở 9:00–19:30 và nghỉ Chủ nhật. Nhận tại cửa hàng hoặc drive-thru; không giao hàng hoặc gửi hàng tận nhà.</p><div class="shopping-links"><a href="/vn/map/">Xem bản đồ và giờ mở cửa</a></div></article>
-</div>
-<p class="lead">Bạn có thể gửi đường dẫn trang này cho người cùng nấu ăn để chọn lượng gạo phù hợp.</p>
-<a class="cta" href="https://ricepia.jp/go/lin.ee/5Rtvj84?from=vn-local-purchase">Hỏi bằng tiếng Việt trên LINE</a>
-<p class="note">Mỗi tháng chỉ 1 thông báo về đợt khuyến mãi. Bạn vẫn có thể nhắn để hỏi giá và thông tin cửa hàng.</p>
-</div></section>
-<!-- vn-local-purchase:end -->
-<!-- kg30top:start -->
-<style>
-/* kg30top:start */
-.kg30{background:linear-gradient(160deg,#fffdf7 0%,#fdf6e8 100%);border-top:3px solid var(--vermilion);}
-.kg30 .inner{padding-top:2.1rem;padding-bottom:2.1rem;}
-.kg30-grid{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin-top:1.3rem;}
-@media(max-width:640px){.kg30-grid{grid-template-columns:1fr;}}
-.kg30-card{background:#fff;border:2px solid var(--line);border-radius:var(--radius);
-  padding:1.05rem 1.05rem 1.15rem;box-shadow:var(--shadow-soft);display:flex;flex-direction:column;}
-.kg30-card h3{margin:0 0 .5rem;font-size:1rem;line-height:1.45;color:var(--green-deep);font-weight:800;}
-.kg30-price{display:flex;align-items:baseline;gap:.5rem;margin-bottom:.55rem;}
-.kg30-size{font-size:.82rem;font-weight:800;color:#fff;background:var(--green-deep);
-  border-radius:99px;padding:.2rem .7rem;}
-.kg30-val{font-size:1.75rem;font-weight:800;color:var(--vermilion);letter-spacing:.01em;}
-.kg30-desc{font-size:.87rem;line-height:1.8;color:var(--text-mid);margin:0;}
-.kg30-note{margin-top:1.1rem;font-size:.8rem;line-height:1.8;color:var(--text-muted);}
-/* kg30top:end */
-</style>
-<section class="section kg30" id="kg30" aria-label="30kg"><div class="inner">
-  <div class="eyebrow">30KG — GIÁ TỐT NHẤT</div>
-  <h2>Mua bao <span class="em">30kg</span> tiết kiệm hơn</h2>
-  <p class="lead">Bao 30kg tính ra rẻ hơn nhiều cho mỗi ký. Nhận tại cửa hàng hoặc drive-thru.</p>
-  <div class="kg30-grid">
-    <div class="kg30-card">
-      <h3>Gạo Cospa · gạo trắng</h3>
-      <div class="kg30-price"><span class="kg30-size">30kg</span><span class="kg30-val">¥9.600</span></div>
-      <p class="kg30-desc">Đã là gạo trắng, mua về nấu được ngay. Loại gạo giá tốt của tiệm.</p>
-    </div>
-    <div class="kg30-card">
-      <h3>Gạo mới Koshihikari Aichi · gạo lứt</h3>
-      <div class="kg30-price"><span class="kg30-size">30kg</span><span class="kg30-val">¥12.000</span></div>
-      <p class="kg30-desc">Gạo vụ mới 2026, dạng gạo lứt. Ăn bao nhiêu xay bấy nhiêu tại máy xay xát 24 giờ (¥100 cho 10kg).</p>
-    </div>
-  </div>
-  <p class="kg30-note">Đã bao gồm thuế. Nhận tại cửa hàng hoặc drive-thru — không giao hàng hoặc gửi hàng tận nhà.</p>
-</div></section>
-<!-- kg30top:end -->
-
-<!-- ===== COSPA PRICE HERO ===== -->
-<style>
-.cospa-hero{background:linear-gradient(135deg,#b54a33 0%,#9c3a26 100%);color:#fff;text-align:center;padding:clamp(1.8rem,5vw,3rem) 1.2rem}
-.cospa-hero .ch-eyebrow{font-size:.7rem;letter-spacing:.28em;color:#fff0c4;font-weight:700;text-transform:uppercase}
-.cospa-hero h2{color:#fff;font-family:'Noto Serif',serif;font-size:clamp(1.5rem,4.5vw,2.1rem);margin:.3rem 0 .2rem}
-.ch-promo{display:inline-block;background:#ffd76a;color:#7a2a18;font-weight:700;border-radius:99px;padding:.3em 1.1em;font-size:.85rem;margin-top:.4rem}
-.ch-prices{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem 2rem;margin-top:1.1rem}
-.ch-item{text-align:center}
-/* hakumai30:start */
-.wr-tag{display:inline-block;margin-top:.3rem;padding:.16rem .6rem;background:#fff;color:#9c3a26;
- font-weight:800;font-size:.7rem;letter-spacing:.08em;border-radius:99px;white-space:nowrap}
-.ch-item .wr-tag{display:block;margin:.35rem auto 0}
-.price-item .wr-tag{background:var(--vermilion);color:#fff}
-.wr-note{max-width:600px;margin:1rem auto 0;padding:.85rem 1.1rem;background:#fff;
- border:2px solid var(--vermilion);border-radius:var(--radius);text-align:center;
- font-size:.86rem;line-height:1.75;color:var(--text-mid)}
-.wr-note b{display:block;font-family:'Noto Serif',serif;font-size:1rem;color:var(--vermilion);margin-bottom:.25rem}
-.wr-note strong{color:var(--vermilion)}
-.wr-line{margin-top:.7rem;font-size:.86rem;line-height:1.7;color:#fff;font-weight:700}
-.wr-line em{font-style:normal;background:#fff;color:#9c3a26;border-radius:99px;padding:.1rem .55rem;font-weight:800}
-/* hakumai30:end */
-.ch-size{display:block;font-size:.8rem;opacity:.9}
-.ch-old{font-size:.9rem;opacity:.78;text-decoration:line-through;display:block}
-.ch-val{font-family:'Noto Serif',serif;font-weight:700;font-size:clamp(1.9rem,6vw,2.8rem);line-height:1.15}
-.ch-tax{font-size:.72rem;opacity:.88;margin-top:.5rem}
-.ch-link{display:inline-block;margin-top:.7rem;font-size:.85rem;color:#fff;text-decoration:underline;opacity:.95}
-.ch-pickup{margin:.9rem auto 0;max-width:600px;font-size:.82rem;line-height:1.7;color:#fff;opacity:.95}
-.ch-pickup a{color:#fff;text-decoration:underline}
-</style><section class="cospa-hero" id="cospa-top"><div class="inner">
-  <div class="ch-eyebrow">COSPA-MAI</div>
-  <h2>G&#7841;o Cospa</h2>
-  
-  <div class="ch-prices">
-    <div class="ch-item"><span class="ch-size">30kg</span><span class="ch-val">¥9.600</span><!-- hakumai30:start --><span class="wr-tag">GẠO TRẮNG</span><!-- hakumai30:end --></div>
-    <div class="ch-item"><span class="ch-size">10kg</span><span class="ch-val">¥3.300</span></div>
-    <div class="ch-item"><span class="ch-size">5kg</span><span class="ch-val">¥1.900</span></div>
-  </div>
-  <div class="ch-tax">&#272;&#227; g&#7891;m thu&#7871;</div>
-  <!-- hakumai30:start --><p class="wr-line"><em>GẠO TRẮNG</em> Bao 30kg c&#361;ng l&#224; g&#7841;o tr&#7855;ng &#273;&#227; x&#225;t — kh&#244;ng ph&#7843;i g&#7841;o l&#7913;t.</p><!-- hakumai30:end -->
-  <!-- pickup:start --><p class="ch-pickup">Nhận hàng tại quầy hoặc drive-thru ở cả hai cửa hàng: Kondo Beikokuten (Yonezu: 9:00–19:30, nghỉ Chủ nhật) và Ricepia Hideyuki (Nagayoshi: mở cửa mọi ngày 10:00–19:00). Số điện thoại chung: <a href="tel:+81563544001">0563-54-4001</a></p><!-- pickup:end -->
-  <a class="ch-link" href="#cospa">G&#7841;o Cospa l&#224; g&#236;? &#8594;</a>
-</div></section>
-<section class="section" id="cospa"><div class="inner">
-  <div class="center"><div class="eyebrow">COSPA-MAI</div>
-  <h2>"Gạo Cospa" là gì?</h2></div>
-  <div class="price-hl">
-    <div class="price-item"><span class="price-label">30kg</span><span class="price-val">¥9.600</span><!-- hakumai30:start --><br><span class="wr-tag">GẠO TRẮNG</span><!-- hakumai30:end --></div>
-    <div class="price-item"><span class="price-label">10kg</span><span class="price-val">¥3.300</span></div>
-    <div class="price-item"><span class="price-label">5kg</span><span class="price-val">¥1.900</span></div>
-    <div class="price-tax">Đã gồm thuế</div>
-  </div>
-  <!-- hakumai30:start --><p class="wr-note"><b>Cospa-mai luôn là gạo trắng.</b>5kg, 10kg và 30kg — <strong>tất cả đều đã xát trắng</strong>. <strong>Bao 30kg không phải gạo lứt (genmai)</strong>. Mua về là vo và nấu được ngay.</p><!-- hakumai30:end -->
-  <div class="qa">
-    <div class="qrow"><div class="qmark">Q</div><p>“Gạo rẻ chắc không ngon...” Có thật vậy không?</p></div>
-    <div class="qrow" style="margin-bottom:0"><div class="qmark a">A</div><p>Gạo Cospa là gạo trộn riêng của tiệm: <strong>50% gạo hạt to “Aichi no Kokoro” + 50% gạo hạt nhỏ của Nagano và Aichi</strong>, đều là <strong>gạo Nhật vụ mùa 2025</strong>. Gạo hạt nhỏ chỉ nhỏ hơn một chút — chất lượng gạo ăn hằng ngày vẫn như vậy. Đây là loại gạo được dùng lâu năm trong cơm nhà hàng, cơm nắm cửa hàng tiện lợi và cơm hộp ở Nhật.</p></div>
-  </div>
-  <div class="cards3">
-    <div class="card"><div class="ic">🌾</div><h4>100% gạo Nhật</h4><p>Vụ mùa 2025, từ Aichi và Nagano. Không gạo nhập khẩu, không gạo cũ.</p></div>
-    <div class="card"><div class="ic">💰</div><h4>Chỉ khác cỡ hạt</h4><p>Gạo hạt nhỏ tuyển chọn: khác biệt là cỡ hạt, không phải chất lượng.</p></div>
-    <div class="card"><div class="ic">✨</div><h4>Xay xát mỗi ngày</h4><p>Gạo musenmai (không cần vo). Xay xát mỗi ngày tại xưởng của tiệm.</p></div>
-  </div>
+<section class="p2" id="drivethru"><div class="inner">
+  <img src="../images/map-hideyuki.jpg" width="900" height="675" alt="Drive-thru Ricepia Hideyuki tại Nishio" loading="lazy">
+  <h2>Mua gạo không cần xuống xe 🚗</h2>
+  <p>Nhận tại cửa hàng hoặc drive-thru. Không giao hàng tận nhà.</p>
+  <a class="small-link" href="/vn/drivethru/">Cách mua qua drive-thru →</a>
 </div></section>
 
-<!-- ===== 自社で新米集荷 (VN) — 日本語トップ #shinmai-shuka の多言語版 ===== -->
-<!-- seimaibi:start -->
-<section class="section" id="seimaibi" aria-label="NGÀY XAY XÁT"><div class="inner">
-  <div class="eyebrow">NGÀY XAY XÁT</div>
-  <h2>Xem <span class="em">ngày gạo được xay xát</span></h2>
-  <p class="lead">Quét mã QR trên bao gạo bằng camera điện thoại. Chọn loại gạo, cửa hàng và ngày bạn mua — ngày xay xát sẽ hiện ra.</p>
-  <figure style="margin:1.3rem 0 0;">
-    <img src="../images/seimaibi-screens-tall.png" alt="Màn hình tra cứu ngày xay xát" width="408" height="1072" loading="lazy" style="width:100%;max-width:300px;height:auto;display:block;margin:0 auto;border-radius:12px;box-shadow:var(--shadow-soft);">
-    <figcaption style="margin-top:.5rem;font-size:.78rem;line-height:1.6;color:var(--text-muted);text-align:center;">Bên trên: chọn loại gạo　→　Bên dưới: hiện ngày xay xát</figcaption>
-  </figure>
-  <div style="text-align:center;margin-top:1.3rem;">
-    <a href="/seimaibi/" style="display:inline-block;background:var(--green-deep);color:#fff;font-weight:800;text-decoration:none;padding:.8rem 1.6rem;border-radius:999px;box-shadow:var(--shadow-soft);">Xem ngày xay xát →</a>
-    <div style="font-size:.78rem;color:var(--text-muted);margin-top:.5rem;">(trang tiếng Nhật)</div>
-  </div>
-  <div style="background:var(--green-soft);border-left:4px solid var(--green-deep);border-radius:10px;padding:.9rem 1.1rem;margin-top:1.3rem;font-size:.86rem;line-height:1.8;color:var(--text-mid);">Chúng tôi đang thay nhãn dần dần. Hiện vẫn còn bao chưa có mã QR — khi đó xin hỏi trực tiếp tại cửa hàng.</div>
-</div></section>
-<!-- seimaibi:end -->
-
-<!-- coin-seimai:start -->
-<section class="section" id="coin-seimai" aria-label="Máy xát gạo tự động 24 giờ"><div class="inner">
-  <div class="eyebrow">COIN RICE MILL</div>
-  <h2>Máy xát gạo tự động<br><span class="em">mở 24 giờ</span></h2>
-  <p class="lead">Trong bãi đỗ xe của Ricepia (Nishio-shi, Nagayoshi) có máy xát gạo tự động, mở 24 giờ. Đêm khuya hay sáng sớm đều dùng được.</p>
-  <figure style="margin:1.3rem 0 0;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-soft);">
-    <img src="../images/seimai-coin.jpg" alt="Máy xát gạo trong bãi đỗ xe của Ricepia" width="898" height="1200" loading="lazy" style="width:100%;height:auto;display:block;">
-  </figure>
-  <div style="display:grid;gap:.7rem;margin-top:1.3rem;">
-    <div style="background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:.9rem 1.1rem;box-shadow:var(--shadow-soft);"><div style="font-size:.72rem;letter-spacing:.12em;color:var(--text-muted);text-transform:uppercase;">Giờ mở cửa</div><div style="font-size:1.15rem;font-weight:800;color:var(--green-deep);">24 giờ, cả năm</div></div><div style="background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:.9rem 1.1rem;box-shadow:var(--shadow-soft);"><div style="font-size:.72rem;letter-spacing:.12em;color:var(--text-muted);text-transform:uppercase;">Giá</div><div style="font-size:1.15rem;font-weight:800;color:var(--green-deep);">100 yên / 10kg</div><div style="font-size:.8rem;color:var(--text-muted);">Chỉ nhận tiền xu · mỗi lần 5kg đến 30kg</div></div><div style="background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:.9rem 1.1rem;box-shadow:var(--shadow-soft);"><div style="font-size:.72rem;letter-spacing:.12em;color:var(--text-muted);text-transform:uppercase;">Mức xát</div><div style="font-size:1.15rem;font-weight:800;color:var(--green-deep);">5 phần / Thường / Clean</div><div style="font-size:.8rem;color:var(--text-muted);">Máy Kubota có bộ tách sạn</div></div>
-  </div>
-  <div style="background:var(--green-soft);border-left:4px solid var(--green-deep);border-radius:10px;padding:1rem 1.15rem;margin-top:1.2rem;">
-    <div style="font-weight:800;color:var(--green-deep);font-size:1.02rem;margin-bottom:.35rem;">Mua bao gạo lứt 30kg, xát đúng phần mình ăn!</div>
-    <div style="font-size:.9rem;line-height:1.8;color:var(--text-mid);">Gạo giảm vị ngay từ khi xát. Mua gạo lứt, khi gần hết thì ghé xát bất cứ lúc nào. Mua nhiều mà vẫn luôn mới. Bao 30kg nhận tại cửa hàng hoặc drive-thru.</div>
-  </div>
-  <div style="max-width:320px;margin:1.4rem auto 0;">
-    <div style="position:relative;padding-top:177.78%;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 8px 24px rgba(26,24,20,.18);">
-      <iframe src="https://www.youtube-nocookie.com/embed/7GO5LX_v7xM" title="Video: cách mở bao giấy đựng gạo"
-              style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" loading="lazy"
-              allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-    </div>
-    <p style="text-align:center;font-size:.82rem;color:var(--text-muted);margin-top:.6rem;">Video: cách mở bao giấy đựng gạo</p>
-  </div>
-  <p style="margin-top:1rem;font-size:.92rem;color:var(--text-mid);"><strong>Cám trong các hộp đặt bên trong phòng thì bạn được mang về</strong>. Cám xát ra được máy thu lại bên trong.</p>
-  <div style="display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;">
-    <a class="cta gold" href="/vn/seimai/">Xem chi tiết về máy xát</a>
-    <a href="https://www.google.com/maps/dir/?api=1&amp;destination=%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82%E6%B0%B8%E5%90%894%E4%B8%81%E7%9B%AE62" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;border:1.5px solid var(--green-primary);color:var(--green-deep);border-radius:99px;padding:.8rem 1.5rem;font-weight:700;font-size:.92rem;text-decoration:none;margin-top:1.4rem;">Đường đi trên Google Maps</a>
-  </div>
-</div></section>
-<!-- coin-seimai:end -->
-
-<!-- shinmai-shuka:start -->
-<section class="section" id="shinmai-shuka" aria-label="Tự thu gom gạo mới">
-  <div class="inner">
-    <div class="eyebrow">DIRECT HAULING</div>
-    <h2>Tự tay thu gom <span class="em">gạo mới</span>!<br>Vì vậy <span class="em">giá rẻ</span>!</h2>
-    <p class="lead">Vào mùa gạo mới, chúng tôi lái xe tải của cửa hàng đến thu gom gạo trực tiếp từ nông dân địa phương. Không qua trung gian nên giảm được chi phí vận chuyển và hoa hồng — gạo lứt thu về được đưa <strong>ngay trong ngày vào kho lạnh 15°C</strong>. Giá rẻ và tươi ngon vì chúng tôi tự làm tất cả.</p>
-    <figure style="margin:1.3rem 0 0;position:relative;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-soft);">
-      <img src="../images/shinmai-shuka-2026.jpg" alt="Những bao gạo lứt vừa thu gom từ nông dân địa phương được xe nâng chuyển từ xe tải vào kho lạnh" width="1600" height="1200" loading="lazy">
-      <figcaption style="position:absolute;left:.9rem;bottom:.9rem;background:rgba(20,70,40,.92);color:#fff;font-family:'Noto Serif',serif;font-weight:700;font-size:.78rem;padding:.45rem .85rem;border-radius:6px;">Thu gom gạo mới bằng xe tải của cửa hàng</figcaption>
-    </figure>
-    <div class="cards3">
-      <div class="card"><span class="ic">🤝</span><h4>Trực tiếp từ nông dân</h4><p>Mua trực tiếp từ những nông dân địa phương đáng tin cậy.</p></div>
-      <div class="card"><span class="ic">🚚</span><h4>Xe tải của cửa hàng</h4><p>Chúng tôi tự đi thu gom, không qua trung gian.</p></div>
-      <div class="card"><span class="ic">❄️</span><h4>Trong ngày, vào kho 15°C</h4><p>Gạo được đưa vào kho lạnh ngay trong ngày thu gom.</p></div>
-    </div>
-  </div>
-</section>
-<!-- shinmai-shuka:end -->
-
-<style>
-/* pdf-price-list:start */
-#pricelist-pdf .pdf-price-list{max-width:880px;margin:24px auto 0;padding:20px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
-#pricelist-pdf .pdf-price-actions{justify-content:center;margin:16px 0}
-#pricelist-pdf .pdf-price-frame{display:block;width:100%;height:680px;border:1px solid var(--line);background:#fff}
-@media(max-width:640px){#pricelist-pdf .pdf-price-list{padding:12px}#pricelist-pdf .pdf-price-frame{height:480px}}
-/* pdf-price-list:end */
-</style>
-<section class="section warm" id="pricelist-pdf"><div class="inner center">
-  <div class="eyebrow">RICE PRICE LIST</div>
-  <h2>Bảng giá</h2>
-  <p class="lead">Nodoka (Koshihikari Aichi), Milky Queen và Gennoyaku Koshihikari (Koshihikari trồng giảm thuốc bảo vệ thực vật): một số loại gạo mới đang bán. Gạo Cospa là gạo vụ 2025. Tất cả giá đã bao gồm thuế. “Vùng hạng Toku-A” là hạng cao nhất về độ ngon.</p>
-
-<!-- price-store-cta:start -->
-<div class="price-store-cta">
-  <p class="price-store-note">Hai cửa hàng tại Yonezu và Nagayoshi đều có drive-thru.</p>
-  <a class="rp-map price-store-button" href="/vn/map/">
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
-    <span>Bản đồ và giờ mở cửa của hai cửa hàng</span><span aria-hidden="true">→</span>
-  </a>
-</div>
-<!-- price-store-cta:end -->
-
-<!-- rice-prices:start -->
-<style id="rice-prices-style">
-.rice-prices{max-width:880px;margin:0 auto 32px;color:#253a31;text-align:left;font-size:16px;line-height:1.65;scroll-margin-top:110px}
-.rice-prices h3{scroll-margin-top:110px}
-.rice-prices h3{margin:0 0 10px;font-size:clamp(1.2rem,2.6vw,1.7rem);color:#214f3c;line-height:1.4}
-.rice-prices p{margin:0 0 14px}.rice-prices .rp-meta{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:#536358;margin:0 0 12px}
-.rice-prices .rp-table-wrap{border:1px solid #d4ded3;border-radius:12px;overflow:hidden;background:#fff}
-.rice-prices table{border-collapse:collapse;width:100%;table-layout:fixed;margin:0;font-size:16px}
-.rice-prices caption{text-align:left;background:#edf3e9;padding:12px 16px;font-size:13px;font-weight:700;color:#214f3c}
-.rice-prices th,.rice-prices td{padding:15px 16px;border:0;border-bottom:1px solid #e1e7dc;vertical-align:middle;line-height:1.5;overflow-wrap:anywhere}
-.rice-prices thead th{background:#edf3e9;color:#214f3c;font-size:14px}.rice-prices thead th:first-child{width:52%;text-align:left}
-.rice-prices thead th:not(:first-child),.rice-prices td{text-align:right;white-space:nowrap}
-.rice-prices tbody th{font-weight:600;text-align:left}.rice-prices tbody tr:first-child{background:#f8f6ec}
-.rice-prices tbody tr:last-child>*{border-bottom:0}.rice-prices .rp-year{display:block;font-size:12px;font-weight:400;color:#59665b;margin-top:4px}
-.rice-prices .rp-price{font-weight:700;font-variant-numeric:tabular-nums;color:#214f3c;font-size:18px}
-.rice-prices .rp-bulk{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#214f3c;color:#fff;border-radius:12px;padding:18px 20px;margin-top:14px}
-.rice-prices .rp-bulk>div{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
-.rice-prices .rp-bulk-title{display:block;font-weight:700;font-size:16px;white-space:normal}.rice-prices .rp-bulk-note{display:block;font-size:12px;color:#edf3e9;margin-top:5px;white-space:normal}
-.rice-prices .rp-bulk-price{font-size:26px;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}.rice-prices .rp-foot{font-size:14px;margin:14px 0 0}
-.rice-prices .rp-map{display:inline-block;margin-top:12px;color:#214f3c;font-weight:700;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:8px 0}
-@media(max-width:600px){.rice-prices{font-size:14px}.rice-prices th,.rice-prices td{padding:12px 9px}.rice-prices table{font-size:14px}.rice-prices thead th{font-size:12px}.rice-prices thead th:first-child{width:50%}.rice-prices .rp-price{font-size:16px}.rice-prices .rp-bulk{padding:16px;align-items:flex-start;flex-direction:column;gap:8px}.rice-prices .rp-bulk-price{font-size:28px}.rice-prices .rp-bulk-title{font-size:15px}}
-@media(prefers-color-scheme:dark){.rice-prices{color:#edf3e9}.rice-prices h3,.rice-prices .rp-map{color:#e3d3a9}.rice-prices .rp-meta{color:#c0cdbf}.rice-prices .rp-table-wrap{background:#243c30;border-color:#566652}.rice-prices caption,.rice-prices thead th{background:#183226;color:#edf3e9}.rice-prices th,.rice-prices td{border-color:#455942}.rice-prices tbody tr:first-child{background:#304836}.rice-prices .rp-year{color:#c5d1c3}.rice-prices .rp-price{color:#f5e5b4}.rice-prices .rp-bulk{background:#183226}}
-</style>
-<div class="rice-prices" id="rice-prices" aria-labelledby="rice-prices-heading" data-price-verified="2026-10-12">
-<h3 id="rice-prices-heading">Giá gạo trắng musenmai</h3>
-<p>So sánh túi 5 kg và 10 kg. Tất cả sản phẩm trong bảng là gạo trắng đã xay xát, loại musenmai không cần vo.</p>
-<p class="oct-price-period">Giá thông thường, đã bao gồm thuế.</p><p class="rp-meta"><span>Giá thông thường, đã gồm thuế</span><span>Giá được kiểm tra ngày 12/10/2026</span></p>
-<div class="rp-table-wrap"><table><caption>Giá thông thường, đã gồm thuế · 5kg / 10kg</caption><thead><tr><th scope="col">Loại gạo · năm thu hoạch</th><th scope="col">5kg</th><th scope="col">10kg</th></tr></thead><tbody>
-<tr data-rice-id="cospa"><th scope="row">Gạo Cospa — Honobono<span class="rp-year">Vụ 2025</span></th><td><span class="rp-price">¥1,900</span></td><td><span class="rp-price">¥3,300</span></td></tr>
-<tr data-rice-id="aichinokaori"><th scope="row">Aichi no Kaori<span class="rp-year">Gạo mới · vụ 2026</span></th><td><span class="rp-price">¥2,200</span></td><td><span class="rp-price">¥4,300</span></td></tr>
-<tr data-rice-id="nodoka"><th scope="row">Nodoka (Koshihikari của Aichi)<span class="rp-year">Gạo mới · vụ 2026</span></th><td><span class="rp-price">¥2,300</span></td><td><span class="rp-price">¥4,500</span></td></tr>
-<tr data-rice-id="milkyqueen"><th scope="row">Milky Queen<span class="rp-year">Gạo mới · vụ 2026</span></th><td><span class="rp-price">¥2,350</span></td><td><span class="rp-price">¥4,600</span></td></tr>
-<tr data-rice-id="gennoyaku_koshihikari"><th scope="row">Gennoyaku Koshihikari (Koshihikari trồng giảm thuốc bảo vệ thực vật)<span class="rp-year">Gạo mới · vụ 2026</span></th><td><span class="rp-price">¥2,350</span></td><td><span class="rp-price">¥4,600</span></td></tr>
-</tbody></table></div>
-<div class="rp-bulk"><div><span class="rp-bulk-title">Gạo Cospa — Honobono, gạo trắng 30 kg</span><span class="rp-bulk-note">Vụ 2025. Gạo trắng đã xay xát, musenmai. Đây không phải gạo lứt 30 kg.</span></div><span class="rp-bulk-price">¥9,600</span></div>
-<p class="rp-foot">Các loại gạo khác, gạo lứt và gạo nếp: xem bảng giá PDF tiếng Nhật bên dưới.</p><p class="rp-foot">Nhận tại cửa hàng hoặc drive-thru.</p>
-
-</div>
-<!-- rice-prices:end -->
-
-  <!-- pdf-price-list:start -->
-  <div class="pdf-price-list" data-price-source="pdf">
-    <p class="note">Bảng giá đầy đủ nằm trong tệp PDF tiếng Nhật. Bạn có thể mở hoặc tải tệp bên dưới.</p>
-    <div class="store-price-actions pdf-price-actions"><a href="/kakaku.pdf?from=vn-top-2&amp;v=20261012-normal" target="_blank" rel="noopener">Mở PDF (tiếng Nhật)</a><a href="/kakaku.pdf?from=vn-top-2&amp;v=20261012-normal" download>Tải PDF</a></div>
-    <embed class="pdf-price-frame" src="/kakaku.pdf?from=vn-top-2&amp;v=20261012-normal&amp;view=FitH" type="application/pdf" title="Bảng giá PDF (tiếng Nhật)" />
-    <p class="note">Nếu PDF không hiển thị, hãy dùng nút mở trong tab mới.</p>
-  </div>
-  <!-- pdf-price-list:end -->
-  <p class="note">Chỉ nhận hàng tại cửa hàng hoặc drive-thru. Không giao hàng hoặc gửi hàng tận nhà.</p>
-<p class="note">Không biết chọn loại gạo nào? Hãy nhắn tiếng Việt qua LINE!</p>
-</div></section>
-
-<section class="section" id="rice-radar"><div class="inner">
-  <div class="center"><div class="eyebrow">OUR RICE</div>
-  <h2>Gạo của tiệm</h2>
-  <p class="lead">Gạo Nhật: dẻo, thơm, ngọt cơm và bóng đẹp.</p></div>
-  <div class="cards3">
-    <div class="card"><div class="ic">🍚</div><h4>Giống gạo tuyển chọn</h4><p>Koshihikari và các giống gạo do chủ tiệm đời thứ 5 — thanh tra nông sản có chứng nhận — tuyển chọn.</p></div>
-    <div class="card"><div class="ic">🏭</div><h4>Xưởng xay xát riêng</h4><p>Mua trực tiếp từ nông dân và xay xát tại xưởng riêng của tiệm 360 ngày mỗi năm — drive-thru (Nagayoshi) mở cửa mọi ngày.</p></div>
-    <div class="card"><div class="ic">💬</div><h4>Chọn loại nào?</h4><p>Nhắn tin LINE bằng tiếng Việt — chúng tôi sẽ giúp bạn chọn loại gạo hợp với gia đình.</p></div>
-  </div>
-  <!-- shomai-onigiri:start -->
-  <aside class="card" id="shomai-onigiri" aria-labelledby="shomai-onigiri-title" style="margin-top:1.4rem;border-left:3px solid var(--gold);text-align:left;">
-    <div class="eyebrow"><span lang="ja">翔米</span> · SHOMAI</div>
-    <h3 id="shomai-onigiri-title" style="font-size:clamp(1.15rem,2.2vw,1.5rem);color:var(--green-deep);">Shomai – cơm vẫn ngon ngay cả khi nguội.</h3>
-    <p>Shomai (翔米) là thương hiệu gạo của Kondo Beikokuten Ricepia, được chủ tiệm đời thứ năm Shota Kondo tuyển chọn và xay xát hằng ngày tại tiệm. Đây không phải là tên một giống lúa.</p>
-    <img src="../images/shomai-onigiri-wrap-20260908-v1.jpg" alt="Hình minh họa hai nắm cơm trắng mộc mạc được bọc trong màng bọc thực phẩm trong suốt." width="1536" height="1024" loading="lazy" style="display:block;width:100%;max-width:440px;height:auto;margin:.9rem auto 1rem;border-radius:6px;">
-    <p style="font-weight:700;color:var(--green-deep);margin-bottom:.4rem;">Hãy làm cơm nắm từ cơm vừa nấu chín.</p>
-    <p>Với phần cơm chưa ăn ngay, bạn nên làm cơm nắm (onigiri) khi cơm còn nóng, thay vì tiếp tục giữ ấm trong nồi cơm điện. Cơm Shomai vẫn ngon ngay cả khi nguội.</p>
-    <p>Cơm Shomai vẫn ngon khi nguội, thích hợp để làm cơm nắm (onigiri) và cơm hộp (bento).</p>
-    <p><a href="/shomai/" hreflang="ja" style="color:var(--green-deep);font-weight:700;text-decoration:underline;">Tìm hiểu thêm về Shomai (trang tiếng Nhật) →</a></p>
-  </aside>
-  <!-- shomai-onigiri:end -->
-</div></section>
-
-<section class="section soft"><div class="inner center">
-  <div class="eyebrow">POINTS</div>
-  <h2>Thẻ tích điểm</h2>
-  <div class="steps">
-    <div class="step"><div class="step-num">1</div><p>Quét QR tại quầy bằng LINE</p></div>
-    <div class="step"><div class="step-num">2</div><p>+1 điểm mỗi ngày</p></div>
-    <div class="step"><div class="step-num" style="background:var(--vermilion)">3</div><p>10 điểm = giảm ¥100</p></div>
-  </div>
-  <div class="banner">Mỗi ngày 1 lần +1pt<small>10pt = giảm ¥100</small></div>
-  <p class="note">Điểm không có hạn sử dụng.</p>
-</div></section>
-
-<!-- drive-thru-autumn:start -->
-<style>
-#drive-thru.dt-autumn{position:relative;overflow:hidden;background:linear-gradient(180deg,#f9eed9 0%,#fff7e9 56%,var(--paper-warm) 100%);}
-.dt-autumn .dt-autumn-badge{display:inline-flex;align-items:center;gap:.5em;margin:0 0 1rem;padding:.4em 1em;border:1px solid #d9b887;border-radius:99px;background:#fffaf0;color:#824b2e;font-size:.78rem;font-weight:700;}
-.dt-autumn .eyebrow{color:#945329;}
-.dt-autumn h2{color:#6b3d25;}
-.dt-autumn .lead{max-width:650px;margin:.8rem auto 1.5rem;color:#57483a;}
-.dt-autumn .dt-autumn-art{position:relative;max-width:680px;margin:1.5rem auto;background:#fff;border:1px solid #dfcbb0;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-soft);}
-.dt-autumn .dt-autumn-art img{display:block;width:100%;height:auto;}
-.dt-autumn .dt-autumn-copy{position:absolute;left:4%;top:50%;width:47%;margin:0;transform:rotate(-7deg);transform-origin:center;color:#2e231b;text-align:center;font-size:clamp(11px,2.5vw,22px);font-weight:700;line-height:1.5;letter-spacing:0;text-wrap:balance;}
-.dt-autumn .dt-autumn-copy span{display:block;}
-.dt-autumn .dt-autumn-store{margin:1.3rem auto 0;font-size:.9rem;color:#57483a;}
-.dt-autumn .dt-autumn-store strong{display:block;color:#6b3d25;}
-.dt-autumn .dt-autumn-link{display:inline-block;margin-top:.8rem;padding:.6rem 1rem;border:1px solid #b37d47;border-radius:99px;background:#fff9ed;color:#724027;font-size:.88rem;font-weight:700;}
-.dt-autumn .dt-autumn-link:hover{background:#f5e3c5;}
-.dt-autumn .dt-autumn-link:focus-visible{outline:3px solid #945329;outline-offset:4px;}
-@media(prefers-color-scheme:dark){
-  #drive-thru.dt-autumn{background:linear-gradient(180deg,#2b211a 0%,#35281e 56%,#30251c 100%);}
-  .dt-autumn .dt-autumn-badge{background:#36281d;border-color:#a57b4c;color:#f2cf91;}
-  .dt-autumn .eyebrow{color:#e4b36d;}
-  .dt-autumn h2,.dt-autumn .dt-autumn-store strong{color:#f3d8a7;}
-  .dt-autumn .lead,.dt-autumn .dt-autumn-store{color:#ebdfce;}
-  .dt-autumn .dt-autumn-art{border-color:#7c5c40;}
-  .dt-autumn .dt-autumn-link{background:#493322;border-color:#c1945d;color:#ffe1ad;}
-  .dt-autumn .dt-autumn-link:hover{background:#60432c;}
-}
-</style>
-<section id="drive-thru" class="section dt-autumn" aria-labelledby="dt-autumn-title"><div class="inner center">
-  <div class="dt-autumn-badge"><span aria-hidden="true">🍂</span>Mùa thu tại drive-thru</div>
-  <div class="eyebrow">AUTUMN DRIVE-THRU</div>
-  <h2 id="dt-autumn-title">Mùa thu này, mua gạo không cần xuống xe.</h2>
-  <p class="lead">Ngay cả khi trời mưa, bạn vẫn có thể mua gạo mà không cần xuống xe. Nhân viên sẽ mang bao gạo nặng ra xe giúp bạn.</p>
-  <div class="dt-autumn-art">
-    <img src="../images/drive-thru-autumn-20260908.jpg" width="1600" height="800" alt="Tranh vẽ tay một phụ nữ lái xe, bao gạo trong xe, bông lúa và lá mùa thu." loading="lazy" decoding="async">
-    <p class="dt-autumn-copy"><span>Không cần xuống xe</span><span>Mua gạo mới dễ dàng</span></p>
-  </div>
-  <p class="dt-autumn-store">Cả Kondo Beikokuten (Yonezu) và Ricepia Hideyuki (Nagayoshi) đều có drive-thru.</p>
-  <p class="dt-autumn-store"><strong>Ricepia Hideyuki · Nagayoshi</strong>Mở cửa hằng ngày, 10:00–19:00</p>
-  <a class="dt-autumn-link" href="/vn/drivethru/">Hướng dẫn mua gạo tại drive-thru →</a>
-</div></section>
-<!-- drive-thru-autumn:end -->
-
-<section class="section warm" id="shop-info"><div class="inner">
-  <div class="center"><div class="eyebrow">LOCATION</div><h2>Cửa hàng</h2></div>
-  <p class="lead">Cả hai cửa hàng đều có drive-thru: Kondo Beikokuten (Nishio, Yonezu-cho Rendai 3-1) và Ricepia Hideyuki (Nishio, Nagayoshi 4-62).</p>
-  <div class="qa" id="store-drive-thru-faq"><div class="qrow"><div class="qmark">Q</div><p>Cửa hàng chính cũng có drive-thru phải không?</p></div><div class="qrow" style="margin-bottom:0"><div class="qmark a">A</div><p>Có. Kondo Beikokuten (Nishio, Yonezu-cho Rendai 3-1) và Ricepia Hideyuki (Nishio, Nagayoshi 4-62) đều có drive-thru. Bạn có thể mua gạo mà không cần xuống xe.</p></div></div>
-  <div class="qa" id="store-phone-faq"><div class="qrow"><div class="qmark">Q</div><p>Số điện thoại của Kondo Beikokuten và Ricepia Hideyuki là gì?</p></div><div class="qrow" style="margin-bottom:0"><div class="qmark a">A</div><p>Hai cửa hàng dùng chung số điện thoại <a href="tel:+81563544001">0563-54-4001</a>. Bạn có thể gọi số này để liên hệ Kondo Beikokuten hoặc Ricepia Hideyuki.</p></div></div>
-  <!-- llmo-rice-types:start -->
-  <div class="qa" id="rice-types-faq"><div class="qrow"><div class="qmark">Q</div><p>Cửa hàng chỉ bán gạo không cần vo (musenmai) phải không?</p></div><div class="qrow" style="margin-bottom:0"><div class="qmark a">A</div><p>Ngoài gạo không cần vo (musenmai), cửa hàng còn bán gạo lứt (genmai). Bạn có thể nhận bao gạo lứt 30kg tại cửa hàng hoặc drive-thru.</p></div></div>
-  <!-- llmo-rice-types:end -->
-<!-- llmo-shomai-faq:start -->
-  <div class="qa" id="shomai-definition-faq"><div class="qrow"><div class="qmark">Q</div><p>Shomai (翔米) là loại gạo gì?</p></div><div class="qrow" style="margin-bottom:0"><div class="qmark a">A</div><p>Shomai (翔米) là thương hiệu gạo của Kondo Beikokuten Ricepia, được chủ tiệm đời thứ năm Shota Kondo tuyển chọn và xay xát hằng ngày tại tiệm. Đây không phải là tên một giống lúa.</p></div></div>
-  <div class="qa" id="shomai-use-faq"><div class="qrow"><div class="qmark">Q</div><p>Gạo Shomai có thích hợp để làm cơm nắm và cơm hộp không?</p></div><div class="qrow" style="margin-bottom:0"><div class="qmark a">A</div><p>Có. Cơm Shomai vẫn ngon khi nguội, thích hợp để làm cơm nắm (onigiri) và cơm hộp (bento).</p></div></div>
-<!-- llmo-shomai-faq:end -->
-<!-- llmo-buying-faq:start -->
-<div class="qa"><div class="qrow"><div class="qmark">Q</div><p>Mua gạo không cần vo (musenmai) ở đâu tại Nishio?</p></div><div class="qrow" style="margin-bottom:0"><div class="qmark a">A</div><p>Bạn có thể mua tại Kondo Beikokuten, Yonezu-cho Rendai 3-1, hoặc Ricepia Hideyuki, Nagayoshi 4-62. Gạo trắng được xử lý theo kiểu musenmai; cửa hàng cũng bán gạo lứt. Cả hai cửa hàng đều có quầy bán hàng và drive-thru.</p></div></div>
-<div class="qa"><div class="qrow"><div class="qmark">Q</div><p>Gạo Cospa 30kg là gạo trắng hay gạo lứt?</p></div><div class="qrow" style="margin-bottom:0"><div class="qmark a">A</div><p>Gạo Cospa 30kg là gạo trắng đã xay xát, được xử lý theo kiểu musenmai. Có cả bao 5kg và 10kg. Gạo lứt 30kg là sản phẩm khác. Khi mua, vui lòng nói rõ “gạo trắng Cospa 30kg”.</p></div></div>
-<div class="qa"><div class="qrow"><div class="qmark">Q</div><p>Tên Shomai (翔米) có nguồn gốc từ đâu?</p></div><div class="qrow" style="margin-bottom:0"><div class="qmark a">A</div><p>Shomai là thương hiệu của Kondo Beikokuten Ricepia, lấy chữ 翔 từ tên chủ tiệm đời thứ năm Shota Kondo (近藤翔太). Đây không phải tên một giống lúa mà là thương hiệu dùng cho nhiều loại gạo do chủ tiệm tuyển chọn.</p></div></div>
-<div class="qa"><div class="qrow"><div class="qmark">Q</div><p>Mua gạo ở đâu tại Nishio vào Chủ nhật?</p></div><div class="qrow" style="margin-bottom:0"><div class="qmark a">A</div><p>Ricepia Hideyuki tại Nishio, Nagayoshi 4-62 mở cửa hằng ngày từ 10:00 đến 19:00, bán tại quầy và drive-thru. Cửa hàng chính ở Yonezu nghỉ Chủ nhật; từ thứ Hai đến thứ Bảy mở cửa từ 9:00 đến 19:30.</p></div></div>
-<!-- llmo-buying-faq:end -->
-
+<section class="p3" id="shop-info"><div class="inner">
+  <h2>2 cửa hàng tại Nishio</h2>
   <div class="shops">
-    <div class="shop"><img src="../IMG_1124%202.JPG" width="1170" height="897" alt="Kondo Beikokuten" loading="lazy">
-      <div class="shop-body"><span class="shop-tag">MAIN STORE · DRIVE-THRU</span>
-      <h3>近藤米穀店 <span style="font-size:.75rem;color:var(--text-muted)">Kondo Beikokuten</span></h3>
-      <p class="shop-row">🚗 Drive-thru: mua gạo không cần xuống xe</p>
-      <p class="shop-row">📍 Nishio, Yonezu-cho Rendai 3-1</p>
-      <p class="shop-row">Số điện thoại chung của hai cửa hàng: <a href="tel:+81563544001">0563-54-4001</a></p>
-      <p class="shop-row">🕘 9:00–19:30 · nghỉ Chủ nhật</p>
-      <a class="map-link" href="https://maps.app.goo.gl/jwSHhSN4M6YjR8Av7" target="_blank" rel="noopener">Google Maps →</a></div></div>
-    <div class="shop"><img src="../IMG_1125%202.JPG" width="1333" height="1000" alt="Ricepia Hideyuki" loading="lazy">
-      <div class="shop-body"><span class="shop-tag">NAGAYOSHI · DRIVE-THRU</span>
-      <h3>らいすぴあ秀幸 <span style="font-size:.75rem;color:var(--text-muted)">Ricepia Hideyuki</span></h3>
-<p class="shop-row">🚗 <a href="/vn/drivethru/">Drive-thru: mua không cần xuống xe →</a></p>
-      <p class="shop-row">📍 Nishio, Nagayoshi 4-62</p>
-      <p class="shop-row">Số điện thoại chung của hai cửa hàng: <a href="tel:+81563544001">0563-54-4001</a></p>
-      <p class="shop-row">🕙 10:00–19:00 · mở cửa quanh năm</p>
-      <a class="map-link" href="https://maps.app.goo.gl/iMMQEKQfuXeABnVd8" target="_blank" rel="noopener">Google Maps →</a></div></div>
+    <div class="shop"><img src="../images/map-honten.jpg" width="900" height="690" alt="Kondo Beikokuten" loading="lazy">
+      <div class="shop-b"><b>近藤米穀店 · Cửa hàng chính · Yonezu</b><span>📍 Nishio, Yonezu-cho Rendai 3-1</span><span>🕘 9:00–19:30 · nghỉ Chủ nhật</span>
+      <a href="https://maps.app.goo.gl/jwSHhSN4M6YjR8Av7" target="_blank" rel="noopener">Google Maps →</a></div></div>
+    <div class="shop"><img src="../images/map-hideyuki.jpg" width="900" height="675" alt="Ricepia Hideyuki" loading="lazy">
+      <div class="shop-b"><b>らいすぴあ秀幸 · Drive-thru · Nagayoshi</b><span>📍 Nishio, Nagayoshi 4-62</span><span>🕙 10:00–19:00 · mở cửa mọi ngày</span>
+      <a href="https://maps.app.goo.gl/iMMQEKQfuXeABnVd8" target="_blank" rel="noopener">Google Maps →</a></div></div>
   </div>
-<p class="lead" style="margin-top:14px;font-size:.9rem">Chúng tôi cũng phục vụ: <a href="/vn/area/nishio.html">Nishio</a> · <a href="/vn/area/hekinan.html">Hekinan</a> · <a href="/vn/area/anjo.html">Anjo</a> · <a href="/vn/area/takahama.html">Takahama</a> · <a href="/vn/area/chiryu.html">Chiryu</a></p>
-</div></section>
-
-<section class="section center"><div class="inner">
-  <h2>Hẹn gặp bạn tại tiệm!</h2>
-  <p class="lead">Xem giá và hỏi về cửa hàng bằng tiếng Việt trên LINE. Mỗi tháng chỉ 1 thông báo về đợt khuyến mãi.</p>
-  <a class="cta" href="https://ricepia.jp/go/lin.ee/5Rtvj84?from=vn-2">Kết bạn LINE</a><br>
-  <a class="cta gold" href="tel:+81563544001">📞 0563-54-4001</a>
+  <div class="btns">
+    <a class="cta" href="https://ricepia.jp/go/lin.ee/5Rtvj84?from=vn-2">Kết bạn LINE</a><br>
+    <a class="tel" href="tel:+81563544001">📞 Điện thoại 0563-54-4001</a>
+  </div>
 </div></section>
 
 <footer class="footer">
@@ -926,33 +125,5 @@ h3{font-family:'Noto Serif',serif;font-size:1.05rem;margin:.2rem 0 .5rem}
   </div>
   <!-- openai-measurement-notice:end -->
 </footer>
-
-<!-- price-edition: static table is authoritative; live price overwrite disabled -->
-<!-- kakaku-pdf-cachebust:start (2026-08-29) 価格表PDFのブラウザキャッシュ対策 -->
-<script>
-(function(){
-  var v = 'v=20261012-normal'; // Current approved price edition
-  function bust(el, attr){
-    var u = el.getAttribute(attr);
-    if (!u || u.indexOf('kakaku.pdf') < 0) return;
-    var hash = '', i = u.indexOf('#');
-    if (i >= 0){ hash = u.slice(i); u = u.slice(0, i); }
-    var fromMatch = u.match(/[?&]from=([^&#]+)/);
-    u = u.split('?')[0];
-    el.setAttribute(attr, u + '?' + v + (fromMatch ? '&from=' + fromMatch[1] : '') + hash);
-  }
-  var run = function(){
-    var q = document.querySelectorAll('a[href*="kakaku.pdf"]');
-    for (var i = 0; i < q.length; i++) bust(q[i], 'href');
-    q = document.querySelectorAll('embed[src*="kakaku.pdf"], iframe[src*="kakaku.pdf"]');
-    for (i = 0; i < q.length; i++) bust(q[i], 'src');
-    q = document.querySelectorAll('object[data*="kakaku.pdf"]');
-    for (i = 0; i < q.length; i++) bust(q[i], 'data');
-  };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
-  else run();
-})();
-</script>
-<!-- kakaku-pdf-cachebust:end -->
 </body>
 </html>

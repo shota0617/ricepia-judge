@@ -372,11 +372,27 @@
 .nazo-fab[hidden]{display:none}
 .nazo-fab.ping{animation:nazoPing 1s ease-in-out 4}
 @keyframes nazoPing{50%{transform:scale(1.15);background:#8a6a1e}}
-body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
+body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}
+/* 白い 窓を やめる（運営者の声「この白いカードのようなもの自体を削除して、ゲームが止まる」2026-12-21）：
+   地図を ふさがない・暗く しない・ゲームを 止めない。左上の「🔎」の 下に 小さな 半とうめいの 札で 出す */
+.nazo-win{background:transparent;pointer-events:none;justify-content:flex-start;align-items:flex-start;padding:calc(112px + env(safe-area-inset-top,0px)) 8px 0}
+.nazo-win .nazo-box{pointer-events:auto;background:rgba(20,16,8,.8);color:#fff;width:min(340px,calc(100vw - 16px));max-height:46vh;max-height:46dvh;border-radius:12px;padding:6px 10px 10px;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.nazo-win .nazo-box h2{background:transparent;margin:0 0 4px;padding-bottom:2px}
+.nazo-win .nazo-q{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25)}
+.nazo-win .nazo-q.now{background:rgba(201,167,90,.3);border-color:#c9a75a}
+.nazo-win .nazo-q.done{background:rgba(120,180,90,.2)}
+.nazo-win .nazo-zk{background:transparent;border-color:rgba(255,255,255,.35);color:#fff;width:48px}
+.nazo-win .nazo-zk img{width:32px;height:32px}
+.nazo-win .nazo-zk.on{background:rgba(255,246,220,.15)}
+.nazo-win .nazo-word i{background:rgba(255,246,220,.2);color:#fff}
+.nazo-win .nazo-cert{background:rgba(255,246,220,.15)}
+.nazo-win .nazo-q small,.nazo-win .nazo-src{color:#e8dcc0}
+.nazo-win .nazo-pad{height:0}
+@media (orientation:landscape) and (max-height:500px){.nazo-win{padding-top:calc(60px + env(safe-area-inset-top,0px));justify-content:flex-start;align-items:flex-end}.nazo-win .nazo-box{max-height:70vh}}`;
   document.head.appendChild(css);
 
   const win = document.createElement('div');
-  win.className = 'nazo-win'; win.id = 'nazoWin'; win.hidden = true; win.setAttribute('role', 'dialog'); win.setAttribute('aria-label', 'まちの なぞとき');
+  win.className = 'nazo-win'; win.id = 'nazoWin'; win.hidden = true; win.setAttribute('role', 'region'); win.setAttribute('aria-label', 'まちの なぞとき');   // dialog に しない：地図の 上の 窓（role=dialog）は ゲームを 止める（pixel.js の mapCovered）。運営者の声「この白いカードのようなもの自体を削除して、ゲームが止まる」2026-12-21
   win.innerHTML = '<div class="nazo-box" id="nazoBox"></div>';
   document.body.appendChild(win);
   const box = win.querySelector('#nazoBox');
@@ -479,7 +495,7 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
     fab = document.createElement('button');
     fab.type = 'button'; fab.className = 'nazo-fab'; fab.id = 'nazoFab'; fab.hidden = true;
     fab.setAttribute('aria-label', 'まちの なぞとき を ひらく');
-    fab.addEventListener('click', () => open());
+    fab.addEventListener('click', () => { if (!win.hidden) { close(); return; } open(focus || undefined); });   // もう一度 押すと とじる
     map.appendChild(fab);
     refreshFab();
   }
@@ -570,7 +586,6 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
     if (changed) save();
   }
 
-  let pending = null, pendingAt = 0;   // ほかの 窓が 閉じたら 開く なぞ（20秒 待っても だめなら 札を 光らせる だけ）
   function watch() {
     if (!G() || !G().state) return;
     const now = items();
@@ -580,14 +595,10 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
     if (fresh.length) {
       S.seen = [...S.seen, ...fresh]; save();
       const q = fresh.find(k => k[0] === 'q'), a = fresh.find(k => k[0] === 'a');
-      if (q || a) { pending = (a || q).slice(2); pendingAt = Date.now(); toast(a ? '✍ こたえ' : '🔎 ヒント'); }
+      if (q || a) { focus = (a || q).slice(2); toast(a ? '✍ こたえ' : '🔎 ヒント'); }   // 窓は ひとりでに 開かない（ゲームを 止めない。2026-12-21）。「🔎」を 押すと その 問いから
       else toast('💬');
       refreshFab(); ping();
       if (!win.hidden) render();
-    }
-    if (pending && win.hidden) {
-      if (!busy()) { const id = pending; pending = null; setTimeout(() => { if (win.hidden && !busy()) open(id); }, 1200); }
-      else if (Date.now() - pendingAt > 20000) pending = null;
     }
   }
 

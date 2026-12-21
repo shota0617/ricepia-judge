@@ -22,7 +22,7 @@ window.nsgCityAlbum = (() => {
   const WEEK = 7;            // 「この 7日」：きょうを 入れて 7日
   const JST = 9 * 3600 * 1000, DAY = 86400000;
   const GO_TEXT = '🏁 ここへ 行く';
-  const NEAR_HEAD = 'あと 1枚で そろう 名所（押すと 行き先に）';
+  const NEAR_HEAD = '★ あと 1枚';   // 文字を 削る（運営者の声「文字は削れるだけ削って」2026-12-21）
   const BAD_KEY = k => k === '__proto__' || k === 'constructor' || k === 'prototype';
 
   /* ===== 純粋関数（画面・保存に さわらない） ===== */

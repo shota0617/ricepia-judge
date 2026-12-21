@@ -1724,7 +1724,7 @@
       // セットが そろった 知らせ（nishio-go/city-sets.js の「✨ セット…」）も 同じ：出て いる 間は 上書き しない
       try { const te = document.getElementById('toast'); if (te && te.classList.contains('show') && /^✨ セット/.test(te.textContent || '')) return; } catch (e) { /* 見られなくても 知らせる */ }
       noteAt = now;
-      const text = '🎴 ' + (c.disp || 'ここ') + 'の カードは 1回に 1枚。ほかの 場所へ いって、また 来てね';
+      const text = '🎴 ' + (c.disp || 'ここ') + 'は 1回に 1枚';   // 文字を 削る（2026-12-21）
       try { const G = window.nishioGo, P = window.nishioPixel; if (G && typeof G.toast === 'function') G.toast(text); else if (P && typeof P.floatText === 'function') P.floatText(text); } catch (e) { /* 知らせられなくても 遊びは 止めない */ }
     };
     let gift0 = null;   // はじめての 1枚：カードが 読めた ときの お米の 場所
@@ -2693,7 +2693,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
       if (v.tab === 'book') {   // 名所めぐり帳：名所 ごと に 1ます。押すと その 名所の 顔の カードが ひらく
         const byFile = new Map((cards || []).map(x => [x.file, x]));
         if (cb) {   // まちの 版：行き先の 表と 同じ 名所を spots.json の 順で。カードが まだ 無い 名所は 押せない ます（名前と 着いた しるし だけ）
-          grid.innerHTML = `<div class="gd-note">行き先の 表と 同じ ${cb.n}か所。着くと 🏁、カードを 取ると ✓ が つきます${cb.noCardN ? '（カードが まだ 無い 名所が ' + cb.noCardN + 'か所）' : ''}</div>`
+          grid.innerHTML = `<div class="gd-note">${cb.n}か所　🏁 着いた　✓ カード</div>`
             + citySetsHTML()   // セットめぐり（nishio-go/city-sets.js）の 小さな 欄。読みこんで いない 版・セットが 無い ときは ''
             + cityTrailHTML()   // 歩いた 道（nishio-go/city-trail.js）の 小さな 欄。読みこんで いない 版・3か所 めぐる 前は ''
             + cb.rows.map(r => {
@@ -2737,7 +2737,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
             + list.slice(0, lim).map(cellOf).join('') + (rest ? `<button type="button" class="gd-btn gd-more">もっと 見る（のこり ${rest}枚）</button>` : '');
         } else {
           const lim = Math.max(ALBUM_PAGE, dexLimit), rest = Math.max(0, groups.length - lim);
-          if (groups.some(g => g.total > 1)) html += '<div class="gd-note">同じ 場所の カードは 1ますに まとめて います（×は 枚数）。押すと 1枚ずつ 見られます</div>';
+          // 「同じ 場所の カードは 1ますに…」の 説明は 削った（×の 数字で 伝わる。2026-12-21）
           html += groups.slice(0, lim).map(g => {
             const fc = byFile.get(g.face);
             if (g.total < 2 || !fc) return fc ? cellOf(fc) : '';
@@ -2753,7 +2753,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
         const has = gotSet.has(c2.file);
         return `<button type="button" class="gd-cell" data-file="${esc(c2.file)}">${cardFrontHTML(c2, !has)}<div class="gc-no">${esc(c2.noLabel)}${has ? ' ' + esc(c2.full || c2.disp) : ''}</div></button>`;
       }).join('');
-      const empty = !cards ? '' : v.items.length ? '' : `<div class="gd-empty">${v.tab === 'got' ? (v.theme ? 'この テーマの カードは まだ 0枚' : 'まだ 0枚') + '<br>地図の 小さな カードの 所まで 転がると ここに ならびます' : 'カードが ありません'}</div>`;
+      const empty = !cards ? '' : v.items.length ? '' : `<div class="gd-empty">${v.tab === 'got' ? (v.theme ? 'この テーマ 0枚' : '0枚') + '<br>🍚→🃏' : 'カードが ありません'}</div>`;
       const more = v.rest ? `<button type="button" class="gd-btn gd-more">もっと 見る（のこり ${v.rest}枚）</button>` : '';
       grid.innerHTML = cells + empty + more;
       if (toTop) grid.scrollTop = 0;

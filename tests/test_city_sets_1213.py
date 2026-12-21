@@ -238,7 +238,7 @@ console.log(JSON.stringify({ two: h({ 'f-s1': 1, 'f-s2': 1 }), all: h({ 'f-s1': 
         assert "&lt;img src=x onerror=1&gt;" in r[k] and "&lt;b&gt;わる&lt;/b&gt; めぐり" in r[k] and "に&quot;&#39;&amp;" in r[k]
         assert r[k].startswith('<details class="gd-sets" open><summary>セット めぐり ')
     assert "セット めぐり 0/1" in r["two"] and " 2/3</b>" in r["two"]
-    assert "★ さん（かっこ）" in r["two"] and "★：あと 1つで そろう 名所" in r["two"]      # のこり 1つに ★ と、その わけ
+    assert "★ さん（かっこ）" in r["two"] and "<small>★ あと 1つ</small>" in r["two"]   # 2026-12-21 文字を 削った（運営者の声「文字は削れるだけ削って」）      # のこり 1つに ★ と、その わけ
     assert r["two"].count('class="on"') == 2 and r["two"].count("✓") == 2
     assert "セット めぐり 1/1" in r["all"] and '<li class="done"><b>✓ ' in r["all"] and " 3/3</b>" in r["all"] and "★" not in r["all"]
     assert " 0/3</b>" in r["zero"] and "★" not in r["zero"] and "✓" not in r["zero"]

@@ -49,6 +49,7 @@
     h_akashi: ['碧南市明石公園（Aichi Now）', 'https://aichinow.pref.aichi.jp/spots/detail/1015/'],
     h_kokonoe: ['九重味淋（へきなん観光ナビ）', 'https://www.hekinan-kanko.jp/highlight/detail/39/'],
     h_police: ['旧大浜警察署（碧南市）', 'https://www.city.hekinan.lg.jp/soshiki/kyouiku/bunkazai/bunkazaikakari/bunkazaisisetu/1098.html'],
+    h_aoi: ['あおいパーク（Aichi Now）', 'https://aichinow.pref.aichi.jp/spots/detail/1286/'],
   };
 
   // 町の なぞ。from＝ヒントが 見つかる 名所、to＝こたえが 見つかる 名所（spots.json の id）。letter＝合言葉の 1文字、rule＝こたえの どこを とるか
@@ -222,7 +223,29 @@
     },
   };
 
+  // 町ごとの おみやげ図鑑（運営者の声「順に実装していって、この一覧から」2026-12-21。一覧の 1番め：歩く RPG の ご当地おみやげ図鑑）
+  // ・町の 合言葉が とけると、その 町の 名物の おみやげが 図鑑に 入る。西尾・安城・岡崎・碧南の 4つが そろうと 図鑑が 完成（金の ふち）。
+  // ・記録は 新しく 作らない：町ごとの nsg_nazo_<版> の 合言葉（word）を 読むだけ（4町とも 同じ サイトなので 読める）。西尾は お店の版・西尾市版の どちらでも よい。
+  // ・文字は 最小限（運営者の声「文字は削れるだけ削って」2026-12-21）：ドット絵と 町の 名前だけ。名物の 名前は 読み上げ（aria-label）だけ。
+  // ・景品・ポイント・常連さまポイントとは つなげない。ほかの 人と くらべない（数は 自分の 進み だけ）。
+  // ・名物の 出典：西尾＝抹茶（SRC.castle・jisso）、安城＝七夕（a_station）、岡崎＝八丁味噌（o_kakukyu）、碧南＝にんじん（h_aoi）。
+  // ドット絵は 12×12。. は 透明。まだの おみやげは 同じ 形を うすい 色の かげで 出す（この 先が 見える）
+  const ZUKAN = [
+    { town: 'nishio', keys: ['shop', 'city'], page: 'nishio-go.html', thing: '抹茶', emoji: '🍵', src: ['castle', 'jisso'],
+      pal: { g: '#cfe39a', G: '#6f9e2e', b: '#8a5a3a', d: '#5b3a24' },
+      px: ['............', '............', '............', '..gggggggg..', '.bGGGGGGGGb.', '.bbbbbbbbbb.', '.bbbbbbbbbb.', '..bbbbbbbb..', '...bbbbbb...', '....dddd....', '...dddddd...', '............'] },
+    { town: 'anjo', keys: ['anjo'], page: 'anjo-go.html', thing: '七夕', emoji: '🎋', src: ['a_station'],
+      pal: { G: '#4f8a3a', g: '#7cc04e', r: '#e0574a', y: '#f2c230', u: '#4a86d8', p: '#e98ab4' },
+      px: ['.....g......', '....ggg.....', '...g.G.g....', '..g..G..g...', '.r...G...y..', '.r..gG...y..', '.....Gg..u..', '..g..G...u..', '.p...G......', '.p...G......', '.....G......', '.....G......'] },
+    { town: 'okazaki', keys: ['okazaki'], page: 'okazaki-go.html', thing: '八丁味噌', emoji: '🪣', src: ['o_kakukyu'],
+      pal: { s: '#9a9a92', S: '#6e6e68', w: '#b07a44', W: '#8a5a30', k: '#4a3020' },
+      px: ['....ss......', '...sSss.s...', '..ssssSsss..', '.kkkkkkkkkk.', '.WwwwwwwwwW.', '.WwwwwwwwwW.', '.kkkkkkkkkk.', '.WwwwwwwwwW.', '.WwwwwwwwwW.', '.kkkkkkkkkk.', '..WwwwwwwW..', '............'] },
+    { town: 'hekinan', keys: ['hekinan'], page: 'hekinan-go.html', thing: 'にんじん', emoji: '🥕', src: ['h_aoi'],
+      pal: { g: '#5aa040', o: '#f08a24', O: '#c96a14' },
+      px: ['......g.g...', '.....ggg....', '......g.....', '.....ooo....', '.....oOo....', '....ooo.....', '....oOo.....', '....oo......', '...oOo......', '...oo.......', '...o........', '............'] },
+  ];
   window.NSG_NAZO_TOWNS = TOWNS;   // プレイテスト（tools/playtest.js の nazotoki）が 中身を 確かめる
+  window.NSG_NAZO_ZUKAN = ZUKAN; window.NSG_NAZO_SRC = SRC;   // おみやげ図鑑も（町・出典・絵の 大きさ）
   const ED = window.NSG_EDITION || { id: 'shop' };
   const townId = ED.id === 'shop' || ED.id === 'city' ? 'nishio' : ED.id;
   const Z = TOWNS[townId];
@@ -260,6 +283,44 @@
   const items = () => [...Z.quests.filter(gotHint).map(q => 'q:' + q.id), ...Z.quests.filter(q => canAnswer(q) && !S.solved[q.id]).map(q => 'a:' + q.id),
     ...Z.tips.map((t, i) => been(t.spot) ? 't:' + i : '').filter(Boolean)];
 
+  // おみやげ図鑑の 中身は 上の ZUKAN（町の なぞの すぐ あと）
+  const zukanHas = z => z.town === townId && !!S.word || z.keys.some(k => {
+    try { const o = JSON.parse(localStorage.getItem('nsg_nazo_' + k) || '{}'); return !!(o && o.word); } catch (e) { return false; }
+  });
+  const zukanImg = {};   // 'town:on' → 絵の data URL（canvas が 使えない ときは '' で 絵文字に する）
+  function zukanPic(z, on) {
+    const k = z.town + ':' + (on ? 1 : 0);
+    if (k in zukanImg) return zukanImg[k];
+    let url = '';
+    try {
+      const c = document.createElement('canvas'), n = 12, u = 4; c.width = c.height = n * u;
+      const x = c.getContext && c.getContext('2d');
+      if (x) {
+        z.px.forEach((row, j) => [...row].forEach((ch, i) => {
+          if (ch === '.') return;
+          x.fillStyle = on ? z.pal[ch] || '#888' : '#cfc4a6';
+          x.fillRect(i * u, j * u, u, u);   // 四角で 描く（ドット絵の 手ざわり）
+        }));
+        url = c.toDataURL('image/png');
+      }
+    } catch (e) { url = ''; }
+    return (zukanImg[k] = url);
+  }
+  let zukanFresh = '';   // いま 入った おみやげ（窓を 開いた とき 1度だけ ぽんと 出す）
+  function zukanHtml() {
+    const got = ZUKAN.filter(zukanHas).length, full = got === ZUKAN.length;
+    const cells = ZUKAN.map(z => {
+      const on = zukanHas(z), me = z.town === townId, url = zukanPic(z, on), nm = TOWNS[z.town] ? TOWNS[z.town].name : z.town;
+      const pic = url ? `<img src="${url}" alt="" width="40" height="40">` : `<span aria-hidden="true">${on ? z.emoji : '？'}</span>`;
+      const cls = `nazo-zk${on ? ' on' : ''}${me ? ' me' : ''}${on && zukanFresh === z.town ? ' new' : ''}`;
+      const lab = esc(`${nm} ${on ? z.thing : '？'}`);
+      // まだの ほかの 町は、その 町の ゲームへ（押すと 町が かわる）
+      return me || on ? `<span class="${cls}" role="img" aria-label="${lab}">${pic}<b>${esc(nm)}</b></span>`
+        : `<a class="${cls}" href="${esc(z.page)}" aria-label="${lab}">${pic}<b>${esc(nm)}</b></a>`;
+    }).join('');
+    return `<div class="nazo-zukan${full ? ' full' : ''}" aria-label="おみやげ図鑑 ${got}/${ZUKAN.length}">${cells}</div>`;
+  }
+
   // 見た 目（ゲームの 色に 合わせ、文字は 大きめ・少なめ）
   const css = document.createElement('style');
   css.textContent = `.nazo-win{position:fixed;inset:0;z-index:4000;background:rgba(20,16,8,.55);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden;box-sizing:border-box;padding-top:max(8px,env(safe-area-inset-top,0px))}
@@ -286,6 +347,16 @@
 .nazo-q.now{border:2px solid #c9a75a;background:#fff6dc}
 .nazo-fab{position:absolute;left:8px;top:8px;z-index:8;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;background:rgba(0,0,0,.75);color:#fff;font:13px/1.2 "DotGothic16",monospace;padding:0 12px;border:2px solid #fff;border-radius:8px;cursor:pointer}
 @media (orientation:landscape) and (max-height:500px){.nazo-fab{left:auto;right:10px;top:8px}}
+.nazo-zukan{display:flex;gap:6px;justify-content:center;margin:0 0 10px;padding:4px;border-radius:10px}
+.nazo-zukan.full{outline:3px double #d4a017;background:#fff3c4}
+.nazo-zk{display:flex;flex-direction:column;align-items:center;gap:2px;width:58px;padding:4px 0;border:2px dashed #d8c89a;border-radius:8px;color:#9a8a6a;text-decoration:none;font-size:.85em;background:rgba(255,255,255,.5)}
+.nazo-zk img{width:40px;height:40px;image-rendering:pixelated}
+.nazo-zk span{font-size:30px;line-height:40px}
+.nazo-zk.on{border-style:solid;border-color:#c9a75a;color:var(--ink,#3a2e1f);background:#fff6dc}
+.nazo-zk.me{box-shadow:0 0 0 2px rgba(201,167,90,.45)}
+.nazo-zk.new{animation:nazoGot .9s ease-out 1}
+@keyframes nazoGot{0%{transform:scale(.5)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.nazo-zk.new{animation:none}}
 .nazo-fab[hidden]{display:none}
 .nazo-fab.ping{animation:nazoPing 1s ease-in-out 4}
 @keyframes nazoPing{50%{transform:scale(1.15);background:#8a6a1e}}
@@ -315,6 +386,7 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
     const got = part1().filter(q => S.solved[q.id]).map(q => q.letter);
     const letters = Z.shuf.map(c => `<i>${got.includes(c) ? esc(c) : '？'}</i>`).join('');
     let h = `<h2><span>🔎 ${esc(Z.name)}の なぞとき</span><button type="button" class="btn mini" data-nazo-close>とじる</button></h2>`;
+    h += zukanHtml();
     h += `<div class="nazo-word" aria-label="合言葉の 文字">${letters}</div>`;
     if (allPart1() && !S.word) h += `<div class="nazo-q"><p><b>4つの 文字を ならべかえて、合言葉は？</b></p><p><small>${esc(Z.wordHint)}</small></p><form data-word="1"><input name="a" autocomplete="off" aria-label="合言葉"><button type="submit" class="btn">こたえる</button></form><p class="nazo-msg" aria-live="polite"></p></div>`;
     if (S.word) h += `<div class="nazo-cert"><p>📜 <b>${esc(Z.name)} なぞとき証</b></p><p>合言葉「${esc(Z.word)}」</p>${PRIZE && PRIZE.main ? `<p>🎁 ${esc(PRIZE.main)}</p>` : ''}</div>`;
@@ -326,7 +398,7 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
     }
     const tips = Z.tips.filter(t => been(t.spot));
     if (tips.length) h += `<h2><span>📝 あつめた ひとこと</span></h2>` + tips.map(t => `<p class="nazo-q">💬 ${esc(t.t)}</p>`).join('');
-    const used = [...new Set(Z.quests.filter(gotHint).flatMap(q => q.src || []))];
+    const used = [...new Set([...Z.quests.filter(gotHint).flatMap(q => q.src || []), ...ZUKAN.filter(zukanHas).flatMap(z => z.src)])];
     if (used.length) h += `<p class="nazo-src">出典：${used.map(k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`).join('・')}</p>`;
     box.innerHTML = h + '<div class="nazo-pad" aria-hidden="true"></div>';
   }
@@ -344,7 +416,11 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
     const f = e.target, inp = f.querySelector('input'), v = norm(inp && inp.value), msg = f.parentNode.querySelector('.nazo-msg');
     if (!v) return;
     if (f.dataset.word) {
-      if (v === norm(Z.word)) { S.word = Date.now(); save(); render(); toast('📜 なぞとき証を もらった'); }
+      if (v === norm(Z.word)) {
+        S.word = Date.now(); save(); zukanFresh = townId; render(); zukanFresh = '';
+        const me = ZUKAN.find(z => z.town === townId);
+        toast(ZUKAN.every(zukanHas) ? '🏆 おみやげ図鑑 そろった' : `📜🎁 ${me ? me.thing : ''}`);
+      }
       else if (msg) msg.textContent = 'ちがうみたい。ならべかえて みりん';
       return;
     }
@@ -462,5 +538,5 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
   const start = () => { mount(); mountFab(); watch(); setInterval(watch, 2000); setInterval(watchCover, 350); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true }); else start();
 
-  window.nsgNazo = { open, close, render, norm, watch, get state() { return S; }, TOWNS, get town() { return townId; }, PRIZE };   // テスト用
+  window.nsgNazo = { open, close, render, norm, watch, get state() { return S; }, TOWNS, get town() { return townId; }, PRIZE, ZUKAN, zukanHas };   // テスト用
 })();

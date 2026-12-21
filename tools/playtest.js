@@ -5478,9 +5478,14 @@ function crashFailures(R, fail) {   // 安全網（guardEvaluate）に かかっ
           cards: z.quests.every(q => q.cards.length >= 2 && q.a.length && q.q),
           page: /<script defer src="nishio-go\/nazotoki\.js"><\/script>/.test(pageOf(k)) };
       }
-      const n = out.nishio || {};
+      // おみやげ図鑑（運営者の声「順に実装していって、この一覧から」2026-12-21）：町の なぞと 同じ 町が 同じ 順に そろう・出典が ある・絵は 12×12 で 色が ある・景品の 文が ない
+      const ZK = win.NSG_NAZO_ZUKAN || [], SR = win.NSG_NAZO_SRC || {};
+      const zukan = { towns: ZK.map(z => z.town).join(','), same: ZK.map(z => z.town).join(',') === Object.keys(T).join(','),
+        src: ZK.every(z => z.src.length && z.src.every(k => SR[k])), px: ZK.every(z => z.px.length === 12 && z.px.every(r => r.length === 12 && [...r].every(ch => ch === '.' || z.pal[ch]))),
+        pages: ZK.every(z => fs.existsSync(path.join(root, z.page))) };
+      zukan.ok = zukan.same && zukan.src && zukan.px && zukan.pages;
       const tag = /<script defer src="nishio-go\/nazotoki\.js"><\/script>/.test(html), prize = /const PRIZE = null;/.test(src);
-      return { towns: Object.keys(T), out, tag, prize, ok: !!out.nishio && Object.values(out).every(o => !o.missing.length && !o.shop.length && o.word && o.cards && o.page) && tag && prize && !/らいすぴあ|近藤米穀/.test(src) };
+      return { towns: Object.keys(T), out, tag, prize, zukan, ok: !!out.nishio && Object.values(out).every(o => !o.missing.length && !o.shop.length && o.word && o.cards && o.page) && tag && prize && zukan.ok && !/らいすぴあ|近藤米穀/.test(src) };
     } catch (e) { return { ok: false, err: String(e) }; }
   })();
   // 合格の条件：どれか1つでも外れたら、理由を failures に書いて終了コード1

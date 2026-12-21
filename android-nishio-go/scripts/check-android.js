@@ -44,8 +44,8 @@ function need(cond, msg) { if (cond) pass(msg); else fail(msg); }
 
 need(/applicationId\s*=\s*"jp\.ricepia\.nishiogo"/.test(gradle), 'applicationId は jp.ricepia.nishiogo');
 need(/namespace\s*=\s*"jp\.ricepia\.nishiogo"/.test(gradle), 'namespace は jp.ricepia.nishiogo');
-need(/compileSdk\s*=\s*35/.test(gradle), 'compileSdk は 35');
-need(/targetSdk\s*=\s*35/.test(gradle), 'targetSdk は 35');
+need(/compileSdk\s*=\s*36/.test(gradle), 'compileSdk は 36');
+need(/targetSdk\s*=\s*36/.test(gradle), 'targetSdk は 36');
 need(/minSdk\s*=\s*26/.test(gradle), 'minSdk は 26');
 need(/bundleRelease|assembleDebug/.test(readme), 'README に Debug APK と Release AAB の手順がある');
 need(gradle.includes('syncWebAssets'), 'ビルドの前に素材を同期する');

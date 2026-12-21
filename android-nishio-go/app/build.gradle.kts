@@ -31,15 +31,16 @@ val hasReleaseSigning = releaseStoreFile != null &&
 
 android {
     namespace = "jp.ricepia.nishiogo"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "jp.ricepia.nishiogo"
-        // targetSdk 35 は Google Play が求める Android 15。
+        // targetSdk 36 は Google Play が新しいアプリに求める Android 16（2026-12 時点）。
+        // AGP 8.7.3 は compileSdk 35 までしか検証されておらず、ビルド時に「newer Android Gradle plugin」の警告が出る。抑止せず、README に限界を書いた。
         // minSdk 26（Android 8.0）は、それより古い端末を切り捨てすぎないため。
         // VibrationEffect がそのまま使える下限でもある。
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
     }

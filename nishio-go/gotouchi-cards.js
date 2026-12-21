@@ -1050,7 +1050,7 @@
       let w = target, h = w * 1.42;
       if (it.cx < -w || it.cx > vw + w || it.cy < -h || it.cy > vh + h) continue;
       const boxOf = (ww, hh) => [it.cx - ww / 2, it.cy - hh, it.cx + ww / 2, it.cy];
-      const onRice = bx => rice && view.riceX > bx[0] - 24 && view.riceX < bx[2] + 24 && view.riceY > bx[1] - 24 && view.riceY < bx[3] + 24;   // お米を かくさない
+      const onRice = bx => rice && view.riceX + 40 > bx[0] && view.riceX - 40 < bx[2] && view.riceY + 20 > bx[1] && view.riceY - 100 < bx[3];   // お米（足もとから 上へ 100px）を かくさない
       const busy = bx => onRice(bx) || kept.some(k => markOverlap(k.box, bx) > RICH_MARK_OVERLAP) || avoid.some(a => markOverlap(a, bx) > RICH_MARK_OVERLAP);
       let box = boxOf(w, h);
       while (busy(box) && w > minW + 0.5) { w = Math.max(minW, w * 0.9); h = w * 1.42; box = boxOf(w, h); }

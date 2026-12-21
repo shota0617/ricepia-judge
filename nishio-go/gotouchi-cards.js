@@ -1018,6 +1018,33 @@
     const scale = d < 1 ? 2.6 - 1.6 * d * d : 1 + 0.22 * Math.exp(-6 * (t - 0.45)) * Math.cos((t - 0.45) * 26);
     return { scale, drop: (1 - d) * (1 - d), flash: Math.max(0, 1 - t / 0.35), ring: t, ring2: Math.max(0, (t - 0.2) / 0.8), rays: t < 0.75 ? 1 - t / 0.75 : 0, alpha: 1 - t };
   }
+  // 派手な 変身（運営者の声 2026-12-21「もうちょっと派手な演出と」「動画で流すのではなく、プレイ中にそういう演出を入れる」「変身の演出はそれで実装して」）：
+  // 見本（/mnt/project-files/nishio-go-henshin/mock-play-henshin-*.mp4）の とおり、henshinFx の 上に 重ねる。2.2秒。遊びは 止めない（絵 だけ）。
+  // 画面が ぱっと 光る・少し ゆれる・虹色の すじ 24本・輪 3つ（金・白・虹）・紙ふぶき（七夕は 短冊）・お米の まわりを 回る きらきら・七夕は 画面に 短冊が ふる。
+  // 「動きを へらす」設定 では 出さない
+  const HADE_MS = 2200, HADE_N = 60, HADE_COLORS = {
+    tanabata: ['#e6465a', '#468ce6', '#facd28', '#aa6edc', '#ffffff', '#5ac878'],
+    base: ['#facd28', '#ffffff', '#ff963c', '#78c8ff', '#ff78aa'],
+  };
+  function hadeFx(age, calm) {
+    if (calm || !(age >= 0) || age >= HADE_MS) return null;
+    const t = age / HADE_MS;
+    return {
+      t,
+      flash: Math.max(0, 1 - age / 180),                        // 画面ぜんたいの ひらめき（0.18秒）
+      shake: age < 350 ? 5 * (1 - age / 350) * Math.sin(age * 0.09) : 0,   // ゆれ（px・0.35秒）
+      rays: Math.max(0, 1 - t / 0.8),                          // 虹色の すじ
+      rings: [0, 0.12, 0.25].map(q0 => (t - q0) / 0.7),         // 輪 3つ の 進み（0〜1 の 間 だけ 描く）
+      burst: 1 - (1 - Math.min(1, t / 0.9)) ** 2,               // 紙ふぶきが 広がる 進み
+      fall: 260 * Math.max(0, t - 0.3) ** 2,                    // 紙ふぶきが 落ちる（R に かける 前の 量）
+      fade: Math.max(0, 1 - Math.max(0, t - 0.55) / 0.45),      // 紙ふぶきが うすく なる
+      spark: Math.max(0, 1 - t),                                // きらきら
+    };
+  }
+  function hadePiece(i) {   // 紙ふぶきの 1つ（毎回 同じ・Math.random を 使わない）
+    const h = Math.sin(i * 12.9898) * 43758.5453, r = h - Math.floor(h), h2 = Math.sin(i * 78.233) * 12543.123, r2 = h2 - Math.floor(h2);
+    return { a: i * 2.39996, v: 0.75 + r * 1.1, s: 0.05 + r2 * 0.05, long: r2 > 0.4, spin: 3 + r * 8 };
+  }
   // 地図に 立てる リッチカードの 大きさ（近い ほど 大きく、遠い ほど 小さく。重なった ら 近い ほう だけ。
   // はばは 画面の 46%・210px まで、いちばん 小さくても 120px（店主 2026-12-17「カードをこのように表示。大きく見やすく。全てのカード」：
   // アルバムの リッチカード そのままの 見た目で、名前が 読める 大きさ）。お米の そばは ちぢめて、自分の 印と 道が かくれきらない ように する。取る 範囲は 変えない。
@@ -1104,7 +1131,7 @@
     }
     return kept;
   }
-  window.nishioGotouchiCards = { richMarkPlan, RICH_MARK_GUM_N, RICH_MARK_GUM_AREA, RICH_MARK_PLAIN, RICH_MARK_OVERLAP, RICH_MARK_VW, RICH_MARK_VH, RICH_MARK_MAX, RICH_MARK_MIN, RICH_MARK_BASE, BIG_W, RICH_SPOT_MAX, RICH_SPOT_MIN, RICH_SPOT_NEAR, getBigPlace, placeKey, stayLeft, stayNext, stayBlocks, movedSince, giftIdleDue, GIFT_IDLE, GIFT_READY_CAP, spotClosed, spotXAt, albumGroups, cityTabLabel, cityThemeFirst, cityThemePublic, onePerPlace, cardTapped, TAP_SAME_MS, TAP_SAME_PX, tapPick, TAP_MIN, TAP_PAD, boxesHit, SPOT_GAP, placeBook, cityBook, cityBookLabel, riceTopBox, giftPick, GIFT_MOVE, editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, readFaceHTML, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, EKI, EKI_ALL, EKI_M, ekiOf, ekiView, ekiCrossed, ekiCertView, touchBox, markBox, touching, TOUCH_STEP, spreadPiles, SPREAD_NEAR, SPREAD_FAR, SPREAD_START, SPREAD_W, SPREAD_H, NISHIO_START, certOf, certCrossed, certView, walkPick, walkStep, certStepsFor, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
+  window.nishioGotouchiCards = { richMarkPlan, HADE_MS, hadeFx, hadePiece, RICH_MARK_GUM_N, RICH_MARK_GUM_AREA, RICH_MARK_PLAIN, RICH_MARK_OVERLAP, RICH_MARK_VW, RICH_MARK_VH, RICH_MARK_MAX, RICH_MARK_MIN, RICH_MARK_BASE, BIG_W, RICH_SPOT_MAX, RICH_SPOT_MIN, RICH_SPOT_NEAR, getBigPlace, placeKey, stayLeft, stayNext, stayBlocks, movedSince, giftIdleDue, GIFT_IDLE, GIFT_READY_CAP, spotClosed, spotXAt, albumGroups, cityTabLabel, cityThemeFirst, cityThemePublic, onePerPlace, cardTapped, TAP_SAME_MS, TAP_SAME_PX, tapPick, TAP_MIN, TAP_PAD, boxesHit, SPOT_GAP, placeBook, cityBook, cityBookLabel, riceTopBox, giftPick, GIFT_MOVE, editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, readFaceHTML, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, EKI, EKI_ALL, EKI_M, ekiOf, ekiView, ekiCrossed, ekiCertView, touchBox, markBox, touching, TOUCH_STEP, spreadPiles, SPREAD_NEAR, SPREAD_FAR, SPREAD_START, SPREAD_W, SPREAD_H, NISHIO_START, certOf, certCrossed, certView, walkPick, walkStep, certStepsFor, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
 
   // A/B xl（nishio-go/ab.js。docs/ab-more-1217.md）の off：地図 の 印 を タップ して も 特大 を 開かない（カード を 取る の は 今 の まま）。アルバム から は 今 の まま 開く
   const xlOff = () => { try { const A = window.nsgAB; return !!(A && typeof A.arm === 'function' && A.arm('xl') === 'off'); } catch (e) { return false; } };
@@ -1401,8 +1428,76 @@
         for (let n = 0; n < 12; n++) { const a = n * Math.PI / 6 + fx.ring * 2; ctx.fillStyle = n % 2 ? '#fff' : '#f5c81e'; ctx.fillRect(cx + Math.cos(a) * rr * (n % 2 ? 0.7 : 1) - q / 2, cy + Math.sin(a) * rr * 0.8 * (n % 2 ? 0.7 : 1) - q / 2, q, q); }
         ctx.globalAlpha = 1;
       }
+      drawHade(b, performance.now() - formAt);
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(im, i * HENSHIN_W, 0, HENSHIN_W, HENSHIN_H, x, y, w, h);
+    }
+    let hadeShook = false;
+    function drawHade(b, age) {
+      const hx = hadeFx(age, calm);
+      const host = cv.parentElement;
+      if (!hx) { if (hadeShook && host) { host.style.translate = ''; hadeShook = false; } return; }
+      try {
+        if (host) { host.style.translate = hx.shake ? `${hx.shake.toFixed(1)}px ${(-hx.shake / 2).toFixed(1)}px` : ''; hadeShook = !!hx.shake; }
+        const W = cv.width, H = cv.height, cx = b[0] + b[2] / 2, cy = b[1] + b[3] * 1.6, R = b[2];
+        const cols = HADE_COLORS[form === 'tanabata' ? 'tanabata' : 'base'];
+        ctx.save();
+        if (hx.flash > 0) { ctx.fillStyle = `rgba(255,250,225,${(0.65 * hx.flash).toFixed(3)})`; ctx.fillRect(0, 0, W, H); }
+        if (hx.rays > 0) {   // 虹色の すじ 24本（回る）
+          ctx.globalCompositeOperation = 'lighter';
+          const L = Math.hypot(W, H), rc = ['255,230,120', '255,160,200', '150,220,255', '190,255,170'];
+          for (let n = 0; n < 24; n++) {
+            const a = n * Math.PI / 12 + hx.t * 2.2;
+            ctx.fillStyle = `rgba(${rc[n % 4]},${(0.45 * hx.rays).toFixed(3)})`;
+            ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, L, a, a + 0.09); ctx.closePath(); ctx.fill();
+          }
+          ctx.globalCompositeOperation = 'source-over';
+        }
+        const lw = Math.max(3, R * 0.07);
+        hx.rings.forEach((q, k) => {   // 輪 3つ：金・白・虹
+          if (!(q > 0 && q < 1)) return;
+          const rr = R * (0.3 + 3.6 * q), al = 1 - q;
+          if (k < 2) {
+            ctx.strokeStyle = k ? `rgba(255,255,255,${al})` : `rgba(245,200,30,${al})`; ctx.lineWidth = lw;
+            ctx.beginPath(); ctx.ellipse(cx, cy, rr, rr * 0.8, 0, 0, 7); ctx.stroke();
+          } else {
+            ['255,90,90', '255,200,60', '90,210,120', '80,160,255', '180,110,255'].forEach((c, j) => {
+              ctx.strokeStyle = `rgba(${c},${al})`; ctx.lineWidth = lw * 0.8;
+              ctx.beginPath(); ctx.ellipse(cx, cy, rr + lw * 0.8 * j, (rr + lw * 0.8 * j) * 0.8, 0, 0, 7); ctx.stroke();
+            });
+          }
+        });
+        if (hx.fade > 0) {   // 紙ふぶき（七夕は 長い 短冊も まぜる）
+          ctx.globalAlpha = hx.fade;
+          for (let n = 0; n < HADE_N; n++) {
+            const p = hadePiece(n), d = R * 3.2 * p.v * hx.burst, s = R * p.s;
+            const px = cx + Math.cos(p.a) * d, py = cy + Math.sin(p.a) * d * 0.8 + hx.fall * R / 64;
+            const long = form === 'tanabata' && p.long;
+            const w = long ? s * 0.8 : s, h = long ? s * 2.6 : s * (0.4 + 0.6 * Math.abs(Math.sin(p.spin * age / 1000)));
+            ctx.fillStyle = cols[n % cols.length]; ctx.fillRect(px - w / 2, py - h / 2, w, h);
+          }
+          ctx.globalAlpha = 1;
+        }
+        if (hx.spark > 0) {   // お米の まわりを 回る きらきら
+          ctx.fillStyle = `rgba(255,255,255,${hx.spark.toFixed(3)})`;
+          for (let n = 0; n < 10; n++) {
+            const a = n * 0.628 + age / 1000 * (2 + (n % 3)), r = R * (0.8 + 0.3 * (n % 2));
+            const sx = cx + Math.cos(a) * r, sy = cy - R * 0.3 + Math.sin(a) * r * 0.7, k = R * (0.05 + 0.03 * Math.sin(age / 80 + n));
+            ctx.beginPath(); ctx.moveTo(sx, sy - k * 2); ctx.lineTo(sx + k / 2, sy); ctx.lineTo(sx, sy + k * 2); ctx.lineTo(sx - k / 2, sy); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(sx - k * 2, sy); ctx.lineTo(sx, sy + k / 2); ctx.lineTo(sx + k * 2, sy); ctx.lineTo(sx, sy - k / 2); ctx.closePath(); ctx.fill();
+          }
+        }
+        if (form === 'tanabata') {   // 七夕：画面の 上から 短冊が ふる
+          ctx.globalAlpha = Math.min(1, (HADE_MS - age) / 600) * 0.9;
+          for (let n = 0; n < 26; n++) {
+            const p = hadePiece(n + 100), x = ((p.a * 97) % 1 + 1) % 1 * W + R * 0.2 * Math.sin(age / 500 + n);
+            const y = ((p.v * H * 0.7 + age / 1000 * (R * 2.2 + R * p.s * 20)) % (H + R)) - R * 0.5;
+            ctx.fillStyle = cols[n % cols.length]; ctx.fillRect(x, y, R * 0.1, R * 0.32);
+          }
+          ctx.globalAlpha = 1;
+        }
+        ctx.restore();
+      } catch (e) { try { ctx.restore(); } catch (e2) { /* */ } /* 演出が こけても 遊びは つづく */ }
     }
     let shatter = null;
     function drawShatter(P, T, kx, ky, r) {

@@ -322,7 +322,7 @@
     const cells = ZUKAN.map(z => {
       const on = zukanHas(z), me = z.town === townId, url = zukanPic(z, on), nm = TOWNS[z.town] ? TOWNS[z.town].name : z.town;
       const pic = url ? `<img src="${url}" alt="" width="40" height="40">` : `<span aria-hidden="true">${on ? z.emoji : '？'}</span>`;
-      const cls = `nazo-zk${on ? ' on' : ''}${me ? ' me' : ''}${on && zukanFresh === z.town ? ' new' : ''}`;
+      const cls = `nazo-zk${on ? ' on' : ''}${me ? ' zk-me' : ''}${on && zukanFresh === z.town ? ' new' : ''}`;
       const lab = esc(`${nm} ${on ? z.thing : '？'}`);
       // まだの ほかの 町は、その 町の ゲームへ（押すと 町が かわる）
       return me || on ? `<span class="${cls}" role="img" aria-label="${lab}">${pic}<b>${esc(nm)}</b></span>`
@@ -363,7 +363,7 @@
 .nazo-zk img{width:40px;height:40px;image-rendering:pixelated}
 .nazo-zk span{font-size:30px;line-height:40px}
 .nazo-zk.on{border-style:solid;border-color:#c9a75a;color:var(--ink,#3a2e1f);background:#fff6dc}
-.nazo-zk.me{box-shadow:0 0 0 2px rgba(201,167,90,.45)}
+.nazo-zk.zk-me{box-shadow:0 0 0 2px rgba(201,167,90,.45)}
 .nazo-zk.new{animation:nazoGot .9s ease-out 1}
 @keyframes nazoGot{0%{transform:scale(.5)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.nazo-zk.new{animation:none}}

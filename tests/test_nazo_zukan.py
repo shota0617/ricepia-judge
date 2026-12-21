@@ -59,3 +59,11 @@ class NazoZukan(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NazoZukanClassName(unittest.TestCase):
+    def test_no_bare_me_class(self):
+        """ゲームの style.css の .me（いまいる 所の 青い 丸）と ぶつからない（本番で 西尾・安城の 札に 青い 丸が 出た 2026-12-21）。"""
+        self.assertNotIn("' me'", NAZO)
+        self.assertNotIn(".nazo-zk.me", NAZO)
+        self.assertIn(".nazo-zk.zk-me{", NAZO)

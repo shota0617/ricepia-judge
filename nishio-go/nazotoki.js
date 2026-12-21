@@ -325,8 +325,8 @@
       const cls = `nazo-zk${on ? ' on' : ''}${me ? ' zk-me' : ''}${on && zukanFresh === z.town ? ' new' : ''}`;
       const lab = esc(`${nm} ${on ? z.thing : '？'}`);
       // まだの ほかの 町は、その 町の ゲームへ（押すと 町が かわる）
-      return me || on ? `<span class="${cls}" role="img" aria-label="${lab}">${pic}<b>${esc(nm)}</b></span>`
-        : `<a class="${cls}" href="${esc(z.page)}" aria-label="${lab}">${pic}<b>${esc(nm)}</b></a>`;
+      return me || on ? `<span class="${cls}" role="img" aria-label="${lab}">${pic}</span>`   // 町の 名前は 出さない（2026-12-21。読み上げだけ）
+        : `<a class="${cls}" href="${esc(z.page)}" aria-label="${lab}">${pic}</a>`;
     }).join('');
     return `<div class="nazo-zukan${full ? ' full' : ''}" aria-label="おみやげ図鑑 ${got}/${ZUKAN.length}">${cells}</div>`;
   }
@@ -346,7 +346,9 @@
 .nazo-q form{display:flex;gap:6px;margin-top:6px;align-items:center}
 .nazo-win .nazo-box h2{position:sticky;top:0;z-index:1;background:var(--card,#fffaf0);margin:0 0 8px;padding-bottom:6px}
 .nazo-win .nazo-box .btn{min-height:44px;box-sizing:border-box}
-.nazo-win .nazo-box .nazo-go{display:flex;width:100%;margin-top:8px;white-space:normal;text-align:left;align-items:center}
+.nazo-win .nazo-box .nazo-go{display:inline-flex;min-width:56px;margin-top:8px;align-items:center;justify-content:center;font-size:1.5em;padding:4px 10px}
+.nazo-locks{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:6px 0 10px}
+.nazo-locks .nazo-go{margin-top:0}
 .nazo-pad{height:max(20px,env(safe-area-inset-bottom,0px));flex:none;pointer-events:none}
 @media (max-width:360px),(max-height:640px){.nazo-box{max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 12px);max-height:calc(100svh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 12px)}}
 .nazo-q input{flex:1;font-size:1em;padding:6px;border:1px solid #c9a75a;border-radius:6px;min-width:0}
@@ -390,9 +392,9 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
   const PLACE_ICONS = [[/城址|城跡|城$/, '🏯'], [/神社|神明社|天満宮/, '⛩'], [/寺|院/, '🔔'], [/駅/, '🚉'], [/橋/, '🌉'],
     [/公園|パーク|苑|堤/, '🌳'], [/文庫|博物館|美術館|館|邸/, '🏛'], [/味噌|味淋|蔵/, '🏺'], [/市役所|警察署/, '🏢'], [/店|秀幸/, '🍚'], [/像/, '🗿']];
   const placeIcon = ids => { const n = spotName(ids); const hit = PLACE_ICONS.find(([re]) => re.test(n)); return hit ? hit[1] : '📍'; };
-  const goBtn = (ids) => { const id = Array.isArray(ids) ? ids[0] : ids; return `<button type="button" class="btn nazo-go" data-nazo-go="${esc(id)}">${placeIcon(id)} ${esc(spotName(id))}</button>`; };
+  const goBtn = (ids) => { const id = Array.isArray(ids) ? ids[0] : ids; return `<button type="button" class="btn nazo-go" data-nazo-go="${esc(id)}" aria-label="${esc(spotName(id))}" title="${esc(spotName(id))}">${placeIcon(id)}</button>`; };   // 名前は 出さない（運営者の声「安城駅…などの文字は削除」2026-12-21。読み上げには のこす）
   function questHtml(q) {
-    if (!gotHint(q)) return `<div class="nazo-q" data-q="${q.id}" aria-label="${esc(spotName(q.from))}に 着くと ヒント">${goBtn(q.from)}</div>`;
+    if (!gotHint(q)) return `<span class="nazo-lock" data-q="${q.id}">${goBtn(q.from)}</span>`;   // 白い 札は 出さない（運営者の声「白いカードの…画面表示は削除」2026-12-21）
     const say = q.cards.map((t, i) => `<p class="${i ? 'say' : ''}">${i ? '🗣 ' : (q.from ? placeIcon(q.from) : '🪧') + ' '}${esc(t)}</p>`).join('');
     if (S.solved[q.id]) return `<div class="nazo-q done" data-q="${q.id}">${say}<p>✅ <b>${esc(q.a[0])}</b>${q.letter ? ` 🔑${esc(q.letter)}` : ''}</p></div>`;
     const ask = `<p><b>${esc(q.q)}</b></p>`;
@@ -400,19 +402,26 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
     return `<div class="nazo-q${focus === q.id ? ' now' : ''}" data-q="${q.id}">${say}${ask}${q.rule ? `<p><small aria-label="合言葉には ${esc(q.rule)}">🔑 ${esc(ruleShort(q.rule))}</small></p>` : ''}<form data-ans="${q.id}"><input name="a" autocomplete="off" aria-label="こたえ"><button type="submit" class="btn" aria-label="こたえる">OK</button></form><p class="nazo-msg" aria-live="polite"></p></div>`;
   }
 
+  // まだの 問いは 絵の ボタンを 1列に ならべる だけ。見つけた 問いは 札で 出す
+  function qList(qs) {
+    const lock = qs.filter(q => !gotHint(q)), open = qs.filter(gotHint);
+    return open.map(questHtml).join('') + (lock.length ? `<div class="nazo-locks">${lock.map(questHtml).join('')}</div>` : '');
+  }
   function render() {
     const got = part1().filter(q => S.solved[q.id]).map(q => q.letter);
-    const letters = Z.shuf.map(c => `<i>${got.includes(c) ? esc(c) : '？'}</i>`).join('');
-    let h = `<h2><span>🔎 ${esc(Z.name)}</span><button type="button" class="btn mini" data-nazo-close aria-label="とじる">✕</button></h2>`;
+    // 合言葉の マスは、とけた 文字だけ 出す（「？」の 白い マスは 出さない。運営者の声「このハテナのある白いカードのような画面は削除」2026-12-21）
+    const left = [...got];   // 同じ 字が 2つ ある 町（にんじん）でも、とけた 数だけ 出す
+    const letters = Z.shuf.filter(c => { const i = left.indexOf(c); if (i < 0) return false; left.splice(i, 1); return true; }).map(c => `<i>${esc(c)}</i>`).join('');
+    let h = `<h2><span aria-label="${esc(Z.name)}の なぞとき">🔎</span><button type="button" class="btn mini" data-nazo-close aria-label="とじる">✕</button></h2>`;
     h += zukanHtml();
-    h += `<div class="nazo-word" aria-label="合言葉の 文字">${letters}</div>`;
+    if (letters) h += `<div class="nazo-word" aria-label="合言葉の 文字">${letters}</div>`;
     if (allPart1() && !S.word) h += `<div class="nazo-q"><p><b>🔀 合言葉は？</b></p><p><small>${esc(Z.wordHint)}</small></p><form data-word="1"><input name="a" autocomplete="off" aria-label="4つの 文字を ならべかえた 合言葉"><button type="submit" class="btn" aria-label="こたえる">OK</button></form><p class="nazo-msg" aria-live="polite"></p></div>`;
     if (S.word) h += `<div class="nazo-cert" aria-label="${esc(Z.name)} なぞとき証"><p>📜 <b>${esc(Z.word)}</b></p>${PRIZE && PRIZE.main ? `<p>🎁 ${esc(PRIZE.main)}</p>` : ''}</div>`;
     if (S.word && typeof window.nsgLineBox === 'function') h += window.nsgLineBox('nazo');   // お店の版（西尾）だけ：LINE の 友だち登録と お店の地図
     if (S.word && shopOn) h += questHtml(SHOP_Q);   // 最後の なぞ（お店の 中）
-    h += part1().map(questHtml).join('');
+    h += qList(part1());
     if (S.word) {
-      h += `<h2><span aria-label="裏の なぞ">🌙</span></h2>` + part2().map(questHtml).join('');
+      h += `<h2><span aria-label="裏の なぞ">🌙</span></h2>` + qList(part2());
       if (part2().every(q => S.solved[q.id])) h += `<div class="nazo-cert" aria-label="${esc(Z.name)} 裏の なぞとき証"><p>🌕</p>${PRIZE && PRIZE.ura ? `<p>🎁 ${esc(PRIZE.ura)}</p>` : ''}</div>`;
     }
     const tips = Z.tips.filter(t => been(t.spot));
@@ -529,7 +538,7 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
       const sp = spotOf(q.from);
       if (!sp || !Number.isFinite(sp.lat) || meters(me, sp) > NEAR) continue;
       S.near.push(q.from); save();
-      toast(`🔎 ${sp.short || sp.name}？`);
+      toast(`🔎 ${placeIcon(q.from)}？`);
       refreshFab(); ping();
       return;
     }

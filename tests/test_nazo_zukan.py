@@ -50,7 +50,7 @@ class NazoZukan(unittest.TestCase):
         i = NAZO.index("function zukanHtml()")
         body = NAZO[i:NAZO.index("\n  }\n", i)]
         self.assertIn("aria-label", body)
-        self.assertIn("<b>${esc(nm)}</b>", body)
+        self.assertNotIn("<b>${esc(nm)}</b>", body)   # 2026-12-21 町の 名前も 出さない（読み上げだけ）
         self.assertNotIn("<b>${esc(z.thing)}", body)
         self.assertIn("@media (prefers-reduced-motion:reduce){.nazo-zk.new{animation:none}}", NAZO)
         self.assertIn("h += zukanHtml();", NAZO)

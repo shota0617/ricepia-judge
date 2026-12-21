@@ -9,112 +9,57 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&family=Noto+Serif:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root {
-  --ink:#1a1814; --ink-soft:#3d3a33; --paper:#faf7f0; --paper-warm:#f5efe1;
-  --green-deep:#1f4d2b; --green-primary:#2d6a3a; --green-soft:#e8efdf;
-  --gold:#b8893a; --gold-text:#8a6423; --gold-soft:#f5e8c8; --vermilion:#b54a33;
-  --text-mid:#524c42; --text-muted:#736c5e; --line:#d8cfb8;
-  --radius:14px;
-  --shadow-soft:0 1px 2px rgba(26,24,20,.04),0 8px 28px rgba(26,24,20,.07);
-}
+:root{--ink:#1a1814;--paper:#faf7f0;--paper-warm:#f5efe1;--green-deep:#1f4d2b;--gold:#b8893a;--gold-text:#8a6423;--vermilion:#b54a33;--text-mid:#524c42;--text-muted:#736c5e;--line:#d8cfb8;--radius:16px}
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;font-family:'Noto Sans',sans-serif;background:var(--paper);color:var(--ink);line-height:1.75;letter-spacing:.01em;-webkit-font-smoothing:antialiased;
-background-image:radial-gradient(circle at 20% 10%,rgba(184,137,58,.04) 0,transparent 50%),radial-gradient(circle at 80% 60%,rgba(31,77,43,.03) 0,transparent 60%)}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:'Noto Sans',sans-serif;background:var(--paper);color:var(--ink);line-height:1.6}
 img{max-width:100%;height:auto;display:block}
-a{text-decoration:none;color:inherit}
-.serif{font-family:'Noto Serif',serif}
-.header{position:sticky;top:0;z-index:50;background:rgba(250,247,240,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.header-inner{max-width:960px;margin:0 auto;padding:.7rem 1.2rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
-.brand{font-family:'Noto Serif',serif;font-weight:700;font-size:1rem;color:var(--green-deep)}
-.brand small{display:block;font-family:'Noto Sans',sans-serif;font-weight:400;font-size:.62rem;color:var(--text-muted);letter-spacing:.14em}
-.langs{display:flex;gap:.4rem;font-size:.72rem}
-.langs a{padding:.25rem .55rem;border:1px solid var(--line);border-radius:99px;color:var(--text-mid)}
+a{color:inherit;text-decoration:none}
+.header{position:sticky;top:0;z-index:50;background:rgba(250,247,240,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.header-inner{max-width:760px;margin:0 auto;padding:.6rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:.8rem}
+.brand{font-family:'Noto Serif',serif;font-weight:700;font-size:.95rem;color:var(--green-deep)}
+.brand small{display:block;font-family:'Noto Sans',sans-serif;font-weight:400;font-size:.58rem;color:var(--text-muted);letter-spacing:.12em}
+.langs{display:flex;gap:.35rem;font-size:.72rem}
+.langs a{padding:.25rem .5rem;border:1px solid var(--line);border-radius:99px;color:var(--text-mid)}
 .langs a.on{background:var(--green-deep);border-color:var(--green-deep);color:#fff}
-.section{padding:clamp(2.4rem,6vw,4rem) 1.2rem}
-.inner{max-width:760px;margin:0 auto}
-.eyebrow{font-size:.68rem;letter-spacing:.28em;color:var(--gold-text);font-weight:700;text-transform:uppercase;margin-bottom:.5rem}
-h1,h2{font-family:'Noto Serif',serif;line-height:1.35;margin:.2rem 0 .8rem}
-h1{font-size:clamp(1.6rem,4.5vw,2.3rem)}
-h2{font-size:clamp(1.35rem,3.5vw,1.8rem)}
-h3{font-family:'Noto Serif',serif;font-size:1.05rem;margin:.2rem 0 .5rem}
-.em{color:var(--green-primary)}
-.lead{color:var(--text-mid);font-size:.95rem}
-.hero{text-align:center;padding-top:clamp(2.8rem,7vw,4.5rem)}
-.hero-badges{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin-top:1.1rem}
-.badge{font-size:.75rem;background:#fff;border:1px solid var(--line);border-radius:99px;padding:.35rem .8rem;color:var(--ink-soft)}
-.cta{display:inline-flex;align-items:center;gap:.5rem;background:#06C755;color:#fff;font-weight:700;border-radius:99px;padding:.85rem 1.7rem;box-shadow:var(--shadow-soft);margin-top:1.4rem;font-size:.95rem}
-.cta.gold{background:var(--gold);color:var(--ink)}
-.price-hl{display:flex;flex-wrap:wrap;justify-content:center;gap:1rem;background:#fff;border:2px solid var(--vermilion);border-radius:var(--radius);padding:1.1rem 1.3rem;margin:1.4rem auto;max-width:600px}
-.price-item{text-align:center;min-width:120px}
-.price-label{font-size:.8rem;color:var(--text-muted);display:block}
-.price-old{font-size:.8rem;color:var(--text-muted);text-decoration:line-through;margin-right:.4rem}
-.price-val{font-size:1.45rem;font-weight:700;color:var(--vermilion);font-family:'Noto Serif',serif}
-.price-tax{width:100%;text-align:center;font-size:.7rem;color:var(--text-muted)}
-.cards3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.9rem;margin-top:1.4rem}
-.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:1.1rem 1.2rem;box-shadow:var(--shadow-soft)}
-.card .ic{font-size:1.5rem}
-.card h4{margin:.4rem 0 .3rem;font-size:.95rem}
-.card p{margin:0;font-size:.83rem;color:var(--ink-soft)}
-.qa{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:1.3rem 1.4rem;margin-top:1.6rem}
-.qrow{display:flex;gap:.8rem;margin-bottom:1rem}
-.qmark{flex:0 0 2rem;height:2rem;border-radius:50%;background:var(--vermilion);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:'Noto Serif',serif}
-.qmark.a{background:var(--green-primary)}
-.qrow p{margin:0;font-size:.9rem}
-.pdf-wrap{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:1.2rem;margin-top:1.3rem;text-align:center}
-.pdf-frame{width:100%;height:420px;border:1px solid var(--line);border-radius:8px}
-.pl-table{background:#fff;border:1px solid var(--line);border-radius:var(--radius);margin-top:1.3rem;overflow:hidden;text-align:left}
-.pl-cat{background:var(--paper-warm);font-family:'Noto Serif',serif;font-weight:700;font-size:.92rem;padding:.7rem 1.1rem;border-top:1px solid var(--line);color:var(--green-deep)}
-.pl-table .pl-cat:first-child{border-top:none}
-.pl-row{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.2rem .8rem;padding:.6rem 1.1rem;border-top:1px solid #efe9da}
-.pl-name{font-size:.88rem;font-weight:700;flex:1 1 240px}
-.pl-name small{display:block;font-weight:400;font-size:.74rem;color:var(--text-muted)}
-.pl-prices{display:flex;flex-wrap:wrap;gap:.35rem}
-.pl-chip{font-size:.8rem;background:var(--gold-soft);border-radius:99px;padding:.15rem .6rem;white-space:nowrap}
-.pl-chip b{color:var(--vermilion)}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin-top:1.2rem}
-.step{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:1rem;text-align:center}
-.step-num{width:2rem;height:2rem;margin:0 auto .5rem;border-radius:50%;background:var(--green-deep);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
-.step p{margin:0;font-size:.84rem}
-.banner{background:var(--green-deep);color:#fff;border-radius:var(--radius);text-align:center;padding:.9rem;margin-top:1rem;font-weight:700}
-.banner small{display:block;font-weight:400;font-size:.78rem;opacity:.9}
-.shops{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;margin-top:1.4rem}
-.shop{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-soft)}
-.shop img{width:100%;height:170px;object-fit:cover}
-.shop-body{padding:1rem 1.1rem}
-.shop-tag{display:inline-block;font-size:.62rem;letter-spacing:.2em;color:var(--gold-text);font-weight:700;margin-bottom:.3rem}
-.shop-row{font-size:.84rem;color:var(--ink-soft);margin:.25rem 0}
-.map-link{display:inline-block;margin-top:.6rem;font-size:.82rem;color:var(--green-primary);font-weight:700}
-.warm{background:var(--paper-warm)}
-.soft{background:var(--green-soft)}
-.footer{background:var(--green-deep);color:#fff;text-align:center;padding:2.2rem 1.2rem;font-size:.8rem}
+.inner{max-width:640px;margin:0 auto}
+.p1{background:linear-gradient(160deg,#b54a33 0%,#8f3220 100%);color:#fff;text-align:center;padding:1.6rem 1rem 2rem}
+.p1 .eb{font-size:.72rem;letter-spacing:.22em;font-weight:700;opacity:.9}
+.p1 h1{font-family:'Noto Serif',serif;font-size:clamp(1.6rem,6vw,2.2rem);line-height:1.3;margin:.3rem 0 1rem}
+.p1 .pkg{width:min(260px,62%);margin:0 auto;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.prices{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:1.2rem auto 0;max-width:460px}
+.pc{background:#fff;color:var(--vermilion);border-radius:var(--radius);padding:.8rem .4rem;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.pc .kg{display:block;font-size:1.5rem;font-weight:700;color:var(--ink);line-height:1.1}
+.pc .yen{display:block;font-family:'Noto Serif',serif;font-size:clamp(2rem,9vw,2.7rem);font-weight:700;line-height:1.15}
+.tax{font-size:.78rem;opacity:.9;margin:.6rem 0 0}
+.cta{display:inline-block;background:#06C755;color:#fff;font-weight:700;border-radius:99px;padding:.9rem 2rem;margin-top:1.1rem;font-size:1.05rem;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.cta-sub{display:block;font-size:.82rem;margin-top:.45rem;opacity:.95}
+.p2{padding:1.8rem 1rem;text-align:center}
+.p2 img{width:100%;border-radius:var(--radius)}
+.p2 h2,.p3 h2{font-family:'Noto Serif',serif;font-size:clamp(1.35rem,5vw,1.7rem);margin:1rem 0 .3rem;color:var(--green-deep)}
+.p2 p{margin:0;color:var(--text-mid);font-size:.95rem}
+.small-link{display:inline-block;margin-top:.6rem;font-size:.88rem;font-weight:700;color:var(--green-deep)}
+.p3{background:var(--paper-warm);padding:1.8rem 1rem 2.2rem}
+.p3 h2{text-align:center;margin-top:0}
+.shops{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:1rem}
+.shop{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.shop img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.shop-b{padding:.7rem .8rem .9rem;font-size:.86rem}
+.shop-b b{display:block;font-size:.95rem;color:var(--green-deep)}
+.shop-b span{display:block;color:var(--text-mid)}
+.shop-b a{display:inline-block;margin-top:.35rem;font-weight:700;color:var(--green-deep)}
+.p3 .btns{text-align:center;margin-top:1.2rem}
+.tel{display:inline-block;margin-top:.8rem;background:var(--gold);color:var(--ink);font-weight:700;border-radius:99px;padding:.75rem 1.6rem}
+@media(max-width:520px){.shops{grid-template-columns:1fr}}
+.footer{background:var(--green-deep);color:#fff;text-align:center;padding:1.6rem 1rem;font-size:.78rem}
 .footer .mark{font-family:'Noto Serif',serif;font-size:1rem;font-weight:700}
 .footer .sub{opacity:.75;letter-spacing:.2em;font-size:.65rem;display:block;margin-top:.2rem}
-.center{text-align:center}
-.note{font-size:.76rem;color:var(--text-muted);margin-top:.8rem}
 </style>
+
+
 
   <!-- Google tag (gtag.js) AW-18316764348 -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=AW-18316764348"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'AW-18316764348');
-    // flyer-ga4:start
-    gtag('config', 'G-3R0SBHBEW4');
-    // flyer-ga4:end
-
-    // LINE友だち追加クリック計測（lin.ee リンクを自動検知）
-    document.addEventListener('click', function (e) {
-      var a = e.target.closest ? e.target.closest('a[href*="lin.ee"]') : null;
-      if (!a) return;
-      gtag('event', 'conversion', {
-        'send_to': 'AW-18316764348/_h7ZCO-av9gcELzJjp5E',
-        'transport_type': 'beacon'
-      });
-    }, true);
-  </script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "@id": "https://ricepia.jp/#business", "name": "近藤米穀店 らいすぴあ", "url": "https://ricepia.jp/", "telephone": "+81563544001", "priceRange": "¥¥", "address": {"@type": "PostalAddress", "streetAddress": "Yonezucho Rendai 3-1", "addressLocality": "Nishio-shi", "addressRegion": "Aichi", "postalCode": "445-0802", "addressCountry": "JP"}, "description": "Arrozaria com 134 anos em Nishio, Aichi. Arroz japonês polido todos os dias, drive-thru e atendimento em português. Retirada na loja ou no drive-thru (sem entrega em domicílio).", "sameAs": ["https://www.instagram.com/ricepiablog/", "https://www.youtube.com/@ricepia", "https://line.me/R/ti/p/@wxh6702b"], "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], "opens": "09:00", "closes": "19:30"}], "geo": {"@type": "GeoCoordinates", "latitude": 34.891914, "longitude": 137.058701}, "areaServed": [{"@type": "City", "name": "西尾市"}, {"@type": "City", "name": "碧南市"}, {"@type": "City", "name": "安城市"}, {"@type": "City", "name": "高浜市"}, {"@type": "City", "name": "岡崎市"}, {"@type": "City", "name": "刈谷市"}, {"@type": "City", "name": "知立市"}, {"@type": "City", "name": "幸田町"}], "department": {"@type": "LocalBusiness", "name": "らいすぴあ秀幸", "address": {"@type": "PostalAddress", "streetAddress": "Nagayoshi 4-62", "addressLocality": "Nishio-shi", "addressRegion": "Aichi", "postalCode": "445-0870", "addressCountry": "JP"}, "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "10:00", "closes": "19:00"}], "telephone": "+81563544001", "@id": "https://ricepia.jp/drivethru/#business", "url": "https://ricepia.jp/drivethru/", "alternateName": ["Ricepia Hideyuki (drive-thru)", "らいすぴあ・秀幸", "Ricepia Hideyuki", "近藤米穀店 ドライブスルー(永吉店)"]}, "alternateName": ["Kondo Beikokuten Ricepia", "近藤米穀店", "らいすぴあ", "Kondo Rice Nishio"], "knowsLanguage": ["ja", "pt-BR", "vi", "id"], "employee": [{"@id": "https://ricepia.jp/#shota"}]}</script>
 <link rel="canonical" href="https://ricepia.jp/pt/">
 <link rel="alternate" hreflang="ja" href="https://ricepia.jp/">
@@ -122,853 +67,52 @@ h3{font-family:'Noto Serif',serif;font-size:1.05rem;margin:.2rem 0 .5rem}
 <link rel="alternate" hreflang="vi" href="https://ricepia.jp/vn/">
 <link rel="alternate" hreflang="id" href="https://ricepia.jp/id/">
 <link rel="alternate" hreflang="x-default" href="https://ricepia.jp/">
-<style>
-/* store-prices-202609:start */
-.store-summary{background:var(--paper-warm);border-bottom:1px solid var(--line);padding:22px 20px;color:var(--ink)}
-.store-summary .inner,.store-summary .wrap{max-width:860px;margin:auto;padding:0}
-.store-summary h2{font-family:var(--font-sans);font-size:1.05rem;margin:0 0 10px;line-height:1.5;color:var(--green-deep)}
-.store-hours-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.store-hours-item{font-size:.9rem;line-height:1.65;border-left:3px solid var(--gold);padding-left:12px}
-.store-hours-item strong{display:block;color:var(--green-deep)}
-.store-hours-item .sale-end{display:block;font-weight:700;color:var(--vermilion);margin-top:5px}
-.store-price-actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 0}
-.store-price-actions a{display:inline-block;padding:11px 16px;border:1px solid var(--green-deep);border-radius:8px;text-decoration:none;font-size:.9rem;font-weight:700;color:var(--green-deep);background:var(--paper);line-height:1.5}
-.store-price-actions a:first-child{color:#fff;background:var(--green-deep)}
-.store-summary .pickup-note{font-size:.82rem;margin:10px 0 0;color:var(--text-mid)}
-.area-prices{background:var(--paper-warm);padding:32px 0}
-.area-prices .price-intro{font-size:.9rem;line-height:1.8;margin:10px 0 16px;color:var(--text-mid)}
-.area-price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.area-price-card{border:1px solid var(--line);border-radius:var(--radius);padding:18px 16px;background:var(--paper)}
-.area-price-card h3{font-size:1rem;line-height:1.5;color:var(--green-deep);margin:8px 0}
-.area-price-card .rice-tag{font-size:.75rem;line-height:1.5;color:var(--vermilion);font-weight:700}
-.area-price-card .rice-prices{display:flex;flex-wrap:wrap;gap:8px 14px}
-.rice-prices span{font-size:.85rem;white-space:nowrap}.rice-prices b{font-size:1.3rem;color:var(--vermilion)}
-.area-prices .price-note{font-size:.82rem;margin:12px 0 0;color:var(--text-mid)}
-@media(max-width:640px){.store-hours-grid,.area-price-grid{grid-template-columns:1fr}.store-price-actions a{width:100%;text-align:center}.store-hours-grid{gap:14px}}
-/* store-prices-202609:end */
-</style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "pt-BR", "mainEntity": [{"@type": "Question", "name": "“Arroz barato não é gostoso...” Será mesmo?", "acceptedAnswer": {"@type": "Answer", "text": "O Cospa-mai é nossa mistura original: 50% Aichi no Kokoro (grãos grandes) + 50% grãos pequenos de Nagano e Aichi, ambos arroz japonês da safra 2025. O grão pequeno é só um pouco menor — a qualidade de arroz de mesa é a mesma. É o arroz usado há anos em restaurantes, onigiri de loja de conveniência e marmitas no Japão."}}, {"@type": "Question", "name": "A loja principal também tem drive-thru?", "acceptedAnswer": {"@type": "Answer", "text": "Sim. Tanto a Kondo Beikokuten (Nishio, Yonezu-cho Rendai 3-1) quanto a Ricepia Hideyuki (Nishio, Nagayoshi 4-62) têm drive-thru. Você pode comprar sem sair do carro."}}, {"@type": "Question", "name": "Qual é o telefone da Kondo Beikokuten e da Ricepia Hideyuki?", "acceptedAnswer": {"@type": "Answer", "text": "O telefone é o mesmo para as duas lojas: 0563-54-4001. Use esse número para falar com a Kondo Beikokuten ou a Ricepia Hideyuki."}}, {"@type": "Question", "name": "Vocês vendem apenas arroz sem lavagem (musenmai)?", "acceptedAnswer": {"@type": "Answer", "text": "Além do arroz sem lavagem (musenmai), também vendemos arroz integral (genmai). Os sacos de 30kg de arroz integral podem ser retirados na loja ou no drive-thru."}}, {"@type": "Question", "name": "Que arroz é o Shomai (翔米)?", "acceptedAnswer": {"@type": "Answer", "text": "Shomai (翔米) é a marca de arroz da Kondo Beikokuten Ricepia. O arroz é selecionado por Shota Kondo, da quinta geração da família, e polido todos os dias na loja. Shomai não é o nome de uma variedade de arroz."}}, {"@type": "Question", "name": "Shomai é indicado para onigiri e marmitas?", "acceptedAnswer": {"@type": "Answer", "text": "Sim. Shomai é saboroso mesmo depois de esfriar e é recomendado para onigiri e marmitas (bento)."}}, {"@type": "Question", "name": "Onde comprar arroz sem lavagem (musenmai) em Nishio?", "acceptedAnswer": {"@type": "Answer", "text": "Você encontra na Kondo Beikokuten, em Yonezu-cho Rendai 3-1, e na Ricepia Hideyuki, em Nagayoshi 4-62. Nosso arroz branco tem acabamento musenmai. Também vendemos arroz integral. As duas lojas oferecem retirada no balcão e no drive-thru."}}, {"@type": "Question", "name": "O Cospa-mai de 30kg é arroz branco ou integral?", "acceptedAnswer": {"@type": "Answer", "text": "O Cospa-mai de 30kg é arroz branco já polido, com acabamento musenmai. Também há sacos de 5kg e 10kg. O arroz integral de 30kg é outro produto. Ao comprar, peça “Cospa-mai, arroz branco de 30kg”."}}, {"@type": "Question", "name": "De onde vem o nome Shomai (翔米)?", "acceptedAnswer": {"@type": "Answer", "text": "Shomai é a marca da Kondo Beikokuten Ricepia. O caractere 翔 vem do nome do proprietário da quinta geração, Shota Kondo (近藤翔太). Não é o nome de uma variedade: a marca reúne diferentes arrozes escolhidos pelo proprietário."}}, {"@type": "Question", "name": "Onde comprar arroz aos domingos em Nishio?", "acceptedAnswer": {"@type": "Answer", "text": "A Ricepia Hideyuki, em Nishio, Nagayoshi 4-62, abre todos os dias, das 10:00 às 19:00, com atendimento na loja e no drive-thru. A loja principal em Yonezu fecha aos domingos. De segunda a sábado, a loja principal abre das 9:00 às 19:30."}}, {"@type": "Question", "name": "Venho de Hekinan. Onde ficam as lojas de arroz?", "acceptedAnswer": {"@type": "Answer", "text": "Nossas duas lojas ficam em Nishio: Kondo Beikokuten, em Yonezucho Rendai 3-1, e Ricepia Hideyuki, em Nagayoshi 4-62. Nas duas, você pode comprar na loja ou pelo drive-thru, sem sair do carro."}}, {"@type": "Question", "name": "Posso perguntar sobre preços e tipos de arroz em português?", "acceptedAnswer": {"@type": "Answer", "text": "Sim. Atendemos em português pelo LINE oficial. Diga se procura 5 kg, 10 kg ou 30 kg, quanto pretende gastar e qual textura de arroz prefere."}}, {"@type": "Question", "name": "Vocês entregam arroz em casa em Nishio ou Hekinan?", "acceptedAnswer": {"@type": "Answer", "text": "Não fazemos entregas nem envios para residências. Retire o arroz na loja ou no drive-thru da Kondo Beikokuten, em Yonezucho, ou da Ricepia Hideyuki, em Nagayoshi."}}, {"@type": "Question", "name": "Vi o arroz no Instagram. Onde confiro o preço atual?", "acceptedAnswer": {"@type": "Answer", "text": "Os preços atuais estão na tabela desta página e no PDF de preços atualizado. O valor pode ser diferente do de uma publicação antiga. Para confirmar em português, pergunte pelo LINE oficial."}}]}</script>
-
-<!-- rice-shopping-guide:style:start -->
-<style>
-#rice-shopping-guide{background:var(--paper-warm);padding:clamp(2rem,4vw,3.2rem) 1.2rem;scroll-margin-top:100px}
-#rice-shopping-guide .section-inner,#rice-shopping-guide .inner{max-width:960px;margin:0 auto;padding:0}
-#rice-shopping-guide .shopping-heading{font-family:var(--font-serif,'Noto Serif',serif);font-size:clamp(1.4rem,3.5vw,2rem);line-height:1.5;color:var(--green-deep);margin:0 0 .55rem}
-#rice-shopping-guide .shopping-intro{font-size:.94rem;line-height:1.8;color:var(--text-mid);margin:0 0 1.2rem}
-#rice-shopping-guide .shopping-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
-#rice-shopping-guide .shopping-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:1.15rem 1.25rem;min-width:0}
-#rice-shopping-guide .shopping-card h3{font-family:var(--font-serif,'Noto Serif',serif);font-size:1.06rem;line-height:1.55;color:var(--green-deep);margin:0 0 .55rem}
-#rice-shopping-guide .shopping-card p{font-size:.87rem;line-height:1.85;color:var(--text-mid);margin:0}
-#rice-shopping-guide .shopping-links{display:flex;flex-wrap:wrap;gap:.35rem 1rem;margin-top:.7rem}
-#rice-shopping-guide a{font-size:.87rem;line-height:1.75;font-weight:700;color:var(--green-deep);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
-#rice-shopping-guide a:focus-visible{outline:3px solid var(--gold-text);outline-offset:4px}
-#rice-shopping-guide .shopping-stores{margin:1.1rem 0 0;font-size:.86rem;line-height:1.9;color:var(--text-mid)}
-#rice-shopping-guide .shopping-stores a{display:inline-block;margin-left:.5rem}
-@media(max-width:640px){#rice-shopping-guide .shopping-grid{grid-template-columns:1fr}#rice-shopping-guide .shopping-card{padding:1rem 1.1rem}#rice-shopping-guide .shopping-stores a{margin-left:0}}
-#cospa,#pricelist-pdf,#rice-radar,#shop-info{scroll-margin-top:90px}
-</style>
-<!-- rice-shopping-guide:style:end -->
-
-<!-- buy-rice-guide:style:start -->
-<style>
-#buy-rice-guide{background:var(--paper-warm,#f5efe1);padding:clamp(28px,5vw,56px) 20px;color:var(--ink,#1a1814);scroll-margin-top:100px}
-#buy-rice-guide .br-inner{max-width:960px;margin:auto}
-#buy-rice-guide .br-eyebrow{font:700 12px/1.5 sans-serif;letter-spacing:.15em;color:var(--gold-text,#8a6423);margin:0 0 8px}
-#buy-rice-guide h2{font-size:clamp(23px,3.5vw,34px);line-height:1.4;margin:0 0 12px;color:var(--green-deep,#1f4d2b)}
-#buy-rice-guide .br-intro{font-size:15px;line-height:1.8;margin:0 0 20px}
-#buy-rice-guide .br-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-#buy-rice-guide article{min-width:0;background:var(--paper,#faf7f0);border:1px solid var(--line,#d8cfb8);border-radius:14px;padding:20px}
-#buy-rice-guide h3{font-family:inherit;font-size:17px;line-height:1.55;margin:0 0 10px;color:var(--green-deep,#1f4d2b)}
-#buy-rice-guide .br-answer{font-size:14px;line-height:1.85;margin:0;overflow-wrap:anywhere}
-#buy-rice-guide .br-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-#buy-rice-guide .br-links a{font-size:14px;font-weight:700;line-height:1.6;padding:12px 16px;border:1px solid var(--green-deep,#1f4d2b);border-radius:8px;color:var(--green-deep,#1f4d2b);background:var(--paper,#faf7f0);text-decoration:none}
-#buy-rice-guide .br-links a:last-child{background:var(--green-deep,#1f4d2b);color:white}
-#buy-rice-guide a:focus-visible{outline:3px solid var(--gold-text,#8a6423);outline-offset:3px}
-@media(max-width:640px){#buy-rice-guide .br-grid{grid-template-columns:1fr}#buy-rice-guide .br-links a{width:100%;text-align:center}}
-</style>
-<!-- buy-rice-guide:style:end -->
-
-<!-- flyer-tracking:start -->
 <script src="/js/flyer-tracking.js" defer></script>
-<!-- flyer-tracking:end -->
-  <script defer src="/js/ricepia-openai-measurement.js"></script>
-
-<!-- rp-videos:styles:start -->
-<style>
-  .rp-videos { background: var(--paper-warm); scroll-margin-top: 100px; padding-top: clamp(2rem, 5vw, 3rem); padding-bottom: clamp(2rem, 5vw, 3rem); }
-  .rp-videos__inner { max-width: 1200px; margin: 0 auto; }
-  .rp-videos__heading { text-align: center; margin-bottom: 1.25rem; }
-  .rp-videos__lead { margin-left: auto; margin-right: auto; }
-  .rp-videos__grid { display: flex; flex-wrap: nowrap; gap: 16px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; padding: 4px 4px 14px; scrollbar-width: thin; }
-  .rp-videos__item { flex: 0 0 260px; width: 260px; min-width: 0; margin: 0; scroll-snap-align: start; }
-  .rp-videos__frame { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; background: #000; box-shadow: var(--shadow-soft); }
-  .rp-videos__frame iframe, .rp-videos__frame video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: contain; }
-  .rp-videos__fallback { position: absolute; inset: 0; display: grid; place-content: center; padding: 16px; color: #fff; text-align: center; text-decoration: underline; }
-  .rp-videos__caption { margin-top: 8px; text-align: center; color: var(--ink); line-height: 1.55; overflow-wrap: anywhere; }
-  .rp-videos__caption strong { display: block; font-size: .95rem; }
-  .rp-videos__caption span { font-size: .82rem; color: var(--text-mid); }
-  @media (max-width: 599px) { .rp-videos__item { flex-basis: 232px; width: 232px; } }
-</style>
-<!-- rp-videos:styles:end -->
-<!-- price-store-cta:style:start -->
-<style id="price-store-cta-style">
-#pricelist-pdf .price-store-cta{max-width:880px;margin:0 auto 28px;padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px;background:#edf3e9;border:1px solid #c7d2c5;border-radius:12px;text-align:left;box-sizing:border-box}
-#pricelist-pdf .price-store-cta .price-store-note{margin:0;color:#253a31;font-size:14px;line-height:1.65;max-width:28em;overflow-wrap:anywhere}
-#pricelist-pdf .price-store-cta .price-store-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;flex-shrink:0;min-height:56px;padding:14px 20px;background:#214f3c;color:#fff;border:2px solid #214f3c;border-radius:9px;font-size:16px;font-weight:700;line-height:1.5;text-decoration:none;text-align:center;box-sizing:border-box;transition:background .15s,border-color .15s}
-#pricelist-pdf .price-store-cta .price-store-button:hover{background:#173e2d;border-color:#173e2d}
-#pricelist-pdf .price-store-cta .price-store-button:focus-visible{outline:3px solid #b8872e;outline-offset:4px}
-#pricelist-pdf .price-store-cta .price-store-button svg{width:20px;height:20px;flex-shrink:0}
-#pricelist-pdf .price-store-cta .price-store-button span{overflow-wrap:anywhere}
-@media(max-width:900px){#pricelist-pdf .price-store-cta{flex-direction:column;align-items:stretch;gap:12px;padding:18px}#pricelist-pdf .price-store-cta .price-store-note{max-width:none;text-align:center}#pricelist-pdf .price-store-cta .price-store-button{width:100%;flex-shrink:1}}
-@media(prefers-color-scheme:dark){#pricelist-pdf .price-store-cta{background:#243c30;border-color:#566652}#pricelist-pdf .price-store-cta .price-store-note{color:#edf3e9}#pricelist-pdf .price-store-cta .price-store-button{background:#edf3e9;color:#183226;border-color:#edf3e9}#pricelist-pdf .price-store-cta .price-store-button:hover{background:#d8e5d1;border-color:#d8e5d1}}
-</style>
-<!-- price-store-cta:style:end -->
+<script defer src="/js/ricepia-openai-measurement.js"></script>
 </head>
 <body>
-<style id="shinmai-refresh-preserved">
-#shinmai-news .news-update{font-size:16px;font-weight:700;margin:0 0 12px}
-#shinmai-news .news-stock{text-align:left;background:#fffdf4;border:2px solid #baa46f;padding:20px;max-width:760px;margin:20px auto}
-#shinmai-news .news-stock h3{font-size:21px;margin:0 0 12px;color:#3e321f}
-#shinmai-news .news-stock ul{display:grid;grid-template-columns:1fr 1fr;gap:10px 28px;margin:0 0 22px;padding-left:1.3em;font-size:18px;line-height:1.6;font-weight:700}
-#shinmai-news .news-stock p{font-size:17px;line-height:1.8;margin:0 0 16px}
-#shinmai-news .news-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:20px 0}
-#shinmai-news .news-actions a{background:#175b2b;color:white;border-radius:4px;padding:14px 20px;font-size:17px;font-weight:800;text-decoration:none}
-#shinmai-news .news-archive{font-size:16px;line-height:1.7;padding:16px;background:#fff;border:1px solid #bca77b;margin-top:24px}
-@media(max-width:600px){#shinmai-news .news-stock{padding:18px 14px}#shinmai-news .news-stock ul{grid-template-columns:1fr}#shinmai-news .news-actions a{width:100%}}
-</style>
-<!-- ▼ 動画コーナー（ここから） -->
-<section id="videos" class="section rp-videos" aria-labelledby="rp-videos-title">
-  <div class="rp-videos__inner inner">
-    <div class="rp-videos__heading">
-    <h2 id="rp-videos-title" class="rp-videos__title">Conheça a Ricepia em vídeo</h2>
-    <p class="rp-videos__lead lead">O dia a dia da loja em vídeos curtos.</p>
-    </div>
-    <div class="rp-videos__grid">
-      <!-- drive-thru-video-20261013:start -->
-      <figure class="rp-videos__item">
-        <div class="rp-videos__frame">
-          <video width="720" height="1280" aria-label="Receba seu arroz sem sair do carro" controls playsinline preload="none" poster="../videos/drive-thru-20261013.jpg">
-            <source src="../videos/drive-thru-20261013.mp4" type="video/mp4">
-            <track kind="subtitles" src="../videos/drive-thru-20261013.pt-BR.vtt" srclang="pt-BR" label="Português" default>
-          </video>
-        </div>
-        <figcaption class="rp-videos__caption"><strong>Receba seu arroz sem sair do carro</strong><span>Veja a retirada no drive-thru em cerca de 11 segundos. Sem áudio.</span></figcaption>
-      </figure>
-      <!-- drive-thru-video-20261013:end -->
-
-
-      <!-- seimai-finish-video:start -->
-      <figure class="rp-videos__item">
-        <div class="rp-videos__frame">
-          <iframe
-            data-src="https://www.youtube-nocookie.com/embed/02eoXZUMToc?rel=0&amp;playsinline=1&amp;hl=pt-BR&amp;cc_lang_pref=pt-BR&amp;cc_load_policy=1"
-            title="Conferindo o resultado do polimento do arroz"
-            width="320" height="569" loading="lazy"
-            allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerpolicy="strict-origin-when-cross-origin"
-            allowfullscreen></iframe>
-          <noscript><a class="rp-videos__fallback" href="https://www.youtube.com/shorts/02eoXZUMToc">Assistir no YouTube</a></noscript>
-        </div>
-        <figcaption class="rp-videos__caption">
-          <strong>Conferindo o resultado do polimento do arroz</strong>
-          <span>Veja como conferimos o arroz depois do polimento. Vídeo em japonês.</span>
-        </figcaption>
-      </figure>
-      <!-- seimai-finish-video:end -->
-
-
-      <figure class="rp-videos__item">
-        <div class="rp-videos__frame">
-          <iframe
-            data-src="https://www.youtube-nocookie.com/embed/POsgDp13NSw?rel=0&playsinline=1&hl=pt-BR&cc_lang_pref=pt-BR&cc_load_policy=1"
-            title="Hoje também é dia de desenvolver IA na loja de arroz!"
-            loading="lazy"
-            allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerpolicy="strict-origin-when-cross-origin"
-            allowfullscreen></iframe>
-          <noscript><a class="rp-videos__fallback" href="https://www.youtube.com/watch?v=POsgDp13NSw">Assistir no YouTube</a></noscript>
-        </div>
-        <figcaption class="rp-videos__caption">
-          <strong>Hoje também é dia de desenvolver IA na loja de arroz!</strong>
-          <span>Depois de fechar, preparamos o arroz e desenvolvemos IA.</span>
-        </figcaption>
-      </figure>
-
-      <figure class="rp-videos__item">
-        <div class="rp-videos__frame">
-          <video width="720" height="1280" aria-label="Durante a promoção, depois de fechar, preparamos tudo para amanhã" controls playsinline preload="none" poster="../videos/heiten-junbi.jpg">
-            <source src="../videos/heiten-junbi.mp4" type="video/mp4">
-            <track kind="subtitles" src="../videos/heiten-junbi.pt-BR.vtt" srclang="pt-BR" label="Português (Brasil)" default>
-          </video>
-        </div>
-        <figcaption class="rp-videos__caption">
-          <strong>Durante a promoção, depois de fechar, preparamos tudo para amanhã</strong>
-          <span>Carrinhos e gaiolas de transporte cheios de arroz.</span>
-        </figcaption>
-      </figure>
-
-    </div>
-  </div>
-</section>
-<script>
-(() => {
-  const frames = document.querySelectorAll('#videos iframe[data-src]');
-  const load = frame => {
-    if (!frame.dataset.src) return;
-    frame.src = frame.dataset.src;
-    frame.removeAttribute('data-src');
-  };
-  if (!('IntersectionObserver' in window)) { frames.forEach(load); return; }
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) { load(entry.target); observer.unobserve(entry.target); }
-    });
-  }, { rootMargin: '0px', threshold: 0.01 });
-  frames.forEach(frame => observer.observe(frame));
-})();
-</script>
-<!-- ▲ 動画コーナー（ここまで） -->
-
-
-
 <header class="header"><div class="header-inner">
   <div class="brand">近藤米穀店 らいすぴあ<small>KONDO BEIKOKUTEN RICEPIA — EST. 1892</small></div>
   <nav class="langs">
     <a href="../">日本語</a><a href="../pt/" class="on">PT</a><a href="../vn/" >VN</a><a href="../id/" >ID</a>
   </nav>
 </div></header>
-<!-- hero-normal-20260920:start -->
-<style>
-/* tentophoto:start */
-.tentophoto{background:var(--paper-warm);padding:clamp(1.5rem,3.8vw,2.4rem) 1.2rem clamp(1.6rem,4vw,2.6rem);}
-.tentophoto .inner{max-width:900px;}
-.tentophoto h2{margin:0 0 .8rem;font-size:clamp(1.15rem,4.2vw,1.55rem);line-height:1.4;}
-.tentophoto figure{margin:0;}
-.tentophoto img{width:100%;height:auto;display:block;border-radius:var(--radius);
-  border:1px solid var(--line);box-shadow:var(--shadow-soft);}
-.tentophoto figcaption{margin:.8rem 0 0;font-size:.88rem;line-height:1.8;color:var(--text-mid);}
-/* tentophoto:end */
-/* hero-normal-20260920 */
-.tentophoto{padding-top:clamp(1.1rem,3vw,1.8rem);}
-.tentophoto h2{margin:0 0 .65rem;}
-.tp-rows{list-style:none;margin:.9rem 0 0;padding:0;border-top:1px solid var(--line);}
-.tp-rows li{padding:.5rem 0;border-bottom:1px solid var(--line);}
-.tp-n{display:block;font-weight:700;font-size:clamp(.84rem,3.2vw,.95rem);line-height:1.45;color:var(--green-deep);}
-.tp-p{display:block;font-weight:800;font-size:clamp(1rem,4.2vw,1.25rem);color:var(--vermilion);font-variant-numeric:tabular-nums;line-height:1.4;}
-.tp-note{font-size:.8rem;line-height:1.8;color:var(--text-muted);margin:.6rem 0 0;}
-.tentophoto .cta{margin-top:.9rem;display:flex;justify-content:center;}
-.tentophoto .tp-lead{font-size:.88rem;line-height:1.7;color:var(--text-mid);margin:.5rem 0 0;text-align:center;}
-</style>
-<section class="section tentophoto" id="tentophoto" aria-label="Arroz empilhado do chão ao teto"><div class="inner">
-  <div class="eyebrow">NA NOSSA LOJA</div>
-  <h2>Cospa-mai para o arroz com feijão de todo dia.</h2>
-  <figure>
-    <img src="../images/tento-rice-2026.jpg" alt="Interior da loja Ricepia: sacos de arroz empilhados, com placas de preço escritas à mão" width="1280" height="720" decoding="async" fetchpriority="high">
-  <figcaption>Os preços nas placas da foto são da época em que ela foi tirada. Confira os preços atuais abaixo.</figcaption>
-  </figure>
-  <ul class="tp-rows">
-    <li><span class="tp-n">Cospa-mai · arroz polido</span><span class="tp-p">30kg ¥9.600 · 10kg ¥3.300 · 5kg ¥1.700</span></li>
-    <li><span class="tp-n">Nodoka (Koshihikari de Aichi) · arroz novo 2026</span><span class="tp-p">10kg ¥4.500 · 5kg ¥2.300</span></li>
-    <li><span class="tp-n">Milky Queen · arroz novo 2026</span><span class="tp-p">10kg ¥4.600 · 5kg ¥2.350</span></li>
-  </ul>
-  <p class="tp-note">Impostos incluídos. Retirada na loja ou no drive-thru — sem entrega nem envio para residências.</p>
+
+<!-- simple-3part-20261221: 文字を減らし写真と価格中心に（ページは3つのまとまり） -->
+<section class="p1" id="cospa"><div class="inner">
+  <div class="eb">COSPA-MAI · ARROZ BRANCO</div>
+  <h1>Arroz bom e barato<br>em Nishio</h1>
+  <img class="pkg" src="../images/cospa/honobono-package.png" width="600" height="900" alt="Saco de Cospa-mai (Honobono), arroz branco">
+  <div class="prices">
+    <div class="pc"><span class="kg">10kg</span><span class="yen">¥3.300</span></div>
+    <div class="pc"><span class="kg">30kg</span><span class="yen">¥9.600</span></div>
+  </div>
+  <p class="tax">Impostos incluídos</p>
   <a class="cta" href="https://ricepia.jp/go/lin.ee/5Rtvj84?from=pt-hero">Adicionar no LINE</a>
-  <p class="tp-lead">Consulte preços e lojas em português pelo LINE. Enviamos um aviso de ofertas por mês.</p>
-</div></section>
-<!-- hero-normal-20260920:end -->
-
-<!-- store-hours:start -->
-<section class="store-summary" id="store-hours"><div class="wrap inner">
-<h2>Horários e retirada</h2><div class="store-hours-grid">
-<div class="store-hours-item"><strong>Loja principal com drive-thru · Yonezu</strong>9:00–19:30 · fechado aos domingos</div>
-<div class="store-hours-item"><strong>Drive-thru · Nagayoshi</strong>10:00–19:00 · aberto todos os dias</div>
-</div><p class="pickup-note">Retirada apenas na loja ou no drive-thru. Sem entrega nem envio para residências.</p><div class="store-price-actions"><a href="/kakaku.pdf?from=pt-top-1&amp;v=20261012-normal" target="_blank" rel="noopener">Tabela em PDF (japonês)</a></div>
-</div></section>
-<!-- store-hours:end -->
-
-<!-- buy-rice-guide:start -->
-<section id="buy-rice-guide" aria-labelledby="buy-rice-guide-title"><div class="br-inner">
-<p class="br-eyebrow">NISHIO · RICEPIA</p>
-<h2 id="buy-rice-guide-title">Comprar arroz em Nishio, sem complicação.</h2>
-<p class="br-intro">Para quem vem de Nishio ou Hekinan: preços, atendimento em português e retirada nas duas lojas.</p>
-<div class="br-grid"><article><h3 class="br-question">Venho de Hekinan. Onde ficam as lojas de arroz?</h3><p class="br-answer">Nossas duas lojas ficam em Nishio: Kondo Beikokuten, em Yonezucho Rendai 3-1, e Ricepia Hideyuki, em Nagayoshi 4-62. Nas duas, você pode comprar na loja ou pelo drive-thru, sem sair do carro.</p></article>
-<article><h3 class="br-question">Posso perguntar sobre preços e tipos de arroz em português?</h3><p class="br-answer">Sim. Atendemos em português pelo LINE oficial. Diga se procura 5 kg, 10 kg ou 30 kg, quanto pretende gastar e qual textura de arroz prefere.</p></article>
-<article><h3 class="br-question">Vocês entregam arroz em casa em Nishio ou Hekinan?</h3><p class="br-answer">Não fazemos entregas nem envios para residências. Retire o arroz na loja ou no drive-thru da Kondo Beikokuten, em Yonezucho, ou da Ricepia Hideyuki, em Nagayoshi.</p></article>
-<article><h3 class="br-question">Vi o arroz no Instagram. Onde confiro o preço atual?</h3><p class="br-answer">Os preços atuais estão na tabela desta página e no PDF de preços atualizado. O valor pode ser diferente do de uma publicação antiga. Para confirmar em português, pergunte pelo LINE oficial.</p></article></div>
-<nav class="br-links" aria-label="Comprar arroz em Nishio, sem complicação."><a href="#pricelist-pdf">Ver preços atuais</a><a href="/pt/map/">Mapa e horários das lojas</a><a href="https://ricepia.jp/go/lin.ee/5Rtvj84?from=pt-buy-rice-guide">Tirar dúvidas em português pelo LINE</a><a href="#videos">Vídeos</a></nav>
-</div></section>
-<!-- buy-rice-guide:end -->
-
-<!-- kg30top:start -->
-<style>
-/* kg30top:start */
-.kg30{background:linear-gradient(160deg,#fffdf7 0%,#fdf6e8 100%);border-top:3px solid var(--vermilion);}
-.kg30 .inner{padding-top:2.1rem;padding-bottom:2.1rem;}
-.kg30-grid{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin-top:1.3rem;}
-@media(max-width:640px){.kg30-grid{grid-template-columns:1fr;}}
-.kg30-card{background:#fff;border:2px solid var(--line);border-radius:var(--radius);
-  padding:1.05rem 1.05rem 1.15rem;box-shadow:var(--shadow-soft);display:flex;flex-direction:column;}
-.kg30-card h3{margin:0 0 .5rem;font-size:1rem;line-height:1.45;color:var(--green-deep);font-weight:800;}
-.kg30-price{display:flex;align-items:baseline;gap:.5rem;margin-bottom:.55rem;}
-.kg30-size{font-size:.82rem;font-weight:800;color:#fff;background:var(--green-deep);
-  border-radius:99px;padding:.2rem .7rem;}
-.kg30-val{font-size:1.75rem;font-weight:800;color:var(--vermilion);letter-spacing:.01em;}
-.kg30-desc{font-size:.87rem;line-height:1.8;color:var(--text-mid);margin:0;}
-.kg30-note{margin-top:1.1rem;font-size:.8rem;line-height:1.8;color:var(--text-muted);}
-/* kg30top:end */
-</style>
-<section class="section kg30" id="kg30" aria-label="30kg"><div class="inner">
-  <div class="eyebrow">30KG — MAIS ECONÔMICO</div>
-  <h2>Compre <span class="em">30kg</span> e economize</h2>
-  <p class="lead">Os sacos de 30kg saem bem mais em conta por quilo. Retirada na loja ou no drive-thru.</p>
-  <div class="kg30-grid">
-    <div class="kg30-card">
-      <h3>Cospa-mai · arroz polido</h3>
-      <div class="kg30-price"><span class="kg30-size">30kg</span><span class="kg30-val">¥9.600</span></div>
-      <p class="kg30-desc">Já vem como arroz polido (hakumai): é só cozinhar. O nosso arroz mais em conta.</p>
-    </div>
-    <div class="kg30-card">
-      <h3>Arroz novo Koshihikari de Aichi · integral</h3>
-      <div class="kg30-price"><span class="kg30-size">30kg</span><span class="kg30-val">¥12.000</span></div>
-      <p class="kg30-desc">Safra nova de 2026, em grão integral. Pole só o que vai comer, quando quiser, na máquina de polir 24h (¥100 por 10kg).</p>
-    </div>
-  </div>
-  <p class="kg30-note">Impostos incluídos. Retirada na loja ou no drive-thru — sem entrega nem envio para residências.</p>
-</div></section>
-<!-- kg30top:end -->
-
-<!-- ===== 新米入荷速報 (PT) — 日本語トップ #shinmai-news と同構造・同マーカー ===== -->
-<style>
-  .shinmai-news-section{
-    background:#fdf8ec;
-    padding:clamp(2rem,4.5vw,3.2rem) 1rem clamp(2.2rem,5vw,3.4rem);
-  }
-  .shinmai-news-inner{max-width:900px;margin:0 auto;text-align:center;}
-  .shinmai-news-head{
-    display:inline-block;background:#d61f1f;color:#fff;
-    font-weight:900;letter-spacing:.06em;border-radius:999px;
-    padding:.4em 1.4em;font-size:clamp(1rem,3.4vw,1.3rem);
-    margin-bottom:1rem;box-shadow:0 6px 16px rgba(214,31,31,.25);
-  }
-  .shinmai-news-main{
-    font-weight:900;color:#1a1814;line-height:1.35;margin:0 0 .8rem;
-    font-size:clamp(1.4rem,5.5vw,2.4rem);
-  }
-  .shinmai-news-main .em2{color:#d61f1f;}
-  .shinmai-news-body{
-    color:#1a1814;font-weight:800;line-height:1.8;margin:0;
-    font-size:clamp(.95rem,3.2vw,1.15rem);
-  }
-  .shinmai-news-date{
-    display:inline-block;background:#ffe14d;color:#1a1814;
-    border-radius:8px;padding:.1em .6em;font-weight:900;
-    margin-right:.5em;font-size:.9em;
-  }
-  .shinmai-report{margin-top:2rem;}
-  .shinmai-report-head{
-    display:inline-block;background:#1a3aae;color:#fff;
-    font-weight:900;letter-spacing:.04em;border-radius:999px;
-    padding:.35em 1.2em;font-size:clamp(.9rem,3vw,1.1rem);
-    margin-bottom:.9rem;
-  }
-  .shinmai-report-photos{
-    display:grid;grid-template-columns:1fr 1fr;gap:12px;
-    max-width:760px;margin:0 auto;
-  }
-  .shinmai-report-photos.cols3{grid-template-columns:1fr 1fr 1fr;}
-  @media (max-width:600px){
-    .shinmai-report-photos{grid-template-columns:1fr;max-width:420px;}
-    .shinmai-report-photos.cols3{grid-template-columns:1fr;}
-  }
-  .shinmai-report-photos figure{margin:0;}
-  .shinmai-report-photos img{
-    display:block;width:100%;height:auto;border-radius:14px;
-    box-shadow:0 10px 24px rgba(0,0,0,.16);
-  }
-  .shinmai-report-photos figcaption{
-    font-size:clamp(.78rem,2.4vw,.9rem);font-weight:700;color:#5a5348;
-    margin-top:.4rem;line-height:1.5;
-  }
-  .shinmai-report-text{
-    max-width:760px;margin:1rem auto 0;color:#1a1814;font-weight:800;
-    line-height:1.9;font-size:clamp(.95rem,3.2vw,1.1rem);text-align:left;
-  }
-</style>
-<section class="shinmai-news-section" id="shinmai-news" aria-label="Notícias do arroz novo">
-  <div class="shinmai-news-inner">
-    <div class="shinmai-news-head">🌾 Notícias do arroz novo</div>
-    <!-- shinmai-news-status:start(入荷したらここを書き換える) -->
-    <p class="news-update"><time datetime="2026-11-27">Atualizado em 27/11/2026</time></p>
-<p class="shinmai-news-main">Vários tipos de arroz da nova safra!</p><p class="shinmai-news-body">Principais tipos de arroz novo à venda:</p>
-<div class="news-stock"><h3>Arroz branco</h3><ul><li>Nodoka (Koshihikari de Aichi)</li><li>Aichi no Kaori</li><li>Milky Queen</li><li>Koshihikari com uso reduzido de agrotóxicos</li><li>Onigiri ga Umai Mai (ideal para onigiri: Nikomaru + Hatsushimo)</li><li>Hitomebore de Iwate</li><li>Tsuyakko</li><li>Nikomaru de Nishio</li><li>Hatsushimo de Anjo</li><li>Yumeshizuku de Saga</li></ul><h3>Arroz integral de 30 kg da nova safra</h3><p>Koshihikari de Aichi, Aichi no Kaori, Milky Queen e Koshihikari com uso reduzido de agrotóxicos.</p><p>O arroz com gérmen, o arroz semipolido (5-bu) e o arroz integral para consumo também são da nova safra.</p></div>
-
-<p class="shinmai-news-body">Retirada na loja ou no drive-thru.</p><div class="news-actions"><a href="/kakaku.pdf">Ver preços atualizados (PDF em japonês)</a></div><figure style="margin:1.4rem auto 0;max-width:360px;">
-      <img src="../images/shinmai-nyuka-2026.jpg" alt="Shota Kondo, 5ª geração, segurando sacos de 10kg do arroz novo Nodoka (Koshihikari de Aichi) e Milky Queen, safra 2026" width="1050" height="1400" loading="lazy"
-           style="width:100%;height:auto;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.15);">
-      <figcaption style="margin-top:.6rem;font-size:.9rem;font-weight:800;color:#5a4a2a;line-height:1.6;">O dono da loja com o arroz novo Nodoka e Milky Queen.</figcaption>
-    </figure>
-<!-- shinmai-news-status:end -->
-    <div style="text-align:center;margin-top:1.2rem;">
-      <button type="button" id="shinmai-reports-btn" aria-expanded="false" aria-controls="shinmai-reports" style="display:inline-block;background:#fff;border:1.5px solid #b8893a;color:#7a5a1e;font-weight:800;font-size:1rem;letter-spacing:.05em;padding:.8em 1.6em;border-radius:999px;cursor:pointer;">📷 Ver os registros de agosto (Nishio, Okazaki, Anjo, Hekinan) ▼</button>
-    </div>
-    <div id="shinmai-reports" hidden>
-<p class="news-archive">As fotos abaixo são um registro dos arrozais em 12/08/2026. Veja acima as informações atuais sobre o arroz novo.</p>
-    <!-- shinmai-report-nishio:start -->
-    <div class="shinmai-report" id="report-nishio">
-      <div class="shinmai-report-head">📷 Campos de Nishio — 12/08</div>
-      <div class="shinmai-report-photos">
-        <figure>
-          <img src="../shinmai-report-nishio1.jpg" alt="O mestre de arroz (5ª geração) conferindo a lavoura em Nishio" width="900" height="1200" loading="lazy">
-          <figcaption>Nosso mestre de arroz conferindo a lavoura. Boa colheita à vista</figcaption>
-        </figure>
-        <figure>
-          <img src="../shinmai-report-nishio2.jpg" alt="Espigas de arroz de Nishio com grãos redondos e cheios" width="900" height="1200" loading="lazy">
-          <figcaption>Grãos redondos e bem cheios, quase no ponto</figcaption>
-        </figure>
-      </div>
-      <p class="shinmai-report-text">
-        O arroz novo de Nishio está quase aí! Os grãos estão redondos e bem cheios.
-        Este ano alguns grãos têm pequenas marcas de percevejo, mas selecionamos tudo com cuidado e entregamos só os grãos bonitos — pode ficar tranquilo.
-      </p>
-    </div>
-    <!-- shinmai-report-nishio:end -->
-    <!-- shinmai-report-okazaki:start -->
-    <div class="shinmai-report" id="report-okazaki">
-      <div class="shinmai-report-head">📷 Campos de Okazaki — 12/08</div>
-      <div class="shinmai-report-photos cols3">
-        <figure>
-          <img src="../shinmai-report-okazaki1.jpg" alt="Espigas de arroz de Okazaki com grãos bem formados" width="900" height="1200" loading="lazy">
-          <figcaption>Cada grão bem formado — já com cara de arroz gostoso</figcaption>
-        </figure>
-        <figure>
-          <img src="../shinmai-report-okazaki2.jpg" alt="Espiga de arroz de Okazaki na palma da mão" width="900" height="1200" loading="lazy">
-          <figcaption>Na mão, dá para sentir o peso. Boa colheita</figcaption>
-        </figure>
-        <figure>
-          <img src="../shinmai-report-okazaki3.jpg" alt="Libélula voando sobre o arrozal de Okazaki" width="900" height="1200" loading="lazy">
-          <figcaption>Libélulas sobre o arrozal: o outono está chegando</figcaption>
-        </figure>
-      </div>
-      <p class="shinmai-report-text">
-        O arroz novo de Okazaki também está quase pronto! Os grãos cresceram cheios e bonitos.
-        As libélulas-vermelhas começaram a voar sobre os campos — a colheita se aproxima junto com o outono.
-      </p>
-    </div>
-    <!-- shinmai-report-okazaki:end -->
-    <!-- shinmai-report-anjo:start -->
-    <div class="shinmai-report" id="report-anjo">
-      <div class="shinmai-report-head">📷 Campos de Anjo — 12/08</div>
-      <div class="shinmai-report-photos">
-        <figure>
-          <img src="../shinmai-report-anjo1.jpg" alt="Espigas de arroz de Anjo com grãos amarelos e verdes misturados" width="900" height="1200" loading="lazy">
-          <figcaption>Grãos dourados e verdes misturados: o amadurecimento está no auge</figcaption>
-        </figure>
-        <figure>
-          <img src="../shinmai-report-anjo2.jpg" alt="Arrozal de Anjo com espigas se curvando pelo peso" width="900" height="1200" loading="lazy">
-          <figcaption>As espigas começam a se curvar com o peso — colheita chegando</figcaption>
-        </figure>
-      </div>
-      <p class="shinmai-report-text">
-        Em Anjo, o arroz está no meio do amadurecimento! Grãos dourados e verdes se misturam, e logo estarão todos no ponto.
-        As espigas já começam a se curvar.
-      </p>
-    </div>
-    <!-- shinmai-report-anjo:end -->
-    <!-- shinmai-report-hekinan:start -->
-    <div class="shinmai-report" id="report-hekinan">
-      <div class="shinmai-report-head">📷 Campos de Hekinan — 12/08</div>
-      <div class="shinmai-report-photos">
-        <figure>
-          <img src="../shinmai-report-koshi1.jpg" alt="Arrozal de Koshihikari em Hekinan, dourado, com uma garça" width="900" height="1200" loading="lazy">
-          <figcaption>O dourado da frente é Koshihikari. Até as garças visitam este arrozal cheio de vida</figcaption>
-        </figure>
-        <figure>
-          <img src="../shinmai-report-koshi2.jpg" alt="Arrozal de Hekinan com a água drenada antes da colheita" width="900" height="1200" loading="lazy">
-          <figcaption>Espigas pesadas. A água já foi drenada: a colheita está pertinho!</figcaption>
-        </figure>
-      </div>
-      <p class="shinmai-report-text">
-        O Koshihikari de Hekinan está lindo este ano. A drenagem dos campos já começou, então a colheita vem logo.
-        Os campos ainda verdes ao fundo são da variedade "Aichi no Kaori", que amadurece um pouco depois. Vamos trazendo o arroz novo na ordem da colheita!
-      </p>
-    </div>
-    <!-- shinmai-report-hekinan:end -->
-    </div>
-    <script>(function(){var b=document.getElementById("shinmai-reports-btn"),d=document.getElementById("shinmai-reports");if(b&&d)b.addEventListener("click",function(){d.hidden=false;b.setAttribute("aria-expanded","true");b.parentNode.style.display="none";},{once:true});})();</script>
-  </div>
-</section>
-
-<section class="section hero"><div class="inner">
-  <div class="eyebrow">NISHIO · AICHI — SINCE 1892</div>
-  <h1>Arrozaria com 134 anos<br>em Nishio</h1>
-  <p class="lead">Arroz japonês fresquinho, polido todos os dias 🌾<br>Drive-thru: compre arroz sem descer do carro 🚗<br>Sacos de 5kg, 10kg e 30kg, para retirar na loja ou no drive-thru.</p>
-  <div class="hero-badges"><span class="badge">🌾 Polido todos os dias</span><span class="badge">🚗 Drive-thru</span><span class="badge">💬 Atendimento em português</span><span class="badge">💳 Cartão · PayPay</span></div>
-  <a class="cta" href="https://ricepia.jp/go/lin.ee/5Rtvj84?from=pt-1">Adicionar no LINE</a>
-  <p class="note">Pode mandar sua dúvida em português pelo LINE.</p>
+  <span class="cta-sub">Pode perguntar em português 💬</span>
 </div></section>
 
-<!-- rice-shopping-guide:start -->
-<section class="section" id="rice-shopping-guide" aria-labelledby="rice-shopping-guide-title">
-  <div class="inner">
-    <div class="eyebrow">RICE SHOPPING GUIDE</div>
-    <h2 class="shopping-heading" id="rice-shopping-guide-title">Escolha o arroz ideal para sua casa em Nishio.</h2>
-    <p class="shopping-intro">Compare preço, textura e praticidade para o arroz do dia a dia.</p>
-    <div class="shopping-grid">
-    <article class="shopping-card">
-      <h3>Compare preços: arroz de 5kg e 10kg</h3>
-      <p>Cospa-mai para o arroz com feijão de todo dia. Escolha entre 5 kg, 10 kg e 30 kg de arroz branco já polido. Para conhecer o arroz, comece pelo saco de 5 kg.</p>
-      <div class="shopping-links"><a href="#cospa">Conheça o Cospa-mai</a><a href="#pricelist-pdf">Veja a tabela de preços</a></div>
-    </article>
-    <article class="shopping-card">
-      <h3>Escolha pela variedade</h3>
-      <p>Aichi no Kaori tem grãos grandes e textura bem definida; Milky Queen é bem macio e grudentinho; Nodoka é nosso Koshihikari de Aichi. Escolha pela textura que você prefere.</p>
-      <div class="shopping-links"><a href="#rice-radar">Conheça nosso arroz</a></div>
-    </article>
-    <article class="shopping-card">
-      <h3>Compre arroz sem lavagem: musenmai</h3>
-      <p>Também temos arroz com acabamento musenmai, que pode ser cozido sem lavar. Confira os preços e as características das variedades para escolher seu arroz do dia a dia.</p>
-      <div class="shopping-links"><a href="#pricelist-pdf">Veja a tabela de preços</a><a href="#rice-radar">Conheça nosso arroz</a></div>
-    </article>
-    <article class="shopping-card">
-      <h3>Arroz branco ou integral de 30kg</h3>
-      <p>O Cospa-mai de 30kg é arroz branco já polido. O arroz integral de 30kg é outro produto. Informe na loja qual você deseja comprar.</p>
-      <div class="shopping-links"><a href="#shop-info">Veja onde retirar</a></div>
-    </article>
-    </div>
-    <p class="shopping-stores">Retire em uma das duas lojas de Nishio: Kondo Beikokuten em Yonezu ou Ricepia Hideyuki em Nagayoshi. As duas têm atendimento na loja e drive-thru. <a href="#shop-info">Endereços e horários →</a></p>
-  </div>
-</section>
-<!-- rice-shopping-guide:end -->
-
-<!-- ===== COSPA PRICE HERO ===== -->
-<style>
-.cospa-hero{background:linear-gradient(135deg,#b54a33 0%,#9c3a26 100%);color:#fff;text-align:center;padding:clamp(1.8rem,5vw,3rem) 1.2rem}
-.cospa-hero .ch-eyebrow{font-size:.7rem;letter-spacing:.28em;color:#fff0c4;font-weight:700;text-transform:uppercase}
-.cospa-hero h2{color:#fff;font-family:'Noto Serif',serif;font-size:clamp(1.5rem,4.5vw,2.1rem);margin:.3rem 0 .2rem}
-.ch-promo{display:inline-block;background:#ffd76a;color:#7a2a18;font-weight:700;border-radius:99px;padding:.3em 1.1em;font-size:.85rem;margin-top:.4rem}
-.ch-prices{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem 2rem;margin-top:1.1rem}
-.ch-item{text-align:center}
-/* hakumai30:start */
-.wr-tag{display:inline-block;margin-top:.3rem;padding:.16rem .6rem;background:#fff;color:#9c3a26;
- font-weight:800;font-size:.7rem;letter-spacing:.08em;border-radius:99px;white-space:nowrap}
-.ch-item .wr-tag{display:block;margin:.35rem auto 0}
-.price-item .wr-tag{background:var(--vermilion);color:#fff}
-.wr-note{max-width:600px;margin:1rem auto 0;padding:.85rem 1.1rem;background:#fff;
- border:2px solid var(--vermilion);border-radius:var(--radius);text-align:center;
- font-size:.86rem;line-height:1.75;color:var(--text-mid)}
-.wr-note b{display:block;font-family:'Noto Serif',serif;font-size:1rem;color:var(--vermilion);margin-bottom:.25rem}
-.wr-note strong{color:var(--vermilion)}
-.wr-line{margin-top:.7rem;font-size:.86rem;line-height:1.7;color:#fff;font-weight:700}
-.wr-line em{font-style:normal;background:#fff;color:#9c3a26;border-radius:99px;padding:.1rem .55rem;font-weight:800}
-/* hakumai30:end */
-.ch-size{display:block;font-size:.8rem;opacity:.9}
-.ch-old{font-size:.9rem;opacity:.78;text-decoration:line-through;display:block}
-.ch-val{font-family:'Noto Serif',serif;font-weight:700;font-size:clamp(1.9rem,6vw,2.8rem);line-height:1.15}
-.ch-tax{font-size:.72rem;opacity:.88;margin-top:.5rem}
-.ch-link{display:inline-block;margin-top:.7rem;font-size:.85rem;color:#fff;text-decoration:underline;opacity:.95}
-.ch-pickup{margin:.9rem auto 0;max-width:600px;font-size:.82rem;line-height:1.7;color:#fff;opacity:.95}
-.ch-pickup a{color:#fff;text-decoration:underline}
-</style><section class="cospa-hero" id="cospa-top"><div class="inner">
-  <div class="ch-eyebrow">COSPA-MAI</div>
-  <h2>Arroz Cospa-mai</h2>
-  
-  <div class="ch-prices">
-    <div class="ch-item"><span class="ch-size">30kg</span><span class="ch-val">¥9.600</span><!-- hakumai30:start --><span class="wr-tag">POLIDO</span><!-- hakumai30:end --></div>
-    <div class="ch-item"><span class="ch-size">10kg</span><span class="ch-val">¥3.300</span></div>
-    <div class="ch-item"><span class="ch-size">5kg</span><span class="ch-val">¥1.700</span></div>
-  </div>
-  <div class="ch-tax">Impostos inclu&#237;dos</div>
-  <!-- hakumai30:start --><p class="wr-line"><em>POLIDO</em> O saco de 30kg tamb&#233;m &#233; arroz polido (hakumai) — n&#227;o &#233; integral.</p><!-- hakumai30:end -->
-  <!-- pickup:start --><p class="ch-pickup">Retirada na loja ou no drive-thru em ambas as lojas: Kondo Beikokuten (Yonezu: 9h–19h30, fechado aos domingos) e Ricepia Hideyuki (Nagayoshi: todos os dias, 10h–19h). Telefone das duas lojas: <a href="tel:+81563544001">0563-54-4001</a></p><!-- pickup:end -->
-  <a class="ch-link" href="#cospa">O que &#233; o Cospa-mai? &#8594;</a>
-</div></section>
-<section class="section" id="cospa"><div class="inner">
-  <div class="center"><div class="eyebrow">COSPA-MAI</div>
-  <h2>O que é o "Cospa-mai"?</h2></div>
-  <div class="price-hl">
-    <div class="price-item"><span class="price-label">30kg</span><span class="price-val">¥9.600</span><!-- hakumai30:start --><br><span class="wr-tag">POLIDO</span><!-- hakumai30:end --></div>
-    <div class="price-item"><span class="price-label">10kg</span><span class="price-val">¥3.300</span></div>
-    <div class="price-item"><span class="price-label">5kg</span><span class="price-val">¥1.700</span></div>
-    <div class="price-tax">Impostos incluídos</div>
-  </div>
-  <!-- hakumai30:start --><p class="wr-note"><b>Cospa-mai é sempre arroz polido.</b>5kg, 10kg e 30kg — <strong>todos já vêm polidos (arroz polido, hakumai)</strong>. O <strong>saco de 30kg não é arroz integral (genmai)</strong>. É só lavar e cozinhar no mesmo dia.</p><!-- hakumai30:end -->
-  <div class="qa">
-    <div class="qrow"><div class="qmark">Q</div><p>“Arroz barato não é gostoso...” Será mesmo?</p></div>
-    <div class="qrow" style="margin-bottom:0"><div class="qmark a">A</div><p>O Cospa-mai é nossa mistura original: <strong>50% Aichi no Kokoro (grãos grandes) + 50% grãos pequenos de Nagano e Aichi</strong>, ambos <strong>arroz japonês da safra 2025</strong>. O grão pequeno é só um pouco menor — a qualidade de arroz de mesa é a mesma. É o arroz usado há anos em restaurantes, onigiri de loja de conveniência e marmitas no Japão.</p></div>
-  </div>
-  <div class="cards3">
-    <div class="card"><div class="ic">🌾</div><h4>100% arroz japonês</h4><p>Safra 2025, de Aichi e Nagano. Sem arroz importado nem arroz velho.</p></div>
-    <div class="card"><div class="ic">💰</div><h4>Só o grão é menor</h4><p>Grãos pequenos selecionados: a diferença é o tamanho, não a qualidade.</p></div>
-    <div class="card"><div class="ic">✨</div><h4>Polido na hora</h4><p>Musenmai (não precisa lavar). Polido todos os dias na nossa fábrica.</p></div>
-  </div>
+<section class="p2" id="drivethru"><div class="inner">
+  <img src="../images/drive-thru-winter-20261109.jpg" width="1600" height="800" alt="Ilustração: compra de arroz no drive-thru sem sair do carro" loading="lazy">
+  <h2>Compre sem sair do carro 🚗</h2>
+  <p>Retirada na loja ou no drive-thru. Sem entrega em casa.</p>
+  <a class="small-link" href="/pt/drivethru/">Como funciona o drive-thru →</a>
 </div></section>
 
-<!-- ===== 自社で新米集荷 (PT) — 日本語トップ #shinmai-shuka の多言語版 ===== -->
-<!-- seimaibi:start -->
-<section class="section" id="seimaibi" aria-label="DATA DE POLIMENTO"><div class="inner">
-  <div class="eyebrow">DATA DE POLIMENTO</div>
-  <h2>Veja <span class="em">quando seu arroz foi polido</span></h2>
-  <p class="lead">Aponte a câmera do celular para o QR code do saco. Escolha o arroz, a loja e o dia da compra — e a data de polimento aparece.</p>
-  <figure style="margin:1.3rem 0 0;">
-    <img src="../images/seimaibi-screens-tall.png" alt="Telas da consulta da data de polimento" width="408" height="1072" loading="lazy" style="width:100%;max-width:300px;height:auto;display:block;margin:0 auto;border-radius:12px;box-shadow:var(--shadow-soft);">
-    <figcaption style="margin-top:.5rem;font-size:.78rem;line-height:1.6;color:var(--text-muted);text-align:center;">Em cima: escolha o arroz　→　Embaixo: aparece a data de polimento</figcaption>
-  </figure>
-  <div style="text-align:center;margin-top:1.3rem;">
-    <a href="/seimaibi/" style="display:inline-block;background:var(--green-deep);color:#fff;font-weight:800;text-decoration:none;padding:.8rem 1.6rem;border-radius:999px;box-shadow:var(--shadow-soft);">Ver a data de polimento →</a>
-    <div style="font-size:.78rem;color:var(--text-muted);margin-top:.5rem;">(página em japonês)</div>
-  </div>
-  <div style="background:var(--green-soft);border-left:4px solid var(--green-deep);border-radius:10px;padding:.9rem 1.1rem;margin-top:1.3rem;font-size:.86rem;line-height:1.8;color:var(--text-mid);">Estamos trocando as etiquetas aos poucos. Por enquanto ainda há sacos sem o QR code — nesse caso, é só perguntar na loja.</div>
-</div></section>
-<!-- seimaibi:end -->
-
-<!-- coin-seimai:start -->
-<section class="section" id="coin-seimai" aria-label="Máquina de polir arroz 24h"><div class="inner">
-  <div class="eyebrow">COIN RICE MILL</div>
-  <h2>Máquina de polir arroz<br><span class="em">aberta 24 horas</span></h2>
-  <p class="lead">No estacionamento da Ricepia (Nishio-shi, Nagayoshi) há uma máquina automática de polir arroz, aberta 24 horas. De madrugada ou de noite, na hora que você puder.</p>
-  <figure style="margin:1.3rem 0 0;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-soft);">
-    <img src="../images/seimai-coin.jpg" alt="Máquina de polir arroz no estacionamento da Ricepia" width="898" height="1200" loading="lazy" style="width:100%;height:auto;display:block;">
-  </figure>
-  <div style="display:grid;gap:.7rem;margin-top:1.3rem;">
-    <div style="background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:.9rem 1.1rem;box-shadow:var(--shadow-soft);"><div style="font-size:.72rem;letter-spacing:.12em;color:var(--text-muted);text-transform:uppercase;">Horário</div><div style="font-size:1.15rem;font-weight:800;color:var(--green-deep);">24 horas, todos os dias</div></div><div style="background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:.9rem 1.1rem;box-shadow:var(--shadow-soft);"><div style="font-size:.72rem;letter-spacing:.12em;color:var(--text-muted);text-transform:uppercase;">Preço</div><div style="font-size:1.15rem;font-weight:800;color:var(--green-deep);">¥100 por 10kg</div><div style="font-size:.8rem;color:var(--text-muted);">Somente moedas · de 5kg a 30kg por vez</div></div><div style="background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:.9rem 1.1rem;box-shadow:var(--shadow-soft);"><div style="font-size:.72rem;letter-spacing:.12em;color:var(--text-muted);text-transform:uppercase;">Tipos</div><div style="font-size:1.15rem;font-weight:800;color:var(--green-deep);">5-bu / Normal / Clean</div><div style="font-size:.8rem;color:var(--text-muted);">Máquina Kubota com separador de pedras</div></div>
-  </div>
-  <div style="background:var(--green-soft);border-left:4px solid var(--green-deep);border-radius:10px;padding:1rem 1.15rem;margin-top:1.2rem;">
-    <div style="font-weight:800;color:var(--green-deep);font-size:1.02rem;margin-bottom:.35rem;">Compre 30kg de arroz integral e pole só o que vai comer!</div>
-    <div style="font-size:.9rem;line-height:1.8;color:var(--text-mid);">O arroz perde sabor a partir do momento em que é polido. Compre integral e, quando estiver acabando, pole aqui a qualquer hora. Compra grande, mas sempre fresco. Os 30kg podem ser retirados na loja ou no drive-thru.</div>
-  </div>
-  <div style="max-width:320px;margin:1.4rem auto 0;">
-    <div style="position:relative;padding-top:177.78%;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 8px 24px rgba(26,24,20,.18);">
-      <iframe src="https://www.youtube-nocookie.com/embed/7GO5LX_v7xM" title="Vídeo: como abrir o saco de papel de arroz"
-              style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" loading="lazy"
-              allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-    </div>
-    <p style="text-align:center;font-size:.82rem;color:var(--text-muted);margin-top:.6rem;">Vídeo: como abrir o saco de papel de arroz</p>
-  </div>
-  <p style="margin-top:1rem;font-size:.92rem;color:var(--text-mid);">Os <strong>potes de farelo (nuka) dentro da sala você pode levar</strong>. O farelo que sai da máquina fica recolhido dentro dela.</p>
-  <div style="display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;">
-    <a class="cta gold" href="/pt/seimai/">Ver detalhes da máquina</a>
-    <a href="https://www.google.com/maps/dir/?api=1&amp;destination=%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82%E6%B0%B8%E5%90%894%E4%B8%81%E7%9B%AE62" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;border:1.5px solid var(--green-primary);color:var(--green-deep);border-radius:99px;padding:.8rem 1.5rem;font-weight:700;font-size:.92rem;text-decoration:none;margin-top:1.4rem;">Rota no Google Maps</a>
-  </div>
-</div></section>
-<!-- coin-seimai:end -->
-
-<!-- shinmai-shuka:start -->
-<section class="section" id="shinmai-shuka" aria-label="Nós mesmos buscamos o arroz novo">
-  <div class="inner">
-    <div class="eyebrow">DIRECT HAULING</div>
-    <h2>Nós mesmos buscamos o <span class="em">arroz novo</span>!<br>Por isso é <span class="em">barato</span>!</h2>
-    <p class="lead">Na época do arroz novo, vamos com o caminhão da loja buscar o arroz diretamente nos produtores locais. Sem intermediários, o custo de transporte e as margens caem — e o arroz integral entra <strong>no mesmo dia no armazém refrigerado a 15°C</strong>. Preço bom e frescor, porque fazemos tudo nós mesmos.</p>
-    <figure style="margin:1.3rem 0 0;position:relative;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-soft);">
-      <img src="../images/shinmai-shuka-2026.jpg" alt="Sacas de arroz integral recém-coletadas dos produtores locais sendo levadas de empilhadeira do caminhão para o armazém refrigerado" width="1600" height="1200" loading="lazy">
-      <figcaption style="position:absolute;left:.9rem;bottom:.9rem;background:rgba(20,70,40,.92);color:#fff;font-family:'Noto Serif',serif;font-weight:700;font-size:.78rem;padding:.45rem .85rem;border-radius:6px;">Coleta do arroz novo com caminhão próprio</figcaption>
-    </figure>
-    <div class="cards3">
-      <div class="card"><span class="ic">🤝</span><h4>Direto do produtor</h4><p>Compramos diretamente de produtores locais de confiança.</p></div>
-      <div class="card"><span class="ic">🚚</span><h4>Caminhão próprio</h4><p>Nós mesmos buscamos o arroz, sem intermediários.</p></div>
-      <div class="card"><span class="ic">❄️</span><h4>No mesmo dia, a 15°C</h4><p>O arroz entra no armazém refrigerado no dia da coleta.</p></div>
-    </div>
-  </div>
-</section>
-<!-- shinmai-shuka:end -->
-
-<style>
-/* pdf-price-list:start */
-#pricelist-pdf .pdf-price-list{max-width:880px;margin:24px auto 0;padding:20px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
-#pricelist-pdf .pdf-price-actions{justify-content:center;margin:16px 0}
-#pricelist-pdf .pdf-price-frame{display:block;width:100%;height:680px;border:1px solid var(--line);background:#fff}
-@media(max-width:640px){#pricelist-pdf .pdf-price-list{padding:12px}#pricelist-pdf .pdf-price-frame{height:480px}}
-/* pdf-price-list:end */
-</style>
-<section class="section warm" id="pricelist-pdf"><div class="inner center">
-  <div class="eyebrow">RICE PRICE LIST</div>
-  <h2>Tabela de preços</h2>
-  <p class="lead">Nodoka (Koshihikari de Aichi), Milky Queen e Koshihikari com uso reduzido de agrotóxicos: alguns dos tipos de arroz novo disponíveis. O Cospa-mai é da safra 2025. Todos os preços incluem impostos.</p>
-
-<!-- price-store-cta:start -->
-<div class="price-store-cta">
-  <p class="price-store-note">Lojas em Yonezu e Nagayoshi. As duas têm drive-thru.</p>
-  <a class="rp-map price-store-button" href="/pt/map/">
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
-    <span>Mapa e horários das duas lojas</span><span aria-hidden="true">→</span>
-  </a>
-</div>
-<!-- price-store-cta:end -->
-
-<!-- rice-prices:start -->
-<style id="rice-prices-style">
-.rice-prices{max-width:880px;margin:0 auto 32px;color:#253a31;text-align:left;font-size:16px;line-height:1.65;scroll-margin-top:110px}
-.rice-prices h3{scroll-margin-top:110px}
-.rice-prices h3{margin:0 0 10px;font-size:clamp(1.2rem,2.6vw,1.7rem);color:#214f3c;line-height:1.4}
-.rice-prices p{margin:0 0 14px}.rice-prices .rp-meta{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:#536358;margin:0 0 12px}
-.rice-prices .rp-table-wrap{border:1px solid #d4ded3;border-radius:12px;overflow:hidden;background:#fff}
-.rice-prices table{border-collapse:collapse;width:100%;table-layout:fixed;margin:0;font-size:16px}
-.rice-prices caption{text-align:left;background:#edf3e9;padding:12px 16px;font-size:13px;font-weight:700;color:#214f3c}
-.rice-prices th,.rice-prices td{padding:15px 16px;border:0;border-bottom:1px solid #e1e7dc;vertical-align:middle;line-height:1.5;overflow-wrap:anywhere}
-.rice-prices thead th{background:#edf3e9;color:#214f3c;font-size:14px}.rice-prices thead th:first-child{width:52%;text-align:left}
-.rice-prices thead th:not(:first-child),.rice-prices td{text-align:right;white-space:nowrap}
-.rice-prices tbody th{font-weight:600;text-align:left}.rice-prices tbody tr:first-child{background:#f8f6ec}
-.rice-prices tbody tr:last-child>*{border-bottom:0}.rice-prices .rp-year{display:block;font-size:12px;font-weight:400;color:#59665b;margin-top:4px}
-.rice-prices .rp-price{font-weight:700;font-variant-numeric:tabular-nums;color:#214f3c;font-size:18px}
-.rice-prices .rp-bulk{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#214f3c;color:#fff;border-radius:12px;padding:18px 20px;margin-top:14px}
-.rice-prices .rp-bulk>div{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
-.rice-prices .rp-bulk-title{display:block;font-weight:700;font-size:16px;white-space:normal}.rice-prices .rp-bulk-note{display:block;font-size:12px;color:#edf3e9;margin-top:5px;white-space:normal}
-.rice-prices .rp-bulk-price{font-size:26px;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}.rice-prices .rp-foot{font-size:14px;margin:14px 0 0}
-.rice-prices .rp-map{display:inline-block;margin-top:12px;color:#214f3c;font-weight:700;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:8px 0}
-@media(max-width:600px){.rice-prices{font-size:14px}.rice-prices th,.rice-prices td{padding:12px 9px}.rice-prices table{font-size:14px}.rice-prices thead th{font-size:12px}.rice-prices thead th:first-child{width:50%}.rice-prices .rp-price{font-size:16px}.rice-prices .rp-bulk{padding:16px;align-items:flex-start;flex-direction:column;gap:8px}.rice-prices .rp-bulk-price{font-size:28px}.rice-prices .rp-bulk-title{font-size:15px}}
-@media(prefers-color-scheme:dark){.rice-prices{color:#edf3e9}.rice-prices h3,.rice-prices .rp-map{color:#e3d3a9}.rice-prices .rp-meta{color:#c0cdbf}.rice-prices .rp-table-wrap{background:#243c30;border-color:#566652}.rice-prices caption,.rice-prices thead th{background:#183226;color:#edf3e9}.rice-prices th,.rice-prices td{border-color:#455942}.rice-prices tbody tr:first-child{background:#304836}.rice-prices .rp-year{color:#c5d1c3}.rice-prices .rp-price{color:#f5e5b4}.rice-prices .rp-bulk{background:#183226}}
-</style>
-<div class="rice-prices" id="rice-prices" aria-labelledby="rice-prices-heading" data-price-verified="2026-10-12">
-<h3 id="rice-prices-heading">Preços do arroz polido (musenmai)</h3>
-<p>Compare os sacos de 5 kg e 10 kg. Todos os itens desta tabela são arroz polido com acabamento musenmai, que dispensa lavagem.</p>
-<p class="oct-price-period">Preços normais, com impostos incluídos.</p><p class="rp-meta"><span>Preços normais, com impostos</span><span>Preços conferidos em 12/10/2026</span></p>
-<div class="rp-table-wrap"><table><caption>Preços normais, com impostos · 5kg / 10kg</caption><thead><tr><th scope="col">Arroz e safra</th><th scope="col">5kg</th><th scope="col">10kg</th></tr></thead><tbody>
-<tr data-rice-id="cospa"><th scope="row">Cospa-mai — Honobono<span class="rp-year">Safra 2025</span></th><td><span class="rp-price">¥1,700</span></td><td><span class="rp-price">¥3,300</span></td></tr>
-<tr data-rice-id="aichinokaori"><th scope="row">Aichi no Kaori<span class="rp-year">Arroz novo · safra 2026</span></th><td><span class="rp-price">¥2,200</span></td><td><span class="rp-price">¥4,300</span></td></tr>
-<tr data-rice-id="nodoka"><th scope="row">Nodoka (Koshihikari de Aichi)<span class="rp-year">Arroz novo · safra 2026</span></th><td><span class="rp-price">¥2,300</span></td><td><span class="rp-price">¥4,500</span></td></tr>
-<tr data-rice-id="milkyqueen"><th scope="row">Milky Queen<span class="rp-year">Arroz novo · safra 2026</span></th><td><span class="rp-price">¥2,350</span></td><td><span class="rp-price">¥4,600</span></td></tr>
-<tr data-rice-id="gennoyaku_koshihikari"><th scope="row">Koshihikari com uso reduzido de agrotóxicos<span class="rp-year">Arroz novo · safra 2026</span></th><td><span class="rp-price">¥2,350</span></td><td><span class="rp-price">¥4,600</span></td></tr>
-</tbody></table></div>
-<div class="rp-bulk"><div><span class="rp-bulk-title">Cospa-mai — Honobono, arroz polido 30 kg</span><span class="rp-bulk-note">Safra 2025. Arroz polido, musenmai. Não é o arroz integral (genmai) de 30 kg.</span></div><span class="rp-bulk-price">¥9,600</span></div>
-<p class="rp-foot">Outras variedades, arroz integral e arroz glutinoso: veja o PDF de preços em japonês abaixo.</p><p class="rp-foot">Retirada na loja ou no drive-thru.</p>
-
-</div>
-<!-- rice-prices:end -->
-
-  <!-- pdf-price-list:start -->
-  <div class="pdf-price-list" data-price-source="pdf">
-    <p class="note">A lista completa de preços está no PDF em japonês. Abra ou baixe o arquivo abaixo.</p>
-    <div class="store-price-actions pdf-price-actions"><a href="/kakaku.pdf?from=pt-top-2&amp;v=20261012-normal" target="_blank" rel="noopener">Abrir o PDF (japonês)</a><a href="/kakaku.pdf?from=pt-top-2&amp;v=20261012-normal" download>Baixar o PDF</a></div>
-    <embed class="pdf-price-frame" src="/kakaku.pdf?from=pt-top-2&amp;v=20261012-normal&amp;view=FitH" type="application/pdf" title="Tabela em PDF (japonês)" />
-    <p class="note">Se o PDF não aparecer, use o botão para abrir em outra aba.</p>
-  </div>
-  <!-- pdf-price-list:end -->
-  <p class="note">Retirada apenas na loja ou no drive-thru. Sem entrega nem envio para residências.</p>
-<p class="note">Dúvidas sobre qual arroz escolher? Pergunte em português pelo LINE!</p>
-</div></section>
-
-<section class="section" id="rice-radar"><div class="inner">
-  <div class="center"><div class="eyebrow">OUR RICE</div>
-  <h2>Nosso arroz</h2>
-  <p class="lead">Arroz japonês: macio, levemente adocicado e com brilho.</p></div>
-  <div class="cards3">
-    <div class="card"><div class="ic">🍚</div><h4>Variedades selecionadas</h4><p>Koshihikari e outras variedades escolhidas pelo nosso mestre de arroz (5ª geração, inspetor oficial de grãos).</p></div>
-    <div class="card"><div class="ic">🏭</div><h4>Fábrica própria</h4><p>Compramos direto dos produtores e polimos na nossa própria fábrica 360 dias por ano — o drive-thru (Nagayoshi) abre todos os dias.</p></div>
-    <div class="card"><div class="ic">💬</div><h4>Qual escolher?</h4><p>Pergunte em português pelo LINE: diga o tamanho que procura e a textura de arroz que prefere.</p></div>
-  </div>
-  <!-- shomai-onigiri:start -->
-  <aside class="card" id="shomai-onigiri" aria-labelledby="shomai-onigiri-title" style="margin-top:1.4rem;border-left:3px solid var(--gold);text-align:left;">
-    <div class="eyebrow"><span lang="ja">翔米</span> · SHOMAI</div>
-    <h3 id="shomai-onigiri-title" style="font-size:clamp(1.15rem,2.2vw,1.5rem);color:var(--green-deep);">Shomai, o arroz delicioso mesmo depois de esfriar.</h3>
-    <p>Shomai (翔米) é a marca de arroz da Kondo Beikokuten Ricepia. O arroz é selecionado por Shota Kondo, da quinta geração da família, e polido todos os dias na loja. Shomai não é o nome de uma variedade de arroz.</p>
-    <img src="../images/shomai-onigiri-wrap-20260908-v1.jpg" alt="Ilustração de dois onigiris simples de arroz branco, embrulhados em filme plástico transparente." width="1536" height="1024" loading="lazy" style="display:block;width:100%;max-width:440px;height:auto;margin:.9rem auto 1rem;border-radius:6px;">
-    <p style="font-weight:700;color:var(--green-deep);margin-bottom:.4rem;">Faça onigiris com o arroz recém-cozido.</p>
-    <p>Para o arroz que você não vai comer na hora, recomendamos fazer onigiris enquanto ele ainda está quente, em vez de mantê-lo aquecido na panela elétrica. Shomai é um arroz saboroso mesmo depois de esfriar.</p>
-    <p>Shomai é saboroso mesmo depois de esfriar e é recomendado para onigiri e marmitas (bento).</p>
-    <p><a href="/shomai/" hreflang="ja" style="color:var(--green-deep);font-weight:700;text-decoration:underline;">Saiba mais sobre Shomai (página em japonês) →</a></p>
-  </aside>
-  <!-- shomai-onigiri:end -->
-</div></section>
-
-<section class="section soft"><div class="inner center">
-  <div class="eyebrow">POINTS</div>
-  <h2>Cartão de pontos</h2>
-  <div class="steps">
-    <div class="step"><div class="step-num">1</div><p>Escaneie o QR no caixa com o LINE</p></div>
-    <div class="step"><div class="step-num">2</div><p>+1 ponto por dia</p></div>
-    <div class="step"><div class="step-num" style="background:var(--vermilion)">3</div><p>10 pontos = ¥100 de desconto</p></div>
-  </div>
-  <div class="banner">1 vez por dia +1pt<small>10pt = ¥100 de desconto</small></div>
-  <p class="note">Os pontos não expiram.</p>
-</div></section>
-
-<!-- drive-thru-autumn:start -->
-<style>
-#drive-thru.dt-autumn{position:relative;overflow:hidden;background:linear-gradient(180deg,#f9eed9 0%,#fff7e9 56%,var(--paper-warm) 100%);}
-.dt-autumn .dt-autumn-badge{display:inline-flex;align-items:center;gap:.5em;margin:0 0 1rem;padding:.4em 1em;border:1px solid #d9b887;border-radius:99px;background:#fffaf0;color:#824b2e;font-size:.78rem;font-weight:700;}
-.dt-autumn .eyebrow{color:#945329;}
-.dt-autumn h2{color:#6b3d25;}
-.dt-autumn .lead{max-width:650px;margin:.8rem auto 1.5rem;color:#57483a;}
-.dt-autumn .dt-autumn-art{position:relative;max-width:680px;margin:1.5rem auto;background:#fff;border:1px solid #dfcbb0;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-soft);}
-.dt-autumn .dt-autumn-art img{display:block;width:100%;height:auto;}
-.dt-autumn .dt-autumn-copy{position:absolute;left:4%;top:50%;width:47%;margin:0;transform:rotate(-7deg);transform-origin:center;color:#2e231b;text-align:center;font-size:clamp(11px,2.5vw,22px);font-weight:700;line-height:1.5;letter-spacing:0;text-wrap:balance;}
-.dt-autumn .dt-autumn-copy span{display:block;}
-.dt-autumn .dt-autumn-store{margin:1.3rem auto 0;font-size:.9rem;color:#57483a;}
-.dt-autumn .dt-autumn-store strong{display:block;color:#6b3d25;}
-.dt-autumn .dt-autumn-link{display:inline-block;margin-top:.8rem;padding:.6rem 1rem;border:1px solid #b37d47;border-radius:99px;background:#fff9ed;color:#724027;font-size:.88rem;font-weight:700;}
-.dt-autumn .dt-autumn-link:hover{background:#f5e3c5;}
-.dt-autumn .dt-autumn-link:focus-visible{outline:3px solid #945329;outline-offset:4px;}
-@media(prefers-color-scheme:dark){
-  #drive-thru.dt-autumn{background:linear-gradient(180deg,#2b211a 0%,#35281e 56%,#30251c 100%);}
-  .dt-autumn .dt-autumn-badge{background:#36281d;border-color:#a57b4c;color:#f2cf91;}
-  .dt-autumn .eyebrow{color:#e4b36d;}
-  .dt-autumn h2,.dt-autumn .dt-autumn-store strong{color:#f3d8a7;}
-  .dt-autumn .lead,.dt-autumn .dt-autumn-store{color:#ebdfce;}
-  .dt-autumn .dt-autumn-art{border-color:#7c5c40;}
-  .dt-autumn .dt-autumn-link{background:#493322;border-color:#c1945d;color:#ffe1ad;}
-  .dt-autumn .dt-autumn-link:hover{background:#60432c;}
-}
-</style>
-<section id="drive-thru" class="section dt-autumn" aria-labelledby="dt-autumn-title"><div class="inner center">
-  <div class="dt-autumn-badge"><span aria-hidden="true">🍂</span>Outono no drive-thru</div>
-  <div class="eyebrow">AUTUMN DRIVE-THRU</div>
-  <h2 id="dt-autumn-title">Neste outono, compre arroz sem sair do carro.</h2>
-  <p class="lead">Mesmo em dias de chuva, compre sem sair do carro. Nossa equipe leva os sacos de arroz até o seu carro.</p>
-  <div class="dt-autumn-art">
-    <img src="../images/drive-thru-autumn-20260908.jpg" width="1600" height="800" alt="Ilustração desenhada à mão de uma mulher ao volante, um saco de arroz no carro, espigas de arroz e folhas de outono." loading="lazy" decoding="async">
-    <p class="dt-autumn-copy"><span>Sem sair do carro</span><span>Arroz novo, sem esforço</span></p>
-  </div>
-  <p class="dt-autumn-store">Drive-thru nas duas lojas: Kondo Beikokuten (Yonezu) e Ricepia Hideyuki (Nagayoshi).</p>
-  <p class="dt-autumn-store"><strong>Ricepia Hideyuki · Nagayoshi</strong>Aberto todos os dias, das 10h às 19h</p>
-  <a class="dt-autumn-link" href="/pt/drivethru/">Como usar o drive-thru →</a>
-</div></section>
-<!-- drive-thru-autumn:end -->
-
-<section class="section warm" id="shop-info"><div class="inner">
-  <div class="center"><div class="eyebrow">LOCATION</div><h2>Nossas lojas</h2></div>
-  <p class="lead">As duas lojas têm drive-thru: Kondo Beikokuten (Nishio, Yonezu-cho Rendai 3-1) e Ricepia Hideyuki (Nishio, Nagayoshi 4-62).</p>
-  <div class="qa" id="store-drive-thru-faq"><div class="qrow"><div class="qmark">Q</div><p>A loja principal também tem drive-thru?</p></div><div class="qrow" style="margin-bottom:0"><div class="qmark a">A</div><p>Sim. Tanto a Kondo Beikokuten (Nishio, Yonezu-cho Rendai 3-1) quanto a Ricepia Hideyuki (Nishio, Nagayoshi 4-62) têm drive-thru. Você pode comprar sem sair do carro.</p></div></div>
-  <div class="qa" id="store-phone-faq"><div class="qrow"><div class="qmark">Q</div><p>Qual é o telefone da Kondo Beikokuten e da Ricepia Hideyuki?</p></div><div class="qrow" style="margin-bottom:0"><div class="qmark a">A</div><p>O telefone é o mesmo para as duas lojas: <a href="tel:+81563544001">0563-54-4001</a>. Use esse número para falar com a Kondo Beikokuten ou a Ricepia Hideyuki.</p></div></div>
-  <!-- llmo-rice-types:start -->
-  <div class="qa" id="rice-types-faq"><div class="qrow"><div class="qmark">Q</div><p>Vocês vendem apenas arroz sem lavagem (musenmai)?</p></div><div class="qrow" style="margin-bottom:0"><div class="qmark a">A</div><p>Além do arroz sem lavagem (musenmai), também vendemos arroz integral (genmai). Os sacos de 30kg de arroz integral podem ser retirados na loja ou no drive-thru.</p></div></div>
-  <!-- llmo-rice-types:end -->
-<!-- llmo-shomai-faq:start -->
-  <div class="qa" id="shomai-definition-faq"><div class="qrow"><div class="qmark">Q</div><p>Que arroz é o Shomai (翔米)?</p></div><div class="qrow" style="margin-bottom:0"><div class="qmark a">A</div><p>Shomai (翔米) é a marca de arroz da Kondo Beikokuten Ricepia. O arroz é selecionado por Shota Kondo, da quinta geração da família, e polido todos os dias na loja. Shomai não é o nome de uma variedade de arroz.</p></div></div>
-  <div class="qa" id="shomai-use-faq"><div class="qrow"><div class="qmark">Q</div><p>Shomai é indicado para onigiri e marmitas?</p></div><div class="qrow" style="margin-bottom:0"><div class="qmark a">A</div><p>Sim. Shomai é saboroso mesmo depois de esfriar e é recomendado para onigiri e marmitas (bento).</p></div></div>
-<!-- llmo-shomai-faq:end -->
-<!-- llmo-buying-faq:start -->
-<div class="qa"><div class="qrow"><div class="qmark">Q</div><p>Onde comprar arroz sem lavagem (musenmai) em Nishio?</p></div><div class="qrow" style="margin-bottom:0"><div class="qmark a">A</div><p>Você encontra na Kondo Beikokuten, em Yonezu-cho Rendai 3-1, e na Ricepia Hideyuki, em Nagayoshi 4-62. Nosso arroz branco tem acabamento musenmai. Também vendemos arroz integral. As duas lojas oferecem retirada no balcão e no drive-thru.</p></div></div>
-<div class="qa"><div class="qrow"><div class="qmark">Q</div><p>O Cospa-mai de 30kg é arroz branco ou integral?</p></div><div class="qrow" style="margin-bottom:0"><div class="qmark a">A</div><p>O Cospa-mai de 30kg é arroz branco já polido, com acabamento musenmai. Também há sacos de 5kg e 10kg. O arroz integral de 30kg é outro produto. Ao comprar, peça “Cospa-mai, arroz branco de 30kg”.</p></div></div>
-<div class="qa"><div class="qrow"><div class="qmark">Q</div><p>De onde vem o nome Shomai (翔米)?</p></div><div class="qrow" style="margin-bottom:0"><div class="qmark a">A</div><p>Shomai é a marca da Kondo Beikokuten Ricepia. O caractere 翔 vem do nome do proprietário da quinta geração, Shota Kondo (近藤翔太). Não é o nome de uma variedade: a marca reúne diferentes arrozes escolhidos pelo proprietário.</p></div></div>
-<div class="qa"><div class="qrow"><div class="qmark">Q</div><p>Onde comprar arroz aos domingos em Nishio?</p></div><div class="qrow" style="margin-bottom:0"><div class="qmark a">A</div><p>A Ricepia Hideyuki, em Nishio, Nagayoshi 4-62, abre todos os dias, das 10:00 às 19:00, com atendimento na loja e no drive-thru. A loja principal em Yonezu fecha aos domingos. De segunda a sábado, a loja principal abre das 9:00 às 19:30.</p></div></div>
-<!-- llmo-buying-faq:end -->
-
+<section class="p3" id="shop-info"><div class="inner">
+  <h2>Nossas 2 lojas em Nishio</h2>
   <div class="shops">
-    <div class="shop"><img src="../IMG_1124%202.JPG" width="1170" height="897" alt="Kondo Beikokuten" loading="lazy">
-      <div class="shop-body"><span class="shop-tag">MAIN STORE · DRIVE-THRU</span>
-      <h3>近藤米穀店 <span style="font-size:.75rem;color:var(--text-muted)">Kondo Beikokuten</span></h3>
-      <p class="shop-row">🚗 Drive-thru: compre sem sair do carro</p>
-      <p class="shop-row">📍 Nishio, Yonezu-cho Rendai 3-1</p>
-      <p class="shop-row">Telefone das duas lojas: <a href="tel:+81563544001">0563-54-4001</a></p>
-      <p class="shop-row">🕘 9:00–19:30 · fechado aos domingos</p>
-      <a class="map-link" href="https://maps.app.goo.gl/jwSHhSN4M6YjR8Av7" target="_blank" rel="noopener">Google Maps →</a></div></div>
-    <div class="shop"><img src="../IMG_1125%202.JPG" width="1333" height="1000" alt="Ricepia Hideyuki" loading="lazy">
-      <div class="shop-body"><span class="shop-tag">NAGAYOSHI · DRIVE-THRU</span>
-      <h3>らいすぴあ秀幸 <span style="font-size:.75rem;color:var(--text-muted)">Ricepia Hideyuki</span></h3>
-<p class="shop-row">🚗 <a href="/pt/drivethru/">Drive-thru: compre sem sair do carro →</a></p>
-      <p class="shop-row">📍 Nishio, Nagayoshi 4-62</p>
-      <p class="shop-row">Telefone das duas lojas: <a href="tel:+81563544001">0563-54-4001</a></p>
-      <p class="shop-row">🕙 10:00–19:00 · aberto todos os dias</p>
-      <a class="map-link" href="https://maps.app.goo.gl/iMMQEKQfuXeABnVd8" target="_blank" rel="noopener">Google Maps →</a></div></div>
+    <div class="shop"><img src="../images/map-honten.jpg" width="900" height="690" alt="Kondo Beikokuten" loading="lazy">
+      <div class="shop-b"><b>近藤米穀店 · Loja principal · Yonezu</b><span>📍 Nishio, Yonezu-cho Rendai 3-1</span><span>🕘 9:00–19:30 · fechado aos domingos</span>
+      <a href="https://maps.app.goo.gl/jwSHhSN4M6YjR8Av7" target="_blank" rel="noopener">Google Maps →</a></div></div>
+    <div class="shop"><img src="../images/map-hideyuki.jpg" width="900" height="675" alt="Ricepia Hideyuki" loading="lazy">
+      <div class="shop-b"><b>らいすぴあ秀幸 · Drive-thru · Nagayoshi</b><span>📍 Nishio, Nagayoshi 4-62</span><span>🕙 10:00–19:00 · aberto todos os dias</span>
+      <a href="https://maps.app.goo.gl/iMMQEKQfuXeABnVd8" target="_blank" rel="noopener">Google Maps →</a></div></div>
   </div>
-<p class="lead" style="margin-top:14px;font-size:.9rem">Atendemos também: <a href="/pt/area/nishio.html">Nishio</a> · <a href="/pt/area/hekinan.html">Hekinan</a> · <a href="/pt/area/anjo.html">Anjo</a> · <a href="/pt/area/takahama.html">Takahama</a> · <a href="/pt/area/chiryu.html">Chiryu</a></p>
-</div></section>
-
-<section class="section center"><div class="inner">
-  <h2>Venha nos visitar!</h2>
-  <p class="lead">Consulte preços e lojas em português pelo LINE. Enviamos um aviso de ofertas por mês.</p>
-  <a class="cta" href="https://ricepia.jp/go/lin.ee/5Rtvj84?from=pt-2">Adicionar no LINE</a><br>
-  <a class="cta gold" href="tel:+81563544001">📞 0563-54-4001</a>
+  <div class="btns">
+    <a class="cta" href="https://ricepia.jp/go/lin.ee/5Rtvj84?from=pt-2">Adicionar no LINE</a><br>
+    <a class="tel" href="tel:+81563544001">📞 Telefone 0563-54-4001</a>
+  </div>
 </div></section>
 
 <footer class="footer">
@@ -981,33 +125,5 @@ h3{font-family:'Noto Serif',serif;font-size:1.05rem;margin:.2rem 0 .5rem}
   </div>
   <!-- openai-measurement-notice:end -->
 </footer>
-
-<!-- price-edition: static table is authoritative; live price overwrite disabled -->
-<!-- kakaku-pdf-cachebust:start (2026-08-29) 価格表PDFのブラウザキャッシュ対策 -->
-<script>
-(function(){
-  var v = 'v=20261012-normal'; // Current approved price edition
-  function bust(el, attr){
-    var u = el.getAttribute(attr);
-    if (!u || u.indexOf('kakaku.pdf') < 0) return;
-    var hash = '', i = u.indexOf('#');
-    if (i >= 0){ hash = u.slice(i); u = u.slice(0, i); }
-    var fromMatch = u.match(/[?&]from=([^&#]+)/);
-    u = u.split('?')[0];
-    el.setAttribute(attr, u + '?' + v + (fromMatch ? '&from=' + fromMatch[1] : '') + hash);
-  }
-  var run = function(){
-    var q = document.querySelectorAll('a[href*="kakaku.pdf"]');
-    for (var i = 0; i < q.length; i++) bust(q[i], 'href');
-    q = document.querySelectorAll('embed[src*="kakaku.pdf"], iframe[src*="kakaku.pdf"]');
-    for (i = 0; i < q.length; i++) bust(q[i], 'src');
-    q = document.querySelectorAll('object[data*="kakaku.pdf"]');
-    for (i = 0; i < q.length; i++) bust(q[i], 'data');
-  };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
-  else run();
-})();
-</script>
-<!-- kakaku-pdf-cachebust:end -->
 </body>
 </html>

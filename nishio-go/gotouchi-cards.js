@@ -2181,6 +2181,8 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
 @media (max-width:360px){#gcDex .gd-tabs{gap:5px}#gcDex .gd-tabs .gd-btn{padding:6px 2px;font-size:.9375rem;letter-spacing:-.02em}}
 #gcDex header,#gcDex footer,#gcDex .gd-themes{flex:none}
 #gcDex .gd-grid,#gcDex .gd-detail{flex:1 1 auto;min-height:0}
+#gcDex .gd:has(#prOfficial[open]){overflow-y:auto}#gcDex .gd:has(#prOfficial[open]) .gd-grid,#gcDex .gd:has(#prOfficial[open]) .gd-detail{min-height:160px}
+@media (max-width:520px) and (min-height:441px){#gcDex .gd{overflow-y:auto}#gcDex .gd-grid,#gcDex .gd:has(#prOfficial[open]) .gd-grid{min-height:220px}}
 #gcDex .gd-themes{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 4px;-webkit-overflow-scrolling:touch}
 #gcDex .gd-themes[hidden]{display:none}
 #gcDex .gd-themes .gd-btn{flex:none;padding:5px 10px;font-size:.78rem;min-height:36px;border-width:1px;white-space:nowrap}
@@ -2992,6 +2994,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
   }
   window.nishioGotouchiCards.open = openDex;
   window.nishioGotouchiCards.close = closeDex;
+  window.nishioGotouchiCards.refresh = () => { paintCount(); if (dex && !dex.hidden) paintDex(); };
   window.nishioGotouchiCards.layout = () => (cards || []).filter(c => c.tile).map(c => ({ file: c.file, x: c.tile.x + c.dx, y: c.tile.y + c.dy, ox: c.tile.x, oy: c.tile.y, sp: !!c.sp }));   // 確かめ用：カードの 取れる 場所（マス）
   window.nishioGotouchiCards.meishoOf = files => (files || []).filter(f => (cards || []).some(c => c.file === f && c.meisho));   // 確かめ用：名所カード だけ のこす
   window.nishioGotouchiCards.state = () => ({ form, cert: certReady || !cards ? cert : Math.max(cert, certOf(placeGotNow()).step), places: placeGotNow(), when: Object.assign({}, when), got: [...gotSet], tab: dexTab, theme: dexTheme, limit: dexLimit, today: today ? { day: today.day, files: today.files.slice(), shown: !!today.shown } : null, todayView: todayNow() });

@@ -50,6 +50,7 @@
     h_kokonoe: ['九重味淋（へきなん観光ナビ）', 'https://www.hekinan-kanko.jp/highlight/detail/39/'],
     h_police: ['旧大浜警察署（碧南市）', 'https://www.city.hekinan.lg.jp/soshiki/kyouiku/bunkazai/bunkazaikakari/bunkazaisisetu/1098.html'],
     h_aoi: ['あおいパーク（Aichi Now）', 'https://aichinow.pref.aichi.jp/spots/detail/1286/'],
+    shop: ['翔米（ricepia.jp）', 'https://ricepia.jp/shomai/'],
   };
 
   // 町の なぞ。from＝ヒントが 見つかる 名所、to＝こたえが 見つかる 名所（spots.json の id）。letter＝合言葉の 1文字、rule＝こたえの どこを とるか
@@ -244,8 +245,15 @@
       pal: { g: '#5aa040', o: '#f08a24', O: '#c96a14' },
       px: ['......g.g...', '.....ggg....', '......g.....', '.....ooo....', '.....oOo....', '....ooo.....', '....oOo.....', '....oo......', '...oOo......', '...oo.......', '...o........', '............'] },
   ];
+  // 最後の なぞは お米屋さんの 中（運営者の声「順に実装していって、この一覧から」2026-12-21。参考ゲーム一覧の 2番め：お店の 中の 謎解き）
+  // ・お店の版（ED.shops。西尾）だけ。西尾市版・ほかの 町では 出さない（西尾市版は 店を 出さない きまり）。
+  // ・西尾の 合言葉が とけると あらわれる。ヒントの 名所は いらない。こたえは お店（米津町の 本店 か 永吉の 店）に 着くと 書ける。
+  // ・こたえは 店に 並ぶ ブランド米の 名前（仮。運営者が 店の ほかの 物に かえられる）。景品・ポイントは つけない。文字は 最小限。
+  const SHOP_Q = { id: 's1', part: 3, to: ['ricepia', 'kondo-beikoku'], src: ['shop'],
+    cards: ['🌾 さいごの なぞは、お米屋さんの 中。'],
+    q: '店の お米の 袋で さがして。五代目の 名前の 1字が 入った お米は？', a: ['しょうまい', '翔米'] };
   window.NSG_NAZO_TOWNS = TOWNS;   // プレイテスト（tools/playtest.js の nazotoki）が 中身を 確かめる
-  window.NSG_NAZO_ZUKAN = ZUKAN; window.NSG_NAZO_SRC = SRC;   // おみやげ図鑑も（町・出典・絵の 大きさ）
+  window.NSG_NAZO_ZUKAN = ZUKAN; window.NSG_NAZO_SRC = SRC; window.NSG_NAZO_SHOP = SHOP_Q;   // おみやげ図鑑も（町・出典・絵の 大きさ）
   const ED = window.NSG_EDITION || { id: 'shop' };
   const townId = ED.id === 'shop' || ED.id === 'city' ? 'nishio' : ED.id;
   const Z = TOWNS[townId];
@@ -267,20 +275,22 @@
   const G = () => window.nishioGo;
   const visits = () => { try { return (G() && G().state && G().state.visits) || {}; } catch (e) { return {}; } };
   // 西尾の 版は 名所の id に「f-」が つく。安城などの 版は spots.json の id の まま
-  const been = id => { const v = visits(); return !!(v['f-' + id] || v[id]); };
+  const been = id => { if (Array.isArray(id)) return id.some(been); const v = visits(); return !!(v['f-' + id] || v[id]); };   // 配列は どれか 1つ
   const spotOf = id => { try { return G().spots.find(x => x.id === 'f-' + id || x.id === id) || null; } catch (e) { return null; } };
-  const spotName = id => { const s = spotOf(id); return s ? s.name : id; };
+  const spotName = id => { if (Array.isArray(id)) id = id[0]; const s = spotOf(id); return s ? s.name : id; };
   const meters = (a, b) => { const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
     const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2; return 12742000 * Math.asin(Math.min(1, Math.sqrt(h))); };
   const here = () => { try { const m = G().me; return m && Number.isFinite(m.lat) && Number.isFinite(m.lng) ? m : null; } catch (e) { return null; } };
 
   const part1 = () => Z.quests.filter(q => q.part === 1);
   const part2 = () => Z.quests.filter(q => q.part === 2);
-  const live = q => q.part === 1 || !!S.word;
-  const gotHint = q => live(q) && been(q.from);
+  const shopOn = !!(ED.shops && townId === 'nishio');   // お店の 中の なぞは お店の版だけ
+  const allQ = () => shopOn ? [...Z.quests, SHOP_Q] : Z.quests;
+  const live = q => q.part === 1 || !!S.word && (q.part !== 3 || shopOn);
+  const gotHint = q => live(q) && (!q.from || been(q.from));
   const canAnswer = q => gotHint(q) && been(q.to);
   const allPart1 = () => part1().every(q => S.solved[q.id]);
-  const items = () => [...Z.quests.filter(gotHint).map(q => 'q:' + q.id), ...Z.quests.filter(q => canAnswer(q) && !S.solved[q.id]).map(q => 'a:' + q.id),
+  const items = () => [...allQ().filter(gotHint).map(q => 'q:' + q.id), ...allQ().filter(q => canAnswer(q) && !S.solved[q.id]).map(q => 'a:' + q.id),
     ...Z.tips.map((t, i) => been(t.spot) ? 't:' + i : '').filter(Boolean)];
 
   // おみやげ図鑑の 中身は 上の ZUKAN（町の なぞの すぐ あと）
@@ -372,13 +382,13 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
 
   let focus = '';   // いま 見つけた なぞ（窓を 開いた とき その 札まで 送る）
   // 行き先の ボタン（俯瞰で その 場所を 見る。記録・ポイント・いまの ゴールは 変えない）
-  const goBtn = (id) => `<button type="button" class="btn nazo-go" data-nazo-go="${esc(id)}">📍 ${esc(spotName(id))}へ</button>`;
+  const goBtn = (ids) => { const id = Array.isArray(ids) ? ids[0] : ids; return `<button type="button" class="btn nazo-go" data-nazo-go="${esc(id)}">📍 ${esc(spotName(id))}へ</button>`; };
   function questHtml(q) {
     if (!gotHint(q)) return `<div class="nazo-q" data-q="${q.id}"><p>❓ <b>？？？</b></p><p><small>📍 ${esc(spotName(q.from))}に 着くと ヒントが 見つかる</small></p>${goBtn(q.from)}</div>`;
     const say = q.cards.map((t, i) => `<p class="${i ? 'say' : ''}">${i ? '🗣 ' : '🪧 '}${esc(t)}</p>`).join('');
     if (S.solved[q.id]) return `<div class="nazo-q done" data-q="${q.id}">${say}<p>✅ <b>${esc(q.a[0])}</b>${q.letter ? `　→「${esc(q.letter)}」` : ''}</p>${goBtn(q.to)}</div>`;
     const ask = `<p><b>${esc(q.q)}</b></p>`;
-    if (!canAnswer(q)) return `<div class="nazo-q${focus === q.id ? ' now' : ''}" data-q="${q.id}">${say}${ask}<p><small>📍 ${q.from === q.to ? 'この 名所で' : esc(spotName(q.to)) + 'に 着いたら'} こたえが 書ける</small></p>${goBtn(q.to)}</div>`;
+    if (!canAnswer(q)) return `<div class="nazo-q${focus === q.id ? ' now' : ''}" data-q="${q.id}">${say}${ask}${q.part === 3 ? '' : `<p><small>📍 ${q.from === q.to ? 'この 名所で' : esc(spotName(q.to)) + 'に 着いたら'} こたえが 書ける</small></p>`}${goBtn(q.to)}</div>`;
     return `<div class="nazo-q${focus === q.id ? ' now' : ''}" data-q="${q.id}">${say}${ask}${q.rule ? `<p><small>合言葉には ${esc(q.rule)}を つかう</small></p>` : ''}<form data-ans="${q.id}"><input name="a" autocomplete="off" aria-label="こたえ"><button type="submit" class="btn">こたえる</button></form><p class="nazo-msg" aria-live="polite"></p>${goBtn(q.to)}</div>`;
   }
 
@@ -391,6 +401,7 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
     if (allPart1() && !S.word) h += `<div class="nazo-q"><p><b>4つの 文字を ならべかえて、合言葉は？</b></p><p><small>${esc(Z.wordHint)}</small></p><form data-word="1"><input name="a" autocomplete="off" aria-label="合言葉"><button type="submit" class="btn">こたえる</button></form><p class="nazo-msg" aria-live="polite"></p></div>`;
     if (S.word) h += `<div class="nazo-cert"><p>📜 <b>${esc(Z.name)} なぞとき証</b></p><p>合言葉「${esc(Z.word)}」</p>${PRIZE && PRIZE.main ? `<p>🎁 ${esc(PRIZE.main)}</p>` : ''}</div>`;
     if (S.word && typeof window.nsgLineBox === 'function') h += window.nsgLineBox('nazo');   // お店の版（西尾）だけ：LINE の 友だち登録と お店の地図
+    if (S.word && shopOn) h += questHtml(SHOP_Q);   // 最後の なぞ（お店の 中）
     h += part1().map(questHtml).join('');
     if (S.word) {
       h += `<h2><span>🌙 裏の なぞ</span></h2>` + part2().map(questHtml).join('');
@@ -398,7 +409,7 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
     }
     const tips = Z.tips.filter(t => been(t.spot));
     if (tips.length) h += `<h2><span>📝 あつめた ひとこと</span></h2>` + tips.map(t => `<p class="nazo-q">💬 ${esc(t.t)}</p>`).join('');
-    const used = [...new Set([...Z.quests.filter(gotHint).flatMap(q => q.src || []), ...ZUKAN.filter(zukanHas).flatMap(z => z.src)])];
+    const used = [...new Set([...allQ().filter(gotHint).flatMap(q => q.src || []), ...ZUKAN.filter(zukanHas).flatMap(z => z.src)])];
     if (used.length) h += `<p class="nazo-src">出典：${used.map(k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`).join('・')}</p>`;
     box.innerHTML = h + '<div class="nazo-pad" aria-hidden="true"></div>';
   }
@@ -417,16 +428,16 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
     if (!v) return;
     if (f.dataset.word) {
       if (v === norm(Z.word)) {
-        S.word = Date.now(); save(); zukanFresh = townId; render(); zukanFresh = '';
+        S.word = Date.now(); save(); zukanFresh = townId; render(); zukanFresh = ''; markSeen();   // 開いて いる 窓で 見えて いる ので、新しい 札として 知らせ直さない
         const me = ZUKAN.find(z => z.town === townId);
         toast(ZUKAN.every(zukanHas) ? '🏆 おみやげ図鑑 そろった' : `📜🎁 ${me ? me.thing : ''}`);
       }
       else if (msg) msg.textContent = 'ちがうみたい。ならべかえて みりん';
       return;
     }
-    const q = Z.quests.find(x => x.id === f.dataset.ans);
+    const q = allQ().find(x => x.id === f.dataset.ans);
     if (!q || !canAnswer(q)) return;
-    if (q.a.some(a => norm(a) === v)) { S.solved[q.id] = Date.now(); save(); render(); toast('✅ なぞが とけた'); }
+    if (q.a.some(a => norm(a) === v)) { S.solved[q.id] = Date.now(); save(); render(); markSeen(); toast(q.part === 3 ? '🌾 ✅' : '✅ なぞが とけた'); }
     else if (msg) msg.textContent = 'ちがうみたい。もう一度 見て みりん';
   });
 
@@ -504,7 +515,7 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
     if (!me) return;
     S.near = Array.isArray(S.near) ? S.near : [];
     for (const q of Z.quests) {
-      if (!live(q) || gotHint(q) || S.near.includes(q.from)) continue;
+      if (!q.from || !live(q) || gotHint(q) || S.near.includes(q.from)) continue;
       const sp = spotOf(q.from);
       if (!sp || !Number.isFinite(sp.lat) || meters(me, sp) > NEAR) continue;
       S.near.push(q.from); save();
@@ -538,5 +549,5 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
   const start = () => { mount(); mountFab(); watch(); setInterval(watch, 2000); setInterval(watchCover, 350); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true }); else start();
 
-  window.nsgNazo = { open, close, render, norm, watch, get state() { return S; }, TOWNS, get town() { return townId; }, PRIZE, ZUKAN, zukanHas };   // テスト用
+  window.nsgNazo = { open, close, render, norm, watch, get state() { return S; }, TOWNS, get town() { return townId; }, PRIZE, ZUKAN, zukanHas, SHOP_Q, get shopOn() { return shopOn; } };   // テスト用
 })();

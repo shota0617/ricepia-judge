@@ -428,7 +428,7 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
     if (!v) return;
     if (f.dataset.word) {
       if (v === norm(Z.word)) {
-        S.word = Date.now(); save(); zukanFresh = townId; render(); zukanFresh = ''; markSeen();   // 開いて いる 窓で 見えて いる ので、新しい 札として 知らせ直さない
+        S.word = Date.now(); save(); zukanFresh = townId; render(); zukanFresh = ''; markSeen(); funnel();   // 開いて いる 窓で 見えて いる ので、新しい 札として 知らせ直さない
         const me = ZUKAN.find(z => z.town === townId);
         toast(ZUKAN.every(zukanHas) ? '🏆 おみやげ図鑑 そろった' : `📜🎁 ${me ? me.thing : ''}`);
       }
@@ -437,7 +437,7 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
     }
     const q = allQ().find(x => x.id === f.dataset.ans);
     if (!q || !canAnswer(q)) return;
-    if (q.a.some(a => norm(a) === v)) { S.solved[q.id] = Date.now(); save(); render(); markSeen(); toast(q.part === 3 ? '🌾 ✅' : '✅ なぞが とけた'); }
+    if (q.a.some(a => norm(a) === v)) { S.solved[q.id] = Date.now(); save(); render(); markSeen(); funnel(); toast(q.part === 3 ? '🌾 ✅' : '✅ なぞが とけた'); }
     else if (msg) msg.textContent = 'ちがうみたい。もう一度 見て みりん';
   });
 
@@ -446,6 +446,8 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
   function open(qid) {
     focus = typeof qid === 'string' ? qid : '';
     render(); win.hidden = false; markSeen();
+    if (!S.opened) { S.opened = Date.now(); save(); }
+    funnel();
     coverAtOpen = otherCover();
     const el = focus && box.querySelector(`[data-q="${focus}"]`);
     if (el && el.scrollIntoView) { try { el.scrollIntoView({ block: 'center' }); } catch (e) {} }
@@ -525,12 +527,38 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
     }
   }
 
+  // 段階ごとに 何人 のこったかを 数える（運営者の声「順に実装していって、この一覧から」2026-12-21。参考ゲーム一覧の 3番め：区の スタンプラリーの 段階ごとの 人数）
+  // ・はじめた（窓を ひらいた か ヒントを 見つけた）→ ヒント3つ → 合言葉 → お店に 着いた（お店の版）→ 裏の なぞ ぜんぶ → 図鑑 4町。
+  // ・A/B の 物差しに する：nsgAB.kpi（Worker と GA の ab_kpi。組つき）に のせる。1人 1段階 1回（記録は nsg_nazo_<版> の fun）。
+  // ・この しくみが 入る 前に もう 進んで いた 段階は 送らない（1回めに しるしだけ つける。数が いちどに ふくらまない ように）。
+  // ・送るのは 段階の 名前だけ。現在地・こたえの 字は 送らない。計測オフの 人からは ab.js が 送らない。遊ぶ 人には 何も 見せない。
+  const FUNNEL = [
+    ['nazo_start', () => !!S.opened || part1().some(gotHint)],
+    ['nazo_hint3', () => part1().filter(gotHint).length >= 3],
+    ['nazo_word', () => !!S.word],
+    ['nazo_shop', () => shopOn && canAnswer(SHOP_Q)],
+    ['nazo_ura', () => !!S.word && part2().every(q => S.solved[q.id])],
+    ['nazo_zukan4', () => ZUKAN.every(zukanHas)],
+  ];
+  function funnel() {
+    if (!G() || !G().state) return;   // ゲームの 記録が 読めるまで 待つ（名所の 記録なしで しるしを つけない）
+    const first = !S.fun || typeof S.fun !== 'object';
+    if (first) S.fun = {};
+    let changed = first;
+    for (const [step, reached] of FUNNEL) {
+      if (S.fun[step] || !reached()) continue;
+      S.fun[step] = first ? -1 : Date.now(); changed = true;   // -1：入る 前から（送らない）
+      if (!first) { try { window.nsgAB && window.nsgAB.kpi(step); } catch (e) {} }
+    }
+    if (changed) save();
+  }
+
   let pending = null, pendingAt = 0;   // ほかの 窓が 閉じたら 開く なぞ（20秒 待っても だめなら 札を 光らせる だけ）
   function watch() {
     if (!G() || !G().state) return;
     const now = items();
-    if (!S.seen) { S.seen = now; save(); refreshFab(); return; }
-    nearCheck();
+    if (!S.seen) { S.seen = now; save(); refreshFab(); funnel(); return; }
+    nearCheck(); funnel();
     const fresh = now.filter(k => !S.seen.includes(k));
     if (fresh.length) {
       S.seen = [...S.seen, ...fresh]; save();
@@ -549,5 +577,5 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
   const start = () => { mount(); mountFab(); watch(); setInterval(watch, 2000); setInterval(watchCover, 350); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true }); else start();
 
-  window.nsgNazo = { open, close, render, norm, watch, get state() { return S; }, TOWNS, get town() { return townId; }, PRIZE, ZUKAN, zukanHas, SHOP_Q, get shopOn() { return shopOn; } };   // テスト用
+  window.nsgNazo = { open, close, render, norm, watch, get state() { return S; }, TOWNS, get town() { return townId; }, PRIZE, ZUKAN, zukanHas, SHOP_Q, get shopOn() { return shopOn; }, FUNNEL, funnel };   // テスト用
 })();

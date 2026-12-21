@@ -1033,10 +1033,41 @@
   const RICH_MARK_VW = 0.46, RICH_MARK_VH = 0.42, RICH_MARK_MAX = 210, RICH_MARK_MIN = 120, RICH_MARK_RICE_MIN = 100;
   const RICH_MARK_PLAIN = 64;   // A/B style simple の 印 の はば（px。どこ でも 同じ）
   const RICH_MARK_BASE = 200;   // 地図の リッチカードを 組む はば（px）。これを transform で 縮める
+  // ガムの おまけカード風（運営者の声 2026-12-21「緑の枠をやめて、ガムカードのように」「カードの数は減らす」「1画面にカードは3枚くらいまで」
+  // 「カードの大きさを画面の4分の1ぐらい」「文字は読み取れる大きさで」）：近い 順に 3枚まで、1枚は 画面の 4分の1 くらいの 広さ
+  const RICH_MARK_GUM_N = 3, RICH_MARK_GUM_AREA = 0.25, RICH_MARK_GUM_VW = 0.5;
+  function gumMarkPlan(items, vw, vh, view) {
+    const target = Math.min(vw * RICH_MARK_GUM_VW, Math.sqrt(vw * vh * RICH_MARK_GUM_AREA / 1.42));
+    const minW = target * 0.7;
+    const kept = [];
+    const avoid = Array.isArray(view.avoid) ? view.avoid.filter(a => Array.isArray(a) && a.length === 4 && a.every(v => typeof v === 'number' && isFinite(v))) : [];
+    const names = new Set();   // 同じ 名所の カードは 1枚 だけ（安城駅 が 3枚 ならんで いた）
+    const rice = typeof view.riceX === 'number' && typeof view.riceY === 'number';
+    for (const it of items.slice().sort((a, b) => a.d2 - b.d2)) {
+      if (kept.length >= RICH_MARK_GUM_N) break;
+      const nm = it.c && String(it.c.disp || it.c.name || '');
+      if (nm && names.has(nm)) continue;
+      let w = target, h = w * 1.42;
+      if (it.cx < -w || it.cx > vw + w || it.cy < -h || it.cy > vh + h) continue;
+      // 画面の 中に おさめる（はしで 切れて 名前が 読めなかった。運営者の声「すべてのカードにカード名を入れて」）
+      const cl = (v, a, b) => Math.max(a, Math.min(b, v));
+      const boxOf = (ww, hh) => { const x0 = cl(it.cx - ww / 2, 6, vw - ww - 6), y0 = cl(it.cy - hh, 64, vh - hh - 110); return [x0, y0, x0 + ww, y0 + hh]; };
+      const onRice = bx => rice && view.riceX + 40 > bx[0] && view.riceX - 40 < bx[2] && view.riceY + 20 > bx[1] && view.riceY - 100 < bx[3];   // お米（足もとから 上へ 100px）を かくさない
+      const busy = bx => onRice(bx) || kept.some(k => markOverlap(k.box, bx) > RICH_MARK_OVERLAP) || avoid.some(a => markOverlap(a, bx) > RICH_MARK_OVERLAP);
+      let box = boxOf(w, h);
+      while (busy(box) && w > minW + 0.5) { w = Math.max(minW, w * 0.9); h = w * 1.42; box = boxOf(w, h); }
+      if (busy(box)) continue;
+      if (nm) names.add(nm);
+      kept.push({ file: it.file, d2: it.d2, box, w, h, x0: box[0], y0: box[1], c: it.c, star: !!it.star, goal: !!it.goal, dim: !!it.dim });
+    }
+    return kept;
+  }
   function richMarkPlan(items, view) {
     const vw = view && view.w > 0 ? view.w : 1, vh = view && view.h > 0 ? view.h : 1;
     // plain（A/B style の simple。docs/city-style.md）：近さ・ゴール で 大きく しない、同じ 小さな 印（RICH_MARK_PLAIN px）。名前も 出さない（placeMarks の gc-mm-plain）
-    const plain = !!(view && view.plain);
+    const gum = !!(view && view.gum);
+    const plain = !gum && !!(view && view.plain);
+    if (gum) return gumMarkPlan(items, vw, vh, view);
     const capW = Math.min(vw * RICH_MARK_VW, RICH_MARK_MAX);
     const capH = Math.min(vh * RICH_MARK_VH, capW * 1.42);
     const kept = [];
@@ -1073,7 +1104,7 @@
     }
     return kept;
   }
-  window.nishioGotouchiCards = { richMarkPlan, RICH_MARK_PLAIN, RICH_MARK_OVERLAP, RICH_MARK_VW, RICH_MARK_VH, RICH_MARK_MAX, RICH_MARK_MIN, RICH_MARK_BASE, BIG_W, RICH_SPOT_MAX, RICH_SPOT_MIN, RICH_SPOT_NEAR, getBigPlace, placeKey, stayLeft, stayNext, stayBlocks, movedSince, giftIdleDue, GIFT_IDLE, GIFT_READY_CAP, spotClosed, spotXAt, albumGroups, cityTabLabel, cityThemeFirst, cityThemePublic, onePerPlace, cardTapped, TAP_SAME_MS, TAP_SAME_PX, tapPick, TAP_MIN, TAP_PAD, boxesHit, SPOT_GAP, placeBook, cityBook, cityBookLabel, riceTopBox, giftPick, GIFT_MOVE, editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, readFaceHTML, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, EKI, EKI_ALL, EKI_M, ekiOf, ekiView, ekiCrossed, ekiCertView, touchBox, markBox, touching, TOUCH_STEP, spreadPiles, SPREAD_NEAR, SPREAD_FAR, SPREAD_START, SPREAD_W, SPREAD_H, NISHIO_START, certOf, certCrossed, certView, walkPick, walkStep, certStepsFor, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
+  window.nishioGotouchiCards = { richMarkPlan, RICH_MARK_GUM_N, RICH_MARK_GUM_AREA, RICH_MARK_PLAIN, RICH_MARK_OVERLAP, RICH_MARK_VW, RICH_MARK_VH, RICH_MARK_MAX, RICH_MARK_MIN, RICH_MARK_BASE, BIG_W, RICH_SPOT_MAX, RICH_SPOT_MIN, RICH_SPOT_NEAR, getBigPlace, placeKey, stayLeft, stayNext, stayBlocks, movedSince, giftIdleDue, GIFT_IDLE, GIFT_READY_CAP, spotClosed, spotXAt, albumGroups, cityTabLabel, cityThemeFirst, cityThemePublic, onePerPlace, cardTapped, TAP_SAME_MS, TAP_SAME_PX, tapPick, TAP_MIN, TAP_PAD, boxesHit, SPOT_GAP, placeBook, cityBook, cityBookLabel, riceTopBox, giftPick, GIFT_MOVE, editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, readFaceHTML, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, EKI, EKI_ALL, EKI_M, ekiOf, ekiView, ekiCrossed, ekiCertView, touchBox, markBox, touching, TOUCH_STEP, spreadPiles, SPREAD_NEAR, SPREAD_FAR, SPREAD_START, SPREAD_W, SPREAD_H, NISHIO_START, certOf, certCrossed, certView, walkPick, walkStep, certStepsFor, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
 
   // A/B xl（nishio-go/ab.js。docs/ab-more-1217.md）の off：地図 の 印 を タップ して も 特大 を 開かない（カード を 取る の は 今 の まま）。アルバム から は 今 の まま 開く
   const xlOff = () => { try { const A = window.nsgAB; return !!(A && typeof A.arm === 'function' && A.arm('xl') === 'off'); } catch (e) { return false; } };
@@ -1288,6 +1319,7 @@
         el.classList.toggle('gc-mm-star', !!m.star);
         el.classList.toggle('gc-mm-dim', !!m.dim);
         el.classList.toggle('gc-mm-plain', !!m.plain);   // A/B style simple：絵 だけ（名前・番号 を 出さない）
+        el.classList.add('gc-gum');
         el.style.zIndex = String(i + 1);   // 近い カードほど あと（手前）
         el.style.transform = `translate(${m.x0.toFixed(1)}px,${m.y0.toFixed(1)}px) scale(${(m.w / RICH_MARK_BASE).toFixed(3)})`;
         if (el.hidden) el.hidden = false;
@@ -1961,13 +1993,13 @@
         const sr0 = spot && !spot.hidden ? spot.getBoundingClientRect() : null;   // 大きく 出て いる カード（前の こま）にも 重ねない
         const avoid = sr0 && sr0.width > 0 ? [[sr0.left - r.left, sr0.top - r.top, sr0.right - r.left, sr0.bottom - r.top]] : [];
         const plainMarks = !!(window.nsgStyle && window.nsgStyle.simple);   // A/B style simple：小さな 同じ 大きさ の 印・名前 なし（docs/city-style.md）
-        const drawn = richMarkPlan(queued, { w: r.width, h: r.height, riceX: riceAt.x - r.left, riceY: riceAt.y - r.top, avoid, plain: plainMarks });
+        const drawn = richMarkPlan(queued, { w: r.width, h: r.height, riceX: riceAt.x - r.left, riceY: riceAt.y - r.top, avoid, plain: plainMarks, gum: true });
         const placed = [];
         for (const p of drawn.slice().sort((a, b) => b.d2 - a.d2)) {   // 遠い 順に 置く（近い ほど 手前）
           const { x0, y0, w, h, dim } = p;
           tb.push({ file: p.c.file, box: [r.left + x0, r.top + y0, r.left + x0 + w, r.top + y0 + h] });
           if (dim) tb[tb.length - 1].dim = true;   // うすく 出した 印（今は もらえない）は、タップで えらぶ 順を あとに する
-          placed.push(plainMarks ? Object.assign({ plain: true }, p) : p);
+          placed.push(p);   // ガムの カード：どちらの 組も 名前を 出す（運営者の声「文字は読み取れる大きさで入れる」）
         }
         placeMarks(placed);
         window.nsgMazePuzzle?.overCards(ctx);
@@ -2268,6 +2300,33 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
 #gcSpot .gc-ver,#gcGet .gc-ver{font-size:8px}
 #gcSpot .gc-num,#gcGet .gc-num{font-size:9px;color:#6a5428;font-weight:700}
 #gcSpot .gc-mm .gr-card{background:linear-gradient(145deg,#ffffff14,transparent 45%,#0003),var(--gr);color:#fff;outline:none;box-shadow:inset 0 0 0 3px var(--gr),inset 0 0 0 4px #e4be6e}
+.gr-mark{display:none}
+/* 紺の トレカ（運営者の声 2026-12-21「カードの形式や色はこれで」ricepia.jp の 紺の カード・「見本画像のように、プレイ画面とアルバムを作り直して」） */
+.gc-mm.gc-gum .gr-card,#gcSpot .gc-mm .gr-card{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:4px;padding:9px 9px 6px;border:2px solid #10203a;border-radius:12px;color:#fff;background:radial-gradient(circle at 20% 15%,#ffffff12 0 1px,transparent 1.5px) 0 0/7px 7px,linear-gradient(170deg,#3c5f87 0%,#183758 38%,#14304e 100%);box-shadow:inset 0 0 0 3px #183758,inset 0 0 0 5px #e4be6e}
+.gc-mm.gc-gum.gc-mm-star .gr-card{box-shadow:inset 0 0 0 3px #183758,inset 0 0 0 5px #e4be6e,0 0 0 5px #ffe090}
+.gc-mm.gc-gum .gr-card::after,#gcSpot .gc-mm .gr-card::after{content:"";display:block;position:absolute;inset:0;border-radius:10px;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.32) 44%,rgba(180,230,255,.22) 50%,rgba(255,200,240,.18) 55%,transparent 66%)}
+.gc-mm.gc-gum .gr-top,#gcSpot .gc-mm .gr-top{position:absolute;right:12px;top:11px;display:block}.gc-mm.gc-gum .gr-top>span:first-child,#gcSpot .gc-mm .gr-top>span:first-child{display:none}
+.gc-mm.gc-gum .gr-code,#gcSpot .gc-mm .gr-code{font-size:12px;color:#ffe090;border-color:#e4be6e}
+.gc-mm.gc-gum .gr-title,#gcSpot .gc-mm .gr-title{grid-row:1;padding:0 50px 0 2px;color:#fff}
+.gc-mm.gc-gum .gr-title small,#gcSpot .gc-mm .gr-title small{display:block;font-size:10px;color:#ffe090}
+.gc-mm.gc-gum .gr-title strong,#gcSpot .gc-mm .gr-title strong{font-size:min(24px,calc(140px / var(--chars,8)));line-height:1.15;overflow:hidden;text-overflow:ellipsis}
+.gc-mm.gc-gum .gr-picture,#gcSpot .gc-mm .gr-picture{grid-row:2;position:relative;border:3px solid #ebce87;border-radius:5px;background:#0c2034}
+.gc-mm.gc-gum .gr-picture img,#gcSpot .gc-mm .gr-picture img{object-fit:cover}
+.gc-mm.gc-gum .gr-mark,#gcSpot .gc-mm .gr-mark{display:flex;position:absolute;right:6px;bottom:6px;z-index:1;width:38px;height:38px;border-radius:50%;align-items:center;justify-content:center;background:#cf2b2b;color:#fff;font-size:17px;font-weight:700;box-shadow:0 0 0 3px #fff}
+.gc-mm.gc-gum .gr-bottom,#gcSpot .gc-mm .gr-bottom{grid-row:3;border-top:1px solid #e4be6e88;padding-top:4px;font-size:11px;color:#dfe6f0}
+.gc-mm.gc-gum .gr-bottom>span:first-child,#gcSpot .gc-mm .gr-bottom>span:first-child{font-size:0}.gc-mm.gc-gum .gr-bottom>span:first-child::after,#gcSpot .gc-mm .gr-bottom>span:first-child::after{content:"Ver1.0(2026.12)";font-size:11px}
+.gc-mm.gc-gum .gr-bottom span:last-child,#gcSpot .gc-mm .gr-bottom span:last-child{color:#ffe090;font-size:13px;font-weight:700}
+/* アルバム：カードファイル（3れつの ポケット）と 紺の カード */
+#gcDex .gd-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;background:#e8e4da}
+#gcDex .gd-cell{background:#d8d3c6!important;border-radius:10px;padding:5px!important;box-shadow:inset 0 1px 3px rgba(0,0,0,.25),0 1px 0 #fff!important}
+.gc-card:not(.gc-back){background:radial-gradient(circle at 20% 15%,#ffffff12 0 1px,transparent 1.5px) 0 0/7px 7px,linear-gradient(170deg,#3c5f87 0%,#183758 38%,#14304e 100%)!important;color:#fff!important;border:2px solid #10203a!important;box-shadow:inset 0 0 0 3px #183758,inset 0 0 0 4px #e4be6e,0 2px 6px rgba(0,0,0,.3)!important;outline:none!important}
+.gc-card:not(.gc-back)::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.28) 44%,rgba(180,230,255,.2) 50%,rgba(255,200,240,.16) 55%,transparent 66%)}
+.gc-card:not(.gc-back) .gc-name{color:#fff!important;font-size:min(1.02rem,calc(78cqw / var(--chars,6)))}
+.gc-card:not(.gc-back) .gc-furi,.gc-card:not(.gc-back) .gc-ver{color:#ffe090!important}.gc-card:not(.gc-back) .gc-num{color:#ffe090!important;font-weight:700}
+.gc-card:not(.gc-back) .gc-code{color:#ffe090!important;border:1px solid #e4be6e;border-radius:4px;padding:0 4px}
+.gc-card:not(.gc-back) .gc-photo{border-color:#ebce87!important;background:#0c2034!important}
+.gc-card.gc-locked .gc-photo{background:#0c2034!important}.gc-card.gc-locked .q{color:#ffe090}
+.gc-card:not(.gc-back){container-type:inline-size}
 #gcDex .gr-picture{display:block;aspect-ratio:1;overflow:hidden;border-radius:4px;background:#0c2034;border:2px solid #ebce87;box-sizing:border-box;width:100%}
 #gcDex .gr-picture img{width:100%;height:100%;object-fit:contain;display:block}
 #gcDex .gr-dot img{image-rendering:pixelated}
@@ -2393,7 +2452,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
     return `<div class="gc-photo gc-prem"><img alt="" src="${esc(premiumSrc(c))}" onerror="this.onerror=function(){this.onerror=null;this.src='nishio-go/photodots/${esc(c.file)}'};this.src='nishio-go/photodots-s/${esc(base)}.webp'"/><span class="gc-prem-tag">PREMIUM</span></div>`;
   }
   function cardFrontHTML(c, locked) {
-    if (locked) return `<div class="gc-card gc-locked"><div class="gc-name">？？？</div><div class="gc-code">${esc(THEME_OF[c.theme].code)}</div>
+    if (locked) return `<div class="gc-card gc-locked"><div class="gc-name" style="--chars:${Math.max(1, c.disp.length)}">${esc(c.disp)}</div><div class="gc-code">${esc(THEME_OF[c.theme].code)}</div>
       <div class="gc-photo"><div class="q">？</div></div><div class="gc-ver">Ver1.0(2026.12)</div><div class="gc-num">${esc(c.noLabel)}</div></div>`;
     const furi = furiganaOf(c.disp);
     return edImg(`<div class="gc-card${kiraClass(c)}"><div class="gc-furi" data-rank="${window.nsgAdventure ? window.nsgAdventure.rank(c.file) : ''}" style="--chars:${Math.max(1, furi.length)}">${esc(furi)}</div><div class="gc-name" style="--chars:${Math.max(1, c.disp.length)}">${esc(c.disp)}</div><div class="gc-code">${esc(THEME_OF[c.theme].code)}</div>
@@ -2421,7 +2480,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
     if (!back && c.photoFace && c.artSrc) {
       return `<span class="${look} gr-front gr-dot">
         <span class="gr-top"><span>${esc(ED.city)}${ED.id === 'kota' ? '町' : '市'}　／　${esc(theme.label)}</span><span class="gr-code">${esc(theme.code)}</span></span>
-        <span class="gr-picture"><img alt="${esc(c.full || c.name)}" src="${esc(c.artSrc)}"></span>
+        <span class="gr-picture"><span class="gr-mark">${esc(theme.label)}</span><img alt="${esc(c.full || c.name)}" src="${esc(c.artSrc)}"></span>
         <span class="gr-title"><strong>${esc(c.disp)}</strong></span>
         <span class="gr-bottom"><span>SANPO GO　／　ご当地カード</span><span>${esc(c.noLabel)}</span></span></span>`;
     }
@@ -2432,7 +2491,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
       const retry = light ? ` data-full="${esc(full)}" onerror="this.onerror=null;this.src=this.dataset.full"` : '';
       return `<span class="${look} gr-front gr-dot">
         <span class="gr-top"><span>${esc(ED.city)}${ED.id === 'kota' ? '町' : '市'}　／　${esc(theme.label)}</span><span class="gr-code">${esc(theme.code)}</span></span>
-        <span class="gr-picture"><img alt="${esc(c.full || c.name)}" src="${esc(src)}"${retry}></span>
+        <span class="gr-picture"><span class="gr-mark">${esc(theme.label)}</span><img alt="${esc(c.full || c.name)}" src="${esc(src)}"${retry}></span>
         <span class="gr-title"><strong>${esc(c.disp)}</strong></span>
         <span class="gr-bottom"><span>SANPO GO　／　${c.license === 'ゲームオリジナル' ? '絵はがき' : '写真ドット'}</span><span>${esc(c.noLabel)}</span></span></span>`;
     }
@@ -2440,7 +2499,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
       const furi = furiganaOf(c.disp);
       const fallback = edSmall() ? ED.dir + 'photodots-s/' + encodeURIComponent(String(c.file).replace(/\.[^.]+$/, '')) + '.webp' : ED.dir + 'photodots/' + encodeURIComponent(c.file);
       return `<span class="${look} gr-front"><span class="gr-top"><span>${esc(ED.city)}　／　${esc(theme.label)}</span><span class="gr-code">${esc(feat ? feat[0] : theme.code)}</span></span>
-        <span class="gr-picture"><img alt="" src="${esc(premiumSrc(c))}" data-fallback="${esc(fallback)}"${edSmall() ? ' data-fallback2="' + esc(ED.dir + 'photodots/' + encodeURIComponent(c.file)) + '"' : ''} onerror="if(this.dataset.fallback){const s=this.dataset.fallback;delete this.dataset.fallback;this.src=s}else if(this.dataset.fallback2){const s=this.dataset.fallback2;delete this.dataset.fallback2;this.src=s}else{this.hidden=true}"></span>
+        <span class="gr-picture"><span class="gr-mark">${esc(theme.label)}</span><img alt="" src="${esc(premiumSrc(c))}" data-fallback="${esc(fallback)}"${edSmall() ? ' data-fallback2="' + esc(ED.dir + 'photodots/' + encodeURIComponent(c.file)) + '"' : ''} onerror="if(this.dataset.fallback){const s=this.dataset.fallback;delete this.dataset.fallback;this.src=s}else if(this.dataset.fallback2){const s=this.dataset.fallback2;delete this.dataset.fallback2;this.src=s}else{this.hidden=true}"></span>
         <span class="gr-title">${furi ? '<small>' + esc(furi) + '</small>' : ''}<strong>${esc(c.disp)}</strong></span>
         <span class="gr-bottom"><span>SANPO GO / ご当地カード</span><span>${esc(c.noLabel)}</span></span></span>`;
     }

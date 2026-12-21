@@ -118,8 +118,8 @@ console.log(JSON.stringify({ rich: rich.map(p => Math.round(p.w)), plain: plain.
     assert o["rich"][0] > o["rich"][3]
     # simple は 組 から 読み、印 に gc-mm-plain を つけて 名前・番号 を 出さない（絵 だけ）
     assert "const plainMarks = !!(window.nsgStyle && window.nsgStyle.simple);" in CARDS
-    assert "avoid, plain: plainMarks });" in CARDS
-    assert "placed.push(plainMarks ? Object.assign({ plain: true }, p) : p);" in CARDS
+    # 運営者の声（2026-12-21「緑の枠をやめて、ガムカードのように」「1画面にカードは3枚くらいまで」）：地図では どちらの 組も ガムの カード（gum）。plain の 置き方 は richMarkPlan に のこる
+    assert "avoid, plain: plainMarks, gum: true });" in CARDS
     assert "el.classList.toggle('gc-mm-plain', !!m.plain);" in CARDS
     assert ".gc-mm.gc-mm-plain .gr-top,.gc-mm.gc-mm-plain .gr-title,.gc-mm.gc-mm-plain .gr-bottom{visibility:hidden}" in CARDS
     # simple：取った カード を 全画面の 特大 で 出さない・「大きく 見る」も 出さない（shared/card-boot.js）

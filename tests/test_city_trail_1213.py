@@ -311,7 +311,7 @@ out.s4 = P.S.state();
     assert sorted(r["back"]) == sorted([["rgba(250,125,50,.26)", 90, 150, 210, 30], ["rgba(250,125,50,.26)", 270, 120, 30, 30]])
     assert r["s2"]["cells"] == 8 and r["s2"]["n"] == 8 and r["s2"]["route"] == r["s1"]["route"]
     assert r["s3"]["cells"] == 8 and r["s3"]["n"] == 0 and r["s3"]["route"] == 0 and r["s3"]["day"] == "2026-12-14"
-    assert "きょうの 新しい 道 約 0m" in r["album3"] and "きょうは まだ 歩いて いません" in r["album3"]
+    assert "きょうの 新しい 道 約 0m" in r["album3"] and "⬜ 前<br>" in r["album3"] and "🟧" not in r["album3"]   # 2026-12-21 文字を 削った：きょうは まだ → 前の 色だけ
     assert r["s4"]["cells"] == 9 and r["s4"]["n"] == 1
 
 

@@ -5484,8 +5484,12 @@ function crashFailures(R, fail) {   // 安全網（guardEvaluate）に かかっ
         src: ZK.every(z => z.src.length && z.src.every(k => SR[k])), px: ZK.every(z => z.px.length === 12 && z.px.every(r => r.length === 12 && [...r].every(ch => ch === '.' || z.pal[ch]))),
         pages: ZK.every(z => fs.existsSync(path.join(root, z.page))) };
       zukan.ok = zukan.same && zukan.src && zukan.px && zukan.pages;
+      // 最後の なぞは お店の 中（2026-12-21）：お店の版だけで 出る 別の 問い。こたえの 場所は 西尾の 表の お店（shop: true）・出典が ある・町の 問いには まぜない
+      const SQ = win.NSG_NAZO_SHOP, nsp = JSON.parse(fs.readFileSync(path.join(root, 'nishio-go', 'spots.json'), 'utf8')).spots;
+      const shopFinal = { ok: !!SQ && Array.isArray(SQ.to) && SQ.to.length > 0 && SQ.to.every(id => nsp.some(s => s.id === id && s.shop)) && SQ.src.every(k => SR[k]) && SQ.a.length > 0
+        && !Object.values(T).some(z => z.quests.some(q => q.id === SQ.id)) && /const shopOn = !!\(ED\.shops && townId === 'nishio'\)/.test(src) };
       const tag = /<script defer src="nishio-go\/nazotoki\.js"><\/script>/.test(html), prize = /const PRIZE = null;/.test(src);
-      return { towns: Object.keys(T), out, tag, prize, zukan, ok: !!out.nishio && Object.values(out).every(o => !o.missing.length && !o.shop.length && o.word && o.cards && o.page) && tag && prize && zukan.ok && !/らいすぴあ|近藤米穀/.test(src) };
+      return { towns: Object.keys(T), out, tag, prize, zukan, shopFinal, ok: !!out.nishio && Object.values(out).every(o => !o.missing.length && !o.shop.length && o.word && o.cards && o.page) && tag && prize && zukan.ok && shopFinal.ok && !/らいすぴあ|近藤米穀/.test(src) };
     } catch (e) { return { ok: false, err: String(e) }; }
   })();
   // 合格の条件：どれか1つでも外れたら、理由を failures に書いて終了コード1

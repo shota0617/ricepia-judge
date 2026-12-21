@@ -101,7 +101,7 @@ window.nsgCitySets = (() => {
     return `<details class="gd-sets"${open === true ? ' open' : ''}><summary>セット めぐり ${doneN}/${rows.length}${allDone(rows) ? ' 👑' : ''}</summary><ul>`
       + rows.map(r => `<li${r.done ? ' class="done"' : ''}><b>${r.done ? '✓ ' : ''}${esc(r.name)} ${r.n}/${r.total}</b><span>`
         + r.members.map(m => `<i${m.on ? ' class="on"' : ''}>${m.on ? '✓' : r.last === m.id ? '★' : '・'} ${esc(nm(m))}</i>`).join('') + '</span></li>').join('')
-      + '</ul>' + (star ? '<small>★：あと 1つで そろう 名所（行き先の 表では 名前の 前に ★）</small>' : '') + '</details>';
+      + '</ul>' + (star ? '<small>★ あと 1つ</small>' : '') + '</details>';   // 文字を 削る（2026-12-21）
   }
   const CSS = `#gcDex .gd-sets{grid-column:1/-1;background:#fffdf4;border:1px solid #ddd5ba;border-radius:10px;font-size:.8rem;line-height:1.5;color:#3d3828;min-width:0}
 #gcDex .gd-sets summary{min-height:44px;display:flex;align-items:center;gap:6px;padding:0 12px;font-weight:700;cursor:pointer;list-style:none}

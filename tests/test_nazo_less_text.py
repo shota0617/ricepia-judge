@@ -26,3 +26,17 @@ class NazoLessText(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NazoNoNamesNoBlanks(unittest.TestCase):
+    """運営者の声「安城駅…などの文字は削除」「このハテナのある白いカードのような画面は削除」2026-12-21。"""
+
+    def test_place_names_only_for_screen_readers(self):
+        self.assertIn('aria-label="${esc(spotName(id))}" title="${esc(spotName(id))}">${placeIcon(id)}</button>', NAZO)
+        self.assertIn('<span class="nazo-lock" data-q="${q.id}">${goBtn(q.from)}</span>', NAZO)
+        self.assertIn('<span aria-label="${esc(Z.name)}の なぞとき">🔎</span>', NAZO)
+        self.assertIn("toast(`🔎 ${placeIcon(q.from)}？`);", NAZO)
+
+    def test_no_question_mark_boxes(self):
+        self.assertNotIn("got.includes(c) ? esc(c) : '？'", NAZO)
+        self.assertIn('if (letters) h += `<div class="nazo-word"', NAZO)

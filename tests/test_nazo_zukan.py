@@ -50,7 +50,7 @@ class NazoZukan(unittest.TestCase):
         i = NAZO.index("function zukanHtml()")
         body = NAZO[i:NAZO.index("\n  }\n", i)]
         self.assertIn("aria-label", body)
-        self.assertIn("<b>${esc(nm)}</b>", body)
+        self.assertNotIn("<b>${esc(nm)}</b>", body)   # 2026-12-21 町の 名前も 出さない（読み上げだけ）
         self.assertNotIn("<b>${esc(z.thing)}", body)
         self.assertIn("@media (prefers-reduced-motion:reduce){.nazo-zk.new{animation:none}}", NAZO)
         self.assertIn("h += zukanHtml();", NAZO)
@@ -59,3 +59,11 @@ class NazoZukan(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NazoZukanClassName(unittest.TestCase):
+    def test_no_bare_me_class(self):
+        """ゲームの style.css の .me（いまいる 所の 青い 丸）と ぶつからない（本番で 西尾・安城の 札に 青い 丸が 出た 2026-12-21）。"""
+        self.assertNotIn("' me'", NAZO)
+        self.assertNotIn(".nazo-zk.me", NAZO)
+        self.assertIn(".nazo-zk.zk-me{", NAZO)

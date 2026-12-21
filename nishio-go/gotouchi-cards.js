@@ -1041,15 +1041,21 @@
     const minW = target * 0.7;
     const kept = [];
     const avoid = Array.isArray(view.avoid) ? view.avoid.filter(a => Array.isArray(a) && a.length === 4 && a.every(v => typeof v === 'number' && isFinite(v))) : [];
+    const names = new Set();   // 同じ 名所の カードは 1枚 だけ（安城駅 が 3枚 ならんで いた）
+    const rice = typeof view.riceX === 'number' && typeof view.riceY === 'number';
     for (const it of items.slice().sort((a, b) => a.d2 - b.d2)) {
       if (kept.length >= RICH_MARK_GUM_N) break;
+      const nm = it.c && String(it.c.disp || it.c.name || '');
+      if (nm && names.has(nm)) continue;
       let w = target, h = w * 1.42;
       if (it.cx < -w || it.cx > vw + w || it.cy < -h || it.cy > vh + h) continue;
       const boxOf = (ww, hh) => [it.cx - ww / 2, it.cy - hh, it.cx + ww / 2, it.cy];
-      const busy = bx => kept.some(k => markOverlap(k.box, bx) > RICH_MARK_OVERLAP) || avoid.some(a => markOverlap(a, bx) > RICH_MARK_OVERLAP);
+      const onRice = bx => rice && view.riceX > bx[0] - 24 && view.riceX < bx[2] + 24 && view.riceY > bx[1] - 24 && view.riceY < bx[3] + 24;   // お米を かくさない
+      const busy = bx => onRice(bx) || kept.some(k => markOverlap(k.box, bx) > RICH_MARK_OVERLAP) || avoid.some(a => markOverlap(a, bx) > RICH_MARK_OVERLAP);
       let box = boxOf(w, h);
       while (busy(box) && w > minW + 0.5) { w = Math.max(minW, w * 0.9); h = w * 1.42; box = boxOf(w, h); }
       if (busy(box)) continue;
+      if (nm) names.add(nm);
       kept.push({ file: it.file, d2: it.d2, box, w, h, x0: box[0], y0: box[1], c: it.c, star: !!it.star, goal: !!it.goal, dim: !!it.dim });
     }
     return kept;
@@ -2295,7 +2301,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
 .gc-mm.gc-gum .gr-card,#gcSpot .gc-mm .gr-card{grid-template-rows:minmax(0,1fr) auto;gap:5px;padding:8px 8px 7px;border:1px solid #c9c3b4;border-radius:12px;color:#1d1d1d;background:linear-gradient(135deg,#fff 0%,#f4f1ea 40%,#fff 55%,#ece7dc 100%);box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 3px #d8d1c1}
 .gc-mm.gc-gum.gc-mm-star .gr-card{box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 3px #d8d1c1,0 0 0 5px #e4be6e}
 .gc-mm.gc-gum .gr-top,#gcSpot .gc-mm .gr-top,.gc-mm.gc-gum .gr-bottom>span:first-child,#gcSpot .gc-mm .gr-bottom>span:first-child,.gc-mm.gc-gum .gr-title small,#gcSpot .gc-mm .gr-title small{display:none}
-.gc-mm.gc-gum .gr-picture,#gcSpot .gc-mm .gr-picture{border:0;border-radius:8px;background:#ddd}
+.gc-mm.gc-gum .gr-picture,#gcSpot .gc-mm .gr-picture{border:0;border-radius:8px;background:#ddd}.gc-mm.gc-gum .gr-picture img,#gcSpot .gc-mm .gr-picture img{object-fit:cover}
 .gc-mm.gc-gum .gr-title,#gcSpot .gc-mm .gr-title{grid-row:2;display:flex;align-items:baseline;justify-content:space-between;gap:6px}
 .gc-mm.gc-gum .gr-title strong,#gcSpot .gc-mm .gr-title strong{font-size:min(24px,calc(150px / var(--chars,8)));overflow:hidden;text-overflow:ellipsis}
 .gc-mm.gc-gum .gr-bottom,#gcSpot .gc-mm .gr-bottom{grid-row:2;justify-self:end;align-self:center;border:0;padding:0;font-size:13px}.gc-mm.gc-gum .gr-bottom span:last-child,#gcSpot .gc-mm .gr-bottom span:last-child{color:#8a6d1e}

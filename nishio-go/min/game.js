@@ -1428,9 +1428,9 @@ function checkin() {
   const now = Date.now();
 
   if (!demo && now < vehicleUntil && checkin.warned !== vehicleUntil) { checkin.warned = vehicleUntil; toast('🚗 乗り物で移動中です。運転している人は操作しないでください（同乗者・電車・バスならそのまま遊べます）'); }
-  if (!demo && me.acc > CFG.maxAccuracy) { toast(`GPSの精度が低いようです（誤差 約${Math.round(me.acc)}m）。少し待ってからもう一度。`); return; }
+  if (!demo && me.acc > CFG.maxAccuracy) { toast(`📡 GPS 誤差 約${Math.round(me.acc)}m。少し 待ってね`); return; }
   if (!inReach(s)) { toast('もう少し近づいてください'); refreshNearby(); return; }
-  if (cooldownLeft(s) > 0) { toast(`このスポットは あと${Math.ceil(cooldownLeft(s) / 60000)}分 でまたチェックインできます`); return; }
+  if (cooldownLeft(s) > 0) { toast(`⏳ あと ${Math.ceil(cooldownLeft(s) / 60000)}分`); return; }
 
   const v = S.visits[s.id];
   const lines = [];
@@ -2276,7 +2276,7 @@ function searchFact(s) {
 }
 function searchSpot(s) {
   if (!canSearch(s)) return;
-  if (!inReach(s)) { toast(`🔍 ${s.name}の近くまで行って しらべよう`); return; }
+  if (!inReach(s)) { toast(`🔍 ${s.name}へ`); return; }
   S.heard[s.id].found = true;
   const k = searchFact(s), fresh = !!k && !S.facts.includes(k);
   if (fresh) S.facts.push(k);
@@ -2610,7 +2610,7 @@ function pickAlt(i) {
   save();
   $('guide').classList.remove('open');
   renderGuide();
-  toast(`🧭 行き先を「${guideDispName(a)}」にした`);
+  toast(`🧭 ${guideDispName(a)}`);
   track('guide_pick', { kind: a.kind, mode: demo ? 'play' : 'walk' });
 }
 
@@ -3074,12 +3074,12 @@ function buyUp(id) {
   const u = IDLE.ups.find(x => x.id === id), lv = upLv(id);
   if (!demo || !u || lv >= u.cost.length) return;
   const cost = u.cost[lv];
-  if (S.points < cost) { toast(`ポイントが足りません（あと${cost - S.points}pt）`); return; }
+  if (S.points < cost) { toast(`あと ${cost - S.points}pt`); return; }
   S.points -= cost;
   idleOf().lv[id] = lv + 1;
   S.log.unshift({ type: 'up', t: Date.now(), pts: -cost, name: `${u.name} Lv${lv + 1}`, icon: u.icon });
   save(); renderHeader(); renderLog();
-  toast(`${u.icon} ${u.name}が Lv${lv + 1} になりました`);
+  toast(`${u.icon} Lv${lv + 1}`);
   track('idle_upgrade', { id, lv: lv + 1 });
 }
 const UP_PI = { bag: 'bag', nap: 'home' };
@@ -4511,7 +4511,7 @@ $('courseNext').addEventListener('click', () => {
   const c = CO.byId(CO.clean(S.course).cur), s = c && coSpot(c.spots[CO.clean(S.course).n]);
   if (!s) return;
   setGuide({ kind: 'spot', id: s.id, name: s.name, lat: s.lat, lng: s.lng, why: `${c.name}の つぎ`, mine: true, alts: [] });
-  toast(`🧭 行き先を「${s.name}」にした`);
+  toast(`🧭 ${s.name}`);
 });
 $('textToggle').checked = !simple();
 $('textToggle').addEventListener('change', e => {
@@ -4844,7 +4844,7 @@ function friendBonus() {
   gainPoints(FRIEND_BONUS); save();
   store.set('nsg_friend', 2);
   track('friend_bonus', { mode: demo ? 'play' : 'walk' });
-  setTimeout(() => toast(`👋 友だちのシェアから来てくれた人に +${FRIEND_BONUS}pt`), 1500);
+  setTimeout(() => toast(`👋 +${FRIEND_BONUS}pt`), 1500);
 }
 function begin(isDemo) {
   if ($('intro').hidden && store.get('nsg_started', false)) return;

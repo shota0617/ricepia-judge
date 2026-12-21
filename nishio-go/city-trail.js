@@ -173,7 +173,7 @@ window.nsgCityTrail = (() => {
     const k = st.k || 3;
     return `<details class="gd-trail"${open === true ? ' open' : ''}><summary>きょうの 新しい 道 ${lenText(st.n, k)}</summary><div class="gt-body">`
       + `<b>きょうの 道すじ</b><canvas class="gt-pic" width="300" height="180" role="img" aria-label="きょうの 道すじの 絵"></canvas>`
-      + `<small>${st.route.length ? 'だいだいの 線：きょう 歩いた 道（白い 丸から こい 丸へ）。うすい 色：前に 歩いた 道。' : 'きょうは まだ 歩いて いません。うすい 色：前に 歩いた 道。'}`
+      + `<small>${st.route.length ? '🟧 きょう　⬜ 前' : '⬜ 前'}<br>`   // 線の 色の 説明は 絵の 印だけ（運営者の声「文字は削れるだけ削って」2026-12-21）
       + `これまでに 歩いた 道 ${lenText(st.list.length, k)}${kept ? '（この 端末に だけ 残ります）' : '（この 端末では 開いて いる 間 だけ）'}</small></div></details>`;
   }
   // つづけて 遊んだ 長さを 数える。r：{ play, idle, done }。dt：前に 数えて から の 長さ・active：その 間 動いて いたか・hidden：ページが 見えて いないか。知らせる ときに true

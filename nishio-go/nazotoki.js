@@ -382,35 +382,38 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
 
   let focus = '';   // いま 見つけた なぞ（窓を 開いた とき その 札まで 送る）
   // 行き先の ボタン（俯瞰で その 場所を 見る。記録・ポイント・いまの ゴールは 変えない）
-  const goBtn = (ids) => { const id = Array.isArray(ids) ? ids[0] : ids; return `<button type="button" class="btn nazo-go" data-nazo-go="${esc(id)}">📍 ${esc(spotName(id))}へ</button>`; };
+  // 文字は 削れるだけ 削る（運営者の声「ゲーム上の文字は最小限に、削除していって」「文字は削れるだけ削って」2026-12-21）：
+  // 説明の 行は 出さず、行き先の ボタン・絵文字・短い ことばで 伝える。読み上げには 長い ことば（aria-label）を のこす
+  const ruleShort = r => (/はじめ/.test(r) ? '1文字め' : /おわり/.test(r) ? 'さいごの 字' : ((r.match(/(\d+)番め/) || [])[1] || '?') + '文字め');
+  const goBtn = (ids) => { const id = Array.isArray(ids) ? ids[0] : ids; return `<button type="button" class="btn nazo-go" data-nazo-go="${esc(id)}">📍 ${esc(spotName(id))}</button>`; };
   function questHtml(q) {
-    if (!gotHint(q)) return `<div class="nazo-q" data-q="${q.id}"><p>❓ <b>？？？</b></p><p><small>📍 ${esc(spotName(q.from))}に 着くと ヒントが 見つかる</small></p>${goBtn(q.from)}</div>`;
+    if (!gotHint(q)) return `<div class="nazo-q" data-q="${q.id}" aria-label="${esc(spotName(q.from))}に 着くと ヒント">${goBtn(q.from)}</div>`;
     const say = q.cards.map((t, i) => `<p class="${i ? 'say' : ''}">${i ? '🗣 ' : '🪧 '}${esc(t)}</p>`).join('');
-    if (S.solved[q.id]) return `<div class="nazo-q done" data-q="${q.id}">${say}<p>✅ <b>${esc(q.a[0])}</b>${q.letter ? `　→「${esc(q.letter)}」` : ''}</p>${goBtn(q.to)}</div>`;
+    if (S.solved[q.id]) return `<div class="nazo-q done" data-q="${q.id}">${say}<p>✅ <b>${esc(q.a[0])}</b>${q.letter ? ` 🔑${esc(q.letter)}` : ''}</p></div>`;
     const ask = `<p><b>${esc(q.q)}</b></p>`;
-    if (!canAnswer(q)) return `<div class="nazo-q${focus === q.id ? ' now' : ''}" data-q="${q.id}">${say}${ask}${q.part === 3 ? '' : `<p><small>📍 ${q.from === q.to ? 'この 名所で' : esc(spotName(q.to)) + 'に 着いたら'} こたえが 書ける</small></p>`}${goBtn(q.to)}</div>`;
-    return `<div class="nazo-q${focus === q.id ? ' now' : ''}" data-q="${q.id}">${say}${ask}${q.rule ? `<p><small>合言葉には ${esc(q.rule)}を つかう</small></p>` : ''}<form data-ans="${q.id}"><input name="a" autocomplete="off" aria-label="こたえ"><button type="submit" class="btn">こたえる</button></form><p class="nazo-msg" aria-live="polite"></p>${goBtn(q.to)}</div>`;
+    if (!canAnswer(q)) return `<div class="nazo-q${focus === q.id ? ' now' : ''}" data-q="${q.id}">${say}${ask}${goBtn(q.to)}</div>`;
+    return `<div class="nazo-q${focus === q.id ? ' now' : ''}" data-q="${q.id}">${say}${ask}${q.rule ? `<p><small aria-label="合言葉には ${esc(q.rule)}">🔑 ${esc(ruleShort(q.rule))}</small></p>` : ''}<form data-ans="${q.id}"><input name="a" autocomplete="off" aria-label="こたえ"><button type="submit" class="btn" aria-label="こたえる">OK</button></form><p class="nazo-msg" aria-live="polite"></p></div>`;
   }
 
   function render() {
     const got = part1().filter(q => S.solved[q.id]).map(q => q.letter);
     const letters = Z.shuf.map(c => `<i>${got.includes(c) ? esc(c) : '？'}</i>`).join('');
-    let h = `<h2><span>🔎 ${esc(Z.name)}の なぞとき</span><button type="button" class="btn mini" data-nazo-close>とじる</button></h2>`;
+    let h = `<h2><span>🔎 ${esc(Z.name)}</span><button type="button" class="btn mini" data-nazo-close aria-label="とじる">✕</button></h2>`;
     h += zukanHtml();
     h += `<div class="nazo-word" aria-label="合言葉の 文字">${letters}</div>`;
-    if (allPart1() && !S.word) h += `<div class="nazo-q"><p><b>4つの 文字を ならべかえて、合言葉は？</b></p><p><small>${esc(Z.wordHint)}</small></p><form data-word="1"><input name="a" autocomplete="off" aria-label="合言葉"><button type="submit" class="btn">こたえる</button></form><p class="nazo-msg" aria-live="polite"></p></div>`;
-    if (S.word) h += `<div class="nazo-cert"><p>📜 <b>${esc(Z.name)} なぞとき証</b></p><p>合言葉「${esc(Z.word)}」</p>${PRIZE && PRIZE.main ? `<p>🎁 ${esc(PRIZE.main)}</p>` : ''}</div>`;
+    if (allPart1() && !S.word) h += `<div class="nazo-q"><p><b>🔀 合言葉は？</b></p><p><small>${esc(Z.wordHint)}</small></p><form data-word="1"><input name="a" autocomplete="off" aria-label="4つの 文字を ならべかえた 合言葉"><button type="submit" class="btn" aria-label="こたえる">OK</button></form><p class="nazo-msg" aria-live="polite"></p></div>`;
+    if (S.word) h += `<div class="nazo-cert" aria-label="${esc(Z.name)} なぞとき証"><p>📜 <b>${esc(Z.word)}</b></p>${PRIZE && PRIZE.main ? `<p>🎁 ${esc(PRIZE.main)}</p>` : ''}</div>`;
     if (S.word && typeof window.nsgLineBox === 'function') h += window.nsgLineBox('nazo');   // お店の版（西尾）だけ：LINE の 友だち登録と お店の地図
     if (S.word && shopOn) h += questHtml(SHOP_Q);   // 最後の なぞ（お店の 中）
     h += part1().map(questHtml).join('');
     if (S.word) {
-      h += `<h2><span>🌙 裏の なぞ</span></h2>` + part2().map(questHtml).join('');
-      if (part2().every(q => S.solved[q.id])) h += `<div class="nazo-cert"><p>🌕 <b>${esc(Z.name)} 裏の なぞとき証</b></p>${PRIZE && PRIZE.ura ? `<p>🎁 ${esc(PRIZE.ura)}</p>` : ''}</div>`;
+      h += `<h2><span aria-label="裏の なぞ">🌙</span></h2>` + part2().map(questHtml).join('');
+      if (part2().every(q => S.solved[q.id])) h += `<div class="nazo-cert" aria-label="${esc(Z.name)} 裏の なぞとき証"><p>🌕</p>${PRIZE && PRIZE.ura ? `<p>🎁 ${esc(PRIZE.ura)}</p>` : ''}</div>`;
     }
     const tips = Z.tips.filter(t => been(t.spot));
-    if (tips.length) h += `<h2><span>📝 あつめた ひとこと</span></h2>` + tips.map(t => `<p class="nazo-q">💬 ${esc(t.t)}</p>`).join('');
+    if (tips.length) h += `<h2><span aria-label="あつめた ひとこと">💬</span></h2>` + tips.map(t => `<p class="nazo-q">💬 ${esc(t.t)}</p>`).join('');
     const used = [...new Set([...allQ().filter(gotHint).flatMap(q => q.src || []), ...ZUKAN.filter(zukanHas).flatMap(z => z.src)])];
-    if (used.length) h += `<p class="nazo-src">出典：${used.map(k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`).join('・')}</p>`;
+    if (used.length) h += `<p class="nazo-src">📚 ${used.map(k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`).join('・')}</p>`;
     box.innerHTML = h + '<div class="nazo-pad" aria-hidden="true"></div>';
   }
 
@@ -430,15 +433,15 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
       if (v === norm(Z.word)) {
         S.word = Date.now(); save(); zukanFresh = townId; render(); zukanFresh = ''; markSeen(); funnel();   // 開いて いる 窓で 見えて いる ので、新しい 札として 知らせ直さない
         const me = ZUKAN.find(z => z.town === townId);
-        toast(ZUKAN.every(zukanHas) ? '🏆 おみやげ図鑑 そろった' : `📜🎁 ${me ? me.thing : ''}`);
+        toast(ZUKAN.every(zukanHas) ? '🏆 4/4' : `📜🎁 ${me ? me.thing : ''}`);
       }
-      else if (msg) msg.textContent = 'ちがうみたい。ならべかえて みりん';
+      else if (msg) msg.textContent = '✗ ちがうみたい';
       return;
     }
     const q = allQ().find(x => x.id === f.dataset.ans);
     if (!q || !canAnswer(q)) return;
-    if (q.a.some(a => norm(a) === v)) { S.solved[q.id] = Date.now(); save(); render(); markSeen(); funnel(); toast(q.part === 3 ? '🌾 ✅' : '✅ なぞが とけた'); }
-    else if (msg) msg.textContent = 'ちがうみたい。もう一度 見て みりん';
+    if (q.a.some(a => norm(a) === v)) { S.solved[q.id] = Date.now(); save(); render(); markSeen(); funnel(); toast(q.part === 3 ? '🌾 ✅' : '✅'); }
+    else if (msg) msg.textContent = '✗ ちがうみたい';
   });
 
   const toast = t => { try { G().toast(t); } catch (e) {} };
@@ -470,7 +473,7 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
     if (!fab) return;
     const n = part1().filter(q => S.solved[q.id]).length;
     fab.hidden = false;   // はじめから 見せる（西尾で 入口が 見えないと わかった 2026-12-18。ヒントの 場所は 窓の 中に 出る）
-    fab.textContent = S.word ? '🔎 なぞ 📜' : `🔎 なぞ ${n}/${part1().length}`;
+    fab.textContent = S.word ? '🔎 📜' : `🔎 ${n}/${part1().length}`;
   }
   function ping() { if (!fab) return; fab.classList.remove('ping'); void fab.offsetWidth; fab.classList.add('ping'); }
   // ほかの 窓（名所の 札・カード など）が 出て いる 間は、なぞの 窓を 重ねない
@@ -495,13 +498,13 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
     if (!card) return;
     const n = part1().filter(q => S.solved[q.id]).length;
     const note = card.querySelector('small');
-    if (note) note.textContent = S.word ? '📜 なぞとき証' : `とけた なぞ ${n}/${part1().length}`;
+    if (note) note.textContent = S.word ? ' 📜' : ` ${n}/${part1().length}`;
   }
   function mount() {
     if (card || !document.getElementById('panel-log')) return;
     card = document.createElement('div');
     card.className = 'card jump-card nazo-card';
-    card.innerHTML = '<p><b>🔎 まちの なぞとき</b><small></small></p><button type="button" class="btn" id="nazoBtn">ひらく</button>';
+    card.innerHTML = '<p><b>🔎 なぞとき</b><small></small></p><button type="button" class="btn" id="nazoBtn">ひらく</button>';
     const after = document.querySelector('#panel-log .course-card');
     if (after && after.parentNode) after.parentNode.insertBefore(card, after.nextSibling);
     else document.getElementById('panel-log').appendChild(card);
@@ -521,7 +524,7 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
       const sp = spotOf(q.from);
       if (!sp || !Number.isFinite(sp.lat) || meters(me, sp) > NEAR) continue;
       S.near.push(q.from); save();
-      toast(`🔎 ${sp.short || sp.name}に、なにか なぞが ありそう`);
+      toast(`🔎 ${sp.short || sp.name}？`);
       refreshFab(); ping();
       return;
     }
@@ -563,8 +566,8 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
     if (fresh.length) {
       S.seen = [...S.seen, ...fresh]; save();
       const q = fresh.find(k => k[0] === 'q'), a = fresh.find(k => k[0] === 'a');
-      if (q || a) { pending = (a || q).slice(2); pendingAt = Date.now(); toast(a ? '✍ ここで なぞの こたえが 書ける' : '🔎 なぞの ヒントを みつけた'); }
-      else toast('💬 なぞの ひとことを みつけた');
+      if (q || a) { pending = (a || q).slice(2); pendingAt = Date.now(); toast(a ? '✍ こたえ' : '🔎 ヒント'); }
+      else toast('💬');
       refreshFab(); ping();
       if (!win.hidden) render();
     }

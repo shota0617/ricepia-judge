@@ -27,7 +27,7 @@ Capacitor は使っていません。Kotlin と Android の WebView（`WebViewAs
 ## 用意するもの
 
 - JDK 17 以上
-- Android SDK（platform `android-35`、build-tools `35.0.0`）
+- Android SDK（platform `android-36`、build-tools `35.0.0` 以上）
 - Node.js 20 以上（素材のコピーと Leaflet の取得）
 - 環境変数 `ANDROID_HOME`（Android Studio を使うときは、Studio が SDK を知っていれば不要）
 
@@ -137,7 +137,9 @@ cd android-nishio-go
 
 applicationId は `jp.ricepia.nishiogo` です。Play に一度出すと、この ID は変えられません。
 
-`targetSdk` は 35（Android 15）です。Google Play が新しいアプリと更新に求めている対象です。`minSdk` は 26（Android 8.0）なので、Android 15 より前の端末にも入ります。
+`targetSdk` は 36（Android 16）です。Google Play が新しいアプリに求めている対象です（2026-12 時点）。`minSdk` は 26（Android 8.0）なので、Android 16 より前の端末にも入ります。
+
+限界：Android Gradle Plugin は 8.7.3 のままで、これは compileSdk 35 までしか検証されていません。ビルドのたびに「We recommend using a newer Android Gradle plugin to use compileSdk = 36」の警告が出ます。抑止設定は入れていません。手元では `--offline` のデバッグビルドが通り、`aapt dump badging` で `targetSdkVersion 36` を確認しましたが、実機と Release AAB、Play の審査では未確認です。AGP を 8.9.1 以上に上げるには新しいプラグインの取得（ネット接続）が要ります。
 
 ## Play に出す
 

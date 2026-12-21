@@ -1051,7 +1051,7 @@
       if (it.cx < -w || it.cx > vw + w || it.cy < -h || it.cy > vh + h) continue;
       // 画面の 中に おさめる（はしで 切れて 名前が 読めなかった。運営者の声「すべてのカードにカード名を入れて」）
       const cl = (v, a, b) => Math.max(a, Math.min(b, v));
-      const boxOf = (ww, hh) => { const x0 = cl(it.cx - ww / 2, 6, vw - ww - 6), y0 = cl(it.cy - hh, 6, vh - hh - 6); return [x0, y0, x0 + ww, y0 + hh]; };
+      const boxOf = (ww, hh) => { const x0 = cl(it.cx - ww / 2, 6, vw - ww - 6), y0 = cl(it.cy - hh, 6, vh - hh - 110); return [x0, y0, x0 + ww, y0 + hh]; };
       const onRice = bx => rice && view.riceX + 40 > bx[0] && view.riceX - 40 < bx[2] && view.riceY + 20 > bx[1] && view.riceY - 100 < bx[3];   // お米（足もとから 上へ 100px）を かくさない
       const busy = bx => onRice(bx) || kept.some(k => markOverlap(k.box, bx) > RICH_MARK_OVERLAP) || avoid.some(a => markOverlap(a, bx) > RICH_MARK_OVERLAP);
       let box = boxOf(w, h);

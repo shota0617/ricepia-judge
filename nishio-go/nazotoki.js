@@ -385,10 +385,15 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
   // 文字は 削れるだけ 削る（運営者の声「ゲーム上の文字は最小限に、削除していって」「文字は削れるだけ削って」2026-12-21）：
   // 説明の 行は 出さず、行き先の ボタン・絵文字・短い ことばで 伝える。読み上げには 長い ことば（aria-label）を のこす
   const ruleShort = r => (/はじめ/.test(r) ? '1文字め' : /おわり/.test(r) ? 'さいごの 字' : ((r.match(/(\d+)番め/) || [])[1] || '?') + '文字め');
-  const goBtn = (ids) => { const id = Array.isArray(ids) ? ids[0] : ids; return `<button type="button" class="btn nazo-go" data-nazo-go="${esc(id)}">📍 ${esc(spotName(id))}</button>`; };
+  // 場所の 種類で 絵が かわる（運営者の声「順に実装していって、この一覧から」2026-12-21。参考ゲーム一覧の 4番め：近くの 場所の 種類で もらえる 飾りが かわる 歩く ゲーム）
+  // 名前から 種類を 見て、行き先の ボタンと ヒントの 札の 頭の 絵を かえる。字は 足さない。わからない ときは 📍
+  const PLACE_ICONS = [[/城址|城跡|城$/, '🏯'], [/神社|神明社|天満宮/, '⛩'], [/寺|院/, '🔔'], [/駅/, '🚉'], [/橋/, '🌉'],
+    [/公園|パーク|苑|堤/, '🌳'], [/文庫|博物館|美術館|館|邸/, '🏛'], [/味噌|味淋|蔵/, '🏺'], [/市役所|警察署/, '🏢'], [/店|秀幸/, '🍚'], [/像/, '🗿']];
+  const placeIcon = ids => { const n = spotName(ids); const hit = PLACE_ICONS.find(([re]) => re.test(n)); return hit ? hit[1] : '📍'; };
+  const goBtn = (ids) => { const id = Array.isArray(ids) ? ids[0] : ids; return `<button type="button" class="btn nazo-go" data-nazo-go="${esc(id)}">${placeIcon(id)} ${esc(spotName(id))}</button>`; };
   function questHtml(q) {
     if (!gotHint(q)) return `<div class="nazo-q" data-q="${q.id}" aria-label="${esc(spotName(q.from))}に 着くと ヒント">${goBtn(q.from)}</div>`;
-    const say = q.cards.map((t, i) => `<p class="${i ? 'say' : ''}">${i ? '🗣 ' : '🪧 '}${esc(t)}</p>`).join('');
+    const say = q.cards.map((t, i) => `<p class="${i ? 'say' : ''}">${i ? '🗣 ' : (q.from ? placeIcon(q.from) : '🪧') + ' '}${esc(t)}</p>`).join('');
     if (S.solved[q.id]) return `<div class="nazo-q done" data-q="${q.id}">${say}<p>✅ <b>${esc(q.a[0])}</b>${q.letter ? ` 🔑${esc(q.letter)}` : ''}</p></div>`;
     const ask = `<p><b>${esc(q.q)}</b></p>`;
     if (!canAnswer(q)) return `<div class="nazo-q${focus === q.id ? ' now' : ''}" data-q="${q.id}">${say}${ask}${goBtn(q.to)}</div>`;
@@ -580,5 +585,5 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}`;
   const start = () => { mount(); mountFab(); watch(); setInterval(watch, 2000); setInterval(watchCover, 350); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true }); else start();
 
-  window.nsgNazo = { open, close, render, norm, watch, get state() { return S; }, TOWNS, get town() { return townId; }, PRIZE, ZUKAN, zukanHas, SHOP_Q, get shopOn() { return shopOn; }, FUNNEL, funnel };   // テスト用
+  window.nsgNazo = { open, close, render, norm, watch, get state() { return S; }, TOWNS, get town() { return townId; }, PRIZE, ZUKAN, zukanHas, SHOP_Q, get shopOn() { return shopOn; }, FUNNEL, funnel, placeIcon };   // テスト用
 })();

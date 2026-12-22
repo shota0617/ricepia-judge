@@ -160,6 +160,31 @@
       font-weight: 600;
     }
     .friend-add a:active { opacity: 0.7; }
+    /* meyasu:start 次のお米の目安(+1ptが付いた直後だけ表示) */
+    .meyasu { margin-top: 20px; padding: 16px 14px; border: 1px solid #d5e3d6; border-radius: 14px; }
+    .meyasu h2 { font-size: 17px; color: var(--primary-dark); }
+    .meyasu p { font-size: 13px; line-height: 1.6; }
+    .my-people { max-width: 250px; margin: 10px auto 12px; }
+    .my-row { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+    .my-label { font-size: 14px; font-weight: 600; line-height: 1.3; text-align: left; }
+    .my-label small { display: block; font-size: 11px; font-weight: 400; }
+    .my-step { display: flex; align-items: center; }
+    .my-num { min-width: 40px; font-size: 16px; font-weight: 700; }
+    .my-step button, .my-bags button {
+      min-width: 44px; height: 44px; border: 1px solid var(--primary); border-radius: 12px;
+      background: #fff; color: var(--primary-dark); font: inherit; font-size: 17px; font-weight: 700;
+      cursor: pointer; touch-action: manipulation;
+    }
+    .my-step button:disabled { opacity: 0.3; }
+    .my-bags { display: flex; gap: 8px; }
+    .my-bags button { flex: 1; }
+    .my-bags button[aria-pressed="true"] { background: var(--primary); color: #fff; }
+    .my-out { margin-top: 12px; padding: 12px 10px; border-radius: 12px; background: var(--primary-light); }
+    .my-date { font-size: 26px; font-weight: 700; line-height: 1.4; color: var(--primary-dark); }
+    .meyasu .my-rest { margin: 4px 0; white-space: pre-line; font-weight: 700; color: var(--error); }
+    .meyasu .my-note { margin-top: 10px; font-weight: 600; }
+    .meyasu .my-small { margin-top: 4px; font-size: 12px; color: var(--text-soft); }
+    /* meyasu:end */
   </style>
 </head>
 <body>
@@ -199,6 +224,36 @@
         <a class="btn btn-redeem hidden" id="btn-redeem" href="index.html?redeem=1">🎁 100円引きを使う</a>
         <button class="btn btn-primary" id="close-btn">閉じる</button>
       </div>
+
+      <!-- meyasu:start 次のお米の目安。+1ptが付いた直後だけJSで表示。何も送信しない -->
+      <section class="meyasu hidden" id="meyasu" aria-labelledby="my-title">
+        <h2 id="my-title">次のお米の目安</h2>
+        <p>人数を合わせて、<br>今日買ったお米の袋を押してください</p>
+        <div class="my-people">
+          <div class="my-row">
+            <div class="my-label">大人</div>
+            <div class="my-step"><button type="button" id="my-a-minus" aria-label="大人を減らす">−</button><span class="my-num" id="my-a" aria-live="polite"></span><button type="button" id="my-a-plus" aria-label="大人を増やす">＋</button></div>
+          </div>
+          <div class="my-row">
+            <div class="my-label">子ども<small>小学生くらいまで</small></div>
+            <div class="my-step"><button type="button" id="my-k-minus" aria-label="子どもを減らす">−</button><span class="my-num" id="my-k" aria-live="polite"></span><button type="button" id="my-k-plus" aria-label="子どもを増やす">＋</button></div>
+          </div>
+        </div>
+        <div class="my-bags" id="my-bags">
+          <button type="button" data-kg="5" aria-pressed="false">5kg</button>
+          <button type="button" data-kg="10" aria-pressed="false">10kg</button>
+          <button type="button" data-kg="30" aria-pressed="false">30kg</button>
+        </div>
+        <div class="my-out hidden" id="my-out" aria-live="polite">
+          <p id="my-lead"></p>
+          <div class="my-date" id="my-date"></div>
+          <p class="my-rest hidden" id="my-rest"></p>
+          <p id="my-tail"></p>
+        </div>
+        <p class="my-note">ごはんの量で変わります。<br>賞味期限ではありません。</p>
+        <p class="my-small">1日2食、お茶碗1杯（大人150g・子ども100g）で計算。人数はこのスマホの中だけに覚えます。</p>
+      </section>
+      <!-- meyasu:end -->
 
       <div class="friend-add" id="friend-add">
         LINEで友だち追加すると、いつでも残高確認できます
@@ -310,6 +365,7 @@
       bindClose();
       setupFriendAddLink();
       show('result');
+      try { window.ricepiaMeyasu.start(); } catch (e) {} // meyasu 失敗しても何もしない
     }
 
     function showAlreadyToday(total) {
@@ -416,5 +472,82 @@
       });
     }
   </script>
+  <!-- meyasu:start 本体と別のscriptにして、ここが壊れてもポイント画面は動くようにする -->
+  <script>
+    (function () {
+      var KEY = 'ricepia_meyasu_family', A_MAX = 8, K_MAX = 6;
+      // 店頭の札・早見表(10_店頭素材/作成元/make.py の days())と同じ式。1日2食
+      function days(a, k, kg) {
+        return Math.floor(kg * 1000 * 330 / ((a * 150 + k * 100) * 2 * 150) + 1e-9);
+      }
+      // 端末の地域設定に関係なく日本の日付で数える
+      function addDays(now, n) {
+        var t = new Date(now + 9 * 3600000);
+        return new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate() + n));
+      }
+      // 2027年の年始の休みだけ。永吉1/1〜3、本店1/1〜5
+      function restNote(d) {
+        if (d.getUTCFullYear() !== 2027 || d.getUTCMonth() !== 0 || d.getUTCDate() > 5) return '';
+        return d.getUTCDate() <= 3
+          ? '1月1日〜3日は両店ともお休みです。\n永吉は4日、本店は6日から営業します。'
+          : '本店は1月5日までお休みです。\n永吉は営業しています。';
+      }
+      function valid(n, min, max) { return typeof n === 'number' && n % 1 === 0 && n >= min && n <= max; }
+
+      function start() {
+        var $ = function (id) { return document.getElementById(id); };
+        var box = $('meyasu'), base = Date.now(), a = 2, k = 0, kg = 0;
+        try {
+          var saved = JSON.parse(localStorage.getItem(KEY));
+          if (saved && valid(saved.a, 1, A_MAX) && valid(saved.k, 0, K_MAX)) { a = saved.a; k = saved.k; }
+        } catch (e) {}
+        function save() {
+          try { localStorage.setItem(KEY, JSON.stringify({ a: a, k: k })); } catch (e) {}
+        }
+        function draw() {
+          $('my-a').textContent = a + '人';
+          $('my-k').textContent = k + '人';
+          $('my-a-minus').disabled = a <= 1;
+          $('my-a-plus').disabled = a >= A_MAX;
+          $('my-k-minus').disabled = k <= 0;
+          $('my-k-plus').disabled = k >= K_MAX;
+          var bags = $('my-bags').children;
+          for (var i = 0; i < bags.length; i++) {
+            bags[i].setAttribute('aria-pressed', String(Number(bags[i].getAttribute('data-kg')) === kg));
+          }
+          if (!kg) return;
+          var n = days(a, k, kg), far = n > 90, d = addDays(base, n), rest = far ? '' : restNote(d);
+          $('my-lead').textContent = far ? '90日より先になるため、日付は出していません。' : 'お米がなくなるころ';
+          $('my-date').textContent = far ? '' : (d.getUTCMonth() + 1) + '月' + d.getUTCDate() + '日ごろ';
+          $('my-tail').textContent = far ? '' : rest && d.getUTCDate() <= 3 ? 'お休みの前か、休み明けにお待ちしています。' : 'そのころ、またお待ちしています。';
+          $('my-rest').textContent = rest;
+          $('my-rest').classList.toggle('hidden', !rest);
+          $('my-out').classList.remove('hidden');
+        }
+        // 途中で失敗したら、この欄だけを消して元の画面に戻す
+        function on(el, change) {
+          el.addEventListener('click', function () {
+            try {
+              change();
+              draw();
+              save();
+              if (kg) box.scrollIntoView({ block: 'nearest' });
+            } catch (e) { box.classList.add('hidden'); }
+          });
+        }
+        on($('my-a-minus'), function () { a = Math.max(1, a - 1); });
+        on($('my-a-plus'), function () { a = Math.min(A_MAX, a + 1); });
+        on($('my-k-minus'), function () { k = Math.max(0, k - 1); });
+        on($('my-k-plus'), function () { k = Math.min(K_MAX, k + 1); });
+        Array.prototype.forEach.call($('my-bags').children, function (b) {
+          on(b, function () { kg = Number(b.getAttribute('data-kg')); });
+        });
+        draw();
+        box.classList.remove('hidden');
+      }
+      window.ricepiaMeyasu = { start: start, days: days };
+    })();
+  </script>
+  <!-- meyasu:end -->
 </body>
 </html>

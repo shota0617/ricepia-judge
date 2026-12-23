@@ -97,3 +97,35 @@
     });
   }, true);
 }());
+
+/* ricepia-qr-live v1: チラシQR(utm_source=chirashi_○○)で来た訪問だけを数える。
+ * 乱数はこのタブの中だけ(sessionStorage)。氏名・電話・LINEのIDは送らない。失敗しても画面に影響しない。 */
+(function () {
+  'use strict';
+  try {
+    if (window.__ricepiaQrLive || navigator.webdriver) return;
+    window.__ricepiaQrLive = true;
+    var KEY = 'rp_qr_live', URL_ = 'https://ricepia-qr-live.ricepia.workers.dev/e';
+    var now = (new URLSearchParams(location.search).get('utm_source') || '').toLowerCase();
+    var ok = /^chirashi_[a-z0-9_]{4,20}$/, visit = null, store = null;
+    try { store = window.sessionStorage; visit = JSON.parse(store.getItem(KEY)); } catch (e) {}
+    if (ok.test(now) && (!visit || visit.s !== now)) {
+      var a = new Uint8Array(8); crypto.getRandomValues(a);
+      visit = { s: now, vid: Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('') };
+      try { store.setItem(KEY, JSON.stringify(visit)); } catch (e) {}
+    }
+    if (!visit || !ok.test(visit.s)) return;
+    var send = function (ev) {
+      try { navigator.sendBeacon(URL_, JSON.stringify({ s: visit.s, vid: visit.vid, ev: ev, m: /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 1 : 0 })); } catch (e) {}
+    };
+    if (ok.test(now)) send('view');
+    document.addEventListener('click', function (e) {
+      var t = e.target; if (t && !t.closest) t = t.parentElement;
+      var link = t && t.closest ? t.closest('a[href]') : null; if (!link) return;
+      var h = link.href;
+      var ev = /^tel:/i.test(h) ? 'tel' : /\/\/(lin\.ee|line\.me)\/|\/go\/lin\.ee\//.test(h) ? 'line' :
+        /\.pdf([?#]|$)/i.test(h) ? 'pdf' : /maps\.app\.goo\.gl|google\.[a-z.]+\/maps/.test(h) ? 'map' : '';
+      if (ev) send(ev);
+    }, true);
+  } catch (e) {}
+}());

@@ -6100,6 +6100,24 @@ new IntersectionObserver(es=>{const v=es.some(e=>e.isIntersecting);if(v&&!vis){v
       <h2 class="sec-title">店舗情報</h2>
       <p class="sec-lead">本店（西尾市米津町蓮台3-1）・らいすぴあ秀幸（西尾市永吉4丁目62）の2店舗とも、ドライブスルーをご利用いただけます。</p>
     </div>
+    <!-- open-now:start -->
+    <div id="open-now" class="open-now" hidden aria-live="polite"><p id="open-now-text"></p><p id="open-now-hint"></p></div>
+    <style>.open-now{max-width:760px;margin:0 auto 22px;padding:16px 20px;border:1px solid var(--line,#d8cfb8);border-radius:12px;background:var(--paper,#faf7f0);color:var(--ink,#1a1814);text-align:center}.open-now p{margin:0;font-size:16px;line-height:1.8}.open-now b{white-space:nowrap}#open-now-hint{font-weight:700}#open-now-hint:empty{display:none}</style>
+    <script>
+    (function(){
+      function state(n,o,c,off){if(off)return[off,0];var h=n.getHours()+n.getMinutes()/60;return h<o?[Math.floor(o)+':00に開店',0]:h>=c?['本日は終了',0]:['営業中（'+Math.floor(c)+':'+(c%1?'30':'00')+'まで）',1]}
+      window.ricepiaOpenNow=function(n){
+        var d=n.getFullYear()*10000+(n.getMonth()+1)*100+n.getDate();
+        var a=state(n,10,d===20261231?17:19,d>=20270101&&d<=20270103?'年始のお休み':'');
+        var b=d===20261231?['営業時間はお電話でご確認ください',0]:state(n,9,19.5,d>=20270101&&d<=20270105?'年始のお休み':n.getDay()===0?'日曜はお休み':'');
+        return{eikichi:a,honten:b,hint:a[1]&&!b[1]&&d!==20261231?'今は、らいすぴあ秀幸（永吉）でお買い物いただけます。':b[1]&&!a[1]?'今は、本店（米津町）でお買い物いただけます。':''}};
+      function draw(){try{var r=window.ricepiaOpenNow(new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Tokyo'})));
+        document.getElementById('open-now-text').innerHTML='本店（米津町） <b>'+r.honten[0]+'</b><br>らいすぴあ秀幸（永吉） <b>'+r.eikichi[0]+'</b>';
+        document.getElementById('open-now-hint').textContent=r.hint;document.getElementById('open-now').hidden=false}catch(e){}}
+      draw();setInterval(draw,60000);
+    })();
+    </script>
+    <!-- open-now:end -->
     <div class="shop-grid reveal">
       <div class="shop-card">
         <img width="1170" height="897" src="IMG_1124 2.JPG" alt="近藤米穀店外観" loading="lazy">

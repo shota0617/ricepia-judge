@@ -289,7 +289,7 @@ function buildSpots(config, osmItems) {
       points: num(c.points, 500), reach: num(c.reach, 300), desc: c.desc ? String(c.desc) : '',
       area: typeof c.area === 'string' ? c.area : null,
       shop: !!c.shop, url: typeof c.url === 'string' && /^https:\/\//.test(c.url) ? c.url : '',
-      hours: c.hours && /^\d{1,2}:\d\d$/.test(c.hours.open) && /^\d{1,2}:\d\d$/.test(c.hours.close) ? { open: c.hours.open, close: c.hours.close, closed: (c.hours.closed || []).filter(w => w >= 0 && w <= 6) } : null,
+      hours: c.hours && /^\d{1,2}:\d\d$/.test(c.hours.open) && /^\d{1,2}:\d\d$/.test(c.hours.close) ? { open: c.hours.open, close: c.hours.close, closed: (c.hours.closed || []).filter(w => w >= 0 && w <= 6), special: c.hours.special || {} } : null,
       tel: typeof c.tel === 'string' && /^[\d-]+$/.test(c.tel) ? c.tel : '',
       // 協賛スポット（地元のお店など）：名前・ひとこと・サイト（https のみ）
       sponsor: c.sponsor && typeof c.sponsor.name === 'string' ? { name: String(c.sponsor.name), text: c.sponsor.text ? String(c.sponsor.text) : '', url: typeof c.sponsor.url === 'string' && /^https:\/\//.test(c.sponsor.url) ? c.sponsor.url : '' } : null };
@@ -1198,15 +1198,16 @@ const lineBoxHtml = from => `<div class="line-box"><p class="lb-ttl">💬 お店
   <div class="shop-links"><a class="btn line" href="${esc(lineUrl(from))}" target="_blank" rel="noopener">LINEで友だち追加</a><a class="btn" href="${SHOP_MAP}" target="_blank" rel="noopener">🗺 お店の地図</a></div></div>`;
 if (ED.shops) window.nsgLineBox = lineBoxHtml;   // なぞときの 窓（nazotoki.js）から つかう
 const hm = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
-function shopOpen(s, t = Date.now()) {   // 当店の いま営業中か（spots.json の hours。お店の時刻＝日本時間で）。次にあく時刻も
+function shopOpen(s, t = Date.now()) {   // 当店の いま営業中か（spots.json の hours。お店の時刻＝日本時間で）。hours.special＝{ '2027-01-01': null（休み）, '2026-12-31': ['10:00','17:00'] } の 日は そちらが 先
   const h = s.hours;
   if (!h) return null;
-  const d = new Date(t + 9 * 3600000), day = d.getUTCDay();
-  const now = d.getUTCHours() * 60 + d.getUTCMinutes(), closedDay = w => (h.closed || []).includes(w);
-  if (!closedDay(day) && now >= hm(h.open) && now < hm(h.close)) return { open: true, text: `いま営業中（${h.close}まで）` };
-  for (let i = now < hm(h.open) ? 0 : 1; i <= 7; i++) {
-    const w = (day + i) % 7;
-    if (!closedDay(w)) return { open: false, text: `いまは閉まっています（${i === 0 ? 'きょう' : i === 1 ? 'あす' : WEEK[w] + '曜'}${h.open}から）` };
+  const d = new Date(t + 9 * 3600000), now = d.getUTCHours() * 60 + d.getUTCMinutes(), sp = h.special || {};
+  const at = i => { const e = new Date(d.getTime() + i * 86400000), k = e.toISOString().slice(0, 10); return k in sp ? sp[k] : (h.closed || []).includes(e.getUTCDay()) ? null : [h.open, h.close]; };
+  const c = at(0);
+  if (c && now >= hm(c[0]) && now < hm(c[1])) return { open: true, text: `いま営業中（${c[1]}まで）` };
+  for (let i = c && now < hm(c[0]) ? 0 : 1; i <= 14; i++) {
+    const n = at(i), e = new Date(d.getTime() + i * 86400000);
+    if (n) return { open: false, text: `いまは閉まっています（${i === 0 ? 'きょう' : i === 1 ? 'あす' : i < 7 && !Object.keys(sp).some(k => k >= d.toISOString().slice(0, 10)) ? WEEK[e.getUTCDay()] + '曜' : `${e.getUTCMonth() + 1}月${e.getUTCDate()}日 `}${n[0]}から）` };
   }
   return { open: false, text: 'いまは閉まっています' };
 }

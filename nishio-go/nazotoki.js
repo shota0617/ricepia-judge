@@ -358,6 +358,7 @@
 .nazo-cert{text-align:center;border:3px double #c9a75a;border-radius:12px;padding:12px;margin:10px 0;background:#fff6dc}
 .nazo-q.now{border:2px solid #c9a75a;background:#fff6dc}
 .nazo-fab{position:absolute;left:8px;top:8px;z-index:8;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;background:rgba(0,0,0,.75);color:#fff;font:13px/1.2 "DotGothic16",monospace;padding:0 12px;border:2px solid #fff;border-radius:8px;cursor:pointer}
+#pxTilt:not([hidden]) ~ .nazo-fab,:has(> #pxTilt:not([hidden])) > .nazo-fab{top:62px}
 @media (orientation:landscape) and (max-height:500px){.nazo-fab{left:auto;right:10px;top:8px}}
 .nazo-zukan{display:flex;gap:6px;justify-content:center;margin:0 0 10px;padding:4px;border-radius:10px}
 .nazo-zukan.full{outline:3px double #d4a017;background:#fff3c4}

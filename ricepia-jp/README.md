@@ -10,6 +10,8 @@ ricepia.jp（さくらのレンタルサーバ）の `www/index.html` に、に�
 | `index.html` | `current.html` にお知らせ欄を入れた案（`python3 tools/build-ricepia-jp.py` で作る）。確認用で、手でアップロードするときはこれを使う |
 | `x-ads-snippet.html` | X広告の基本ピクセル（`rnh8t`）と、価格表クリック・LINEクリックの計測。`python3 tools/inject-ricepia-x-ads.py` が各HTMLの `<head>` に1回だけ入れる |
 | そのほかの HTML | 公開中の ricepia.jp のページ写し（トップ以外）。上げるときはサーバーの同じパスへ置く |
+| `llms.txt` | AI検索向けの店舗案内。上げるときは `www/llms.txt` |
+| `sitemap.xml` | 公開ページのサイトマップ。上げるときは `www/sitemap.xml` |
 
 ## いまの作り（2026-12-01 から）
 

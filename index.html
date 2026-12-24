@@ -4774,26 +4774,94 @@
 @media(prefers-color-scheme:dark){#pricelist-pdf .price-store-cta{background:#243c30;border-color:#566652}#pricelist-pdf .price-store-cta .price-store-note{color:#edf3e9}#pricelist-pdf .price-store-cta .price-store-button{background:#edf3e9;color:#183226;border-color:#edf3e9}#pricelist-pdf .price-store-cta .price-store-button:hover{background:#d8e5d1;border-color:#d8e5d1}}
 </style>
 <!-- price-store-cta:style:end -->
-<!-- abtest-top1:start (A/Bテスト トップ最上部 2026-12-17。終了時はこのstart〜endと abtest-top1-move を削除) -->
-<style>html.ab-wait body{opacity:0}</style>
-<script>
-(function(){try{
-var T='top1',W='https://ricepia-ab.ricepia.workers.dev/e',d=document.documentElement,m=/Mobi|Android|iPhone/i.test(navigator.userAgent)?1:0,ls=m?null:window.localStorage;var q=(location.search.match(/[?&]ab=([AB])/)||[])[1];var v=m?'B':q||ls.getItem('rp_ab_'+T);if(v!=='A'&&v!=='B'){v=Math.random()<0.5?'A':'B';ls.setItem('rp_ab_'+T,v);}var id=m?'':ls.getItem('rp_ab_vid');if(!m&&!/^[0-9a-f]{16,32}$/.test(id||'')){id='';for(var i=0;i<24;i++)id+=Math.floor(Math.random()*16).toString(16);ls.setItem('rp_ab_vid',id);}
-d.setAttribute('data-ab-top',v);
-if(v==='B'){d.classList.add('ab-wait');setTimeout(function(){d.classList.remove('ab-wait')},1500);}
-
-function send(ev){if(q||m)return;try{navigator.sendBeacon(W,JSON.stringify({t:T,v:v,vid:id,ev:ev,m:m}))}catch(e){}}
-window.__rpab={t:T,v:v,preview:!!q};
-send('view');
-document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href')||'';
-var ev=/lin\.ee/.test(h)?'line':/^tel:/i.test(h)?'tel':/\.pdf(\?|#|$)/i.test(h)?'pdf':/google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps|maps\.google/i.test(h)?'map':'';
-if(ev)send(ev);},true);
-}catch(e){document.documentElement.classList.remove('ab-wait')}})();
-</script>
-<!-- abtest-top1:end -->
 </head>
 
 <body>
+<!-- ===== HEADER ===== -->
+<header class="site-header" id="site-header" role="banner">
+  <div class="header-inner">
+    <a href="#" class="logo-wrap">
+      <img src="shota.jpg" alt="近藤米穀店ロゴ" width="44" height="44" />
+      <span class="logo-text">
+        近藤米穀店 らいすぴあ
+        <span class="sub">KONDO RICE — SINCE 1892</span>
+      </span>
+    </a>
+
+    <button class="nav-toggle" id="nav-toggle" aria-label="メニューを開く" aria-expanded="false" aria-controls="site-nav">
+      <span></span><span></span><span></span>
+    </button>
+
+    <nav class="site-nav" id="site-nav" role="navigation" aria-label="メインナビゲーション">
+      <a href="#pricelist-pdf">価格一覧</a>
+      <a href="#cospa">コスパ米</a>
+      <a href="#faq">無洗米Q&amp;A</a>
+      <a href="/shomai/">翔米とは</a>
+      <a href="#brand">ブランド米</a>
+      <a href="#taro">業務用米</a>
+      <a href="#rice-family-tree">家系図</a>
+      <a href="#history">沿革</a>
+      <a href="#videos">動画</a>
+      <a href="#instagram">Instagram</a>
+      <a href="#shop-info">店舗情報</a>
+      <a href="#contact">お問い合わせ</a>
+    </nav>
+  </div>
+</header>
+
+
+<!-- ===== HERO ===== -->
+<style>.hero{border-top:7px solid #f5d22c;border-bottom:7px solid #f5d22c}.hero .hero-bg{background:radial-gradient(circle at 80% 15%,#a2c9f5 0 7px,transparent 8px),radial-gradient(circle at 62% 78%,#a2c9f5 0 5px,transparent 6px),repeating-conic-gradient(from -5deg at 50% 45%,#0754cb 0deg 16deg,#2178df 16deg 26deg,#0054cf 26deg 40deg);opacity:1;transform:none;animation:none;overflow:hidden}.hero .sf-person{position:absolute;left:1%;bottom:0;height:95%;width:auto;max-width:none;filter:drop-shadow(3px 3px 0 white) drop-shadow(-3px -3px 0 white)}.hero .sf-lockup{position:absolute;right:2%;top:50%;width:min(36vw,580px);transform:translateY(-50%) rotate(-4deg);text-align:center;font-family:"Hiragino Kaku Gothic ProN",sans-serif;font-weight:900;line-height:1;white-space:nowrap}.hero .sf-five{display:table;margin:0 auto .3em;padding:.2em .6em;background:#e3232d;color:white;border-radius:4px;font-size:clamp(1.2rem,2vw,2.5rem);box-shadow:4px 4px 0 #052258}.hero .sf-main,.hero .sf-fighter{display:block;width:85%;color:white;-webkit-text-stroke:3px #092254;paint-order:stroke fill;text-shadow:4px 4px 0 #092254,7px 8px 0 #e1232d;font-weight:900}.hero .sf-main{font-size:clamp(3rem,7vw,7rem)}.hero .sf-fighter{font-size:clamp(2rem,4.4vw,4.6rem);margin-top:.16em}.hero .sf-shomai{position:absolute;right:0;top:24%;writing-mode:vertical-rl;color:#111;font-size:clamp(1.3rem,2.9vw,3rem);-webkit-text-stroke:2px white;paint-order:stroke fill;text-shadow:2px 3px 0 #d52431}.hero .hero-overlay{background:none}.hero .hero-content > *{max-width:55%}.hero .hero-content{text-shadow:0 2px 5px #003d96}.hero .hero-pointing{display:none!important}@media(max-width:750px){.hero .sf-person{height:70vw;top:0;bottom:auto;left:0}.hero .sf-lockup{top:10vw;right:2%;width:64vw;transform:rotate(-4deg)}.hero .sf-five{font-size:4vw}.hero .sf-main{font-size:13vw}.hero .sf-fighter{font-size:8vw}.hero .sf-shomai{font-size:6vw}.hero .hero-content{padding:calc(75vw + 1.5rem) 1.5rem 4rem}.hero .hero-content > *{max-width:none}}</style>
+<style>.hero .sf-person{height:45%}.hero .sf-lockup{right:3%;width:min(45vw,720px)}.hero .sf-five{font-size:clamp(1.4rem,2.3vw,2.8rem)}.hero .sf-main,.hero .sf-fighter{-webkit-text-stroke:1.5px white;text-shadow:-3px -3px 0 #092254,0 -3px 0 #092254,3px -3px 0 #092254,-3px 0 0 #092254,3px 0 0 #092254,-3px 3px 0 #092254,0 3px 0 #092254,3px 3px 0 #092254,6px 7px 0 #e1232d}.hero .sf-main{font-size:clamp(4.5rem,10vw,9rem)}.hero .sf-fighter{font-size:clamp(3rem,6.2vw,6rem)}.hero .sf-shomai{right:1%;font-size:clamp(1.8rem,4.5vw,4.5rem)}@media(max-width:750px){.hero .sf-person{height:40vw}.hero .sf-lockup{top:7vw;right:3%;width:77vw}.hero .sf-five{font-size:4.5vw}.hero .sf-main{font-size:18vw}.hero .sf-fighter{font-size:11vw}.hero .sf-shomai{font-size:11vw}.hero .hero-content{padding:calc(58vw + 1.5rem) 1.5rem 4rem}.hero .hero-content h1{font-size:clamp(1.625rem,8vw,2rem);letter-spacing:.02em}.hero .hero-lead,.hero .hero-lead strong{color:#fff;opacity:1}.hero .hero-meta-text{color:#fff;opacity:.85}}</style>
+<style>.hero .sf-shomai{font-size:clamp(2rem,5.5vw,5.5rem);-webkit-text-stroke:1.5px #111;text-shadow:-2px -2px 0 white,0 -2px 0 white,2px -2px 0 white,-2px 0 0 white,2px 0 0 white,-2px 2px 0 white,0 2px 0 white,2px 2px 0 white,4px 4px 0 #d52431}@media(max-width:750px){.hero .sf-shomai{font-size:12vw}}</style>
+<style>.hero .sf-main,.hero .sf-fighter{font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;font-weight:900;letter-spacing:-.025em;-webkit-text-stroke:3px white;paint-order:stroke fill;text-shadow:-5px -5px 0 #092254,0 -5px 0 #092254,5px -5px 0 #092254,-5px 0 0 #092254,5px 0 0 #092254,-5px 5px 0 #092254,0 5px 0 #092254,5px 5px 0 #092254,8px 9px 0 #d52431}</style>
+<style>.hero .sf-lockup{position:absolute;left:auto;right:2%;top:50%;bottom:auto;display:block;width:clamp(240px,27vw,500px);height:auto;aspect-ratio:248/204;transform:translateY(-50%);background:url("seimai-logo-work.png") center/contain no-repeat}.hero .sf-lockup span{display:none}@media(max-width:750px){.hero .sf-lockup{width:62vw;right:2%;top:1rem;transform:none}}</style>
+<section class="hero" data-sec="hero" aria-label="メインビジュアル">
+  <div class="hero-bg" role="img" aria-label="五代目 精米ファイター 翔米"><img class="sf-person" src="images/staff-pointing.png" alt=""><div class="sf-lockup"><span class="sf-five">五代目</span><span class="sf-main">精米</span><span class="sf-fighter">ファイター</span><span class="sf-shomai">翔米</span></div></div>>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+        <div class="hero-meta">
+      <span class="hero-meta-line"></span>
+      <span class="hero-meta-text">SINCE 1892 — NISHIO, AICHI</span>
+    </div>
+    <h1>
+      ドライブスルーで<br>
+      サッと買える<br>
+      <span class="accent">西尾市の米屋。</span><img width="433" height="577" src="images/staff-pointing.png" alt="指を上にさす店主" class="hero-pointing" loading="eager">
+    </h1>
+    <p class="hero-lead">
+      西尾市で創業<strong>一三四年</strong>。農産物検査員が選ぶお米。<br>
+      <strong>5kg・10kgから、まとめ買いの30kgまで。</strong><br>
+      店頭・ドライブスルーでお受け取りいただけます。
+    </p>
+
+    <div class="hero-actions">
+      <a href="https://ricepia.jp/go/lin.ee/AULbClm?from=top-1" target="_blank" rel="noopener" class="btn btn-line">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.664 3.343C18.432 1.13 15.448 0 12 0 5.373 0 0 4.477 0 10c0 3.14 1.624 5.952 4.205 7.728-.188.622-.101 1.313.239 1.888l-1.344 3.714 3.785-1.239c.582.32 1.232.566 1.93.73C9.479 22.654 10.704 23 12 23c6.627 0 12-4.478 12-10 0-2.67-1.172-5.112-3.336-6.657z"/>
+        </svg>
+        LINE 友だち追加
+      </a>
+
+      <div class="friends-badge" aria-live="polite" aria-label="LINE友だち数（増加中）">
+        <span class="friends-callout" aria-hidden="true">＼ 登録者増加中！ ／</span>
+        <span class="friends-dot" aria-hidden="true"></span>
+        <span class="friends-label-small">友だち</span>
+        <span class="friends-num" id="friends-count">…</span>
+        <span class="friends-unit">人</span>
+      </div>
+
+      <a href="#pricelist-pdf" class="btn btn-ghost">価格一覧を見る</a>
+    </div>
+
+    <p class="hero-line-perks" aria-label="LINE登録の特典">
+      <span><span class="ok" aria-hidden="true">✓</span>登録は10秒</span>
+      <span><span class="ok" aria-hidden="true">✓</span>価格表はすぐ見られます</span>
+      <span><span class="ok" aria-hidden="true">✓</span>売り出し情報が届く</span>
+    </p>
+  </div>
+  <div class="hero-since">EST. 1892</div>
+</section>
 <!-- ===== 正月用のし餅 予約受付中(2026-11-16 追加。12/24の締切を過ぎたら自動で隠れる。お渡し後に削除) ===== -->
 <section class="noshi-top" id="noshi-yoyaku" aria-labelledby="noshi-top-title">
   <div class="noshi-top__inner">
@@ -5422,16 +5490,6 @@ new IntersectionObserver(es=>{const v=es.some(e=>e.isIntersecting);if(v&&!vis){v
       </figure>
       <!-- ohagi-video-20261104:end -->
 
-      <!-- truck-video-20261105:start -->
-      <figure class="rp-videos__item">
-        <div class="rp-videos__frame">
-          <video width="720" height="1280" aria-label="お米が届きました" controls playsinline preload="none" poster="videos/truck_rice_poster.jpg">
-            <source src="videos/truck_rice_20261105.mp4" type="video/mp4">
-          </video>
-        </div>
-        <figcaption class="rp-videos__caption"><strong>お米が届きました</strong><span>米袋をいっぱいに積んだトラックが、お店に着きました。</span></figcaption>
-      </figure>
-      <!-- truck-video-20261105:end -->
 
       <!-- drive-thru-video-20261013:start -->
       <figure class="rp-videos__item">
@@ -5484,12 +5542,12 @@ new IntersectionObserver(es=>{const v=es.some(e=>e.isIntersecting);if(v&&!vis){v
 
       <figure class="rp-videos__item">
         <div class="rp-videos__frame">
-          <video width="720" height="1280" aria-label="売り出し中、閉店後は明日の準備" controls playsinline preload="none" poster="videos/heiten-junbi.jpg">
+          <video width="720" height="1280" aria-label="閉店後は明日の準備" controls playsinline preload="none" poster="videos/heiten-junbi.jpg">
             <source src="videos/heiten-junbi.mp4" type="video/mp4">
           </video>
         </div>
         <figcaption class="rp-videos__caption">
-          <strong>売り出し中、閉店後は明日の準備</strong>
+          <strong>閉店後は明日の準備</strong>
           <span>台車もカゴ台車も、お米でぎっしり。</span>
         </figcaption>
       </figure>
@@ -5589,94 +5647,6 @@ new IntersectionObserver(es=>{const v=es.some(e=>e.isIntersecting);if(v&&!vis){v
 
 
 
-<!-- ===== HEADER ===== -->
-<header class="site-header" id="site-header" role="banner">
-  <div class="header-inner">
-    <a href="#" class="logo-wrap">
-      <img src="shota.jpg" alt="近藤米穀店ロゴ" width="44" height="44" />
-      <span class="logo-text">
-        近藤米穀店 らいすぴあ
-        <span class="sub">KONDO RICE — SINCE 1892</span>
-      </span>
-    </a>
-
-    <button class="nav-toggle" id="nav-toggle" aria-label="メニューを開く" aria-expanded="false" aria-controls="site-nav">
-      <span></span><span></span><span></span>
-    </button>
-
-    <nav class="site-nav" id="site-nav" role="navigation" aria-label="メインナビゲーション">
-      <a href="#pricelist-pdf">価格一覧</a>
-      <a href="#cospa">コスパ米</a>
-      <a href="#faq">無洗米Q&amp;A</a>
-      <a href="/shomai/">翔米とは</a>
-      <a href="#brand">ブランド米</a>
-      <a href="#taro">業務用米</a>
-      <a href="#rice-family-tree">家系図</a>
-      <a href="#history">沿革</a>
-      <a href="#videos">動画</a>
-      <a href="#instagram">Instagram</a>
-      <a href="#shop-info">店舗情報</a>
-      <a href="#contact">お問い合わせ</a>
-    </nav>
-  </div>
-</header>
-
-
-<!-- ===== HERO ===== -->
-<style>.hero{border-top:7px solid #f5d22c;border-bottom:7px solid #f5d22c}.hero .hero-bg{background:radial-gradient(circle at 80% 15%,#a2c9f5 0 7px,transparent 8px),radial-gradient(circle at 62% 78%,#a2c9f5 0 5px,transparent 6px),repeating-conic-gradient(from -5deg at 50% 45%,#0754cb 0deg 16deg,#2178df 16deg 26deg,#0054cf 26deg 40deg);opacity:1;transform:none;animation:none;overflow:hidden}.hero .sf-person{position:absolute;left:1%;bottom:0;height:95%;width:auto;max-width:none;filter:drop-shadow(3px 3px 0 white) drop-shadow(-3px -3px 0 white)}.hero .sf-lockup{position:absolute;right:2%;top:50%;width:min(36vw,580px);transform:translateY(-50%) rotate(-4deg);text-align:center;font-family:"Hiragino Kaku Gothic ProN",sans-serif;font-weight:900;line-height:1;white-space:nowrap}.hero .sf-five{display:table;margin:0 auto .3em;padding:.2em .6em;background:#e3232d;color:white;border-radius:4px;font-size:clamp(1.2rem,2vw,2.5rem);box-shadow:4px 4px 0 #052258}.hero .sf-main,.hero .sf-fighter{display:block;width:85%;color:white;-webkit-text-stroke:3px #092254;paint-order:stroke fill;text-shadow:4px 4px 0 #092254,7px 8px 0 #e1232d;font-weight:900}.hero .sf-main{font-size:clamp(3rem,7vw,7rem)}.hero .sf-fighter{font-size:clamp(2rem,4.4vw,4.6rem);margin-top:.16em}.hero .sf-shomai{position:absolute;right:0;top:24%;writing-mode:vertical-rl;color:#111;font-size:clamp(1.3rem,2.9vw,3rem);-webkit-text-stroke:2px white;paint-order:stroke fill;text-shadow:2px 3px 0 #d52431}.hero .hero-overlay{background:none}.hero .hero-content > *{max-width:55%}.hero .hero-content{text-shadow:0 2px 5px #003d96}.hero .hero-pointing{display:none!important}@media(max-width:750px){.hero .sf-person{height:70vw;top:0;bottom:auto;left:0}.hero .sf-lockup{top:10vw;right:2%;width:64vw;transform:rotate(-4deg)}.hero .sf-five{font-size:4vw}.hero .sf-main{font-size:13vw}.hero .sf-fighter{font-size:8vw}.hero .sf-shomai{font-size:6vw}.hero .hero-content{padding:calc(75vw + 1.5rem) 1.5rem 4rem}.hero .hero-content > *{max-width:none}}</style>>
-<style>.hero .sf-person{height:45%}.hero .sf-lockup{right:3%;width:min(45vw,720px)}.hero .sf-five{font-size:clamp(1.4rem,2.3vw,2.8rem)}.hero .sf-main,.hero .sf-fighter{-webkit-text-stroke:1.5px white;text-shadow:-3px -3px 0 #092254,0 -3px 0 #092254,3px -3px 0 #092254,-3px 0 0 #092254,3px 0 0 #092254,-3px 3px 0 #092254,0 3px 0 #092254,3px 3px 0 #092254,6px 7px 0 #e1232d}.hero .sf-main{font-size:clamp(4.5rem,10vw,9rem)}.hero .sf-fighter{font-size:clamp(3rem,6.2vw,6rem)}.hero .sf-shomai{right:1%;font-size:clamp(1.8rem,4.5vw,4.5rem)}@media(max-width:750px){.hero .sf-person{height:40vw}.hero .sf-lockup{top:7vw;right:3%;width:77vw}.hero .sf-five{font-size:4.5vw}.hero .sf-main{font-size:18vw}.hero .sf-fighter{font-size:11vw}.hero .sf-shomai{font-size:11vw}.hero .hero-content{padding:calc(58vw + 1.5rem) 1.5rem 4rem}.hero .hero-content h1{font-size:clamp(1.625rem,8vw,2rem);letter-spacing:.02em}.hero .hero-lead,.hero .hero-lead strong{color:#fff;opacity:1}.hero .hero-meta-text{color:#fff;opacity:.85}}</style>>
-<style>.hero .sf-shomai{font-size:clamp(2rem,5.5vw,5.5rem);-webkit-text-stroke:1.5px #111;text-shadow:-2px -2px 0 white,0 -2px 0 white,2px -2px 0 white,-2px 0 0 white,2px 0 0 white,-2px 2px 0 white,0 2px 0 white,2px 2px 0 white,4px 4px 0 #d52431}@media(max-width:750px){.hero .sf-shomai{font-size:12vw}}</style>
-<style>.hero .sf-main,.hero .sf-fighter{font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;font-weight:900;letter-spacing:-.025em;-webkit-text-stroke:3px white;paint-order:stroke fill;text-shadow:-5px -5px 0 #092254,0 -5px 0 #092254,5px -5px 0 #092254,-5px 0 0 #092254,5px 0 0 #092254,-5px 5px 0 #092254,0 5px 0 #092254,5px 5px 0 #092254,8px 9px 0 #d52431}</style>
-<style>.hero .sf-lockup{position:absolute;left:auto;right:2%;top:50%;bottom:auto;display:block;width:clamp(240px,27vw,500px);height:auto;aspect-ratio:248/204;transform:translateY(-50%);background:url("seimai-logo-work.png") center/contain no-repeat}.hero .sf-lockup span{display:none}@media(max-width:750px){.hero .sf-lockup{width:62vw;right:2%;top:1rem;transform:none}}</style>
-<section class="hero" data-sec="hero" aria-label="メインビジュアル">
-  <div class="hero-bg" role="img" aria-label="五代目 精米ファイター 翔米"><img class="sf-person" src="images/staff-pointing.png" alt=""><div class="sf-lockup"><span class="sf-five">五代目</span><span class="sf-main">精米</span><span class="sf-fighter">ファイター</span><span class="sf-shomai">翔米</span></div></div>>
-  <div class="hero-overlay"></div>
-  <div class="hero-content">
-        <div class="hero-meta">
-      <span class="hero-meta-line"></span>
-      <span class="hero-meta-text">SINCE 1892 — NISHIO, AICHI</span>
-    </div>
-    <h1>
-      ドライブスルーで<br>
-      サッと買える<br>
-      <span class="accent">西尾市の米屋。</span><img width="433" height="577" src="images/staff-pointing.png" alt="指を上にさす店主" class="hero-pointing" loading="eager">
-    </h1>
-    <p class="hero-lead">
-      西尾市で創業<strong>一三四年</strong>。農産物検査員が選ぶお米。<br>
-      <strong>5kg・10kgから、まとめ買いの30kgまで。</strong><br>
-      店頭・ドライブスルーでお受け取りいただけます。
-    </p>
-
-    <div class="hero-actions">
-      <a href="https://ricepia.jp/go/lin.ee/AULbClm?from=top-1" target="_blank" rel="noopener" class="btn btn-line">
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M20.664 3.343C18.432 1.13 15.448 0 12 0 5.373 0 0 4.477 0 10c0 3.14 1.624 5.952 4.205 7.728-.188.622-.101 1.313.239 1.888l-1.344 3.714 3.785-1.239c.582.32 1.232.566 1.93.73C9.479 22.654 10.704 23 12 23c6.627 0 12-4.478 12-10 0-2.67-1.172-5.112-3.336-6.657z"/>
-        </svg>
-        LINE 友だち追加
-      </a>
-
-      <div class="friends-badge" aria-live="polite" aria-label="LINE友だち数（増加中）">
-        <span class="friends-callout" aria-hidden="true">＼ 登録者増加中！ ／</span>
-        <span class="friends-dot" aria-hidden="true"></span>
-        <span class="friends-label-small">友だち</span>
-        <span class="friends-num" id="friends-count">…</span>
-        <span class="friends-unit">人</span>
-      </div>
-
-      <a href="#pricelist-pdf" class="btn btn-ghost">価格一覧を見る</a>
-    </div>
-
-    <p class="hero-line-perks" aria-label="LINE登録の特典">
-      <span><span class="ok" aria-hidden="true">✓</span>登録は10秒</span>
-      <span><span class="ok" aria-hidden="true">✓</span>価格表はすぐ見られます</span>
-      <span><span class="ok" aria-hidden="true">✓</span>売り出し情報が届く</span>
-    </p>
-  </div>
-  <div class="hero-since">EST. 1892</div>
-</section>
-<!-- abtest-top1-move:start -->
-<script>(function(){var d=document.documentElement;try{var r=window.__rpab;if(r&&r.v==='B'){var f=document.getElementById('noshi-yoyaku')||document.body.firstElementChild,hd=document.getElementById('site-header'),he=document.querySelector('section.hero[data-sec="hero"]');if(f&&hd&&he){f.parentNode.insertBefore(hd,f);f.parentNode.insertBefore(he,f);}}}catch(e){}d.classList.remove('ab-wait');})();</script>
-<!-- abtest-top1-move:end -->
 
 
 
@@ -6139,7 +6109,7 @@ new IntersectionObserver(es=>{const v=es.some(e=>e.isIntersecting);if(v&&!vis){v
             <span>営業時間：9:00〜19:30　定休日：<strong>日曜</strong></span>
           </div>
           <!-- yonezu-holiday:start -->
-          <p class="shop-holiday"><strong>2027年の年始営業</strong><span>1月1日〜5日　休業</span><br><span>1月6日（水）9:00から営業</span></p>
+          <p class="shop-holiday nenmatsu-2026"><strong>2027年の年始営業</strong><span>1月1日〜5日　休業</span><br><span>1月6日（水）9:00から営業</span></p>
           <!-- yonezu-holiday:end -->
           <a href="https://maps.app.goo.gl/jwSHhSN4M6YjR8Av7" target="_blank" rel="noopener" class="shop-map-link">
             Googleマップで見る →
@@ -6163,7 +6133,7 @@ new IntersectionObserver(es=>{const v=es.some(e=>e.isIntersecting);if(v&&!vis){v
             <span>営業時間：10:00〜19:00　<strong>日曜も営業</strong></span>
           </div>
           <!-- nagayoshi-holiday:start -->
-          <p class="shop-holiday"><strong>2026年末・2027年始の営業</strong><span>12月31日（木）10:00〜17:00</span><br><span>1月1日〜3日　休業</span><br><span>1月4日（月）10:00から営業</span></p>
+          <p class="shop-holiday nenmatsu-2026"><strong>2026年末・2027年始の営業</strong><span>12月31日（木）10:00〜17:00</span><br><span>1月1日〜3日　休業</span><br><span>1月4日（月）10:00から営業</span></p>
           <!-- nagayoshi-holiday:end -->
           <a href="https://maps.app.goo.gl/iMMQEKQfuXeABnVd8" target="_blank" rel="noopener" class="shop-map-link">
             Googleマップで見る →
@@ -8749,11 +8719,8 @@ new IntersectionObserver(es=>{const v=es.some(e=>e.isIntersecting);if(v&&!vis){v
       <h2 class="sec-title">店内の様子</h2>
     </div>
     <div class="gallery-scroll reveal" role="list">
-      <img width="750" height="1000" class="gallery-img" src="tennai_uriba_20260814.jpg" alt="店内の様子①(お米売り場・全銘柄の価格札)" loading="lazy" role="listitem">
-      <img width="750" height="1000" class="gallery-img" src="tennai_window_20260814.jpg" alt="店内の様子②(店頭ウィンドウの価格表)" loading="lazy" role="listitem">
-      <img width="750" height="1000" class="gallery-img" src="tennai_tana_20260814.jpg" alt="店内の様子③(5kg袋の陳列棚)" loading="lazy" role="listitem">
-      <img width="750" height="1000" class="gallery-img" src="tennai_genmai_20260814.jpg" alt="店内の様子④(玄米30kgの量り売りカート)" loading="lazy" role="listitem">
-      <img width="750" height="1000" class="gallery-img" src="tennai_mochigome_20261124.jpg" alt="店内の様子⑤(もち米の棚・愛知もち米とひめのもち米)" loading="lazy" role="listitem">
+      <img width="750" height="1000" class="gallery-img" src="tennai_genmai_20260814.jpg" alt="店内の様子①(玄米30kgの量り売りカート)" loading="lazy" role="listitem">
+      <img width="750" height="1000" class="gallery-img" src="tennai_mochigome_20261124.jpg" alt="店内の様子②(もち米の棚・愛知もち米とひめのもち米)" loading="lazy" role="listitem">
       <img width="900" height="1200" class="gallery-img" src="shomai.jpg"   alt="翔米の陳列"   loading="lazy" role="listitem">
       <img width="749" height="1000" class="gallery-img" src="coin.jpg"     alt="コイン精米機" loading="lazy" role="listitem">
     </div>
@@ -9654,5 +9621,6 @@ new IntersectionObserver(es=>{const v=es.some(e=>e.isIntersecting);if(v&&!vis){v
 }
 </style>
 <script>(function(){var local=location.protocol==='file:',q=new URLSearchParams(location.search);if(!/Mobi|Android|iPhone/i.test(navigator.userAgent)||!('IntersectionObserver' in window)||(!local&&(location.hostname!=='ricepia.jp'||location.pathname!=='/'||q.has('ab'))))return;function assign(id){var forced=q.get(id);if(local&&(forced==='A'||forced==='B'))return forced;try{var key='rp_exp_'+id,v=localStorage.getItem(key);if(v!=='A'&&v!=='B'){v=Math.random()<0.5?'A':'B';localStorage.setItem(key,v);}return v;}catch(e){return null;}}function send(id,v,action){if(local){(window.__expDebug=window.__expDebug||[]).push({id:id,variant:v,action:action});return;}if(typeof gtag==='function')gtag('event','ab_test',{send_to:'G-3R0SBHBEW4',experiment_id:id,experiment_variant:v,experiment_action:action});}function test(id,selector,copy,guard){var els=Array.from(document.querySelectorAll(selector));if(!els.length)return;var v=assign(id);if(!v)return;if(v==='B')els.forEach(function(el){el.textContent=copy;});var seen=false,io;function expose(){if(!seen){seen=true;send(id,v,'exposure');io.disconnect();}}io=new IntersectionObserver(function(entries){if(entries.some(function(e){return e.isIntersecting&&e.intersectionRatio>=0.01;}))expose();},{threshold:0.01});els.forEach(function(el){io.observe(el);el.addEventListener('click',function(){expose();send(id,v,'click');});});if(guard){var node=document.querySelector(guard);if(node)node.addEventListener('click',function(){if(seen)send(id,v,'line_click');});}}test('price_copy1','.hero-actions .btn-ghost[href="#pricelist-pdf"]','お米の価格を見る','.hero-actions .btn-line');test('map_copy1','#shop-info .shop-map-link','店舗の場所をGoogleマップで見る →');})();</script>
+<!-- nenmatsu-2026:start --><script>/* 2027/1/7から自動で隠す */if(Date.now()>=Date.parse('2027-01-07T00:00:00+09:00'))document.querySelectorAll('.nenmatsu-2026').forEach(function(e){e.style.display='none'});</script><!-- nenmatsu-2026:end -->
 </body>
 </html>

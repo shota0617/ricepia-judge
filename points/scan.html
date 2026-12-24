@@ -186,6 +186,46 @@
     .meyasu .my-small { margin-top: 4px; font-size: 12px; color: var(--text-soft); }
     /* meyasu:end */
   </style>
+<!-- X conversion tracking base code -->
+<script>
+!function(e,t,n,s,u,a){e.twq||(s=e.twq=function(){s.exe?s.exe.apply(s,arguments):s.queue.push(arguments);
+},s.version='1.1',s.queue=[],u=t.createElement(n),u.async=!0,u.src='https://static.ads-twitter.com/uwt.js',
+a=t.getElementsByTagName(n)[0],a.parentNode.insertBefore(u,a))}(window,document,'script');
+twq('config','rnh8t');
+</script>
+<!-- End X conversion tracking base code -->
+<!-- X conversion click events: price list / LINE. Empty object only. -->
+<script>
+(function () {
+  if (window.__ricepiaXAdsClicks) return;
+  window.__ricepiaXAdsClicks = true;
+  function classify(raw) {
+    var url;
+    try { url = new URL(raw, window.location.href); } catch (e) { return ''; }
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return '';
+    var host = url.hostname.replace(/^www\./, '');
+    var own = host === 'ricepia.jp' || host === 'localhost' || host === '127.0.0.1';
+    var path = url.pathname || '';
+    if (host === 'qr-official.line.me') return '';
+    if (host === 'lin.ee' || host === 'line.me' || /\.line\.me$/.test(host)) return 'line';
+    if (own && /^\/go\/(lin\.ee|line\.me)\//.test(path)) return 'line';
+    if (/kakaku\.pdf$/i.test(path)) return 'price';
+    if (own && /^\/kakaku(?:\/|\/index\.html)?$/.test(path)) return 'price';
+    if ((url.hash || '').toLowerCase() === '#pricelist-pdf') return 'price';
+    return '';
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t && t.nodeType === 3) t = t.parentElement;
+    var a = t && t.closest ? t.closest('a[href]') : null;
+    if (!a) return;
+    var kind = classify(a.getAttribute('href'));
+    if (kind === 'price' && typeof twq === 'function') twq('event', 'tw-rnh8t-rodez', {});
+    else if (kind === 'line' && typeof twq === 'function') twq('event', 'tw-rnh8t-rodf0', {});
+  }, true);
+})();
+</script>
+<!-- End X conversion click events -->
 </head>
 <body>
   <header class="header">

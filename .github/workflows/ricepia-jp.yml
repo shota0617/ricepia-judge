@@ -1,8 +1,9 @@
 # ricepia.jp（さくらのレンタルサーバ）のトップページを更新する
 # - いつも：いまの www/index.html をダウンロードして、ログと成果物に出す（サイトは変えない）
 # - ricepia-jp/deploy.txt に「deploy」と書いたときだけ：サーバーの index.html を index.html.bak-日時 に残してから、
-#   いまの index.html に ricepia-jp/game-section.html を入れたもの（tools/build-ricepia-jp.py）をアップロードする
-#   （ricepia-jp/index.html は、公開中のページ ricepia-jp/current.html から作った確認用の案）
+#   公開中の index.html にお知らせ欄・X広告タグ・トップの SEO 直しを入れて上げる。
+#   あわせて ricepia-jp/ のほかの公開HTML・llms.txt・sitemap.xml も同じパスへ上げる。
+#   （古い ricepia-jp/index.html では公開中トップを上書きしない）
 # 必要なシークレット：SAKURA_FTP_SERVER / SAKURA_FTP_USER / SAKURA_FTP_PASSWORD
 name: ricepia.jp top page
 on:
@@ -16,6 +17,8 @@ on:
       - .github/ricepia-ftp.sh
       - tools/build-ricepia-jp.py
       - tools/inject-ricepia-x-ads.py
+      - tools/apply-ricepia-jp-home-seo.py
+      - tools/list-ricepia-jp-upload.py
       - ricepia-jp/x-ads-snippet.html
 permissions:
   contents: read
@@ -25,7 +28,7 @@ concurrency:
 jobs:
   site:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     env:
       FTP_SERVER: ${{ secrets.SAKURA_FTP_SERVER }}
       FTP_USER: ${{ secrets.SAKURA_FTP_USER }}
@@ -87,6 +90,8 @@ jobs:
           python3 tools/build-ricepia-jp.py current/index.html current/new-index.html
           # 公開中のトップに X広告タグが無ければ入れる（古い ricepia-jp/index.html では上書きしない）
           python3 tools/inject-ricepia-x-ads.py current/new-index.html
+          # 公開中トップの本文は残し、alt・FAQ・JSON-LD だけ揃える
+          python3 tools/apply-ricepia-jp-home-seo.py current/new-index.html
           stamp=$(TZ=Asia/Tokyo date +%Y%m%d-%H%M%S)
           . .github/ricepia-ftp.sh
           # 商品写真を先に上げる（新しい index.html がまだ無い画像を参照する状態にならないように）
@@ -98,4 +103,16 @@ jobs:
             ftp "mv www/index.html.bak-$stamp www/index.html" || true
             exit 1
           fi
-          echo "アップロードしました（元のファイルは www/index.html.bak-$stamp）"
+          echo "トップをアップロードしました（元のファイルは www/index.html.bak-$stamp）"
+          # トップ以外の公開HTMLと llms.txt / sitemap.xml。X広告タグと SEO 直しが入った写しを同じパスへ置く
+          python3 tools/list-ricepia-jp-upload.py > current/upload-list.txt
+          cmds=""
+          while IFS= read -r rel; do
+            dir=$(dirname "$rel")
+            if [ "$dir" != "." ]; then
+              cmds="${cmds}mkdir -f -p www/$dir; "
+            fi
+            cmds="${cmds}put ricepia-jp/$rel -o www/$rel; "
+          done < current/upload-list.txt
+          ftp "$cmds"
+          echo "トップ以外もアップロードしました（$(wc -l < current/upload-list.txt) ファイル）"

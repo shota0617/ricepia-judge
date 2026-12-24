@@ -10,6 +10,8 @@ ricepia.jp（さくらのレンタルサーバ）の `www/index.html` に、に�
 | `index.html` | `current.html` にお知らせ欄を入れた案（`python3 tools/build-ricepia-jp.py` で作る）。確認用で、手でアップロードするときはこれを使う |
 | `x-ads-snippet.html` | X広告の基本ピクセル（`rnh8t`）と、価格表クリック・LINEクリックの計測。`python3 tools/inject-ricepia-x-ads.py` が各HTMLの `<head>` に1回だけ入れる |
 | そのほかの HTML | 公開中の ricepia.jp のページ写し（トップ以外）。上げるときはサーバーの同じパスへ置く |
+| `llms.txt` | AI検索向けの店舗案内。上げるときは `www/llms.txt` |
+| `sitemap.xml` | 公開ページのサイトマップ。上げるときは `www/sitemap.xml` |
 
 ## いまの作り（2026-12-01 から）
 
@@ -26,9 +28,7 @@ ricepia.jp（さくらのレンタルサーバ）の `www/index.html` に、に�
 `.github/workflows/ricepia-jp.yml` が FTPS でつなぎます。シークレット `SAKURA_FTP_SERVER`・`SAKURA_FTP_USER`・`SAKURA_FTP_PASSWORD` が必要です。
 
 1. このフォルダを変えてプッシュすると、サーバーのいまの `index.html` をダウンロードしてログに出します（サイトは変わりません）。
-2. `deploy.txt` に `deploy` と書いてプッシュしたときだけ、ダウンロードした `index.html` にお知らせ欄を入れてアップロードします。元のファイルはサーバーに `index.html.bak-日時` として残します。このとき、公開中トップに X広告タグが無ければ `tools/inject-ricepia-x-ads.py` が入れます。`deploy.txt` に `deploy` と書かない限り、サイトは変わりません。
-
-トップ以外のページは、このワークフローでは上がりません。運営者の OK のあと、`ricepia-jp/` の同じパスの HTML をサーバーへ置きます。
+2. `deploy.txt` に `deploy` と書いてプッシュしたときだけ、ダウンロードした `index.html` にお知らせ欄を入れてアップロードします。元のファイルはサーバーに `index.html.bak-日時` として残します。このとき、公開中トップに X広告タグが無ければ `tools/inject-ricepia-x-ads.py` が入れ、`tools/apply-ricepia-jp-home-seo.py` が alt・FAQ・JSON-LD を揃えます。古い `ricepia-jp/index.html` では上書きしません。あわせて、トップ以外の公開HTMLと `llms.txt`・`sitemap.xml` も同じパスへ上げます。`deploy.txt` に `deploy` と書かない限り、サイトは変わりません。
 
 さくらの「国外IPアドレスフィルタ」が有効だと、GitHub（海外のサーバー）からの FTP は止められます（あいさつ「220」の直後に切られる）。そのときは、アップロードする間だけフィルタを「無効」にする（さくらのコントロールパネル →「セキュリティ」→「国外IPアドレスフィルタ」。終わったら「有効」に戻す）か、さくらのファイルマネージャーで `index.html` を手で置き換えます。
 

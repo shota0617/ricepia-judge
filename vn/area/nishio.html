@@ -10,7 +10,7 @@
 <meta property="og:url" content="https://ricepia.jp/vn/area/nishio.html"><meta property="og:image" content="https://ricepia.jp/shota.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;700;900&family=Shippori+Mincho:wght@700;800&display=swap" rel="stylesheet">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "name": "近藤米穀店 らいすぴあ", "url": "https://ricepia.jp/", "telephone": "+81563544001", "image": "https://ricepia.jp/shota.jpg", "address": {"@type": "PostalAddress", "streetAddress": "Yonezucho Rendai 3-1", "addressLocality": "Nishio-shi", "addressRegion": "Aichi", "postalCode": "445-0802", "addressCountry": "JP"}, "geo": {"@type": "GeoCoordinates", "latitude": 34.891914, "longitude": 137.058701}, "@id": "https://ricepia.jp/#business", "alternateName": ["Kondo Beikokuten Ricepia", "近藤米穀店", "らいすぴあ", "Kondo Rice Nishio"], "sameAs": ["https://www.instagram.com/ricepiablog/", "https://www.youtube.com/@ricepia", "https://line.me/R/ti/p/@wxh6702b"], "areaServed": [{"@type": "City", "name": "西尾市"}, {"@type": "City", "name": "碧南市"}, {"@type": "City", "name": "安城市"}, {"@type": "City", "name": "高浜市"}, {"@type": "City", "name": "岡崎市"}, {"@type": "City", "name": "刈谷市"}, {"@type": "City", "name": "知立市"}, {"@type": "City", "name": "幸田町"}], "department": [{"@id": "https://ricepia.jp/drivethru/#business"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "name": "近藤米穀店 らいすぴあ（本店）", "url": "https://ricepia.jp/", "telephone": "+81563544001", "image": "https://ricepia.jp/shota.jpg", "address": {"@type": "PostalAddress", "streetAddress": "Yonezucho Rendai 3-1", "addressLocality": "Nishio-shi", "addressRegion": "Aichi", "postalCode": "445-0802", "addressCountry": "JP"}, "geo": {"@type": "GeoCoordinates", "latitude": 34.891914, "longitude": 137.058701}, "@id": "https://ricepia.jp/#business", "alternateName": ["Kondo Beikokuten Ricepia", "近藤米穀店", "らいすぴあ", "Kondo Rice Nishio"], "sameAs": ["https://www.instagram.com/ricepiablog/", "https://www.youtube.com/@ricepia", "https://line.me/R/ti/p/@wxh6702b"], "areaServed": [{"@type": "City", "name": "西尾市"}, {"@type": "City", "name": "碧南市"}, {"@type": "City", "name": "安城市"}, {"@type": "City", "name": "高浜市"}, {"@type": "City", "name": "岡崎市"}, {"@type": "City", "name": "刈谷市"}, {"@type": "City", "name": "知立市"}, {"@type": "City", "name": "幸田町"}], "department": [{"@id": "https://ricepia.jp/drivethru/#business", "name": "らいすぴあ秀幸（永吉店）"}]}</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -181,6 +181,46 @@ footer a{color:rgba(255,255,255,.85)}
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://ricepia.jp/vn/"}, {"@type": "ListItem", "position": 2, "name": "Nishio", "item": "https://ricepia.jp/vn/area/nishio.html"}]}</script>
 <script defer src="/js/ricepia-ga4-link-events.js?v=20261006"></script>
   <script defer src="/js/ricepia-openai-measurement.js"></script>
+<!-- X conversion tracking base code -->
+<script>
+!function(e,t,n,s,u,a){e.twq||(s=e.twq=function(){s.exe?s.exe.apply(s,arguments):s.queue.push(arguments);
+},s.version='1.1',s.queue=[],u=t.createElement(n),u.async=!0,u.src='https://static.ads-twitter.com/uwt.js',
+a=t.getElementsByTagName(n)[0],a.parentNode.insertBefore(u,a))}(window,document,'script');
+twq('config','rnh8t');
+</script>
+<!-- End X conversion tracking base code -->
+<!-- X conversion click events: price list / LINE. Empty object only. -->
+<script>
+(function () {
+  if (window.__ricepiaXAdsClicks) return;
+  window.__ricepiaXAdsClicks = true;
+  function classify(raw) {
+    var url;
+    try { url = new URL(raw, window.location.href); } catch (e) { return ''; }
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return '';
+    var host = url.hostname.replace(/^www\./, '');
+    var own = host === 'ricepia.jp' || host === 'localhost' || host === '127.0.0.1';
+    var path = url.pathname || '';
+    if (host === 'qr-official.line.me') return '';
+    if (host === 'lin.ee' || host === 'line.me' || /\.line\.me$/.test(host)) return 'line';
+    if (own && /^\/go\/(lin\.ee|line\.me)\//.test(path)) return 'line';
+    if (/kakaku\.pdf$/i.test(path)) return 'price';
+    if (own && /^\/kakaku(?:\/|\/index\.html)?$/.test(path)) return 'price';
+    if ((url.hash || '').toLowerCase() === '#pricelist-pdf') return 'price';
+    return '';
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t && t.nodeType === 3) t = t.parentElement;
+    var a = t && t.closest ? t.closest('a[href]') : null;
+    if (!a) return;
+    var kind = classify(a.getAttribute('href'));
+    if (kind === 'price' && typeof twq === 'function') twq('event', 'tw-rnh8t-rodez', {});
+    else if (kind === 'line' && typeof twq === 'function') twq('event', 'tw-rnh8t-rodf0', {});
+  }, true);
+})();
+</script>
+<!-- End X conversion click events -->
 </head><body>
 
 

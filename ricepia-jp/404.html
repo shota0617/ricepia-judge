@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ページが見つかりません｜近藤米穀店 らいすぴあ</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Hiragino Sans','Noto Sans JP',sans-serif;background:#faf7f0;color:#1a1814;line-height:1.8;font-size:17px}
+main{max-width:560px;margin:0 auto;padding:48px 20px}
+h1{font-size:24px;color:#1f4d2b;line-height:1.5;margin-bottom:12px}
+a.b{display:block;margin:12px 0;padding:15px 18px;border-radius:10px;background:#1f4d2b;color:#fff;text-decoration:none;font-weight:700;text-align:center}
+a.s{background:#fff;color:#1f4d2b;border:2px solid #1f4d2b}
+.shop{margin-top:28px;font-size:15px}
+.shop a{color:#1f4d2b}
+</style>
+<!-- X conversion tracking base code -->
+<script>
+!function(e,t,n,s,u,a){e.twq||(s=e.twq=function(){s.exe?s.exe.apply(s,arguments):s.queue.push(arguments);
+},s.version='1.1',s.queue=[],u=t.createElement(n),u.async=!0,u.src='https://static.ads-twitter.com/uwt.js',
+a=t.getElementsByTagName(n)[0],a.parentNode.insertBefore(u,a))}(window,document,'script');
+twq('config','rnh8t');
+</script>
+<!-- End X conversion tracking base code -->
+<!-- X conversion click events: price list / LINE. Empty object only. -->
+<script>
+(function () {
+  if (window.__ricepiaXAdsClicks) return;
+  window.__ricepiaXAdsClicks = true;
+  function classify(raw) {
+    var url;
+    try { url = new URL(raw, window.location.href); } catch (e) { return ''; }
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return '';
+    var host = url.hostname.replace(/^www\./, '');
+    var own = host === 'ricepia.jp' || host === 'localhost' || host === '127.0.0.1';
+    var path = url.pathname || '';
+    if (host === 'qr-official.line.me') return '';
+    if (host === 'lin.ee' || host === 'line.me' || /\.line\.me$/.test(host)) return 'line';
+    if (own && /^\/go\/(lin\.ee|line\.me)\//.test(path)) return 'line';
+    if (/kakaku\.pdf$/i.test(path)) return 'price';
+    if (own && /^\/kakaku(?:\/|\/index\.html)?$/.test(path)) return 'price';
+    if ((url.hash || '').toLowerCase() === '#pricelist-pdf') return 'price';
+    return '';
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t && t.nodeType === 3) t = t.parentElement;
+    var a = t && t.closest ? t.closest('a[href]') : null;
+    if (!a) return;
+    var kind = classify(a.getAttribute('href'));
+    if (kind === 'price' && typeof twq === 'function') twq('event', 'tw-rnh8t-rodez', {});
+    else if (kind === 'line' && typeof twq === 'function') twq('event', 'tw-rnh8t-rodf0', {});
+  }, true);
+})();
+</script>
+<!-- End X conversion click events -->
+</head>
+<body><main>
+<h1>お探しのページは見つかりませんでした</h1>
+<p>ページの場所が変わったか、掲載を終えた可能性があります。下のボタンからお進みください。</p>
+<p style="margin-top:20px"><a class="b" href="/">トップページへ</a><a class="b s" href="/kakaku.pdf">お米の価格表を見る</a><a class="b s" href="/map/">お店への行き方</a></p>
+<div class="shop"><p>近藤米穀店 らいすぴあ（愛知県西尾市）</p><p>電話 <a href="tel:0563-54-4001">0563-54-4001</a></p></div>
+</main>
+</body></html>

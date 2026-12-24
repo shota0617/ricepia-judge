@@ -8,6 +8,8 @@ ricepia.jp（さくらのレンタルサーバ）の `www/index.html` に、に�
 | `tractor-section.html` | トラクターのゲーム（go.ricepia.jp/tractor.html）のお知らせ欄。にしおさんぽGO の欄のすぐ下に入れる。絵は go.ricepia.jp/tractor/shots/ |
 | `current.html` | 公開中のトップページを保存したもの（`.github/workflows/ricepia-jp-snapshot.yml` が保存） |
 | `index.html` | `current.html` にお知らせ欄を入れた案（`python3 tools/build-ricepia-jp.py` で作る）。確認用で、手でアップロードするときはこれを使う |
+| `x-ads-snippet.html` | X広告の基本ピクセル（`rnh8t`）と、価格表クリック・LINEクリックの計測。`python3 tools/inject-ricepia-x-ads.py` が各HTMLの `<head>` に1回だけ入れる |
+| そのほかの HTML | 公開中の ricepia.jp のページ写し（トップ以外）。上げるときはサーバーの同じパスへ置く |
 
 ## いまの作り（2026-12-01 から）
 
@@ -24,7 +26,9 @@ ricepia.jp（さくらのレンタルサーバ）の `www/index.html` に、に�
 `.github/workflows/ricepia-jp.yml` が FTPS でつなぎます。シークレット `SAKURA_FTP_SERVER`・`SAKURA_FTP_USER`・`SAKURA_FTP_PASSWORD` が必要です。
 
 1. このフォルダを変えてプッシュすると、サーバーのいまの `index.html` をダウンロードしてログに出します（サイトは変わりません）。
-2. `deploy.txt` に `deploy` と書いてプッシュしたときだけ、ダウンロードした `index.html` にお知らせ欄を入れてアップロードします。元のファイルはサーバーに `index.html.bak-日時` として残します。
+2. `deploy.txt` に `deploy` と書いてプッシュしたときだけ、ダウンロードした `index.html` にお知らせ欄を入れてアップロードします。元のファイルはサーバーに `index.html.bak-日時` として残します。このとき、公開中トップに X広告タグが無ければ `tools/inject-ricepia-x-ads.py` が入れます。`deploy.txt` に `deploy` と書かない限り、サイトは変わりません。
+
+トップ以外のページは、このワークフローでは上がりません。運営者の OK のあと、`ricepia-jp/` の同じパスの HTML をサーバーへ置きます。
 
 さくらの「国外IPアドレスフィルタ」が有効だと、GitHub（海外のサーバー）からの FTP は止められます（あいさつ「220」の直後に切られる）。そのときは、アップロードする間だけフィルタを「無効」にする（さくらのコントロールパネル →「セキュリティ」→「国外IPアドレスフィルタ」。終わったら「有効」に戻す）か、さくらのファイルマネージャーで `index.html` を手で置き換えます。
 

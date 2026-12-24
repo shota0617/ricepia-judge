@@ -15,6 +15,8 @@ on:
       - .github/workflows/ricepia-jp.yml
       - .github/ricepia-ftp.sh
       - tools/build-ricepia-jp.py
+      - tools/inject-ricepia-x-ads.py
+      - ricepia-jp/x-ads-snippet.html
 permissions:
   contents: read
 concurrency:
@@ -83,6 +85,8 @@ jobs:
           # いまサーバーにある index.html（さっきダウンロードしたもの）にお知らせ欄を入れて上げる
           # （案を作ったあとにトップページが更新されていても、その更新を消さないように）
           python3 tools/build-ricepia-jp.py current/index.html current/new-index.html
+          # 公開中のトップに X広告タグが無ければ入れる（古い ricepia-jp/index.html では上書きしない）
+          python3 tools/inject-ricepia-x-ads.py current/new-index.html
           stamp=$(TZ=Asia/Tokyo date +%Y%m%d-%H%M%S)
           . .github/ricepia-ftp.sh
           # 商品写真を先に上げる（新しい index.html がまだ無い画像を参照する状態にならないように）

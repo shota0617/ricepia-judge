@@ -69,6 +69,7 @@
 
   let pack = null;
   let merged = false;
+  let needRefresh = false;
   function tryMerge() {
     const G = window.nishioGotouchiCards;
     if (!G || !G.cityCards || !pack || merged) return;
@@ -121,6 +122,18 @@
     }
     merged = true;
     if (G._forgetPlaces) G._forgetPlaces();
+    needRefresh = true;   // カードを足した あとの 枚数を 画面に 出しなおす
+    showCount();
+  }
+
+  // 1枚を 大きく 見ている 間は 出しなおさない（読んでいる 所が 上に もどるため）。とじたら 出しなおす
+  function showCount() {
+    const G = window.nishioGotouchiCards;
+    if (!needRefresh || !G || !G.refresh) return;
+    const v = G.cityCards && G.cityCards.view && G.cityCards.view();
+    if (v && v.file) return;
+    needRefresh = false;
+    G.refresh();
   }
 
   function fixNudge() {
@@ -252,5 +265,5 @@
     if (typeof ask !== 'function') return;
     ask(dir + 'cards.json').then(r => (r.ok ? r.json() : null)).catch(() => null).then(j => { pack = j; tryMerge(); });
   });
-  setInterval(() => { try { tryMerge(); fixNudge(); arrive(); watchGot(); tapButton(); dexLink(); goal(); } catch (e) { /* 足せなくても 歩きは そのまま */ } }, 500);
+  setInterval(() => { try { tryMerge(); showCount(); fixNudge(); arrive(); watchGot(); tapButton(); dexLink(); goal(); } catch (e) { /* 足せなくても 歩きは そのまま */ } }, 500);
 })();

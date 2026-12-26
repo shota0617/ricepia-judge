@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // ビルドの直前に、リポジトリの nishio-go/ と shared/ をアプリの assets へコピーする。
-// コピー先は git に入れない。写真がもとの大きな絵（photodots など）は容量と出典のため入れない。
+// コピー先は git に入れない。写真のドット絵は小さい版（photodots-s）と premium を入れる（店主決定 2026-12-26）。
+// 原寸の photodots（約 4GB）と、許可・出典・作者を書けない写真は入れない。入れない絵は、橋が同梱のテーマの絵を出す。
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -15,8 +16,8 @@ const STAMP = path.join(HERE, '.sync-stamp.json');
 const LEAFLET_VER = '1.9.4';
 const LEAFLET_JS_SRI = '20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
 const LEAFLET_CSS_SRI = 'p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';
-// 外部の写真がもとのドット絵。Play の基本モジュールにも入らない大きさ。
-const SKIP_DIRS = new Set(['photodots', 'photodots-s', 'premium', 'node_modules', '.git']);
+// 原寸のドット絵は約 4GB あるので入れない。画面が読むのは photodots-s。
+const SKIP_DIRS = new Set(['photodots', 'node_modules', '.git']);
 // 写真の寄せ集めと、ゲームから参照されていない動画。外の写真・映像は同梱しない。
 const SKIP_FILES = new Set(['photodots-map.webp', 'ps-junkin.mp4']);
 
@@ -34,6 +35,26 @@ function walk(dir, rel, out) {
     if (ent.isDirectory()) walk(abs, next, out);
     else if (ent.isFile()) out.push({ rel: next.split(path.sep).join('/'), abs });
   }
+}
+
+// 許可・出典・作者（CC BY 系）がそろった写真だけを残す。
+// Android の assets は名前を1バイトずつ見くらべるので、濁点などの書き方もゲームの台帳（NFC）にそろえる。
+function photoRule() {
+  const list = JSON.parse(fs.readFileSync(path.join(REPO, 'nishio-go', 'photodots.json'), 'utf8'));
+  const allowed = new Set();
+  for (const p of list) {
+    if (!p.license || !p.source || (/^CC BY/.test(p.license) && !p.artist)) continue;
+    const base = p.file.replace(/\.[^.]+$/, '');
+    allowed.add('nishio-go/photodots-s/' + base.normalize('NFC') + '.webp');
+    allowed.add('nishio-go/premium/' + base.replace(/[^A-Za-z0-9]+/g, '_') + '.jpg');
+  }
+  return allowed;
+}
+
+function pickPhotos(sources) {
+  const allowed = photoRule();
+  return sources.map(f => ({ rel: f.rel.normalize('NFC'), abs: f.abs }))
+    .filter(f => !/^nishio-go\/(photodots-s|premium)\//.test(f.rel) || allowed.has(f.rel));
 }
 
 function ensureLeaflet() {
@@ -93,14 +114,16 @@ function prune(root, keep) {
 }
 
 function main() {
-  const sources = [];
+  let sources = [];
   for (const name of ['nishio-go.html', 'nishio-go.webmanifest']) {
     const abs = path.join(REPO, name);
     if (!fs.existsSync(abs)) throw new Error('見つかりません: ' + name);
     sources.push({ rel: name, abs });
   }
+  sources.push({ rel: 'privacy-android.html', abs: path.join(HERE, 'privacy.html') });
   walk(path.join(REPO, 'nishio-go'), 'nishio-go', sources);
   walk(path.join(REPO, 'shared'), 'shared', sources);
+  sources = pickPhotos(sources);
   const leaflet = ensureLeaflet();
   walk(leaflet, 'vendor/leaflet', sources);
 
@@ -110,8 +133,7 @@ function main() {
   try { previous = JSON.parse(fs.readFileSync(STAMP, 'utf8')); } catch (e) { previous = null; }
   const same = previous && previous.files === sign.files && previous.bytes === sign.bytes &&
     previous.newest === sign.newest && previous.leaflet === sign.leaflet &&
-    fs.existsSync(path.join(DEST, 'nishio-go.html')) &&
-    fs.existsSync(path.join(DEST, 'vendor', 'leaflet', 'leaflet.js'));
+    sources.every(f => fs.existsSync(path.join(DEST, f.rel)));
   if (same) {
     console.log(`assets は最新です（${sign.files} ファイル、${sign.bytes} バイト）`);
     return;

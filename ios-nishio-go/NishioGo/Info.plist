@@ -25,9 +25,9 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>現在地のボタンを押したとき、近くの名所までの距離をこの端末の中だけで計算します。位置は保存せず、外へは送りません。</string>
+	<string>近くの名所との距離や歩いた道をゲームに表示するため、位置情報を使います。歩いた道の記録が端末に保存される場合があります。</string>
 	<key>NSMotionUsageDescription</key>
-	<string>お米を傾きでころがすために、端末の傾きを使います。傾きは保存せず、外へは送りません。</string>
+	<string>お米を傾きでころがすために、端末の傾きを使います。</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchScreen</key>

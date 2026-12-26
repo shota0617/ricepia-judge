@@ -1,3 +1,6 @@
+**申請前の確認：未確定。** この文書のプライバシーポリシー本文・URLや申告候補を現状のまま提出しないでください。収集・通信の記述を配布版と実機の挙動、保存・削除・バックアップ、共有・外部ページと照合して修正し、公開URLとアプリ内表示を確認してください。PRIVACY_IOS_DRAFT.htmlは非公開の検証用草案です。
+Archive前はクリーンビルドし、生成物のInfo.plistの位置・動き用途説明を確認する。既存DerivedDataの増分Releaseで旧文が残った一例がある。新規DerivedDataの署名なしReleaseでは修正後文を確認したが、署名Archiveと実機は未確認。
+
 # App Store Connect に入れる文
 
 にしおさんぽGO（iOS）の入力案です。西尾のお米屋さん、近藤米穀店 らいすぴあの非公式ご当地ゲームです。西尾市・西尾市観光協会の公式アプリではありません。
@@ -44,15 +47,15 @@ Apple Developer の Identifiers で、この ID の App ID を明示的に作っ
 
 ## 年齢制限
 
-4+。
+未確定。実際の質問に機能を照合して回答し、表示されるレーティングを確認します。
 
-年齢制限の質問は、次で答えます。画面の文言が変わっていたら、その画面を優先してください。
+以下は回答候補であり未検証です。実際の質問と配布版の機能に照合してください。
 
 - 暴力、怖い表現、性的な内容、悪口、ギャンブル、コンテスト：なし
 - 酒、たばこ、薬品の使用や描写：なし
 - 制限のないウェブアクセス：なし（アプリ内は同梱したゲームだけ。外のページは、リンクを押したとき Safari で開く）
 - ユーザーが作った内容の公開：なし（おたよりの送信先はアプリに無い）
-- 医療、位置情報の共有：位置は端末内の計算だけで、他の利用者へは配らない
+- 医療、位置情報の共有：配布版の機能と共有経路を照合して回答
 
 ## プロモーションテキスト
 
@@ -98,9 +101,9 @@ Apple Developer の Identifiers で、この ID の App ID を明示的に作っ
 
 価格：無料。アプリ内課金なし。
 
-## プライバシーポリシー本文
+## 旧版ポリシー参考（提出しない）
 
-`privacy.html` と同じ内容です。
+以下は旧版の記録で、現在の `ios-nishio-go/privacy.html` とは異なります。申請・公開には使用せず、最新のローカル文書を実態と照合してください。
 
 ---
 
@@ -151,17 +154,9 @@ https://ricepia.jp/
 
 ---
 
-## App Privacy（データ収集なし）
+## App Privacy（未確定）
 
-App Store Connect の App Privacy は **Data Not Collected**（データ収集なし）を選びます。
-
-- トラッキング：しない。広告識別子（IDFA）は使わない。App Tracking Transparency のダイアログは出さない
-- サードパーティ SDK：なし（解析、広告、クラッシュ送信の SDK は入れていない）
-- 収集するデータ型：なし
-
-位置情報と傾きは、許可したとき端末内の遊びにだけ使います。当店のサーバーへは送りません。アプリの画面内からの外部通信は止めています。リンク先の Safari は、このアプリの収集には数えません。
-
-あとから解析 SDK や、記録のサーバー送信を足すときは、この回答とプライバシーポリシーを先に直してください。
+データ収集・第三者SDK・トラッキングの回答は未確定です。実機・配布版の通信、保存・バックアップ、共有と外部ページを照合し、Appleの定義に基づいて回答してください。「Data Not Collected」を未検証のまま選択しないでください。
 
 ## アプリアイコン
 
@@ -193,6 +188,8 @@ App Store Connect の App Privacy は **Data Not Collected**（データ収集�
 
 ## 審査メモ（日本語）
 
+**以下の日本語・英語の審査メモは下書きです。機内モード、復元、共有、操作手順などを実機と署名済み配布版で照合し、内容を確定するまで提出しないでください。**
+
 ```
 このアプリは、近藤米穀店らいすぴあ（西尾市のお米屋）が作った非公式のご当地ゲームです。西尾市・西尾市観光協会の公式アプリではありません。アカウント登録とアプリ内課金はありません。
 
@@ -202,7 +199,7 @@ Guideline 4.2 について。ウェブサイトを表示するだけではあり
 ・共有は、利用者がボタンを押したときだけ iOS の共有シートを開きます。
 ・進み具合はアプリの保存領域に書き、WebKit の保存が消えても戻します。
 ・端末の傾きでお米を転がせます。傾きが使えない場合は、画面の矢印で進めます。
-・アプリの画面から外部サーバーへは通信しません。当店サイトへのリンクは、タップ時だけ Safari で開きます。
+- 当店サイトへのリンクは、タップすると外部ブラウザで開きます。
 
 確認手順：
 1. インストールして開く。最初の画面のタップに従う。
@@ -225,7 +222,7 @@ Guideline 4.2: this is not a repackaged website.
 - Sharing opens the system share sheet only after the player taps share.
 - Progress is written in the app container and restored if WebKit storage is empty.
 - The rice ball can roll from device tilt. On-screen arrows also move it.
-- The in-app view does not contact external servers. Links to the shop website open in Safari only when tapped.
+- Links to the shop website open in an external browser when tapped.
 
 How to review:
 1. Open the app and follow the on-screen tap prompt.
@@ -240,11 +237,11 @@ No demo account is required.
 ## 提出前のチェック
 
 - [ ] Bundle ID `jp.ricepia.nishiogo` が Developer と App Store Connect と Xcode で同じ
-- [ ] `privacy.html` を公開し、プライバシーポリシー URL で開ける
-- [ ] App Privacy が Data Not Collected
-- [ ] 年齢 4+、カテゴリ Games / Travel
+- [ ] プライバシーポリシーは内容を配布版と照合・確定し、準備完了後に公開URLで表示を確認
+- [ ] App Privacy は配布版の実態とAppleの定義を照合して回答
+- [ ] 年齢レーティングは質問に照合して確認、カテゴリは Games / Travel を検討
 - [ ] アイコン 1024×1024、透過なし
 - [ ] スクリーンショット 3 枚以上（縦と、できれば横 1 枚）
 - [ ] 実機の機内モードでめいろが開く
-- [ ] 輸出コンプライアンスは暗号化なし
+- [ ] 輸出コンプライアンスは配布版の暗号化利用とAppleの質問を確認
 - [ ] 説明文に、公式ではないことと、近藤米穀店 らいすぴあの名前がある

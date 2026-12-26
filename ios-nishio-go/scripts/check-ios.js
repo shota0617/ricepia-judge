@@ -134,6 +134,21 @@ ok(!rewritten.includes('Google・LINEヤフー・Meta に 使いかただけ送�
 ok(!rewritten.includes('地図のサービスに伝わる'), 'map-upload sentence replaced');
 ok(fs.readFileSync(path.join(repo, 'nishio-go.html'), 'utf8') === html, 'rewrite does not touch the file');
 
+const iosPrivacy = fs.readFileSync(path.join(ios, 'privacy.html'), 'utf8');
+ok(iosPrivacy.includes('id="app-back"') && iosPrivacy.includes("location.replace('/nishio-go.html')") && iosPrivacy.includes('app_from_game'), 'privacy page has a way back to the game');
+ok(fs.readFileSync(path.join(ios, 'NishioGo/GameSchemeHandler.swift'), 'utf8').includes('requested == "nishio-go/privacy.html" ? "privacy-ios.html"'), 'web privacy path serves the ios page');
+
+ok(iosPrivacy.includes('繰り返し受け取ります') && iosPrivacy.includes('受け取りを止めます'), 'privacy explains continuous location and how to stop');
+{
+  const sent = [];
+  const fakeWin = { fetch: u => { sent.push(String(u)); return Promise.resolve({ status: 200 }); }, location: { href: 'nsgapp://localhost/nishio-go.html' }, Response: function (b, o) { this.status = o.status; } };
+  sandbox.URL = URL;
+  NS.stopVoiceSend(fakeWin, { addEventListener() {} });
+  fakeWin.fetch('/api/feedback', { method: 'POST' });
+  fakeWin.fetch('nishio-go/voices.json');
+  ok(sent.length === 1 && sent[0] === 'nishio-go/voices.json', 'app never sends feedback, other loads still work');
+}
+
 const css = fs.readFileSync(path.join(repo, 'nishio-go/style.css'), 'utf8');
 ok(css.includes('--bar-h:calc(var(--bar-pad) + var(--safe-t))'), 'safe area bar height');
 ok(css.includes('--safe-t:env(safe-area-inset-top,0px)') && css.includes('--safe-b:env(safe-area-inset-bottom,0px)'), 'safe area tokens');

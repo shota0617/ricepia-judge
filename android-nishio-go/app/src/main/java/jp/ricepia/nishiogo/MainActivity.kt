@@ -74,6 +74,7 @@ class MainActivity : AppCompatActivity() {
         settings.allowFileAccess = false
         settings.allowContentAccess = false
         settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+        settings.blockNetworkLoads = true
         settings.cacheMode = WebSettings.LOAD_DEFAULT
         settings.userAgentString = settings.userAgentString + " NishiogoAndroid/" + BuildConfig.VERSION_NAME
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -232,10 +233,11 @@ class MainActivity : AppCompatActivity() {
             if (isLeaflet(uri)) return leafletResponse(uri)
             if (isAppHost(uri)) {
                 if (isGameDocument(uri)) return gameDocument()
+                // ウェブ版の説明（広告の計測など）はアプリに合わない。どこから開いても Android 版の説明を返す。
+                if (isWebPrivacy(uri)) return privacyDocument()
                 return assetLoader.shouldInterceptRequest(uri) ?: emptyNotFound()
             }
-            if (request.isForMainFrame) return null
-            // ページの中からの外向きの読み込みは、ここで止める。解析・地図タイル・おたよりは外に出ない。
+            // このコールバックに届いたその他のリソース要求には空の404を返す。外部ナビゲーション等は別経路。
             return emptyNotFound()
         }
     }
@@ -243,6 +245,11 @@ class MainActivity : AppCompatActivity() {
     private inner class AppChromeClient : WebChromeClient() {
         override fun onGeolocationPermissionsShowPrompt(origin: String?, callback: GeolocationPermissions.Callback?) {
             if (origin == null || callback == null) return
+            val originUri = Uri.parse(origin)
+            if (!isAppHost(originUri) || (originUri.port != -1 && originUri.port != 443)) {
+                callback.invoke(origin, false, false)
+                return
+            }
             val fine = ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.ACCESS_FINE_LOCATION)
             val coarse = ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.ACCESS_COARSE_LOCATION)
             if (fine == PackageManager.PERMISSION_GRANTED || coarse == PackageManager.PERMISSION_GRANTED) {
@@ -265,6 +272,12 @@ class MainActivity : AppCompatActivity() {
         val html = assets.open(GAME_ASSET).bufferedReader(StandardCharsets.UTF_8).use { it.readText() }
         val injected = injectBridge(html)
         return textResponse("text/html", injected.toByteArray(StandardCharsets.UTF_8))
+    }
+
+    private fun privacyDocument(): WebResourceResponse = try {
+        textResponse("text/html", assets.open(PRIVACY_ASSET).use { it.readBytes() })
+    } catch (_: java.io.IOException) {
+        emptyNotFound()
     }
 
     private fun injectBridge(html: String): String {
@@ -321,6 +334,8 @@ class MainActivity : AppCompatActivity() {
         return path.endsWith("/nishio-go.html")
     }
 
+    private fun isWebPrivacy(uri: Uri): Boolean = uri.path?.endsWith("/nishio-go/privacy.html") == true
+
     private fun isLeaflet(uri: Uri): Boolean {
         if (uri.scheme != "https" || uri.host != "unpkg.com") return false
         val path = uri.path ?: return false
@@ -351,6 +366,7 @@ class MainActivity : AppCompatActivity() {
         private const val START_URL = "https://appassets.androidplatform.net/assets/www/nishio-go.html"
         private const val BRIDGE_ASSET = "nishiogo-bridge.js"
         private const val GAME_ASSET = "www/nishio-go.html"
+        private const val PRIVACY_ASSET = "www/privacy-android.html"
         private const val PROGRESS_FILE = "nsg-progress.json"
     }
 }

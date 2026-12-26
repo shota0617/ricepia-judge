@@ -313,7 +313,49 @@
     return { ok: true, flush: flush, hooked: hooked };
   }
 
+  /* アプリ版では おたより・ひとこと・★ を送らない（店主の決定 2026-12-26）。
+     過去のおたよりの記録と「みんなの声で かわったこと」は残す。ウェブ版は変えない。 */
+  function stopVoiceSend(win, doc) {
+    var realFetch = win.fetch;
+    if (typeof realFetch === 'function') {
+      win.fetch = function (input) {
+        var url = '';
+        try { url = new URL(typeof input === 'string' ? input : (input && input.url) || String(input), win.location.href).pathname; } catch (e) { url = ''; }
+        if (url === '/api/feedback') return Promise.resolve(new win.Response('{}', { status: 404, headers: { 'Content-Type': 'application/json' } }));
+        return realFetch.apply(win, arguments);
+      };
+    }
+    doc.addEventListener('submit', function (e) {
+      if (e.target && e.target.id === 'fbForm') { e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true);
+    doc.addEventListener('DOMContentLoaded', function () {
+      var style = doc.createElement('style');
+      style.textContent = '#fbCard,#voiceTheme,#voiceMe,#reactBar,[data-voice-spot]{display:none!important}';
+      doc.head.appendChild(style);
+      var hero = doc.querySelector('#panel-voice .voice-hero p');
+      if (hero) hero.textContent = 'みんなの声で かわったことを 見られます。アプリ版から おたよりは 送れません。';
+      // たずねる札は、出たらすぐ「とじる」。見えない札が ほかの案内を待たせないようにする
+      var bar = doc.getElementById('reactBar');
+      if (bar && typeof win.MutationObserver === 'function') {
+        new win.MutationObserver(function () {
+          var x = !bar.hidden && bar.querySelector('[data-play-x], [data-react-x]');
+          if (x) x.click();
+        }).observe(bar, { attributes: true, attributeFilter: ['hidden'] });
+      }
+    });
+  }
+
+  /* 説明のページの「アプリに戻る」のための印。ゲームから直接開いたときだけ、前の画面へ戻してよい */
+  function markPrivacyLink(win, doc) {
+    doc.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a || !/(^|\/)privacy[^\/]*\.html$/.test((a.getAttribute('href') || '').split(/[?#]/)[0])) return;
+      try { win.sessionStorage.setItem('app_from_game', '1'); } catch (err) { /* 印が無ければ ゲームを開きなおす */ }
+    }, true);
+  }
+
   root.NSGIOS = {
+    stopVoiceSend: stopVoiceSend,
     rewriteOfflineHtml: rewriteOfflineHtml,
     safeRelativePath: safeRelativePath,
     photodotFallback: photodotFallback,
@@ -325,5 +367,23 @@
 
   if (typeof window !== 'undefined' && window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.nsg) {
     install(function (msg) { window.webkit.messageHandlers.nsg.postMessage(msg); });
+    try { window.localStorage.setItem('nsg_noanalytics', '1'); } catch (e) { /* 解析は送らない */ }
+    stopVoiceSend(window, document);
+    markPrivacyLink(window, document);
+    document.addEventListener('DOMContentLoaded', function () {
+      // 置きかえの設定が読めなくても、ウェブ版だけの説明を残さない
+      var notes = document.querySelectorAll('p.note');
+      for (var n = 0; n < notes.length; n++) {
+        if ((notes[n].textContent || '').indexOf('現在地は送らない。') === 0) notes[n].textContent = '現在地や記録を、お店へ送る機能はありません。記録はこの端末に保存され、端末のバックアップに入ることがあります。';
+      }
+      var toggle = document.getElementById('anaToggle');
+      if (!toggle) return;
+      toggle.disabled = true;
+      toggle.style.display = 'none';
+      var note = toggle.parentElement.querySelector('small');
+      if (note && note.firstChild && note.firstChild.nodeType === 3) note.firstChild.nodeValue = 'アプリ版ではアクセス解析の設定は利用できません。 ';
+      var link = note && note.querySelector('a');
+      if (link) link.textContent = 'プライバシーポリシー（iOSアプリ版）';
+      });
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this);

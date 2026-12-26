@@ -31,6 +31,7 @@ enum ShareSheet {
     static func present(_ body: [String: Any], from webView: WKWebView?) {
         guard let webView, let host = webView.window?.rootViewController else { return }
         var items: [Any] = []
+        var temporaryURL: URL?
         let text = (body["text"] as? String) ?? ""
         let urlString = (body["url"] as? String) ?? ""
         var message = text
@@ -47,6 +48,7 @@ enum ShareSheet {
                 do {
                     try data.write(to: url)
                     items.append(url)
+                    temporaryURL = url
                 } catch {
                     continue
                 }
@@ -54,6 +56,7 @@ enum ShareSheet {
         }
         if items.isEmpty { return }
         let sheet = UIActivityViewController(activityItems: items, applicationActivities: nil)
+        sheet.completionWithItemsHandler = { [temporaryURL] _, _, _, _ in if let url = temporaryURL { try? FileManager.default.removeItem(at: url) } }
         if let pop = sheet.popoverPresentationController {
             pop.sourceView = webView
             pop.sourceRect = CGRect(x: webView.bounds.midX, y: webView.bounds.maxY - 40, width: 1, height: 1)

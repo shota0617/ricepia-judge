@@ -125,10 +125,12 @@ final class GameSchemeHandler: NSObject, WKURLSchemeHandler {
 
     func webView(_ webView: WKWebView, start urlSchemeTask: WKURLSchemeTask) {
         guard let url = urlSchemeTask.request.url, url.host == "localhost" || url.host == nil,
-              let relative = OfflinePaths.safeRelativePath(url.path) else {
+              let requested = OfflinePaths.safeRelativePath(url.path) else {
             finish(urlSchemeTask, status: 400, body: Data(), mime: "text/plain")
             return
         }
+        // ウェブ版の説明（広告の計測など）はアプリに合わない。どこから開いても iOS 版の説明を返す。
+        let relative = requested == "nishio-go/privacy.html" ? "privacy-ios.html" : requested
         if GameSchemeHandler.otherTowns.contains(relative) {
             let page = Data("""
             <!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\

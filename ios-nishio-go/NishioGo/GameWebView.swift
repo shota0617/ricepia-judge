@@ -80,11 +80,13 @@ final class GameCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
         let rules = loadText(named: "offline-rules", ext: "json") ?? #"[{"trigger":{"url-filter":"^https?://"},"action":{"type":"block"}},{"trigger":{"url-filter":"^wss?://"},"action":{"type":"block"}}]"#
         WKContentRuleListStore.default().compileContentRuleList(forIdentifier: "nsg-offline-v1", encodedContentRuleList: rules) { [weak web] list, _ in
             DispatchQueue.main.async {
-                if let list, let web {
-                    web.configuration.userContentController.add(list)
+                guard let list, let web else {
+                    web?.loadHTMLString("<meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><p style='font-family:sans-serif;padding:80px 24px 24px'>起動の準備ができませんでした。アプリを再起動してください。</p>", baseURL: nil)
+                    return
                 }
+                web.configuration.userContentController.add(list)
                 if let url = URL(string: "nsgapp://localhost/nishio-go.html") {
-                    web?.load(URLRequest(url: url))
+                    web.load(URLRequest(url: url))
                 }
             }
         }

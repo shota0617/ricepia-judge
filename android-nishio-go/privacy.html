@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>プライバシーポリシー｜にしおさんぽGO（Androidアプリ）</title>
+<style>
+  body { margin: 0; background: #f6f4ec; color: #1f2a22; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif; line-height: 1.8; }
+  main { max-width: 720px; margin: 0 auto; padding: max(24px, env(safe-area-inset-top)) 16px max(64px, env(safe-area-inset-bottom)); }
+  h1 { font-size: 22px; }
+  h2 { font-size: 17px; margin-top: 28px; padding-left: 10px; border-left: 4px solid #2f5d3a; }
+  a { color: #1d5fb8; }
+</style>
+</head>
+<body>
+<main>
+  <button id="app-back" type="button" hidden style="position: sticky; top: max(8px, env(safe-area-inset-top)); z-index: 2; padding: 10px 16px; border: 1px solid #2f5d3a; border-radius: 8px; background: #f6f4ec; color: #1f2a22; font: inherit; cursor: pointer">← アプリに戻る</button>
+  <script>
+    if (location.host === 'appassets.androidplatform.net') {
+      var b = document.getElementById('app-back');
+      b.hidden = false;
+      var direct = false;
+      try { direct = sessionStorage.getItem('app_from_game') === '1'; sessionStorage.removeItem('app_from_game'); } catch (e) { direct = false; }
+      // ゲームから直接来たときだけ前の画面へ。それ以外は、正しいゲームの入口を開く
+      b.addEventListener('click', function () {
+        if (direct && history.length > 1) { direct = false; history.back(); } else location.replace('/assets/www/nishio-go.html');
+      });
+    }
+  </script>
+  <h1>プライバシーポリシー</h1>
+  <p>対象：Androidアプリ「にしおさんぽGO」／運営：有限会社らいすぴあ／制定日は公開時に記入（未公開の案）</p>
+  <p>有限会社らいすぴあ（以下「当社」）は、Androidアプリ「にしおさんぽGO」（以下「本アプリ」）での情報の取り扱いを、次のとおり定めます。</p>
+  <p>本アプリは、西尾市・西尾市観光協会の公式アプリではありません。西尾のお米屋さん、有限会社らいすぴあが作った非公式のご当地ゲームです。</p>
+
+  <h2>1. 情報の取扱い</h2>
+  <p>本アプリにアカウント登録はありません。ゲームの記録や設定は端末に保存されます。位置情報については下記をご覧ください。</p>
+  <p>アクセス解析の設定はアプリ版では利用できません。</p>
+  <p>アプリ版には、おたよりや感想を当社へ送る機能はありません。</p>
+
+  <h2>2. ゲームの記録と設定</h2>
+  <p>ポイント、めぐった名所、集めたカード、設定は端末に保存されます。アプリのデータを消去するか、アプリを削除すると、端末内の記録は失われます。Androidの設定によっては、記録がGoogleのバックアップや端末の引っ越しの対象になり、あとで復元されることがあります。バックアップの管理は、端末の設定をご確認ください。</p>
+
+  <h2>3. 位置情報</h2>
+  <p>「あるいて移動」を選んで位置情報を許可すると、本アプリは現在地を繰り返し受け取ります。「操作して移動」に切り替えると、受け取りを止めます。位置情報は、近くの名所との距離や、チェックイン、歩いた道の表示に使います。歩いた道の記録は端末に保存される場合があり、端末のバックアップに入ることがあります。当社へ位置情報を送る機能はありません。許可しなくても、「操作して移動」でめいろを遊べます。許可は Android の設定からいつでも変えられます。</p>
+
+  <h2>4. 傾き</h2>
+  <p>お米をころがすために、端末の傾きを使います。</p>
+
+  <h2>5. 共有</h2>
+  <p>共有のボタンを押すと、Androidの共有画面が開き、選んだアプリに文とリンクを渡します。文には、名所の名前やゲームの記録が入ることがあります。送る相手と内容を確認して選んでください。</p>
+
+  <h2>6. 外のページ</h2>
+  <p>当社のウェブサイトなどへのリンクを押すと、ブラウザで開きます。ブラウザで開いたページの扱いは、そのページのポリシーによります。</p>
+
+  <h2>7. 子ども</h2>
+  <p>お子さまが利用するときは、保護者の方も本ポリシーをご確認ください。</p>
+
+  <h2>8. 変更と連絡先</h2>
+  <p>このポリシーを変えたときは、このページの日付を更新します。</p>
+  <p>有限会社らいすぴあ<br/><a href="https://ricepia.jp/#contact">お問い合わせ</a></p>
+</main>
+</body>
+</html>

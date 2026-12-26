@@ -48,15 +48,12 @@ Leaflet 1.9.4 は、ページが unpkg に書いている integrity と同じフ
 
 ### 入れないもの
 
-次のディレクトリは写真がもとのドット絵で、容量も大きいので入れません。
-
-- `nishio-go/photodots/`（約 4GB）
-- `nishio-go/photodots-s/`
-- `nishio-go/premium/`
+- `nishio-go/photodots/`（原寸。約 4GB）
+- 許可・出典・作者を書けない写真（`photodots.json` に記録が無いもの）。代わりに同梱のテーマの絵が出ます
 - `nishio-go/photodots-map.webp`（写真の寄せ集め）
 - `*.mp4`（ゲームのスクリプトから参照していない動画）
 
-道のめいろに使う区画（`nishio-go/chunks/`）や、描画・音・スクリプトは入れます。写真のカードの絵は出ないことがあります。めいろ自体は、用意してある区画で進みます。
+道のめいろに使う区画（`nishio-go/chunks/`）や、描画・音・スクリプトは入れます。写真のカードは、小さい版（`nishio-go/photodots-s/`、約 164MB）と `nishio-go/premium/` を入れて表示します（店主決定 2026-12-26）。Play の基本モジュールの上限は圧縮後 500MB です（2026-12-26 に Play Console ヘルプで確認）。200MB を超えるので、モバイル回線で入れる人には大きさの確認が出ます。
 
 ## 形を確かめる
 

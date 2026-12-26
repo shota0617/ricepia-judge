@@ -2,11 +2,11 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>プライバシーポリシー｜にしおさんぽGO（iOSアプリ）</title>
 <style>
   body { margin: 0; background: #f6f4ec; color: #1f2a22; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif; line-height: 1.8; }
-  main { max-width: 720px; margin: 0 auto; padding: 24px 16px 64px; }
+  main { max-width: 720px; margin: 0 auto; padding: max(24px, env(safe-area-inset-top)) 16px max(64px, env(safe-area-inset-bottom)); }
   h1 { font-size: 22px; }
   h2 { font-size: 17px; margin-top: 28px; padding-left: 10px; border-left: 4px solid #2f5d3a; }
   a { color: #1d5fb8; }
@@ -14,36 +14,50 @@
 </head>
 <body>
 <main>
+  <button id="app-back" type="button" hidden style="position: sticky; top: max(8px, env(safe-area-inset-top)); z-index: 2; padding: 10px 16px; border: 1px solid #2f5d3a; border-radius: 8px; background: #f6f4ec; color: #1f2a22; font: inherit; cursor: pointer">← アプリに戻る</button>
+  <script>
+    if (location.protocol === 'nsgapp:') {
+      var b = document.getElementById('app-back');
+      b.hidden = false;
+      var direct = false;
+      try { direct = sessionStorage.getItem('app_from_game') === '1'; sessionStorage.removeItem('app_from_game'); } catch (e) { direct = false; }
+      // ゲームから直接来たときだけ前の画面へ。それ以外は、正しいゲームの入口を開く
+      b.addEventListener('click', function () {
+        if (direct && history.length > 1) { direct = false; history.back(); } else location.replace('/nishio-go.html');
+      });
+    }
+  </script>
   <h1>プライバシーポリシー</h1>
-  <p>対象：iOSアプリ「にしおさんぽGO」／運営：近藤米穀店 らいすぴあ／2026年12月20日 制定</p>
-  <p>近藤米穀店 らいすぴあ（以下「当店」）は、iOSアプリ「にしおさんぽGO」（以下「本アプリ」）での情報の取り扱いを、次のとおり定めます。</p>
-  <p>本アプリは、西尾市・西尾市観光協会の公式アプリではありません。西尾のお米屋さん、近藤米穀店 らいすぴあが作った非公式のご当地ゲームです。</p>
+  <p>対象：iOSアプリ「にしおさんぽGO」／運営：有限会社らいすぴあ／2026年12月20日 制定</p>
+  <p>有限会社らいすぴあ（以下「当社」）は、iOSアプリ「にしおさんぽGO」（以下「本アプリ」）での情報の取り扱いを、次のとおり定めます。</p>
+  <p>本アプリは、西尾市・西尾市観光協会の公式アプリではありません。西尾のお米屋さん、有限会社らいすぴあが作った非公式のご当地ゲームです。</p>
 
-  <h2>1. 収集する個人データ</h2>
-  <p>本アプリは、個人データを収集しません。アカウント登録はありません。遊んだ記録、現在地、端末の識別子、連絡先を、当店のサーバーへ送ることはありません。</p>
-  <p>ウェブサイト版で使っている広告の計測（Google アナリティクス、Google 広告、LINEヤフー広告、Meta ピクセル）と、遊び方の比較のための外部送信は、本アプリでは動きません。本アプリの画面の中から、外部のサーバーへデータを送る通信は行いません。</p>
+  <h2>1. 情報の取扱い</h2>
+  <p>本アプリにアカウント登録はありません。ゲームの記録や設定は端末に保存されます。位置情報については下記をご覧ください。</p>
+  <p>アクセス解析の設定はアプリ版では利用できません。</p>
+  <p>アプリ版には、おたよりや感想を当社へ送る機能はありません。</p>
 
-  <h2>2. 端末の中だけに残るもの</h2>
-  <p>ポイント、めぐった名所、集めたカード、設定は、この端末の中だけに保存します。アプリを消すと、この記録も消えます。当店が iCloud へ記録を送ることはありません。端末そのもののバックアップは、お使いの iPhone の設定に従います。</p>
+  <h2>2. ゲームの記録と設定</h2>
+  <p>ポイント、めぐった名所、集めたカード、設定は端末に保存されます。アプリを削除すると端末内の記録が失われる場合があります。端末のバックアップに含まれる場合があり、復元はiPhoneの設定やバックアップに依存します。</p>
 
   <h2>3. 位置情報</h2>
-  <p>「現在地」のボタンを押したとき、iOS が位置情報を本アプリに渡すことがあります。距離の計算はこの端末の中だけで行い、当店には送りません。許可しなくても、めいろは遊べます。許可は iOS の設定からいつでも変えられます。</p>
+  <p>「あるいて移動」を選んで位置情報を許可すると、本アプリは現在地を繰り返し受け取ります。「操作して移動」に切り替えると、受け取りを止めます。位置情報は、近くの名所との距離や、チェックイン、歩いた道の表示に使います。歩いた道の記録は端末に保存される場合があり、端末のバックアップに入ることがあります。当社へ位置情報を送る機能はありません。許可しなくても、「操作して移動」でめいろを遊べます。許可は iOS の設定からいつでも変えられます。</p>
 
   <h2>4. 傾き</h2>
-  <p>お米をころがすために、端末の傾きを使います。傾きの数値は保存せず、外へ送りません。</p>
+  <p>お米をころがすために、端末の傾きを使います。利用時に iOS の許可を求める場合があります。</p>
 
   <h2>5. 共有</h2>
-  <p>共有のボタンを押したときだけ、iOS の共有シートを開きます。渡す相手は、押した人自身が選びます。当店へ自動で送ることはありません。</p>
+  <p>iOSの共有機能を選ぶと、iOSの共有シートが開き、選んだアプリに文・リンク・画像を渡します。文や画像には、名所の名前やゲームの記録が入ることがあります。送る相手と内容を確認して選んでください。共有用の画像を作る場合、一時ファイルが端末内に作成されます。共有の終了後やキャンセル時に削除を試みますが、異常終了や削除失敗時には残る可能性があります。</p>
 
   <h2>6. 外のページ</h2>
-  <p>当店のウェブサイトなどへのリンクを押すと、Safari で開きます。Safari で開いたページの扱いは、そのページのポリシーによります。</p>
+  <p>当社のウェブサイトなどへのリンクを押すと、ブラウザなどで開きます。開いたページの扱いは、そのページのポリシーによります。</p>
 
   <h2>7. 子ども</h2>
-  <p>13歳未満の人からも、個人データを集める機能はありません。</p>
+  <p>お子さまが利用するときは、保護者の方も本ポリシーをご確認ください。</p>
 
   <h2>8. 変更と連絡先</h2>
   <p>このポリシーを変えたときは、このページの日付を更新します。</p>
-  <p>近藤米穀店 らいすぴあ<br/><a href="https://ricepia.jp/">https://ricepia.jp/</a></p>
+  <p>有限会社らいすぴあ<br/><a href="https://ricepia.jp/#contact">お問い合わせ</a></p>
 </main>
 </body>
 </html>

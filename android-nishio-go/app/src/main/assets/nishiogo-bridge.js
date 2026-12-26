@@ -27,6 +27,79 @@
   } catch (e) { /* 記録が無くても始める */ }
   try { localStorage.setItem('nsg_noanalytics', '1'); } catch (e) { /* 解析は送らない */ }
 
+  /* アプリ版では おたより・ひとこと・★ を送らない（店主の決定 2026-12-26）。
+     過去のおたよりの記録と「みんなの声で かわったこと」は残す。ウェブ版は変えない。 */
+  function stopVoiceSend(win, doc) {
+    var realFetch = win.fetch;
+    if (typeof realFetch === 'function') {
+      win.fetch = function (input) {
+        var url = '';
+        try { url = new URL(typeof input === 'string' ? input : (input && input.url) || String(input), win.location.href).pathname; } catch (e) { url = ''; }
+        if (url === '/api/feedback') return Promise.resolve(new win.Response('{}', { status: 404, headers: { 'Content-Type': 'application/json' } }));
+        return realFetch.apply(win, arguments);
+      };
+    }
+    doc.addEventListener('submit', function (e) {
+      if (e.target && e.target.id === 'fbForm') { e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true);
+    doc.addEventListener('DOMContentLoaded', function () {
+      var style = doc.createElement('style');
+      style.textContent = '#fbCard,#voiceTheme,#voiceMe,#reactBar,[data-voice-spot]{display:none!important}';
+      doc.head.appendChild(style);
+      var hero = doc.querySelector('#panel-voice .voice-hero p');
+      if (hero) hero.textContent = 'みんなの声で かわったことを 見られます。アプリ版から おたよりは 送れません。';
+      // たずねる札は、出たらすぐ「とじる」。見えない札が ほかの案内を待たせないようにする
+      var bar = doc.getElementById('reactBar');
+      if (bar && typeof win.MutationObserver === 'function') {
+        new win.MutationObserver(function () {
+          var x = !bar.hidden && bar.querySelector('[data-play-x], [data-react-x]');
+          if (x) x.click();
+        }).observe(bar, { attributes: true, attributeFilter: ['hidden'] });
+      }
+    });
+  }
+
+  /* 説明のページの「アプリに戻る」のための印。ゲームから直接開いたときだけ、前の画面へ戻してよい */
+  function markPrivacyLink(win, doc) {
+    doc.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a || !/(^|\/)privacy[^\/]*\.html$/.test((a.getAttribute('href') || '').split(/[?#]/)[0])) return;
+      try { win.sessionStorage.setItem('app_from_game', '1'); } catch (err) { /* 印が無ければ ゲームを開きなおす */ }
+    }, true);
+  }
+  stopVoiceSend(window, document);
+  markPrivacyLink(window, document);
+
+  /* 出典を書けず入れていない写真など、最後の絵も読めないときは、同梱のテーマの絵を出す */
+  var EMBLEM = { CST: 'castle', MAT: 'matcha', SEA: 'sea', JNJ: 'jinja', STN: 'station', SHP: 'shop', FOD: 'food' };
+  document.addEventListener('error', function (e) {
+    var img = e.target;
+    if (!img || img.tagName !== 'IMG' || !/\/nishio-go\/photodots\//.test(img.src)) return;
+    var card = img.closest('.gc-card');
+    var code = card && card.querySelector('.gc-code, .gr-code');
+    // ゲーム側の後始末（絵を隠す）が済んでから差しかえる
+    setTimeout(function () {
+      img.hidden = false;
+      img.src = 'nishio-go/art/card-emblem/' + (EMBLEM[code ? code.textContent.trim() : ''] || 'machi') + '.svg';
+    }, 0);
+  }, true);
+
+  document.addEventListener('DOMContentLoaded', function () {
+    // ウェブ版だけに当てはまる文を、アプリに合う文へ替える
+    var notes = document.querySelectorAll('p.note');
+    for (var n = 0; n < notes.length; n++) {
+      if ((notes[n].textContent || '').indexOf('現在地は送らない。') === 0) notes[n].textContent = '現在地や記録を、お店へ送る機能はありません。記録はこの端末に保存され、端末のバックアップに入ることがあります。';
+    }
+    var toggle = document.getElementById('anaToggle');
+    if (!toggle) return;
+    toggle.disabled = true;
+    toggle.style.display = 'none';
+    var note = toggle.parentElement.querySelector('small');
+    if (note && note.firstChild && note.firstChild.nodeType === 3) note.firstChild.nodeValue = 'アプリ版ではアクセス解析の設定は利用できません。 ';
+    var link = note && note.querySelector('a');
+    if (link) link.textContent = 'プライバシーポリシー（Androidアプリ版）';
+  });
+
   function dump() {
     try {
       var o = {};

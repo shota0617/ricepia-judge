@@ -72,6 +72,13 @@ need(bridgeKt.includes('OnBackPressedCallback'), '戻る操作');
 need(bridgeKt.includes('nsg-progress.json'), 'nsg_ の書き出し');
 need(bridgeJs.includes('nsg_noanalytics'), '解析を送らない印');
 need(bridgeJs.includes('__nishiogoOnBack'), 'ページ側の戻る処理');
+need(bridgeKt.includes('www/privacy-android.html') && bridgeKt.includes('isWebPrivacy(uri)'), 'プライバシーは Android 版の説明を出す');
+need(bridgeKt.includes('blockNetworkLoads = true'), '画面の中からの通信を止める');
+const privacy = read('privacy.html');
+need(privacy.includes('繰り返し受け取ります') && privacy.includes('受け取りを止めます'), '位置情報を続けて取ることと、止め方の説明');
+need(privacy.includes("location.replace('/assets/www/nishio-go.html')") && privacy.includes('app_from_game'), '説明のページから必ずゲームへ戻れる');
+need(bridgeJs.includes("url === '/api/feedback'") && bridgeJs.includes('stopVoiceSend(window, document)'), 'おたよりを送らない');
+need(bridgeJs.includes('card-emblem/') && fs.existsSync(path.join(HERE, 'app/src/main/assets/www/nishio-go/art/card-emblem/machi.svg')), '写真が無いカードは同梱の絵を出す');
 need(!bridgeJs.includes('</script>'), '差し込むスクリプトが script タグを壊さない');
 need(backup.includes('nsg-progress.json') && extract.includes('nsg-progress.json'), 'バックアップに記録ファイル');
 
@@ -94,6 +101,7 @@ const www = path.join(HERE, 'app', 'src', 'main', 'assets', 'www');
 for (const rel of [
   'nishio-go.html',
   'nishio-go.webmanifest',
+  'privacy-android.html',
   'nishio-go/min/game.js',
   'nishio-go/min/pixel.js',
   'nishio-go/min/style.css',
@@ -106,8 +114,17 @@ for (const rel of [
   need(fs.existsSync(path.join(www, rel)), '同期: ' + rel);
 }
 need(!fs.existsSync(path.join(www, 'nishio-go', 'photodots')), 'photodots は入れてない');
-need(!fs.existsSync(path.join(www, 'nishio-go', 'photodots-s')), 'photodots-s は入れてない');
-need(!fs.existsSync(path.join(www, 'nishio-go', 'premium')), 'premium は入れてない');
+{
+  const list = JSON.parse(fs.readFileSync(path.join(REPO, 'nishio-go', 'photodots.json'), 'utf8'));
+  const okPhoto = p => p.license && p.source && !(/^CC BY/.test(p.license) && !p.artist);
+  const nameOf = p => p.file.replace(/\.[^.]+$/, '') + '.webp';
+  const got = new Set(fs.readdirSync(path.join(www, 'nishio-go', 'photodots-s')));
+  const want = list.filter(okPhoto).map(nameOf);
+  need(want.length > 3000 && want.every(n => got.has(n)), `写真のドット絵 ${want.length} 枚が、台帳と同じ名前で入っている`);
+  need(got.size === want.length, '許可・出典・作者を書けない写真は入れてない');
+  need(fs.existsSync(path.join(www, 'nishio-go', 'photodot-credits.html')), '写真の作者とライセンスの一覧');
+  need(fs.readdirSync(path.join(www, 'nishio-go', 'premium')).length > 40, 'premium の絵');
+}
 need(!fs.existsSync(path.join(www, 'nishio-go', 'photodots-map.webp')), '写真の寄せ集め画像は入れてない');
 need(!fs.existsSync(path.join(www, 'nishio-go', 'ps-junkin.mp4')), '参照されていない動画は入れてない');
 

@@ -112,7 +112,11 @@ val syncWebAssets = tasks.register<Exec>("syncWebAssets") {
     group = "build"
     description = "nishio-go と shared をアプリの assets へコピーする"
     workingDir(rootProject.projectDir)
-    commandLine("node", "scripts/sync-assets.js")
+    // Android Studio から組み立てると PATH に node が無いことがある。よくある置き場を先に見る。
+    val nodeExecutable = providers.gradleProperty("nodeExecutable").orNull
+        ?: listOf("/opt/homebrew/bin/node", "/usr/local/bin/node").firstOrNull { file(it).canExecute() }
+        ?: "node"
+    commandLine(nodeExecutable, "scripts/sync-assets.js")
 }
 
 tasks.named("preBuild").configure {

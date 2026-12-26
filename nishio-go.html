@@ -601,6 +601,11 @@
      前は いちばん 後ろで、開いて 4〜5秒 たたないと カードの 部品が 来なかった。照合に 使う photodots と いっしょに 先頭へ。上の 並びは そのまま */
   var first = ["photodots", "gotouchi-cards"];
   files = first.concat(files.filter(function (n) { return first.indexOf(n) < 0; }));
+  /* 第2弾の きろく札（つながり図・ミニ図鑑・さんぽリレー・わざ帳・ほうい盤）。転がりに 要らないので、いまの 列の あとで 読む */
+  ["nishio-go/ai2-tsunagari.js", "nishio-go/ai2-tenohira.js", "nishio-go/ai2-rensa.js", "nishio-go/ai2-waza.js", "nishio-go/ai2-houiban.js"].forEach(function (rel) {
+    var name = rel.replace(/^nishio-go\//, "").replace(/\.js$/, "");
+    if (files.indexOf(name) < 0) files.push(name);
+  });
   /* カードの 表（JSON）は 部品と ならべて 取りはじめる（部品が 読めた ときには もう 手元に ある）。失敗しても 部品が 自分で 取り直す */
   function warm() {
     if (window.__nsgWarm || typeof fetch !== 'function') return;

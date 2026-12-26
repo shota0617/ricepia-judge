@@ -26,8 +26,25 @@ class MapGumCards(unittest.TestCase):
         quarter = (390 * 700 * 0.25 / 1.42) ** 0.5
         self.assertAlmostEqual(o["w"][0], round(min(390 * 0.5, quarter)), delta=1)
 
+    def test_road_corridor_takes_priority_without_removing_the_card_list(self):
+        code = JS[:JS.index("const out =")] + r"""
+const assert=require('node:assert/strict');
+const input=[{d2:1,file:'front',cx:195,cy:400,c:{file:'front',name:'Front'}},
+ {d2:2,file:'side',cx:60,cy:650,c:{file:'side',name:'Side'}}];
+const v={w:390,h:740,gum:true}, old=G.richMarkPlan(input,v);
+const road=[[180,240,208,268],[180,280,208,308]];
+assert.ok(old.some(c=>road.some(a=>G.boxesHit(a,c.box,0))));
+const changed=G.richMarkPlan(input,{...v,road});
+assert.ok(changed.length>=1);
+assert.ok(changed.every(c=>road.every(a=>!G.boxesHit(a,c.box,0))));
+assert.equal(input.length,2);assert.deepEqual(input.map(c=>c.file),['front','side']);
+console.log('OK');
+"""
+        r = subprocess.run(["node","-e",code,str(ROOT/"nishio-go"/"gotouchi-cards.js")],capture_output=True,text=True,timeout=60)
+        self.assertEqual(r.returncode,0,r.stderr)
+
     def test_map_uses_gum_look_with_readable_name(self):
-        self.assertIn("avoid, plain: plainMarks, gum: true });", CARDS)
+        self.assertIn("avoid, road: roadKeep, plain: plainMarks, gum: true });", CARDS)
         self.assertIn("el.classList.add('gc-gum');", CARDS)
         self.assertIn(".gc-mm.gc-gum .gr-card,#gcSpot .gc-mm .gr-card{", CARDS)
         i = CARDS.index(".gc-mm.gc-gum .gr-card,#gcSpot")

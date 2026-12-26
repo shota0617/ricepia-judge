@@ -119,7 +119,7 @@ console.log(JSON.stringify({ rich: rich.map(p => Math.round(p.w)), plain: plain.
     # simple は 組 から 読み、印 に gc-mm-plain を つけて 名前・番号 を 出さない（絵 だけ）
     assert "const plainMarks = !!(window.nsgStyle && window.nsgStyle.simple);" in CARDS
     # 運営者の声（2026-12-21「緑の枠をやめて、ガムカードのように」「1画面にカードは3枚くらいまで」）：地図では どちらの 組も ガムの カード（gum）。plain の 置き方 は richMarkPlan に のこる
-    assert "avoid, plain: plainMarks, gum: true });" in CARDS
+    assert "avoid, road: roadKeep, plain: plainMarks, gum: true });" in CARDS
     assert "el.classList.toggle('gc-mm-plain', !!m.plain);" in CARDS
     assert ".gc-mm.gc-mm-plain .gr-top,.gc-mm.gc-mm-plain .gr-title,.gc-mm.gc-mm-plain .gr-bottom{visibility:hidden}" in CARDS
     # 両A/B組とも自動特大表示を止める。地図のカード取得と任意のアルバム表示は維持する。

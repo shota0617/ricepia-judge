@@ -1068,6 +1068,8 @@
     const minW = target * 0.7;
     const kept = [];
     const avoid = Array.isArray(view.avoid) ? view.avoid.filter(a => Array.isArray(a) && a.length === 4 && a.every(v => typeof v === 'number' && isFinite(v))) : [];
+    const road = Array.isArray(view.road) ? view.road : [];   // 目の前の道はカードより優先する
+    const roadBusy = bx => road.some(a => boxesHit(a, bx, 0));
     const names = new Set();   // 同じ 名所の カードは 1枚 だけ（安城駅 が 3枚 ならんで いた）
     const rice = typeof view.riceX === 'number' && typeof view.riceY === 'number';
     for (const it of items.slice().sort((a, b) => a.d2 - b.d2)) {
@@ -1078,11 +1080,17 @@
       if (it.cx < -w || it.cx > vw + w || it.cy < -h || it.cy > vh + h) continue;
       // 画面の 中に おさめる（はしで 切れて 名前が 読めなかった。運営者の声「すべてのカードにカード名を入れて」）
       const cl = (v, a, b) => Math.max(a, Math.min(b, v));
-      const boxOf = (ww, hh) => { const x0 = cl(it.cx - ww / 2, 6, vw - ww - 6), y0 = cl(it.cy - hh, 64, vh - hh - 110); return [x0, y0, x0 + ww, y0 + hh]; };
+      const boxOf = (ww, hh, dx = 0) => { const x0 = cl(it.cx - ww / 2 + dx, 6, vw - ww - 6), y0 = cl(it.cy - hh, 64, vh - hh - 110); return [x0, y0, x0 + ww, y0 + hh]; };
       const onRice = bx => rice && view.riceX + 40 > bx[0] && view.riceX - 40 < bx[2] && view.riceY + 20 > bx[1] && view.riceY - 100 < bx[3];   // お米（足もとから 上へ 100px）を かくさない
-      const busy = bx => onRice(bx) || kept.some(k => markOverlap(k.box, bx) > RICH_MARK_OVERLAP) || avoid.some(a => markOverlap(a, bx) > RICH_MARK_OVERLAP);
-      let box = boxOf(w, h);
-      while (busy(box) && w > minW + 0.5) { w = Math.max(minW, w * 0.9); h = w * 1.42; box = boxOf(w, h); }
+      const busy = bx => roadBusy(bx) || onRice(bx) || kept.some(k => markOverlap(k.box, bx) > RICH_MARK_OVERLAP) || avoid.some(a => markOverlap(a, bx) > RICH_MARK_OVERLAP);
+      // 道にだけ重なるとき、少し横へ避けてから縮める。大きさ・3枚上限・取得の座標は従来どおり。
+      const clearBox = (ww, hh) => {
+        const orig = boxOf(ww, hh);
+        if (!roadBusy(orig)) return orig;
+        return [-ww * .55, ww * .55].map(dx => boxOf(ww, hh, dx)).find(bx => !busy(bx)) || orig;
+      };
+      let box = clearBox(w, h);
+      while (busy(box) && w > minW + 0.5) { w = Math.max(minW, w * 0.9); h = w * 1.42; box = clearBox(w, h); }
       if (busy(box)) continue;
       if (nm) names.add(nm);
       kept.push({ file: it.file, d2: it.d2, box, w, h, x0: box[0], y0: box[1], c: it.c, star: !!it.star, goal: !!it.goal, dim: !!it.dim });
@@ -1525,6 +1533,8 @@
     // 出発地点で受け取れる1枚。名所の座標やアルバムの番号は変えない。
     let departure = null, departureChecked = false;
     let spot = null, spotFile = '', spotBox = null, touchAt = null;
+    let roadKeep = [];   // 画面内の次の4マスのみ。フレーム毎に描画と同じ座標で更新
+    const roadClear = box => !roadKeep.some(a => boxesHit(a, box, 0));
     // 迷路で 大きく 見せる リッチカード：まだ 取って いない・置き場の ある・いま もらえる（うすく 出す カード で ない）もの の うち、
     // お米から RICH_SPOT_NEAR マス 以内で いちばん 近い 1枚
     function richNear(roll) {
@@ -1577,10 +1587,17 @@
         if (nr && nr.width && nr.left < r.left + 160) top = Math.max(top, nr.bottom - r.top + 6);
         const sideSheet = !!(gr && gr.height && gr.left > r.left + r.width * 0.4);
         const bottom = Math.min(r.height, !sideSheet && gr && gr.height ? gr.top - r.top : r.height) - 5;
-        const w = Math.min(land ? 108 : 124, r.width * (land ? 0.24 : 0.32), Math.max(0, bottom - top) / 1.45);
+        let w = Math.min(land ? 108 : 124, r.width * (land ? 0.24 : 0.32), Math.max(0, bottom - top) / 1.45);
         if (w < 42) { spot.hidden = true; return; }
-        const y = Math.min(bottom - w * 1.45, Math.max(top, (r.height - w * 1.45) * (land ? 0.28 : 0.47)));
-        spot.style.transform = `translate(12px,${y.toFixed(1)}px) scale(${(w / 132).toFixed(3)})`;
+        const findPlace = ww => {
+          const hh = ww * 1.45, y = Math.min(bottom - hh, Math.max(top, (r.height - hh) * (land ? 0.28 : 0.47)));
+          const ys = [y, top, bottom - hh], xs = sideSheet ? [12] : [12, r.width - ww - 12];
+          return xs.flatMap(xx => ys.map(yy => [xx, yy])).find(([xx, yy]) => roadClear([xx, yy, xx + ww, yy + hh]));
+        };
+        let pos = findPlace(w);
+        if (!pos && w > 64) { w = Math.max(64, w * .75); pos = findPlace(w); }
+        if (!pos) { spot.hidden = true; return; }
+        spot.style.transform = `translate(${pos[0].toFixed(1)}px,${pos[1].toFixed(1)}px) scale(${(w / 132).toFixed(3)})`;
         spot.hidden = false;
         return;
       }
@@ -1614,6 +1631,8 @@
         return;
       }
       if (tr && tr.width > 0 && boxesHit([sx, sy, sx + wc, sy + wc * 1.4], [tr.left, tr.top, tr.right, tr.bottom], SPOT_GAP)) { if (!spot.hidden) spot.hidden = true; return; }
+      // 道と重なる特大表示だけを見送る。通常のカード印・近接取得・保存はそのまま。
+      if (!roadClear([sx - r.left, sy - r.top, sx + wc - r.left, sy + wc * 1.4 - r.top])) { spot.hidden = true; return; }
       spot.hidden = false;
       spotBox = touchBox(big.tile.x + big.dx, big.tile.y + big.dy, fit ? wc / 1.1 / T : w / (T * kx));
       spot.style.transform = `translate(${(q.x - r.left - wc / 2).toFixed(1)}px,${(q.y - r.top + pad / ky - wc * 1.4).toFixed(1)}px) scale(${k.toFixed(3)})`;
@@ -1751,8 +1770,12 @@
       earnedArt.hidden = !card;
       if (card) {
         const fallback = imgFor(card.file).src;
-        earnedArt.onerror = () => { earnedArt.onerror = () => { earnedArt.hidden = true; }; if (fallback && earnedArt.src !== fallback) earnedArt.src = fallback; else earnedArt.hidden = true; };
-        earnedArt.src = premiumOf(card) ? premiumSrc(card) : fallback;
+        const emblem = 'nishio-go/art/card-emblem/' + (THEMES.some(t => t.key === card.theme) ? card.theme : 'machi') + '.svg';
+        // 元の絵が未整備／不読込のときも、写真と偽らずテーマの記号を出して獲得を伝える。
+        const sources = [...new Set([premiumOf(card) ? premiumSrc(card) : '', fallback, emblem].filter(Boolean))];
+        let sourceAt = 0;
+        earnedArt.onerror = () => { if (++sourceAt < sources.length) earnedArt.src = sources[sourceAt]; else earnedArt.hidden = true; };
+        earnedArt.src = sources[0];
       }
       clearTimeout(earnedTimer);
       earnedTimer = setTimeout(() => { earnedNote.hidden = true; }, 2400);
@@ -2034,6 +2057,9 @@
         let touchHit = '';
         const tb = [];   // この こまで 画面に 出した 印の 四角（タップで 取る 用）
         const riceAt = P.tileToClient(roll.x, roll.y);
+        roadKeep = (onMaze() ? (P.maze?.routeClientPoints?.() || []) : [])
+          .filter(q => Number.isFinite(q.x) && Number.isFinite(q.y) && q.x >= r.left && q.x <= r.right && q.y >= r.top && q.y <= r.bottom)
+          .map(q => [q.x - r.left - 14, q.y - r.top - 14, q.x - r.left + 14, q.y - r.top + 14]);
         const queued = [];
         for (const [, c, star] of marks) {
           const im = imgFor(c.file);
@@ -2049,7 +2075,7 @@
         const sr0 = spot && !spot.hidden ? spot.getBoundingClientRect() : null;   // 大きく 出て いる カード（前の こま）にも 重ねない
         const avoid = sr0 && sr0.width > 0 ? [[sr0.left - r.left, sr0.top - r.top, sr0.right - r.left, sr0.bottom - r.top]] : [];
         const plainMarks = !!(window.nsgStyle && window.nsgStyle.simple);   // A/B style simple：小さな 同じ 大きさ の 印・名前 なし（docs/city-style.md）
-        const drawn = richMarkPlan(queued, { w: r.width, h: r.height, riceX: riceAt.x - r.left, riceY: riceAt.y - r.top, avoid, plain: plainMarks, gum: true });
+        const drawn = richMarkPlan(queued, { w: r.width, h: r.height, riceX: riceAt.x - r.left, riceY: riceAt.y - r.top, avoid, road: roadKeep, plain: plainMarks, gum: true });
         const placed = [];
         for (const p of drawn.slice().sort((a, b) => b.d2 - a.d2)) {   // 遠い 順に 置く（近い ほど 手前）
           const { x0, y0, w, h, dim } = p;

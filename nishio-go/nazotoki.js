@@ -7,7 +7,7 @@
 // ・ポイントは つけない。ほかの 人と くらべない（数は 自分の 進み だけ）。記録は localStorage（nsg_nazo_<版>）。
 // ・町ごとに 順に 入れる：西尾（お店の版・西尾市版）、安城、岡崎、碧南。
 // ・はじまりは マップの 上（運営者の声「アルバムとかではなくて、マップ上に自然に始まるようにしたい」2026-12-18）：
-//   ヒントの ある 名所に 近づくと「なにか ありそう」と 知らせ、着くと なぞの 窓が ひとりでに 開く。
+//   ヒントの ある 名所に 近づくと「なにか ありそう」と 知らせ、着くと ヒントを 小さく 知らせる。窓は 自分で 開く。
 //   マップの 左上に「🔎 なぞ」の 札が 出て、いつでも ひらける（きろく の 札は のこす）。
 // ・西尾市版（?ed=city）は 店を 出さない きまり なので、なぞにも お店は 出さない。
 (() => {
@@ -323,12 +323,13 @@
       const on = zukanHas(z), me = z.town === townId, url = zukanPic(z, on), nm = TOWNS[z.town] ? TOWNS[z.town].name : z.town;
       const pic = url ? `<img src="${url}" alt="" width="40" height="40">` : `<span aria-hidden="true">${on ? z.emoji : '？'}</span>`;
       const cls = `nazo-zk${on ? ' on' : ''}${me ? ' zk-me' : ''}${on && zukanFresh === z.town ? ' new' : ''}`;
-      const lab = esc(`${nm} ${on ? z.thing : '？'}`);
+      const lab = esc(`${nm} ${on ? z.thing : '未獲得'}`);
+      const caption = `<small class="nazo-zk-name">${esc(nm)}</small>`;
       // まだの ほかの 町は、その 町の ゲームへ（押すと 町が かわる）
-      return me || on ? `<span class="${cls}" role="img" aria-label="${lab}">${pic}</span>`   // 町の 名前は 出さない（2026-12-21。読み上げだけ）
-        : `<a class="${cls}" href="${esc(z.page)}" aria-label="${lab}">${pic}</a>`;
+      return me || on ? `<span class="${cls}" role="img" aria-label="${lab}">${pic}${caption}</span>`   // 町の名前と獲得状態を区別する
+        : `<a class="${cls}" href="${esc(z.page)}" aria-label="${lab}">${pic}${caption}</a>`;
     }).join('');
-    return `<div class="nazo-zukan${full ? ' full' : ''}" aria-label="おみやげ図鑑 ${got}/${ZUKAN.length}">${cells}</div>`;
+    return `<p class="nazo-section">おみやげ図鑑 ${got}/${ZUKAN.length}</p><div class="nazo-zukan${full ? ' full' : ''}" aria-label="おみやげ図鑑 ${got}/${ZUKAN.length}">${cells}</div>`;
   }
 
   // 見た 目（ゲームの 色に 合わせ、文字は 大きめ・少なめ）
@@ -347,7 +348,7 @@
 .nazo-win .nazo-box h2{position:sticky;top:0;z-index:1;background:var(--card,#fffaf0);margin:0 0 8px;padding-bottom:6px}
 .nazo-win .nazo-box .btn{min-height:44px;box-sizing:border-box}
 .nazo-win .nazo-box .nazo-go{display:inline-flex;min-width:56px;margin-top:8px;align-items:center;justify-content:center;font-size:1.5em;padding:4px 10px}
-.nazo-locks{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:6px 0 10px}
+.nazo-locks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:6px 0 10px}.nazo-lock{min-width:0}.nazo-win .nazo-box .nazo-go{font-size:13px;gap:6px;width:100%;text-align:left;justify-content:flex-start;white-space:normal;overflow-wrap:anywhere;line-height:1.3;padding:6px}.nazo-go-icon{font-size:20px;flex:none}.nazo-go b{font-size:13px;display:block}.nazo-go small{font-size:11px;display:block}.nazo-go[data-preview="true"]{outline:2px solid #ffe282;outline-offset:1px}.nazo-section,.nazo-intro,.nazo-preview{font-size:12px;margin:4px 0;line-height:1.45}.nazo-zk-name{font-size:10px;line-height:1.1}.nazo-win .nazo-box h2{gap:8px;font-size:15px}.nazo-win .nazo-box h2 span{min-width:0}.nazo-preview:empty{display:none}
 .nazo-locks .nazo-go{margin-top:0}
 .nazo-pad{height:max(20px,env(safe-area-inset-bottom,0px));flex:none;pointer-events:none}
 @media (max-width:360px),(max-height:640px){.nazo-box{max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 12px);max-height:calc(100svh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 12px)}}
@@ -399,6 +400,7 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}
   const box = win.querySelector('#nazoBox');
   win.addEventListener('click', e => { if (e.target === win) close(); });
 
+  let preview = '';   // 最後に地図で表示した場所。今のゴールや現在地とは別。
   let focus = '';   // いま 見つけた なぞ（窓を 開いた とき その 札まで 送る）
   // 行き先の ボタン（俯瞰で その 場所を 見る。記録・ポイント・いまの ゴールは 変えない）
   // 文字は 削れるだけ 削る（運営者の声「ゲーム上の文字は最小限に、削除していって」「文字は削れるだけ削って」2026-12-21）：
@@ -409,13 +411,13 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}
   const PLACE_ICONS = [[/城址|城跡|城$/, '🏯'], [/神社|神明社|天満宮/, '⛩'], [/寺|院/, '🔔'], [/駅/, '🚉'], [/橋/, '🌉'],
     [/公園|パーク|苑|堤/, '🌳'], [/文庫|博物館|美術館|館|邸/, '🏛'], [/味噌|味淋|蔵/, '🏺'], [/市役所|警察署/, '🏢'], [/店|秀幸/, '🍚'], [/像/, '🗿']];
   const placeIcon = ids => { const n = spotName(ids); const hit = PLACE_ICONS.find(([re]) => re.test(n)); return hit ? hit[1] : '📍'; };
-  const goBtn = (ids) => { const id = Array.isArray(ids) ? ids[0] : ids; return `<button type="button" class="btn nazo-go" data-nazo-go="${esc(id)}" aria-label="${esc(spotName(id))}" title="${esc(spotName(id))}">${placeIcon(id)}</button>`; };   // 名前は 出さない（運営者の声「安城駅…などの文字は削除」2026-12-21。読み上げには のこす）
+  const goBtn = (ids, kind = 'ヒント') => { const id = Array.isArray(ids) ? ids[0] : ids, name = spotName(id); return `<button type="button" class="btn nazo-go" data-nazo-go="${esc(id)}" data-preview="${preview === id}" aria-label="${esc(kind + 'の場所 ' + name + 'を地図で見る')}"><span class="nazo-go-icon" aria-hidden="true">${placeIcon(id)}</span><span><b>${esc(name)}</b><small>${esc(kind)}の場所を地図で見る</small></span></button>`; };   // 場所と目的は短い文字で示す
   function questHtml(q) {
     if (!gotHint(q)) return `<span class="nazo-lock" data-q="${q.id}">${goBtn(q.from)}</span>`;   // 白い 札は 出さない（運営者の声「白いカードの…画面表示は削除」2026-12-21）
     const say = q.cards.map((t, i) => `<p class="${i ? 'say' : ''}">${i ? '🗣 ' : (q.from ? placeIcon(q.from) : '🪧') + ' '}${esc(t)}</p>`).join('');
     if (S.solved[q.id]) return `<div class="nazo-q done" data-q="${q.id}">${say}<p>✅ <b>${esc(q.a[0])}</b>${q.letter ? ` 🔑${esc(q.letter)}` : ''}</p></div>`;
     const ask = `<p><b>${esc(q.q)}</b></p>`;
-    if (!canAnswer(q)) return `<div class="nazo-q${focus === q.id ? ' now' : ''}" data-q="${q.id}">${say}${ask}${goBtn(q.to)}</div>`;
+    if (!canAnswer(q)) return `<div class="nazo-q${focus === q.id ? ' now' : ''}" data-q="${q.id}">${say}${ask}${goBtn(q.to, 'こたえ')}</div>`;
     return `<div class="nazo-q${focus === q.id ? ' now' : ''}" data-q="${q.id}">${say}${ask}${q.rule ? `<p><small aria-label="合言葉には ${esc(q.rule)}">🔑 ${esc(ruleShort(q.rule))}</small></p>` : ''}<form data-ans="${q.id}"><input name="a" autocomplete="off" aria-label="こたえ"><button type="submit" class="btn" aria-label="こたえる">OK</button></form><p class="nazo-msg" aria-live="polite"></p></div>`;
   }
 
@@ -429,7 +431,7 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}
     // 合言葉の マスは、とけた 文字だけ 出す（「？」の 白い マスは 出さない。運営者の声「このハテナのある白いカードのような画面は削除」2026-12-21）
     const left = [...got];   // 同じ 字が 2つ ある 町（にんじん）でも、とけた 数だけ 出す
     const letters = Z.shuf.filter(c => { const i = left.indexOf(c); if (i < 0) return false; left.splice(i, 1); return true; }).map(c => `<i>${esc(c)}</i>`).join('');
-    let h = `<h2><span aria-label="${esc(Z.name)}の なぞとき">🔎</span><button type="button" class="btn mini" data-nazo-close aria-label="とじる">✕</button></h2>`;
+    let h = `<h2><span>🔎 ${esc(Z.name)}のなぞとき ${got.length}/${part1().length}</span><button type="button" class="btn mini" data-nazo-close aria-label="とじる">✕</button></h2><p class="nazo-intro">名所でヒントを集め、4つのなぞを解こう。ボタンは広域地図で場所を見るだけ。お米や行き先は変わりません。👣で戻って転がそう。</p><p class="nazo-preview" role="status">${preview ? '最後に地図で表示：' + esc(spotName(preview)) : ''}</p>`;
     h += zukanHtml();
     if (letters) h += `<div class="nazo-word" aria-label="合言葉の 文字">${letters}</div>`;
     if (allPart1() && !S.word) h += `<div class="nazo-q"><p><b>🔀 合言葉は？</b></p><p><small>${esc(Z.wordHint)}</small></p><form data-word="1"><input name="a" autocomplete="off" aria-label="4つの 文字を ならべかえた 合言葉"><button type="submit" class="btn" aria-label="こたえる">OK</button></form><p class="nazo-msg" aria-live="polite"></p></div>`;
@@ -454,7 +456,12 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}
     if (!go) return;
     const sp = spotOf(go.getAttribute('data-nazo-go'));
     const P = window.nishioPixel;
-    if (sp && P && typeof P.showOnWorld === 'function') P.showOnWorld(sp.lat, sp.lng);
+    if (sp && P && typeof P.showOnWorld === 'function' && P.showOnWorld(sp.lat, sp.lng) === true) {
+      preview = go.getAttribute('data-nazo-go');
+      const note = box.querySelector('.nazo-preview');
+      if (note) note.textContent = '最後に地図で表示：' + spotName(preview);
+      for (const b of box.querySelectorAll('[data-nazo-go]')) b.dataset.preview = String(b.getAttribute('data-nazo-go') === preview);
+    }
   });
   box.addEventListener('submit', e => {
     e.preventDefault();
@@ -479,14 +486,14 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}
   let coverAtOpen = false;   // 開いた とき、すでに ほかの 窓が 地図を おおう か（きろく から ひらいた ときは すぐ とじない）
   function open(qid) {
     focus = typeof qid === 'string' ? qid : '';
-    render(); win.hidden = false; markSeen();
+    render(); win.hidden = false; if (fab) fab.setAttribute('aria-expanded', 'true'); markSeen();
     if (!S.opened) { S.opened = Date.now(); save(); }
     funnel();
     coverAtOpen = otherCover();
     const el = focus && box.querySelector(`[data-q="${focus}"]`);
     if (el && el.scrollIntoView) { try { el.scrollIntoView({ block: 'center' }); } catch (e) {} }
   }
-  function close() { win.hidden = true; focus = ''; coverAtOpen = false; refreshCard(); refreshFab(); }
+  function close() { win.hidden = true; if (fab) fab.setAttribute('aria-expanded', 'false'); focus = ''; coverAtOpen = false; refreshCard(); refreshFab(); }
 
   // マップの 左上の 札「🔎 なぞ 1/4」。なにか 見つけるまでは 出さない（歩いて いると 自然に 出会う）
   let fab = null;
@@ -495,7 +502,7 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}
     if (fab || !map) return;
     fab = document.createElement('button');
     fab.type = 'button'; fab.className = 'nazo-fab'; fab.id = 'nazoFab'; fab.hidden = true;
-    fab.setAttribute('aria-label', 'まちの なぞとき を ひらく');
+    fab.setAttribute('aria-label', 'まちの なぞとき を ひらく'); fab.setAttribute('aria-controls', 'nazoWin'); fab.setAttribute('aria-expanded', 'false');
     fab.addEventListener('click', () => { if (!win.hidden) { close(); return; } open(focus || undefined); });   // もう一度 押すと とじる
     map.appendChild(fab);
     refreshFab();
@@ -504,7 +511,7 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}
     if (!fab) return;
     const n = part1().filter(q => S.solved[q.id]).length;
     fab.hidden = false;   // はじめから 見せる（西尾で 入口が 見えないと わかった 2026-12-18。ヒントの 場所は 窓の 中に 出る）
-    fab.textContent = S.word ? '🔎 📜' : `🔎 ${n}/${part1().length}`;
+    fab.textContent = S.word ? '🔎 なぞ 📜' : `🔎 なぞ ${n}/${part1().length}`;
   }
   function ping() { if (!fab) return; fab.classList.remove('ping'); void fab.offsetWidth; fab.classList.add('ping'); }
   // ほかの 窓（名所の 札・カード など）が 出て いる 間は、なぞの 窓を 重ねない

@@ -99,8 +99,8 @@ def test_existing_card_numbers_and_save_keys_stay():
     assert "photoFace && c.artSrc" in cards_js
     assert "if (!window.nsgCardsOn) return;" in boot
     xl = (ROOT / "nishio-go" / "card-xl.js").read_text(encoding="utf-8")
-    assert "const STILL_MS = 2500" in xl
-    assert "reason === 'still' && (walking() || mazeOn())" in xl
+    assert "function queue() {}" in xl
+    assert "opt.reason === 'still'" in xl
     assert "非公式・らいすぴあ制作" in xl
     for field in ("trivia", "address", "access", "source_url", "photo_license"):
         assert field in xl

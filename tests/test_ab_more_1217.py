@@ -83,69 +83,30 @@ console.log(JSON.stringify(res));
 
 
 # ===== 3. xl：地図 から の 特大 =====
-def _xl(arm, style):
-    i = BOOT.index("  const plain = () =>")
-    src = BOOT[i:BOOT.index("  function tapButton() {", i)]
-    return node(r"""
-const q = [];
-const nsgAB = %s;
-const window = { nsgStyle: %s, nsgAB, nsgCardXl: { queue: c => q.push(c.file) },
-  nishioGotouchiCards: { cityCards: { got: () => got.slice(), list: () => got.map(f => ({ file: f })) } } };
-let got = ['a'];
-(() => {
-%s
-watchGot(); got.push('b'); watchGot(); got.push('c'); watchGot();
-console.log(JSON.stringify({ q }));
-})();
-""" % (_ab(arm), _style(style), src))
-
-
-def _ab(arm):
-    return "null" if arm is None else "{ arm: n => (n === 'xl' ? %s : '') }" % json.dumps(arm)
-
-
-def _style(style):
-    return "null" if style is None else "{ simple: %s, rich: %s }" % ("true" if style == "simple" else "false", "true" if style == "rich" else "false")
-
-
 def _tap(arm, style):
-    # gotouchi-cards.js の こま の 中 の 2行（印 を タップ → 特大 → 取る）を そのまま 動かす
-    i = CARDS.index("        if (tapFile && window.nsgCardXl && !(window.nsgStyle && window.nsgStyle.simple)) {")
-    j = CARDS.index("\n", CARDS.index("\n", i) + 1)
-    lines = CARDS[i:j]
-    k = CARDS.index("  const xlOff = () =>")
-    off = CARDS[k:CARDS.index("\n", k)]
+    i = CARDS.index("        if (tapFile) { const f = tapFile;")
+    lines = CARDS[i:CARDS.index("\n", i)]
     return node(r"""
 const opened = [], took = [];
-const window = { nsgStyle: %s, nsgAB: %s, nsgCardXl: { open: (c, o) => opened.push(c.file + ':' + o.reason) } };
-const cards = [{ file: 'x' }, { file: 'y' }], gotSet = new Set(), P = {};
+const window = { nsgStyle: {simple: %s}, nsgAB: %s, nsgCardXl: { open: c => opened.push(c.file) } };
+const gotSet = new Set(), P = {};
 const collect = (p, f) => { took.push(f); gotSet.add(f); };
 let tapFile = '';
-(() => {
-%s
-for (const f of ['x', 'y']) { tapFile = f;
-%s
+for (const f of ['x','y','x']) { tapFile = f; %s
 }
 console.log(JSON.stringify({ opened, took }));
-})();
-""" % (_style(style), _ab(arm), off, lines))
+""" % ("true" if style == "simple" else "false", "{arm:()=>"+json.dumps(arm)+"}" if arm is not None else "null", lines))
 
 
-def test_xl_off_opens_no_full_screen_card_from_the_map_but_still_collects_on_tap():
-    # 取って 止まって 2.5秒
-    assert _xl("on", "rich")["q"] == ["b", "c"]       # いま
-    assert _xl(None, None)["q"] == ["b", "c"]         # ab.js が 無い：いま の まま
-    assert _xl("off", "rich")["q"] == []              # off：ひとりでに 開かない
-    assert _xl("on", "simple")["q"] == [] and _xl("off", "simple")["q"] == []   # simple は もとから 出さない
-    # 地図 の 印 を タップ
-    assert _tap("on", "rich") == {"opened": ["x:tap", "y:tap"], "took": ["x", "y"]}   # いま：特大 ＋ 取る
-    assert _tap(None, None) == {"opened": ["x:tap", "y:tap"], "took": ["x", "y"]}
-    assert _tap("off", "rich") == {"opened": [], "took": ["x", "y"]}                   # off：特大 なし・取る の は 同じ
-    assert _tap("on", "simple") == {"opened": [], "took": ["x", "y"]}
-    # 「大きく 見る」の ボタン・アルバム は 組 を 見ない（今 の まま）
-    tap = BOOT[BOOT.index("  function tapButton() {"):BOOT.index("  function dexLink() {")]
-    assert "xlOff" not in tap and "window.nsgCardXl.open(c, { reason: 'tap' })" in tap
-    assert "if (card && window.nsgCardXl && b.closest && b.closest('.gd-grid, .gd-today, .gd-stamps')) {" in CARDS
+def test_all_xl_arms_collect_without_automatic_fullscreen():
+    for arm in ("on", "off", None):
+        for style in ("simple", "rich", None):
+            assert _tap(arm, style) == {"opened": [], "took": ["x", "y"]}
+    assert "X.queue(" not in BOOT and "function tapButton()" not in BOOT
+    assert "if (tapFile && window.nsgCardXl" not in CARDS
+    assert "window.nsgCardXl.open(card, { reason: 'tap' })" in CARDS  # 明示的なアルバム操作を残す
+    xl = (ROOT / "nishio-go" / "card-xl.js").read_text(encoding="utf-8")
+    assert "function queue() {}" in xl and "opt.reason === 'still'" in xl
 
 
 # ===== 5. cheer：はじめて さわった とき の きらめき =====

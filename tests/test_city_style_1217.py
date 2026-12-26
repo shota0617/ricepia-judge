@@ -122,11 +122,13 @@ console.log(JSON.stringify({ rich: rich.map(p => Math.round(p.w)), plain: plain.
     assert "avoid, plain: plainMarks, gum: true });" in CARDS
     assert "el.classList.toggle('gc-mm-plain', !!m.plain);" in CARDS
     assert ".gc-mm.gc-mm-plain .gr-top,.gc-mm.gc-mm-plain .gr-title,.gc-mm.gc-mm-plain .gr-bottom{visibility:hidden}" in CARDS
-    # simple：取った カード を 全画面の 特大 で 出さない・「大きく 見る」も 出さない（shared/card-boot.js）
+    # 両A/B組とも自動特大表示を止める。地図のカード取得と任意のアルバム表示は維持する。
     boot = (ROOT / "shared" / "card-boot.js").read_text(encoding="utf-8")
-    assert "const plain = () => { try { return !!(window.nsgStyle && window.nsgStyle.simple); }" in boot
-    assert "if (tapFile && window.nsgCardXl && !(window.nsgStyle && window.nsgStyle.simple)) {" in CARDS   # 地図の 印 を タップ して も 特大 に しない（取る のは 今 の まま）
-    assert "if (c && !plain()) X.queue(c);" in boot and "if (!on || plain()) { if (btn) btn.hidden = true; return; }" in boot
+    assert "X.queue(" not in boot
+    assert "function tapButton()" not in boot
+    assert "if (tapFile && window.nsgCardXl" not in CARDS
+    assert "if (!gotSet.has(f)) collect(P, f);" in CARDS
+    assert "window.nsgCardXl.open(card, { reason: 'tap' })" in CARDS
 
 
 def test_card_get_css_simple_is_plain_and_rich_is_bigger_and_calm_with_reduced_motion():

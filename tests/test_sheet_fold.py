@@ -41,8 +41,8 @@ def test_fold_does_not_write_storage_or_change_the_big_card():
     assert "setItem" not in SRC
     assert "stopPropagation" not in SRC
     assert ".innerHTML" not in SRC
-    assert "const STILL_MS = 2500" in XL
-    assert "reason === 'still' && (walking() || mazeOn())" in XL
+    assert "function queue() {}" in XL
+    assert "opt.reason === 'still'" in XL
 
 
 def test_sheet_starts_closed_and_a_map_tap_collapses_without_swallowing_it():

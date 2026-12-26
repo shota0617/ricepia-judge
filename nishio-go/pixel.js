@@ -3726,8 +3726,8 @@ function openNpc(n, tapped) {
   if (!tapped) npcSend = null;
 }
 // 呼びとめ（昔のドット絵RPGの「目が合ったら勝負」を、話しかけに）：まだ話していない人の まっすぐ前後左右 SIGHT マス以内に入り、
-// あいだに建物・水・ほかの人がなければ、頭に「！」が出て、その人のほうから歩いてきて話しかけてくる（行き先も その人のすすめに変わる）。
-// 歩いてくる間と話の間は、主人公は動けない。同じ人が呼びとめるのは、開いている間に1回だけ
+// あいだに建物・水・ほかの人がなければ、頭に「！」を出す。強制停止・自動会話・行き先の上書きはしない。
+// 同じ人からの合図は開いている間に1回。直接のタップ・接触で会話する機能は残す。
 const SIGHT = 4, SIGHT_WAIT = 650, SIGHT_STEP = 150;
 const sight = { n: null, t: 0, from: null, to: null, len: 0, opened: false, seen: new Set() };
 function sightCheck() {
@@ -3745,13 +3745,11 @@ function sightCheck() {
     for (let i = 1; i < d && clear; i++) { const x = q.x + ux * i, y = q.y + uy * i; if (BLOCK.has(codeAt(x, y)) || npcAt(x, y)) clear = false; }
     if (!clear) continue;
     sight.seen.add(n.id);
-    Object.assign(sight, { n, t: performance.now(), from: { x: q.x, y: q.y }, to: { x: hx - ux, y: hy - uy }, len: d - 1, opened: false });
-    facing = dx ? (dx > 0 ? 'left' : 'right') : (dy > 0 ? 'up' : 'down');   // 主人公も その人のほうを向く
-    npcEmotes.set(n.id, { t: sight.t, k: '!' });
-    tapWalkStop();
+    // 通りがかりの呼びとめは「！」の合図だけ。話す・進むは本人の操作で決める。
+    npcEmotes.set(n.id, { t: performance.now(), k: '!' });
     G.sound.jingle('eye');
     dirty = true;
-    return true;
+    return false;
   }
   return false;
 }
@@ -7159,8 +7157,19 @@ function drawWorldLabels(ox, oy, T, w, h, dpr, css) {
     ctx.fillStyle = '#fff'; ctx.fillText(corner, 16 * dpr + ic, y0 + (fs + 12 * dpr) / 2);
   }
 }
+// まちの6版は既存の #pxWorld が親ごと hidden。広域地図を開いたら、全版で必ず戻る入口を出す。
+const worldReturn = document.createElement('button');
+worldReturn.type = 'button'; worldReturn.id = 'pxWorldReturn'; worldReturn.hidden = true;
+worldReturn.innerHTML = '<small>広域地図</small><strong>👣 戻って転がす</strong>';
+worldReturn.setAttribute('aria-label', '広域地図からお米を転がす地図に戻る');
+worldReturn.addEventListener('click', () => {
+  setWorld(false);
+  if (document.querySelector('#nazoWin:not([hidden])')) window.nsgNazo?.close();
+});
+$('pxView').appendChild(worldReturn);
 function setWorld(on) {
   worldMode = on;
+  worldReturn.hidden = !on;
   if (!on && G.toastDismiss) G.toastDismiss('🌏 ゴールは 🏁 の 所（👣 で めいろに もどる）');
   document.body.classList.toggle('pxw', on);
   $('pxWorld').innerHTML = on ? ICO('feet', '👣', '歩く地図') : ICO('globe', '🌏', 'せかいちず');
@@ -12637,6 +12646,7 @@ cv.addEventListener('pointerup', e => {
 }, { passive: true });
 // スポットをタップすると、ドラクエ風のウィンドウで説明
 // 迷路の上はタップ移動を優先。説明はせかいちずなどから開く。
+let roadHintAt = -Infinity;
 cv.addEventListener('click', e => {
   if (performance.now() - swipeS.at < 400) return;   // なぞって 歩きだした すぐ あとの click
   if (swipeEats(e)) return;   // ほかの 指と 同時に ついて いた 指の click（置いた まま の 指を はなした など）
@@ -12728,7 +12738,15 @@ cv.addEventListener('click', e => {
   // サイクル232（名所の 窓 で 迷わない）：窓を 開いた まま 窓の 外の 地図を タップ すると、お米は 歩くのに 窓は 開いた まま（12秒 以上）で、手本の 指も 出なかった。
   // 何も ない 所の タップでは、窓の まわりを タップ した ときと 同じ 形で 窓を とじてから（下の #pxInfo の click）、これまでどおり 歩く。名所・人・当店の 札の タップは その 窓に かわる（上で return）
   if (!$('pxInfo').hidden && pxInfoReadOnly()) $('pxInfo').click();   // サイクル232b：読む だけ の 窓 だけ（下の pxInfoReadOnly）
-  if (G.demo) tapWalk(Math.floor(c.x + (x - cv.width / 2) / T), Math.floor(c.y + (y - fieldCy) / T));   // 何もない所：そこまで歩く
+  if (G.demo) {
+    const gx = Math.floor(c.x + (x - cv.width / 2) / T), gy = Math.floor(c.y + (y - fieldCy) / T);
+    const moved = tapWalk(gx, gy);   // 何もない所：そこまで歩く
+    // 自分のマス以外の、進めなかった通常タップにだけ短いヒント。連続タップに重ねて出さない。
+    if (moved === false && mazeOn() && !mapCovered(false, true) && performance.now() - roadHintAt > 5000) {
+      const t = targetTile();
+      if (gx !== Math.floor(t.x) || gy !== Math.floor(t.y)) { roadHintAt = performance.now(); G.toast('道をタップして進もう'); }
+    }
+  }
 });
 function mzGoalOnCanvas(r, dpr) {   // サイクル208：ゴール（道すじの さいご の マス）の キャンバスの 点。キャンバスの 中に 無ければ null
   const p = mzRt.path, e = p && p[p.length - 1];

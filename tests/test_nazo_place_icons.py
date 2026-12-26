@@ -28,7 +28,8 @@ class NazoPlaceIcons(unittest.TestCase):
 
     def test_used_on_buttons_and_cards(self):
         s = SRC.read_text(encoding="utf-8")
-        self.assertIn('aria-label="${esc(spotName(id))}" title="${esc(spotName(id))}">${placeIcon(id)}</button>', s)   # 2026-12-21 名前は 出さない
+        self.assertIn('<span class="nazo-go-icon" aria-hidden="true">${placeIcon(id)}</span>', s)
+        self.assertIn('<b>${esc(name)}</b><small>${esc(kind)}の場所を地図で見る</small>', s)
         self.assertIn("(q.from ? placeIcon(q.from) : '🪧')", s)
 
 

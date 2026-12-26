@@ -58,7 +58,8 @@ class FirstMinute198(unittest.TestCase):
         self.assertIn("if (h.npc) openNpc(h.npc, true);", c)
         self.assertIn("else if (h.rival) rivalTalk();", c)
         self.assertIn("h.spot ? G.popupHtml(h.spot) : poiHtml(h.poi)", c)
-        self.assertIn("if (G.demo) tapWalk(", c)
+        self.assertIn("if (G.demo) {", c)
+        self.assertIn("const moved = tapWalk(gx, gy);", c)
         self.assertEqual(PIX.count("getImageData(ix, iy, 1, 1)"), 1)   # 同じ 調べ方を 2か所に 書かない
 
     def test_tap_label_moves_beside_the_finger(self):

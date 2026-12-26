@@ -177,7 +177,7 @@ window.nsgCityCards = (() => {
 #gcDex footer .cc-info{flex:1 1 auto;text-align:left;font-size:.72rem;line-height:1.3;margin-left:4px}
 #gcDex.gd-city .gd-detail{touch-action:pan-y pinch-zoom}
 @media (max-height:440px){#gcDex footer .cc-nav{flex:0 1 auto;min-width:0}#gcDex footer .cc-nav button{margin:-5px 0}}
-#gcEarned.cc-first{background:#ffe282;color:#142e46;border-color:#142e46}`;
+#gcEarned.cc-first,#gcEarnedText.cc-first{background:#ffe282;color:#142e46;border-color:#142e46}`;
 
   /* ===== ここから 画面（版の ページで だけ 動く）===== */
   const W = typeof window !== 'undefined' ? window : null, doc = typeof document !== 'undefined' ? document : null;

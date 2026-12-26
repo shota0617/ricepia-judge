@@ -1,10 +1,8 @@
 // 特大カード（7つの さんぽGO で 共通）。
 // お米の 白・稲わらの 金・田んぼの 緑。上は 絵、下の 帯に 名前。
-// 歩いて いる 間は 全画面を ひとりで 開かない。知らせの ボタンか、止まって いる ときだけ。
+// 全画面はひとりで開かない。アルバムで選んだカード・ユーザー操作のクイズに限る。
 (() => {
   'use strict';
-  const STILL_MS = 2500;
-  const STILL_TILE = 0.25;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const stars = r => (r === 'SR' ? '★★★' : r === 'R' ? '★★☆' : '★☆☆');
   const themeName = { castle: '城', matcha: '抹茶', sea: '海', jinja: '寺社', station: '駅', shop: '店', food: '食', machi: 'まち' };
@@ -39,7 +37,7 @@
 #gcXl .xl-story{margin:0;line-height:1.55}
 #gcXl .xl-x,#gcXl .xl-nav,#gcXl .xl-flip{position:absolute;z-index:2;width:44px;height:44px;border-radius:50%;border:2px solid #2f5e32;background:#f7f1df;color:#1e3a24;font:inherit;font-weight:800;cursor:pointer}
 #gcXl .xl-x{top:-6px;right:-6px}
-#gcXl .xl-nav{top:46%}
+#gcXl .xl-nav{top:46%}#gcXl .xl-nav[hidden]{display:none}#gcXl .xl-nav:disabled{opacity:.35;cursor:default}
 #gcXl .xl-prev{left:-6px}
 #gcXl .xl-next{right:-6px}
 #gcXl .xl-flip,#gcXl .xl-choice{position:static;width:auto;min-height:44px;border-radius:999px;padding:8px 14px;margin-top:8px}
@@ -63,9 +61,6 @@
   let root = null;
   let current = null;
   let showingBack = false;
-  let pending = null;
-  let last = null;
-  let stillFrom = 0;
   let neighborsOf = null;
 
   function artSrc(c) {
@@ -153,6 +148,7 @@
     const c = current;
     if (!c || !root) return;
     const sheet = root.querySelector('.xl-sheet');
+    sheet.onclick = null;
     const d = dataOf(c);
     const theme = themeName[c.theme] || 'まち';
     const code = c.themeCode || (c.art && '') || '';
@@ -197,33 +193,36 @@
     }
   }
 
-  function walking() {
-    const P = window.nishioPixel;
-    const roll = P && P.roll;
-    if (!roll || typeof roll.x !== 'number' || typeof roll.y !== 'number') return false;
-    const now = performance.now();
-    if (!last) { last = { x: roll.x, y: roll.y, t: now }; return false; }
-    const moved = Math.hypot(roll.x - last.x, roll.y - last.y) > STILL_TILE;
-    last = { x: roll.x, y: roll.y, t: now };
-    return moved;
+  function neighbor(card, dir) {
+    if (!card) return null;
+    if (neighborsOf) return neighborsOf(card, dir);
+    // アプリ内アルバムにも、取得済みカードの順に前後を用意する。
+    const G = window.nishioGotouchiCards;
+    if (!G || !G.cityCards) return null;
+    const got = new Set(G.cityCards.got());
+    const owned = G.cityCards.list().filter(c => got.has(c.file));
+    const i = owned.findIndex(c => c.file === card.file);
+    return i < 0 ? null : owned[i + dir] || null;
   }
-  function mazeOn() {
-    try {
-      const P = window.nishioPixel;
-      return !!(P && P.maze && typeof P.maze.on === 'function' && P.maze.on());
-    } catch (e) { return false; }
+  function navState() {
+    if (!root) return;
+    for (const [sel, dir] of [['.xl-prev', -1], ['.xl-next', 1]]) {
+      const b = root.querySelector(sel);
+      if (!b) continue;
+      const n = neighbor(current, dir);
+      b.hidden = !n;
+      b.disabled = !n;
+    }
   }
   function open(card, opt) {
-    if (!card) return;
-    const reason = opt && opt.reason;
-    if (reason === 'still' && (walking() || mazeOn())) return;
+    if (!card || (opt && opt.reason === 'still')) return;
     ensure();
     current = card;
     showingBack = false;
-    pending = null;
     root.hidden = false;
     root.classList.add('on');
     paint();
+    navState();
     const x = root.querySelector('.xl-x');
     if (x) x.focus();
   }
@@ -231,31 +230,12 @@
     if (root) { root.classList.remove('on'); root.hidden = true; }
     current = null;
   }
-  function queue(card) {
-    if (!card || mazeOn()) return;
-    pending = card;
-    stillFrom = performance.now();
-    last = null;
-  }
+  // 古い呼び出しにも対応するが、自動で開く予約は作らない。
+  function queue() {}
   function step(dir) {
-    const nxt = neighborsOf ? neighborsOf(current, dir) : null;
+    const nxt = neighbor(current, dir);
     if (nxt) open(nxt, { reason: 'tap' });
   }
-  function watch() {
-    if (!pending || (root && root.classList.contains('on')) || mazeOn()) { stillFrom = 0; return; }
-    const P = window.nishioPixel;
-    const roll = P && P.roll;
-    if (!roll || typeof roll.x !== 'number') { stillFrom = 0; return; }
-    const now = performance.now();
-    if (!last) { last = { x: roll.x, y: roll.y, t: now }; stillFrom = now; return; }
-    if (Math.hypot(roll.x - last.x, roll.y - last.y) > STILL_TILE) {
-      last = { x: roll.x, y: roll.y, t: now };
-      stillFrom = now;
-      return;
-    }
-    if (stillFrom && now - stillFrom >= STILL_MS) open(pending, { reason: 'still' });
-  }
-  setInterval(watch, 250);
 
   function quiz(list) {
     const Q = window.nishioPhotoQuiz;
@@ -267,6 +247,7 @@
     const ans = by.get(picked.id);
     ensure();
     const sheet = root.querySelector('.xl-sheet');
+    current = null; navState();
     root.hidden = false;
     root.classList.add('on');
     const choices = picked.choices.map(id => {
@@ -287,7 +268,7 @@
     open, close, queue, quiz,
     setNeighbors(fn) { neighborsOf = typeof fn === 'function' ? fn : null; },
     current: () => current,
-    pending: () => pending,
+    pending: () => null,
   };
   if (window.__nsgXlQueue) { queue(window.__nsgXlQueue); window.__nsgXlQueue = null; }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', style);

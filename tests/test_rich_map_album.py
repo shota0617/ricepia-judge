@@ -50,8 +50,8 @@ def test_nearer_cards_are_larger_and_capped_and_overlaps_keep_the_front_one():
 
 
 def test_fullscreen_stays_behind_a_stop_and_above_the_album():
-    assert "const STILL_MS = 2500" in XL
-    assert "reason === 'still' && (walking() || mazeOn())" in XL
+    assert "function queue() {}" in XL
+    assert "opt.reason === 'still'" in XL
     assert "z-index:3600" in XL
     assert "#183758" not in XL and "#ffd85a" not in XL and "#1f2a5a" not in XL
     assert "minmax(0,1fr)" in ALBUM_CSS

@@ -3745,13 +3745,11 @@ function sightCheck() {
     for (let i = 1; i < d && clear; i++) { const x = q.x + ux * i, y = q.y + uy * i; if (BLOCK.has(codeAt(x, y)) || npcAt(x, y)) clear = false; }
     if (!clear) continue;
     sight.seen.add(n.id);
-    Object.assign(sight, { n, t: performance.now(), from: { x: q.x, y: q.y }, to: { x: hx - ux, y: hy - uy }, len: d - 1, opened: false });
-    facing = dx ? (dx > 0 ? 'left' : 'right') : (dy > 0 ? 'up' : 'down');
-    npcEmotes.set(n.id, { t: sight.t, k: '!' });
-    tapWalkStop();
+
+    npcEmotes.set(n.id, { t: performance.now(), k: '!' });
     G.sound.jingle('eye');
     dirty = true;
-    return true;
+    return false;
   }
   return false;
 }
@@ -7159,8 +7157,19 @@ function drawWorldLabels(ox, oy, T, w, h, dpr, css) {
     ctx.fillStyle = '#fff'; ctx.fillText(corner, 16 * dpr + ic, y0 + (fs + 12 * dpr) / 2);
   }
 }
+
+const worldReturn = document.createElement('button');
+worldReturn.type = 'button'; worldReturn.id = 'pxWorldReturn'; worldReturn.hidden = true;
+worldReturn.innerHTML = '<small>広域地図</small><strong>👣 戻って転がす</strong>';
+worldReturn.setAttribute('aria-label', '広域地図からお米を転がす地図に戻る');
+worldReturn.addEventListener('click', () => {
+  setWorld(false);
+  if (document.querySelector('#nazoWin:not([hidden])')) window.nsgNazo?.close();
+});
+$('pxView').appendChild(worldReturn);
 function setWorld(on) {
   worldMode = on;
+  worldReturn.hidden = !on;
   if (!on && G.toastDismiss) G.toastDismiss('🌏 ゴールは 🏁 の 所（👣 で めいろに もどる）');
   document.body.classList.toggle('pxw', on);
   $('pxWorld').innerHTML = on ? ICO('feet', '👣', '歩く地図') : ICO('globe', '🌏', 'せかいちず');
@@ -12637,6 +12646,7 @@ cv.addEventListener('pointerup', e => {
 }, { passive: true });
 
 
+let roadHintAt = -Infinity;
 cv.addEventListener('click', e => {
   if (performance.now() - swipeS.at < 400) return;
   if (swipeEats(e)) return;
@@ -12728,7 +12738,15 @@ cv.addEventListener('click', e => {
 
 
   if (!$('pxInfo').hidden && pxInfoReadOnly()) $('pxInfo').click();
-  if (G.demo) tapWalk(Math.floor(c.x + (x - cv.width / 2) / T), Math.floor(c.y + (y - fieldCy) / T));
+  if (G.demo) {
+    const gx = Math.floor(c.x + (x - cv.width / 2) / T), gy = Math.floor(c.y + (y - fieldCy) / T);
+    const moved = tapWalk(gx, gy);
+
+    if (moved === false && mazeOn() && !mapCovered(false, true) && performance.now() - roadHintAt > 5000) {
+      const t = targetTile();
+      if (gx !== Math.floor(t.x) || gy !== Math.floor(t.y)) { roadHintAt = performance.now(); G.toast('道をタップして進もう'); }
+    }
+  }
 });
 function mzGoalOnCanvas(r, dpr) {
   const p = mzRt.path, e = p && p[p.length - 1];
@@ -12944,6 +12962,8 @@ window.nishioPixel = { soundContext, cheerSound: grainSound, get houseCut() { re
   demoHitAt: (cx, cy) => demoWinAt(cx, cy),
   tileToClient: tileClient, flick: { vec: riceFlickVec, NEAR: RICE_FLICK_NEAR, MS: RICE_FLICK_MS, MIN: RICE_FLICK_MIN, K: RICE_FLICK_K }, get tapDemo() { return { on: !!tapDemo.el && !tapDemo.el.hidden, world: !!tapDemo.world, worldMs: DEMO_WORLD_MS, n: tapDemo.n, first: !!tapDemo.el && tapDemo.el.classList.contains('first'), side: tapDemo.side, up: tapDemo.up, walked: tapDemo.walked, tapMs: DEMO_TAP_MS, missT: tapDemo.missT || 0, ahead: DEMO_AHEAD, walks: (q, slop = 0) => tapDemoWalks(q, slop), spot: (first = false) => (mzRt.path && mzRt.path.length > 1 ? tapDemoSpot(mzRt.path, first) : null), phone: !!tapDemo.ph && !tapDemo.ph.hidden, idleMs: DEMO_IDLE_MS, fresh: !!tapDemo.fresh, wait: [!active && 'active', rp.x === null && 'rice', !mazeOn() && 'maze', !howtoEl.hidden && 'howto', mapCovered() && 'covered', !!tapS.goal && 'walking', !(mzRt.path && mzRt.path.length > 1) && 'route'].filter(Boolean) }; }, tiltBtnCfg: TILT_BTN, ensureAround(lat, lng) { const q = toTile(lat, lng); ensureChunk(Math.floor(q.x / CHUNK), Math.floor(q.y / CHUNK)); } };
 window.nishioPixel.showOnWorld = showOnWorld;
+
+window.nishioPixel.maze.routeClientPoints = () => (mazeOn() && mzRt.path ? mzRt.path.slice(1, 5).map(p => tileClient(p[0] * MZ_K + 1, p[1] * MZ_K + 1)) : []);
 window.nishioPixel.routeOf = () => (mazeOn() && mzRt.path ? mzRt.gid || '' : '');
 window.nishioPixel.goalArrowAngle = () => (mzMap.arrow && mzMap.pin ? mzMap.pin[3] : null);
 window.nishioPixel.rollDyn = () => ({ cfg: { ...ROLL_DYN }, calm: !!calmMotion, kb: roll.kb || 0, kbA: roll.kbA || 0, kotoN: roll.kotoN || 0, st: roll.dynSt || 0, sq: roll.sq, dust: roll.dust.length, lift: (t, amp) => rollKotoLift(t, amp) });

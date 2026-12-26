@@ -168,52 +168,7 @@
       break;
     }
   }
-  // A/B style（nishio-go/ab-style.js）の simple：特大カード（止まって 2.5秒 の 全画面・「大きく 見る」の ボタン）を 出さない。組 が 無い 版・ページ は 今 の まま
-  const plain = () => { try { return !!(window.nsgStyle && window.nsgStyle.simple); } catch (e) { return false; } };
-  // A/B xl（nishio-go/ab.js。docs/ab-more-1217.md）の off：地図 から 特大 を 開かない（ここ は 取って 止まって 2.5秒。印 の タップ は gotouchi-cards.js）。
-  // 「大きく 見る」の ボタン・アルバム は 今 の まま。simple は 上 の plain で もとから 出さない。組 が 無い（ab.js が 無い）・on は 今 の まま
-  const xlOff = () => { try { const A = window.nsgAB; return !!(A && typeof A.arm === 'function' && A.arm('xl') === 'off'); } catch (e) { return false; } };
-  let known = null;
-  function watchGot() {
-    const G = window.nishioGotouchiCards;
-    const X = window.nsgCardXl;
-    if (!G || !G.cityCards || !X) return;
-    const got = G.cityCards.got();
-    if (!known) { known = new Set(got); return; }
-    for (const f of got) {
-      if (known.has(f)) continue;
-      known.add(f);
-      const c = G.cityCards.list().find(x => x.file === f);
-      if (xlOff()) continue;   // A/B xl off：ひとりでに 開かない
-      if (c && !plain()) X.queue(c);   // A/B style simple：取った カードを 全画面の 特大で 出さない（docs/city-style.md）
-    }
-  }
-  function tapButton() {
-    const pop = document.getElementById('gcGet');
-    let btn = document.getElementById('gcXlTap');
-    const on = pop && pop.classList.contains('on');
-    if (!on || plain()) { if (btn) btn.hidden = true; return; }
-    if (!btn) {
-      btn = document.createElement('button');
-      btn.id = 'gcXlTap';
-      btn.type = 'button';
-      btn.textContent = '大きく 見る';
-      btn.style.cssText = 'position:fixed;z-index:1450;min-height:44px;padding:8px 12px;border-radius:999px;border:2px solid #2f5e32;background:#f7f1df;color:#1e3a24;font:inherit;font-weight:700';
-      btn.addEventListener('click', ev => {
-        ev.preventDefault(); ev.stopPropagation();
-        const G = window.nishioGotouchiCards;
-        const got = G && G.cityCards ? G.cityCards.got() : [];
-        const id = got[got.length - 1];
-        const c = id && G.cityCards.list().find(x => x.file === id);
-        if (c && window.nsgCardXl) window.nsgCardXl.open(c, { reason: 'tap' });
-      });
-      document.body.appendChild(btn);
-    }
-    const r = pop.getBoundingClientRect();
-    btn.hidden = false;
-    btn.style.left = Math.max(8, r.left + r.width / 2 - 52) + 'px';
-    btn.style.top = Math.max(8, r.bottom - 48) + 'px';
-  }
+  // 特大カードはアルバムなど、遊ぶ人が明示的に選んだ時だけ開く。
   function dexLink() {
     const dex = document.getElementById('gcDex');
     if (!dex || dex.querySelector('[data-xl-boot]')) return;
@@ -265,5 +220,5 @@
     if (typeof ask !== 'function') return;
     ask(dir + 'cards.json').then(r => (r.ok ? r.json() : null)).catch(() => null).then(j => { pack = j; tryMerge(); });
   });
-  setInterval(() => { try { tryMerge(); showCount(); fixNudge(); arrive(); watchGot(); tapButton(); dexLink(); goal(); } catch (e) { /* 足せなくても 歩きは そのまま */ } }, 500);
+  setInterval(() => { try { tryMerge(); showCount(); fixNudge(); arrive(); dexLink(); goal(); } catch (e) { /* 足せなくても 歩きは そのまま */ } }, 500);
 })();

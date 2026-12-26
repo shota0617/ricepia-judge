@@ -40,7 +40,8 @@ class TestRicePlayMotion(unittest.TestCase):
             self.assertNotIn(call, MOTION)
         self.assertIn("passive: true", TOUCH)
         self.assertIn("if (dragMoved) return;", PIX)
-        self.assertIn("tapWalk(Math.floor(c.x + (x - cv.width / 2) / T)", PIX)
+        self.assertIn("const gx = Math.floor(c.x + (x - cv.width / 2) / T)", PIX)
+        self.assertIn("const moved = tapWalk(gx, gy);", PIX)
 
     def test_motion_permission_and_cooldown(self):
         self.assertIn("tiltNeedsPermission()", MOTION)

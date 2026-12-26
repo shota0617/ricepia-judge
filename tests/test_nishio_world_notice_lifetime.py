@@ -92,6 +92,7 @@ function element(id) {
 const elements = Object.fromEntries(['toast','reward','howto','coupon','share','pxWorld','pxMeiro','pxInfo'].map(id=>[id,element(id)]));
 const $ = id => { if (!elements[id]) throw Error('Unexpected DOM dependency '+id); return elements[id]; };
 const document = {body:element('body'),querySelector:() => null};
+const worldReturn = element('pxWorldReturn');
 const window = {};
 const localStorage = {setItem(){}};
 const store = {get:(key,fallback) => fallback};

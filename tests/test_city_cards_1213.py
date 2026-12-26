@@ -771,10 +771,10 @@ def test_hooks_are_single_guarded_lines_and_awarding_is_unchanged():
     for ln in lines:
         assert "ED.id && window.nsgCityCards" in ln, "まちの 版で・部品が ある とき だけ"
     i = GC.index("    function collect(P, take, gift) {")
-    body = GC[i:GC.index("    const popHit = ", i)]
+    body = GC[i:GC.index("    let spotTap = null;", i)]
     took = body.index("window.nsgCityCards.took(")
     assert body.index("popCards(P, hits.slice(0, SHOW_MAX).map(h => h[1]));") < took, "札を 出した あと"
-    assert body.index("if (onMaze()) announceCard('🎴 ' + earned);") < took, "知らせを 出した あと"
+    assert body.index("announceCard('🎴 GET！ '") < took, "知らせを 出した あと"
     assert body.index("for (const [, c] of hits) { gotSet.add(c.file); when[c.file] = dayNow; }") < took, "取る ことが 先（足しは 取る ことを 変えない）"
     assert "try { if (ED.id && window.nsgCityCards) window.nsgCityCards.took(" in body and "} catch (e) {" in body[took:took + 400]
     j = GC.index("    function frame() {")

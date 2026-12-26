@@ -45,17 +45,24 @@ class CardGetPop(unittest.TestCase):
         p = run('G.getPopPlace(820, 56, 1050, { x: 410, y: 455 }, 3, 61)')
         self.assertTrue(p['top'] + p['h'] <= 455 - 61 or p['top'] >= 455 + 61, p)
 
-    def test_real_card_face_with_name_never_blocks_play(self):
+    def test_compact_card_get_never_blocks_play_or_loses_feedback(self):
         i = ADDON.index('    function popCards(P, list0) {')
-        body = ADDON[i:ADDON.index('    function drawShows', i)]
-        self.assertIn('cardFrontHTML(c)', body, 'アルバムと 同じ カード（名前・絵・番号）')
-        self.assertIn("pop.setAttribute('aria-hidden', 'true')", body)
+        body = ADDON[i:ADDON.index('    // 見せて いる 間の 場所', i)]
+        self.assertIn("pop.hidden = true", body, "獲得の振動合図だけを残し、全画面を覆わない")
+        self.assertIn("pop.classList.add('on')", body)
+        self.assertNotIn('cardFrontHTML(c)', body)
         self.assertNotIn('addEventListener', body)
-        self.assertIn('nowT - popAt < SHOW_MS ? popList.filter(c => !fresh.has(c.file)) : []', body, 'つづけて 取っても 前の カードを 消さない')
-        self.assertIn('#gcGet{position:fixed;z-index:1400;pointer-events:none', ADDON, 'さわれない')
-        self.assertIn('popTimer = setTimeout(() => { pop.classList.remove(\'on\'); pop.innerHTML = \'\'; }, SHOW_MS + POP_OUT);', body, '2秒 見せて から 消える')
-        j = ADDON.index('    function collect(P, take, gift) {')   # はじめての 1枚（運営者 2026-12-08）で 引数が 1つ ふえた。たしかめる 中身は 同じ
+        self.assertIn('#gcGet[hidden]{display:none}', ADDON)
+        note = ADDON[ADDON.index('    function announceCard(message, card)'):i]
+        self.assertIn("earnedArt.src", note)
+        self.assertIn("earnedText.textContent = message", note)
+        self.assertIn("earnedNote.setAttribute('role', 'status')", note)
+        self.assertIn('pointer-events:none', ADDON.split('#gcEarned{',1)[1].split('}',1)[0])
+        j = ADDON.index('    function collect(P, take, gift) {')
         self.assertIn('popCards(P, hits.slice(0, SHOW_MAX).map(h => h[1]));', ADDON[j:ADDON.index('saveState();', j)])
+        self.assertIn("announceCard('🎴 GET！ '", ADDON)
+        self.assertIn("saveState();", ADDON[j:])
+        self.assertNotIn("popHit(", ADDON)
 
     def test_ribbon_keeps_clear_of_the_top_notice_and_album_door_reacts(self):
         """2026-12-08：「◯◯に ついたよ」の 知らせが「カード GET！」の 札に かぶって いた。カードは 知らせの 帯の 下から 出す。着いたら 入口が はずむ。"""
@@ -69,7 +76,7 @@ console.log(JSON.stringify([G.popTopFor(100, 112, 40, 844), G.popTopFor(100, 112
 """
         r = json.loads(node_run(js).stdout)
         self.assertEqual(r, [178, 104, 104, 104, 304, 202])
-        self.assertIn("popTopFor(mr.top, tb ? tb.top : -1, tb ? tb.height : 0, vh)", ADDON)
+        self.assertNotIn("positionPop(P, n)", ADDON)  # 全画面レイアウトの代わりに小さな通知
         k = ADDON.index('    function popLand(tab, n) {'); body = ADDON[k:ADDON.index('    function popCards(P, list0) {', k)]
         self.assertIn('if (calm || !tab || !tab.animate) return;', body, '動きを へらす 設定 では 出さない')
         self.assertIn('pointer-events:none', body); self.assertIn("plus.textContent = '+' + n;", body)

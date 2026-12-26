@@ -24,20 +24,20 @@ class BigCard(unittest.TestCase):
         old = run('G.getPopPlace(390, 52, 720, { x: 195, y: 400 }, 1)')
         self.assertGreater(phone['w'], old['w'] * 1.7)
 
-    def test_shown_in_the_maze_too_and_not_shut_by_the_maze(self):
+    def test_get_feedback_without_central_card_overlay(self):
         body = ADDON.split('function popCards(P, list0) {', 1)[1].split('\n    }\n', 1)[0]
-        self.assertNotIn('if (onMaze()) return;', body)                                  # めいろでも 出す
-        frame = ADDON.split('    function frame() {', 1)[1][:600]
-        self.assertNotIn('popShut()', frame)                                              # めいろの 毎こまで とじない
-        self.assertIn('const place = getBigPlace(vw, topEdge, bottomEdge, n);'.replace('const', 'let'), ADDON)
-        self.assertIn('<div class="gg-dim"></div>', ADDON)                               # うしろを 少し 暗く
-        self.assertIn('#gcGet.on .gg-dim{animation:ggFade', ADDON)
+        self.assertIn("pop.hidden = true", body)
+        self.assertIn("pop.classList.add('on')", body)
+        self.assertIn("getSound(list0.length)", body)
+        self.assertIn("popLand(tab, landN)", body)
+        self.assertNotIn('<div class="gg-dim"></div>', body)
+        self.assertIn("announceCard('🎴 GET！ '", ADDON)
 
-    def test_tapping_the_big_card_in_the_maze_only_closes_it(self):
-        i = ADDON.index("if (cardTapped(pt, e.clientX, e.clientY, performance.now())) { e.stopPropagation();")
-        self.assertLess(i, ADDON.index("else if (onMaze()) return;", i))                 # めいろの「何も しない」より 先に とじる
-        pd = ADDON.index("if (popHit(e.clientX, e.clientY)) { popTap = ")
-        self.assertLess(pd, ADDON.index("window.nsgMazePuzzle?.hit?.(", pd - 2000))      # 大きな カードは めいろの ピースより 先に 見る
+    def test_automatic_get_does_not_swallow_maze_taps(self):
+        self.assertNotIn("popHit(e.clientX, e.clientY)", ADDON)
+        self.assertNotIn("popTap", ADDON)
+        self.assertIn("window.nsgMazePuzzle?.hit?.(", ADDON)
+        self.assertIn("if (cardTapped(st, e.clientX, e.clientY, performance.now())) e.stopPropagation();", ADDON)
 
 
 if __name__ == '__main__':

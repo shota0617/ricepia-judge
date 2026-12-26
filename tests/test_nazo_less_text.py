@@ -11,7 +11,7 @@ class NazoLessText(unittest.TestCase):
         body = NAZO[NAZO.index("function questHtml"):]
         for gone in ["に 着くと ヒントが 見つかる", "こたえが 書ける</small>", "4つの 文字を ならべかえて、合言葉は？", "なにか なぞが ありそう",
                      "なぞの ヒントを みつけた", "ここで なぞの こたえが 書ける", "なぞの ひとことを みつけた", "もう一度 見て みりん",
-                     ">とじる<", ">こたえる<", "<span>🌙 裏の なぞ</span>", "📝 あつめた ひとこと", "出典：", "🔎 なぞ ${n}"]:
+                     ">とじる<", ">こたえる<", "<span>🌙 裏の なぞ</span>", "📝 あつめた ひとこと", "出典："]:
             self.assertNotIn(gone, body, gone)
 
     def test_screen_readers_keep_the_words(self):
@@ -31,10 +31,12 @@ if __name__ == "__main__":
 class NazoNoNamesNoBlanks(unittest.TestCase):
     """運営者の声「安城駅…などの文字は削除」「このハテナのある白いカードのような画面は削除」2026-12-21。"""
 
-    def test_place_names_only_for_screen_readers(self):
-        self.assertIn('aria-label="${esc(spotName(id))}" title="${esc(spotName(id))}">${placeIcon(id)}</button>', NAZO)
+    def test_place_names_and_preview_purpose_visible(self):
+        self.assertIn("""aria-label="${esc(kind + 'の場所 ' + name + 'を地図で見る')}" """.strip(), NAZO)
+        self.assertIn('<b>${esc(name)}</b><small>${esc(kind)}の場所を地図で見る</small>', NAZO)
         self.assertIn('<span class="nazo-lock" data-q="${q.id}">${goBtn(q.from)}</span>', NAZO)
-        self.assertIn('<span aria-label="${esc(Z.name)}の なぞとき">🔎</span>', NAZO)
+        self.assertIn('<span>🔎 ${esc(Z.name)}のなぞとき ${got.length}/${part1().length}</span>', NAZO)
+        self.assertIn('最後に地図で表示：', NAZO)
         self.assertIn("toast(`🔎 ${placeIcon(q.from)}？`);", NAZO)
 
     def test_no_question_mark_boxes(self):

@@ -431,7 +431,7 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}
     // 合言葉の マスは、とけた 文字だけ 出す（「？」の 白い マスは 出さない。運営者の声「このハテナのある白いカードのような画面は削除」2026-12-21）
     const left = [...got];   // 同じ 字が 2つ ある 町（にんじん）でも、とけた 数だけ 出す
     const letters = Z.shuf.filter(c => { const i = left.indexOf(c); if (i < 0) return false; left.splice(i, 1); return true; }).map(c => `<i>${esc(c)}</i>`).join('');
-    let h = `<h2><span>🔎 ${esc(Z.name)}のなぞとき ${got.length}/${part1().length}</span><button type="button" class="btn mini" data-nazo-close aria-label="とじる">✕</button></h2><p class="nazo-intro">名所でヒントを集め、4つのなぞを解こう。ボタンは広域地図で場所を見るだけ。お米や行き先は変わりません。👣で戻って転がそう。</p><p class="nazo-preview" role="status">${preview ? '最後に地図で表示：' + esc(spotName(preview)) : ''}</p>`;
+    let h = `<h2><span>🔎 ${esc(Z.name)}のなぞとき ${got.length}/${part1().length}</span><button type="button" class="btn mini" data-nazo-close aria-label="とじる">✕</button></h2><p class="nazo-intro">名所でヒントを集め、4つのなぞを解こう。ボタンは広域地図で場所を見るだけ。お米や行き先は変わりません。${ED.id === 'shop' ? '右上の「戻って転がす」で戻れます。' : '👣で戻って転がそう。'}</p><p class="nazo-preview" role="status">${preview ? '最後に地図で表示：' + esc(spotName(preview)) : ''}</p>`;
     h += zukanHtml();
     if (letters) h += `<div class="nazo-word" aria-label="合言葉の 文字">${letters}</div>`;
     if (allPart1() && !S.word) h += `<div class="nazo-q"><p><b>🔀 合言葉は？</b></p><p><small>${esc(Z.wordHint)}</small></p><form data-word="1"><input name="a" autocomplete="off" aria-label="4つの 文字を ならべかえた 合言葉"><button type="submit" class="btn" aria-label="こたえる">OK</button></form><p class="nazo-msg" aria-live="polite"></p></div>`;

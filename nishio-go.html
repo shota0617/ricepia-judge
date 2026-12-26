@@ -147,6 +147,19 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" media="print" onload="this.media='all'"/>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" media="print" onload="this.media='all'"/><!-- サイクル206：字の スタイルシートは 待たずに 読む（この 相手の 返事が おそいと、下の スクリプトが その 間 ずっと 始まらなかった。字は 同じ・とどいたら 切りかわる） -->
 <link rel="stylesheet" href="nishio-go/min/style.css"/>
+<style id="nishioFit">
+/* 西尾だけ：はじめの「かたむけて ころがす」が 出て いる 間、GETの 知らせと 上の 知らせを「なぞ」の ボタンに 重ねない */
+#pxView:has(#pxTilt:not([hidden])) #gcEarned{top:112px}
+@media not all and (orientation:landscape) and (max-height:500px){
+body.px:not(.pxw):has(#pxTilt:not([hidden])) #toast:not(.wlow):not(.wside):not(.wfloor):not(.low){left:118px;transform:none;max-width:calc(100% - 176px)}
+body.px:not(.pxw):has(#gcEarned:not([hidden])):not(:has(#pxTilt:not([hidden]))) #toast:not(.wlow):not(.wside):not(.wfloor):not(.low){top:calc(var(--bar-h) + 128px)}
+}
+/* 西尾だけ：せっていの「ご当地カード」の 文字が 2つの ボタンに おされて 細く 折れない よう、ボタンを 下の 段へ */
+@media (max-width:520px){#panel-settings :has(> a.btn[href="nishio-go/cards.html"]){flex-wrap:wrap}#panel-settings :has(> a.btn[href="nishio-go/cards.html"])>:first-child{flex:1 1 100%}}
+#panel-settings a.btn[href="nishio-go/cards.html"]{text-decoration:none}
+/* 西尾だけ：アルバムの「カードアルバム」を となりの ボタンと 同じ 形に */
+#gcDex a.gd-btn{display:inline-flex;align-items:center;border:2px solid #0d2b5c;background:#fff;color:#0d2b5c;border-radius:999px;padding:6px 14px;font:inherit;font-size:.85rem;min-height:40px;box-sizing:border-box;text-decoration:none}
+</style>
 <script>/* 文字を少なく（ふだん）。せってい の「文字を多めに出す」をオンにすると外す */try{if(localStorage.getItem('nsg_text_more')!=='1')document.body.classList.add('simple')}catch(e){document.body.classList.add('simple')}</script>
 
 <header class="bar">

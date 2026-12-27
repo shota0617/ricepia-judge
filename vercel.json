@@ -27,6 +27,8 @@
     { "source": "/(anjo|hekinan|okazaki|gamagori|kota|takahama)-go.html", "destination": "https://go.ricepia.jp/nishio-go.html", "permanent": false },
     { "source": "/(anjo|hekinan|okazaki|gamagori|kota|takahama)-go", "destination": "https://go.ricepia.jp/nishio-go.html", "permanent": false },
     { "source": "/(anjo|hekinan|okazaki|gamagori|kota|takahama)-go/(cards.html|photodots.html)?", "destination": "https://go.ricepia.jp/nishio-go.html", "permanent": false },
+    { "source": "/kome365/", "destination": "https://go.ricepia.jp/nishio-go.html", "permanent": false },
+    { "source": "/(anjo|hekinan|okazaki|gamagori|kota|takahama)-go/", "destination": "https://go.ricepia.jp/nishio-go.html", "permanent": false },
     { "source": "/kome365", "destination": "https://go.ricepia.jp/nishio-go.html", "permanent": false },
     { "source": "/kome365/:path*", "destination": "https://go.ricepia.jp/nishio-go.html", "permanent": false },
     { "source": "/tractor.html", "destination": "https://go.ricepia.jp/nishio-go.html", "permanent": false },

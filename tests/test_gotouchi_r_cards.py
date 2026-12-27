@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CITIES = ["nishio", "okazaki", "anjo", "hekinan", "gamagori", "takahama", "kota"]
 EXPECT = {
-    "okazaki": 41, "nishio": 36, "hekinan": 35, "takahama": 32,
+    "okazaki": 41, "nishio": 37, "hekinan": 35, "takahama": 32,
     "kota": 31, "anjo": 30, "gamagori": 25,
 }
 EXPECT_REINFORCE = {
@@ -38,7 +38,7 @@ def test_r_cards_match_manifest_counts_coords_and_images():
     man = _manifest()
     packs = _packs()
     by_no = {c["no"]: c for c in man["cards"]}
-    assert len(by_no) == 230
+    assert len(by_no) == 231
     assert {s["no"] for s in man["skipped"]} == SKIPPED
     placed = []
     for city, pack in packs.items():
@@ -115,4 +115,4 @@ def test_placed_cards_have_no_superlatives():
             blob = json.dumps(c, ensure_ascii=False)
             for w in BANNED_TEXT:
                 assert w not in blob, (c["no"], w)
-    assert n == 230
+    assert n == 231

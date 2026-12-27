@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CITIES = ["nishio", "okazaki", "anjo", "hekinan", "gamagori", "takahama", "kota"]
 EXPECT_NEW = {
-    "nishio": 164, "okazaki": 621, "anjo": 592, "hekinan": 261,
+    "nishio": 165, "okazaki": 621, "anjo": 592, "hekinan": 261,
     "gamagori": 233, "takahama": 615, "kota": 88,
 }
 EXPECT_UP = {

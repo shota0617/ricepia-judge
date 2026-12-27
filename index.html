@@ -4849,6 +4849,11 @@ twq('config','rnh8t');
   </div>
 </header>
 
+<!-- nenshi-oshirase:start 年始休みのお知らせ（1/6の0時に自動で隠れる。過ぎたら削除してよい） -->
+<style>#nenshi-oshirase{background:#fff8e1;color:#3a2a08;text-align:center;font-size:14px;line-height:1.6;padding:7px 14px}#nenshi-oshirase a{color:inherit;text-decoration:none;display:block}#nenshi-oshirase b{color:#b3261e;margin-right:.6em}#nenshi-oshirase span{display:inline-block;margin:0 .5em}</style>
+<div id="nenshi-oshirase" role="note"><a href="#shop-info"><b>年始のお休み</b><span>米津本店 1月1日〜5日</span><span>支店らいすぴあ 1月1日〜3日</span></a></div>
+<script>if(Date.now()>=Date.parse('2027-01-06T00:00:00+09:00'))document.getElementById('nenshi-oshirase').hidden=true;</script>
+<!-- nenshi-oshirase:end -->
 
 <!-- ===== HERO ===== -->
 <style>.hero{border-top:7px solid #f5d22c;border-bottom:7px solid #f5d22c}.hero .hero-bg{background:radial-gradient(circle at 80% 15%,#a2c9f5 0 7px,transparent 8px),radial-gradient(circle at 62% 78%,#a2c9f5 0 5px,transparent 6px),repeating-conic-gradient(from -5deg at 50% 45%,#0754cb 0deg 16deg,#2178df 16deg 26deg,#0054cf 26deg 40deg);opacity:1;transform:none;animation:none;overflow:hidden}.hero .sf-person{position:absolute;left:1%;bottom:0;height:95%;width:auto;max-width:none;filter:drop-shadow(3px 3px 0 white) drop-shadow(-3px -3px 0 white)}.hero .sf-lockup{position:absolute;right:2%;top:50%;width:min(36vw,580px);transform:translateY(-50%) rotate(-4deg);text-align:center;font-family:"Hiragino Kaku Gothic ProN",sans-serif;font-weight:900;line-height:1;white-space:nowrap}.hero .sf-five{display:table;margin:0 auto .3em;padding:.2em .6em;background:#e3232d;color:white;border-radius:4px;font-size:clamp(1.2rem,2vw,2.5rem);box-shadow:4px 4px 0 #052258}.hero .sf-main,.hero .sf-fighter{display:block;width:85%;color:white;-webkit-text-stroke:3px #092254;paint-order:stroke fill;text-shadow:4px 4px 0 #092254,7px 8px 0 #e1232d;font-weight:900}.hero .sf-main{font-size:clamp(3rem,7vw,7rem)}.hero .sf-fighter{font-size:clamp(2rem,4.4vw,4.6rem);margin-top:.16em}.hero .sf-shomai{position:absolute;right:0;top:24%;writing-mode:vertical-rl;color:#111;font-size:clamp(1.3rem,2.9vw,3rem);-webkit-text-stroke:2px white;paint-order:stroke fill;text-shadow:2px 3px 0 #d52431}.hero .hero-overlay{background:none}.hero .hero-content > *{max-width:55%}.hero .hero-content{text-shadow:0 2px 5px #003d96}.hero .hero-pointing{display:none!important}@media(max-width:750px){.hero .sf-person{height:70vw;top:0;bottom:auto;left:0}.hero .sf-lockup{top:10vw;right:2%;width:64vw;transform:rotate(-4deg)}.hero .sf-five{font-size:4vw}.hero .sf-main{font-size:13vw}.hero .sf-fighter{font-size:8vw}.hero .sf-shomai{font-size:6vw}.hero .hero-content{padding:calc(75vw + 1.5rem) 1.5rem 4rem}.hero .hero-content > *{max-width:none}}</style>
@@ -4957,6 +4962,25 @@ twq('config','rnh8t');
     #kome-sleep .ks-measure b{display:block;font-size:16px;margin-bottom:6px;color:#0d1b3d}
     #kome-sleep .ks-measure ul{margin:0;padding-left:1.2em;font-size:14px;line-height:1.8}
     #kome-sleep .ks-measure p{margin:8px 0 0;font-size:13px;color:#5b6478}
+    #kome-sleep .ks-more{margin-top:14px}
+    #kome-sleep .ks-more>summary{cursor:pointer;list-style:none;text-align:center;font-weight:700;font-size:16px;line-height:1.5;min-height:48px;padding:11px 16px;border:1px solid rgba(255,255,255,.45);border-radius:999px;color:#fff}
+    #kome-sleep .ks-more>summary::-webkit-details-marker{display:none}
+    #kome-sleep .ks-more>summary::after{content:" ＋"}
+    #kome-sleep .ks-more[open]>summary::after{content:" −"}
+    #kome-sleep .ks-more>summary:focus-visible{outline:3px solid #ffd76a;outline-offset:2px}
+    #kome-sleep>.section-inner>.ks-card{margin-top:14px}
+    @media(min-width:761px){#kome-sleep .ks-more>summary{display:none}}
+    @media(max-width:760px){
+      #kome-sleep.section{padding-top:32px;padding-bottom:30px}
+      #kome-sleep .sec-head{margin-bottom:0}
+      #kome-sleep .sec-lead{line-height:1.7}
+      #kome-sleep .ks-note{font-size:12px;line-height:1.6;margin-top:12px}
+      #kome-sleep .ks-h3{margin-top:22px}
+      #kome-sleep .ks-grid{gap:8px;margin-top:12px}
+      #kome-sleep .ks-card{padding:12px 14px;border-radius:12px}
+      #kome-sleep .ks-card h3{font-size:16px;margin-bottom:2px}
+      #kome-sleep .ks-card p{margin:0}
+    }
   </style>
   <div class="section-inner">
     <div class="sec-head center">
@@ -4964,6 +4988,8 @@ twq('config','rnh8t');
       <h2 class="sec-title">お米と睡眠</h2>
       <p class="sec-lead">ご飯と眠りの話は、SNSでもよく話題になります。西尾の米屋の五代目が、自分の眠りを記録して確かめてみます。</p>
     </div>
+    <div class="ks-try"><b>らいすぴあが試すこと</b>五代目がApple Watchで毎晩の眠りを記録し、ご飯の食べ方を変えた日どうしで比べます。ひとりの記録ですが、測った数字と、やってみてわかったことをこのサイトで公開します。</div>
+    <details class="ks-more" id="ks-more"><summary>7つのテーマをくわしく見る</summary>
     <h3 class="ks-h3">いま、よく話題になっていること</h3>
     <p class="ks-sub">2026年11〜12月にSNSで見られた話をまとめました。効果を確かめたものではありません。</p>
     <div class="ks-talk">
@@ -4972,7 +4998,6 @@ twq('config','rnh8t');
       <div><b>自分で測った数字が人気</b><p>食後の血糖値を自分で測って載せる人がいます。同じご飯でも、結果は人によってちがうようです。</p></div>
       <div><b>意見が分かれていること</b><p>冷やご飯か温かいご飯か、白米か玄米か、夜のご飯を減らすかどうか。</p></div>
     </div>
-    <div class="ks-try"><b>らいすぴあが試すこと</b>五代目がApple Watchで毎晩の眠りを記録し、ご飯の食べ方を変えた日どうしで比べます。ひとりの記録ですが、測った数字と、やってみてわかったことをこのサイトで公開します。</div>
     <div class="ks-measure"><b>お米屋が測ってみたいこと</b><ul>
       <li>温かいご飯と冷やご飯で、食後の数字はちがう？</li>
       <li>白米と玄米、おかずと合わせる食べ方で、ちがいは出る？</li>
@@ -4989,6 +5014,7 @@ twq('config','rnh8t');
       <div class="ks-card" id="kome-sleep-t6" data-theme="t6"><div class="ks-no">テーマ6</div><h3>ご飯と眠りの研究、米屋がかみくだきます</h3><p>ご飯と眠りについて発表されている研究を、米屋の目で読んで紹介します。わかっていないことも、そのまま書きます。</p></div>
       <div class="ks-card" id="kome-sleep-t7" data-theme="t7"><div class="ks-no">テーマ7</div><h3>朝ごはんのご飯で、夜の眠りは変わる？</h3><p>ご飯・味噌汁・納豆・卵の和朝食の日と、ほかの朝ごはんの日で、その夜の眠りの記録を比べます。</p></div>
     </div>
+    </details>
     <p class="ks-note">五代目ひとりの記録で、ほかの人に同じ結果が出るとは限りません。お米や食事で眠りがよくなることを約束するものではなく、病気の診断や治療の代わりにもなりません。眠りについて気になることがある方は、医師にご相談ください。</p>
   </div>
   <script>
@@ -4997,10 +5023,16 @@ twq('config','rnh8t');
     function ev(n,p){ try{ if(typeof gtag==='function') gtag('event',n,p||{}); }catch(e){} }
     var from='';
     try{ from=(new URLSearchParams(location.search).get('utm_content')||'').toLowerCase(); }catch(e){}
+    var more=document.getElementById('ks-more'), wide=!window.matchMedia||matchMedia('(min-width:761px)').matches;
+    if(wide) more.open=true;
+    try{ matchMedia('(min-width:761px)').addEventListener('change',function(e){ if(e.matches) more.open=true; }); }catch(e){}
+    function openHash(){ if(/^#kome-sleep-t[1-7]$/.test(location.hash)){ var c=document.querySelector(location.hash); if(c&&more.contains(c)){ more.open=true; c.scrollIntoView(); } } }
+    addEventListener('hashchange',openHash);
     if(/^t[1-7]$/.test(from)){
       var hit=document.getElementById('kome-sleep-'+from);
-      if(hit){ hit.classList.add('ks-hit'); hit.parentNode.insertBefore(hit, hit.parentNode.firstChild); ev('kome_sleep_land_'+from,{theme:from}); }
+      if(hit){ hit.classList.add('ks-hit'); if(wide) hit.parentNode.insertBefore(hit, hit.parentNode.firstChild); else more.parentNode.insertBefore(hit, more); ev('kome_sleep_land_'+from,{theme:from}); }
     } else { from=''; }
+    openHash();
   })();
   </script>
 </section>
@@ -5041,6 +5073,7 @@ background:repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px) v
 @keyframes km-draw{to{stroke-dashoffset:0}}
 @keyframes km-fade{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#kome-mindmap .d{animation:none;stroke-dashoffset:0}#kome-mindmap .f{animation:none;opacity:1}#kome-mindmap .km-map svg{transition:none}}
+@media (max-width:640px){#kome-mindmap{padding:28px 12px 20px!important}#kome-mindmap .km-lead{font-size:15px;line-height:1.5;margin-bottom:10px}#kome-mindmap .km-bar{flex-wrap:nowrap!important;justify-content:flex-start!important;overflow-x:auto;margin:0 -12px 8px;padding:3px 12px;scrollbar-width:none}#kome-mindmap .km-bar button{flex:none}#kome-mindmap .km-foot{margin-top:4px}#kome-mindmap details{margin-top:4px}}
 #kome-mindmap .km-foot{display:flex;justify-content:center;margin-top:10px}
 #kome-mindmap details{margin:14px auto 0;max-width:760px;color:var(--sub);font-size:16px}
 #kome-mindmap summary{cursor:pointer;text-align:center;min-height:44px;padding-top:10px}
@@ -5161,10 +5194,12 @@ function layout(th,narrow){
    B.push({x,y,hw,side,fx:cx+c*crx*.92,fy:cy+s*cry*.92,ex:x-c*(hw+8),ey:y-s*22,sx:x+side*(hw+4),sy:y-4,L:d.k.map((t,j)=>({x:ax+(j%2?10:-6)*side,y:ay+(j-(d.k.length-1)/2)*36,t}))})});
   return{W,H,cx,cy,crx,cry,B,narrow};
  }
- const W=420,cx=210,cy=105,crx=Math.max(88,ml*19+36),cry=lines.length*22+54,top=cy+cry+110,step=178;
- th.B.forEach((d,i)=>{const y=top+i*step,hw=d.t.length*12+6,x=62+hw,lx=x+hw+46;
-  B.push({x,y,hw,side:1,fx:34,fy:y-30,ex:x-hw-8,ey:y-6,sx:x+hw+4,sy:y-4,L:d.k.map((t,j)=>({x:lx+(j%2?8:0),y:y+(j-(d.k.length-1)/2)*36,t}))})});
- return{W,H:top+(n-1)*step+100,cx,cy,crx,cry,B,narrow,trunk:[34,top-80,34,top+(n-1)*step-30]};
+ // スマホ：まんなかの幹から左右に枝を出し、2列で短くまとめる
+ const W=420,cx=210,cy=72,crx=Math.max(84,ml*19+32),cry=lines.length*20+34,P=26;let y=cy+cry+52,end=y;
+ for(let i=0;i<n;i+=2){let m=0;for(let q=i;q<Math.min(i+2,n);q++){const d=th.B[q],side=q%2?1:-1,hw=d.t.length*12+4,x=cx+side*(30+hw);m=Math.max(m,d.k.length);
+  B.push({x,y,hw,side,fx:cx,fy:y-20,ex:cx+side*24,ey:y-4,sx:cx+side*27,sy:y+4,L:d.k.map((t,j)=>({x:cx+side*42,y:y+42+j*P,t}))})}
+  end=y;y+=m*P+58}
+ return{W,H:y-26,cx,cy,crx,cry,B,narrow,trunk:[cx,cy+cry*.96,cx,end+6]};
 }
 
 let cur=Math.max(0,TH.findIndex(t=>t.flow)),auto=!reduce,vis=false,timers=[],mode=null;
@@ -5177,7 +5212,7 @@ function draw(){
  for(let i=0;i<(narrow?10:18);i++){const x=R()*W,y=R()*H,r=R()*180;s+='<ellipse cx="'+f(x)+'" cy="'+f(y)+'" rx="5" ry="3" transform="rotate('+f(r)+' '+f(x)+' '+f(y)+')" fill="var(--'+'gbopry'[i%6]+')" opacity=".2"/>'}
  // 枝（中心から外へ。根元は太く、先へ行くほど細く）
  let L='<g filter="url(#km-rough)">',T='';
- if(Lo.trunk){const[x1,y1,x2,y2]=Lo.trunk;L+=stroke(W,H,cx-30,cy+cry*.85,x1,y1,-40,18,12,'var(--ink)',T0-.2)+stroke(W,H,x1,y1,x2,y2,6,12,4,'var(--ink)',T0+.4)}
+ if(Lo.trunk){const[x1,y1,x2,y2]=Lo.trunk;L+=stroke(W,H,x1,y1,x2,y2,5,15,4,'var(--ink)',T0-.1)}
  Lo.B.forEach((b,i)=>{const d=th.B[i],t=T0+(Lo.trunk?.9:0)+i*BR,col='var(--'+d.c+')',bend=(i%2?1:-1)*(narrow?14:34);
   T+='<g class="br" data-i="'+i+'" tabindex="0" role="button" aria-label="'+esc(d.t)+'" style="--c:'+col+'">';
   T+='<g filter="url(#km-rough)">'+stroke(W,H,b.fx,b.fy,b.ex,b.ey,bend,narrow?11:20,narrow?6:8,col,t);

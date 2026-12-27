@@ -103,7 +103,7 @@ def test_touch_targets_and_text_are_big_enough():
         assert 15 <= size <= 16, sel
 
 
-def test_hekinan_is_in_sitemap_but_still_marked_trial():
+def test_hekinan_is_out_of_sitemap_while_closed_and_still_marked_trial():   # 店主 2026-12-27「西尾の 2D と 3D だけ 公開」
     sitemap = (ROOT / "sitemap-go.xml").read_text(encoding="utf-8")
-    assert "https://go.ricepia.jp/hekinan-go.html" in sitemap
+    assert "https://go.ricepia.jp/hekinan-go.html" not in sitemap
     assert "試作版" in (ROOT / "hekinan-go.html").read_text(encoding="utf-8")

@@ -3,7 +3,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://go.ricepia.jp/nishio-go.html</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://go.ricepia.jp/nishio-go/minna.html</loc>
@@ -12,29 +12,5 @@
   <url>
     <loc>https://go.ricepia.jp/nishio-go/privacy.html</loc>
     <lastmod>2026-10-20</lastmod>
-  </url>
-  <url>
-    <loc>https://go.ricepia.jp/okazaki-go.html</loc>
-    <lastmod>2026-12-11</lastmod>
-  </url>
-  <url>
-    <loc>https://go.ricepia.jp/anjo-go.html</loc>
-    <lastmod>2026-12-11</lastmod>
-  </url>
-  <url>
-    <loc>https://go.ricepia.jp/hekinan-go.html</loc>
-    <lastmod>2026-12-11</lastmod>
-  </url>
-  <url>
-    <loc>https://go.ricepia.jp/gamagori-go.html</loc>
-    <lastmod>2026-12-13</lastmod>
-  </url>
-  <url>
-    <loc>https://go.ricepia.jp/takahama-go.html</loc>
-    <lastmod>2026-12-13</lastmod>
-  </url>
-  <url>
-    <loc>https://go.ricepia.jp/kota-go.html</loc>
-    <lastmod>2026-12-13</lastmod>
   </url>
 </urlset>

@@ -58,9 +58,12 @@ def test_go_sitemap_lists_each_page_once_and_is_served_on_go_host():
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     locs = [n.text for n in ET.fromstring((ROOT / "sitemap-go.xml").read_text()).findall("s:url/s:loc", ns)]
     assert len(locs) == len(set(locs))
-    for c in CITIES + ["nishio", "gamagori", "takahama", "kota"]:
-        assert f"https://go.ricepia.jp/{c}-go.html" in locs
+    assert "https://go.ricepia.jp/nishio-go.html" in locs
     conf = json.loads((ROOT / "vercel.json").read_text())
+    # 店主 2026-12-27「西尾の 2D と 3D だけ 公開」：ほかの まちは 案内に 出さず、開いたら 西尾へ 送る
+    for c in CITIES + ["gamagori", "takahama", "kota"]:
+        assert f"https://go.ricepia.jp/{c}-go.html" not in locs
+        assert any(re.fullmatch(r["source"], f"/{c}-go.html") and r["destination"].endswith("/nishio-go.html") for r in conf["redirects"] if ":" not in r["source"])
     # 置いて ある ファイルが 書きかえ（rewrites）より 先に 出るので、案内（redirects）で 送る
     assert not [r for r in conf.get("rewrites", []) if r["source"] == "/sitemap.xml"]
     rw = [r for r in conf["redirects"] if r["source"] == "/sitemap.xml"]

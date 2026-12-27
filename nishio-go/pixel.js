@@ -1553,6 +1553,7 @@ function drawChaHana(tx, ty, X, Y, T) {
   }
 }
 function drawDeco(code, tx, ty, X, Y, T, now) {
+  if (typeof flat3d !== 'undefined' && flat3d) return;   // 小物は 立てる（deco3d）
   if (!DECO.img || !DECO.idx) return;
   const L = decoList(code);
   if (!L || !L[1].length) return;
@@ -1904,6 +1905,7 @@ function suzumeSpawn(x, y, now) {   // x, y：おりる マス
   suzume.met = true;
 }
 function drawSuzume(x, y, u, dir, pose) {   // pose：0 立つ・1 ついばむ（頭を 下げる）・2 はばたく。dir：1 右むき・-1 左むき
+  if (typeof v3Pos !== 'undefined' && v3Pos) [x, y] = v3Pos(x, y);
   const hy = pose === 1 ? 1 : 0, parts = [
     [-4, 1, 1, 2, '#6b4320'],   // しっぽ
     [-3, 1, 5, 3, '#9a6630'],   // からだ
@@ -1939,6 +1941,7 @@ const NEKO_LIFE = 40000, NEKO_NEAR = 2.4, NEKO_AWAKE = 2600;   // 40秒 いる�
 const neko = { cat: null, next: 0, met: false };
 const NEKO_COLS = [['#f2a65a', '#c97a32'], ['#f4f0e6', '#9a9a9a'], ['#555555', '#2f2f2f']];   // 茶とら・白ねこ・黒ねこ
 function drawNeko(x, y, u, dir, awake, col, now) {   // まるく ねて いる（awake で 顔を あげて 耳が たつ）
+  if (typeof v3Pos !== 'undefined' && v3Pos) [x, y] = v3Pos(x, y);
   const [c1, c2] = col, parts = [
     [-3, -1, 5, 1, c1], [-4, 0, 7, 3, c1],   // からだ（まるい）
     [-4, 3, 7, 1, c2],   // おなかの かげ
@@ -1995,6 +1998,7 @@ const MUSHI_LIFE = 15000, MUSHI_NEAR = 1.8;
 const mushi = { m: null, next: 0 };
 const mushiKind = () => { const mo = new Date().getMonth() + 1; return mo >= 8 && mo <= 10 ? 'tonbo' : mo >= 3 && mo <= 6 ? 'chocho' : ''; };   // 冬と 夏の はじめは 出ない
 function drawMushi(x, y, u, kind, now, dir) {
+  if (typeof v3Pos !== 'undefined' && v3Pos) [x, y] = v3Pos(x, y);
   const flap = Math.floor(now / (kind === 'tonbo' ? 70 : 170)) % 2, px = (cx, cy, cw, ch, c) => { ctx.fillStyle = c; ctx.fillRect(dir > 0 ? x + cx * u : x - (cx + cw) * u, y + cy * u, cw * u, ch * u); };
   const draw = parts => { for (const [cx, cy, cw, ch] of parts) px(cx - 1, cy - 1, cw + 2, ch + 2, '#2b1a0c'); for (const [cx, cy, cw, ch, c] of parts) px(cx, cy, cw, ch, c); };   // こい ふちを つけて 描く
   if (kind === 'tonbo') {   // 赤とんぼ：すきとおった 4枚の はね（ぱたぱた）と 赤い からだ
@@ -2013,6 +2017,7 @@ const KAERU_MAX = 2, KAERU_LIFE = 20000, KAERU_NEAR = 2.0;
 const kaeru = { list: [], next: 0 };
 const kaeruSeason = () => { const mo = new Date().getMonth() + 1; return mo >= 4 && mo <= 10; };
 function drawKaeru(x, y, u, dir, pose) {   // pose：0 すわる・1 のどを ふくらませる・2 とぶ（足を のばす）
+  if (typeof v3Pos !== 'undefined' && v3Pos) [x, y] = v3Pos(x, y);
   const parts = pose === 2
     ? [[-3, -1, 5, 3, '#5cb85c'], [1, -2, 2, 1, '#5cb85c'], [-5, 1, 2, 1, '#3f8f3f'], [-6, 2, 2, 1, '#3f8f3f']]   // とぶ：からだ・目の もりあがり・のばした 足
     : [[-3, 0, 6, 3, '#5cb85c'], [-3, -1, 2, 1, '#5cb85c'], [1, -1, 2, 1, '#5cb85c'], [-4, 2, 2, 1, '#3f8f3f'], [2, 2, 2, 1, '#3f8f3f']];   // すわる：まるい からだ・目の もりあがり・足
@@ -3200,7 +3205,7 @@ function nakamaStep(now, ox, oy, T, w, h, dpr) {
   }
   const hop = n.stop ? Math.sin(Math.min(1, (now - n.stop) / 700) * Math.PI) * T * 0.5 : 0;
   ctx.globalAlpha = n.stop ? Math.max(0, 1 - (now - n.stop) / 700) : 1;
-  { const X = Math.round(ox + n.x * T), Y = Math.round(oy + n.y * T - hop), u = Math.max(Math.round(2 * dpr), Math.round(T / 16)); if (!drawKoroArt(X, Y, u, n.kind, n.ang)) drawNakama(X, Y, u, n.kind, n.ang); }   // Blender の 絵（読めるまでは 手描き）
+  { const [X, Y] = typeof v3At === 'function' ? v3At(Math.round(ox + n.x * T), Math.round(oy + n.y * T - hop)) : [Math.round(ox + n.x * T), Math.round(oy + n.y * T - hop)], u = Math.max(Math.round(2 * dpr), Math.round(T / 16)); if (!drawKoroArt(X, Y, u, n.kind, n.ang)) drawNakama(X, Y, u, n.kind, n.ang); }   // Blender の 絵（読めるまでは 手描き）
   ctx.globalAlpha = 1;
   dirty = true;
 }
@@ -3235,7 +3240,8 @@ function deaiStep(now, ox, oy, T) {
   const out = age > DEAI_STAY ? (age - DEAI_STAY) / DEAI_GO : 0;   // いなくなる：ぴょんと はねて うすく なる
   const hop = out ? Math.sin(out * Math.PI) * T * 0.7 : calmMotion ? 0 : Math.round(Math.max(0, Math.sin(age / 380)) * T * 0.12);
   ctx.globalAlpha = Math.min(1, age / 300) * (1 - out);
-  ctx.drawImage(critterSprites[d.id], Math.round(ox + d.x * T - T / 2), Math.round(oy + d.y * T - T / 2 - hop), T, T);
+  const dq = typeof v3At === 'function' ? v3At(ox + d.x * T, oy + d.y * T) : [ox + d.x * T, oy + d.y * T];
+  ctx.drawImage(critterSprites[d.id], Math.round(dq[0] - T / 2), Math.round(dq[1] - T / 2 - hop), T, T);
   ctx.globalAlpha = 1;
   deai.drawn++; dirty = true;
 }
@@ -3262,7 +3268,8 @@ function koboreStep(now, ox, oy, T, dpr) {
   for (const p of kobore.list) {
     const t = (now - p.t0) / KOBORE_LIFE, sway = calmMotion ? 0 : Math.sin(t * 5) * 0.25 * p.side;
     ctx.globalAlpha = Math.min(1, t * 6) * (1 - t * t);
-    drawNakama(Math.round(ox + (p.x + sway) * T), Math.round(oy + (p.y + t * 1.1) * T), q, p.id, calmMotion ? 0 : t * 4 * p.side);
+    const kq = typeof v3At === 'function' ? v3At(Math.round(ox + (p.x + sway) * T), Math.round(oy + (p.y + t * 1.1) * T)) : [Math.round(ox + (p.x + sway) * T), Math.round(oy + (p.y + t * 1.1) * T)];
+    drawNakama(kq[0], kq[1], q, p.id, calmMotion ? 0 : t * 4 * p.side);
     kobore.drawn++;
   }
   ctx.globalAlpha = 1;
@@ -3277,6 +3284,7 @@ function sentakuOn(wx = window.NISHIO_WEATHER && window.NISHIO_WEATHER.current) 
   return hr >= 8 && hr < 16 && !(nightOn && nightLevel() > 0);
 }
 function drawSentaku(X, Y, p, now, seed) {   // (X, Y) を 左上に、16×14 点の 物干し（2本の 柱・1本の ひも・3まいの ほしもの）。p は 1点の 大きさ
+  if (typeof v3Pos !== 'undefined' && v3Pos) [X, Y] = v3Pos(X, Y);
   const px = (x, y, w0, h0, c) => { ctx.fillStyle = c; ctx.fillRect(X + x * p, Y + y * p, w0 * p, h0 * p); };
   px(1, 3, 1, 11, '#6b5a48'); px(14, 3, 1, 11, '#6b5a48'); px(1, 4, 14, 1, '#e8e4dc');   // 柱と ひも
   const items = [[3, ['#ffffff', '#d8dde6'], 3, 5], [7, ['#9cc8f0', '#6fa4d6'], 4, 4], [12, ['#f4b8c8', '#d890a6'], 2, 3]];   // タオル・シャツ・くつした
@@ -3311,6 +3319,7 @@ const DONGURI_LIFE = 7000, DONGURI_CD = 25000;
 const donguri = { d: null, next: 0 };
 const donguriSeason = () => { const mo = new Date().getMonth() + 1; return mo === 10 || mo === 11; };
 function drawDonguri(x, y, u, ang) {
+  if (typeof v3Pos !== 'undefined' && v3Pos) [x, y] = v3Pos(x, y);
   if (drawKoroArt(x, y, u, 'donguri', ang)) return;   // Blender の 絵（読めるまでは 下の 手描き）
   ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
   const px = (cx, cy, cw, ch, c) => { ctx.fillStyle = c; ctx.fillRect(cx * u, cy * u, cw * u, ch * u); };
@@ -3660,6 +3669,7 @@ function nightStartK(ms) {
 let nightK = null;   // 直近の drawNight の 係数（テスト用）
 let nightBase = null;   // 夜を はじめて 描いた 時刻（サイクル95 Codex指摘：読みこみの 待ちで 薄い 時間が 消えないよう、起点は ここ）
 function drawNight(w, h, ox, oy, T, cy, pois, now) {
+  if (typeof v3On !== 'undefined' && v3On) return;   // 立体の 層が 描く
   const lv = nightOn && !worldMode ? nightLevel() : 0;
   if (!lv) { nightLamps.n = nightLamps.warm = nightLamps.lit = nightLamps.vis = 0; return; }
   if (nightBase === null) nightBase = now;
@@ -5435,6 +5445,7 @@ function drawWeather(now, w, h, dpr, shadeOnly) {
 // 奥行き：お米の足もと（footY）が 特大の絵の地面より奥（画面の上）にあって 重なっているときは、その絵を お米の まわりだけ描きなおして かくし、
 // かくれた お米は うすく すけて見せる（建物の うしろを通っても 見うしなわない）。前は いつも絵の上に描いていたので、屋根に のっているように見えた
 function occludeRice(hx, by, footY, u, again) {
+  if (typeof v3On !== 'undefined' && v3On) return;   // 立体の 層が 描く
   const r = 17 * u, box = [hx - r, by - r, hx + r, by + r];
   let hid = false;
   for (const [img, x, y, size, gy, shop] of depthArt) {
@@ -5573,7 +5584,20 @@ function updateTraffic(dt, now, tx0, ty0, tx1, ty1) {
     }
   }
 }
+function traffic3d(V) {   // 電車・車・船を 立体の 箱で（向きは 絵の ときと 同じ 決め方。立体の 層が なめらかに 回す）
+  traffic.forEach((v, i) => {
+    const seg = j => (j === 0 ? v.dir : v.path[j - 1].d);
+    for (let k = TRAFFIC[v.kind].cars - 1; k >= 0; k--) {
+      const p = v.path[k], d = seg(k), cnt = [0, 0, 0, 0]; for (let j = Math.max(0, k - 1); j <= k + 2; j++) cnt[seg(j)]++;
+      const face = cnt[d] >= Math.max(...cnt) ? d : cnt.indexOf(Math.max(...cnt));
+      if (!v.id3) v.id3 = ++traffic3d.n;
+      V.vehicle(v.id3 + '/' + k, v.kind, v.color || 0, p.x + VDIRS[d][0] * v.t + 0.5, p.y + VDIRS[d][1] * v.t + 0.5, VDIRS[face][0], VDIRS[face][1], k === 0);
+    }
+  });
+}
+traffic3d.n = 0;
 function drawTraffic(ox, oy, T, w, h) {
+  if (typeof v3On !== 'undefined' && v3On) { traffic3d(v3); return; }
   for (const v of traffic) {
     const n = TRAFFIC[v.kind].cars, seg = j => (j === 0 ? v.dir : v.path[j - 1].d);
     for (let k = n - 1; k >= 0; k--) {
@@ -5757,6 +5781,7 @@ function drawLandscapeSpan(m, S, T, col) {
 // 1マスを描く（地形の絵・道のつながり・建物の壁・かざり・高さの影・足あと）。歩く地図（frame）と、めいろ（meiro.js の paintRegion）で使う
 function drawTile(tx, ty, X, Y, T, f, now, hints) {
   const raw = rawAt(tx, ty), code = raw & 31, sh = raw >> 5;
+  if (flat3d && (code === C.B || code === C.Q || code === C.W || code === C.M || code === C.K)) { flatTile(code, tx, ty, X, Y, T); return; }
   let shoreAt = null;
   const v = tileVarAt(code, tx, ty);
   if (code === C.L && MT.rail) {   // 線路は つながる向きの絵（縦・横・ななめ・分かれ道）。1枚にない形は部品を重ねる
@@ -5779,6 +5804,7 @@ function drawTile(tx, ty, X, Y, T, f, now, hints) {
   if (code === C.B) drawWall(tx, ty, X, Y, T);
   else drawDeco(code, tx, ty, X, Y, T, now);
   if (code === C.E && chaHanaOn()) drawChaHana(tx, ty, X, Y, T);   // 秋の 茶の花
+  if (flat3d) return;
   if (sh !== 2 && !gbOn) { ctx.fillStyle = SHADE[sh]; ctx.fillRect(X, Y, T, T); }   // 土地の高さの影（ゲームボーイの4色では つけない）
   if (TRAIL.map.size && trailHas(tx, ty)) drawFoot(code, tx, ty, X, Y, T);   // 歩いた道の足あと
   if (code === C.R && !regionPaint && hints) {
@@ -5810,6 +5836,61 @@ function drawTile(tx, ty, X, Y, T, f, now, hints) {
   if (hints) groundMask |= code === C.A || code === C.X ? 1 : code === C.W ? 2 : code === C.U || code === C.F ? 4 : code === C.G ? 8 : 0;
 }
 // めいろ（meiro.js）の盤：マス (tx0, ty0) から tw×th マスを、dst に 1マス T 点で描く（夜・天気・人は描かない）
+// 立体の 絵（tools/view3d → view3d.js。店主 2026-12-26「いまの2Dゲームをそのまま3D化する」）：西尾の 歩く地図だけ。?v3d=1 の ときだけ 立体（いつもの 住所は これまでの 絵。店主 2026-12-27「2D と 3D を 公開」）。
+// 遊びの しくみは そのまま。家・木・生け垣・お米・名所を 立体の 層（#px3d）に、文字と 案内を 手前の 透明な キャンバス（#pxCanvas）に 描く
+let v3 = null, v3Started = false, flat3d = false;
+const v3Wanted = () => /^\/nishio-go(\.html)?$/.test(location.pathname) && new URLSearchParams(location.search).get('v3d') === '1';
+function flatTile(code, tx, ty, X, Y, T) {   // 建物・家・木の 下の 地面
+  const u = T / 16, h = ((tx * 73856093) ^ (ty * 19349663)) >>> 0;
+  if (code === C.W || code === C.M || code === C.K) { const g = tiles[C.G]; ctx.drawImage(g[h % g.length][0], X, Y, T, T); if (code === C.W) { ctx.fillStyle = 'rgba(30,70,35,.28)'; ctx.fillRect(X, Y, T, T); } return; }
+  ctx.fillStyle = code === C.B ? '#c9c3b6' : '#cfc6a8'; ctx.fillRect(X, Y, T, T);
+  for (let i = 0; i < 4; i++) { const q = Math.imul(h + i * 7919, 2654435761) >>> 0; ctx.fillStyle = q & 64 ? 'rgba(255,255,255,.35)' : 'rgba(110,95,70,.25)'; ctx.fillRect(X + (q & 15) * u, Y + (q >> 8 & 15) * u, u, u); }
+}
+function paintFlat3d(g, x0, y0, n, T) {
+  const keep = ctx, now = performance.now(); ctx = g; regionPaint = flat3d = true;
+  try {
+    for (let ty = y0; ty < y0 + n; ty++) for (let tx = x0; tx < x0 + n; tx++) drawTile(tx, ty, (tx - x0) * T, (ty - y0) * T, T, 0, now);
+    drawWaterCorners(x0, y0, x0 + n, y0 + n, -x0 * T, -y0 * T, T, 0);
+  } finally { ctx = keep; regionPaint = flat3d = false; }
+}
+function deco3d(code, tx, ty) {   // 小物の 絵だけを 取りだす（立て札の ように 立てる）
+  let got = null; const keep = ctx; ctx = { drawImage: c => { got = c; } };
+  try { drawDeco(code, tx, ty, 0, 0, 16, 0); } finally { ctx = keep; }
+  return got;
+}
+function view3d() {   // 使える ときだけ 立体の 層を 返す
+  if (rec || gbOn || !v3Wanted() || (v3 && v3.dead)) return null;
+  if (!v3Started) {
+    v3Started = true;
+    import(new URL('nishio-go/view3d.js', document.baseURI).href).then(m => {
+      v3 = m.create(cv, { C, K: MZ_K, TILE_M, heightAt, codeAt, tileVarAt, paintFlat: paintFlat3d, deco: deco3d,
+        demKey: () => demGen, ready: (x, y) => { const q = chunkState(Math.floor(x / CHUNK), Math.floor(y / CHUNK)); return q !== 'none' && q !== 'queued' && q !== 'loading'; },
+        curves: mzCurves, style: mzStyle, season: () => ({ koyo: KOYO, sakura: SAKURA }),
+        hedge: st => { const x = v3Pen, had = new Set(Object.keys(mzLayer.pats || {})); mzHedgePat(x, 0, 0, 16, st); const ks = Object.keys(mzLayer.pats).filter(k => k.startsWith(st)); return mzLayer.pats[ks.find(k => !had.has(k)) || ks[ks.length - 1]].c; },
+        houseTile: i => tiles[C.Q].length === 2500 ? tiles[C.Q][i][0] : null,
+        roofTile: (x, y) => tiles[C.B][tileVarAt(C.B, x, y) % tiles[C.B].length][0],
+        facade: (x, y) => { const id = blockHash(x, y) % WALLS.length; return { id: MT.facade ? 'f' + id : 'n' + id, type: facadeType(x, y), row: MT.facade && MT.facade[id] }; } });
+      dirty = true;
+    }).catch(e => console.warn('立体の 絵は 使えないので これまでの 絵で 続けます', e));
+  }
+  return v3;
+}
+const v3Pen = document.createElement('canvas').getContext('2d');
+let v3Pos = null;   // 立体の 絵を 描いて いる 間だけ：平らな 地図の 画面の 点 → 立体の 画面の 点（建物の かげ・お米の うしろは 画面の 外へ）
+let v3On = false, v3Stand = null;   // この こまを 立体で 描いて いるか・立てる 時の うつし方
+function v3Lift(fn, args) {   // 地面の ペンで 描いて いる 途中でも、立てる もの（つぶ・生きもの・花）だけ 手前の 層へ
+  if (!v3On || v3Pos) return false;
+  const keep = ctx; ctx = ctx0; v3Pos = v3Stand;
+  try { fn(...args); } finally { ctx = keep; v3Pos = null; }
+  return true;
+}
+const v3At = (x, y) => (v3Pos ? v3Pos(x, y) : [x, y]);
+function fieldAt(x, y) {   // キャンバスの 点 → 地図の マス（小数つき）
+  const q = v3 && v3.live && !worldMode && v3.ground(x, y);
+  if (q) return q;
+  const T = fieldT(Math.min(window.devicePixelRatio || 1, 3)), c = camTile();
+  return { x: c.x + (x - cv.width / 2) / T, y: c.y + (y - fieldCy) / T };
+}
 let regionPaint = false;   // paintRegion（めいろの 盤）を 描いている あいだ
 function paintRegion(dst, tx0, ty0, tw, th, T) {
   const keep = ctx, now = performance.now();
@@ -5893,6 +5974,7 @@ function frame(now) {
   const w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
   if (!w || !h) return;
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; dirty = true; }
+  if (typeof v3Pos !== 'undefined') v3Pos = null;
   shopHits = [];
   giantHits = [];
   poiHits = [];
@@ -5901,7 +5983,7 @@ function frame(now) {
   refreshSeason(now);
   trailLoad();   // あしあとの記録（あるいて移動／操作して移動・版で別）
   if (rec) { rec.end(); rec = null; ctx = ctx0; }
-  if (worldMode) { if (window.NSG_GODOT) NSG_GODOT.idle(); drawWorld(now, w, h, dpr); return; }
+  if (worldMode) { if (v3) v3.off(); if (window.NSG_GODOT) NSG_GODOT.idle(); drawWorld(now, w, h, dpr); return; }
   rec = window.NSG_GODOT && NSG_GODOT.on() ? NSG_GODOT.rec : null;   // Godot で描く：ここから frame の終わりまで、描く命令を記録する
   if (rec) { ctx = rec; rec.begin(w, h); }
   const T = fieldT(dpr);
@@ -5996,12 +6078,29 @@ function frame(now) {
   const ndg = riceNudgeAt(now);   // 重さ：当たった 向きへ 1回 ずしっと 寄る（riceThud）
   const ox = Math.round(w / 2 - cam.x * T) + shk + Math.round(ndg.x * T), oy = Math.round(cy - cam.y * T) + Math.round(ndg.y * T);
   const tx0 = Math.floor(-ox / T), ty0 = Math.floor(-oy / T), tx1 = Math.ceil((w - ox) / T), ty1 = Math.ceil((h - oy) / T);
-  if (!drawGround(ox, oy, T, w, h, f, now)) {
+  const V = view3d();   // 立体の 層（無ければ null＝これまでの 絵）
+  let D3 = null;        // 地面に 貼る 絵の ペン
+  const warp = (x, y, lift) => { const q = V && V.screen(x, y, lift); return q && q[2] < 1 && q[0] > -w && q[0] < 2 * w && q[1] > -h && q[1] < 2 * h ? [(q[0] - ox) / T, (q[1] - oy) / T] : [x, y]; };   // 立体の 画面の 場所を、これまでの 式（ox + x*T）で 同じ 所に なる マスに 直す
+  const stand = V && ((x, y) => {   // 平らな 地図の 画面の 点 → 立体の 画面の 点
+    const mx = (x - ox) / T, my = (y - oy) / T, q = V.screen(mx, my, 0.3);
+    if (!q || q[2] > 1 || V.hidden(mx, my)) return [-9999, -9999];
+    if (roll.last && my < roll.last.y + 0.3 && Math.abs(mx - roll.last.x) < 0.8 && my > roll.last.y - 1.7) return [-9999, -9999];   // お米の うしろ
+    return [q[0], q[1]];
+  });
+  v3On = !!V; v3Stand = stand;
+  if (V) {
+    ctx0.clearRect(0, 0, w, h);
+    V.begin({ cam, w, h, cy, ts: T, night: nightOn ? nightLevel() : 0, maze: mazeOn(), curveKey: mzCurveC.key + mzStyleC.size, rev: [groundRevision, seasonKey, DECO.m, DECO.s, !!DECO.img, !!DECO.idx, !!MT.facade, mzWallTheme()].join('/'),
+      dent: mzSoft.dent > 0.01 && mazeOn() ? { x: mzSoft.x + mzSoft.ux * 1.2, y: mzSoft.y + mzSoft.uy * 1.2, dx: mzSoft.ux * mzSoft.dent, dy: mzSoft.uy * mzSoft.dent } : { x: 0, y: 0, dx: 0, dy: 0 } });
+    const d = V.decalAt(cam), k = d.T / T;
+    D3 = d.ctx; D3.setTransform(1, 0, 0, 1, 0, 0); D3.clearRect(0, 0, d.w * d.T, d.h * d.T); D3.imageSmoothingEnabled = false;
+    D3.setTransform(k, 0, 0, k, -d.tx0 * d.T - ox * k, -d.ty0 * d.T - oy * k); ctx = D3;
+  } else if (!drawGround(ox, oy, T, w, h, f, now)) {
     for (let ty = ty0; ty < ty1; ty++) for (let tx = tx0; tx < tx1; tx++) drawTile(tx, ty, ox + tx * T, oy + ty * T, T, f, now);
   }
 
-  drawWaterCorners(tx0, ty0, tx1, ty1, ox, oy, T, f);   // 角だけで接する水路をつなぐ
-  if (!gbOn) drawContours(tx0, ty0, tx1, ty1, ox, oy, T);   // 本当の高低差（国土地理院の標高）の等高線
+  if (!V) drawWaterCorners(tx0, ty0, tx1, ty1, ox, oy, T, f);   // 角だけで接する水路をつなぐ
+  if (!gbOn && !V) drawContours(tx0, ty0, tx1, ty1, ox, oy, T);   // 本当の高低差（国土地理院の標高）の等高線
   rpVOn();   // めいろの 絵は 絵の 上の お米の 位置で 描く
   if (mazeOn()) {
     drawMzFogTint(tx0, ty0, tx1, ty1, ox, oy, T);
@@ -6032,6 +6131,7 @@ function frame(now) {
   if (!mazeOn()) drawRollPath(ox, oy, T, now); if (!mazeOn()) drawRollBloom(ox, oy, T, now); if (!mazeOn()) drawRollLine(ox, oy, T, now);   // コロコロの跡（迷路のときは迷路ブロックの中で壁の後・小物ともやの前に描く。スポット・主人公より下）
   updateTraffic(dt, now, tx0, ty0, tx1, ty1);   // 町を走る電車・車・船
   drawTraffic(ox, oy, T, w, h);
+  if (V) ctx = ctx0;
   // 主要な建物（同じ場所にスポットがあるときはスポットを優先）
   const spots = G.spots;
   const pois = visiblePois(tx0, ty0, tx1, ty1), labelBoxes = [];
@@ -6048,6 +6148,7 @@ function frame(now) {
     const gid = giantPoiOf(p), giant = gid ? giantImg(gid) : null;   // 街の主な建物は特大の絵（読めるまではいつもの絵）
     if (localMap && !giant) continue;   // 通常の店の絵は地名にまとめる。個別の大きな絵と当たりは残す。
     const img = (giant || spotSprites[p[2]] || spotSprites.shop)[0], size = dotSize(img, T), sx = Math.round(ox + p[0] * T - size / 2), sy = Math.round(oy + p[1] * T - size * (giant ? 0.72 : 0.7));
+    if (V) { const b = V.sprite('p' + p[0] + ',' + p[1], img, p[0], p[1], size / T, { foot: giant ? 0.28 : 0.3, deep: giant ? 6 : 3 }); if (b && giant) poiHits.push([b[0], b[1], b[2], p, giant[0]]); continue; }
     ctx.drawImage(img, sx, sy, size, size);
     if (giant) { poiHits.push([sx, sy, size, p, giant[0]]); depthArt.push([img, sx, sy, size, sy + size * 0.72, false]); }   // タップは絵のある所（透明でない点）で決める
     if (tagged.has(p)) { //c17 c31
@@ -6065,7 +6166,12 @@ function frame(now) {
     const giant = near ? (s === heroGiant ? giantOf(s) : bigOf(s)) : null;
     const spr = giant || spriteOf(s);
     const size = bigSpotSize(s, spr, T, giant);
-    const sx = ox + p.x * T - size / 2, sy = oy + p.y * T - size * (giant ? 0.72 : 0.5);   // 特大の絵は、地面が名所の場所にくるように上へずらす
+    let sx = ox + p.x * T - size / 2, sy = oy + p.y * T - size * (giant ? 0.72 : 0.5);   // 特大の絵は、地面が名所の場所にくるように上へずらす
+    let b3 = null;
+    if (V) {   // 立体の 層に 立てて、画面での 四角に おきかえる（タップ・札・しるしは 下の 式の まま）
+      b3 = (near || (Math.abs(p.x - cam.x) < 30 && Math.abs(p.y - cam.y) < 40)) && V.sprite('s' + s.id, spr[0], p.x, p.y, size / T, { foot: giant ? 0.28 : 0.5, deep: giant ? 7 : 3 });
+      if (b3) { sx = b3[0] + (b3[2] - size) / 2; sy = b3[1] + (b3[2] - size) / 2; } else sx = w + 1;
+    }
     const cool = G.cooldownLeft(s) > 0;
     if (me && !cool) { const d = G.dist(me, s); if (d < nearestD) { nearest = s; nearestD = d; } }
     if (!rec && (sx > w || sy > h || sx + size < 0 || sy + size < 0) && typeof window !== 'undefined' && window.nsgCitySpots && typeof window.nsgCitySpots.spot === 'function' && typeof cityEd === 'function' && cityEd()) window.nsgCitySpots.spot(ctx, s.id, sx, sy, size, T, dpr, giant ? 1 : 0, w, h);   // まちの 版：名所の 絵が 画面の 外でも、よこの かざりが 見えて いる 間は 描く（nishio-go/city-spots.js。西尾では 何も しない）
@@ -6076,10 +6182,13 @@ function frame(now) {
       ctx.lineWidth = lw; ctx.strokeStyle = 'rgba(255,213,79,.9)'; ctx.beginPath(); ctx.arc(rx, ry, rr, 0, Math.PI * 2); ctx.stroke(); //c17
     } //c17
     if (s.shop) gbPause++;
+    if (V) ctx.globalAlpha = 0;   // 平らな 絵は 見せない（立体の 層に ある）
     if (giant) drawGiantWash(sx, sy, size);   // 特大絵の足元に水彩のにじみ（絵の下地）
     ctx.drawImage(spr[0], Math.round(sx), Math.round(sy), size, size);   // 訪れたあとも、目印は元の色のまま
+    if (V) ctx.globalAlpha = 1;
     if (s.shop) gbPause--;
     if (giant) { giantHits.push([sx, sy, size, s, giant[0]]); depthArt.push([spr[0], Math.round(sx), Math.round(sy), size, sy + size * 0.72, !!s.shop]); }   // タップは、描いた順の逆（手前の絵から）に調べる
+    if (b3 && giant) giantHits[giantHits.length - 1].splice(0, 3, b3[0], b3[1], b3[2]);   // 立体の とき：遠近で かわった 大きさの まま タップを 調べる
     if (collectedOf(s, G.state && G.state.visits)) { if (giant) collectedMarks.push([sx, sy, size, dpr]); else drawCollectedMark(sx, sy, size, dpr, !s.shop); }
     if (!rec && typeof window !== 'undefined' && window.nsgCitySpots && typeof window.nsgCitySpots.spot === 'function' && typeof cityEd === 'function' && cityEd()) window.nsgCitySpots.spot(ctx, s.id, sx, sy, size, T, dpr, giant ? 1 : 0, w, h);   // まちの 版（岡崎・安城・碧南）：行った 回数の 小さな かざり・着いた ときの 1.2秒の 動き（nishio-go/city-spots.js。読みこんで いない 版・西尾では 何も しない）
     if (s.featured && !cool && f) {   // 注目スポットはきらきら
@@ -6104,9 +6213,11 @@ function frame(now) {
   // 西尾の人たち（まだ話していない人の上には吹き出し）。呼びとめた人は、歩いてくる途中の位置に（歩く間は足を速く動かす）
   const sp = sightTick(now);
   for (const n of G.npcs || []) {
-    const t = sp && sight.n === n ? sp : npcTile(n), sx = Math.round(ox + t.x * T), sy = Math.round(oy + t.y * T - T * 0.25);
+    const t = sp && sight.n === n ? sp : npcTile(n); let sx = Math.round(ox + t.x * T), sy = Math.round(oy + t.y * T - T * 0.25);
     if (sx > w || sy > h || sx + T < 0 || sy + T < 0) continue;
-    ctx.drawImage((npcSprites[n.look] || npcSprites.man)[sp && sp.walking && sight.n === n ? Math.floor(now / 120) % 2 : f], sx, sy, T, T);
+    const nImg = (npcSprites[n.look] || npcSprites.man)[sp && sp.walking && sight.n === n ? Math.floor(now / 120) % 2 : f];
+    if (V) { const b = V.sprite('n' + n.id, nImg, t.x + 0.5, t.y + 0.75, 1.25, { deep: 3 }); if (b) { sx = Math.round(b[0]); sy = Math.round(b[1]); } }
+    else ctx.drawImage(nImg, sx, sy, T, T);
     const em = npcEmotes.get(n.id), age = em ? performance.now() - em.t : 1e9;
     if (age < 1600) emoteAt(sx, sy, T, em.k, age);   // 気持ちの吹き出し
     else if (em) npcEmotes.delete(n.id);
@@ -6123,35 +6234,43 @@ function frame(now) {
     if (age > 3000) critterS.show = null;
     else {
       const hop = Math.floor(age / 250) % 2 ? Math.round(T / 16) : 0;
-      ctx.drawImage(critterSprites[c.id], Math.round(ox + c.x * T), Math.round(oy + c.y * T) - hop, T, T);
+      if (V) V.sprite('critter', critterSprites[c.id], c.x + 0.5, c.y + 0.75, 1, { deep: 3, lift: hop / T });
+      else ctx.drawImage(critterSprites[c.id], Math.round(ox + c.x * T), Math.round(oy + c.y * T) - hop, T, T);
       dirty = true;
     }
   }
+  if (V) v3Pos = stand;   // 小さな 生きものは 立てる
   suzumeStep(now, ox, oy, T, w, h, dpr);   // 田んぼや 草地の すずめ
   nekoStep(now, ox, oy, T, w, h, dpr);   // 道ばたで ひるねする ねこ
   mushiStep(now, ox, oy, T, w, h, dpr);   // 季節の 小さな 虫（赤とんぼ・ちょうちょ）
   kaeruStep(now, ox, oy, T, w, h, dpr);   // 田んぼの あぜの カエル
   nakamaStep(now, ox, oy, T, w, h, dpr);   // 農作物も ころころ（いちご・なす・大豆）
+  if (V) ctx = D3;
   hamonStep(now, ox, oy, T, w, h, dpr);   // 水べの さざなみ
+  if (V) ctx = ctx0;
   sentakuStep(now, ox, oy, T, w, h, dpr);   // 物干しの せんたくもの
   donguriStep(now, ox, oy, T, w, h, dpr);   // どんぐりも ころころ
   deaiStep(now, ox, oy, T);   // 水べで 出会う 西尾の 生きもの（deai.js）
   koboreStep(now, ox, oy, T, dpr);   // 転がりながら こぼす 西尾の 名物（kobore.js）
+  v3Pos = null;
   // 先回りしたライバル
   const rt = rivalTile();
   if (rt && rt.ok) {
     const sx = Math.round(ox + rt.x * T), sy = Math.round(oy + rt.y * T - T * 0.25);
-    if (sx < w && sy < h && sx + T > 0 && sy + T > 0) ctx.drawImage(rivalSprites[f], sx, sy, T, T);
+    if (V) V.sprite('rival', rivalSprites[f], rt.x + 0.5, rt.y + 0.75, 1.25, { deep: 3 });
+    else if (sx < w && sy < h && sx + T > 0 && sy + T > 0) ctx.drawImage(rivalSprites[f], sx, sy, T, T);
   }
   // 道ばたのたからばこ（開けたものは出さない）。ぴょんと跳ねて目立たせる
   for (const c of G.liveChests()) {
     const p = toTile(c.lat, c.lng), hop = f ? Math.round(T / 8) : 0, sh = c.at ? T * 0.9 : 0;   // スポットに置いたものは右上にずらす
     const sx = Math.round(ox + p.x * T - T / 2 + sh), sy = Math.round(oy + p.y * T - T / 2 - sh) - hop;
     if (sx > w || sy > h || sx + T < 0 || sy + T < 0) continue;
+    if (V) { V.sprite('c' + c.lat + ',' + c.lng, spotSprites.treasure[0], p.x + sh / T, p.y + 0.4, 1.1, { deep: 4, lift: hop / T }); continue; }
     ctx.drawImage(spotSprites.treasure[0], sx, sy, T, T);
   }
   // 目標スポットのチェックイン範囲（点線の円）
   const target = G.selected || nearest;
+  if (V) ctx = D3;
   if (target) {
     const p = toTile(target.lat, target.lng), r = G.reachOf(target) / TILE_M * T;
     const cxp = ox + p.x * T, cyp = oy + p.y * T, dot = Math.max(2, Math.round(T / 8));
@@ -6164,23 +6283,25 @@ function frame(now) {
     ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = Math.max(2, Math.round(T / 8));
     ctx.strokeRect(Math.round(ox + (tapS.goal[0] + 0.15) * T), Math.round(oy + (tapS.goal[1] + 0.15) * T), Math.round(T * 0.7), Math.round(T * 0.7));
   }
+  if (V) { ctx = ctx0; V.hero(null); }
+  const hq = V && roll.last ? V.screen(roll.last.x, roll.last.y, 0) : null, hox = hq ? hq[0] - roll.last.x * T : ox, hoy = hq ? hq[1] - T * 0.28 - roll.last.y * T : oy;   // お米の まわりの 絵の 原点
   // 主人公（車に乗っているときは車）
   if (driving) ctx.drawImage(carSprites[facing], Math.round(w / 2 - T / 2), Math.round(cy - T / 2), T, T);
   else if ((me || G.demo) && riceSprites.ready) {   // お米（影をつけて、転がった道のりで回す）
     const img = riceSprites.right[0], sz0 = dotSize(img, T), sz = sz0 * RICE_BIG, u = sz / 32;   // サイクル94：顔が読める大きさに（sz0＝拡大前。接地は sz0 で出して足もとを 動かさない）
-    let hx = ox + roll.last.x * T, hcy = oy + roll.last.y * T;   // お米の画面での位置（転がしているときは 少し まん中から ずれる）
+    let hx = hox + roll.last.x * T, hcy = hoy + roll.last.y * T;   // お米の画面での位置（転がしているときは 少し まん中から ずれる）
     if (KP.wobble && roll.v > 0.5) hx += Math.sin(roll.d * 2.4) * KP.wobble * T * Math.min(1, roll.v / 2);   // くねくね
     if (KP.shake && roll.v > 0.5) { hx += Math.round((Math.random() - 0.5) * u * 1.6 * KP.shake); hcy += Math.round((Math.random() - 0.5) * u * 1.2 * KP.shake); }   // ぶるぶる
     heroScr = { x: hx - w / 2 - shk, y: hcy - cy };
     const A = 10 * u, B = 13.5 * u, th = roll.ang;   // つぶの よこ・たての半分（絵の点で）。寝ころぶほど まん中が下がる
-    const low = Math.sqrt((A * Math.sin(th)) ** 2 + (B * riceTall(roll.pitch) * Math.cos(th)) ** 2), ground = hcy + T * 0.4 - sz0 / 2 + 13.5 * sz0 / 32, hop = roll.h * T, mid = ground - low - hop;
+    const low = Math.sqrt((A * Math.sin(th)) ** 2 + (B * riceTall(roll.pitch) * Math.cos(th)) ** 2), ground = hcy + T * 0.4 - sz0 / 2 + 13.5 * sz0 / 32 + (V && roll.d3 || 0), hop = roll.h * T, mid = ground - low - hop;
     for (const p of roll.dust) {   // 土ぼこり（うしろに ふわっと。地面の色。葉っぱ・しぶきは はねて落ちる）
       const a = 1 - p.t / 0.45, r = Math.max(1, Math.round(T * (p.bit ? 0.07 : 0.12) * p.s * (1 + (p.bit ? 0 : p.t * 2))));
       const up = p.bit ? (p.t * 2.2 - p.t * p.t * 9) * T : p.t * T * 0.4;
       ctx.fillStyle = `rgba(${p.c || '235,228,205'},${((p.bit ? 0.9 : 0.55) * a).toFixed(2)})`;
-      ctx.fillRect(Math.round(ox + (p.x + (p.vx || 0) * p.t) * T - r), Math.round(oy + p.y * T + T * 0.3 - r - up), r * 2, r * 2);
+      ctx.fillRect(Math.round(hox + (p.x + (p.vx || 0) * p.t) * T - r), Math.round(hoy + p.y * T + T * 0.3 - r - up), r * 2, r * 2);
     }
-    {   // 影：つぶの いまの はば（寝ころぶと広い）に合わせた、まるい点の だ円。とぶと小さく
+    if (!V) {   // 影：つぶの いまの はば（寝ころぶと広い）に合わせた、まるい点の だ円。とぶと小さく
       const wv = Math.sqrt((A * Math.cos(th)) ** 2 + (B * Math.sin(th)) ** 2), shw = wv * 1.8 / (1 + roll.h * 3), q = Math.max(1, Math.round(u)), sy0 = Math.round(hcy + T * 0.3);
       const RSs = window.nishioRollSync, st = RSs && RSs.shadowStretch ? RSs.shadowStretch(roll.v) : 1, tl = roll.trail, tp = tl[tl.length - 1], tq = tl[tl.length - 3], rot = st > 1.02 && tp && tq && Math.hypot(tp.x - tq.x, tp.y - tq.y) > 0.01 ? Math.atan2(tp.y - tq.y, tp.x - tq.x) : 0;   // 速いほど 進む 向きへ 影が のびる（のびが ほぼ無い 低速では 接地の 影のまま＝向きが 跳ねない）
       ctx.fillStyle = 'rgba(0,0,0,.28)';   // 外の 影は 前と 同じ こさ（ほかの 確かめが この 色で 影を 見つける）。重さは まん中の こい 接地の 影で 出す（下）
@@ -6227,13 +6348,13 @@ function frame(now) {
     const sy0 = sy / ((1 + br) * (1 + tp) * sqB), byB = sy0 !== 1 ? ground - low * sy0 - hop : mid;   // サイクル231b：タップの のびで 箱（名所の 絵の 置き場所・町名の 札）が 動かない ように
     roll.tapUp = 2 * low * (sy - sy / (1 + tp));   // テスト用：タップの のびで お米の 上が 上がった 量（canvas の 点。下は 地面の まま なので、まん中の 2倍）
     roll.box = [hx - 13 * u, byB - 15 * u, hx + 13 * u, byB + 9 * u];   // お米の 描く はんい（町名の 札が よける。テスト用にも）
-    drawKoroTrail(ox, oy, T, u);   // 転がり方の かざり（お米の うしろ）
+    drawKoroTrail(hox, hoy, T, u);   // 転がり方の かざり（お米の うしろ）
     if (!fpsMeter.slow && riceBall.cv && (KP.ghost && roll.v > 0.8)) {   // のこりかげ：選んだ 転がり方（ロケットなど）だけ、うしろに うすい お米が2つ
       for (const [k, al] of [[6, 0.14], [3, 0.26]]) {
         const p = roll.trail[roll.trail.length - 1 - k];
         if (!p) continue;
         ctx.globalAlpha = al; riceLowQ = true;
-        try { drawRiceBall(ox + p.x * T, by + (oy + p.y * T - hcy), u, p.th % (Math.PI * 2), sx, sy, roll.spin, ctx, gbOn && !worldMode, null, 0, 0, '', roll.pitch); }
+        try { drawRiceBall(hox + p.x * T, by + (hoy + p.y * T - hcy), u, p.th % (Math.PI * 2), sx, sy, roll.spin, ctx, gbOn && !worldMode, null, 0, 0, '', roll.pitch); }
         finally { ctx.globalAlpha = 1; riceLowQ = false; }   // とちゅうで 止まっても、本体の お米まで あらく 描かない
       }
     }
@@ -6253,7 +6374,8 @@ function frame(now) {
     nedokoStep(hx, by, u, now, asleep);   // ねむって いる あいだ、名物の ねどこを お米の 下に しく（nedoko.js）
     let kg = null; roll.poseUp = 0; if (!rec && typeof window !== 'undefined' && window.nsgCityKaori && typeof window.nsgCityKaori.hero === 'function' && typeof cityEd === 'function' && cityEd()) { try { kg = window.nsgCityKaori.hero(ctx, hx, by, ground - hop, u, dpr, now, roll.kind === 'stop' && roll.h <= 0 && roll.v < 0.2, roll.idle, asleep, calmMotion, fpsMeter.slow || (gbOn && !worldMode), roll.last.x, roll.last.y, tapRing.t0, mzRt.path, fpsMeter.n, depthArt, hcy + T * 0.3); if (typeof kg === 'number' && kg === kg) roll.poseUp = kg; else kg = null; } catch (e) { kg = null; } }   // まちの 版（岡崎・安城・碧南）：かおりちゃんの しぐさ（nishio-go/city-kaori.js。体の 上下・かたむき・のび だけ。顔は 変えない。箱 roll.box は 動かさない。頭の 上が 上がった 量は roll.poseUp に 入れる（タップの のび roll.tapUp とは 別。riceTapUp が 2つを 足して 返す）。速さを はかった こま の 数・手前の 絵の 表 も わたす（おそい 端末か 分かる まで 始めない・絵の うしろ では 体を 動かさない）。読みこんで いない 版・西尾では 何も しない）
     if (riceBall.cv) {
-      drawRiceBall(hx, by, u, th % (Math.PI * 2), sx, sy, roll.spin, ctx, gbOn && !worldMode, mood, roll.look, roll.dirt, roll.dirtCol, roll.pitch);   // 光を当てなおして 丸く。表情つき・きょろきょろ
+      if (V) roll.d3 = (roll.d3 || 0) + 13 * u - by + V.hero({ rb: riceBall, x: roll.last.x + (hx - hox) / T - roll.last.x, y: roll.last.y, th, spin: roll.spin, pitch: roll.pitch, sx, sy, hop: (hop + kbLift) / T, v: roll.v, mood, a: A / T, b: B / T });
+      else drawRiceBall(hx, by, u, th % (Math.PI * 2), sx, sy, roll.spin, ctx, gbOn && !worldMode, mood, roll.look, roll.dirt, roll.dirtCol, roll.pitch);   // 光を当てなおして 丸く。表情つき・きょろきょろ
       drawSendArrow(hx, by, T, u);   // お米の まん中から
       growStep(hx, by, u, now);   // 転がるほど 頭の上の 芽が 育つ（サイクル150）
       if (roll.wetT > 0) {   // ぽちゃん のあと：頭の左上に 水の しずく
@@ -6337,8 +6459,8 @@ function frame(now) {
     }
     if (localMap) {
       const {guide,reachOf} = G, hand = mzArtDemoShown();
-      localMap.draw(ctx, {points:pois, spots, guide, toTile, w, h:vh, T, ox, oy, dpr, hero:hp, meters:TILE_M, reach:guide && reachOf ? reachOf(guide)/TILE_M : 5,
-        avoid:labelBoxes.concat(hand ? [hand] : []), path:mzRt.path, cell:MZ_K});
+      localMap.draw(ctx, {points:V ? pois.map(p => { const q = warp(p[0], p[1]); return [q[0], q[1], p[2], p[3]]; }) : pois, spots, guide, toTile:V ? (la, ln) => { const p = toTile(la, ln), q = warp(p.x, p.y); return { x: q[0], y: q[1] }; } : toTile, w, h:vh, T, ox, oy, dpr, hero:hp, meters:TILE_M, reach:guide && reachOf ? reachOf(guide)/TILE_M : 5,
+        avoid:labelBoxes.concat(hand ? [hand] : []), path:V && mzRt.path ? mzRt.path.slice(0, 17).map(q => warp((q[0] + 0.5) * MZ_K, (q[1] + 0.5) * MZ_K).map(v => v / MZ_K - 0.5)) : mzRt.path, cell:MZ_K});
     } else if (!SIMPLE()) for (const sp of spots) {
       if ((sp.kind || sp.cat) !== 'station') continue;
       const q = toTile(sp.lat, sp.lng);
@@ -6359,7 +6481,7 @@ function frame(now) {
   // めいろの「🏁 ゴール！」が 出ている 間は 待って、消えてから 浮かべる（ゴールの 時間・★の 行と 重なって どちらも 読めなかった。自分で 遊んで 分かった）
   //   待っている 文字が いくつか あれば、消えた あとに 来た 順に 1つずつ（1.3秒ずつ）。同じ 所に いっしょに 出すと 重なって 読めない
   //   つづく「🏁 つぎの ゴール」の 札（3秒）の 間も 待つ（自分で 遊んで 分かった：ゴールの あと 待っていた「おしい！…」が 札の「めいろで 2.0km」に 重なった）
-  if (mazeOn() && !rec) window.nsgMazePuzzle?.draw(ctx, ox, oy, T, MZ_K, mzOn, dpr);
+  if (mazeOn() && !rec) window.nsgMazePuzzle?.draw(ctx, ox, oy, T, MZ_K, V ? (x, y) => { const q = mzOn(x, y); return warp(q[0], q[1], 0.5); } : mzOn, dpr);
   if (mazeOn()) drawRiceSay(w, cy, T, now, dpr);   // お米の 吹き出し（めいろの 中だけ）
   floatDrawn.length = 0;
   // 獲得の帯が消えてから、待っている発見の文字を順番に出す。
@@ -6454,8 +6576,10 @@ function frame(now) {
 
   // 画面の外にある行き先（みちしるべ。なければ一番近いスポット）への矢印。行き先が画面の中なら、その上で ▼ がはねる
   const gt = G.guide, aim = gt || nearest;
+  let gox = ox, goy = oy;   // 行き先の 印の 原点（立体の ときは 行き先が 見える 所に あわせる）
+  if (V && gt) { const p = toTile(gt.lat, gt.lng), q = warp(p.x, p.y); gox = ox + (q[0] - p.x) * T; goy = oy + (q[1] - p.y) * T; }
   if (gt) {
-    const p = toTile(gt.lat, gt.lng), ex = ox + p.x * T, ey = oy + p.y * T;
+    const p = toTile(gt.lat, gt.lng), ex = gox + p.x * T, ey = goy + p.y * T;
     if (ex >= 0 && ey >= 0 && ex <= w && ey <= vh) {
       const by = Math.round(ey - T * 1.3 - (f ? T * 0.15 : 0));
       ctx.fillStyle = '#000'; ctx.beginPath(); ctx.moveTo(ex - T * 0.38, by - T * 0.3); ctx.lineTo(ex + T * 0.38, by - T * 0.3); ctx.lineTo(ex, by + T * 0.2); ctx.fill();
@@ -6466,7 +6590,7 @@ function frame(now) {
   if (mzFx.length || mzBanner.t0) drawMzFx(w, cy, Math.max(T, Math.round(16 * dpr)), now, Math.round(16 * dpr));
   if (mazeOn() && gt && (mzNext.want || mzNext.t0)) drawMzNext(w, cy, Math.round(16 * dpr), now);   // 文字は 画面の 大きさで（地図を 大きく しても 画面から はみ出さない）
   if (typeof cityEd === 'function' && cityEd() && mazeOn()) drawCityDetour(ox, oy, T, w, vh, dpr);   // まちの 版：道すじの そばの まだの 名所に 小さな 札（寄り道。nishio-go/city-guide.js）。西尾では 描かない
-  if (mazeOn() && gt) { drawMzGoal(gt, ox, oy, T, w, vh, cy, dpr, now); drawMzClock(w, dpr, now); mzToastDodge(now); }   // 文字の 常時表示は しない（サイクル25）：各種の 文章札（drawMz…Tag・drawMzCacheHint）は 未使用の まま 残す。めいろの ゴール（🏁 と 光る わ。画面の 外なら 縁に 大きな 矢印と 道のり）
+  if (mazeOn() && gt) { drawMzGoal(gt, gox, goy, T, w, vh, cy, dpr, now); drawMzClock(w, dpr, now); mzToastDodge(now); }   // 文字の 常時表示は しない（サイクル25）：各種の 文章札（drawMz…Tag・drawMzCacheHint）は 未使用の まま 残す。めいろの ゴール（🏁 と 光る わ。画面の 外なら 縁に 大きな 矢印と 道のり）
   else if (gt || (aim && !G.selected)) {   // 行き先はいつも指す（ほかのスポットの範囲にいても）
     const p = toTile(aim.lat, aim.lng);
     const ex = ox + p.x * T, ey = oy + p.y * T;
@@ -6489,6 +6613,8 @@ function frame(now) {
   $('pxMsg').hidden = !msg;
   if (msg) $('pxMsg').textContent = msg;
   if (rec) { rec.end(); rec = null; ctx = ctx0; }
+  if (V) V.end(); else if (v3) v3.off();
+  v3On = false;
   dirty = false;
   // サイクル210：はじめての 手本は 道すじが できたら すぐ。開いて すぐ 傾けて 転がりだしたら、次の 見回りを 待たずに 消す（tapDemo の 注）。
   // こまの さいご（この こまの 絵の 当たり shopHits・giantHits・poiHits を 作り直した あと）で 見る。こまの はじめで 見ると 当たりが からで、
@@ -6985,6 +7111,7 @@ function giantWashLayout(sx, sy, size) {
   } catch (e) { return null; }
 }
 function drawGiantWash(sx, sy, size) {   // 静止画：絵の下地だけ（輪郭線も文字も動きもなし）
+  if (typeof v3On !== 'undefined' && v3On) return;   // 立体の 層が かげを 落とす
   const L = giantWashLayout(sx, sy, size);
   if (!L) return;
   const U = [[1, 0], [.866, .5], [.5, .866], [0, 1], [-.5, .866], [-.866, .5], [-1, 0], [-.866, -.5], [-.5, -.866], [0, -1], [.5, -.866], [.866, -.5]];   // 単位円の12点（30度刻み）
@@ -7879,6 +8006,8 @@ window.addEventListener('keydown', tapDemoTouch, { passive: true });
 setInterval(tapDemoTick, 250);
 function tileClient(tx, ty) {   // 歩く地図のマスのまん中が、画面のどこか（手本の 指・台本の タップ）
   const r = cv.getBoundingClientRect(), dpr = cv.width / r.width, T = fieldT(Math.min(window.devicePixelRatio || 1, 3)), c = camTile();
+  const q3 = typeof v3 !== 'undefined' && v3 && v3.live && !worldMode && v3.screen(tx + 0.5, ty + 0.5);
+  if (q3 && q3[2] < 1) return { x: r.left + q3[0] / dpr, y: r.top + q3[1] / dpr };
   return { x: r.left + (cv.width / 2 + (tx + 0.5 - c.x) * T) / dpr, y: r.top + (fieldCy + (ty + 0.5 - c.y) * T) / dpr };
 }
 function tiltAsk(event) {   // 本当の タップで 1回だけ（画面を 最初に さわった とき・傾きの ボタン・はじめの画面の「あそぶ」・盤の めいろを 開く ボタン）。前に ことわった 人には 地図の タップでは 聞かない。拒否・例外でも タップで 遊べる。
@@ -8558,6 +8687,7 @@ const mzCritHi = new Map(), MZ_CRIT_CALM = 1.2;   // あいさつした 時刻�
 let mzCritHiN = 0, mzCritSaid = 0, mzCritMode = '';   // mode：'night'（うとうと）・'rain'（かえる よろこぶ）   // あいさつの 回数（試験用）
 let mzCritDrawn = [];   // この こまに 描いた 生きもの（試験用）
 function drawMzCritters(tx0, ty0, tx1, ty1, ox, oy, T, now) {
+  if (typeof v3Lift === 'function' && v3Lift(drawMzCritters, arguments)) return;
   const S = MZ_K * T, c0 = Math.floor(tx0 / MZ_K), r0 = Math.floor(ty0 / MZ_K), c1 = Math.ceil(tx1 / MZ_K), r1 = Math.ceil(ty1 / MZ_K);
   const bx = rp.x === null ? null : rp.x / MZ_K - 0.5, by = rp.x === null ? null : rp.y / MZ_K - 0.5;
   const cand = [];
@@ -8597,9 +8727,10 @@ function drawMzCritters(tx0, ty0, tx1, ty1, ox, oy, T, now) {
     const hi = mzCritHi.has(k) && mzCritHi.get(k) >= 0 ? (now - mzCritHi.get(k)) / 600 : 2;   // あいさつ：0.6秒で 2回 ぴょこぴょこ（夜の「しーっ」は -1）
     const bob = calmMotion || (night && f === undefined) ? 0 : rain && kind === 'kaeru' && hi >= 1 ? Math.round(Math.max(0, Math.sin(now / 160 + cx * 1.7)) * T * 0.3) : hi < 1 ? Math.round(Math.abs(Math.sin(hi * Math.PI * 2)) * T * 0.35) : Math.round(Math.max(0, Math.sin(now / 420 + cx * 1.7)) * T * 0.08);   // ときどき ちょこっと うごく
     ctx.globalAlpha = al;
-    ctx.drawImage(img, Math.round(ox + (px + 0.5) * S - T / 2), Math.round(oy + (py + 0.5) * S - T / 2 - bob - up * T * 1.2), T, T);
+    const pq = typeof v3At === 'function' ? v3At(ox + (px + 0.5) * S, oy + (py + 0.5) * S) : [ox + (px + 0.5) * S, oy + (py + 0.5) * S];
+    ctx.drawImage(img, Math.round(pq[0] - T / 2), Math.round(pq[1] - T / 2 - bob - up * T * 1.2), T, T);
     if (night && f === undefined) {   // うとうと：小さな z が ゆっくり のぼる
-      const zt = ((now / 1800 + cx * 0.37) % 1), zx = ox + (px + 0.5) * S + T * (0.3 + zt * 0.25), zy = oy + (py + 0.5) * S - T * (0.5 + (calmMotion ? 0.2 : zt * 0.5));
+      const zt = ((now / 1800 + cx * 0.37) % 1), zx = pq[0] + T * (0.3 + zt * 0.25), zy = pq[1] - T * (0.5 + (calmMotion ? 0.2 : zt * 0.5));
       ctx.globalAlpha = al * (calmMotion ? 0.9 : Math.sin(zt * Math.PI)); ctx.font = `bold ${Math.max(8, Math.round(T * 0.45))}px "DotGothic16", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.lineWidth = Math.max(2, T / 10); ctx.strokeStyle = 'rgba(20,24,48,.8)'; ctx.strokeText('z', zx, zy); ctx.fillStyle = '#e8eeff'; ctx.fillText('z', zx, zy);
     }
@@ -8844,10 +8975,11 @@ function softStar(x, y, r, a) {   // まるみの ある 5つの 角の 星（�
   ctx.restore();
 }
 function drawMzYasashi(tx0, ty0, tx1, ty1, ox, oy, T, now) {   // ぽよん花・かくれ星・まるい きらきら・金色の お米の 光
+  if (typeof v3Lift === 'function' && v3Lift(drawMzYasashi, arguments)) return;
   const S = MZ_K * T, c0 = Math.floor(tx0 / MZ_K) - 1, r0 = Math.floor(ty0 / MZ_K) - 1, c1 = Math.ceil(tx1 / MZ_K) + 1, r1 = Math.ceil(ty1 / MZ_K) + 1;
   for (let cy = r0; cy <= r1; cy++) for (let cx = c0; cx <= c1; cx++) {
     if (!mzFlowerAt(cx, cy)) continue;
-    const k = cx + ',' + cy, X = ox + (cx + 0.5) * S, Y = oy + (cy + 0.5) * S, shut = (mzFlower.shut.get(k) || 0) > now;
+    const k = cx + ',' + cy, [X, Y] = typeof v3At === 'function' ? v3At(ox + (cx + 0.5) * S, oy + (cy + 0.5) * S) : [ox + (cx + 0.5) * S, oy + (cy + 0.5) * S], shut = (mzFlower.shut.get(k) || 0) > now;
     const b = mzFlower.bloom.get(k), pop = b !== undefined && now - b < 600 ? 1 + Math.sin((now - b) / 600 * Math.PI) * 0.35 : 1;
     if (b !== undefined && now - b >= 600) mzFlower.bloom.delete(k);
     const sway = calmMotion ? 0 : Math.sin(now / 520 + cx * 1.3 + cy) * 0.06, r = T * (shut ? 0.4 : 0.8) * pop * (1 + sway);
@@ -8866,7 +8998,7 @@ function drawMzYasashi(tx0, ty0, tx1, ty1, ox, oy, T, now) {   // ぽよん花�
     ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.arc(X - r * 0.1, Y - r * 0.1, r * 0.11, 0, Math.PI * 2); ctx.fill();
   }
   for (const s of mzStar.near) {   // かくれ星：ふだんは 3秒ごとに ちらっと。ぴょーんで みつけた 星は ふわふわ 光る
-    const X = ox + (s.cx + 0.5) * S, Y = oy + (s.cy + 0.5) * S;
+    const [X, Y] = typeof v3At === 'function' ? v3At(ox + (s.cx + 0.5) * S, oy + (s.cy + 0.5) * S) : [ox + (s.cx + 0.5) * S, oy + (s.cy + 0.5) * S];
     if (mzStar.shown.has(s.id)) {
       const bob = calmMotion ? 0 : Math.sin(now / 300 + s.ph * 6) * T * 0.15;
       const g = ctx.createRadialGradient(X, Y + bob, T * 0.1, X, Y + bob, T * 1.3); g.addColorStop(0, 'rgba(255,230,120,.75)'); g.addColorStop(1, 'rgba(255,230,120,0)');
@@ -8889,7 +9021,7 @@ function drawMzYasashi(tx0, ty0, tx1, ty1, ox, oy, T, now) {   // ぽよん花�
   for (let i = mzKira.length - 1; i >= 0; i--) {   // まるい きらきら（白い まん中）
     const p = mzKira[i], a = (now - p.t0) / 1000;
     if (a > p.life) { mzKira.splice(i, 1); continue; }
-    const k = 1 - a / p.life, X = ox + (p.x + p.vx * a) * T, Y = oy + (p.y + p.vy * a - 1.2 * a) * T, r = Math.max(1.5, p.r * T * (0.6 + 0.4 * k));
+    const k = 1 - a / p.life, [X, Y] = typeof v3At === 'function' ? v3At(ox + (p.x + p.vx * a) * T, oy + (p.y + p.vy * a - 1.2 * a) * T) : [ox + (p.x + p.vx * a) * T, oy + (p.y + p.vy * a - 1.2 * a) * T], r = Math.max(1.5, p.r * T * (0.6 + 0.4 * k));
     ctx.globalAlpha = k; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(X, Y, r, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(X, Y, r * 0.45, 0, Math.PI * 2); ctx.fill();
     ctx.globalAlpha = 1;
@@ -8904,9 +9036,10 @@ if (typeof window !== 'undefined') window.nsgYasashi = {   // テスト用（遊
   state: () => ({ hops: mzHop.n, hits: mzFlower.hits, chain: mzFlower.chain, glow: mzFlower.glow > performance.now(), glows: mzFlower.glows, kira: mzKira.length })
 };
 function drawMzCrows(ox, oy, T, now) {   // 地図の 飾りの カラス（Blender の 絵）が はばたいて 動く。読めない あいだは 黒い 丸
+  if (typeof v3Lift === 'function' && v3Lift(drawMzCrows, arguments)) return;
   const S = MZ_K * T, sz = Math.round(T * 1.8);
   if (mzScare.on) {   // かかし（地図の 飾りと 同じ Blender の 絵）：金色の わが ふくらんだり ちぢんだり（とれる もの だと 分かる ように）
-    const X = ox + (mzScare.cx + 0.5) * S, Y = oy + (mzScare.cy + 0.5) * S, ki = DECO.img && DECO.idx ? DECO.idx.get('kakashi') : undefined, pl = 0.55 + Math.sin(now / 220) * 0.08;
+    const [X, Y] = typeof v3At === 'function' ? v3At(ox + (mzScare.cx + 0.5) * S, oy + (mzScare.cy + 0.5) * S) : [ox + (mzScare.cx + 0.5) * S, oy + (mzScare.cy + 0.5) * S], ki = DECO.img && DECO.idx ? DECO.idx.get('kakashi') : undefined, pl = 0.55 + Math.sin(now / 220) * 0.08;
     ctx.fillStyle = 'rgba(255,214,80,.5)'; ctx.beginPath(); ctx.arc(X, Y, sz * pl, 0, Math.PI * 2); ctx.fill();
     ctx.lineWidth = Math.max(2, T / 6); ctx.strokeStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(X, Y, sz * pl, 0, Math.PI * 2); ctx.stroke();
     if (ki !== undefined) ctx.drawImage(decoCanvas(ki * 6 * 4 * 8 + 1), Math.round(X - sz / 2), Math.round(Y - sz / 2), sz, sz);
@@ -8916,7 +9049,7 @@ function drawMzCrows(ox, oy, T, now) {   // 地図の 飾りの カラス（Blen
   const si = DECO.img && DECO.idx ? DECO.idx.get('karasu') : undefined, left = mzScare.until - now, blink = left > 0 && left < 2000 && Math.floor(now / 160) % 2;
   for (const c of mzCrow.list) {
     const shake = c.scared ? Math.sin(now / 40 + c.id) * T * 0.12 : 0;
-    const X = ox + (c.cx + (c.nx - c.cx) * c.t + 0.5) * S + shake, Y = oy + (c.cy + (c.ny - c.cy) * c.t + 0.5) * S, hop = Math.abs(Math.sin(now / 160 + c.id)) * T * 0.25;
+    const [X, Y] = typeof v3At === 'function' ? v3At(ox + (c.cx + (c.nx - c.cx) * c.t + 0.5) * S + shake, oy + (c.cy + (c.ny - c.cy) * c.t + 0.5) * S) : [ox + (c.cx + (c.nx - c.cx) * c.t + 0.5) * S + shake, oy + (c.cy + (c.ny - c.cy) * c.t + 0.5) * S], hop = Math.abs(Math.sin(now / 160 + c.id)) * T * 0.25;
     ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(Math.round(X - sz * 0.3), Math.round(Y + sz * 0.3), Math.round(sz * 0.6), Math.max(2, Math.round(T / 6)));   // 影
     ctx.fillStyle = c.scared ? (blink ? 'rgba(255,255,255,.8)' : 'rgba(140,200,255,.8)') : c.chase ? 'rgba(255,120,100,.45)' : 'rgba(255,245,220,.45)'; ctx.beginPath(); ctx.arc(X, Y - hop, sz * 0.55, 0, Math.PI * 2); ctx.fill();
     if (c.scared) { ctx.lineWidth = Math.max(2, T / 6); ctx.strokeStyle = blink ? '#5a8fd8' : '#e8f4ff'; ctx.beginPath(); ctx.arc(X, Y - hop, sz * 0.55, 0, Math.PI * 2); ctx.stroke(); }   // こわがって いる ときは 白い ふち（夜でも 分かる）   // 明るい 丸（黒い カラスが 暗い 地図や 夜でも 見える。追いかけて くる ときは 赤み、こわがって いる ときは 青。おわりぎわは ちかちか）
@@ -9375,11 +9508,13 @@ function mzFogFill(buckets, S) {
   }
 }
 function drawMzFogTint(tx0, ty0, tx1, ty1, ox, oy, T) {   // 早い 回：踏破の 色づけ（通路の 地色）
+  if (typeof v3On !== 'undefined' && v3On) return;   // 立体の 層が 描く
   if (rec) return;
   mzFogFill(mzFogCells(tx0, ty0, tx1, ty1, ox, oy, T, 'tint'), MZ_K * T);
 }
 function mzGoalBeacon(n) { return typeof n !== 'number' || !(n >= 0) || n >= 40 ? 0 : Math.min(1, Math.max(0, (40 - n) / 40)); }   // ゴールまでの 残りマス数 → 光の柱の 育ち（0〜1。40マスより 遠いと 0、ゴールで 1）
 function drawMzFogVeil(tx0, ty0, tx1, ty1, ox, oy, T, now) {   // 最後の 回：視界の 外の 小物・ヒント・生きもの・ドットを 白い もやで 覆う。そのあと ゴールの 光（ゴールの マスは もやの 外）
+  if (typeof v3On !== 'undefined' && v3On) return;   // 立体の 層が 描く
   if (rec) return;
   const S = MZ_K * T, gp = mzRt.path && mzRt.path.length ? mzRt.path[mzRt.path.length - 1] : null;
   if (!mzViewClear(now)) mzFogFill(mzFogCells(tx0, ty0, tx1, ty1, ox, oy, T, 'veil'), S);   // 見晴らし中は もやを 描かない（ゴールの 光は そのまま）
@@ -9487,6 +9622,7 @@ function mzDeadTick() {
   dirty = true;
 }
 function drawMzGrains(tx0, ty0, tx1, ty1, ox, oy, T, now) {   // 金の 米つぶ（ふわふわ うかんで、ときどき きらり）
+  if (typeof v3Lift === 'function' && v3Lift(drawMzGrains, arguments)) return;
   const S = MZ_K * T, c0 = Math.floor(tx0 / MZ_K) - 1, r0 = Math.floor(ty0 / MZ_K) - 1, c1 = Math.ceil(tx1 / MZ_K), r1 = Math.ceil(ty1 / MZ_K);
   const r = Math.max(4, T * 0.55), q = Math.max(1, Math.round(T / 8));
   for (let ry = Math.floor(r0 / MZ_R); ry <= Math.floor(r1 / MZ_R); ry++) for (let rx = Math.floor(c0 / MZ_R); rx <= Math.floor(c1 / MZ_R); rx++) {
@@ -9495,7 +9631,7 @@ function drawMzGrains(tx0, ty0, tx1, ty1, ox, oy, T, now) {   // 金の 米つ�
     for (const k of mzGrainSet(a)) {
       const cx = a.x0 + k % MZ_R, cy = a.y0 + ((k / MZ_R) | 0);
       if (cx < c0 || cx > c1 || cy < r0 || cy > r1 || (G.mzGrainHas && G.mzGrainHas(mzGrainKey(cx, cy)))) continue;
-      const ph = (cx * 7 + cy * 13) % 10, bob = Math.sin(now / 300 + ph) * T * 0.12, on = mzOn((cx + 0.5) * MZ_K, (cy + 0.5) * MZ_K), X = ox + on[0] * T, Y0 = oy + on[1] * T, Y = Y0 + bob;   // ゆるい めいろの 道すじの 上に
+      const ph = (cx * 7 + cy * 13) % 10, bob = Math.sin(now / 300 + ph) * T * 0.12, on = mzOn((cx + 0.5) * MZ_K, (cy + 0.5) * MZ_K), [X, Y0] = typeof v3At === 'function' ? v3At(ox + on[0] * T, oy + on[1] * T) : [ox + on[0] * T, oy + on[1] * T], Y = Y0 + bob;   // ゆるい めいろの 道すじの 上に
       ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(Math.round(X - r * 0.7), Math.round(Y0 + r * 0.9), Math.round(r * 1.4), q * 2);   // かげ
       ctx.fillStyle = '#5a3a00'; ctx.beginPath(); ctx.arc(X, Y, r + q, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#ffc928'; ctx.beginPath(); ctx.arc(X, Y, r, 0, Math.PI * 2); ctx.fill();
@@ -11120,13 +11256,14 @@ function mzDotTick() {   // ふれた つぶを ひろう（まいコマ）
   });
 }
 function drawMzDots(tx0, ty0, tx1, ty1, ox, oy, T, now) {   // ごはんつぶ：白い 小さな つぶ（黒い ふち。ふわっと ゆれる）。点の 四角だけで 描く
+  if (typeof v3Lift === 'function' && v3Lift(drawMzDots, arguments)) return;
   const q = Math.max(1, Math.round(T / 9)), w = 3 * q, h = 4 * q;   // 道しるべの 線より 上に 描く
   mzLinesNear(L => {
     const a = L.dots[0], b = L.dots[L.dots.length - 1];
     if (b[0] < tx0 - 1 || a[0] > tx1 + 1 || b[1] < ty0 - 1 || a[1] > ty1 + 1) return;   // 画面の 外の 列は 描かない
     for (let i = 0; i < L.dots.length; i++) {
       if (L.taken[i] && now - L.taken[i] <= MZ_DOT_BACK) continue;
-      const X = Math.round(ox + L.dots[i][0] * T - w / 2), Y = Math.round(oy + L.dots[i][1] * T - h / 2 + Math.sin(now / 260 + i * 0.8) * q);
+      const dq = typeof v3At === 'function' ? v3At(ox + L.dots[i][0] * T, oy + L.dots[i][1] * T) : [ox + L.dots[i][0] * T, oy + L.dots[i][1] * T], X = Math.round(dq[0] - w / 2), Y = Math.round(dq[1] - h / 2 + Math.sin(now / 260 + i * 0.8) * q);
       // まるい お米の つぶ（黒い ふちの 四角は やめた。店主 2026-12-16「バツ印だとか何か四角い要素などは削除。優しい世界。ドット絵の優しい世界にマップを修正」）
       const gx = X + w / 2, gy = Y + h / 2;
       ctx.fillStyle = 'rgba(150,128,96,.35)'; ctx.beginPath(); ctx.ellipse(gx, gy + q * 0.6, w / 2 + q * 0.5, h / 2 + q * 0.3, 0, 0, Math.PI * 2); ctx.fill();   // やわらかい かげ
@@ -11623,6 +11760,7 @@ function mzHedgePat(x, ox, oy, T, style = 'ike') {   // 生け垣の 葉っぱ�
   return P.p;
 }
 function drawMaze(tx0, ty0, tx1, ty1, ox, oy, T) {
+  if (typeof v3On !== 'undefined' && v3On) return;   // 立体の 層が 描く
   if (rec) { drawMazeGrid(tx0, ty0, tx1, ty1, ox, oy, T); return; }   // Godot で 描く 試作：記録係は くりぬきの 絵を 送れないので、これまでの 生け垣
   const c0 = Math.floor(tx0 / MZ_K) - 1, r0 = Math.floor(ty0 / MZ_K) - 1, c1 = Math.ceil(tx1 / MZ_K), r1 = Math.ceil(ty1 / MZ_K), S = MZ_K * T;
   const m = ctx.getTransform(), live = mzSoft.dv !== 0 && mazeOn(), dk = mazeOn() && mzSoft.dent > 0.01 ? [mzSoft.dent.toFixed(2), mzSoft.x.toFixed(1), mzSoft.y.toFixed(1)].join('/') : '';   // ぷるぷる ゆれて いる 間は 毎こま 描く。おさまった へこみ（押しつけた まま）は 下絵に 入れて 使い回す
@@ -12363,7 +12501,7 @@ function planPath(sx, sy, gx, gy, goalR, avoid) {
 // 下の click と、止まって いる ときの 手本（tapDemoSpot：窓が 開く 所を 指さない）が 同じ 調べ方を 使う。x・y は キャンバスの 点
 function fieldHit(x, y, spots = G.spots) {   // spots：調べる 名所（手本は 画面の 近くの ものだけ 先に えらんで わたす）
   const r = cv.getBoundingClientRect(), dpr = cv.width / r.width, T = fieldT(Math.min(window.devicePixelRatio || 1, 3)), c = camTile();
-  const ttx = Math.floor(c.x + (x - cv.width / 2) / T), tty = Math.floor(c.y + (y - fieldCy) / T + 0.25);   // 西尾の人（絵は半マス上に描いているので、その分を足して調べる）
+  const g3 = typeof fieldAt === 'function' ? fieldAt(x, y) : { x: c.x + (x - cv.width / 2) / T, y: c.y + (y - fieldCy) / T }, ttx = Math.floor(g3.x), tty = Math.floor(g3.y + 0.25);   // 西尾の人（絵は半マス上に描いているので、その分を足して調べる）
   const who = npcAt(ttx, tty) || npcAt(ttx, tty - 1);
   if (who) return { npc: who };
   const rt = rivalTile();
@@ -12379,15 +12517,15 @@ function fieldHit(x, y, spots = G.spots) {   // spots：調べる 名所（手�
   if (!hit) for (const s of spots) {
     if (bigOf(s, false)) continue;   // 特大の絵は上で調べた
     const p = toTile(s.lat, s.lng);
-    const sx = cv.width / 2 + (p.x - c.x) * T, sy = fieldCy + (p.y - c.y) * T;
+    const q3 = typeof v3 !== 'undefined' && v3 && v3.live && !worldMode && v3.screen(p.x, p.y), sx = q3 ? q3[0] : cv.width / 2 + (p.x - c.x) * T, sy = q3 ? q3[1] : fieldCy + (p.y - c.y) * T;
     const half = bigSpotSize(s, spriteOf(s), T, null) / 2 + 4 * dpr, d = Math.hypot(x - sx, y - sy);   // 描いた大きさの半分
     if (Math.abs(x - sx) <= half && Math.abs(y - sy) <= half && d < best) { hit = s; best = d; }
   }
   // 旗・パズルへの道は歩く。道を外れた名所の絵だけ、手本の横からでも説明を読める。
   if (hit && mazeOn()) {
     if (!hit.featured) return null;
-    const mx = Math.floor((c.x + (x - cv.width / 2) / T) / MZ_K);
-    const my = Math.floor((c.y + (y - fieldCy) / T) / MZ_K);
+    const mx = Math.floor(g3.x / MZ_K);
+    const my = Math.floor(g3.y / MZ_K);
     const onPath = path => Array.isArray(path) && path.some(([a, b]) => a === mx && b === my);
     if (onPath(mzRt.path) || onPath(window.nsgMazePuzzle?.guide(true))) return null;
   }
@@ -12578,7 +12716,8 @@ cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && type
 function swipeAt(cx, cy) {   // 画面の 点（clientX・clientY）の 地図の 上の 場所（マス。小数つき）と、画面の 1px が 何マスか（k）
   const r = cv.getBoundingClientRect(), dpr = cv.width / r.width, T = fieldT(Math.min(window.devicePixelRatio || 1, 3)), c = camTile();
   const x = (cx - r.left) * dpr, y = (cy - r.top) * dpr;
-  return { x: c.x + (x - cv.width / 2) / T, y: c.y + (y - fieldCy) / T, k: dpr / T };
+  const q = typeof fieldAt === 'function' ? fieldAt(x, y) : { x: c.x + (x - cv.width / 2) / T, y: c.y + (y - fieldCy) / T };
+  return { x: q.x, y: q.y, k: dpr / T };
 }
 function swipeTile(cx, cy) {   // 画面の 点（clientX・clientY）の 下の マス
   const p = swipeAt(cx, cy);
@@ -12714,7 +12853,7 @@ cv.addEventListener('click', e => {
   }
   const T = fieldT(Math.min(window.devicePixelRatio || 1, 3));
   const c = camTile();
-  const x = (e.clientX - r.left) * dpr, y = (e.clientY - r.top) * dpr;
+  let x = (e.clientX - r.left) * dpr, y = (e.clientY - r.top) * dpr;
   if (G.demo && rp.x !== null && !driving && howtoEl.hidden && nazoTap(x, y, performance.now())) return;   // なぞなぞの 札を タップ（nazonazo.js）
   if (G.demo && rp.x !== null && !driving && howtoEl.hidden && Math.hypot(x - (cv.width / 2 + heroScr.x), y - (fieldCy + heroScr.y)) < T * 0.8 && tsunTap(performance.now())) { demoMissTap(); return; }   // お米を つんつん（tsun.js）
   // カードを 取った タップでは 名所・人の 窓を 開かない（カードを 取って、そこへ 歩く だけ）。カードと 窓が 同時に 出て いた（2026-12-10 の 検証）
@@ -12739,6 +12878,7 @@ cv.addEventListener('click', e => {
   // 何も ない 所の タップでは、窓の まわりを タップ した ときと 同じ 形で 窓を とじてから（下の #pxInfo の click）、これまでどおり 歩く。名所・人・当店の 札の タップは その 窓に かわる（上で return）
   if (!$('pxInfo').hidden && pxInfoReadOnly()) $('pxInfo').click();   // サイクル232b：読む だけ の 窓 だけ（下の pxInfoReadOnly）
   if (G.demo) {
+    if (typeof fieldAt === 'function') { const g3 = fieldAt(x, y); x = cv.width / 2 + (g3.x - c.x) * T; y = fieldCy + (g3.y - c.y) * T; }   // 立体の 画面の 点 → 平らな 地図の 点
     const gx = Math.floor(c.x + (x - cv.width / 2) / T), gy = Math.floor(c.y + (y - fieldCy) / T);
     const moved = tapWalk(gx, gy);   // 何もない所：そこまで歩く
     // 自分のマス以外の、進めなかった通常タップにだけ短いヒント。連続タップに重ねて出さない。
@@ -12766,7 +12906,7 @@ function arrowYields(px, py) {   // px・py：キャンバスの 点。true：�
   if (!pin || !path || path.length < 2 || !G.demo || driving) return false;
   if (Math.hypot(px - pin[0], py - pin[1]) <= pin[2]) return false;
   const T = fieldT(Math.min(window.devicePixelRatio || 1, 3)), c = camTile();
-  const cx = Math.floor(Math.floor(c.x + (px - cv.width / 2) / T) / MZ_K), cy = Math.floor(Math.floor(c.y + (py - fieldCy) / T) / MZ_K);
+  const g3 = typeof fieldAt === 'function' ? fieldAt(px, py) : { x: c.x + (px - cv.width / 2) / T, y: c.y + (py - fieldCy) / T }, cx = Math.floor(Math.floor(g3.x) / MZ_K), cy = Math.floor(Math.floor(g3.y) / MZ_K);
   return path.some((q, i) => i > 0 && q[0] === cx && q[1] === cy);
 }
 // サイクル206（はじめの 1分）：はじめての ゴール（駅）の すぐ あと、次の ゴールの 人が 2マス先に いる 所では、18px ずれても 歩ける 置き場が なく、
@@ -12942,6 +13082,7 @@ const meiroApi = {
   tilt: () => tiltG, tiltAsk, tiltReset, tiltNeedsPermission, koto: (v, low) => kotoSound(v, low), splash: v => splashSound(v), boing: (v, hi) => boingSound(v, hi), rumble: v => rumbleTick(v, GROUND.road),   // rumble：転がる音（速さは 地図の マス/秒）
   pause(on) { meiroPause = !!on; dirty = true; if (on && mzNext.hold) { mzNext.hold = false; if (G.toastFlush) G.toastFlush(); } },   // 止める ときは「つぎの ゴール」で 待たせた 知らせを 出す
 };
+window.nishio3D = { layer: () => (v3On ? { ctx: ctx0, stand: v3Stand } : null), stats: () => v3 && v3.stats(), fill: () => v3 && v3.fill() };   // 確かめ用
 window.nishioPixel = { soundContext, cheerSound: grainSound, get houseCut() { return houseCut; }, giantWashLayout, drawGiantWash, seimaiLayout, drawShopSeimai, riceJourneyLayout, drawRiceJourney, blinkOn, BLINK_MS, BLINK_SHUT_MS, get riceEye() { return riceEyeAt; }, grow: { stage: () => grow.stage, stageFor: growStageFor, TH: GROW_TH, popAt: () => grow.popT }, firstRoute: { shape: mzPathShape, simple: mzFirstSimple, LIM: MZ_FIRST_SIMPLE }, firstBest: mzFirstBest, get goalArrowRect() { return mzMap.arrow ? mzMap.arrow.slice(0, 4) : null; }, get goalArrowPin() { return mzMap.arrow && mzMap.pin ? mzMap.pin.slice(0, 3) : null; }, feel: { speed: feelSpeed, spring: squashSpring, V_MAX: FEEL_V_MAX, SQ_MAX }, fix206: { tapTiltOver: TAP_TILT_OVER, demoMove: DEMO_MOVE, demoTapR: DEMO_TAP_R, restMs: REST_MS, restPx: REST_PX, swipeOnPx: SWIPE_ON_PX, tiltKeepDeg: TILT_KEEP_DEG }, collected: { has: collectedOf }, roadShape: { of: roadShapeOf, corner: roadShapeCorner, missing: roadShapeMissing, end: roadShapeEndDir, straight: roadShapeStraightDir }, glanceShift, asleepShut, happyFace, meiroApi, heroGiant: () => heroGiantId, pickHeroGiant, HERO_GIANT_RANGE, maze: { half: () => ({ cell: mzHalf.cell ? [...mzHalf.cell] : null, passed: !!mzHalf.passed }), halfCell: mzHalfCell, halfPassed: mzHalfPassed, HALF_MIN: MZ_HALF_MIN, goalFxSpec: () => ({ ...MZ_GOAL_FX }), wallTheme: () => mzWallTheme(), on: () => mazeOn(), playing: () => active && mazeOn(), next: () => ({ want: mzNext.want, t0: mzNext.t0, on: mzNextOn(), labHide: !!mzNext.labHide, arrowDim: !!mzNext.arrowDim, box: mzNext.box || null }), goal: id => {   // id の 名所が いまの ゴール（か 2分 以内の 前の ゴール）なら、かかった 時間と めいろの 道のり
     mzGoalAsk.id = '';   // 保留中の 着いた名所は 入口で 消す（失敗した goal で 前の id が 残らない。サイクル166 Codex指摘）
     if (!mazeOn()) return null;

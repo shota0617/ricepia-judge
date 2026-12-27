@@ -72,9 +72,11 @@ def test_three_cities_sort_goals_and_show_towns():
         assert f"WALK.howtoExtras(document, '{c}'," in src, c
 
 
-def test_nishio_howto_links_to_six_towns():
+def test_nishio_howto_links_to_2d_and_3d_only():   # 店主 2026-12-27「西尾の 2D と 3D だけ 公開」
     page = (ROOT / 'nishio-go.html').read_text(encoding='utf-8')
-    for href in ('hekinan-go.html', 'okazaki-go.html', 'anjo-go.html', 'gamagori-go.html', 'takahama-go.html', 'kota-go.html'):
+    for href in ('nishio-go.html', 'nishio-go.html?v3d=1'):
         assert f'<a href="{href}">' in page
+    for c in ('hekinan', 'okazaki', 'anjo', 'gamagori', 'takahama', 'kota'):
+        assert f'href="{c}-go.html"' not in page
     for f in ('style.css', 'min/style.css'):
         assert '.howto-towns a{' in (ROOT / 'nishio-go' / f).read_text(encoding='utf-8')

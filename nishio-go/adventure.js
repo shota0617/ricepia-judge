@@ -136,6 +136,8 @@
   const count = () => log.coins.size + (log.chest ? 5 : 0);
   function draw(ctx, ox, oy, T, K, snap, rx, ry, sprites, calm, now) {
     if (rx === null) return;
+    const v3 = typeof window !== 'undefined' && window.nishio3D && window.nishio3D.layer && window.nishio3D.layer(), stand = v3 && v3.stand;   // 立体の 絵の ときは 手前の 層に 立てる
+    if (v3) { ctx = v3.ctx; const flat = snap; snap = (x, y) => { const p = flat(x, y), q = stand(ox + p[0]*T, oy + p[1]*T); return [(q[0] - ox)/T, (q[1] - oy)/T]; }; }
     ctx.save();
     const u = Math.max(1, Math.round(T / 16));
     const at = (p, paint) => {
@@ -146,7 +148,7 @@
       if (p.id !== target?.id && !log.coins.has(p.id)) at(p, coin);
     }
     if (target && !log.chest) at(target, chest);
-    companion(ctx, ox, oy, T, rx, ry, sprites, calm, now);
+    companion(ctx, ox, oy, T, rx, ry, sprites, calm, now, stand);
     ctx.restore();
   }
 
@@ -223,7 +225,7 @@
 
   // 6. 町のおともが来た間は道を譲る。地図の絵の位置を使い、ワープ時には追いかけない。
   let tail = null;
-  function companion(ctx, ox, oy, T, x, y, sprites, calm, now) {
+  function companion(ctx, ox, oy, T, x, y, sprites, calm, now, stand) {
     const sprite = sprites[log.buddy];
     if (!sprite) { tail = null; return; }
     if (!tail || Math.hypot(tail.x-x, tail.y-y) > 5) tail = { x: x-.9, y: y+.45 };
@@ -233,7 +235,8 @@
       tail.y = y + (tail.y-y)*1.15/d;
     }
     const size = Math.round(T*.94), hop = calm ? 0 : Math.max(0, Math.sin(now/300)) * T*.08;
-    ctx.drawImage(sprite, Math.round(ox + tail.x*T-size/2), Math.round(oy + tail.y*T-size/2-hop), size, size);
+    const [X, Y] = stand ? stand(ox + tail.x*T, oy + tail.y*T) : [ox + tail.x*T, oy + tail.y*T];
+    ctx.drawImage(sprite, Math.round(X-size/2), Math.round(Y-size/2-hop), size, size);
   }
 
   // 7. 出典は meibutsu.js（安城の2品目は安城梨の品種「甘水」）。

@@ -24,12 +24,19 @@
     { "source": "/tractor/shots/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }] }
   ],
   "redirects": [
+    { "source": "/(anjo|hekinan|okazaki|gamagori|kota|takahama)-go.html", "destination": "https://go.ricepia.jp/nishio-go.html", "permanent": false },
+    { "source": "/(anjo|hekinan|okazaki|gamagori|kota|takahama)-go", "destination": "https://go.ricepia.jp/nishio-go.html", "permanent": false },
+    { "source": "/(anjo|hekinan|okazaki|gamagori|kota|takahama)-go/(cards.html|photodots.html)?", "destination": "https://go.ricepia.jp/nishio-go.html", "permanent": false },
+    { "source": "/kome365", "destination": "https://go.ricepia.jp/nishio-go.html", "permanent": false },
+    { "source": "/kome365/:path*", "destination": "https://go.ricepia.jp/nishio-go.html", "permanent": false },
+    { "source": "/tractor.html", "destination": "https://go.ricepia.jp/nishio-go.html", "permanent": false },
+    { "source": "/kensa.html", "destination": "https://go.ricepia.jp/nishio-go.html", "permanent": false },
+    { "source": "/mishin.html", "destination": "https://go.ricepia.jp/nishio-go.html", "permanent": false },
+    { "source": "/mishin-pop.html", "destination": "https://go.ricepia.jp/nishio-go.html", "permanent": false },
+    { "source": "/nishio-go/korokoro.html", "destination": "https://go.ricepia.jp/nishio-go.html", "permanent": false },
     { "source": "/sitemap.xml", "has": [{ "type": "host", "value": "go.ricepia.jp" }], "destination": "/sitemap-go.xml", "permanent": false },
     { "source": "/", "has": [{ "type": "host", "value": "go.ricepia.jp" }], "destination": "/nishio-go.html", "permanent": false },
     { "source": "/nishio-go.html", "has": [{ "type": "host", "value": "ricepia-judge.vercel.app" }], "destination": "https://go.ricepia.jp/nishio-go.html", "permanent": true },
-    { "source": "/nishio-go/", "has": [{ "type": "host", "value": "go.ricepia.jp" }], "destination": "/nishio-go.html", "permanent": false },
-    { "source": "/okazaki-go/", "has": [{ "type": "host", "value": "go.ricepia.jp" }], "destination": "/okazaki-go.html", "permanent": false },
-    { "source": "/anjo-go/", "has": [{ "type": "host", "value": "go.ricepia.jp" }], "destination": "/anjo-go.html", "permanent": false },
-    { "source": "/hekinan-go/", "has": [{ "type": "host", "value": "go.ricepia.jp" }], "destination": "/hekinan-go.html", "permanent": false }
+    { "source": "/nishio-go/", "has": [{ "type": "host", "value": "go.ricepia.jp" }], "destination": "/nishio-go.html", "permanent": false }
   ]
 }

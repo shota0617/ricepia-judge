@@ -3,8 +3,9 @@
 見た目・番号の 形・取れ方は いままでの NSO-R の カードと 同じ。ゲームの 動きは 変えない。
 使い方: gotouchi_card.py next  REPO                         次の 番号
         gotouchi_card.py dup   REPO 名前 緯度 経度          同じ 名前・近い 所の カードが ないか
-        gotouchi_card.py add   REPO card.json [photo.jpg]   絵を 作り、cards.json・控え・テストの 数を 1つ ふやす
-card.json: name kana area category story trivia address access lat lng source_name source_url [photo_license photo_author photo_source]
+        gotouchi_card.py add   REPO card.json photo.jpg     写真の カードを 作り、cards.json・控え・テストの 数を 1つ ふやす
+card.json: name kana area category story trivia address access lat lng source_name source_url photo_license photo_author photo_source
+写真は 必ず 要る。使えるのは CC0・CC BY・CC BY-SA・パブリックドメイン・店主の 写真（photo_license に「店主撮影」）だけ。
 要る もの: playwright（chromium）、Pillow、Noto CJK の 文字
 """
 import base64,hashlib,html,io,json,math,os,re,sys
@@ -15,7 +16,7 @@ CAT={ # 区分: (theme, code, THEME の 字, 線の 絵を 借りる カード)
  '産業・工芸':('machi','TWN','まち','NSO-R041'),'まち・豆知識':('machi','TWN','まち','NSO-R047'),'文化・施設':('machi','TWN','まち','OKZ-R038'),
  '祭り・行事':('machi','TWN','まち','NSO-R036'),'自然・公園':('machi','TWN','まち','ANJ-R019')}
 BANNED=["日本一","最大","最古","最安","No.1","随一","屈指","唯一","有数","一番","最高"]
-PHOTO_OK=re.compile(r'^(CC0|CC BY( [234]\.0)?|CC BY-SA( [234]\.0)?|Public Domain|政府標準利用規約.*)$')
+PHOTO_OK=re.compile(r'^(店主撮影|CC0|CC BY( [234]\.0)?|CC BY-SA( [234]\.0)?|Public [Dd]omain|政府標準利用規約.*)$')
 AREAS={'旧西尾','一色町','吉良町','幡豆町','佐久島'}
 def pack(r): return json.loads((r/'nishio-go/cards.json').read_text(encoding='utf-8'))
 def nxt(r): return 'NSO-R%03d'%(max(int(c['no'][5:]) for c in pack(r)['cards'] if c['no'].startswith('NSO-R'))+1)
@@ -110,7 +111,7 @@ def add(r,c,photo):
     e=check(c)
     if photo:
         if not PHOTO_OK.match(c.get('photo_license','')) or not c.get('photo_author'): e.append('写真の 使用条件か 撮った人が 無い')
-    elif c.get('photo_license'): e.append('写真が 無いのに 使用条件が ある')
+    else: e.append('写真が 無い（写真の ない カードは 作らない・公開しない、店主の 決まり 2026-12-27）')
     e+=['重なり：%s'%(d,) for d in dup(r,c['name'],c['lat'],c['lng'])]
     if e: sys.exit('やめました：\n'+'\n'.join(e))
     c['no']=nxt(r); th,code,_,_=CAT[c['category']]; out=draw(r,c,photo)

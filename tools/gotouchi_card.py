@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""にしおさんぽGO：ご当地カードを 1枚 足す 道具（毎日の 自動の 仕事「さんぽGOのカード（毎日1枚）」が 使う）。
+"""【公開のあとの確かめ方】絵は https://go.ricepia.jp/nishio-go/art/gotouchi/<番号>.webp 、一覧は https://go.ricepia.jp/nishio-go/cards.json 。
+/nishio-go/ を抜いた場所は、いつも404になる（こわれたのではない。取り消しの理由にしない）。公開から出るまで2分ほど。
+
+にしおさんぽGO：ご当地カードを 1枚 足す 道具（毎日の 自動の 仕事「さんぽGOのカード（毎日1枚）」が 使う）。
 見た目・番号の 形・取れ方は いままでの NSO-R の カードと 同じ。ゲームの 動きは 変えない。
 使い方: gotouchi_card.py next  REPO                         次の 番号
         gotouchi_card.py dup   REPO 名前 緯度 経度          同じ 名前・近い 所の カードが ないか

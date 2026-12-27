@@ -40,3 +40,8 @@
 /kome365/* https://go.ricepia.jp/kome365/:splat 301
 /go/lin.ee/* https://lin.ee/:splat 302
 /owner.html /shomai/ 301
+# 西尾の2D・3D以外のゲームは非公開(2026-12-27 店主決定)。戻す時はこの4行を消す
+/rice-quiz-game /#games 302
+/rice-quiz-game.html /#games 302
+/rice-recommendation-game /#games 302
+/rice-recommendation-game.html /#games 302

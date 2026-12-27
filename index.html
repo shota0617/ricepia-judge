@@ -5316,20 +5316,20 @@ new IntersectionObserver(es=>{const v=es.some(e=>e.isIntersecting);if(v&&!vis){v
 #shinmai-news .news-archive{font-size:16px;line-height:1.7;padding:16px;background:#fff;border:1px solid #bca77b;margin-top:24px}
 @media(max-width:600px){#shinmai-news .news-stock{padding:18px 14px}#shinmai-news .news-stock ul{grid-template-columns:1fr}#shinmai-news .news-actions a{width:100%}}
 </style>
-<!-- games-compact:start 三河の7市町 さんぽGO -->
+<!-- games-compact:start にしおさんぽGO 2D・3D -->
 <section id="games" class="section rp-games" aria-labelledby="rp-games-title">
   <div class="rp-games__inner section-inner">
     <div class="rp-games__heading">
       <p class="sec-eyebrow">らいすぴあのゲーム</p>
-      <h2 id="rp-games-title" class="sec-title">三河の7市町で<span class="rp-games__title">さんぽGO</span></h2>
+      <h2 id="rp-games-title" class="sec-title"><span class="rp-games__title">にしおさんぽGO</span></h2>
       <p class="rp-games__lead">スマホを傾けるか、行きたい方向をタップして、まちの迷路を進もう。<br>同じ形のピースと穴を見つけて宝箱へ。集めたカードで絵パズルにも挑戦！</p>
-      <p class="rp-games__note">無料・登録不要。遊びたいまちを選んでね。</p>
+      <p class="rp-games__note">無料・登録不要。2Dと3D、どちらも遊びかたは同じ。</p>
     </div>
     <style>
-      #games .rp-games__inner{max-width:1080px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+      #games .rp-games__inner{max-width:1080px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
       .rp-games__heading{grid-column:1/-1;text-align:center;margin-bottom:6px}
       #games .sec-eyebrow{letter-spacing:.14em;font-style:normal;font-family:inherit}
-      .rp-games__title{display:inline-block;color:var(--green-deep);margin-left:.22em}
+      .rp-games__title{display:inline-block;color:var(--green-deep);margin-left:0}
       #games .sec-title{margin:0 0 14px;font-size:clamp(1.6rem,4vw,2.5rem)}
       .rp-games__lead{max-width:42em;margin:auto;line-height:1.9;text-wrap:pretty}
       .rp-games__note{font-size:.94rem;font-weight:700;margin:12px 0 0;color:var(--green-deep)}
@@ -5337,24 +5337,6 @@ new IntersectionObserver(es=>{const v=es.some(e=>e.isIntersecting);if(v&&!vis){v
       .rp-games__card>img{display:block;width:100%;height:auto}
       .rp-games__body{display:flex;flex-direction:column;gap:12px;flex:1;padding:20px;min-width:0}
       .rp-games__name{margin:0;font-size:clamp(1.22rem,2.15vw,1.6rem);font-weight:900;color:inherit;line-height:1.32}
-      .rp-games__scene{position:relative}
-      .rp-games__scene>img,.rp-games__rich img{display:block;width:100%;height:auto}
-      .rp-games__rich{position:absolute;z-index:2;right:3.5%;top:10%;width:27%;display:block;transform:rotate(5deg);border-radius:6%;box-shadow:0 4px 12px #10160980;text-decoration:none;cursor:zoom-in}
-      .rp-games__rich img{border-radius:6%}
-      .rp-games__rich span{position:absolute;top:calc(100% - 2px);right:4%;background:#fff;color:#20332a;font-size:12px;font-weight:700;line-height:1.6;border-radius:20px;padding:1px 9px;white-space:nowrap;box-shadow:0 1px 5px #151b1466;transform:rotate(-5deg)}
-      .rp-games__rich:is(:hover,:focus-visible){transform:rotate(1deg) scale(1.045);outline:3px solid #fff}
-      .rp-games__sources{grid-column:1/-1;font-size:.875rem;text-align:left;color:var(--ink-soft);overflow-wrap:anywhere}
-      .rp-games__sources summary{cursor:pointer;padding:10px 0}
-      .rp-games__sources a,#sanpo-photo a{color:inherit;text-decoration:underline;text-underline-offset:3px}
-      .rp-games__sources ul{list-style:none;padding:0}
-      #sanpo-photo{color:#f8f6ed;background:#10241ef7;max-width:min(96vw,500px);max-height:96vh;max-height:96dvh;margin:auto;border:1px solid #ae9664;padding:12px 16px 16px;border-radius:16px;overflow:auto;text-align:center}
-      #sanpo-photo:not([open]){display:none}
-      #sanpo-photo::backdrop{background:#081710ce}
-      #sanpo-photo button{font:inherit;font-size:15px;font-weight:bold;color:#1b3325;background:white;border:none;border-radius:24px;min-height:44px;padding:6px 22px;cursor:pointer}
-      #sanpo-photo img{display:block;width:auto;max-width:100%;height:auto;max-height:62vh;max-height:62dvh;object-fit:contain;margin:12px auto}
-      #sanpo-photo p{font-size:13px;line-height:1.65;margin:0;overflow-wrap:anywhere}
-      #sanpo-photo .rp-games__author{font-size:14px;font-weight:bold}
-      @media(max-height:470px){#sanpo-photo img{max-height:52vh}#sanpo-photo{padding:6px 12px}#sanpo-photo img{margin:5px auto}}
       .rp-games__name img{display:block;width:auto;height:auto;max-height:36px;max-width:100%}
       .rp-games__line{margin:0;text-wrap:pretty;font-size:1rem;line-height:1.7;color:inherit}
       .rp-games__actions{display:flex;align-items:center;gap:12px;margin-top:auto;justify-content:space-between;font-size:.82rem}
@@ -5362,131 +5344,26 @@ new IntersectionObserver(es=>{const v=es.some(e=>e.isIntersecting);if(v&&!vis){v
       .rp-games__play::after{content:"";position:absolute;inset:0}
       .rp-games__card:focus-within{outline:3px solid #155ac3;outline-offset:4px}
       .rp-games__play:hover{text-decoration:underline;text-underline-offset:4px}
-      .rp-games__card:first-of-type{grid-column:1/-1;flex-direction:row;align-items:center}
-      .rp-games__card:first-of-type>img{width:52%}
-      .rp-games__card:first-of-type .rp-games__body{padding:clamp(20px,3vw,36px);gap:18px}
-      .rp-games__card:first-of-type .rp-games__name img{max-height:48px}
-      @media(max-width:980px){#games .rp-games__inner{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
-      @media(max-width:760px){.rp-games__card:first-of-type{flex-direction:column;align-items:stretch}.rp-games__card:first-of-type>img{width:100%}.rp-games__lead{text-align:left}.rp-games__lead br{display:none}}
-      @media(max-width:620px){#games{padding-inline:16px}#games .rp-games__inner{grid-template-columns:minmax(0,1fr)}@media (min-width:360px){#games .rp-games__inner{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#games .rp-games__card:not(:first-of-type) .rp-games__body{padding:12px;gap:8px}#games .rp-games__card:not(:first-of-type) .rp-games__actions{flex-direction:column;align-items:stretch;gap:6px}#games .rp-games__card:not(:first-of-type) .rp-games__play{padding-inline:6px;font-size:.8rem;gap:4px;justify-content:center}}.rp-games__body,.rp-games__card:first-of-type .rp-games__body{padding:16px;gap:10px}.rp-games__title{margin:0}.rp-games__play{scroll-margin-block:140px}.rp-games__card:first-of-type .rp-games__name img{max-height:38px}.rp-games__note{font-size:.86rem}}
+      @media(max-width:760px){.rp-games__lead{text-align:left}.rp-games__lead br{display:none}}
+      @media(max-width:620px){#games{padding-inline:16px}#games .rp-games__inner{grid-template-columns:minmax(0,1fr);gap:16px}.rp-games__body{padding:16px;gap:10px}.rp-games__title{margin:0}.rp-games__play{scroll-margin-block:140px}.rp-games__note{font-size:.86rem}}
     </style>
     <article class="rp-games__card" style="--town:#2f5d3a">
-      <img src="https://go.ricepia.jp/nishio-go/shots/play.webp" alt="西尾市の地図で遊ぶにしおさんぽGOの画面" width="1280" height="720" loading="lazy" decoding="async">
+      <img src="https://go.ricepia.jp/nishio-go/shots/play.webp" alt="西尾市の地図で遊ぶにしおさんぽGO 2Dの画面" width="1280" height="720" loading="lazy" decoding="async">
       <div class="rp-games__body">
-        <h3 class="rp-games__name"><img src="https://go.ricepia.jp/nishio-go/logo.svg" alt="にしおさんぽGO" width="272" height="40" loading="lazy"></h3>
+        <h3 class="rp-games__name">にしおさんぽGO 2D</h3>
         <p class="rp-games__line">まちの人の話を聞いて、西尾城跡や岩瀬文庫へ。名所をめぐって、ご当地カードを集めよう。</p>
-        <div class="rp-games__actions"><a class="rp-games__play" href="https://go.ricepia.jp/?utm_source=ricepia.jp&amp;utm_medium=referral&amp;utm_campaign=homepage">西尾市であそぶ<span aria-hidden="true">→</span></a></div>
-      </div>
-    </article>
-<!-- games-city:start 岡崎・安城・碧南・幸田・蒲郡・高浜 -->
-    <article class="rp-games__card" style="--town:#5a4083">
-      <img src="https://go.ricepia.jp/okazaki-go/shots/play.webp" alt="岡崎市の地図で遊ぶおかざきさんぽGOの画面" width="1280" height="720" loading="lazy" decoding="async">
-      <div class="rp-games__body">
-        <h3 class="rp-games__name"><img src="https://go.ricepia.jp/okazaki-go/logo-title.svg" alt="おかざきさんぽGO" width="291" height="40" loading="lazy"></h3>
-        <p class="rp-games__line">岡崎城から八丁味噌の蔵へ。城下町の道をたどろう。</p>
-        <div class="rp-games__actions"><a class="rp-games__play" href="https://go.ricepia.jp/okazaki-go.html?utm_source=ricepia.jp&amp;utm_medium=referral&amp;utm_campaign=homepage">岡崎市であそぶ<span aria-hidden="true">→</span></a><span>試作版</span></div>
-      </div>
-    </article>
-    <article class="rp-games__card" style="--town:#e6ad2e;--town-fg:#362404;--town-button:#503600">
-      <img src="https://go.ricepia.jp/anjo-go/shots/play.webp" alt="安城市の地図で遊ぶあんじょうさんぽGOの画面" width="1280" height="720" loading="lazy" decoding="async">
-      <div class="rp-games__body">
-        <h3 class="rp-games__name"><img src="https://go.ricepia.jp/anjo-go/logo-title.svg" alt="あんじょうさんぽGO" width="305" height="40" loading="lazy"></h3>
-        <p class="rp-games__line">デンパークや本證寺をめざして、田んぼのまちをおさんぽ。</p>
-        <div class="rp-games__actions"><a class="rp-games__play" href="https://go.ricepia.jp/anjo-go.html?utm_source=ricepia.jp&amp;utm_medium=referral&amp;utm_campaign=homepage">安城市であそぶ<span aria-hidden="true">→</span></a><span>試作版</span></div>
+        <div class="rp-games__actions"><a class="rp-games__play" href="https://go.ricepia.jp/nishio-go.html?utm_source=ricepia.jp&amp;utm_medium=referral&amp;utm_campaign=homepage">2Dであそぶ<span aria-hidden="true">→</span></a></div>
       </div>
     </article>
     <article class="rp-games__card" style="--town:#1d5f8f">
-      <img src="https://go.ricepia.jp/hekinan-go/shots/play.webp" alt="碧南市の地図で遊ぶへきなんさんぽGOの画面" width="1280" height="720" loading="lazy" decoding="async">
+      <img src="/images/sanpo-20261227/play-3d.webp" alt="立体の家と生け垣のあいだをお米が進む、にしおさんぽGO 3Dの画面" width="1280" height="720" loading="lazy" decoding="async">
       <div class="rp-games__body">
-        <h3 class="rp-games__name"><img src="https://go.ricepia.jp/hekinan-go/logo-title.svg" alt="へきなんさんぽGO" width="290" height="40" loading="lazy"></h3>
-        <p class="rp-games__line">碧南海浜水族館や九重味淋を地図で見つけよう。</p>
-        <div class="rp-games__actions"><a class="rp-games__play" href="https://go.ricepia.jp/hekinan-go.html?utm_source=ricepia.jp&amp;utm_medium=referral&amp;utm_campaign=homepage">碧南市であそぶ<span aria-hidden="true">→</span></a><span>試作版</span></div>
+        <h3 class="rp-games__name">にしおさんぽGO 3D</h3>
+        <p class="rp-games__line">同じ西尾のまちが立体に。重いときは2Dでどうぞ。</p>
+        <div class="rp-games__actions"><a class="rp-games__play" href="https://go.ricepia.jp/nishio-go.html?v3d=1&amp;utm_source=ricepia.jp&amp;utm_medium=referral&amp;utm_campaign=homepage">3Dであそぶ<span aria-hidden="true">→</span></a><span>試作版</span></div>
       </div>
     </article>
-    <article class="rp-games__card" style="--town:#984212">
-      <div class="rp-games__scene">
-        <img src="/images/sanpo-20261214/kota/play.webp" alt="こうたさんぽGOのプレイ画面。幸田駅を目指す迷路" width="1280" height="720" loading="lazy" decoding="async">
-        <a class="rp-games__rich" href="/images/sanpo-20261214/kota/rich-card.webp" aria-label="幸田町・本光寺のリッチカードを拡大" data-credit="sanpo-credit-kota">
-          <img src="/images/sanpo-20261214/kota/rich-card.webp" alt="本光寺" width="720" height="1008" loading="lazy" decoding="async">
-          <span aria-hidden="true">＋ 拡大</span>
-        </a>
-      </div>
-      <div class="rp-games__body">
-        <h3 class="rp-games__name"><img src="/images/sanpo-20261214/kota/logo-title.svg" alt="こうたさんぽGO" width="250" height="40" loading="lazy"></h3>
-        <p class="rp-games__line">あじさい寺の本光寺や、道の駅「筆柿の里・幸田」へ。</p>
-        <div class="rp-games__actions"><a class="rp-games__play" href="https://go.ricepia.jp/kota-go.html?utm_source=ricepia.jp&amp;utm_medium=referral&amp;utm_campaign=homepage">幸田町であそぶ<span aria-hidden="true">→</span></a><span>試作版</span></div>
-      </div>
-    </article>
-    <article class="rp-games__card" style="--town:#006578">
-      <div class="rp-games__scene">
-        <img src="/images/sanpo-20261214/gamagori/play.webp" alt="がまごおりさんぽGOのプレイ画面。蒲郡駅を目指す迷路" width="1280" height="720" loading="lazy" decoding="async">
-        <a class="rp-games__rich" href="/images/sanpo-20261214/gamagori/rich-card.webp" aria-label="蒲郡市・竹島と竹島橋のリッチカードを拡大" data-credit="sanpo-credit-gamagori">
-          <img src="/images/sanpo-20261214/gamagori/rich-card.webp" alt="竹島と竹島橋" width="720" height="1008" loading="lazy" decoding="async">
-          <span aria-hidden="true">＋ 拡大</span>
-        </a>
-      </div>
-      <div class="rp-games__body">
-        <h3 class="rp-games__name"><img src="/images/sanpo-20261214/gamagori/logo-title.svg" alt="がまごおりさんぽGO" width="317" height="40" loading="lazy"></h3>
-        <p class="rp-games__line">竹島水族館から海辺を進んで、橋の向こうの竹島へ。</p>
-        <div class="rp-games__actions"><a class="rp-games__play" href="https://go.ricepia.jp/gamagori-go.html?utm_source=ricepia.jp&amp;utm_medium=referral&amp;utm_campaign=homepage">蒲郡市であそぶ<span aria-hidden="true">→</span></a><span>試作版</span></div>
-      </div>
-    </article>
-    <article class="rp-games__card" style="--town:#90402c">
-      <div class="rp-games__scene">
-        <img src="/images/sanpo-20261214/takahama/play.webp" alt="たかはまさんぽGOのプレイ画面。高浜港駅を目指す迷路" width="1280" height="720" loading="lazy" decoding="async">
-        <a class="rp-games__rich" href="/images/sanpo-20261214/takahama/rich-card.webp" aria-label="高浜市・かわら美術館のリッチカードを拡大" data-credit="sanpo-credit-takahama">
-          <img src="/images/sanpo-20261214/takahama/rich-card.webp" alt="かわら美術館" width="720" height="1008" loading="lazy" decoding="async">
-          <span aria-hidden="true">＋ 拡大</span>
-        </a>
-      </div>
-      <div class="rp-games__body">
-        <h3 class="rp-games__name"><img src="/images/sanpo-20261214/takahama/logo-title.svg" alt="たかはまさんぽGO" width="288" height="40" loading="lazy"></h3>
-        <p class="rp-games__line">かわら美術館から人形小路へ。瓦のまちをめぐろう。</p>
-        <div class="rp-games__actions"><a class="rp-games__play" href="https://go.ricepia.jp/takahama-go.html?utm_source=ricepia.jp&amp;utm_medium=referral&amp;utm_campaign=homepage">高浜市であそぶ<span aria-hidden="true">→</span></a><span>試作版</span></div>
-      </div>
-    </article>
-    <details class="rp-games__sources">
-      <summary>リッチカードの写真と出典</summary>
-      <ul>
-      <li id="sanpo-credit-kota">幸田町・<a href="https://commons.wikimedia.org/wiki/File:Honko-ji_Kota_2026-06_ac_%284%29.jpg" target="_blank" rel="noopener noreferrer">本光寺</a>　撮影 Asturio Cantabrio</li>
-      <li id="sanpo-credit-gamagori">蒲郡市・<a href="https://commons.wikimedia.org/wiki/File:Take_Island_and_Bridge.jpg" target="_blank" rel="noopener noreferrer">竹島と竹島橋</a>　撮影 Alpsdake</li>
-      <li id="sanpo-credit-takahama">高浜市・<a href="https://commons.wikimedia.org/wiki/File:Kawara_Museum_of_Takahama_city%2C_a_Hometown_Ceramics_exterior_ac.jpg" target="_blank" rel="noopener noreferrer">かわら美術館</a>　撮影 Asturio Cantabrio</li>
-      </ul>
-      <p>写真はWikimedia Commonsから。写真をトリミングし、らいすぴあが紹介用のカードに仕立てました。写真とカードは <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> で利用できます。</p>
-    </details>
-    <dialog id="sanpo-photo" aria-label="名所のリッチカード">
-      <form method="dialog"><button type="submit" autofocus>閉じる　×</button></form>
-      <div class="rp-games__full"></div>
-      <p class="rp-games__author"></p>
-      <p>写真をトリミングしてカード化 · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p>
-    </dialog>
-    <script>
-    (() => {
-      const dialog = document.getElementById('sanpo-photo');
-      if (!dialog || !dialog.showModal) return;
-      document.querySelectorAll('#games .rp-games__rich').forEach(link => {
-        link.setAttribute('aria-haspopup','dialog');
-        link.addEventListener('click', event => {
-          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-          const credit = document.getElementById(link.dataset.credit);
-          if (!credit) return;
-          event.preventDefault();
-          const img = link.querySelector('img').cloneNode();
-          img.loading = 'eager';
-          dialog.querySelector('.rp-games__full').replaceChildren(img);
-          dialog.querySelector('.rp-games__author').replaceChildren(...Array.from(credit.childNodes, n => n.cloneNode(true)));
-          dialog.showModal();
-          dialog.scrollTop = 0;
-        });
-      });
-      dialog.addEventListener('click', event => {
-        if (event.target !== dialog) return;
-        const r = dialog.getBoundingClientRect();
-        if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close();
-      });
-    })();
-    </script>
-<!-- games-city:end -->
+    <p style="grid-column:1/-1;margin:0;font-size:.8rem;color:var(--ink-soft)">地図：© OpenStreetMap contributors／地理院タイル／国土数値情報を加工</p>
   </div>
 </section>
 <!-- games-compact:end -->

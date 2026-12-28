@@ -88,3 +88,11 @@ def test_reopening_keeps_the_goal_you_were_heading_to():
     # 2026-12-29：はじめての ゴールに 着く 前に ひらきなおすと、だまって 別の 行き先に かわって いた
     i = PX.index('if (was && was.id === g.id && was.t < performance.timeOrigin) mzRt.simpleKey = gkey;')
     assert i < PX.index('  if (mzRt.simpleKey !== gkey) {')
+
+
+def test_failed_map_can_be_read_again_by_tapping_the_message():
+    # 2026-12-29：ひらいた ときに 電波が 途切れると 60秒 動けず、知らせを おしても 何も 起きなかった
+    f = PX[PX.index('function chunksAgain() {'):]
+    f = f[:f.index('\n}\n')]
+    assert "c.state === 'fail'" in f and 'setTimeout' not in f and 'setInterval' not in f   # ひとりでに くりかえさない
+    assert "$('pxMsg').onclick = st === 'fail' ? chunksAgain : null;" in PX

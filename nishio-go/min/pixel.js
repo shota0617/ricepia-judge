@@ -596,6 +596,15 @@ function chunkInPlay(cx, cy) {
   return false;
 }
 
+
+
+function chunksAgain() {
+  let n = 0;
+  for (const [k, c] of chunks) if (c.state === 'fail') { chunks.delete(k); n++; }
+  if (n) { dirty = true; mzRt.key = ''; }
+  return n;
+}
+window.addEventListener('online', () => chunksAgain());
 function ensureChunk(cx, cy) {
   const k = cx + '_' + cy;
   const c = chunks.get(k);
@@ -6637,10 +6646,12 @@ function frame(now) {
 
 
   const c0 = camTile(), st = chunkState(Math.floor(c0.x / CHUNK), Math.floor(c0.y / CHUNK));
-  const msg = st === 'out' ? 'ここは にしおしの そとだ。' : st === 'fail' ? 'ちずを よみこめなかった。\nしばらくして もういちど ためしてね。'
+  const msg = st === 'out' ? 'ここは にしおしの そとだ。' : st === 'fail' ? 'ちずを よみこめなかった。\nここを おすと もういちど よむよ。'
     : st === 'ok' ? '' : 'ちずを よみこんでいます…';
   $('pxMsg').hidden = !msg;
   if (msg) $('pxMsg').textContent = msg;
+  $('pxMsg').onclick = st === 'fail' ? chunksAgain : null;
+  $('pxMsg').style.pointerEvents = st === 'fail' ? 'auto' : '';
   if (rec) { rec.end(); rec = null; ctx = ctx0; }
   if (V) V.end(); else if (v3) v3.off();
   v3On = false;

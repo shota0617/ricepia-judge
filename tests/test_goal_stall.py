@@ -82,3 +82,9 @@ def test_islands_are_connected_and_unreachable_goals_are_replaced():
     assert 'o === C.A || (c === C.D' in f               # 建物・もとの 道は かえない
     assert 'now - mzRt.unkT > 12000 && seen >= 600' in PX
     assert 'if (mzRt.askN++ < 4) mzRt.retry = now + 10000;' in PX   # いつまでも くりかえさない
+
+
+def test_reopening_keeps_the_goal_you_were_heading_to():
+    # 2026-12-29：はじめての ゴールに 着く 前に ひらきなおすと、だまって 別の 行き先に かわって いた
+    i = PX.index('if (was && was.id === g.id && was.t < performance.timeOrigin) mzRt.simpleKey = gkey;')
+    assert i < PX.index('  if (mzRt.simpleKey !== gkey) {')

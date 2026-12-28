@@ -8492,6 +8492,12 @@ function mzRoute(now) {
   const path = [];
   for (let i = end; i >= 0; i = from[i]) path.push([i % W + x0, (i / W | 0) + y0]);
   mzRt.path = path.reverse();
+
+  if (!mzRt.opened) {
+    mzRt.opened = true;
+    const was = typeof window !== 'undefined' && window.nishioGo && window.nishioGo.state && window.nishioGo.state.guide;
+    if (was && was.id === g.id && was.t < performance.timeOrigin) mzRt.simpleKey = gkey;
+  }
   if (mzRt.simpleKey !== gkey) {
     mzRt.simpleKey = gkey;
     if (mzGoalsDone() < 1 && G.guideNoPath) {

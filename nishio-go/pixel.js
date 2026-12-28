@@ -8492,6 +8492,12 @@ function mzRoute(now) {
   const path = [];
   for (let i = end; i >= 0; i = from[i]) path.push([i % W + x0, (i / W | 0) + y0]);
   mzRt.path = path.reverse();
+  // ひらきなおした とき：前から 向かって いた 行き先は、選びなおさない（はじめての ゴールに 着く 前に ひらきなおすと、だまって 別の 行き先に かわって いた。2026-12-29 に 遊んで 見つけた）
+  if (!mzRt.opened) {
+    mzRt.opened = true;
+    const was = typeof window !== 'undefined' && window.nishioGo && window.nishioGo.state && window.nishioGo.state.guide;
+    if (was && was.id === g.id && was.t < performance.timeOrigin) mzRt.simpleKey = gkey;   // この 画面を ひらく 前に 決まった 行き先
+  }
   if (mzRt.simpleKey !== gkey) {   // はじめてのゴールだけ：道すじが 曲がり・分かれ道だらけなら 1回だけ 選びなおす（できなければ そのまま）
     mzRt.simpleKey = gkey;
     if (mzGoalsDone() < 1 && G.guideNoPath) {

@@ -181,6 +181,7 @@
     a.href = dir + 'cards.html';
     a.textContent = 'カードアルバム';
     a.className = 'gd-btn';
+    a.style.cssText = 'display:inline-flex;align-items:center;box-sizing:border-box;min-height:40px;padding:6px 16px;border:2px solid #0d2b5c;border-radius:999px;background:#fff;color:#0d2b5c;font-weight:700;font-size:.9375rem;text-decoration:none';   // となりの ボタンと 同じ 見た目（青い 下線の 字の ままだった）
     row.appendChild(a);
     const quiz = document.createElement('button');
     quiz.type = 'button'; quiz.className = 'gd-btn'; quiz.textContent = '絵あて';

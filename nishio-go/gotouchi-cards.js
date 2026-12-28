@@ -162,6 +162,9 @@
   }
 
   // 写真の 元の ファイル名（「Keep tower of Okazaki Castle.jpg」など）は カードの 文に 出さない（まちの 版で「まめちしき」「ひとこと」に 英語の ファイル名が 出て いた）
+  // カードの 絵（artSrc）を そのまま 出す カードか：写真の カードと、名所の id だけの カード（写真の ファイルが 無い。天竹神社 など 165枚）。
+  // 前は 名所の id を 写真の 名前と して 読み、絵が 出ず、地図の 印も 出なかった（2026-12-28 に 遊んで 見つけた）
+  const artFace = c => !!c && !!((c.photoFace && c.artSrc) || (c.artSrc && !/\.[a-z]+$/i.test(String(c.file))));
   const noFileName = s => { const t = String(s == null ? '' : s).trim(); return /\.(jpe?g|png|gif|tiff?|webp|svg)$/i.test(t) ? '' : t; };
 
   /* ===== 名前の ならし方（純粋関数） ===== */
@@ -1374,7 +1377,7 @@
         const im = new Image();
         const c = (cards || []).find(x => x && x.file === file);
         // 写真の ご当地カード（art.kind === photo）は カードの 絵を 出す。いままでの ドット絵の 読み方は 変えない
-        if (c && c.photoFace && c.artSrc) im.src = c.artSrc;
+        if (artFace(c)) im.src = c.artSrc;
         else M0.loadLight(im, file);
         imgs.set(file, im);
       }
@@ -2126,8 +2129,8 @@
 #gcDone .gn-close{background:#fff;color:#0d2b5c;border:2px solid #0d2b5c}
 @media (max-height:600px){#gcDone{padding:6px 10px 8px}#gcDone b{font-size:.95rem}#gcDone .gn-sub{display:none}#gcDone .gn-row{margin:4px 0 6px;gap:6px}#gcDone .gn-c{flex:0 0 44px;max-width:44px}#gcDone .gn-c span{display:none}}
 @media (max-height:440px){#gcDone{top:calc(env(safe-area-inset-top,0px) + 56px);padding:5px 8px;width:min(97vw,640px);display:flex;align-items:center;gap:8px}#gcDone .gn-head{order:2;flex:1 1 auto;min-width:0}#gcDone b{font-size:.84rem;white-space:nowrap}#gcDone .gn-sub{display:none}#gcDone .gn-row{order:1;margin:0;gap:4px;flex:0 0 auto}#gcDone .gn-c{flex:0 0 36px;max-width:36px}#gcDone .gn-c span{display:none}#gcDone .gn-btns{order:3;flex:0 0 auto;gap:6px}#gcDone .gn-btns>*{flex:0 0 auto;min-height:40px;padding:0 12px;font-size:.8rem}}
-#gcEarned[hidden]{display:none}#gcEarned .gc-earned-art[hidden]{display:none}#gcEarned .gc-earned-art{flex:none;width:38px;height:38px;object-fit:contain;image-rendering:pixelated;border:1px solid #ffe282;border-radius:4px}#gcEarned{display:flex;align-items:center;gap:6px;position:absolute;z-index:4;top:61px;left:50%;transform:translateX(-50%);padding:4px 10px;max-width:85%;box-sizing:border-box;background:#142e46;color:#ffe282;border:1px solid #ffe282;border-radius:16px;font:bold 13px/1.3 system-ui,sans-serif;pointer-events:none;white-space:normal;overflow-wrap:anywhere;text-align:center}
-@media(min-width:500px) and (max-height:480px){#gcEarned{left:auto;right:58px;transform:none;max-width:min(180px,28vw);font-size:12px}}
+#gcEarned[hidden]{display:none}#gcEarned .gc-earned-art[hidden]{display:none}#gcEarned .gc-earned-art{flex:none;width:38px;height:38px;object-fit:contain;image-rendering:pixelated;border:1px solid #ffe282;border-radius:4px}#gcEarned{display:flex;align-items:center;gap:6px;position:absolute;z-index:4;top:112px;left:50%;transform:translateX(-50%);padding:4px 10px;max-width:85%;box-sizing:border-box;background:#142e46;color:#ffe282;border:1px solid #ffe282;border-radius:16px;font:bold 13px/1.3 system-ui,sans-serif;pointer-events:none;white-space:normal;overflow-wrap:anywhere;text-align:center}
+@media(min-width:500px) and (max-height:480px){#gcEarned{left:8px;right:auto;top:62px;transform:none;max-width:min(180px,28vw);font-size:12px}}
 #gcDex{position:fixed;inset:0;z-index:2000;background:rgba(8,16,40,.55);display:flex;align-items:flex-end;justify-content:center}
 #gcDex .gd-go{display:flex;gap:8px;justify-content:center;padding:6px 12px 0}#gcDex .gd-go .gd-goto{flex:1;min-height:40px;font-size:13px}
 #gcDex[hidden]{display:none}
@@ -2561,7 +2564,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
     const theme = THEME_OF[c.theme];
     const feat = richFeatures(c);
     const look = 'gc-card gr-card gr-' + (ED.id || 'nishio');
-    if (!back && c.photoFace && c.artSrc) {
+    if (!back && artFace(c)) {
       return `<span class="${look} gr-front gr-dot">
         <span class="gr-top"><span>${esc(ED.city)}${ED.id === 'kota' ? '町' : '市'}　／　${esc(theme.label)}</span><span class="gr-code">${esc(theme.code)}</span></span>
         <span class="gr-picture"><span class="gr-mark">${esc(theme.label)}</span><img alt="${esc(c.full || c.name)}" src="${esc(c.artSrc)}"></span>
@@ -2738,6 +2741,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
       else if (b.classList.contains('gd-flip')) { detailBack = !detailBack; paintDex(); }
     });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && dex && !dex.hidden) closeDex(); });
+    window.nsgMezurashii?.entry(dex);   // 「めずらしい 話」の 入口（nishio-go/mezurashii.js。無ければ 出さない）
     document.body.appendChild(dex);
     resetTrip = window.nsgAdventure?.mount(dex, () => {
       const byFile = new Map((cards || []).map(c => [c.file, c]));

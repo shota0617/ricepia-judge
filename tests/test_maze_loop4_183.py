@@ -12,7 +12,7 @@ LAZY_MOVED = [
     "komebanashi", "michikusa", "otomo", "nimotsu", "yume", "deai", "kobore", "otedama", "kasa", "meguri",
     "tsun", "kage", "nedoko", "yuami", "horidashi", "chasetsu", "shimatabi", "isshiki", "chochinyoru", "hazusanpo",
     "kawabe", "tombolo", "mangekyo", "youkoso", "shirushi", "monosashi", "okaeri", "furusato", "jokamachi",
-    "chatsumi", "tsutsumi", "kiri", "shopmap", "shomai", "idlecard",
+    "chatsumi", "tsutsumi", "kiri", "shopmap", "shomai", "idlecard", "mezurashii",
 ]
 LAZY_OLD = ["movie", "dots", "photodots", "dotlike", "godot-field", "gotouchi-cards"]   # ご当地カード：末尾に足した
 SYNC = [

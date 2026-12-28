@@ -63,3 +63,11 @@ def test_tapping_a_person_on_the_route_also_walks():
     assert "else if (!(gg && gg.kind === 'npc' && gg.id === h.npc.id)) npcOnRouteWalk(x, y);" in PX
     f = re.search(r"function npcOnRouteWalk\(px, py\) \{(.*?)\n\}", PX, re.S).group(1)
     assert 'i > 0 && q[0] === cx && q[1] === cy' in f and 'tapWalk(cx * MZ_K + 1, cy * MZ_K + 1)' in f and 'worldMode' in f
+
+
+def test_next_spot_path_cell_is_walkable_by_tap():
+    # 2026-12-29：福泉寺・西尾いきものふれあいの里で、すぐ となりの 参道を 押しても 1歩も 動かなかった
+    f = PX[PX.index('function tapWalk(gx, gy) {'):]
+    f = f[:f.index('\n}\n')]
+    assert 'if (!path.length && !gate && mazeOn()' in f and 'planPath(sx, sy, gx, gy, 0, avoid), end = on[on.length - 1]' in f
+    assert f.index('path = on;') < f.index('demoMissTap(); return false; }   // サイクル214：道の')

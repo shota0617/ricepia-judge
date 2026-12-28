@@ -13006,6 +13006,12 @@ function tapWalk(gx, gy) {
     const end = path[path.length - 1] || [sx, sy];
     if (end[0] === ax && end[1] === ay) path.push(...planPath(ax, ay, gx, gy, 0, avoid));
   } else path = planPath(sx, sy, gx, gy, mazeOn() ? (mzType(Math.floor(gx / MZ_K), Math.floor(gy / MZ_K)) === 1 ? 0 : 2) : BLOCK.has(codeAt(gx, gy)) ? 1 : 0, avoid);   // 建物や水（めいろでは 壁の かたまり）をタップしたら、そのそばまで
+  // 名所へ 入る 参道の マスは 種類が「建物」の まま なので、そのそば 2マスで 着いた 扱いに なり、すぐ となりの 参道を 押すと 1歩も 動かなかった
+  // （2026-12-29 に 遊んで 見つけた：福泉寺・西尾いきものふれあいの里）。参道の マスは 通れるので、押した マスまで 歩く
+  if (!path.length && !gate && mazeOn() && typeof mzSpotCell === 'function' && mzSpotCell(Math.floor(gx / MZ_K), Math.floor(gy / MZ_K))) {
+    const on = planPath(sx, sy, gx, gy, 0, avoid), end = on[on.length - 1];
+    if (end && end[0] === gx && end[1] === gy) path = on;   // とちゅう までしか 行けない ときは 動かない（これまでどおり）
+  }
   if (!path.length) { if (navigator.vibrate) navigator.vibrate(20); if (typeof demoMissTap === 'function') demoMissTap(); return false; }   // サイクル214：道の ない 所
   tapS.path = path; tapS.goal = path[path.length - 1]; tapS.due = performance.now();
   if (Math.hypot(tiltG.x, tiltG.y) < TAP_TILT_OVER) {

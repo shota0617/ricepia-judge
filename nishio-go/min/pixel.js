@@ -12875,6 +12875,7 @@ cv.addEventListener('click', e => {
 
       const gg = G.guide, pe = mzRt.path && mzRt.path.length > 1 ? mzRt.path[mzRt.path.length - 1] : null;
       if (G.demo && gg && gg.kind === 'npc' && gg.id === h.npc.id && pe && mzRt.gid === gg.id && G.dist(G.me, gg) > G.guideRadius(gg)) tapWalk(pe[0] * MZ_K + 1, pe[1] * MZ_K + 1);
+      else if (!(gg && gg.kind === 'npc' && gg.id === h.npc.id)) npcOnRouteWalk(x, y);
     }
     else if (h.rival) rivalTalk();
     else { $('pxInfoBody').innerHTML = h.spot ? G.popupHtml(h.spot) : poiHtml(h.poi); $('pxInfo').hidden = false; }
@@ -12900,6 +12901,15 @@ function mzGoalOnCanvas(r, dpr) {
   if (!e) return null;
   const q = tileClient(e[0] * MZ_K + 1, e[1] * MZ_K + 1), x = (q.x - r.left) * dpr, y = (q.y - r.top) * dpr;
   return x >= 0 && x <= cv.width && y >= 0 && y <= cv.height ? [x, y] : null;
+}
+
+
+function npcOnRouteWalk(px, py) {
+  const path = mzRt.path;
+  if (!mazeOn() || !path || path.length < 2 || !G.demo || driving || worldMode) return false;
+  const T = fieldT(Math.min(window.devicePixelRatio || 1, 3)), c = camTile();
+  const g3 = typeof fieldAt === 'function' ? fieldAt(px, py) : { x: c.x + (px - cv.width / 2) / T, y: c.y + (py - fieldCy) / T }, cx = Math.floor(Math.floor(g3.x) / MZ_K), cy = Math.floor(Math.floor(g3.y) / MZ_K);
+  return path.some((q, i) => i > 0 && q[0] === cx && q[1] === cy) && tapWalk(cx * MZ_K + 1, cy * MZ_K + 1);
 }
 
 

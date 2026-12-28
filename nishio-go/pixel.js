@@ -12875,6 +12875,7 @@ cv.addEventListener('click', e => {
       // 2026-12-10 の 検証：遠い ゴールの 人を タップ しても 何も 起きなかった（7回）。ゴールの 人 なら、道すじの おわりの マスへ 歩く（着けば 話せる）
       const gg = G.guide, pe = mzRt.path && mzRt.path.length > 1 ? mzRt.path[mzRt.path.length - 1] : null;
       if (G.demo && gg && gg.kind === 'npc' && gg.id === h.npc.id && pe && mzRt.gid === gg.id && G.dist(G.me, gg) > G.guideRadius(gg)) tapWalk(pe[0] * MZ_K + 1, pe[1] * MZ_K + 1);
+      else if (!(gg && gg.kind === 'npc' && gg.id === h.npc.id)) npcOnRouteWalk(x, y);
     }
     else if (h.rival) rivalTalk();
     else { $('pxInfoBody').innerHTML = h.spot ? G.popupHtml(h.spot) : poiHtml(h.poi); $('pxInfo').hidden = false; }
@@ -12900,6 +12901,15 @@ function mzGoalOnCanvas(r, dpr) {   // サイクル208：ゴール（道すじ�
   if (!e) return null;
   const q = tileClient(e[0] * MZ_K + 1, e[1] * MZ_K + 1), x = (q.x - r.left) * dpr, y = (q.y - r.top) * dpr;
   return x >= 0 && x <= cv.width && y >= 0 && y <= cv.height ? [x, y] : null;
+}
+// 道すじの 先の マスに 人が 立って いる とき：その マスの タップは 話しかけに なるが、話の 窓は 出さない（2026-12-02）ので、何回 タップしても 進まない ように 見えた
+// （2026-12-28 に 遊んで 見つけた：佐久島の 黒壁集落の おばあさんの そばで、行き先「白浜」の 1歩 手前から 45秒 動けなかった）。話しかけて から、道すじの その マスへ 歩く
+function npcOnRouteWalk(px, py) {   // px・py：キャンバスの 点。歩きだせたら true
+  const path = mzRt.path;
+  if (!mazeOn() || !path || path.length < 2 || !G.demo || driving || worldMode) return false;
+  const T = fieldT(Math.min(window.devicePixelRatio || 1, 3)), c = camTile();
+  const g3 = typeof fieldAt === 'function' ? fieldAt(px, py) : { x: c.x + (px - cv.width / 2) / T, y: c.y + (py - fieldCy) / T }, cx = Math.floor(Math.floor(g3.x) / MZ_K), cy = Math.floor(Math.floor(g3.y) / MZ_K);
+  return path.some((q, i) => i > 0 && q[0] === cx && q[1] === cy) && tapWalk(cx * MZ_K + 1, cy * MZ_K + 1);
 }
 // サイクル206（はじめの 1分）：縁の 矢印の タップの はんい（矢印と 旗の 四角 ＋ まわり 1.3U）が、点線の 道すじの 先の マスに かぶって いた。
 // 道すじの 先（ゴールの 旗の そば）を タップすると、歩かずに せかいちずに 切りかわった（320×568 では 開いた 最初の 画面で お米の 2マス 右上）。

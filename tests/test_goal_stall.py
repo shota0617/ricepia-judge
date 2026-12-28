@@ -56,3 +56,10 @@ def test_min_copies_have_the_fix():
     for f in ('pixel.js', 'game.js'):
         mn = (ROOT / 'nishio-go' / 'min' / f).read_text(encoding='utf-8')
         assert 'guideEnd' in mn
+
+
+def test_tapping_a_person_on_the_route_also_walks():
+    # 2026-12-28：黒壁集落の おばあさんが 道すじの 先の マスに 立ち、タップが 話しかけだけに なって 進めなかった
+    assert "else if (!(gg && gg.kind === 'npc' && gg.id === h.npc.id)) npcOnRouteWalk(x, y);" in PX
+    f = re.search(r"function npcOnRouteWalk\(px, py\) \{(.*?)\n\}", PX, re.S).group(1)
+    assert 'i > 0 && q[0] === cx && q[1] === cy' in f and 'tapWalk(cx * MZ_K + 1, cy * MZ_K + 1)' in f and 'worldMode' in f

@@ -419,7 +419,7 @@ body.px #map{visibility:hidden}
 #godotCanvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none;image-rendering:pixelated}
 .dq{background:#000;color:#fff;border:3px solid #fff;border-radius:6px;box-shadow:0 0 0 3px #000;font-family:"DotGothic16","Hiragino Sans",monospace;padding:10px 12px;line-height:1.7}
 .px-msg{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);white-space:pre-line;text-align:center;font-size:15px;max-width:calc(100% - 32px)}
-.px-attr{position:absolute;right:4px;bottom:calc(var(--sheet-h,0px) + 10px);font-size:9px;line-height:12px;color:#fff;background:rgba(0,0,0,.5);padding:0 4px;border-radius:3px}
+.px-attr{position:absolute;right:4px;bottom:calc(var(--sheet-h,0px) + 10px);font-size:9px;line-height:12px;color:#fff;background:rgba(0,0,0,.5);padding:0 4px;border-radius:3px;pointer-events:none}
 .px-zoom{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px}
 .px-zoom button,.px-pad button{background:rgba(0,0,0,.72);color:#fff;border:2px solid #fff;border-radius:6px;font-family:"DotGothic16",monospace;font-size:18px;width:40px;height:40px;padding:0;touch-action:none;user-select:none;-webkit-user-select:none}
 .px-zoom button:active,.px-pad button:active{background:#333}
@@ -1390,3 +1390,11 @@ html.nsg-style-rich #gcGet.on .gg-fan{animation:nsgRichFan .9s cubic-bezier(.2,1
 #pxWorldReturn{position:absolute;z-index:7;top:8px;right:58px;max-width:calc(100% - 168px);min-height:44px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:3px 10px;border:2px solid #f7f1df;border-radius:10px;background:#245a46;color:#fff;font:700 13px/1.2 system-ui,sans-serif;touch-action:manipulation}
 #pxWorldReturn small{font-size:10px;color:#d5e9d8}#pxWorldReturn strong{font-size:13px;overflow-wrap:anywhere}
 @media(orientation:landscape) and (max-height:500px){#pxWorldReturn{right:auto;left:50%;transform:translateX(-50%);max-width:45%}}
+
+@media (orientation:landscape) and (max-height:440px){
+  #reactBar{padding:5px 48px 6px 10px}
+  #reactBar p small{display:inline}
+  #reactBar p{margin:0 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #reactBar .react-chips{flex-wrap:nowrap;overflow-x:auto;margin:0}
+  #reactBar .react-chips button{flex:none;white-space:nowrap}
+}

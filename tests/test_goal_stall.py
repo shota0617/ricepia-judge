@@ -96,3 +96,14 @@ def test_failed_map_can_be_read_again_by_tapping_the_message():
     f = f[:f.index('\n}\n')]
     assert "c.state === 'fail'" in f and 'setTimeout' not in f and 'setInterval' not in f   # ひとりでに くりかえさない
     assert "$('pxMsg').onclick = st === 'fail' ? chunksAgain : null;" in PX
+
+
+def test_phone_back_button_closes_the_open_window_first():
+    # 2026-12-29：アルバムや とくてん で「戻る」を おすと、地図へ もどらず ゲームの 頁から 出て いた
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    js = (root / 'nishio-go' / 'modoru.js').read_text(encoding='utf-8')
+    assert '"modoru"' in (root / 'nishio-go.html').read_text(encoding='utf-8')
+    assert "addEventListener('popstate'" in js and "history.pushState({ nsgMado: 1 }, '')" in js
+    assert "$('gcDex')" in js and '.panel:not([hidden])' in js
+    assert 'if (!m) return;' in js   # 窓が 無い ときは 引きとめない

@@ -271,7 +271,8 @@
       if (after && after.parentNode === host) host.insertBefore(box, after.nextSibling);
       else host.appendChild(box);
     }
-    const sig = list.map(c => c.name + ':' + c.spots.map(s => (been.has(s) ? '1' : '0') + s).join(',')).join('|');
+    const sig = names.size + '|' + list.map(c => c.name + ':' + c.spots.map(s => (been.has(s) ? '1' : '0') + s).join(',')).join('|');
+    // names.size：名所の 名前が とどいたら 描きなおす（2026-12-29：とどく 前に 描いた まま 変わらず、「wakuwaku」の ような 内がわの 名前が 出て いた）
     if (box.dataset.sig === sig) return;
     box.dataset.sig = sig;
     const old = box.querySelector('div');
@@ -288,8 +289,8 @@
       if (typeof c.intro === 'string' && c.intro) wrap.appendChild(el('p', c.intro));
       const ul = document.createElement('ul');
       for (const s of spots) {
-        const name = names.get(s) || s;
-        ul.appendChild(el('li', (been.has(s) ? '✓ ' : '') + name));
+        const name = names.get(s);
+        if (name) ul.appendChild(el('li', (been.has(s) ? '✓ ' : '') + name));   // 名前が まだ 無い ときは 出さない（内がわの 名前を 見せない）
       }
       wrap.appendChild(ul);
     }

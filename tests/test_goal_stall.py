@@ -119,3 +119,11 @@ def test_tapping_the_dotted_route_under_the_edge_arrow_walks():
 def test_map_tab_leaves_the_world_map():
     # 2026-12-29：せかいちずを 見て いる とき 下の「マップ」を 何度 おしても 転がす 地図へ もどらなかった
     assert "if (worldMode && e.isTrusted && mapTab.classList.contains('on')) setWorld(false); }, true);" in PX
+
+
+def test_course_list_repaints_when_spot_names_arrive():
+    # 2026-12-29：コースの 一覧に「wakuwaku」「kezoji」の ような 内がわの 名前が 出た まま だった
+    from pathlib import Path
+    pr = (Path(__file__).resolve().parents[1] / 'nishio-go' / 'city-pr.js').read_text(encoding='utf-8')
+    assert "const sig = names.size + '|' + list.map(" in pr
+    assert 'names.get(s) || s' not in pr

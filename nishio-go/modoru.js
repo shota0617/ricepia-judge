@@ -11,6 +11,7 @@
   // 上に 重なる 窓から 順に：[ひらいて いるか, とじる]
   const MADO = [
     [() => shown($('mzrDlg')), () => $('mzrDlg').querySelector('.mzr-close').click()],
+    [() => shown($('pathHelp')), () => $('pathHelp').close()],
     [() => shown($('gcXl')), () => $('gcXl').querySelector('.xl-x').click()],
     [() => shown($('gcDex')), () => window.nishioGotouchiCards.close()],
     [() => !!document.querySelector('.panel:not([hidden])'), () => document.querySelector('.tabs [data-tab="map"]').click()],

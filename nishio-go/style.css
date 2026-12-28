@@ -1398,3 +1398,13 @@ html.nsg-style-rich #gcGet.on .gg-fan{animation:nsgRichFan .9s cubic-bezier(.2,1
   #reactBar .react-chips{flex-wrap:nowrap;overflow-x:auto;margin:0}
   #reactBar .react-chips button{flex:none;white-space:nowrap}
 }
+/* 「ヒント」の 窓（2026-12-29：ボタンが 高さ 30px で 小さく、2つが くっついて 押しまちがえやすかった） */
+#pathHelp{border:3px solid #2f5d3a;border-radius:16px;padding:16px 18px;width:min(340px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;background:#fffdf4;color:#2c2622;line-height:1.6}
+#pathHelp::backdrop{background:rgba(10,20,40,.45)}
+#pathHelp h2{margin:0 0 6px;font-size:1.15rem}
+#pathHelp p{margin:6px 0;font-size:.95rem}
+#pathHelp button{display:block;width:100%;min-height:48px;margin:10px 0 0;padding:8px 12px;border:2px solid #2f5d3a;border-radius:12px;background:#fff;color:#2c2622;font:inherit;line-height:1.35;text-align:left;cursor:pointer}
+#pathHelp button b,#pathHelp button span{display:block}
+#pathHelp button span{font-size:.85rem}
+#pathHelp button:disabled{opacity:.5;cursor:default}
+#pathHelp button[value="close"]{text-align:center;background:#2f5d3a;color:#fff}

@@ -2172,6 +2172,9 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
 #gcDex .gd-grid,#gcDex .gd-detail{flex:1 1 auto;min-height:0}
 #gcDex .gd:has(#prOfficial[open]){overflow-y:auto}#gcDex .gd:has(#prOfficial[open]) .gd-grid,#gcDex .gd:has(#prOfficial[open]) .gd-detail{min-height:160px}
 @media (max-width:520px) and (min-height:441px){#gcDex .gd{overflow-y:auto}#gcDex .gd-grid,#gcDex .gd:has(#prOfficial[open]) .gd-grid{min-height:220px}}
+/* 縦の スマホ：「とじる」の 列と「きろく・こえ・せってい」の 列は いつも 窓の 下に 見せる（2026-12-28 に 遊んで 見つけた：中身が ふえて「とじる」が 画面の 下に はみ出し、押せなかった） */
+@media (max-width:520px) and (min-height:441px){#gcDex .gd>footer,#gcDex .gd>.gd-go{position:sticky;z-index:3;background:#f4f1e6}#gcDex .gd>footer{bottom:0;z-index:4}#gcDex .gd>.gd-go{bottom:62px}}
+@media (max-width:359px) and (min-height:441px){#gcDex .gd>.gd-go{bottom:53px}}
 #gcDex .gd-themes{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 4px;-webkit-overflow-scrolling:touch}
 #gcDex .gd-themes[hidden]{display:none}
 #gcDex .gd-themes .gd-btn{flex:none;padding:5px 10px;font-size:.78rem;min-height:36px;border-width:1px;white-space:nowrap}

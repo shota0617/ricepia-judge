@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""かおりちゃん（にしおさんぽGOの米粒）の公式の絵を作る道具。
+"""翔米（しょうまい。にしおさんぽGOの米粒）の公式の絵を作る道具。
 
 絵のもと（全部、店のゲームの中にある手描きの絵。AIの画像は使わない）:
   nishio-go/art/rice.png（体と顔）  nishio-go/rice-henshin.png（かぶりもの8つ）  nishio-go/art/intro/*.png（西尾の景色12枚）
@@ -7,7 +7,7 @@
 
 使い方:
   npm i --prefix /tmp/kf @fontsource/dotgothic16     （文字の形。1回だけ）
-  python3 kaori_e.py --game リポジトリのmain --font /tmp/kf 注文.json 出す先フォルダ
+  python3 shomai_e.py --game リポジトリのmain --font /tmp/kf 注文.json 出す先フォルダ
   注文.json は [{...}, ...]。1つの注文:
     name  ファイル名
     kind  post（1080×1080）／story（1080×1920）／sticker（透明。文字なし）／nurie（ぬりえ A4たて 1240×1754）
@@ -109,7 +109,7 @@ def check(o):
     if o['scene'] not in SCENES: no('scene がちがう')
     if o['hat'] and o['hat'] not in HATS: no('hat がちがう')
     if o['pose'] not in POSES: no('pose がちがう')
-    if o['face'] not in ('smile', 'happy', 'blink'): no('かおりちゃんは、いつも笑顔')
+    if o['face'] not in ('smile', 'happy', 'blink'): no('翔米は、いつも笑顔')
     if o['side'] not in ('left', 'center', 'right'): no('side がちがう')
     if not .5 <= o['size'] <= 1.2: no('size は 0.5〜1.2')
     ls = [t for t in o['text'].split('\n') if t]

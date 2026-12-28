@@ -70,6 +70,7 @@
 | 三河一色大提灯まつり | 三河一色諏訪神社、8月下旬。450年以上続く | spots.json・events.js |
 | 西尾祇園祭 | 伊文神社の祭礼、7月。約400年前から。2日目に神輿の渡御と大名行列、3日目に市民総踊り「おどりん西尾!!」 | [Aichi Now 西尾祇園祭](https://aichinow.pref.aichi.jp/spots/detail/1340/) |
 | てんてこ祭 | 熱池八幡社、1月3日。赤装束の厄男6人が行列し、うち3人は大根でつくった男性のシンボルを下げ、太鼓に合わせて練り歩く。厄男がまく藁灰をかぶると厄除け。豊作を祈る田遊びの一種。愛知県の無形民俗文化財 | [Aichi Now 西尾のてんてこ祭](https://aichinow.pref.aichi.jp/spots/detail/1103/) |
+| かぼちゃ寺 | 東幡豆町の妙善寺（ハズ観音）。かぼちゃが海から流れ着いたという寺の言い伝えから、伝来発祥の地とされる。1990年から「かぼちゃサミット」：10〜11月に全国からかぼちゃを募り、冬至の日に表彰・かぼちゃしるこ・お練り | [Aichi Now かぼちゃサミット](https://aichinow.pref.aichi.jp/events/detail/1882/)・[tabi-mag](https://tabi-mag.jp/pumpkin-summit/) |
 | 実相寺の花祭り | 西野町のお釈迦さん。釈迦三尊像（県指定文化財）の年に一度のご開帳 | [Aichi Now](https://aichinow.pref.aichi.jp/events/detail/1217/) |
 
 ## 6. 城下町と佐久島

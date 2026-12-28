@@ -317,9 +317,11 @@
     return (zukanImg[k] = url);
   }
   let zukanFresh = '';   // いま 入った おみやげ（窓を 開いた とき 1度だけ ぽんと 出す）
+  // 公開して いるのは 西尾だけ（店主 2026-12-27）：西尾では、行けない 町の おみやげを 出さない（押すと 西尾の はじめに もどされて いた）。もう もって いる おみやげは のこす
+  const zukanList = () => ZUKAN.filter(z => townId !== 'nishio' || z.town === townId || zukanHas(z));
   function zukanHtml() {
-    const got = ZUKAN.filter(zukanHas).length, full = got === ZUKAN.length;
-    const cells = ZUKAN.map(z => {
+    const list = zukanList(), got = list.filter(zukanHas).length, full = got === list.length;
+    const cells = list.map(z => {
       const on = zukanHas(z), me = z.town === townId, url = zukanPic(z, on), nm = TOWNS[z.town] ? TOWNS[z.town].name : z.town;
       const pic = url ? `<img src="${url}" alt="" width="40" height="40">` : `<span aria-hidden="true">${on ? z.emoji : '？'}</span>`;
       const cls = `nazo-zk${on ? ' on' : ''}${me ? ' zk-me' : ''}${on && zukanFresh === z.town ? ' new' : ''}`;
@@ -329,7 +331,7 @@
       return me || on ? `<span class="${cls}" role="img" aria-label="${lab}">${pic}${caption}</span>`   // 町の名前と獲得状態を区別する
         : `<a class="${cls}" href="${esc(z.page)}" aria-label="${lab}">${pic}${caption}</a>`;
     }).join('');
-    return `<p class="nazo-section">おみやげ図鑑 ${got}/${ZUKAN.length}</p><div class="nazo-zukan${full ? ' full' : ''}" aria-label="おみやげ図鑑 ${got}/${ZUKAN.length}">${cells}</div>`;
+    return `<p class="nazo-section">おみやげ図鑑 ${got}/${list.length}</p><div class="nazo-zukan${full ? ' full' : ''}" aria-label="おみやげ図鑑 ${got}/${list.length}">${cells}</div>`;
   }
 
   // 見た 目（ゲームの 色に 合わせ、文字は 大きめ・少なめ）

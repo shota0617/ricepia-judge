@@ -276,8 +276,12 @@
   }
 
   // 9. 7市町の保存を直接読む。別の市の記録には書き込まない。
+  // 公開して いるのは 西尾だけ（店主 2026-12-27）：西尾では、行けない 町の 切符・印・料理を 出さない。前に もう 行った 町の 記録は のこす。
+  // （2026-12-29：「西尾 → 安城」の 切符を 押すと、西尾の はじめの 画面へ もどされて いた）
+  const hitotsu = city === 'nishio';
   function passport() {
     checkDay();
+    const cities = Object.keys(names).filter(id => !hitotsu || id === city || read(id).stamp);
     const data = cities.map(id => id === city ? log : read(id));
     const stamps = data.filter(v => v.stamp).length;
     const areas = window.nishioPixel ? regions(window.nishioGo, window.nishioPixel.toTile) : [];
@@ -289,19 +293,19 @@
     }));
     const total = data.reduce((n,s) => n + (s.menu & 1) + (s.menu >> 1), 0);
     return `<div class="trip-book">
-      <small>三河　／　さんぽGO</small><h2>旅のパスポート <small>${stamps} / ${cities.length}市町</small></h2>
+      <small>三河　／　さんぽGO</small><h2>旅のパスポート ${cities.length > 1 ? `<small>${stamps} / ${cities.length}市町</small>` : ''}</h2>
       <div class="trip-seals">${cities.map((id,i) => `<b class="seal-${id} ${data[i].stamp ? 'earned' : ''}">${names[id]}<small>${data[i].stamp ? '散歩済' : '未踏'}</small></b>`).join('')}</div>
-      <p>${stamps === cities.length ? '祝・七市町めぐり達成！' : data.slice(0,4).every(s=>s.stamp) ? '祝・四市めぐり達成！ 次は七市町へ。' : 'それぞれの迷路を1マス進むと、旅の印が押されます。'}</p>
+      <p>${hitotsu ? (log.stamp ? '西尾の町を さんぽしたよ。' : '迷路を1マス進むと、旅の印が押されます。') : stamps === cities.length ? '祝・七市町めぐり達成！' : data.slice(0,4).every(s=>s.stamp) ? '祝・四市めぐり達成！ 次は七市町へ。' : 'それぞれの迷路を1マス進むと、旅の印が押されます。'}</p>
       <h3>${names[city]}の探索率　${pct}% <small>${visited} / ${areas.length}区画</small></h3>
       <progress max="100" value="${pct}"></progress>
       <p>せかいちずの雲は、その区画の名所を1か所訪ねると晴れます。</p>
       ${window.nsgMazePuzzle ? '<h3>迷路の宝箱　'+window.nsgMazePuzzle.state().treasures+'個</h3><p>ピースを拾って、同じ形の穴をタップ。1組で門が開くよ。金の点をたどって宝箱へ！</p>' : ''}
       <h3>今日の旅コイン　${count()}枚</h3>
-      <p>${log.chest ? '金の宝箱を開けたよ！ ＋5枚' : '道の金の宝箱を探そう。各市町で1日1回、＋5枚。'}<br>毎日0時にリセット。お店のポイントとは別です。</p>
+      <p>${log.chest ? '金の宝箱を開けたよ！ ＋5枚' : '道の金の宝箱を探そう。'+(hitotsu ? '' : '各市町で')+'1日1回、＋5枚。'}<br>毎日0時にリセット。お店のポイントとは別です。</p>
       <h3>おともを選ぶ</h3>
       <div class="trip-buddies">${Object.entries(buddies).map(([id,label]) => `<button data-buddy="${id}" aria-pressed="${id===log.buddy}">${label}</button>`).join('')}</div>
       <h3>ご当地グルメ　${total} / ${menu.length}品</h3><ul>${menu.join('')}</ul>
-      <p>各市町で同じ日に道のコインを3枚集めると1品、金の宝箱でもう1品。集めた料理や食材は翌日も残ります。</p>
+      <p>${hitotsu ? '' : '各市町で'}同じ日に道のコインを3枚集めると1品、金の宝箱でもう1品。集めた料理や食材は翌日も残ります。</p>
       ${temporary ? '<p role="status">保存を確認できません。画面を離れると記録が消えることがあります。</p>' : ''}
       </div>`;
   }
@@ -318,7 +322,7 @@
   function mount(dex, owned, front, detail) {
     shine(dex);
     const footer = dex.querySelector('footer');
-    const buttons = '<button data-trip="file">ファイル</button><button data-trip="pass">パスポート</button><button data-trip="train">鉄道</button>';
+    const buttons = '<button data-trip="file">ファイル</button><button data-trip="pass">パスポート</button>'+(hitotsu ? '' : '<button data-trip="train">鉄道</button>');
     footer.insertAdjacentHTML('afterbegin', buttons);
     const panel = document.createElement('section');
     panel.className = 'trip-panel';

@@ -154,3 +154,13 @@ console.log(JSON.stringify([[844,280],[568,210],[390,734]].map(([w,h])=>{const o
     assert yoko[2] <= 280 and yoko[0] >= 110
     assert chiisai[1] < 210 and chiisai[0] >= 100
     assert 190 <= tate[0] <= 196   # 縦向きは 今までと 同じ
+
+
+def test_nishio_has_no_door_to_closed_towns():
+    # 2026-12-29：公開を やめた 町の「鉄道」の 切符や なぞの 図鑑を 押すと、西尾の はじめの 画面へ もどされて いた
+    from pathlib import Path
+    ng = Path(__file__).resolve().parents[1] / 'nishio-go'
+    adv = (ng / 'adventure.js').read_text(encoding='utf-8')
+    assert "const hitotsu = city === 'nishio';" in adv
+    assert "(hitotsu ? '' : '<button data-trip=\"train\">鉄道</button>')" in adv
+    assert "townId !== 'nishio' || z.town === townId || zukanHas(z)" in (ng / 'nazotoki.js').read_text(encoding='utf-8')

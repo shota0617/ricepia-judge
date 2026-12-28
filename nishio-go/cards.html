@@ -22,5 +22,13 @@
 <script src="nishio-go/city-album.js"></script>
 <script src="nishio-go/extras-mech.js"></script>
 <script src="shared/card-album.js"></script>
+<script>
+/* 3D で 遊んで いた 人は、3D の まま ゲームへ もどす（2026-12-29：カードアルバムを 見て もどると 2D に かわって いた） */
+if (new URLSearchParams(location.search).get('v3d') === '1') document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[href]');
+  if (!a || a.origin !== location.origin || !/\/nishio-go(\.html)?$/.test(a.pathname)) return;
+  var u = new URL(a.href); if (!u.searchParams.has('v3d')) { u.searchParams.set('v3d', '1'); a.href = u.href; }
+}, true);
+</script>
 </body>
 </html>

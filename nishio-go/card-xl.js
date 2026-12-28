@@ -36,7 +36,7 @@
 #gcXl .xl-row a{color:#2f5e32}
 #gcXl .xl-story{margin:0;line-height:1.55}
 #gcXl .xl-x,#gcXl .xl-nav,#gcXl .xl-flip{position:absolute;z-index:2;width:44px;height:44px;border-radius:50%;border:2px solid #2f5e32;background:#f7f1df;color:#1e3a24;font:inherit;font-weight:800;cursor:pointer}
-#gcXl .xl-x{top:-6px;right:-6px}
+#gcXl .xl-x{top:8px;right:8px}
 #gcXl .xl-nav{top:46%}#gcXl .xl-nav[hidden]{display:none}#gcXl .xl-nav:disabled{opacity:.35;cursor:default}
 #gcXl .xl-prev{left:-6px}
 #gcXl .xl-next{right:-6px}

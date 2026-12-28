@@ -20,3 +20,6 @@ main{padding:8px 12px 32px}
 .ca-cert{border:3px double #8a6239;border-radius:12px;background:#f7f1df;padding:10px;text-align:center}
 footer{font-size:.85rem;color:#3d4a34}
 .xm-rice.up{transition:bottom .2s}
+/* 2026-12-29：ゲームへ もどる 文字と「もっと 見る」が 高さ 24〜27px で おしにくかった */
+header a{display:inline-flex;align-items:center;min-height:44px}
+[data-act="more"]{display:block;width:100%;min-height:48px;margin:14px 0 0;border:2px solid #2f5e32;border-radius:12px;background:#fff;color:#1e3a24;font:inherit;font-weight:700}

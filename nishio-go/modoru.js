@@ -40,3 +40,13 @@
   document.addEventListener('click', later, true);
   document.addEventListener('keyup', later, true);
 })();
+// 3D で 遊んで いる ときは、カードアルバムの 頁へ「3D で 来た」ことを わたす（もどった とき 2D に かわらない ように。受けとるのは nishio-go/cards.html）
+(() => {
+  'use strict';
+  if (new URLSearchParams(location.search).get('v3d') !== '1') return;
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a || a.origin !== location.origin || !/\/nishio-go\/cards(\.html)?$/.test(a.pathname)) return;
+    const u = new URL(a.href); u.searchParams.set('v3d', '1'); a.href = u.href;
+  }, true);
+})();

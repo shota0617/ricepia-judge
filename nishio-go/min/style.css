@@ -1408,3 +1408,8 @@ html.nsg-style-rich #gcGet.on .gg-fan{animation:nsgRichFan .9s cubic-bezier(.2,1
 #pathHelp button span{font-size:.85rem}
 #pathHelp button:disabled{opacity:.5;cursor:default}
 #pathHelp button[value="close"]{text-align:center;background:#2f5d3a;color:#fff}
+
+.row-cards{flex-wrap:wrap}
+.row-cards>span{flex:1 1 100%}
+.row-cards>.btn{flex:1 1 0;text-align:center}
+#tiltSens{min-height:44px;padding:4px 10px;border:2px solid var(--green);border-radius:10px;background:#fff;color:inherit;font:inherit}

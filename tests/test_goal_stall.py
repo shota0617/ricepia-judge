@@ -127,3 +127,11 @@ def test_course_list_repaints_when_spot_names_arrive():
     pr = (Path(__file__).resolve().parents[1] / 'nishio-go' / 'city-pr.js').read_text(encoding='utf-8')
     assert "const sig = names.size + '|' + list.map(" in pr
     assert 'names.get(s) || s' not in pr
+
+
+def test_3d_player_comes_back_to_3d_from_card_album():
+    # 2026-12-29：3D で 遊んで いた 人が カードアルバムを 見て もどると 2D に かわって いた
+    from pathlib import Path
+    ng = Path(__file__).resolve().parents[1] / 'nishio-go'
+    assert "u.searchParams.set('v3d', '1')" in (ng / 'modoru.js').read_text(encoding='utf-8')
+    assert "u.searchParams.set('v3d', '1')" in (ng / 'cards.html').read_text(encoding='utf-8')

@@ -8492,7 +8492,7 @@ function mzRoute(now) {
 // 窓・ごほうび（読みこみ中・出す 予約も）・あそびかた・人の 話の 間は 待つ。待って いる 間は、前の ゴールを おぼえる 2分も 止める
 // （着いて すぐ 窓が 出て、2分 読んでから とじても、その ゴールで チェックインできる）
 const mzArrive = { done: '', t: 0, last: 0, call: '' };
-const DEMO_NOSPOT_MS = 3000;
+const DEMO_NOSPOT_MS = 3000, MZ_NEAR_STOP_MS = 2500;
 function mzArriveTick(now) {
   const gap = mzArrive.last ? now - mzArrive.last : 0;
   mzArrive.last = now;
@@ -8515,14 +8515,18 @@ function mzArriveTick(now) {
   const g = G.guide;
   // 名所・きょうの カード：道すじの おわり（ゴールの 近さに 入る マス）に 着いた のに、マスの まん中の お米は 近さより 少し 遠い ことが ある
   // （2026-12-10 の 検証：844×390 の 3つめの ゴール「西尾駅 52m」で 手本も 点線も 出ず 97秒 止まった。2回中 2回）。人の ゴール と 同じく、道すじの おわりに 着いたら 着いた あつかい に する
-  if (g && g.kind !== 'npc' && G.guideEnd && mzRt.path && mzRt.path.length <= 1 && mzRt.gid === g.id && !tapS.goal) G.guideEnd(g.id);
+  // のこり 1歩で お米が MZ_NEAR_STOP_MS 動かない ときも 着いた あつかい（2026-12-28 に 遊んで 見つけた：一色の 諏訪神社の おじいさんの 1歩 手前で、つぎの マスが お米の 足もとに 重なり、
+  // 何回 タップしても「道をタップして進もう」だけ で 進めなかった。手本が 宝箱への 道を 指して いる 間は 下の stuck も きかない）
+  if (rp.x !== mzArrive.px || rp.y !== mzArrive.py) { mzArrive.px = rp.x; mzArrive.py = rp.y; mzArrive.stillT = now; }
+  const oneLeft = !!(mzRt.path && mzRt.path.length === 2 && now - mzArrive.stillT >= MZ_NEAR_STOP_MS);
+  if (g && g.kind !== 'npc' && G.guideEnd && mzRt.path && (mzRt.path.length <= 1 || oneLeft) && mzRt.gid === g.id && !tapS.goal) G.guideEnd(g.id);
   // 人：話せる 近さ（30m）に 入ったか、めいろの 道すじの おわり（ゴールの 近さに 入る マス）に 着いたら。道すじは マスの いちばん 近い 所で 着いたと みなすので、
   // マスの まん中の お米は 30m より 少し 遠い ことが ある（遊び手が 32m で 止まった）。その ときは 呼びとめと 同じ ように 近くで 話せる あつかいに する
   if (g && g.kind === 'npc' && $('pxInfo').hidden) {
     // 2026-12-10 の 検証：ゴールの 人（伊文神社の おばあさん）の 1歩 手前で、のこりの マスが ぜんぶ「タップで 窓が 開く 所」に 入り、手本を 置けず 100秒 以上 何も 指さなかった（4回中 4回）。
     // 手本を 出したい のに 置き場が 無い まま DEMO_NOSPOT_MS たち、道すじの のこりが 1歩 なら、道すじの おわりに 着いた とき と 同じ あつかい（その 人が 寄って きて 話す）
     const stuck = !!(tapDemo.noSp && now - tapDemo.noSp >= DEMO_NOSPOT_MS && mzRt.path && mzRt.path.length === 2);
-    const near = G.dist(G.me, g) <= G.guideRadius(g), end = !!(mzRt.path && (mzRt.path.length <= 1 || stuck) && mzRt.gid === g.id);
+    const near = G.dist(G.me, g) <= G.guideRadius(g), end = !!(mzRt.path && (mzRt.path.length <= 1 || stuck || oneLeft) && mzRt.gid === g.id);
     const key = 'n:' + g.id + ':' + mzRt.t0, n = (G.npcs || []).find(x => x.id === g.id);
     if (n && (near || end) && mzArrive.done !== key) {
       mzArrive.done = key; if (!near) { G.callNpc(n.id); mzArrive.call = n.id; } openNpc(n);

@@ -8492,7 +8492,7 @@ function mzRoute(now) {
 
 
 const mzArrive = { done: '', t: 0, last: 0, call: '' };
-const DEMO_NOSPOT_MS = 3000;
+const DEMO_NOSPOT_MS = 3000, MZ_NEAR_STOP_MS = 2500;
 function mzArriveTick(now) {
   const gap = mzArrive.last ? now - mzArrive.last : 0;
   mzArrive.last = now;
@@ -8515,14 +8515,18 @@ function mzArriveTick(now) {
   const g = G.guide;
 
 
-  if (g && g.kind !== 'npc' && G.guideEnd && mzRt.path && mzRt.path.length <= 1 && mzRt.gid === g.id && !tapS.goal) G.guideEnd(g.id);
+
+
+  if (rp.x !== mzArrive.px || rp.y !== mzArrive.py) { mzArrive.px = rp.x; mzArrive.py = rp.y; mzArrive.stillT = now; }
+  const oneLeft = !!(mzRt.path && mzRt.path.length === 2 && now - mzArrive.stillT >= MZ_NEAR_STOP_MS);
+  if (g && g.kind !== 'npc' && G.guideEnd && mzRt.path && (mzRt.path.length <= 1 || oneLeft) && mzRt.gid === g.id && !tapS.goal) G.guideEnd(g.id);
 
 
   if (g && g.kind === 'npc' && $('pxInfo').hidden) {
 
 
     const stuck = !!(tapDemo.noSp && now - tapDemo.noSp >= DEMO_NOSPOT_MS && mzRt.path && mzRt.path.length === 2);
-    const near = G.dist(G.me, g) <= G.guideRadius(g), end = !!(mzRt.path && (mzRt.path.length <= 1 || stuck) && mzRt.gid === g.id);
+    const near = G.dist(G.me, g) <= G.guideRadius(g), end = !!(mzRt.path && (mzRt.path.length <= 1 || stuck || oneLeft) && mzRt.gid === g.id);
     const key = 'n:' + g.id + ':' + mzRt.t0, n = (G.npcs || []).find(x => x.id === g.id);
     if (n && (near || end) && mzArrive.done !== key) {
       mzArrive.done = key; if (!near) { G.callNpc(n.id); mzArrive.call = n.id; } openNpc(n);

@@ -694,6 +694,34 @@ async function bakedChunk(cx, cy) {
   } catch (e) { return null; }
 }
 
+// 海の 道（2026-12-29 に 遊んで 見つけた：前島と 竹島は どこへも 道が つながらず、行き先の 点線が 出なくて 島から 出られなかった）。
+// ・前島：本物の「トンボロ」（潮が 引くと、海の 中に 前島まで 歩ける 砂の 道が 出る。出典は docs/dots-nishio.md の「幡豆の海と沖の島」）を、東幡豆の 浜まで 地図の マスに 書く。まん中は 歩ける 土の 道・両がわは 砂
+// ・竹島：橋は 地図に あるが、ななめの かどの 1マスだけ 切れて いたので つなぐ
+// かえるのは 海の マスと、道が 通る 森・浜・草の マス だけ（建物・もとの 道は そのまま）。まちの 版（蒲郡 など）は 自分の 橋の きまりが あるので さわらない
+let umiTiles = null;
+function umiMichi(g, cx, cy) {
+  if (window.NSG_EDITION && window.NSG_EDITION.id && window.NSG_EDITION.id !== 'shop') return;
+  if (!umiTiles) {
+    umiTiles = new Map();
+    const put = (x, y, c) => { const k = x + ',' + y; if (c === C.D || c === C.R || !umiTiles.has(k)) umiTiles.set(k, [x, y, c]); };
+    let px = 2803, py = 3064;   // 前島の 道の はし → 東幡豆の 浜（ゆるい まがり）
+    const naka = [[px, py]];
+    for (let i = 1; i <= 160; i++) {
+      const t = i / 160, q = 1 - t, x = Math.round(q * q * 2803 + 2 * q * t * 2806 + t * t * 2830), y = Math.round(q * q * 3064 + 2 * q * t * 3022 + t * t * 2995);
+      while (px !== x || py !== y) { if (px !== x) px += Math.sign(x - px); else py += Math.sign(y - py); naka.push([px, py]); }   // 上下左右だけで つなぐ（ななめは めいろで 切れる）
+    }
+    for (const [x, y] of naka) put(x, y, C.D);
+    for (const [x, y] of naka) for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (Math.abs(i) + Math.abs(j) < 4) put(x + i, y + j, C.S);
+    put(1269 * MZ_K + 2, 858 * MZ_K + 2, C.R);   // 竹島の 橋
+  }
+  for (const [x, y, c] of umiTiles.values()) {
+    if (Math.floor(x / CHUNK) !== cx || Math.floor(y / CHUNK) !== cy) continue;
+    const i = (y - cy * CHUNK) * CHUNK + (x - cx * CHUNK);
+    const o = g[i] & 31;
+    if (o === C.A || (c === C.D && (o === C.S || o === C.W || o === C.G))) g[i] = (g[i] & ~31) | c;   // 道の まん中 だけは、島の 森・浜も 通す（島の 中の 道まで とどかせる）
+  }
+}
+
 const PUMP_PAR = 3;   // 区画を同時に読む数
 async function loadChunk(cx, cy) {   // 区画1つ：用意した区画 → 端末の保存分 → 地図データから作る。どの段で失敗しても fail にしてワーカは止めない（並行数の上限と queue の消化を保つ）
   const k = cx + '_' + cy;
@@ -701,6 +729,7 @@ async function loadChunk(cx, cy) {   // 区画1つ：用意した区画 → 端�
   try {
   // 1) 用意した区画（いつも最新を使う。ブラウザのHTTPキャッシュが効くので2回目からは軽い。端末には保存しない）
   const pre = await bakedChunk(cx, cy);
+  if (pre && typeof umiMichi === 'function') umiMichi(pre, cx, cy);   // 前島の 砂の 道・竹島の 橋の 切れ目
   if (pre) {
     // 土地利用で塗ってある区画（版2から）はそのまま。古い区画だけ、道の多い草地に家を並べる
     chunks.set(k, { state: 'ok', g: pre.lu ? pre : townify(pre), pois: pre.pois }); nbrCache.clear(); groundRevision++;
@@ -8448,8 +8477,16 @@ function mzRoute(now) {
   }
   if (end < 0) {
     mzRt.path = null;
+    if (mzRt.unkKey !== gkey) { mzRt.unkKey = gkey; mzRt.unkT = now; }
+    // まだ 読めて いない 区画が はしに 少し でも あると、行けない 行き先（くらがり渓谷 → 水晶山）を いつまでも さがしなおし、点線が ずっと 出なかった（2026-12-29）。12秒 さがして 無ければ 下で ほかの 行き先に かえる
+    if (unk && now - mzRt.unkT > 12000 && seen >= 600) unk = false;
     if (unk) mzRt.retry = now + 1500;
     else if (!capHit && seen >= 600 && G.guideNoPath) G.guideNoPath(g);   // 出発点の まわりは 広いのに 行き先へ 届かない（はなれ島・行き止まり）：行き先を ほかの 候補に かえる（出発点が 島の 中なら かえない）
+    // 選びなおしは 30秒に 3回まで。ひらいた すぐ あとは はじめての ゴールの 選びなおしで 使いきり、ここで ことわられると 二度と 選びなおさなかった（2026-12-29）。ことわられたら 10秒 おいて また たのむ（同じ 行き先では 4回まで）
+    if (!unk && !capHit && seen >= 600) {   // 行き先が かわって いれば gkey が ちがうので、この 待ちは 使われない
+      if (mzRt.askKey !== gkey) { mzRt.askKey = gkey; mzRt.askN = 0; }
+      if (mzRt.askN++ < 4) mzRt.retry = now + 10000;
+    }
     return;
   }
   const path = [];

@@ -1962,6 +1962,7 @@ function secondGoal(g, from) {
 
   if (!g || !me || store.get('nsg_mzgoals', 0) !== 1 || dist(me, g) <= SECOND_MAX) return g;
   const recent = new Set([...(S.guideDone || []), ...mzNoPathIds()]);
+  if (demo) recent.add('n9963468608');
   const ok = (s, hi) => { const d = dist(me, s); return d >= SECOND_MIN && d <= hi && d > guideRadius({ kind: 'spot', id: s.id }) * 1.5 && !s.shop && !S.visits[s.id] && !recent.has(s.id) && !ISLAND_SPOTS.has(s.id.slice(2)); };
 
   const rank = s => (s.featured ? 0 : s.cat !== 'park' ? 1 : 2);
@@ -2014,6 +2015,7 @@ function decideGuide0(from, wide, tooNearOk) {
   const mazeNear = !wide && demo && mazeNow(), first1 = mazeNear && store.get('nsg_mzgoals', 0) < 1;
   const now = new Date(), range = first1 ? FIRST_MAX : mazeNear ? MAZE_NEAR : GUIDE_RANGE[demo ? 'play' : 'walk'];
   const recent = new Set([...(S.guideDone || []), ...mzNoPathIds()]);
+  if (demo) recent.add('n9963468608');
 
   const five = mazeNear;
   const nearLo = first1 ? (tooNearOk ? 0 : FIRST_MIN) : five || (mazeNow() && !tooNearOk) ? MAZE_NEAR_MIN : 0;

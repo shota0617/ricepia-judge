@@ -694,6 +694,34 @@ async function bakedChunk(cx, cy) {
   } catch (e) { return null; }
 }
 
+
+
+
+
+let umiTiles = null;
+function umiMichi(g, cx, cy) {
+  if (window.NSG_EDITION && window.NSG_EDITION.id && window.NSG_EDITION.id !== 'shop') return;
+  if (!umiTiles) {
+    umiTiles = new Map();
+    const put = (x, y, c) => { const k = x + ',' + y; if (c === C.D || c === C.R || !umiTiles.has(k)) umiTiles.set(k, [x, y, c]); };
+    let px = 2803, py = 3064;
+    const naka = [[px, py]];
+    for (let i = 1; i <= 160; i++) {
+      const t = i / 160, q = 1 - t, x = Math.round(q * q * 2803 + 2 * q * t * 2806 + t * t * 2830), y = Math.round(q * q * 3064 + 2 * q * t * 3022 + t * t * 2995);
+      while (px !== x || py !== y) { if (px !== x) px += Math.sign(x - px); else py += Math.sign(y - py); naka.push([px, py]); }
+    }
+    for (const [x, y] of naka) put(x, y, C.D);
+    for (const [x, y] of naka) for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (Math.abs(i) + Math.abs(j) < 4) put(x + i, y + j, C.S);
+    put(1269 * MZ_K + 2, 858 * MZ_K + 2, C.R);
+  }
+  for (const [x, y, c] of umiTiles.values()) {
+    if (Math.floor(x / CHUNK) !== cx || Math.floor(y / CHUNK) !== cy) continue;
+    const i = (y - cy * CHUNK) * CHUNK + (x - cx * CHUNK);
+    const o = g[i] & 31;
+    if (o === C.A || (c === C.D && (o === C.S || o === C.W || o === C.G))) g[i] = (g[i] & ~31) | c;
+  }
+}
+
 const PUMP_PAR = 3;
 async function loadChunk(cx, cy) {
   const k = cx + '_' + cy;
@@ -701,6 +729,7 @@ async function loadChunk(cx, cy) {
   try {
 
   const pre = await bakedChunk(cx, cy);
+  if (pre && typeof umiMichi === 'function') umiMichi(pre, cx, cy);
   if (pre) {
 
     chunks.set(k, { state: 'ok', g: pre.lu ? pre : townify(pre), pois: pre.pois }); nbrCache.clear(); groundRevision++;
@@ -8448,8 +8477,16 @@ function mzRoute(now) {
   }
   if (end < 0) {
     mzRt.path = null;
+    if (mzRt.unkKey !== gkey) { mzRt.unkKey = gkey; mzRt.unkT = now; }
+
+    if (unk && now - mzRt.unkT > 12000 && seen >= 600) unk = false;
     if (unk) mzRt.retry = now + 1500;
     else if (!capHit && seen >= 600 && G.guideNoPath) G.guideNoPath(g);
+
+    if (!unk && !capHit && seen >= 600) {
+      if (mzRt.askKey !== gkey) { mzRt.askKey = gkey; mzRt.askN = 0; }
+      if (mzRt.askN++ < 4) mzRt.retry = now + 10000;
+    }
     return;
   }
   const path = [];

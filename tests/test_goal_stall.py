@@ -71,3 +71,14 @@ def test_next_spot_path_cell_is_walkable_by_tap():
     f = f[:f.index('\n}\n')]
     assert 'if (!path.length && !gate && mazeOn()' in f and 'planPath(sx, sy, gx, gy, 0, avoid), end = on[on.length - 1]' in f
     assert f.index('path = on;') < f.index('demoMissTap(); return false; }   // サイクル214：道の')
+
+
+def test_islands_are_connected_and_unreachable_goals_are_replaced():
+    # 2026-12-29：前島・竹島・くらがり渓谷で 行き先への 点線が 出なかった
+    assert "if (pre && typeof umiMichi === 'function') umiMichi(pre, cx, cy);" in PX
+    f = PX[PX.index('function umiMichi(g, cx, cy) {'):]
+    f = f[:f.index('\n}\n')]
+    assert "window.NSG_EDITION.id !== 'shop'" in f      # まちの 版は さわらない
+    assert 'o === C.A || (c === C.D' in f               # 建物・もとの 道は かえない
+    assert 'now - mzRt.unkT > 12000 && seen >= 600' in PX
+    assert 'if (mzRt.askN++ < 4) mzRt.retry = now + 10000;' in PX   # いつまでも くりかえさない

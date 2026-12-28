@@ -1962,6 +1962,7 @@ function secondGoal(g, from) {
   // 人の すすめ（refer）でも、SECOND_MAX より 遠ければ 近い 名所に する（店主 2026-12-06「はい」：駅に 着いた すぐ あと、すすめられた 先が 2.4km と 出た）。近い すすめ は そのまま
   if (!g || !me || store.get('nsg_mzgoals', 0) !== 1 || dist(me, g) <= SECOND_MAX) return g;
   const recent = new Set([...(S.guideDone || []), ...mzNoPathIds()]);
+  if (demo) recent.add('n9963468608');   // 沖島社（東幡豆の 沖の 島）：道が なく、転がって 行けない（前島から 選ばれて 点線が 出なかった 2026-12-29）
   const ok = (s, hi) => { const d = dist(me, s); return d >= SECOND_MIN && d <= hi && d > guideRadius({ kind: 'spot', id: s.id }) * 1.5 && !s.shop && !S.visits[s.id] && !recent.has(s.id) && !ISLAND_SPOTS.has(s.id.slice(2)); };
   // 注目スポット → 神社・お寺・史跡・駅 など → 公園 の 順。同じ 中では 近い 順
   const rank = s => (s.featured ? 0 : s.cat !== 'park' ? 1 : 2);
@@ -2014,6 +2015,7 @@ function decideGuide0(from, wide, tooNearOk) {
   const mazeNear = !wide && demo && mazeNow(), first1 = mazeNear && store.get('nsg_mzgoals', 0) < 1;   // first1：めいろで はじめての ゴールを えらぶ（近さは 最初の 1回だけ）
   const now = new Date(), range = first1 ? FIRST_MAX : mazeNear ? MAZE_NEAR : GUIDE_RANGE[demo ? 'play' : 'walk'];   // めいろは 5分で 着く 近さ
   const recent = new Set([...(S.guideDone || []), ...mzNoPathIds()]);
+  if (demo) recent.add('n9963468608');   // 沖島社（東幡豆の 沖の 島）：道が なく、転がって 行けない（前島から 選ばれて 点線が 出なかった 2026-12-29）
   // 着いたとみなす距離の外（1.5倍より遠く）で、遠すぎず、最近着いた所でもない
   const five = mazeNear;   // めいろの 近距離 pass か（first1 でも 真。range では 決めない）
   const nearLo = first1 ? (tooNearOk ? 0 : FIRST_MIN) : five || (mazeNow() && !tooNearOk) ? MAZE_NEAR_MIN : 0;

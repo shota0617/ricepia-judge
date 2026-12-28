@@ -58,6 +58,7 @@
 | 華蔵寺 | 吉良家の菩提寺。吉良義央の木像 | spots.json |
 | 饗庭塩 | 江戸時代の塩の産地。吉良饗庭塩の里で塩田体験 | areas.json・spots.json |
 | 吉良の仁吉 | 幕末の侠客（清水次郎長の兄弟分）。墓は源徳寺。毎年6月第1日曜に仁吉まつり（講談などの創作も多い） | [tabi-mag](https://tabi-mag.jp/nikichifes/)・[Aichi Now 仁吉まつり](https://aichinow.pref.aichi.jp/events/detail/2570/) |
+| 白瀬矗の墓 | 日本人で初めて南極を探検した白瀬矗（のぶ）の墓が吉良町瀬戸にある。遺族が吉良に移り、遺骨を西林寺に納めた。昭和33年に吉良町史蹟保存会が「南極探検隊長大和雪原開拓者之墓」を建てた。ペンギンの像は spots.json にあるが、ほかの資料では確かめられていない（景色に描かない） | [tabi-mag 大和雪原開拓者の墓](https://tabi-mag.jp/ai0199/)・spots.json |
 | 吉良温泉・吉良ワイキキビーチ | 三河湾岸の温泉地（明治の頃から湯治場）と海水浴場 | spots.json・[西尾市の広報](https://www.city.nishio.aichi.jp/_res/projects/default_project/_page_/001/003/371/20170929-091031.pdf) |
 
 ## 5. 祭りと芸能

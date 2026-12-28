@@ -1067,8 +1067,11 @@
   // 「カードの大きさを画面の4分の1ぐらい」「文字は読み取れる大きさで」）：近い 順に 3枚まで、1枚は 画面の 4分の1 くらいの 広さ
   const RICH_MARK_GUM_N = 3, RICH_MARK_GUM_AREA = 0.25, RICH_MARK_GUM_VW = 0.5;
   function gumMarkPlan(items, vw, vh, view) {
-    const target = Math.min(vw * RICH_MARK_GUM_VW, Math.sqrt(vw * vh * RICH_MARK_GUM_AREA / 1.42));
-    const minW = target * 0.7;
+    // 横向きの スマホは 地図の 高さが 210〜280px しか ない：上の 64px（なぞの 札）の 下に おさまる 高さまで 縮める（2026-12-29：カードが 地図より 高く、道を かくして 下が 切れて いた）。
+    // 名前が 読める ように 110px より 小さく しない。縦向きは 今までと 同じ
+    const fit = Math.max(110, (vh - 70) / 1.42);
+    const target = Math.min(vw * RICH_MARK_GUM_VW, Math.sqrt(vw * vh * RICH_MARK_GUM_AREA / 1.42), fit);
+    const minW = Math.max(target * 0.7, Math.min(target, 100));
     const kept = [];
     const avoid = Array.isArray(view.avoid) ? view.avoid.filter(a => Array.isArray(a) && a.length === 4 && a.every(v => typeof v === 'number' && isFinite(v))) : [];
     const road = Array.isArray(view.road) ? view.road : [];   // 目の前の道はカードより優先する

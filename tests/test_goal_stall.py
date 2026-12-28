@@ -135,3 +135,22 @@ def test_3d_player_comes_back_to_3d_from_card_album():
     ng = Path(__file__).resolve().parents[1] / 'nishio-go'
     assert "u.searchParams.set('v3d', '1')" in (ng / 'modoru.js').read_text(encoding='utf-8')
     assert "u.searchParams.set('v3d', '1')" in (ng / 'cards.html').read_text(encoding='utf-8')
+
+
+def test_landscape_map_cards_fit_in_the_map():
+    # 2026-12-29：横向きの スマホで カードが 地図より 高く、道を かくして 下が 切れて いた
+    import json, subprocess
+    from pathlib import Path
+    js = Path(__file__).resolve().parents[1] / 'nishio-go' / 'gotouchi-cards.js'
+    code = r"""
+global.window=global;global.document={addEventListener(){},getElementById(){return null},querySelector(){return null},createElement(){return {style:{},classList:{add(){}}}},readyState:'loading'};
+global.localStorage={getItem(){return null},setItem(){}};global.location={search:'',pathname:'/nishio-go.html',hostname:'localhost'};
+try{require(process.argv[1])}catch(e){}
+const it=[{d2:1,file:'a',cx:200,cy:200,c:{file:'a',name:'A'}}],G=window.nishioGotouchiCards;
+console.log(JSON.stringify([[844,280],[568,210],[390,734]].map(([w,h])=>{const o=G.richMarkPlan(it,{w,h,gum:true})[0];return [o.w,o.h,o.y0+o.h]})));process.exit(0)
+"""
+    r = subprocess.run(['node', '-e', code, str(js)], capture_output=True, text=True, timeout=60)
+    yoko, chiisai, tate = json.loads(r.stdout.strip().splitlines()[-1])
+    assert yoko[2] <= 280 and yoko[0] >= 110
+    assert chiisai[1] < 210 and chiisai[0] >= 100
+    assert 190 <= tate[0] <= 196   # 縦向きは 今までと 同じ

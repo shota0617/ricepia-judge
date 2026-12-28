@@ -8492,7 +8492,8 @@ function mzRoute(now) {
 
 
 const mzArrive = { done: '', t: 0, last: 0, call: '' };
-const DEMO_NOSPOT_MS = 3000, MZ_NEAR_STOP_MS = 2500;
+const DEMO_NOSPOT_MS = 3000;
+const MZ_NEAR_STOP_MS = 2500;
 function mzArriveTick(now) {
   const gap = mzArrive.last ? now - mzArrive.last : 0;
   mzArrive.last = now;
@@ -8517,9 +8518,11 @@ function mzArriveTick(now) {
 
 
 
+  const skip = now - (mzArrive.seen || now); mzArrive.seen = now;
+  if (skip > 1000) mzArrive.stillT += skip;
   if (rp.x !== mzArrive.px || rp.y !== mzArrive.py) { mzArrive.px = rp.x; mzArrive.py = rp.y; mzArrive.stillT = now; }
   const oneLeft = !!(mzRt.path && mzRt.path.length === 2 && now - mzArrive.stillT >= MZ_NEAR_STOP_MS);
-  if (g && g.kind !== 'npc' && G.guideEnd && mzRt.path && (mzRt.path.length <= 1 || oneLeft) && mzRt.gid === g.id && !tapS.goal) G.guideEnd(g.id);
+  if (g && g.kind !== 'npc' && G.guideEnd && mzRt.path && mzRt.path.length <= 1 && mzRt.gid === g.id && !tapS.goal) G.guideEnd(g.id);
 
 
   if (g && g.kind === 'npc' && $('pxInfo').hidden) {

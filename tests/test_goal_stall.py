@@ -24,7 +24,13 @@ def test_person_goal_one_step_away_without_demo_counts_as_route_end():
     m = re.search(r"const DEMO_NOSPOT_MS = (\d+);", PX)
     assert m and 2000 <= int(m.group(1)) <= 5000
     assert re.search(r"const stuck = !!\(tapDemo\.noSp && now - tapDemo\.noSp >= DEMO_NOSPOT_MS && mzRt\.path && mzRt\.path\.length === 2\);", PX)
-    assert re.search(r"end = !!\(mzRt\.path && \(mzRt\.path\.length <= 1 \|\| stuck\) && mzRt\.gid === g\.id\);", PX)
+    assert re.search(r"end = !!\(mzRt\.path && \(mzRt\.path\.length <= 1 \|\| stuck \|\| oneLeft\) && mzRt\.gid === g\.id\);", PX)
+
+    # 2026-12-28：一色の 諏訪神社の おじいさんの 1歩 手前で、手本が 宝箱への 道を 指して いる 間は stuck が きかず 止まった。お米が 動かない 時間でも 見る（人の ゴール だけ）
+    m = re.search(r"const MZ_NEAR_STOP_MS = (\d+);", PX)
+    assert m and 2000 <= int(m.group(1)) <= 5000
+    assert re.search(r"const oneLeft = !!\(mzRt\.path && mzRt\.path\.length === 2 && now - mzArrive\.stillT >= MZ_NEAR_STOP_MS\);", PX)
+    assert "if (skip > 1000) mzArrive.stillT += skip;" in PX   # 窓が 出て いる 間は 数えない
 
 
 def test_tapping_the_far_goal_person_walks_to_the_route_end():

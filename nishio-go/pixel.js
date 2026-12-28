@@ -8492,7 +8492,8 @@ function mzRoute(now) {
 // 窓・ごほうび（読みこみ中・出す 予約も）・あそびかた・人の 話の 間は 待つ。待って いる 間は、前の ゴールを おぼえる 2分も 止める
 // （着いて すぐ 窓が 出て、2分 読んでから とじても、その ゴールで チェックインできる）
 const mzArrive = { done: '', t: 0, last: 0, call: '' };
-const DEMO_NOSPOT_MS = 3000, MZ_NEAR_STOP_MS = 2500;
+const DEMO_NOSPOT_MS = 3000;
+const MZ_NEAR_STOP_MS = 2500;   // 人の ゴールの 1歩 手前で お米が 動かない まま この 時間 たったら、着いた あつかい（mzArriveTick の oneLeft）
 function mzArriveTick(now) {
   const gap = mzArrive.last ? now - mzArrive.last : 0;
   mzArrive.last = now;
@@ -8515,11 +8516,13 @@ function mzArriveTick(now) {
   const g = G.guide;
   // 名所・きょうの カード：道すじの おわり（ゴールの 近さに 入る マス）に 着いた のに、マスの まん中の お米は 近さより 少し 遠い ことが ある
   // （2026-12-10 の 検証：844×390 の 3つめの ゴール「西尾駅 52m」で 手本も 点線も 出ず 97秒 止まった。2回中 2回）。人の ゴール と 同じく、道すじの おわりに 着いたら 着いた あつかい に する
-  // のこり 1歩で お米が MZ_NEAR_STOP_MS 動かない ときも 着いた あつかい（2026-12-28 に 遊んで 見つけた：一色の 諏訪神社の おじいさんの 1歩 手前で、つぎの マスが お米の 足もとに 重なり、
+  // 人の ゴール だけ：のこり 1歩で お米が MZ_NEAR_STOP_MS 動かない ときも 着いた あつかい（2026-12-28 に 遊んで 見つけた：一色の 諏訪神社の おじいさんの 1歩 手前で、つぎの マスが お米の 足もとに 重なり、
   // 何回 タップしても「道をタップして進もう」だけ で 進めなかった。手本が 宝箱への 道を 指して いる 間は 下の stuck も きかない）
+  const skip = now - (mzArrive.seen || now); mzArrive.seen = now;
+  if (skip > 1000) mzArrive.stillT += skip;   // 窓が 出て いた 間（ここまで 来ない）は、止まって いた 時間に 数えない
   if (rp.x !== mzArrive.px || rp.y !== mzArrive.py) { mzArrive.px = rp.x; mzArrive.py = rp.y; mzArrive.stillT = now; }
   const oneLeft = !!(mzRt.path && mzRt.path.length === 2 && now - mzArrive.stillT >= MZ_NEAR_STOP_MS);
-  if (g && g.kind !== 'npc' && G.guideEnd && mzRt.path && (mzRt.path.length <= 1 || oneLeft) && mzRt.gid === g.id && !tapS.goal) G.guideEnd(g.id);
+  if (g && g.kind !== 'npc' && G.guideEnd && mzRt.path && mzRt.path.length <= 1 && mzRt.gid === g.id && !tapS.goal) G.guideEnd(g.id);
   // 人：話せる 近さ（30m）に 入ったか、めいろの 道すじの おわり（ゴールの 近さに 入る マス）に 着いたら。道すじは マスの いちばん 近い 所で 着いたと みなすので、
   // マスの まん中の お米は 30m より 少し 遠い ことが ある（遊び手が 32m で 止まった）。その ときは 呼びとめと 同じ ように 近くで 話せる あつかいに する
   if (g && g.kind === 'npc' && $('pxInfo').hidden) {

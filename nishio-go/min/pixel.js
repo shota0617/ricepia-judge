@@ -12975,7 +12975,9 @@ function arrowYields(px, py) {
   if (typeof cityEd === 'function' && cityEd()) return true;
   const pin = mzMap.pin, path = mzRt.path;
   if (!pin || !path || path.length < 2 || !G.demo || driving) return false;
-  if (Math.hypot(px - pin[0], py - pin[1]) <= pin[2]) return false;
+
+
+  if (Math.hypot(px - pin[0], py - pin[1]) <= pin[2] / 2) return false;
   const T = fieldT(Math.min(window.devicePixelRatio || 1, 3)), c = camTile();
   const g3 = typeof fieldAt === 'function' ? fieldAt(px, py) : { x: c.x + (px - cv.width / 2) / T, y: c.y + (py - fieldCy) / T }, cx = Math.floor(Math.floor(g3.x) / MZ_K), cy = Math.floor(Math.floor(g3.y) / MZ_K);
   return path.some((q, i) => i > 0 && q[0] === cx && q[1] === cy);

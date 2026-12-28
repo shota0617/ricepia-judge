@@ -107,3 +107,10 @@ def test_phone_back_button_closes_the_open_window_first():
     assert "addEventListener('popstate'" in js and "history.pushState({ nsgMado: 1 }, '')" in js
     assert "$('gcDex')" in js and '.panel:not([hidden])' in js
     assert 'if (!m) return;' in js   # 窓が 無い ときは 引きとめない
+
+
+def test_tapping_the_dotted_route_under_the_edge_arrow_walks():
+    # 2026-12-29：点線の 上を おして いる だけで、縁の 矢印の 絵の はしに 入り、せかいちずに 切りかわって 転がせなく なった
+    f = PX[PX.index('function arrowYields(px, py) {'):]
+    f = f[:f.index('\n}\n')]
+    assert 'Math.hypot(px - pin[0], py - pin[1]) <= pin[2] / 2) return false;' in f

@@ -12975,7 +12975,9 @@ function arrowYields(px, py) {   // px・py：キャンバスの 点。true：�
   if (typeof cityEd === 'function' && cityEd()) return true;   // typeof：arrowYields だけを 取りだす テストでも 止まらない
   const pin = mzMap.pin, path = mzRt.path;
   if (!pin || !path || path.length < 2 || !G.demo || driving) return false;
-  if (Math.hypot(px - pin[0], py - pin[1]) <= pin[2]) return false;
+  // 矢印の 絵の まん中（半径の 半分まで）は せかいちず。その 外がわで 点線の マスに 重なる 所は 歩く（2026-12-29 に 遊んで 見つけた：
+  // 点線の 上を おして いる だけ なのに、絵の はしに 入って せかいちずに 切りかわり、転がせなく なった。同じ 道で 4回中 3回）
+  if (Math.hypot(px - pin[0], py - pin[1]) <= pin[2] / 2) return false;
   const T = fieldT(Math.min(window.devicePixelRatio || 1, 3)), c = camTile();
   const g3 = typeof fieldAt === 'function' ? fieldAt(px, py) : { x: c.x + (px - cv.width / 2) / T, y: c.y + (py - fieldCy) / T }, cx = Math.floor(Math.floor(g3.x) / MZ_K), cy = Math.floor(Math.floor(g3.y) / MZ_K);
   return path.some((q, i) => i > 0 && q[0] === cx && q[1] === cy);

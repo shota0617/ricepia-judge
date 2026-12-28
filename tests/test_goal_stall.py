@@ -164,3 +164,13 @@ def test_nishio_has_no_door_to_closed_towns():
     assert "const hitotsu = city === 'nishio';" in adv
     assert "(hitotsu ? '' : '<button data-trip=\"train\">鉄道</button>')" in adv
     assert "townId !== 'nishio' || z.town === townId || zukanHas(z)" in (ng / 'nazotoki.js').read_text(encoding='utf-8')
+
+
+def test_season_pictures_page_area_buttons():
+    # 2026-12-29：「西尾の四季ドット絵」の 地区の ボタンが「isshiki」と 出て、おすと 絵が 全部 消えて いた
+    from pathlib import Path
+    ng = Path(__file__).resolve().parents[1] / 'nishio-go'
+    pr = (ng / 'pr.html').read_text(encoding='utf-8')
+    assert "key === 'area' ? AREA[l] : l" in pr and "key === 'area' ? esc(l) : i" in pr
+    for n in ('pr', 'minna', 'privacy'):   # 写真の 作者の 一覧には 動く ものを 入れない 決まり
+        assert 'modoru-3d.js' in (ng / (n + '.html')).read_text(encoding='utf-8'), n

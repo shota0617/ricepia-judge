@@ -11,7 +11,8 @@
 //   今川氏 発祥の地の むかしの 武士と おとも（吉良の 家から 分かれて 今川の 地に すみ、今川氏が 始まった。出どころは docs/nishio-research.md の「吉良氏と今川氏」。刀や 戦は 描かない）・
 //   一色さかな広場の そばで えびせんべいを 手で 焼く 人と、ならべる 人（一色が 発祥の 地と いわれ、明治の なかばに 始まった。むかしの 景色。出どころは docs/nishio-research.md の「えびせんべい」）・
 //   西林寺の 南の 森に、南極を 探検した 白瀬隊の 隊員と そりを ひく 犬（隊長の 白瀬矗の 墓が ある。むかしの 景色。出どころは docs/nishio-research.md の「白瀬矗の墓」。お墓の 上には 描かない）・
-//   妙善寺（かぼちゃ寺）の 前に ならぶ 全国の かぼちゃ（冬至の 催しへ むけて 集まる 10〜12月 だけ。出どころは docs/nishio-research.md の「かぼちゃ寺」）
+//   妙善寺（かぼちゃ寺）の 前に ならぶ 全国の かぼちゃ（冬至の 催しへ むけて 集まる 10〜12月 だけ。出どころは docs/nishio-research.md の「かぼちゃ寺」）・
+//   衣崎海岸（一色干潟）の 波うちぎわで えさを さがす ハマシギの 群れ（三河湾で いちばん 大きな 干潟。シギ・チドリが 渡りの とちゅうで よる。北へ 帰る 6・7月は 出さない。出どころは docs/nishio-research.md の「一色干潟の鳥」）
 // ・出どころは nishio-go/mezurashii.json の 同じ 話の カード（h01・h02・h04・h05・h06・h07・h10・h11）。すずみの 数と 東西は https://aichinow.pref.aichi.jp/spots/detail/144/ 。景色に 名前や 説明は 出さない
 // ・道（8）・建物の 上には 置かない。お米の 上にも 重ねない。さわれない・道は ふさがない・四角（fillRect）だけで 描く
 // ・遠い とき・窓が 開いて いる とき・せかいちずでは 描かない。こけても ゲームは 止まらない
@@ -26,6 +27,7 @@
   const shogatsu = () => { const d = new Date(Date.now() + 9 * 3600e3); return d.getUTCMonth() === 0 && d.getUTCDate() <= 7; };   // てんてこ祭の 行列を 出す 日
   const asaYuu = () => { const h = new Date(Date.now() + 9 * 3600e3).getUTCHours(); return h >= 8 && h < 17; };   // 本を 読む 人が いる とき
   const yoru = () => { const h = new Date(Date.now() + 9 * 3600e3).getUTCHours(); return h >= 18 || h < 5; };   // ひと晩の 堤づくり
+  const watari = () => month !== 6 && month !== 7;   // シギが いる 季節
   const toji = () => month >= 10;   // かぼちゃが 集まる 季節（冬至まで）
   const fuyu = () => month >= 10 || month <= 2;   // トラフグの 季節
   const COL = { i: '#ee8b2d', I: '#c9661b', c: '#2f6b3a', G: '#4f9a4b', L: '#7cc062', M: '#4a4038', N: '#6d5f52', z: '#4f7f8f', x: '#b7795a', C: '#c9b27a', o: '#f3b6bd', v: '#e6e2da', q: '#24262c', Q: '#3a3d46', u: '#8d939c', U: '#6a7079', l: '#f3d58a', e: '#d8332f', E: '#a82320', p: '#f4cfa8', B: '#2c2622', t: '#fbf3df', D: '#8a4f2a', k: '#c9a45c', K: '#a47f3d', n: '#6b4a26', j: '#efe6cf', g: '#4f8a3c', d: '#35662b', b: '#7a5a38', w: '#fffdf4', s: '#d9dccb', y: '#f6e9a4', r: '#b8405e', h: '#8a5a33', H: '#5f3b20', m: '#d9b98a', S: '#f3ead2', T: '#d3c6a2', f: '#ffffff', a: '#bfe3ee' };
@@ -56,6 +58,9 @@
     kabo0: ['....n...', '...nn...', '.cGcGcG.', 'cGcGGcGc', 'cGcGGcGc', 'cGcGGcGc', '.cGccGc.'],
     kabo1: ['.....n..', '....nn..', '.iIiiIi.', 'iIiiiiIi', 'iIiiiiIi', 'iIiiiiIi', 'IiIiiIiI', '.IiIIiI.'],
     kabo2: ['...n....', '...n....', '..CkkC..', '..kCCk..', '..CkkC..', '.CkCCkC.', '.kCkkCk.', '.CkCCkC.', '..kCCk..'],
+    // ハマシギ：立つ・えさを つつく（足もとは 干潟の 砂）
+    shigi0: ['...uuu....', 'qqquBuu...', 'q..wwuuuu.', '...wwwUuUu', '....wwwwwU', '.....q.q..', '.....q.q..', '.CkCCCCkC.'],
+    shigi1: ['..........', '....uuuu..', '..uuuUuUuU', '.uBuwwwww.', '.uuwwwww..', '.q...q.q..', '.q...q.q..', 'CkCCCCkCC.'],
     usagi: ['..w..w..', '..o..o..', '..w..w..', '..wwww..', '.wBwwBw.', '.wwoowww', '..wwwwww', '..wwwwwv', '..w.ww..'],
     kuroie: ['....UUUUUUUU....', '..UUuuuuuuuuUU..', '.UuuuuuuuuuuuuU.', 'UUUUUUUUUUUUUUUU', '.qQqQqQqQqQqQqq.', '.qQllqQqQqQttqq.', '.qQllqQqQqQttqq.', '.qQqQqQqQqQttqq.', '.qQqQqQqQqQttqq.', '.qqqqqqqqqqttqq.'],
     suzumi: ['.j...j..j...j', 'kj.k.jkkj.kjk', 'kjkkKjkkjkkjk', 'kkKkkKkkKkkKk', 'KkkKkkKkkKkkK', '.kKkkKkkKkkK.', '.kkKkkKkkKkk.', '..kkKkkKkkK..', '..nnnnnnnnn..', '..KkkKkkKkk..', '..kKkkKkkKk..', '..nnnnnnnnn..', '..nkKnkKnkn..', '.n.knkKnkk.n.', '.n.nkKnkKn.n.', 'n.n.knkKn.n.n', 'n.n.n.n.n.n.n'],
@@ -73,6 +78,7 @@
     { id: 'tsutsumi', lat: 34.847647, lng: 137.087141, r: 9, when: yoru },
     { id: 'ebisen', lat: 34.794428, lng: 137.014115, r: 9 },   // トラフグの 海より 先：海へ 近づいた ときに、見えて いる 2人が 急に 消えない
     { id: 'fugu', lat: 34.7899, lng: 137.0128, r: 15, codes: [5], every: 7, gap: 5, when: fuyu },
+    { id: 'shigi', lat: 34.775954, lng: 137.040153, r: 11, when: watari },
     { id: 'kabocha', lat: 34.78894, lng: 137.146029, r: 8, when: toji },
     { id: 'shirase', lat: 34.842724, lng: 137.089752, r: 8 },
     { id: 'imagawa', lat: 34.855762, lng: 137.06871, r: 7 },
@@ -121,6 +127,14 @@
       const ok = [];
       for (let y = 7; y <= p.r; y++) for (let x = -p.r; x <= p.r; x++) if ([[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].every(([i, j]) => at(cx + x + i, cy + y + j) === P.meiroApi.C.T)) ok.push([x * x + y * y, cx + x, cy + y]);
       for (const [, x, y] of ok.sort((a, b) => a[0] - b[0])) if (out.length < 2 && out.every(m => Math.abs(m.x - x) >= 3 && m.y === y)) out.push({ x, y, k: out.length });
+      return out;
+    }
+    if (p.id === 'shigi') {   // 岸に いちばん 近い 海の マス（波うちぎわ）に、ふぞろいに 9わ まで
+      for (let x = -p.r; x <= p.r; x++) for (let y = 1; y <= p.r; y++) {
+        if (at(cx + x, cy + y) !== 5) continue;
+        if (out.length < 9 && hash(cx + x, 7) % 5 > 1 && [0, 1, 2].every(j => at(cx + x, cy + y + j) === 5) && at(cx + x, cy + y - 1) !== P.meiroApi.C.R) out.push({ x: cx + x + 0.1, y: cy + y + (hash(cx + x, 3) % 3) * 0.45, k: hash(cx + x, 5) % 7 });
+        break;
+      }
       return out;
     }
     if (p.id === 'kabocha') {   // お寺の 南の 境内と 空き地（J・T）に 1れつ。まん中は お米の 通り道なので あける
@@ -196,7 +210,7 @@
           ctx.fillStyle = COL.a; ctx.fillRect(Math.round(x), Math.round(y), s, s);
           if (k < 0.22 || calm) { const n = k < 0.07 || k > 0.15 ? 1 : 2; ctx.fillStyle = COL.f; ctx.fillRect(Math.round(x) - s * n, Math.round(y), s * (2 * n + 1), s); ctx.fillRect(Math.round(x), Math.round(y) - s * n, s, s * (2 * n + 1)); }
         } else {
-          const im = pic(near.id === 'tenteko' && m.k === 0 ? 'taiko' : near.id === 'hon' && m.k === 1 ? 'hon2' : near.id === 'tsutsumi' ? (m.k ? 'tsuchi' : 'chochin') : near.id === 'ocha' ? (m.k ? 'chanoki' : 'obosan') : near.id === 'imagawa' ? (m.k ? 'otomo' : 'bushi') : near.id === 'ebisen' ? (m.k ? 'naraberu' : 'yaku') : near.id === 'shirase' ? (m.k ? 'sori' : 'taiin') : near.id === 'kabocha' ? 'kabo' + [1, 0, 0, 2, 1][m.k] : near.art || near.id), k = near.id === 'fune' ? T * 3.4 / im.width : near.id === 'suzumi' || near.id === 'kuroie' ? T * 2 / im.width : T * 1.05 / 8, w = im.width * k, h = im.height * k;
+          const im = pic(near.id === 'tenteko' && m.k === 0 ? 'taiko' : near.id === 'hon' && m.k === 1 ? 'hon2' : near.id === 'tsutsumi' ? (m.k ? 'tsuchi' : 'chochin') : near.id === 'ocha' ? (m.k ? 'chanoki' : 'obosan') : near.id === 'imagawa' ? (m.k ? 'otomo' : 'bushi') : near.id === 'ebisen' ? (m.k ? 'naraberu' : 'yaku') : near.id === 'shirase' ? (m.k ? 'sori' : 'taiin') : near.id === 'shigi' ? 'shigi' + (Math.floor(t * 0.7 + m.k * 0.37) % 2) : near.id === 'kabocha' ? 'kabo' + [1, 0, 0, 2, 1][m.k] : near.art || near.id), k = near.id === 'fune' ? T * 3.4 / im.width : near.id === 'suzumi' || near.id === 'kuroie' ? T * 2 / im.width : T * 1.05 / 8, w = im.width * k, h = im.height * k;
           const up = calm ? 0 : near.id === 'fune' ? Math.round(Math.sin(t * 1.3)) * k * 0.5 : near.id === 'tenteko' ? -Math.max(0, Math.round(Math.sin(t * 3 + m.k * 1.1))) * k : near.id === 'fugu' ? Math.sin(t * 1.1 + m.k) * k * 0.8 : near.id === 'tsutsumi' ? -(Math.floor(t * 2 + m.k) % 2) * k * 0.5 : near.id === 'usagi' ? -Math.max(0, Math.sin(t * 1.4 + m.k) * 6 - 4) * k : 0;   // うさぎは ときどき ぴょんと はねる
           ctx.drawImage(im, Math.round(x - w / 2), Math.round(y - h + T / 2 + up), Math.round(w), Math.round(h));
           if (near.id === 'suzumi' && hiNow()) for (let i = 0; i < 7; i++) {   // 火：四角が ゆっくり ゆれる（点めつ しない）

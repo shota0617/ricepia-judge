@@ -90,6 +90,7 @@
 |---|---|---|
 | 三ヶ根山のあじさい | 三ヶ根山スカイライン沿いに約7万本、6月上旬〜7月上旬。山頂から三河湾を一望 | [Aichi Now 三ヶ根山あじさいまつり](https://aichinow.pref.aichi.jp/spots/detail/1335/) |
 | 一色干潟 | 三河湾最大の干潟（衣崎海岸） | spots.json |
+| 一色干潟の鳥 | 三河湾に残る最大の干潟。シギ・チドリが地球規模の渡りの中継地に使う。ハマシギ・シロチドリが西三河南部の特徴の鳥。冬の数は確かめられていない | [愛知県の資料](https://www.pref.aichi.jp/uploaded/attachment/442509.pdf)・[西尾市の資料](https://www.city.nishio.aichi.jp/_res/projects/default_project/_page_/001/003/855/20171201-180117.pdf) |
 | 前島・沖島 | 東幡豆の沖の島。昭和32年に「うさぎ島」「猿が島」として開島した歴史がある。前島は干潮時にトンボロ干潟で歩いて渡れる | [総合地球環境学研究所の資料](https://chikyu.repo.nii.ac.jp/record/1204/files/Hagukumi_2.pdf)・spots.json |
 | 八ツ面山 | 男山と女山からなる市街地近くの山。中腹の久麻久神社の本殿は国の重要文化財。山頂から三河平野と三河湾を一望 | spots.json |
 

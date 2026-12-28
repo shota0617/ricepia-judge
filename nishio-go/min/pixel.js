@@ -7357,6 +7357,12 @@ function showOnWorld(lat, lng) {
   return true;
 }
 $('pxWorld').addEventListener('click', () => setWorld(!worldMode));
+
+
+{
+  const mapTab = document.querySelector('.tabs [data-tab="map"]');
+  if (mapTab) mapTab.addEventListener('click', e => { if (worldMode && e.isTrusted && mapTab.classList.contains('on')) setWorld(false); }, true);
+}
 function firstWalkBtns() {
   const fw = firstWalk();
 

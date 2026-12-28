@@ -7357,6 +7357,12 @@ function showOnWorld(lat, lng) {
   return true;
 }
 $('pxWorld').addEventListener('click', () => setWorld(!worldMode));
+// 下の「マップ」：せかいちずを 見て いる ときに おすと、転がす 地図へ もどる（2026-12-29 に でたらめに おして 遊んで 見つけた：何度 おしても 何も 起きず、
+// 右上の ボタンに 気づかない 人は 転がせない まま だった）。アルバムなどを とじる ときの 自動の おしは 数えない（isTrusted）。ほかの 画面から もどる 1回めも、そのまま
+{
+  const mapTab = document.querySelector('.tabs [data-tab="map"]');
+  if (mapTab) mapTab.addEventListener('click', e => { if (worldMode && e.isTrusted && mapTab.classList.contains('on')) setWorld(false); }, true);
+}
 function firstWalkBtns() {   // はじめてのさんぽの間は 🌏せかいちず の ボタンを 出さない（3つめの ゴールから 従来どおり）
   const fw = firstWalk();
   // サイクル191（はじめの 1分）：せかいちずを 開いて いる 間は 👣（もどる）を 出す。自分で 遊んで 分かった：はじめてのさんぽでも 縁の 矢印を タップすると せかいちずが 開くのに、

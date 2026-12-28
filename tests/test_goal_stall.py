@@ -114,3 +114,8 @@ def test_tapping_the_dotted_route_under_the_edge_arrow_walks():
     f = PX[PX.index('function arrowYields(px, py) {'):]
     f = f[:f.index('\n}\n')]
     assert 'Math.hypot(px - pin[0], py - pin[1]) <= pin[2] / 2) return false;' in f
+
+
+def test_map_tab_leaves_the_world_map():
+    # 2026-12-29：せかいちずを 見て いる とき 下の「マップ」を 何度 おしても 転がす 地図へ もどらなかった
+    assert "if (worldMode && e.isTrusted && mapTab.classList.contains('on')) setWorld(false); }, true);" in PX

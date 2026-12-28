@@ -6,7 +6,8 @@
 //   東幡豆の 前島の 白い うさぎ（昭和32年に「うさぎ島」として 開かれた 島。むかしの 景色。出どころは docs/nishio-research.md の「前島・沖島」）・
 //   岩瀬文庫の 庭で 本を 読む 人 3人（はじめから だれでも 本を 読めた 文庫。朝から 夕方まで）・
 //   黄金堤で 土を はこぶ 村の 人（ひと晩で きずいたと いわれる 堤。むかしの 景色。夜だけ。先頭は ちょうちん）・
-//   実相寺の 境内の 茶の木と、茶の 種を まく お坊さん（西尾の お茶の 始まりと いわれる 話。むかしの 景色。出どころは docs/nishio-research.md の「茶の始まり」）
+//   実相寺の 境内の 茶の木と、茶の 種を まく お坊さん（西尾の お茶の 始まりと いわれる 話。むかしの 景色。出どころは docs/nishio-research.md の「茶の始まり」）・
+//   一色の 港の 海の トラフグ（西尾は 主な 産地の 1つ。とれる 秋〜冬＝10〜2月 だけ。出どころは docs/nishio-research.md の「トラフグ」）
 // ・出どころは nishio-go/mezurashii.json の 同じ 話の カード（h01・h02・h04・h05・h06・h07・h10・h11）。すずみの 数と 東西は https://aichinow.pref.aichi.jp/spots/detail/144/ 。景色に 名前や 説明は 出さない
 // ・道（8）・建物の 上には 置かない。お米の 上にも 重ねない。さわれない・道は ふさがない・四角（fillRect）だけで 描く
 // ・遠い とき・窓が 開いて いる とき・せかいちずでは 描かない。こけても ゲームは 止まらない
@@ -21,6 +22,7 @@
   const shogatsu = () => { const d = new Date(Date.now() + 9 * 3600e3); return d.getUTCMonth() === 0 && d.getUTCDate() <= 7; };   // てんてこ祭の 行列を 出す 日
   const asaYuu = () => { const h = new Date(Date.now() + 9 * 3600e3).getUTCHours(); return h >= 8 && h < 17; };   // 本を 読む 人が いる とき
   const yoru = () => { const h = new Date(Date.now() + 9 * 3600e3).getUTCHours(); return h >= 18 || h < 5; };   // ひと晩の 堤づくり
+  const fuyu = () => month >= 10 || month <= 2;   // トラフグの 季節
   const COL = { c: '#2f6b3a', G: '#4f9a4b', L: '#7cc062', M: '#4a4038', N: '#6d5f52', z: '#4f7f8f', x: '#b7795a', C: '#c9b27a', o: '#f3b6bd', v: '#e6e2da', q: '#24262c', Q: '#3a3d46', u: '#8d939c', U: '#6a7079', l: '#f3d58a', e: '#d8332f', E: '#a82320', p: '#f4cfa8', B: '#2c2622', t: '#fbf3df', D: '#8a4f2a', k: '#c9a45c', K: '#a47f3d', n: '#6b4a26', j: '#efe6cf', g: '#4f8a3c', d: '#35662b', b: '#7a5a38', w: '#fffdf4', s: '#d9dccb', y: '#f6e9a4', r: '#b8405e', h: '#8a5a33', H: '#5f3b20', m: '#d9b98a', S: '#f3ead2', T: '#d3c6a2', f: '#ffffff', a: '#bfe3ee' };
   const ART = {
     wata: ['..ww....', '.wwww.ww', '.wswwwww', '..bg.wsw', 'ww.gdgb.', 'wwwgd.g.', '.sbdg...', '...b....'],
@@ -35,6 +37,7 @@
     chochin: ['...BBBB....', '..wwwwww...', '..BppppB..j', '..BppBpp.j.', '...pppp.jee', '..xxxxxxlll', '..xxxxxpfff', '..xxxxx.lll', '..xxxxxx.e.', '..pp..pp...', '..kk..kk...'],
     chanoki: ['..GLLG..', '.GLGGLG.', 'GGLGGGLG', 'GcGGcGGG', 'cGcGGcGc', '.cc.cc..'],
     obosan: ['...pppp...', '..pppppp..', '..pBppBp..', '..pppppp..', '...pppp...', '..MMwwMM..', '.MMMMwMMMp', '.MNMkkMM..', '..MNkkNM..', '..MMMMMM..', '..MNMMNM..', '...j..j...'],
+    fugu: ['...UUUUU....', '..UuuuuuUU..', '.UuuwwwuuuUU', '.uBuwqqwuuuU', 'pwuuwqqwuuUU', '.wwwuwwuyy.U', '.wwwwwwwwy..', '..wwwwwww...', '...wwww.....'],
     usagi: ['..w..w..', '..o..o..', '..w..w..', '..wwww..', '.wBwwBw.', '.wwoowww', '..wwwwww', '..wwwwwv', '..w.ww..'],
     kuroie: ['....UUUUUUUU....', '..UUuuuuuuuuUU..', '.UuuuuuuuuuuuuU.', 'UUUUUUUUUUUUUUUU', '.qQqQqQqQqQqQqq.', '.qQllqQqQqQttqq.', '.qQllqQqQqQttqq.', '.qQqQqQqQqQttqq.', '.qQqQqQqQqQttqq.', '.qqqqqqqqqqttqq.'],
     suzumi: ['.j...j..j...j', 'kj.k.jkkj.kjk', 'kjkkKjkkjkkjk', 'kkKkkKkkKkkKk', 'KkkKkkKkkKkkK', '.kKkkKkkKkkK.', '.kkKkkKkkKkk.', '..kkKkkKkkK..', '..nnnnnnnnn..', '..KkkKkkKkk..', '..kKkkKkkKk..', '..nnnnnnnnn..', '..nkKnkKnkn..', '.n.knkKnkk.n.', '.n.nkKnkKn.n.', 'n.n.knkKn.n.n', 'n.n.n.n.n.n.n'],
@@ -50,6 +53,7 @@
     { id: 'usagi', lat: 34.778883, lng: 137.144239, r: 13, codes: [0, 3], every: 23 },
     { id: 'hon', lat: 34.874389, lng: 137.053861, r: 10, when: asaYuu },
     { id: 'tsutsumi', lat: 34.847647, lng: 137.087141, r: 9, when: yoru },
+    { id: 'fugu', lat: 34.7899, lng: 137.0128, r: 15, codes: [5], every: 7, gap: 5, when: fuyu },
     { id: 'ocha', lat: 34.876417, lng: 137.036333, r: 9 },
   ];
   const hash = (x, y) => { let n = Math.imul(x, 374761393) ^ Math.imul(y, 668265263); n = Math.imul(n ^ (n >>> 13), 1274126177); return (n ^ (n >>> 16)) >>> 0; };
@@ -117,6 +121,7 @@
       const X = cx + x, Y = cy + y;
       if (x * x + y * y > p.r * p.r || !p.codes.includes(at(X, Y)) || hash(X, Y) % p.every) continue;
       if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => at(X + i, Y + j) === 8)) continue;   // 道の すぐ そばは あける
+      if (p.gap && out.some(m => Math.hypot(m.x - X, m.y - Y) < p.gap)) continue;   // かたまらない ように あける
       out.push({ x: X, y: Y, k: hash(Y, X) % 1000 });
     }
     return out;
@@ -152,7 +157,7 @@
           if (k < 0.22 || calm) { const n = k < 0.07 || k > 0.15 ? 1 : 2; ctx.fillStyle = COL.f; ctx.fillRect(Math.round(x) - s * n, Math.round(y), s * (2 * n + 1), s); ctx.fillRect(Math.round(x), Math.round(y) - s * n, s, s * (2 * n + 1)); }
         } else {
           const im = pic(near.id === 'tenteko' && m.k === 0 ? 'taiko' : near.id === 'hon' && m.k === 1 ? 'hon2' : near.id === 'tsutsumi' ? (m.k ? 'tsuchi' : 'chochin') : near.id === 'ocha' ? (m.k ? 'chanoki' : 'obosan') : near.art || near.id), k = near.id === 'fune' ? T * 3.4 / im.width : near.id === 'suzumi' || near.id === 'kuroie' ? T * 2 / im.width : T * 1.05 / 8, w = im.width * k, h = im.height * k;
-          const up = calm ? 0 : near.id === 'fune' ? Math.round(Math.sin(t * 1.3)) * k * 0.5 : near.id === 'tenteko' ? -Math.max(0, Math.round(Math.sin(t * 3 + m.k * 1.1))) * k : near.id === 'tsutsumi' ? -(Math.floor(t * 2 + m.k) % 2) * k * 0.5 : near.id === 'usagi' ? -Math.max(0, Math.sin(t * 1.4 + m.k) * 6 - 4) * k : 0;   // うさぎは ときどき ぴょんと はねる
+          const up = calm ? 0 : near.id === 'fune' ? Math.round(Math.sin(t * 1.3)) * k * 0.5 : near.id === 'tenteko' ? -Math.max(0, Math.round(Math.sin(t * 3 + m.k * 1.1))) * k : near.id === 'fugu' ? Math.sin(t * 1.1 + m.k) * k * 0.8 : near.id === 'tsutsumi' ? -(Math.floor(t * 2 + m.k) % 2) * k * 0.5 : near.id === 'usagi' ? -Math.max(0, Math.sin(t * 1.4 + m.k) * 6 - 4) * k : 0;   // うさぎは ときどき ぴょんと はねる
           ctx.drawImage(im, Math.round(x - w / 2), Math.round(y - h + T / 2 + up), Math.round(w), Math.round(h));
           if (near.id === 'suzumi' && hiNow()) for (let i = 0; i < 7; i++) {   // 火：四角が ゆっくり ゆれる（点めつ しない）
             const f = Math.sin(t * 1.6 + i * 1.9 + m.k), q2 = (2 + (i % 3)) * k;

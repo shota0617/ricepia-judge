@@ -28,7 +28,7 @@ window.NISHIO_EVENTS = {
     { id: 'yomise', name: 'YOMISEウキウキ通り', months: [7], when: '7月下旬', place: '一色銀座通り商店街', spot: null },
     { id: 'kawamatsuri', name: '西尾・米津の川まつり', months: [8], when: '8月15日', place: '矢作川 米津橋の下流（当店・近藤米穀店 本店の近く）', spot: 'kondo-beikoku', desc: '矢作川の河原で行われる夏のおまつり。' },
     { id: 'benten', name: '弁天祭り', months: [8], when: '8月16日', place: '筒島弁財天', spot: null },
-    { id: 'hawaiian', name: 'ハワイアンフェスティバル in 吉良ワイキキビーチ', months: [8], when: '8月下旬', place: '宮崎海水浴場', spot: 'kira-waikiki' },
+    { id: 'hawaiian', name: 'ハワイアンフェスティバル in 吉良ワイキキビーチ', months: [8], when: '8月下旬（2026年は28〜30日）', place: '吉良ワイキキビーチ（宮崎海水浴場）', spot: 'kira-waikiki' },
     { id: 'chochin', name: '三河一色大提灯まつり', months: [8], when: '8月下旬', place: '三河一色諏訪神社', spot: 'isshiki-suwa', desc: '大きな提灯がならぶ、一色の夏のおまつり。' },
     { id: 'shirase', name: '南極調査隊長 白瀬矗氏慰霊祭', months: [9], when: '9月上旬', place: '西林寺', spot: 'sairinji' },
     { id: 'stonecup', name: 'はずストーンカップ', months: [9], when: '9月上旬〜中旬', place: '寺部海水浴場', spot: null },

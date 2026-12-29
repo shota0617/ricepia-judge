@@ -403,5 +403,62 @@
   "src": "https://www.city.nishio.aichi.jp/kosodate/shokuiku/1005109/1007279.html",
   "srcName": "西尾市",
   "spot": "michinoeki-okanoyama"
+ },
+ {
+  "id": "g145",
+  "title": "もめんを はこんだ みなと",
+  "place": "平坂の みなと",
+  "text": "江戸時代、平坂は 西尾藩の みなとでした。三河木綿を 船で おくり出し、川舟は 矢作川を のぼって、山の 木や 竹を つんで もどりました。（絵は そうぞうで かいた もの）",
+  "color": "#c98a3c",
+  "lat": 34.8608,
+  "lng": 137.014,
+  "src": "https://kotobank.jp/word/%E5%B9%B3%E5%9D%82-1203643",
+  "srcName": "コトバンク"
+ },
+ {
+  "id": "g146",
+  "title": "二千年 まえの 大きな むら",
+  "place": "岡島遺跡",
+  "text": "およそ 2100年まえから 1800年まえの むらの あと。黒く しあげた 大きな 土器や、鹿の 骨の 釣り針が 見つかりました。（絵は そうぞうで かいた もの）",
+  "color": "#c98a3c",
+  "lat": 34.865355,
+  "lng": 137.092643,
+  "src": "https://www.city.nishio.aichi.jp/sportskanko/bunkazai/1001486/1004991/1002945.html",
+  "srcName": "西尾市"
+ },
+ {
+  "id": "g149",
+  "title": "川を はさむ 桜",
+  "place": "一色支所の 西",
+  "text": "一色排水路の 両がわから、およそ 70本の 桜が 川へ しだれます。ちるころは、花びらが 川を ながれます。（絵は そうぞうで かいた もの）",
+  "color": "#2f9fb0",
+  "lat": 34.811605,
+  "lng": 137.027706,
+  "src": "https://nishiokanko.com/list/special/sakura/",
+  "srcName": "西尾観光"
+ },
+ {
+  "id": "g152",
+  "title": "あみを ひく 漁の みなと",
+  "place": "一色漁港",
+  "text": "西三河の 中心の 漁港です。小さな 船で 網を ひく 漁などで、クルマエビや ワタリガニ、カレイが とれます。（絵は そうぞうで かいた もの）",
+  "color": "#2f9fb0",
+  "lat": 34.794466,
+  "lng": 137.015547,
+  "src": "https://www.city.nishio.aichi.jp/sangyo/norinsuisan/1001504/1003082.html",
+  "srcName": "西尾市",
+  "spot": "isshiki-port"
+ },
+ {
+  "id": "g157",
+  "title": "石を わった あなの あと",
+  "place": "愛知こどもの国",
+  "text": "四角い 穴を ならべて ほり、くさびを たたいて 石を わりました。江戸時代の ものと いわれる 石が、いまも のこっています。（絵は そうぞうで かいた もの）",
+  "color": "#c98a3c",
+  "lat": 34.788807,
+  "lng": 137.155816,
+  "src": "https://www.kodomo-aichi.jp/asahi/yaanaishi.html",
+  "srcName": "愛知こどもの国",
+  "spot": "aichi-kodomo"
  }
 ]

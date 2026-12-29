@@ -2011,7 +2011,11 @@
       const v = view.getBoundingClientRect(), half = talkEl.offsetWidth / 2 + 6, x = r.left - v.left + (b[0] + b[2]) / 2 / kx, y1 = r.top - v.top + b[3] / ky + 12, sh = document.getElementById('sheet'), s = sh && sh.getBoundingClientRect();
       const kakaru = s && s.left - v.left > 100 && y1 + talkEl.offsetHeight > s.top - v.top;   // 横向き：右下の 黒い 札の うらに かくれる 時は 左へ よける
       const x1 = Math.max(half, Math.min((kakaru ? s.left - v.left : v.width) - half, x));
-      talkEl.style.left = x1.toFixed(0) + 'px'; talkEl.style.top = y1.toFixed(0) + 'px';
+      const t = document.querySelector('#toast.show'), q = t && t.getBoundingClientRect(), h = talkEl.offsetHeight, y0 = r.top - v.top + b[1] / ky - h - 14;
+      const kasanaru = y => q && q.width && q.left - v.left < x1 + half && q.right - v.left > x1 - half && q.top - v.top < y + h + 4 && q.bottom - v.top > y - 4;
+      if (!talk.ue && kasanaru(y1) && !kasanaru(y0) && y0 > 60) talk.ue = true;   // 下の 知らせと 重なって どちらも 読めない 時は お米の 頭の 上へ（出て いる 間は 行ったり 来たり しない）
+      talkEl.classList.toggle('ue', !!talk.ue);
+      talkEl.style.left = x1.toFixed(0) + 'px'; talkEl.style.top = (talk.ue ? y0 : y1).toFixed(0) + 'px';
       talkEl.style.setProperty('--saki', (x - x1).toFixed(0) + 'px');   // 先は いつも お米を さす
     }
     function popCards(P, list0) {
@@ -2366,7 +2370,7 @@
 #gcDone .gn-close{background:#fff;color:#0d2b5c;border:2px solid #0d2b5c}
 @media (max-height:600px){#gcDone{padding:6px 10px 8px}#gcDone b{font-size:.95rem}#gcDone .gn-sub{display:none}#gcDone .gn-row{margin:4px 0 6px;gap:6px}#gcDone .gn-c{flex:0 0 44px;max-width:44px}#gcDone .gn-c span{display:none}}
 @media (max-height:440px){#gcDone{top:calc(env(safe-area-inset-top,0px) + 56px);padding:5px 8px;width:min(97vw,640px);display:flex;align-items:center;gap:8px}#gcDone .gn-head{order:2;flex:1 1 auto;min-width:0}#gcDone b{font-size:.84rem;white-space:nowrap}#gcDone .gn-sub{display:none}#gcDone .gn-row{order:1;margin:0;gap:4px;flex:0 0 auto}#gcDone .gn-c{flex:0 0 36px;max-width:36px}#gcDone .gn-c span{display:none}#gcDone .gn-btns{order:3;flex:0 0 auto;gap:6px}#gcDone .gn-btns>*{flex:0 0 auto;min-height:40px;padding:0 12px;font-size:.8rem}}
-#gcTalk[hidden]{display:none}#gcTalk{position:absolute;z-index:4;transform:translateX(-50%);width:max-content;max-width:80%;box-sizing:border-box;padding:7px 13px;background:#fffdf4;color:#3a2c1e;border:3px solid #3a2c1e;border-radius:14px;font:bold 16px/1.35 system-ui,sans-serif;pointer-events:none;text-align:center}#gcTalk::before{content:"";position:absolute;left:calc(50% + var(--saki,0px));top:-9px;width:12px;height:12px;margin-left:-6px;background:#fffdf4;border:3px solid #3a2c1e;border-right:0;border-bottom:0;box-sizing:border-box;transform:rotate(45deg)}
+#gcTalk[hidden]{display:none}#gcTalk{position:absolute;z-index:4;transform:translateX(-50%);width:max-content;max-width:80%;box-sizing:border-box;padding:7px 13px;background:#fffdf4;color:#3a2c1e;border:3px solid #3a2c1e;border-radius:14px;font:bold 16px/1.35 system-ui,sans-serif;pointer-events:none;text-align:center}#gcTalk::before{content:"";position:absolute;left:calc(50% + var(--saki,0px));top:-9px;width:12px;height:12px;margin-left:-6px;background:#fffdf4;border:3px solid #3a2c1e;border-right:0;border-bottom:0;box-sizing:border-box;transform:rotate(45deg)}#gcTalk.ue::before{top:auto;bottom:-9px;transform:rotate(225deg)}
 #gcEarned[hidden]{display:none}#gcEarned .gc-earned-art[hidden]{display:none}#gcEarned .gc-earned-art{flex:none;width:38px;height:38px;object-fit:contain;image-rendering:pixelated;border:1px solid #ffe282;border-radius:4px}#gcEarned{display:flex;align-items:center;gap:6px;position:absolute;z-index:4;top:112px;left:50%;transform:translateX(-50%);padding:4px 10px;width:max-content;max-width:85%;box-sizing:border-box;background:#142e46;color:#ffe282;border:1px solid #ffe282;border-radius:16px;font:bold 13px/1.3 system-ui,sans-serif;pointer-events:none;white-space:normal;overflow-wrap:anywhere;text-align:center}
 @media(min-width:500px) and (max-height:480px){#gcEarned{left:8px;right:auto;top:62px;transform:none;max-width:min(180px,28vw);font-size:12px}}
 #gcDex{position:fixed;inset:0;z-index:2000;background:rgba(8,16,40,.55);display:flex;align-items:flex-end;justify-content:center}

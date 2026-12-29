@@ -255,6 +255,25 @@
     if (cut.length > 5) cut = cut.replace(/と$/, '');   // 「外観と（「南安城駅」の 看板）」→「外観」。「路地と青緑（の屋根）」→「路地」
     return cut.length >= 3 ? cut.replace(/[(（「].{0,6}$/, '') || cut : disp;
   }
+  // 町の 名前や 店の 名前の 字だけで 種類を まちがえて いた 物を 直す（12/29）：「寺津」「寺嶋」が 寺社、「小島町」「巨海」が 海、「おもちゃ館」が 食べ物に なって いた
+  const CHIMEI = /安城|鶴城|名城|城山|大城|王ノ城|寺津|寺嶋|寺部|三洋堂|魁堂|仏壇|小島|十郎島|枇杷島|岡島|宅野島|養[ケヶが]島|松木島|酒手島|三江島|大島|作島|巨海|港町|港前|海老|道の駅|島の駅|おもちゃ|フカツ|西城用水|錦城町|風月堂|橋文堂|高島/g;
+  function hontoTheme(c) {
+    let n = c.name.replace(CHIMEI, '');
+    if (/佐久島|おひるねハウス/.test((c.place || '') + c.name) && themeOf(n, c.category) === 'machi') return 'sea';   // 「おひるねハウス」の 1枚だけ まち だった
+    if (/^西尾劇場/.test(n)) return 'machi';   // もと 映画館。かっこの 中の「駄菓子屋」で 食べ物に なって いた
+    const mise = c.category === '店舗' || c.category === '食べ物';
+    if (/うなぎ/.test(n)) n = n.replace(/水産/g, '');
+    if (mise) n = n.replace(/駅[^（(]{0,3}店|駅周辺|駅付近|駅東側/g, '');   // 「西尾駅東店」は 駅では なく 店
+    else {   // 「屋根」「名古屋」の「屋」や、図書館・公民館が 店に なって いた。神明社・お地蔵さんは 寺社、砂浜や 磯は 海
+      if (/^(西尾市資料館|旧西尾郵便局)/.test(n)) return 'machi';
+      if (/^勝山寺/.test(n) || (/神明社|地蔵|祠|若宮八社|境内/.test(n) && !/古戦場|前$|バス停/.test(n))) return 'jinja';
+      if (/砂浜|浜道|の浜(?!町)|浜沿い|磯|防波堤|波よけ|突堤|桟橋|^波[ヶケ]崎|^小浜$|(寺部|生田|吉田|千間|宮崎|鳥羽|入江)の.{0,4}(護岸|岸壁)/.test(c.name)) return 'sea';
+      n = n.replace(/屋根|小屋|屋敷|名古屋|井桁屋|長屋門|二屋/g, '');
+      const t = themeOf(n, c.category);
+      return t === 'shop' && /(図書|資料|公民|体育|美術|博物|児童|記念|会|びの)館|文庫/.test(n) && !/店|カフェ/.test(n) ? 'machi' : t;
+    }
+    return themeOf(n, c.category);
+  }
   // 地区（spots.json の area）の 表示名
   const AREA_LABEL = { isshiki: '一色町', kira: '吉良町', hazu: '幡豆町', terazu: '寺津町', hirasaka: '平坂町', yonezu: '米津町', fukuchi: '福地町', sakae: '栄町' };
 
@@ -345,8 +364,11 @@
       || (a.disp < b.disp ? -1 : a.disp > b.disp ? 1 : 0)
       || (a.file < b.file ? -1 : a.file > b.file ? 1 : 0));
     // 「安城」「鶴城」「城山」などの 字だけで 城の カードに なって いた 物（桜井駅・郵便局 など）を、本当の 種類へ。番号は もとの まま
-    if (!ED.id) for (const c of cards) if (c.theme === 'castle') c.theme = themeOf(c.name.replace(/安城|鶴城|名城|城山|大城|王ノ城/g, ''), c.category);
-    if (!ED.id) for (const c of cards) c.dai = midashi(c.full, c.disp);   // 見せる 題。disp（もとの 名前の 頭から 切った もの）は 並びと 場所あてに 使う
+    if (!ED.id) for (const c of cards) c.theme = hontoTheme(c);
+    if (!ED.id) for (const c of cards) {   // 見せる 題。disp（もとの 名前の 頭から 切った もの）は 並びと 場所あてに 使う
+      if (/方面への案内/.test(c.name)) { c.full = c.name.replace(/（.*$/, ''); c.dai = '源徳寺方面への案内'; continue; }   // 道の 案内板。名前の 中の 寺の 名で「華蔵寺」に なって いた
+      c.dai = midashi(c.full, c.disp);
+    }
     cards.forEach((c, i) => { c.no = i + 1; c.noLabel = 'No.' + String(i + 1).padStart(3, '0'); });
     return cards;
   }
@@ -1160,7 +1182,7 @@
       const onRice = bx => rice && view.riceX + 40 + wide > bx[0] && view.riceX - 40 - wide < bx[2] && view.riceY + 20 + 40 * walk > bx[1] && view.riceY - 100 - 20 * walk < bx[3];   // お米（足もとから 上へ 100px）を かくさない
       const flag = Array.isArray(view.flag) ? view.flag : null;   // いま めざす 旗も かくさない
       const onFlag = bx => !!flag && boxesHit(flag, bx, 0);
-      const busy = bx => roadBusy(bx) || onRice(bx) || onFlag(bx) || onMise(bx) || kept.some(k => markOverlap(k.box, bx) > RICH_MARK_OVERLAP) || avoid.some(a => markOverlap(a, bx) > RICH_MARK_OVERLAP) || (daiMo && kept.some(k => boxesHit(dai(k.box), bx, 0) || boxesHit(k.box, dai(bx), 0)));
+      const busy = bx => roadBusy(bx) || onRice(bx) || onFlag(bx) || onMise(bx) || kept.some(k => markOverlap(k.box, bx) > RICH_MARK_OVERLAP) || avoid.some(a => markOverlap(a, bx) > RICH_MARK_OVERLAP) || (ue0 && !ue && boxesHit(ue0, dai(bx), 0)) || (daiMo && kept.some(k => boxesHit(dai(k.box), bx, 0) || boxesHit(k.box, dai(bx), 0)));
       // 道にだけ重なるとき、少し横へ避けてから縮める。大きさ・3枚上限・取得の座標は従来どおり。
       let slide = 0;   // 横へ よけた 幅
       const clearBox = (ww, hh) => {

@@ -697,7 +697,10 @@ body:has(#pxInfo:not([hidden])) .koyomi{visibility:hidden}
 .list li.reward-pic .ico img.art{width:56px;height:56px;image-rendering:pixelated}
 .list li.reward-pic .ico{width:60px;flex:none}
 .list li.reward-pic .chips{justify-content:flex-start;margin:4px 0 2px;font-size:14px}
-.list li.reward-pic .cond{font-size:12px;line-height:1.5;color:var(--sub);margin:2px 0 0}
+.list li.reward-pic .cond{font-size:13px;line-height:1.6;color:var(--sub);margin:4px 0 0}
+.list li.reward-pic{flex-wrap:wrap}
+.list li.reward-pic .main{flex:1 1 200px}
+.list li.reward-pic .btn{flex:1 0 100%;margin:4px 0 0}
 .list li.reward-pic .cond img.pi{width:14px;height:14px;vertical-align:-2px}
 .btn img.pi{width:16px;height:16px;vertical-align:-3px}
 

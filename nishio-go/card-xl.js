@@ -250,9 +250,14 @@
     const Q = window.nishioPhotoQuiz;
     if (!Q || !Array.isArray(list) || list.length < 3) return;
     const day = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
-    const picked = Q.pick(list.map(c => ({ id: c.file || c.id, name: c.dai || c.disp || c.name, area: c.area || '' })), day);
+    // 真上から 見た 屋根の 絵では 答えようが なかった（12/29）。名所の カードから 1か所 1枚ずつ。足りなければ 今までどおり
+    const meisho = new Map();
+    for (const c of list) if (c.meisho && !c.air && c.place) meisho.set(c.place, (meisho.get(c.place) || []).concat(c));
+    const nichi = Math.floor(Date.parse(day) / 864e5);
+    const toi = meisho.size >= 3 ? [...meisho].map(([place, cs]) => ({ ...cs[nichi % cs.length], dai: place })) : list;
+    const picked = Q.pick(toi.map(c => ({ id: c.file || c.id, name: c.dai || c.disp || c.name, area: c.area || '' })), day);
     if (!picked) return;
-    const by = new Map(list.map(c => [c.file || c.id, c]));
+    const by = new Map(toi.map(c => [c.file || c.id, c]));
     const ans = by.get(picked.id);
     ensure();
     const sheet = root.querySelector('.xl-sheet');

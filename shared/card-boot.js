@@ -192,10 +192,8 @@
       const G = window.nishioGotouchiCards;
       if (window.nsgCardXl && G && G.cityCards) window.nsgCardXl.quiz(G.cityCards.list());
     });
-    const play = document.createElement('button');
-    play.type = 'button'; play.className = 'gd-btn'; play.textContent = 'あそび';
-    play.addEventListener('click', () => { if (window.nsgExtras) window.nsgExtras.open(); });
-    row.appendChild(quiz); row.appendChild(play);
+    // 「あそび」の ボタンは 出さない（12/29）：窓が アルバムの 後ろに かくれ、中身も 作りかけ だった。中身（extras-mech.js）は のこす
+    row.appendChild(quiz);
     header.appendChild(row);
   }
   function goal() {

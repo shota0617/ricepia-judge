@@ -285,5 +285,29 @@
   "src": "https://nishiokanko.com/list/special/cracker",
   "srcName": "西尾観光",
   "spot": "isshiki-sakana"
+ },
+ {
+  "id": "g51",
+  "title": "わたりどりの ひとやすみ",
+  "place": "一色干潟",
+  "text": "三河湾に のこる いちばん 大きな 干潟。遠い 国へ わたる シギや チドリが、ここで ひと休み します。（絵は そうぞうで かいた もの）",
+  "color": "#2f9fb0",
+  "lat": 34.775954,
+  "lng": 137.040153,
+  "src": "https://www.pref.aichi.jp/uploaded/attachment/442509.pdf",
+  "srcName": "愛知県の資料",
+  "spot": "koromozaki"
+ },
+ {
+  "id": "g52",
+  "title": "しんごうの ない しま",
+  "place": "佐久島",
+  "text": "佐久島には、信号が 一つも ありません。バスも タクシーも なく、自転車なら 二時間ほどで ひとまわり できます。（絵は そうぞうで かいた もの）",
+  "color": "#2f9fb0",
+  "lat": 34.722866,
+  "lng": 137.04579,
+  "src": "https://sakushima.com/guide-top/outline/",
+  "srcName": "佐久島の案内",
+  "spot": "oura-beach"
  }
 ]

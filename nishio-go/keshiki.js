@@ -174,6 +174,8 @@
     hannoki: ['......e..h....', '...h..h..h..e.', '..Fhh.h.hh.hh.', '..m.FhhhF.hF..', '.hF.m.hhm.hm..', 'hh..F.hhF..F..', 'F.hh..hh..h..e', 'm..Fhhhh.hhhhh', 'F..m..hhhhF..F', '...Fh.hh..m..m', '....hhhhh.F..F', '....F.hhhh....', '....m.hh.F....', '....F.hh.m....', '......hh.F....', '....dGhhGd....'],
     // 里の 林：大きな 葉の 上に 白い まるい 花が 出る ヤツデ
     yatsude: ['......wfw.....', '..fw..fwf..wf.', '.wfwf.wfy.fwfw', '..wf...m...wf.', '...m.wfm.wfm..', '..G.mfwmfwm.G.', 'G.GG.mwmfmGG.G', 'GGLGGGGmGGGLGG', '.GGLGGLGGLGGG.', 'GGGGLGGGGGLGGG', 'G.G.GGcGcGG.GG', '..GG.cGhGc.G..', '.G.G..Ghc..G..', '....dGhhGd....'],
+    // 里の 林の ふち：青い 花びらが 2まいの ツユクサ
+    tsuyukusa: ['..66.66.......', '.67666766.....', '.666F666..66.6', '..6FfF6..67666', '..GfFfG..666F6', '.GG.g.GG..FfF.', 'GGL.g.LGG.fFG.', '.66G66gG..g.GG', '67666766.GgLGG', '6666F666LG.gG.', '.6FfFf6GGgLGG.', 'G.fgf.GG.gG.G.', 'GGLgLGGLGGLGGG', '.GG.GG.GG.GG..'],
     // 里の 林：赤い がくから 白い 花が 出る クサギ（低い 木）
     kusagi: ['.....f.f......', '...f.fof.f....', '..fofGeGfofG..', '.GGeGLGGGeGfG.', '.fGGLLGGLLGofo', 'fofGGGfGGGGGeG', '.eGLGfofGLLGGG', 'GGGLLGeGGGLGfG', '.GfGGGGGLGGfof', '.fofGLLGGGGGe.', '..eGGLGfGLGGG.', '..GGGGfofGGG..', '....GGheGG....', '.....hmh......', '......mh......', '....dGmhGd....'],
     // 万灯山の 山頂：枝が たれて 赤むらさきの 小さな 花が さく 萩
@@ -478,6 +480,7 @@
     { id: 'iwagarami', lat: 34.862717, lng: 137.11618, r: 10, n: 3, d: 3.6, only: ['W'], yoke: [[-10, -10, 4, 10]], e: 'iwagarami', when: hizuke(601, 630, 6, 19) },   // 里の 野鳥の森の イワガラミ
     { id: 'hannoki', lat: 34.862717, lng: 137.11618, r: 10, n: 3, d: 3.4, only: ['W'], yoke: [[-10, -10, 4, 10]], e: 'hannoki', when: hizuke(201, 228, 6, 19) },   // 里の ハンノキ広場の カワラハンノキの 花
     { id: 'yatsude', lat: 34.862717, lng: 137.11618, r: 10, n: 4, d: 3.4, only: ['W'], yoke: [[-10, -10, 4, 10]], e: 'yatsude', when: hizuke(1201, 1231, 6, 19) },   // 里の 林の ヤツデの 花
+    { id: 'tsuyukusa', lat: 34.862717, lng: 137.11618, r: 10, n: 4, d: 3.4, only: ['W'], yoke: [[-10, -10, 4, 10]], e: 'tsuyukusa', when: hizuke(901, 930, 6, 12) },   // 里の ツユクサの 花（朝 咲いて 昼に しぼむ）
     { id: 'kusagi', lat: 34.862717, lng: 137.11618, r: 10, n: 4, d: 3.4, only: ['W'], yoke: [[-10, -10, 4, 10]], e: 'kusagi', when: hizuke(801, 831, 6, 19) },   // 里の 林の クサギの 花
     { id: 'hagi', lat: 34.870398, lng: 137.124073, r: 9, n: 2, d: 5, only: ['M'], yoke: [[-9, -9, 2, 9]], e: 'hagi', when: hizuke(901, 930, 6, 18) },   // 万灯山の 山頂の 萩
     { id: 'ogatama', lat: 34.873415, lng: 137.122862, r: 9, n: 1, d: 6, only: ['W'], yoke: [[-9, -9, 5, 9]], e: 'ogatama', when: hizuke(221, 229, 6, 18) },   // 長円寺の オガタマノキ

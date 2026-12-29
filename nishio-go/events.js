@@ -41,7 +41,7 @@ window.NISHIO_EVENTS = {
     { id: 'menso', name: '棉祖祭（めんそさい）', months: [10], when: '10月', date: '2026-10-25', place: '天竹町 天竹神社', spot: 'tenjiku-jinja', desc: '綿の神様をまつる全国でただひとつの神社のおまつり。平安時代に漂着した天竺人が綿を伝えたという伝説が残ります。' },
     { id: 'taiko', name: '佐久島太鼓フェスティバル', months: [10], when: '10月第4日曜日', place: '佐久島 大浦海水浴場', spot: 'oura-beach' },
     { id: 'shiromatsuri', name: 'にしお城まつり', months: [10], when: '10月', date: '2026-10-31', place: '西尾市歴史公園', spot: 'nishio-castle', desc: '歴史公園が舞台。忍者のステージや甲冑体験、丑寅櫓の見学ツアー、お茶席（野点）などが楽しめます（2026年は10月31日 10時〜16時）。' },
-    { id: 'kiramatsuri', name: 'きらまつり', months: [11], when: '11月上旬の土・日曜日（予定）', place: '吉良のコミュニティ公園ほか', spot: null },
+    { id: 'kiramatsuri', name: 'きらまつり', months: [11], when: '11月中旬の土・日曜日（2026年は14・15日）', place: '横須賀公園（旧小牧グランド）', spot: null },
     { id: 'unabara-autumn', name: '歩け歩け海原三里（秋）', months: [11], when: '11月中旬', place: '佐久島', spot: 'sakushima-nishi' },
     { id: 'artchakai', name: '佐久島アート茶会', months: [12], when: '12月上旬', place: '佐久島弁天サロン・大葉邸', spot: 'benten-salon' },
     { id: 'maisaiki', name: '吉良上野介義央公 毎歳忌', months: [12], when: '12月14日', place: '華蔵寺', spot: 'kezoji', desc: '吉良家の菩提寺で、吉良上野介義央をしのぶ法要。' },

@@ -107,6 +107,7 @@
     const te = pop && !pop.hidden && document.querySelector('#toast.show');
     if (!te) return;
     const a = te.getBoundingClientRect(), b = pop.getBoundingClientRect(), y = a.top - 8 - b.height;
+    if (window.innerHeight <= 480 && a.width && a.top < b.bottom && a.bottom > b.top && a.left < b.right && a.right > b.left && a.right + 8 + b.width < window.innerWidth) { pop.style.left = Math.ceil(a.right + 8 + b.width / 2) + 'px'; return; }   // 横向き：上へは よけられないので、知らせの 右どなりへ
     if (a.width && a.top < b.bottom && a.bottom > b.top && a.left < b.right && a.right > b.left && y > 120) pop.style.bottom = Math.ceil(window.innerHeight - a.top + 8) + 'px';
   }
   function find(c) { if (got.has(c.id)) return; got.add(c.id); save(); wait.push(c); }

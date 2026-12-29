@@ -55,6 +55,7 @@
 | 佐久島 大島の梅園 | 大島の「佐久島のお庭」にある梅園。2〜3月ごろ、紅白の梅が小道のそばに咲く。木の数・形・立つ所は目安 | [佐久島体験マップ](https://sakushima.com/sakupress/wp-content/uploads/12d655508417fb07b64e0f8bd1d02e66.pdf)、場所はOpenStreetMapの「佐久島のお庭」 |
 | 佐久島 フラワーロードの水仙 | 冬から早春、道ばたに白と黄の水仙が群れて咲く。景色は1〜3月（公式の草花の表は11〜3月）。数・形・立つ所は目安 | [佐久島公式 真冬のお知らせ](https://sakushima.com/all-event-repo/news/25337/)、[2026年2月の開花情報](https://sakushima.com/all-event-repo/news/26549/)、場所はOpenStreetMapの「フラワーロード」 |
 | 佐久島 フラワーロードの彼岸花 | 秋のお彼岸のころ、赤と白の彼岸花が群れて咲く。景色は9月15日〜10月5日（咲く日は年で前後する） | [佐久島公式 2024年の開花](https://sakushima.com/all-event-repo/news/24748/)、[2023年の開花](https://sakushima.com/all-event-repo/news/23508/)、場所は同上 |
+| 佐久島 弁天島へ続く道の河津桜 | 早春、弁天島（筒島）へ続く道の途中に河津桜が咲く。2026年は3月2日に「満開」のお知らせ。景色は2月20日〜3月10日（年で前後する）。本数・くわしい立つ所は目安 | [佐久島公式 2026年の開花情報](https://sakushima.com/all-event-repo/news/26549/)、道はOpenStreetMapの東港から筒島の橋へ行く海ぞいの道 |
 | 筒島のヤブツバキ | 弁天様の小島（筒島）は3・4月にヤブツバキが咲く。木の数は目安、赤い花はヤブツバキのふつうの色 | [佐久島公式の見どころ](https://sakushima.com/guide-top/sight/)、場所は国土地理院の住所検索 |
 | 佐久島のツツジ | 故郷の森、浅間神社のまわりは春にツツジが満開。花の月は5月。浅間神社は地図に2つあり、島の東の森の中の方に置いた。色と数は目安 | [佐久島公式の見どころ](https://sakushima.com/guide-top/sight/)、[島の草花の表](https://sakushima.com/guide-top/flower/)、場所はOpenStreetMap |
 | 佐久島のハマダイコン | 石垣海岸の「おひるねハウス」のまわりは、春にハマダイコンの花に包まれる。花の月は4月と5月。色と数は目安 | [佐久島公式の見どころ](https://sakushima.com/guide-top/sight/)、[島の草花の表](https://sakushima.com/guide-top/flower/) |

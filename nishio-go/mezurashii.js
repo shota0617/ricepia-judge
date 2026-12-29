@@ -91,8 +91,15 @@
     if (!pop) { pop = document.createElement('button'); pop.type = 'button'; pop.id = 'mzrPop'; document.body.appendChild(pop); pop.addEventListener('click', () => open(pop.dataset.id)); }
     pop.dataset.id = c.id; pop.style.setProperty('--k', c.color);
     pop.innerHTML = `<img src="${DIR}${esc(c.id)}-s.webp" alt=""><span><small>めずらしい 話</small>${esc(c.title)}</span>`;
-    pop.style.bottom = ''; pop.hidden = false;
+    pop.style.bottom = pop.style.left = pop.style.width = ''; pop.hidden = false;
+    hidari();
     popT = setTimeout(hidePop, SHOW_MS);
+  }
+  function hidari() {   // 横向きの 小さい スマホ：札が まん中の 道を かくすので、左上が 空いて いれば そこへ（「かたむけて ころがす」などの ボタンが あれば そのまま）
+    if (window.innerHeight > 480) return;
+    const b = pop.getBoundingClientRect();
+    for (const x of [10, 60, 110, 160]) for (const y of [b.top + 4, b.bottom - 4]) { const e = document.elementFromPoint(x, y); if (e && e !== pop && !pop.contains(e) && e.closest('button,a')) return; }
+    pop.style.left = '113px'; pop.style.width = '210px';
   }
   function yokeru() {   // 下の 短い 知らせ（バッジ など）と かさなったら、札が 上へ よける（上の ぼうには かからない 所まで）
     const te = pop && !pop.hidden && document.querySelector('#toast.show');

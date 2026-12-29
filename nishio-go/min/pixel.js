@@ -8490,7 +8490,7 @@ function mzFirstSimple(shape, straightM) {
 const mzFirstBest = tried => tried.reduce((a, b) => (b.cells < a.cells ? b : a));
 function mzRoute(now) {
   const g = G.guide;
-  if (!g || rp.x === null) { mzRt.path = null; return; }
+  if (!g || rp.x === null) { mzRt.path = null; mzRt.key = ''; return; }
   const p = toTile(g.lat, g.lng), a = Math.floor(rp.x / MZ_K), b = Math.floor(rp.y / MZ_K), gc = Math.floor(p.x / MZ_K), gr = Math.floor(p.y / MZ_K);
   const rch = (g.kind === 'npc' && G.guideRadius ? G.guideRadius(g) : G.reachOf ? G.reachOf(g) : 40) || 40, near = rch * 0.8 / TILE_M;
   const inReach = (x, y) => Math.hypot(Math.max(x * MZ_K - p.x, 0, p.x - (x + 1) * MZ_K), Math.max(y * MZ_K - p.y, 0, p.y - (y + 1) * MZ_K)) <= near;

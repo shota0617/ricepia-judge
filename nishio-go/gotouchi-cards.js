@@ -1095,7 +1095,7 @@
   // 広さを 半分に、2枚まで、お米の まわりを 広く あける。止まれば もとの 大きさ・3枚。取る 範囲は 変えない
   const WALK_SMALL = 0.7, WALK_N = 2;
   function gumMarkPlan(items, vw, vh, view) {
-    const walk = Math.max(0, Math.min(1, Number(view.walk) || 0)), limit = walk > 0.5 ? WALK_N : RICH_MARK_GUM_N;
+    const walk = Math.max(0, Math.min(1, Number(view.walk) || 0)), limit = walk > 0.5 ? (vw < 350 ? 1 : WALK_N) : RICH_MARK_GUM_N;   // せまい 画面は 1枚 だけ
     const wide = (4 + 26 * Math.max(0, Math.min(1, (vw - 320) / 70))) * walk;   // お米の 左右の あき。せまい 画面では 小さく（カードが 1枚も 入らなく ならない ように）
     const prev = view.prev instanceof Map ? view.prev : null;   // 前の こまの カード（file → 横へ よけた 幅）。同じ カードを 同じ 側に 出しつづけて、ちらつかせない
     // 前の こまに 出て いた カードは、いちばん 近い カードの 2倍の 遠さまで 先に・同じ 順で（2枚が 左右を 入れかわらない）

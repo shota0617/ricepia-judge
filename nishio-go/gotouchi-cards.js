@@ -1938,10 +1938,13 @@
       const v = view.getBoundingClientRect(), dais = tapBoxes.map(m => [m.box[0] - v.left, m.box[1] - v.top, m.box[2] - v.left, m.box[1] - v.top + (m.box[3] - m.box[1]) * 0.17]);
       const kara = y => !dais.some(a => boxesHit(a, [v.width * 0.08, y, v.width * 0.92, y + 48], 0));
       if (first) noteY = 112;
-      if (v.height < 480) {   // 横向き：左上が ふさがって いたら 左下へ
+      if (v.height < 480 && v.width >= 500) {   // 横向き：左上が ふさがって いたら 左下へ（たての 小さい スマホ 320×568 も ここに 入り、下の 札の うらに かくれて いた）
+        const nh = Math.max(56, earnedNote.offsetHeight || 0), sita = Math.floor(v.height - nh - 6);   // 名前が 長くて 高い ときも 下が 切れない ように
         const te = document.querySelector('#toast.show'), q = te && te.getBoundingClientRect();   // 左下の 短い 知らせ（店の 名前）も よける
         if (q && q.left < v.left + 190) dais.push([q.left - v.left, q.top - v.top, q.right - v.left, q.bottom - v.top]);
-        const y = [62, v.height - 62, 4, v.height - 112].find(y => !dais.some(a => boxesHit(a, [8, y, 8 + Math.min(180, v.width * 0.28), y + 56], 0)));
+        const mz = document.getElementById('mzrPop'), z = mz && !mz.hidden && mz.getBoundingClientRect();   // 「めずらしい 話」の 札も よける
+        if (z && z.width) dais.push([z.left - v.left, z.top - v.top, z.right - v.left, z.bottom - v.top]);
+        const y = [62, sita, 4, sita - 50].find(y => !dais.some(a => boxesHit(a, [8, y, 8 + Math.min(180, v.width * 0.28), y + nh], 0)));
         earnedNote.style.top = y && y !== 62 ? y + 'px' : ''; return;
       }
       if (!kara(noteY)) noteY = [112, 62, 150, 190, 230].find(kara) || noteY;
@@ -1962,9 +1965,9 @@
         view.appendChild(earnedNote);
       }
       earnedNote.hidden = false;
-      placeNote(true);
       earnedText.textContent = message;
       earnedArt.hidden = !card;
+      placeNote(true);   // 字を 入れて から 高さを はかる
       if (card) {
         const fallback = imgFor(card.file).src;
         const emblem = 'nishio-go/art/card-emblem/' + (THEMES.some(t => t.key === card.theme) ? card.theme : 'machi') + '.svg';
@@ -2154,7 +2157,7 @@
       riceTalk(hits[0][1], !!(tv && tv.done));
       const text = gift && premiumOf(hits[0][1]) ? '🎁 リッチカード GET！' : tv && tv.n ? (tv.done ? '🎉 きょうの ' + tv.n + '枚 そろった！' : '⭐ きょうの カード ' + tv.gotN + '/' + tv.n) : (gift ? (premiumOf(hits[0][1]) ? '🎁 リッチカード GET！' : '🎁 はじめての カード GET！') : placeGotNow() > n0 ? '📍 名所 ' + placeGotNow() + 'か所め！' : hits.length > 1 ? '🎴 +' + hits.length : '🎴 カード GET！');
       const leadCard = hits[0][1];
-      const label = shortName(leadCard.dai || leadCard.disp || leadCard.name, 10);
+      const label = shortName(leadCard.dai || leadCard.disp || leadCard.name, 14);
       const earned = hits.length === 1 ? label + '　' + gotSet.size + '枚目' : label + ' ほか' + (hits.length - 1) + '枚';
       announceCard('🎴 GET！ ' + (walking ? '歩いたごほうび ' : '') + earned, leadCard);
       if (!onMaze() && typeof P.floatText === 'function') { try { P.floatText(walking ? '🎴 歩いたごほうび' : text); } catch (e) { /* noop */ } }

@@ -99,6 +99,8 @@
     if (window.innerHeight > 480) return;
     const b = pop.getBoundingClientRect();
     for (const x of [10, 60, 110, 160]) for (const y of [b.top + 4, b.bottom - 4]) { const e = document.elementFromPoint(x, y); if (e && e !== pop && !pop.contains(e) && e.closest('button,a')) return; }
+    const g = document.getElementById('gcEarned'), q = g && !g.hidden && g.getBoundingClientRect();   // カードの 知らせが 左上に 出て いる 間は かさねない
+    if (q && q.width && q.top < b.bottom && q.left < 220) return;
     pop.style.left = '113px'; pop.style.width = '210px';
   }
   function yokeru() {   // 下の 短い 知らせ（バッジ など）と かさなったら、札が 上へ よける（上の ぼうには かからない 所まで）

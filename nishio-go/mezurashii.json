@@ -603,5 +603,16 @@
   "lng": 137.04515,
   "src": "https://sakushima.com/sakupress/wp-content/uploads/12d655508417fb07b64e0f8bd1d02e66.pdf",
   "srcName": "佐久島体験マップ"
+ },
+ {
+  "id": "g319",
+  "title": "岬に あつまる 7つの 古墳",
+  "place": "佐久島の 平古古墳群",
+  "text": "海へ つきでた 岬の ちかくに、小さな 古墳が 7つ あつまっています。佐久島で いちばん 大きな 古墳の あつまり。石の へやが 見える ものも あります。（絵は そうぞうで かいた もの）",
+  "color": "#c98a3c",
+  "lat": 34.71643,
+  "lng": 137.05073,
+  "src": "https://www.city.nishio.aichi.jp/_res/projects/default_project/_page_/001/010/241/0001.pdf",
+  "srcName": "西尾市"
  }
 ]

@@ -53,7 +53,7 @@
     next(spots) {
       const i = this.at();
       if (i >= T.order.length) {   // いちばん 上に 着いた：少し 休んで、海から もう一度（集めた ものは のこる）
-        if (!lap) { lap = setTimeout(() => { lap = 0; this.set(0); window.nishioGo.moveTo(this.startLL.lat, this.startLL.lng); window.nishioGo.toast('🌊 海から もう一度！'); }, 7000); window.nishioGo.toast('🎉 いちばん上まで 着いたよ！'); }
+        if (!lap) { lap = setTimeout(() => { lap = 0; this.set(0); window.nishioGo.moveTo(this.startLL.lat, this.startLL.lng); window.nishioGo.setGuide(this.next(window.nishioGo.spots)); window.nishioGo.toast('🌊 海から もう一度！'); }, 3500); window.nishioGo.toast('🎉 いちばん上まで 着いたよ！'); }
         return null;
       }
       const s = T.order.slice(i).map(id => spots.find(x => x.id === id)).find(Boolean);

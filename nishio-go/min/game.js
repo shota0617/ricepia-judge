@@ -4178,7 +4178,7 @@ function reactShow() {
     <div class="react-chips">${REACTS.map(([k, e, n]) => `<button type="button" data-react="${k}" data-spot="${esc(s.id)}"><span>${e}</span>${esc(n)}</button>`).join('')}</div>
     <button type="button" class="react-x" data-react-x aria-label="とじる">×</button>`;
   $('reactBar').hidden = false;
-  clearTimeout(react.t); react.t = setTimeout(reactHide, 15000);
+  clearTimeout(react.t); react.t = setTimeout(reactHide, innerHeight <= 700 ? 8000 : 15000);
 }
 $('reactBar').addEventListener('click', async e => {
   if (e.target.closest('[data-play-x]')) return playClose();

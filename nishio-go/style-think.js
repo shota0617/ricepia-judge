@@ -140,7 +140,7 @@ window.nsgStyleThink = (() => {
   // よける もの：手本・傾き・知らせ・カードの 札・時間の 札・おかえり・上の ボタン・お米（と その まわり）・ゴール へ の 大きな 矢印
   function avoidRects() {
     const out = [];
-    const sels = ['#tapDemo', '#tiltHint', '#pxTilt', '#toast.show', '.toast.show', '#gcGet.on', '#gcEarned', '#gcSpot', '#howtoOpen', '.city-chips', '#pxMsg', '#dashChip', '#nsgBack', '.px-zoom', '.px-pad', '#tiltBtn', '.tilt-btn'];
+    const sels = ['#tapDemo', '#tiltHint', '#pxTilt', '#toast.show', '.toast.show', '#gcGet.on', '#gcEarned', '#gcSpot', '#howtoOpen', '.city-chips', '#pxMsg', '#dashChip', '#nsgBack', '#reactBar', '.px-zoom', '.px-pad', '#tiltBtn', '.tilt-btn'];
     for (const sel of sels) {
       try {
         for (const el of doc.querySelectorAll(sel)) {
@@ -165,8 +165,9 @@ window.nsgStyleThink = (() => {
     } catch (e) { /* 矢印 は 見ない */ }
     return out;
   }
-  function cardTitles() {   // 地図の 上の カードの 題の 所
-    try { return W.nishioGotouchiCards.tapBoxes().map(m => ({ left: m.box[0], top: m.box[1], right: m.box[2], bottom: m.box[1] + (m.box[3] - m.box[1]) * 0.2 })); } catch (e) { return []; }
+  function cardTitles() {   // 地図の 上の カードの 題の 所・「なぞ」の 札
+    const nz = doc.getElementById('nazoFab'), n = nz && !nz.hidden ? [nz.getBoundingClientRect()] : [];
+    try { return n.concat(W.nishioGotouchiCards.tapBoxes().map(m => ({ left: m.box[0], top: m.box[1], right: m.box[2], bottom: m.box[1] + (m.box[3] - m.box[1]) * 0.2 }))); } catch (e) { return n; }
   }
   function ask() {
     const G = game();
@@ -282,7 +283,8 @@ window.nsgStyleThink = (() => {
     const maxW = map ? Math.max(120, Math.min(260, map.right - map.left - 16)) : 240;
     el.style.maxWidth = maxW + 'px';
     const w = el.offsetWidth || 200, h = el.offsetHeight || 80;
-    const yoke = avoidRects(), p = spotFor(map, w, h, yoke.concat(cardTitles()), 8, st.at) || spotFor(map, w, h, yoke, 8, st.at);   // カードの 題も よける。どこも だめなら 題の 上でも 出す
+    const yoke = avoidRects(), nz = doc.getElementById('nazoFab'), nb = map && nz && !nz.hidden ? nz.getBoundingClientRect().bottom : 0, shita = nb > 0 ? { left: map.left, right: map.right, top: Math.max(map.top, nb - 4), bottom: map.bottom } : null;   // せまい 画面：「なぞ」の 札の 下
+    const p = spotFor(map, w, h, yoke.concat(cardTitles()), 8, st.at) || (shita && (spotFor(shita, w, h, yoke.concat(cardTitles()), 8, st.at) || spotFor(shita, w, h, yoke, 8, st.at))) || spotFor(map, w, h, yoke, 8, st.at);   // カードの 題も よける。どこも だめなら 題の 上でも 出す
     if (!p) { el.hidden = true; st.at = ''; watchDom(false); return false; }
     el.style.transform = 'translate(' + Math.round(p.x) + 'px,' + Math.round(p.y) + 'px)';
     st.at = p.at;

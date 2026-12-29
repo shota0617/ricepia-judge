@@ -1401,6 +1401,16 @@ html.nsg-style-rich #gcGet.on .gg-fan{animation:nsgRichFan .9s cubic-bezier(.2,1
   #reactBar .react-chips{flex-wrap:nowrap;overflow-x:auto;margin:0}
   #reactBar .react-chips button{flex:none;white-space:nowrap}
 }
+/* 知らせは「どうだった？」の 上に 出す（字が かさなって いた） */
+@media (orientation:landscape) and (max-height:440px){body.px:has(#reactBar:not([hidden])) .toast.show{bottom:calc(var(--tabs-h) + var(--safe-b) + 96px)}}
+/* 小さい たて画面：「どうだった？」を 低く する（320×568 で 地図の 半分を ふさぎ、つぎの 道が おせなかった） */
+@media (orientation:portrait) and (max-height:700px){
+  #reactBar{padding:6px 40px 7px 9px}
+  #reactBar p{margin:0 0 4px;font-size:13px}
+  #reactBar:not(.play) p small{display:none}
+  #reactBar .react-chips{flex-wrap:nowrap;overflow-x:auto;margin-right:-32px}
+  #reactBar .react-chips button{flex:none;white-space:nowrap;min-height:44px;padding:4px 9px}
+}
 /* 「ヒント」の 窓（2026-12-29：ボタンが 高さ 30px で 小さく、2つが くっついて 押しまちがえやすかった） */
 #pathHelp{border:3px solid #2f5d3a;border-radius:16px;padding:16px 18px;width:min(340px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;background:#fffdf4;color:#2c2622;line-height:1.6}
 #pathHelp::backdrop{background:rgba(10,20,40,.45)}

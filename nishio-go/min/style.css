@@ -1402,6 +1402,16 @@ html.nsg-style-rich #gcGet.on .gg-fan{animation:nsgRichFan .9s cubic-bezier(.2,1
   #reactBar .react-chips button{flex:none;white-space:nowrap}
 }
 
+@media (orientation:landscape) and (max-height:440px){body.px:has(#reactBar:not([hidden])) .toast.show{bottom:calc(var(--tabs-h) + var(--safe-b) + 96px)}}
+
+@media (orientation:portrait) and (max-height:700px){
+  #reactBar{padding:6px 40px 7px 9px}
+  #reactBar p{margin:0 0 4px;font-size:13px}
+  #reactBar:not(.play) p small{display:none}
+  #reactBar .react-chips{flex-wrap:nowrap;overflow-x:auto;margin-right:-32px}
+  #reactBar .react-chips button{flex:none;white-space:nowrap;min-height:44px;padding:4px 9px}
+}
+
 #pathHelp{border:3px solid #2f5d3a;border-radius:16px;padding:16px 18px;width:min(340px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;background:#fffdf4;color:#2c2622;line-height:1.6}
 #pathHelp::backdrop{background:rgba(10,20,40,.45)}
 #pathHelp h2{margin:0 0 6px;font-size:1.15rem}

@@ -1867,6 +1867,38 @@
       clearTimeout(earnedTimer);
       earnedTimer = setTimeout(() => { earnedNote.hidden = true; }, 2400);
     }
+    // カードを 取ると お米が ひとこと しゃべる（店主 2026-12-29「カードをゲットすると米粒がしゃべるように」。11/2 の「しゃべらない」は、カードを 取った とき だけ 外す）。
+    // かぶりもの と「GET！」の 札に 重ならない よう、お米の 下に 出す。さわれない・遊びは 止めない。同じ ことばは つづけて 言わない
+    const RICE_WORDS = {
+      castle: ['おしろだ！', 'おとのさま、いるかな？', 'りっぱだねえ', 'むかしの ひとも 見たかな'],
+      matcha: ['おちゃの いい かおり', 'みどりが きれい！', 'ほっと するね', 'ひとやすみ したいな'],
+      sea: ['うみの かぜだ！', 'なみの おと、するかな', 'きらきら してるね', 'おふね、いるかな？', 'ひろいなあ'],
+      jinja: ['こんにちは、おじゃまします', 'しずかで いいね', '手を あわせよう', 'いい ことが ありそう', '木が 大きいね'],
+      station: ['でんしゃ、くるかな？', 'ガタン ゴトン♪', 'つぎは どこへ いこう', 'まどから なにが 見える？', 'いって きます！'],
+      shop: ['ちょっと のぞいて みたいな', 'わくわくするね', 'どんな おみせかな？', 'こんにちは！'],
+      food: ['おいしそう！', 'ごはんに あうかな？', 'おなかが すいてきた', 'いただきます！'],
+      machi: ['いい ながめ！', 'また ひとつ 見つけた！', 'ここ、すきだな', 'てくてく たのしいね', '西尾って ひろいね'],
+    };
+    const RICE_TALK_MS = 2600;
+    let talk = null, talkEl = null, talkLast = [], talkTimer = 0;
+    function riceTalk(card, all) {
+      if (ED.id) return;   // 西尾だけ
+      const list = (RICE_WORDS[card.theme] || RICE_WORDS.machi).filter(t => !talkLast.includes(t));
+      const t = all ? 'ぜんぶ そろったね！' : list[Math.floor(Math.random() * list.length)];
+      talkLast = [t, ...talkLast].slice(0, 3);
+      clearTimeout(talkTimer); talkTimer = setTimeout(() => { if (talkEl) talkEl.hidden = true; }, RICE_TALK_MS + 50);   // せかいちず などで 描く 流れが 止まっても 残さない
+      talk = { t, t0: performance.now() };
+    }
+    function drawTalk(P, kx, ky, r) {
+      const view = document.getElementById('pxView'), b = P.riceBox;
+      if (!talk || !view || !b || performance.now() - talk.t0 > RICE_TALK_MS) { talk = null; if (talkEl) talkEl.hidden = true; return; }
+      if (!talkEl) { talkEl = document.createElement('div'); talkEl.id = 'gcTalk'; talkEl.setAttribute('role', 'status'); view.appendChild(talkEl); }
+      if (talkEl.textContent !== talk.t) talkEl.textContent = talk.t;
+      talkEl.hidden = false;
+      const v = view.getBoundingClientRect(), half = talkEl.offsetWidth / 2 + 6, x = r.left - v.left + (b[0] + b[2]) / 2 / kx, x1 = Math.max(half, Math.min(v.width - half, x));
+      talkEl.style.left = x1.toFixed(0) + 'px'; talkEl.style.top = (r.top - v.top + b[3] / ky + 12).toFixed(0) + 'px';
+      talkEl.style.setProperty('--saki', (x - x1).toFixed(0) + 'px');   // 先は いつも お米を さす
+    }
     function popCards(P, list0) {
       try {
         getSound(list0.length);
@@ -2009,6 +2041,7 @@
       paintCount();
       // きょうの 3枚に 入って いた ときは、何枚めかを 知らせる（流れは 止めない 浮き文字 だけ）
       const tv = today && hits.some(([, c]) => today.files.includes(c.file)) ? todayNow() : null;
+      riceTalk(hits[0][1], !!(tv && tv.done));
       const text = gift && premiumOf(hits[0][1]) ? '🎁 リッチカード GET！' : tv && tv.n ? (tv.done ? '🎉 きょうの ' + tv.n + '枚 そろった！' : '⭐ きょうの カード ' + tv.gotN + '/' + tv.n) : (gift ? (premiumOf(hits[0][1]) ? '🎁 リッチカード GET！' : '🎁 はじめての カード GET！') : placeGotNow() > n0 ? '📍 名所 ' + placeGotNow() + 'か所め！' : hits.length > 1 ? '🎴 +' + hits.length : '🎴 カード GET！');
       const leadCard = hits[0][1];
       const label = shortName(leadCard.disp || leadCard.name, 10);
@@ -2180,6 +2213,7 @@
         drawHenshin(P);
         drawSpot(P, T, kx, ky, r);
         drawShows(P, T, kx, ky, r);
+        drawTalk(P, kx, ky, r);
         drawSpotBar(P, r);
         if (spot && !spot.hidden && spotFile && !gotSet.has(spotFile)) { const sr = spot.getBoundingClientRect(); if (sr.width > 0) tb.unshift({ file: spotFile, big: true, box: [sr.left, sr.top, sr.right, sr.bottom] }); }   // 大きな カードを 先に（下に 描いた 印 より、見えて いる カードを 取る）
         tapBoxes = tb;
@@ -2216,6 +2250,7 @@
 #gcDone .gn-close{background:#fff;color:#0d2b5c;border:2px solid #0d2b5c}
 @media (max-height:600px){#gcDone{padding:6px 10px 8px}#gcDone b{font-size:.95rem}#gcDone .gn-sub{display:none}#gcDone .gn-row{margin:4px 0 6px;gap:6px}#gcDone .gn-c{flex:0 0 44px;max-width:44px}#gcDone .gn-c span{display:none}}
 @media (max-height:440px){#gcDone{top:calc(env(safe-area-inset-top,0px) + 56px);padding:5px 8px;width:min(97vw,640px);display:flex;align-items:center;gap:8px}#gcDone .gn-head{order:2;flex:1 1 auto;min-width:0}#gcDone b{font-size:.84rem;white-space:nowrap}#gcDone .gn-sub{display:none}#gcDone .gn-row{order:1;margin:0;gap:4px;flex:0 0 auto}#gcDone .gn-c{flex:0 0 36px;max-width:36px}#gcDone .gn-c span{display:none}#gcDone .gn-btns{order:3;flex:0 0 auto;gap:6px}#gcDone .gn-btns>*{flex:0 0 auto;min-height:40px;padding:0 12px;font-size:.8rem}}
+#gcTalk[hidden]{display:none}#gcTalk{position:absolute;z-index:4;transform:translateX(-50%);width:max-content;max-width:80%;box-sizing:border-box;padding:7px 13px;background:#fffdf4;color:#3a2c1e;border:3px solid #3a2c1e;border-radius:14px;font:bold 16px/1.35 system-ui,sans-serif;pointer-events:none;text-align:center}#gcTalk::before{content:"";position:absolute;left:calc(50% + var(--saki,0px));top:-9px;width:12px;height:12px;margin-left:-6px;background:#fffdf4;border:3px solid #3a2c1e;border-right:0;border-bottom:0;box-sizing:border-box;transform:rotate(45deg)}
 #gcEarned[hidden]{display:none}#gcEarned .gc-earned-art[hidden]{display:none}#gcEarned .gc-earned-art{flex:none;width:38px;height:38px;object-fit:contain;image-rendering:pixelated;border:1px solid #ffe282;border-radius:4px}#gcEarned{display:flex;align-items:center;gap:6px;position:absolute;z-index:4;top:112px;left:50%;transform:translateX(-50%);padding:4px 10px;width:max-content;max-width:85%;box-sizing:border-box;background:#142e46;color:#ffe282;border:1px solid #ffe282;border-radius:16px;font:bold 13px/1.3 system-ui,sans-serif;pointer-events:none;white-space:normal;overflow-wrap:anywhere;text-align:center}
 @media(min-width:500px) and (max-height:480px){#gcEarned{left:8px;right:auto;top:62px;transform:none;max-width:min(180px,28vw);font-size:12px}}
 #gcDex{position:fixed;inset:0;z-index:2000;background:rgba(8,16,40,.55);display:flex;align-items:flex-end;justify-content:center}

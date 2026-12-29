@@ -50,6 +50,7 @@
   const shiohiToki = () => { const d = new Date(Date.now() + 9 * 3600e3), n = (d.getUTCMonth() + 1) * 100 + d.getUTCDate(), h = d.getUTCHours(); return n >= 315 && n <= 805 && h >= 8 && h < 17; };   // 東はず海岸の 潮干狩り（3月 なかば〜8月 はじめ。時こくは 昼の 目安）
   const hanaToki = () => { const d = new Date(Date.now() + 9 * 3600e3), h = d.getUTCHours(); return d.getUTCMonth() === 3 && d.getUTCDate() <= 14 && h >= 8 && h < 17; };   // 実相寺の 紅しだれ桜（4月はじめが 見ごろ）
   const hanaHi = () => { const d = new Date(Date.now() + 9 * 3600e3); return hanaToki() && d.getUTCDay() === 0 && d.getUTCDate() >= 8; };   // 花まつりの 日（4月の 第2日曜）
+  const nikichiToki = () => { const d = new Date(Date.now() + 9 * 3600e3), h = d.getUTCHours(); return d.getUTCMonth() === 5 && d.getUTCDay() === 0 && d.getUTCDate() <= 7 && h >= 10 && h < 15; };   // 源徳寺の 仁吉まつり（6月の 第1日曜）
   const chinowaToki = () => { const d = new Date(Date.now() + 9 * 3600e3), h = d.getUTCHours(); return d.getUTCMonth() === 5 && d.getUTCDate() === 30 && h >= 8 && h < 18; };   // 伊文神社の 茅輪神事
   const hotaruToki = () => { const d = new Date(Date.now() + 9 * 3600e3), n = d.getUTCDate(), m = d.getUTCHours() * 60 + d.getUTCMinutes(); return d.getUTCMonth() === 5 && n >= 4 && n <= 15 && m >= 1200 && m < 1290; };   // 平原の ホタル
   const okagenToki = () => { const d = new Date(Date.now() + 9 * 3600e3), w = d.getUTCDay(), n = d.getUTCDate() + (w === 6 ? 1 : 0), h = d.getUTCHours(); return d.getUTCMonth() === 2 && (w === 6 || w === 0) && n >= 25 && n <= 31 && h >= 10 && h < 16; };   // 矢田の おかげん（3月の 最後の 日曜と、その 前の 日）
@@ -61,6 +62,10 @@
   const COL = { 6: '#6485dc', 7: '#a9c0f6', 8: '#8a6fd0', 9: '#c7b2ee', 0: '#e07fae', 1: '#c98a5e', 2: '#a8683f', 3: '#7d4a2d', 4: '#dcc892', 5: '#c2a970', i: '#ee8b2d', I: '#c9661b', c: '#2f6b3a', G: '#4f9a4b', L: '#7cc062', M: '#4a4038', N: '#6d5f52', z: '#4f7f8f', x: '#b7795a', C: '#c9b27a', o: '#f3b6bd', v: '#e6e2da', q: '#24262c', Q: '#3a3d46', u: '#8d939c', U: '#6a7079', l: '#f3d58a', e: '#d8332f', E: '#a82320', p: '#f4cfa8', B: '#2c2622', t: '#fbf3df', D: '#8a4f2a', k: '#c9a45c', K: '#a47f3d', n: '#6b4a26', j: '#efe6cf', g: '#4f8a3c', d: '#35662b', b: '#7a5a38', w: '#fffdf4', s: '#d9dccb', y: '#f6e9a4', r: '#b8405e', h: '#8a5a33', H: '#5f3b20', m: '#d9b98a', S: '#f3ead2', T: '#d3c6a2', f: '#ffffff', a: '#bfe3ee' };
   const omantoToki = () => { const d = new Date(Date.now() + 9 * 3600e3), h = d.getUTCHours(); return d.getUTCMonth() === 9 && d.getUTCDay() === 0 && d.getUTCDate() >= 15 && d.getUTCDate() <= 21 && h >= 10 && h < 16; };   // 中畑の おまんと祭（10月の 第3日曜）
   const ART = {
+    // 源徳寺の 仁吉まつり：三度笠と 旅の 合羽の 仁吉・うしろに 小唄の 踊りの 人 2人
+    tabi: ['...CCCC...', '.CCKKKKCC.', 'CCCCCCCCCC', '..pkppkp..', '...pppp...', '..zzzzzz..', '.zzQzzQzz.', '.zzQzzQzz.', '.zzQzzQzz.', '...QQQQ...', '...p..p...', '...b..b...'],
+    odo0: ['...yyyy..p', '..yyyyyy.p', '..pkppkp.o', '...pppp.oo', '..oooooooo', '.ooowwoo..', '.p.eeee...', '...oooo...', '...oooo...', '...oooo...', '...w..w...'],
+    odo1: ['p..yyyy...', 'p.yyyyyy..', 'o.pkppkp..', 'oo.pppp...', 'oooooooo..', '..oowwooo.', '...eeee.p.', '...oooo...', '...oooo...', '...oooo...', '...w..w...'],
     // 伊文神社の 茅の輪：草の 輪・お参りの 人 2人
     wa: ['.....gLgLg.....', '...gLggdggLg...', '..gggLdgLdggg..', '.gLgd.....dgLg.', '.ggd.......dgg.', 'gLg.........gLg', 'ggd.........dgg', 'gLg.........gLg', 'ggd.........dgg', 'gLg.........gLg', '.ggd.......dgg.', '.gLgd.....dgLg.', '..ggg.....ggg..', '...gLg...gLg...', '..bbb.....bbb..'],
     mairi0: ['...BBBB...', '..BBBBBB..', '..BppppB..', '..pkppkp..', '...pppp...', '..ffffff..', '.pffffffp.', '..ffffff..', '..zzzzzz..', '..zz..zz..', '..kk..kk..'],
@@ -176,6 +181,7 @@
     { id: 'shiohi', lat: 34.7825, lng: 137.14642, r: 10, when: shiohiToki },
     { id: 'daichochin', lat: 34.808192, lng: 137.02171, r: 9, when: isshikiToki },
     { id: 'hanami', lat: 34.876417, lng: 137.036333, r: 10, when: hanaToki },
+    { id: 'nikichi', lat: 34.832855, lng: 137.068356, r: 9, when: nikichiToki },
     { id: 'chinowa', lat: 34.870222, lng: 137.057389, r: 9, when: chinowaToki },
     { id: 'hotaru', lat: 34.848264, lng: 137.122222, r: 9, when: hotaruToki },
     { id: 'okagen', lat: 34.847806, lng: 137.027472, r: 9, when: okagenToki },
@@ -293,6 +299,13 @@
       for (const [dx, dy, k] of [[0.9, 3.5, 0], [4.9, 3.5, 0], [2.9, 4.4, 1], [1.4, 4.7, 2], [4.3, 4.7, 3], [5.4, 4.5, 2]]) if (at(Math.floor(cx + dx), Math.floor(cy + dy)) === P.meiroApi.C.P) out.push({ x: cx + dx, y: cy + dy, k });
       return out;
     }
+    if (p.id === 'nikichi') {   // お寺の まわりの、道でも 建物でも ない マスが 横に 3つ つづく 所（いちばん 近い 所）に、仁吉を 先頭に 1列
+      const C = P.meiroApi.C, aki = (x, y) => [C.T, C.G, C.P].includes(at(Math.floor(cx) + x, Math.floor(cy) + y)), kouho = [];
+      for (let y = 3; y <= 8; y++) for (let x = -6; x <= 6; x++) if ([-1, 0, 1].every(i => aki(x + i, y))) kouho.push([x, y]);
+      kouho.sort((a, b) => Math.hypot(a[0], a[1] - 4) - Math.hypot(b[0], b[1] - 4));
+      if (kouho.length) [0, 1, 2].forEach(k => out.push({ x: Math.floor(cx) + kouho[0][0] - 0.6 + k * 1.15, y: Math.floor(cy) + kouho[0][1] + 0.5, k }));
+      return out;
+    }
     if (p.id === 'chinowa') {   // お宮の 南がわで、道でも 建物でも ない マスが 横に 3つ・たてに 2つ つづく 所（いちばん 近い 所）に 輪。両わきが あいて いれば 人も
       const C = P.meiroApi.C, aki = (x, y) => [C.T, C.G, C.P].includes(at(Math.floor(cx) + x, Math.floor(cy) + y)), kouho = [];
       for (let y = 3; y <= 8; y++) for (let x = -5; x <= 5; x++) if ([-1, 0, 1].every(i => aki(x + i, y) && aki(x + i, y - 1))) kouho.push([x, y]);
@@ -389,10 +402,12 @@
     return out;
   }
   let cv = null, ctx = null, drew = false;
+  const mise = [];   // その 時だけの 景色の うち、お米に いちばん 近い 1つの 四角（地図の 左上から px）。カードが ここを よける（gotouchi-cards.js）
   function frame(now) {
     requestAnimationFrame(frame);
     try {
       if (document.hidden) return;
+      mise.length = 0;
       const P = window.nishioPixel, r = P && !P.worldMode ? P.roll : null, base = document.getElementById('pxCanvas');
       const nears = r && r.x != null && base ? PLACES.filter(p => { if (p.x == null) { const t = window.NISHIO_TATE, q = t ? t.fakeLL(p.lat, p.lng) : p; if (!q) { p.x = 1e9; p.y = 1e9; } else { const c = P.toTile(q.lat, q.lng); Object.assign(p, { la: q.lat, ln: q.lng, x: c.x, y: c.y }); } } return Math.hypot(p.x - r.x, p.y - r.y) < p.r + 24 && !(p.id === 'wata' && !wata) && !(p.when && !p.when()); }) : [];   // 近くの 景色は ぜんぶ 出す（1つに しぼると、となりの 景色が 急に 消える）
       if (!nears.length) { if (drew) { ctx.clearRect(0, 0, cv.width, cv.height); drew = false; } return; }
@@ -409,6 +424,8 @@
       const o = P.tileToClient(r.x, r.y), e = P.tileToClient(r.x + 1, r.y), T = Math.abs(e.x - o.x);
       if (!(T > 2)) return;
       const t = calm ? 0 : now / 1000;
+      const m0 = nears.filter(p => p.when).flatMap(p => (p.put || []).filter(m => m.k < 2 || m.k > 9)).map(m => ({ m, d: Math.hypot(m.x - r.x, m.y - r.y) })).filter(a => a.d > 1.6 && a.d < 7).sort((a, c) => a.d - c.d)[0];
+      if (m0) { const q = P.tileToClient(m0.m.x, m0.m.y), x = q.x - b.left, y = q.y - b.top; mise.push([x - T * 1.1, y - T * 1.8, x + T * 1.1, y + T * 0.6]); }
       for (const near of nears) for (const m of near.put || []) {
         if (near.id === 'hanami' && m.k && !hanaHi()) continue;
         const sway = near.id === 'fune' ? Math.sin(t / 9) * 2 : near.id === 'tenteko' || near.id === 'tsutsumi' || (near.id === 'ocha' && !m.k) || near.id === 'imagawa' || (near.id === 'shio' && m.k === 1) ? Math.sin(t / 3) * 0.35 : 0, mawaru = near.id === 'omanto' && !m.k ? t * 0.8 : null, q = mawaru === null ? P.tileToClient(m.x + sway, m.y) : P.tileToClient(m.x + Math.cos(mawaru) * 1.9, m.y + Math.sin(mawaru) * 0.7), x = q.x - b.left, y = q.y - b.top;
@@ -423,8 +440,8 @@
           ctx.globalAlpha = a * 0.35; ctx.fillStyle = '#d8f26a'; ctx.fillRect(X - 2 * s, Y - 2 * s, 5 * s, 5 * s);
           ctx.globalAlpha = a; ctx.drawImage(pic('hika'), X - s, Y - s, 3 * s, 3 * s); ctx.globalAlpha = 1;
         } else {
-          const im = pic(near.id === 'chinowa' ? ['wa', 'mairi0', 'mairi1'][m.k] : near.id === 'hotaru' ? ['kido', 'miru0', 'miru1'][m.k] : near.id === 'okagen' ? ['gaku0', 'gaku1', 'gaku2', 'roten'][m.k] : near.id === 'hanami' ? ['shidare', 'amadai', 'nomu0', 'nomu1'][m.k] : near.id === 'shiohi' ? ['hori0', 'hori1', 'baketsu'][m.k] : near.id === 'daichochin' ? 'dai' + m.k : near.id === 'ajisai' ? 'aji' + m.k : near.id === 'omanto' ? (m.k ? 'saku' : 'uma' + (Math.floor(t * 5) % 2)) : near.id === 'tenteko' && m.k === 0 ? 'taiko' : near.id === 'hon' && m.k === 1 ? 'hon2' : near.id === 'tsutsumi' ? (m.k ? 'tsuchi' : 'chochin') : near.id === 'ocha' ? (m.k ? 'chanoki' : 'obosan') : near.id === 'imagawa' ? (m.k ? 'otomo' : 'bushi') : near.id === 'ebisen' ? (m.k ? 'naraberu' : 'yaku') : near.id === 'shirase' ? (m.k ? 'sori' : 'taiin') : near.id === 'shigi' ? 'shigi' + (Math.floor(t * 0.7 + m.k * 0.37) % 2) : near.id === 'kabocha' ? 'kabo' + [1, 0, 0, 2, 1][m.k] : near.id === 'ishi' ? ['ishikiri', 'ishi', 'ishifune'][m.k] : near.id === 'yoka' ? (m.k ? 'tako' : 'yumi') : near.id === 'kai' ? ['kai', 'jomon', 'kame', 'inu'][m.k] : near.id === 'haniwa' ? 'hani' + m.k : near.id === 'shio' ? ['suna', 'shioya', 'oke'][m.k] : near.id === 'manzai' ? (m.k ? 'saizo' : 'tayu') : near.art || near.id), k = near.id === 'fune' ? T * 3.4 / im.width : near.id === 'suzumi' || near.id === 'kuroie' ? T * 2 / im.width : near.id === 'nori' || near.id === 'ooi' ? T * 2.8 / im.width : near.id === 'daichochin' ? T * 1.7 / im.width : near.id === 'okagen' && m.k === 3 ? T * 2.2 / im.width : near.id === 'hanami' && m.k < 2 ? T * (m.k ? 1.4 : 2.9) / im.width : near.id === 'shiohi' ? T * (m.k === 2 ? 0.6 : 1.35) / im.width : near.id === 'chinowa' && !m.k ? T * 2.3 / im.width : near.id === 'hotaru' ? T * (m.k ? 1.1 : 1.35) / im.width : T * 1.05 / 8, w = im.width * k, h = im.height * k;
-          const up = calm ? 0 : near.id === 'ishi' ? (m.k === 2 ? Math.round(Math.sin(t * 1.3)) * k * 0.5 : 0) : near.id === 'manzai' || (near.id === 'okagen' && m.k < 3) ? -(Math.floor(t * 1.2 + m.k) % 2) * k : near.id === 'fune' ? Math.round(Math.sin(t * 1.3)) * k * 0.5 : near.id === 'tenteko' ? -Math.max(0, Math.round(Math.sin(t * 3 + m.k * 1.1))) * k : near.id === 'fugu' ? Math.sin(t * 1.1 + m.k) * k * 0.8 : near.id === 'mando' ? Math.sin(t * 0.8 + m.k) * k * 0.5 : near.id === 'tsutsumi' ? -(Math.floor(t * 2 + m.k) % 2) * k * 0.5 : near.id === 'usagi' ? -Math.max(0, Math.sin(t * 1.4 + m.k) * 6 - 4) * k : 0;   // うさぎは ときどき ぴょんと はねる
+          const im = pic(near.id === 'nikichi' ? ['tabi', 'odo0', 'odo1'][m.k] : near.id === 'chinowa' ? ['wa', 'mairi0', 'mairi1'][m.k] : near.id === 'hotaru' ? ['kido', 'miru0', 'miru1'][m.k] : near.id === 'okagen' ? ['gaku0', 'gaku1', 'gaku2', 'roten'][m.k] : near.id === 'hanami' ? ['shidare', 'amadai', 'nomu0', 'nomu1'][m.k] : near.id === 'shiohi' ? ['hori0', 'hori1', 'baketsu'][m.k] : near.id === 'daichochin' ? 'dai' + m.k : near.id === 'ajisai' ? 'aji' + m.k : near.id === 'omanto' ? (m.k ? 'saku' : 'uma' + (Math.floor(t * 5) % 2)) : near.id === 'tenteko' && m.k === 0 ? 'taiko' : near.id === 'hon' && m.k === 1 ? 'hon2' : near.id === 'tsutsumi' ? (m.k ? 'tsuchi' : 'chochin') : near.id === 'ocha' ? (m.k ? 'chanoki' : 'obosan') : near.id === 'imagawa' ? (m.k ? 'otomo' : 'bushi') : near.id === 'ebisen' ? (m.k ? 'naraberu' : 'yaku') : near.id === 'shirase' ? (m.k ? 'sori' : 'taiin') : near.id === 'shigi' ? 'shigi' + (Math.floor(t * 0.7 + m.k * 0.37) % 2) : near.id === 'kabocha' ? 'kabo' + [1, 0, 0, 2, 1][m.k] : near.id === 'ishi' ? ['ishikiri', 'ishi', 'ishifune'][m.k] : near.id === 'yoka' ? (m.k ? 'tako' : 'yumi') : near.id === 'kai' ? ['kai', 'jomon', 'kame', 'inu'][m.k] : near.id === 'haniwa' ? 'hani' + m.k : near.id === 'shio' ? ['suna', 'shioya', 'oke'][m.k] : near.id === 'manzai' ? (m.k ? 'saizo' : 'tayu') : near.art || near.id), k = near.id === 'fune' ? T * 3.4 / im.width : near.id === 'suzumi' || near.id === 'kuroie' ? T * 2 / im.width : near.id === 'nori' || near.id === 'ooi' ? T * 2.8 / im.width : near.id === 'daichochin' ? T * 1.7 / im.width : near.id === 'okagen' && m.k === 3 ? T * 2.2 / im.width : near.id === 'hanami' && m.k < 2 ? T * (m.k ? 1.4 : 2.9) / im.width : near.id === 'shiohi' ? T * (m.k === 2 ? 0.6 : 1.35) / im.width : near.id === 'chinowa' && !m.k ? T * 2.3 / im.width : near.id === 'hotaru' ? T * (m.k ? 1.1 : 1.35) / im.width : T * 1.05 / 8, w = im.width * k, h = im.height * k;
+          const up = calm ? 0 : near.id === 'ishi' ? (m.k === 2 ? Math.round(Math.sin(t * 1.3)) * k * 0.5 : 0) : near.id === 'manzai' || (near.id === 'okagen' && m.k < 3) || near.id === 'nikichi' ? -(Math.floor(t * 1.2 + m.k) % 2) * k : near.id === 'fune' ? Math.round(Math.sin(t * 1.3)) * k * 0.5 : near.id === 'tenteko' ? -Math.max(0, Math.round(Math.sin(t * 3 + m.k * 1.1))) * k : near.id === 'fugu' ? Math.sin(t * 1.1 + m.k) * k * 0.8 : near.id === 'mando' ? Math.sin(t * 0.8 + m.k) * k * 0.5 : near.id === 'tsutsumi' ? -(Math.floor(t * 2 + m.k) % 2) * k * 0.5 : near.id === 'usagi' ? -Math.max(0, Math.sin(t * 1.4 + m.k) * 6 - 4) * k : 0;   // うさぎは ときどき ぴょんと はねる
           if (near.id === 'mando') { ctx.fillStyle = 'rgba(255,170,60,.38)'; ctx.fillRect(Math.round(x - w * 0.8), Math.round(y - h * 0.8 + T / 2 + up), Math.round(w * 1.6), Math.round(h * 1.3)); }   // 水に うつる 明かり
           if (near.id === 'daichochin' && isshikiH() >= 19 && isshikiH() < 29) { ctx.fillStyle = 'rgba(255,190,80,.4)'; ctx.fillRect(Math.round(x - w * 0.5), Math.round(y - h * 0.82 + T / 2), Math.round(w), Math.round(h * 0.7)); }   // 火の 入った 明かり（点めつ しない）
           const hidari = mawaru !== null && Math.sin(mawaru) > 0;   // 手前を 左へ 走る ときは 左を 向く
@@ -440,6 +457,6 @@
       }
     } catch (e) { /* 景色が こけても ゲームは 止めない */ }
   }
-  window.nsgKeshiki = { PLACES, wata };   // 確かめ用
+  window.nsgKeshiki = { PLACES, wata, mise };   // 確かめ用
   requestAnimationFrame(frame);
 })();

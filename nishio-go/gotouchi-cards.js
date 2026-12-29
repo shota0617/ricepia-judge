@@ -1111,6 +1111,12 @@
     const avoid = Array.isArray(view.avoid) ? view.avoid.filter(a => Array.isArray(a) && a.length === 4 && a.every(v => typeof v === 'number' && isFinite(v))) : [];
     const road = Array.isArray(view.road) ? view.road : [];   // 目の前の道はカードより優先する
     const roadBusy = bx => road.some(a => boxesHit(a, bx, 0));
+    // その 時だけの 景色（茅の輪・まつり など。keshiki.js）は なるべく かくさない。よける 所が 無い ときは 今までどおり カードを 出す（カードは へらさない）
+    const ue0 = Array.isArray(view.ue) && vh >= 500 ? view.ue : null;
+    let ue = ue0;   // 左上の「なぞ」の 札。カードの 名前が 下に かくれない ように、札の 下から 置く（横向きの 低い 画面は 今までどおり）
+    const mise = Array.isArray(view.mise) ? view.mise : [];
+    let yokeru = true;
+    const onMise = bx => yokeru && mise.some(a => boxesHit(a, bx, 0));
     const names = new Set();   // 同じ 名所の カードは 1枚 だけ（安城駅 が 3枚 ならんで いた）
     const rice = typeof view.riceX === 'number' && typeof view.riceY === 'number';
     for (const it of items.slice().sort((a, b) => rankOf(a) - rankOf(b) || a.d2 - b.d2)) {
@@ -1121,22 +1127,26 @@
       if (it.cx < -w || it.cx > vw + w || it.cy < -h || it.cy > vh + h) continue;
       // 画面の 中に おさめる（はしで 切れて 名前が 読めなかった。運営者の声「すべてのカードにカード名を入れて」）
       const cl = (v, a, b) => Math.max(a, Math.min(b, v));
-      const boxOf = (ww, hh, dx = 0) => { const x0 = cl(it.cx - ww / 2 + dx, 6, vw - ww - 6), y0 = cl(it.cy - hh, 64, vh - hh - 110); return [x0, y0, x0 + ww, y0 + hh]; };
+      const boxOf = (ww, hh, dx = 0, dy = 0) => { const x0 = cl(it.cx - ww / 2 + dx, 6, vw - ww - 6), y0 = cl(it.cy - hh + dy, ue && x0 < ue[2] ? ue[3] + 4 : 64, vh - hh - 110); return [x0, y0, x0 + ww, y0 + hh]; };
       const onRice = bx => rice && view.riceX + 40 + wide > bx[0] && view.riceX - 40 - wide < bx[2] && view.riceY + 20 + 40 * walk > bx[1] && view.riceY - 100 - 20 * walk < bx[3];   // お米（足もとから 上へ 100px）を かくさない
       const flag = Array.isArray(view.flag) ? view.flag : null;   // いま めざす 旗も かくさない
       const onFlag = bx => !!flag && boxesHit(flag, bx, 0);
-      const busy = bx => roadBusy(bx) || onRice(bx) || onFlag(bx) || kept.some(k => markOverlap(k.box, bx) > RICH_MARK_OVERLAP) || avoid.some(a => markOverlap(a, bx) > RICH_MARK_OVERLAP);
+      const busy = bx => roadBusy(bx) || onRice(bx) || onFlag(bx) || onMise(bx) || kept.some(k => markOverlap(k.box, bx) > RICH_MARK_OVERLAP) || avoid.some(a => markOverlap(a, bx) > RICH_MARK_OVERLAP);
       // 道にだけ重なるとき、少し横へ避けてから縮める。大きさ・3枚上限・取得の座標は従来どおり。
       let slide = 0;   // 横へ よけた 幅
       const clearBox = (ww, hh) => {
         const orig = boxOf(ww, hh);
         slide = 0;
-        if (!roadBusy(orig) && !onFlag(orig) && !(walk > 0.5 && onRice(orig))) return orig;
+        if (!roadBusy(orig) && !onFlag(orig) && !onMise(orig) && !(walk > 0.5 && onRice(orig))) return orig;
         // 歩いて いる 間は、画面の 左右の はしにも 寄せて みる（せまい 画面で 1枚も 出なく ならない ように）。近い ほうの はしから
         const side = walk > 0.5 ? (it.cx < vw / 2 ? [-vw, vw] : [vw, -vw]) : [];
+        const tate = onMise(orig) ? [.35, -.35, .7, -.7, 1.05].flatMap(k => [0, -.55, .55].map(m => boxOf(ww, hh, ww * m, hh * k))).find(bx => !busy(bx)) : null;   // その 時だけの 景色は、上か 下へも よける
+        if (tate) return tate;
         return [-ww * .55, ww * .55, ...side].map(dx => { const bx = boxOf(ww, hh, dx); return busy(bx) ? null : (slide = dx, bx); }).find(Boolean) || orig;
       };
       let box = null;
+      for (const [y, u] of mise.length ? [[true, ue0], [true, null], [false, ue0]] : [[false, ue0]]) {   // 景色も 名前も → 景色だけ → 今までどおり
+      yokeru = y; ue = u; w = target; h = w * 1.42; box = null;
       if (prev && prev.has(it.file)) {   // まず 前と 同じ 側で（足りなければ ちぢめて）
         slide = prev.get(it.file);
         for (let ww = w; ; ww = Math.max(minW, ww * 0.9)) {
@@ -1147,6 +1157,8 @@
       }
       if (!box) box = clearBox(w, h);
       while (busy(box) && w > minW + 0.5) { w = Math.max(minW, w * 0.9); h = w * 1.42; box = clearBox(w, h); }
+      if (!busy(box)) break;
+      }
       if (busy(box)) continue;
       if (nm) names.add(nm);
       kept.push({ slide, file: it.file, d2: it.d2, box, w, h, x0: box[0], y0: box[1], c: it.c, star: !!it.star, goal: !!it.goal, dim: !!it.dim });
@@ -1610,6 +1622,10 @@
       step.at = now;
       step.v = calm ? want : want ? Math.min(1, step.v + dt / 250) : Math.max(0, step.v - dt / 400);
       return step.v;
+    }
+    function nazoBox(r) {   // 左上の「なぞ」の 札（地図の 左上から の px）。出て いない ときは null
+      const e = document.getElementById('nazoFab'), b = e && !e.hidden ? e.getBoundingClientRect() : null;
+      return b && b.width && b.left < r.left + 40 ? [b.left - r.left, b.top - r.top, b.right - r.left, b.bottom - r.top] : null;
     }
     function flagBox(P, r) {   // めざす 旗の まわり（地図の 左上から の px）。画面の 外なら null
       const g = window.nishioGo && window.nishioGo.guide;
@@ -2196,7 +2212,7 @@
         const sr0 = spot && !spot.hidden ? spot.getBoundingClientRect() : null;   // 大きく 出て いる カード（前の こま）にも 重ねない
         const avoid = sr0 && sr0.width > 0 ? [[sr0.left - r.left, sr0.top - r.top, sr0.right - r.left, sr0.bottom - r.top]] : [];
         const plainMarks = !!(window.nsgStyle && window.nsgStyle.simple);   // A/B style simple：小さな 同じ 大きさ の 印・名前 なし（docs/city-style.md）
-        const drawn = richMarkPlan(queued, { w: r.width, h: r.height, riceX: riceAt.x - r.left, riceY: riceAt.y - r.top, prev: lastMarks, walk: walkNow(roll), flag: flagBox(P, r), avoid, road: roadKeep, plain: plainMarks, gum: true });
+        const drawn = richMarkPlan(queued, { w: r.width, h: r.height, riceX: riceAt.x - r.left, riceY: riceAt.y - r.top, prev: lastMarks, walk: walkNow(roll), flag: flagBox(P, r), ue: nazoBox(r), mise: (window.nsgKeshiki && window.nsgKeshiki.mise) || [], avoid, road: roadKeep, plain: plainMarks, gum: true });
         for (const f of lastMarks.keys()) if (!drawn.some(p => p.file === f)) goneAt.set(f, performance.now());
         lastMarks = new Map(drawn.map(p => [p.file, p.slide]));
         const placed = [];

@@ -41,6 +41,8 @@
     if (/水神社|水分神社|上条弁財天|坂崎城|殉国七士/.test(n)) return true;
     return /南吉/.test(n) && /[『「]牛[』」]/.test(raw) && !/大力|つな|牛鍋/.test(n);
   }
+  // 西尾：専用の 絵が なく 同じ 印だった 名所（NSO-3251〜3366）にも、1枚ずつ 描いた 絵を 出す
+  const eOf = raw => { const a = (raw.art && raw.art.src) || ''; return /^NSO-3[23]\d\d$/.test(raw.no) && /card-emblem/.test(a) ? 'nishio-go/art/gotouchi-e/' + raw.no + '.webp' : a.replace('art/gotouchi/NSO-', 'art/gotouchi-e/NSO-'); };
   function asCard(raw, no) {
     const G = window.nishioGotouchiCards;
     const d = raw.data || {};
@@ -52,8 +54,8 @@
       theme: raw.theme || 'machi', theme_code: raw.theme_code || 'TWN',
       lat: arrive ? d.lat : null, lng: arrive ? d.lng : null, placed: arrive,
       dx: 0, dy: 0, laid: false, tile: null, xl: true, xlArrive: arrive,
-      rarity: raw.rarity || 'N', needsArt: !!(raw.art && raw.art.needsArt),
-      artSrc: raw.art && raw.art.src && raw.art.src.replace('art/gotouchi/NSO-', 'art/gotouchi-e/NSO-'),   // 西尾：カードの 中には 絵だけを 入れる（カードの 中に もう1枚 カードが 入り、字が つぶれて いた）
+      rarity: raw.rarity || 'N', needsArt: !!(raw.art && raw.art.needsArt) && !/gotouchi-e/.test(eOf(raw)),
+      artSrc: eOf(raw),   // 西尾：カードの 中には 絵だけを 入れる（カードの 中に もう1枚 カードが 入り、字が つぶれて いた）
       story: raw.story || '', xlStory: raw.story || '',
       data: d, xlData: d, credit: raw.credit || '', area: raw.area || '',
       category: raw.category || '', era: d.era || null,

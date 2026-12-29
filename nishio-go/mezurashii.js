@@ -90,8 +90,14 @@
     if (!pop) { pop = document.createElement('button'); pop.type = 'button'; pop.id = 'mzrPop'; document.body.appendChild(pop); pop.addEventListener('click', () => open(pop.dataset.id)); }
     pop.dataset.id = c.id; pop.style.setProperty('--k', c.color);
     pop.innerHTML = `<img src="${DIR}${esc(c.id)}-s.webp" alt=""><span><small>めずらしい 話</small>${esc(c.title)}</span>`;
-    pop.hidden = false;
+    pop.style.bottom = ''; pop.hidden = false;
     popT = setTimeout(hidePop, SHOW_MS);
+  }
+  function yokeru() {   // 下の 短い 知らせ（バッジ など）と かさなったら、札が 上へ よける（上の ぼうには かからない 所まで）
+    const te = pop && !pop.hidden && document.querySelector('#toast.show');
+    if (!te) return;
+    const a = te.getBoundingClientRect(), b = pop.getBoundingClientRect(), y = a.top - 8 - b.height;
+    if (a.width && a.top < b.bottom && a.bottom > b.top && a.left < b.right && a.right > b.left && y > 120) pop.style.bottom = Math.ceil(window.innerHeight - a.top + 8) + 'px';
   }
   function find(c) { if (got.has(c.id)) return; got.add(c.id); save(); wait.push(c); }
 
@@ -134,7 +140,7 @@
         if (c.el.hidden === on) c.el.hidden = !on;
         if (on) { const q = P.tileToClient(c.at.x, c.at.y); c.el.style.transform = `translate(${(q.x - b.left).toFixed(1)}px,${(q.y - b.top).toFixed(1)}px)`; }
       }
-      nextPop();
+      nextPop(); yokeru();
     } catch (e) { /* 見た目が こけても ゲームは 止めない */ }
   }
   const visited = (G, id) => !!(id && G.state && G.state.visits && (G.state.visits[id] || G.state.visits['f-' + id]));

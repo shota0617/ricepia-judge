@@ -428,6 +428,8 @@
     flag(on){game.flag(on);},
     // 地図と同じ大きさのカード層の上にも印を描き、裏に隠れないようにする。
     overCards(ctx){ for(const hit of hits) paint(ctx,hit); },
+    // 宝箱などの印の四角（地図の画素）。カードの題をここに重ねない
+    boxes(){ return hits.map(m=>[m.x-m.size*.58,m.y-m.size*.58,m.x+m.size*.58,m.y+m.size*.64]); },
     guide(forHand=false){
       const s=game.state();
       if(s.hidden) return null;

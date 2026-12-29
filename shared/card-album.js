@@ -58,8 +58,9 @@
         ? window.nishioGotouchiCards.dayText(save.when[c.file]) : '',
     };
   }
+  const hoshi = c => c.rarity || 'N';   // 書いて いない カードは ★1つ（大きく 開いた ときの ★と 同じ）。「★」で 3,043枚が 出なかった（12/29）
   function filtered() {
-    return all.filter(c => (!rarity || c.rarity === rarity) && (!theme || c.theme === theme));
+    return all.filter(c => (!rarity || hoshi(c) === rarity) && (!theme || c.theme === theme));
   }
   function ownedCount(list) {
     return list.filter(c => save.got.has(c.file)).length;
@@ -77,14 +78,14 @@
     root.innerHTML = `<p class="ca-count">${gotN} / ${all.length}</p>
       <div class="ca-filters">
         <button type="button" data-rarity="" aria-pressed="${rarity ? 'false' : 'true'}">すべて</button>
-        <button type="button" data-rarity="SR" aria-pressed="${rarity === 'SR' ? 'true' : 'false'}">★★★</button>
-        <button type="button" data-rarity="R" aria-pressed="${rarity === 'R' ? 'true' : 'false'}">★★</button>
-        <button type="button" data-rarity="N" aria-pressed="${rarity === 'N' ? 'true' : 'false'}">★</button>
+        <button type="button" data-rarity="SR" aria-pressed="${rarity === 'SR' ? 'true' : 'false'}">★★★ ${ownedCount(all.filter(c => hoshi(c) === 'SR'))}/${all.filter(c => hoshi(c) === 'SR').length}</button>
+        <button type="button" data-rarity="R" aria-pressed="${rarity === 'R' ? 'true' : 'false'}">★★ ${ownedCount(all.filter(c => hoshi(c) === 'R'))}/${all.filter(c => hoshi(c) === 'R').length}</button>
+        <button type="button" data-rarity="N" aria-pressed="${rarity === 'N' ? 'true' : 'false'}">★ ${ownedCount(all.filter(c => hoshi(c) === 'N'))}/${all.filter(c => hoshi(c) === 'N').length}</button>
         ${themes}
       </div>
       <div class="ca-links">
         <button type="button" data-act="quiz">絵あてクイズ</button>
-        <button type="button" data-act="mech">さんぽの あそび</button>
+        ${window.nsgExtras ? '<button type="button" data-act="mech">さんぽの あそび</button>' : ''}
       </div>
       <div class="ca-extra"></div>
       <div class="ca-grid">${slice.map(c => {

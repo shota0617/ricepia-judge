@@ -260,6 +260,7 @@
   function hontoTheme(c) {
     let n = c.name.replace(CHIMEI, '');
     if (/佐久島|おひるねハウス/.test((c.place || '') + c.name) && themeOf(n, c.category) === 'machi') return 'sea';   // 「おひるねハウス」の 1枚だけ まち だった
+    if (/カモメの駐車場/.test(n)) return 'sea';   // 佐久島の アート
     if (/^西尾劇場/.test(n)) return 'machi';   // もと 映画館。かっこの 中の「駄菓子屋」で 食べ物に なって いた
     const mise = c.category === '店舗' || c.category === '食べ物';
     if (/うなぎ/.test(n)) n = n.replace(/水産/g, '');
@@ -1168,6 +1169,8 @@
     let yokeru = true, daiMo = false;
     const dai = b => [b[0], b[1], b[2], b[1] + (b[3] - b[1]) * 0.17];   // カードの 題の 所。ほかの カードを ここに かさねない（題が 読めなく なる）
     const onMise = bx => yokeru && mise.some(a => boxesHit(a, bx, 0));
+    const fuda = Array.isArray(view.fuda) ? view.fuda : [];   // 宝箱などの 印。カードの 題に かさねない
+    const onFuda = bx => daiMo && fuda.some(a => boxesHit(a, dai(bx), 0));
     const names = new Set();   // 同じ 名所の カードは 1枚 だけ（安城駅 が 3枚 ならんで いた）
     const rice = typeof view.riceX === 'number' && typeof view.riceY === 'number';
     for (const it of items.slice().sort((a, b) => rankOf(a) - rankOf(b) || a.d2 - b.d2)) {
@@ -1182,16 +1185,16 @@
       const onRice = bx => rice && view.riceX + 40 + wide > bx[0] && view.riceX - 40 - wide < bx[2] && view.riceY + 20 + 40 * walk > bx[1] && view.riceY - 100 - 20 * walk < bx[3];   // お米（足もとから 上へ 100px）を かくさない
       const flag = Array.isArray(view.flag) ? view.flag : null;   // いま めざす 旗も かくさない
       const onFlag = bx => !!flag && boxesHit(flag, bx, 0);
-      const busy = bx => roadBusy(bx) || onRice(bx) || onFlag(bx) || onMise(bx) || kept.some(k => markOverlap(k.box, bx) > RICH_MARK_OVERLAP) || avoid.some(a => markOverlap(a, bx) > RICH_MARK_OVERLAP) || (ue0 && !ue && boxesHit(ue0, dai(bx), 0)) || (daiMo && kept.some(k => boxesHit(dai(k.box), bx, 0) || boxesHit(k.box, dai(bx), 0)));
+      const busy = bx => roadBusy(bx) || onRice(bx) || onFlag(bx) || onMise(bx) || kept.some(k => markOverlap(k.box, bx) > RICH_MARK_OVERLAP) || avoid.some(a => markOverlap(a, bx) > RICH_MARK_OVERLAP) || (ue0 && !ue && boxesHit(ue0, dai(bx), 0)) || onFuda(bx) || (daiMo && kept.some(k => boxesHit(dai(k.box), bx, 0) || boxesHit(k.box, dai(bx), 0)));
       // 道にだけ重なるとき、少し横へ避けてから縮める。大きさ・3枚上限・取得の座標は従来どおり。
       let slide = 0;   // 横へ よけた 幅
       const clearBox = (ww, hh) => {
         const orig = boxOf(ww, hh);
         slide = 0;
-        if (!roadBusy(orig) && !onFlag(orig) && !onMise(orig) && !(walk > 0.5 && onRice(orig))) return orig;
+        if (!roadBusy(orig) && !onFlag(orig) && !onMise(orig) && !onFuda(orig) && !(walk > 0.5 && onRice(orig))) return orig;
         // 歩いて いる 間は、画面の 左右の はしにも 寄せて みる（せまい 画面で 1枚も 出なく ならない ように）。近い ほうの はしから
         const side = walk > 0.5 ? (it.cx < vw / 2 ? [-vw, vw] : [vw, -vw]) : [];
-        const tate = onMise(orig) ? [.35, -.35, .7, -.7, 1.05].flatMap(k => [0, -.55, .55].map(m => boxOf(ww, hh, ww * m, hh * k))).find(bx => !busy(bx)) : null;   // その 時だけの 景色は、上か 下へも よける
+        const tate = onMise(orig) || onFuda(orig) ? [.35, -.35, .7, -.7, 1.05].flatMap(k => [0, -.55, .55].map(m => boxOf(ww, hh, ww * m, hh * k))).find(bx => !busy(bx)) : null;   // その 時だけの 景色は、上か 下へも よける
         if (tate) return tate;
         return [-ww * .55, ww * .55, ...side].map(dx => { const bx = boxOf(ww, hh, dx); return busy(bx) ? null : (slide = dx, bx); }).find(Boolean) || orig;
       };
@@ -1915,6 +1918,17 @@
     }
     // 帽子やお米に重ならず、直前の通知を置き換える。操作と読み上げのフォーカスは奪わない。
     let earnedNote, earnedText, earnedArt, earnedTimer;
+    // 「GET！」の 帯が カードの 題に かかる ときは、上か 下へ ずらす（12/29）。出て いる 間も、カードが 動いて かかったら ずらす。横向きの 低い 画面は 今までどおり
+    let noteY = 112;
+    function placeNote(first) {
+      const view = document.getElementById('pxView');
+      if (!view || !earnedNote || earnedNote.hidden) return;
+      const v = view.getBoundingClientRect(), dais = tapBoxes.map(m => [m.box[0] - v.left, m.box[1] - v.top, m.box[2] - v.left, m.box[1] - v.top + (m.box[3] - m.box[1]) * 0.17]);
+      const kara = y => !dais.some(a => boxesHit(a, [v.width * 0.08, y, v.width * 0.92, y + 48], 0));
+      if (first) noteY = 112;
+      if (v.height >= 480 && !kara(noteY)) noteY = [112, 62, 150, 190, 230].find(kara) || noteY;
+      earnedNote.style.top = v.height < 480 || noteY === 112 ? '' : noteY + 'px';
+    }
     function announceCard(message, card) {
       const view = document.getElementById('pxView');
       if (!view) return;
@@ -1930,6 +1944,7 @@
         view.appendChild(earnedNote);
       }
       earnedNote.hidden = false;
+      placeNote(true);
       earnedText.textContent = message;
       earnedArt.hidden = !card;
       if (card) {
@@ -2273,7 +2288,7 @@
         const sr0 = spot && !spot.hidden ? spot.getBoundingClientRect() : null;   // 大きく 出て いる カード（前の こま）にも 重ねない
         const avoid = sr0 && sr0.width > 0 ? [[sr0.left - r.left, sr0.top - r.top, sr0.right - r.left, sr0.bottom - r.top]] : [];
         const plainMarks = !!(window.nsgStyle && window.nsgStyle.simple);   // A/B style simple：小さな 同じ 大きさ の 印・名前 なし（docs/city-style.md）
-        const drawn = richMarkPlan(queued, { w: r.width, h: r.height, riceX: riceAt.x - r.left, riceY: riceAt.y - r.top, prev: lastMarks, walk: walkNow(roll), flag: flagBox(P, r), ue: nazoBox(r), mise: (window.nsgKeshiki && window.nsgKeshiki.mise) || [], avoid, road: roadKeep, plain: plainMarks, gum: true });
+        const drawn = richMarkPlan(queued, { w: r.width, h: r.height, riceX: riceAt.x - r.left, riceY: riceAt.y - r.top, prev: lastMarks, walk: walkNow(roll), flag: flagBox(P, r), ue: nazoBox(r), mise: (window.nsgKeshiki && window.nsgKeshiki.mise) || [], fuda: (window.nsgMazePuzzle?.boxes?.() || []).map(m => [m[0] / kx, m[1] / ky, m[2] / kx, m[3] / ky]), avoid, road: roadKeep, plain: plainMarks, gum: true });
         for (const f of lastMarks.keys()) if (!drawn.some(p => p.file === f)) goneAt.set(f, performance.now());
         lastMarks = new Map(drawn.map(p => [p.file, p.slide]));
         const placed = [];
@@ -2294,6 +2309,7 @@
         drawSpotBar(P, r);
         if (spot && !spot.hidden && spotFile && !gotSet.has(spotFile)) { const sr = spot.getBoundingClientRect(); if (sr.width > 0) tb.unshift({ file: spotFile, big: true, box: [sr.left, sr.top, sr.right, sr.bottom] }); }   // 大きな カードを 先に（下に 描いた 印 より、見えて いる カードを 取る）
         tapBoxes = tb;
+        placeNote();
         if (tapFile && ED.id) { const tc = cards.find(c => c.file === tapFile); if (tc && blocked(tc)) { tapFile = ''; stayNote(tc); } }   // まちの 版：いま 1枚 もらった 場所の カードは タップ でも 取らない
         if (tapFile) { const f = tapFile; tapFile = ''; if (!gotSet.has(f)) collect(P, f); }   // タップした カードを 取る
         // さわったら すぐ 取る：大きく 出て いる カード、または 小さな 印に お米が かさなった とき

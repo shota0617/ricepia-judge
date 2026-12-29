@@ -17,6 +17,7 @@ main{padding:8px 12px 32px}
 .ca-info small{color:#2f5e32}
 .ca-card.is-new .ca-art img{opacity:.4}
 @media (min-width:360px){.ca-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media (min-width:640px){.ca-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}main{max-width:1200px;margin:0 auto}}
 .ca-cert{border:3px double #8a6239;border-radius:12px;background:#f7f1df;padding:10px;text-align:center}
 footer{font-size:.85rem;color:#3d4a34}
 .xm-rice.up{transition:bottom .2s}

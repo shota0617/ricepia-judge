@@ -34,6 +34,7 @@
 | あさり | 愛知県のアサリの生産量は全国1位で、西尾市は主な産地の一つ。佐久島のアサリは江戸時代から「島アサリ」として知られる | [愛知県の資料](https://www.pref.aichi.jp/uploaded/attachment/375428.pdf) |
 | えびせんべい | 一色が発祥の地といわれ、明治時代半ばに生産が始まった。手焼きと機械焼き | [西尾市 よくある質問](https://www.city.nishio.aichi.jp/faq/sangyo/1004291.html) |
 | 海苔 | 西尾市一色町の沿岸の三河湾一帯で養殖 | [愛知県 西尾の農林水産物](https://www.pref.aichi.jp/soshiki/nogyo-shinko/nishio-nourinsuisanbutsu.html) |
+| 海苔の竹の支柱 | 浅い海に竹の支柱を何本も立て、その間に「のり網」を張って育てる（市）。一色の海苔はおもに11〜3月に出荷（県）。ゲームの場所は一色の岸の近くの海の目安で、本当の養殖場の位置ではない | [西尾市の頁](https://www.city.nishio.aichi.jp/sangyo/norinsuisan/1001504/1003082.html)・[愛知県 西尾市一色の海苔（11〜3月・海苔竹風景）](https://www.pref.aichi.jp/uploaded/attachment/554264.pdf) |
 | トラフグ | 西尾市は南知多町・蒲郡市と並ぶ主な生産地（2010年の資料）。秋〜冬 | [愛知県の資料](https://www.pref.aichi.jp/uploaded/attachment/375428.pdf) |
 | 一色さかな広場 | 一色漁港のとなりの海鮮市場。朝市広場、えびせんべい、イカの姿焼き | [Aichi Now 一色さかな広場](https://aichinow.pref.aichi.jp/spots/detail/915/) |
 | 潮干狩り | 東幡豆の前島とトンボロ干潟（3月中旬〜8月上旬。アサリ・マテガイ・バカガイ）、佐久島の大浦海岸、一色の衣崎海岸 | [愛知県の資料](https://www.pref.aichi.jp/uploaded/attachment/375428.pdf)・spots.json |

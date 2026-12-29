@@ -116,6 +116,8 @@
         (document.getElementById('gotouchiCardsMap') || base).after(layer);
       }
       layer.hidden = false;
+      const fuda = document.getElementById('gcMarks');   // カードの 題を かくさない ように、しるしは カードの 下
+      if (fuda && fuda.previousElementSibling !== layer) fuda.before(layer);
       place(P, G);
       const b = base.getBoundingClientRect();
       for (const c of cards) {

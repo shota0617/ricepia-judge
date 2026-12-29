@@ -7850,8 +7850,10 @@ function demoHandClear(q, up, H, near) {   // 手の 絵の 四角の 中の 点
 }
 function tapDemoLayout(q, first, rc, box, upOk, compact) {   // upOk(up)：その 向きを 使って よいか（なければ どちらも よい）。この 点を 指す ときの 向き（up：さかさ）と 札の 場所（''：指の 下・lr：右・ll：左）。地図の 中に 収まらなければ null
   if (first && box.fuda && box.fuda.length) {   // まず カードに かからない 置き方。なければ これまでどおり
-    const b2 = box.slice(); b2[5] = (box[5] || []).concat(box.fuda); b2.near = box.near;
-    const l = tapDemoLayout(q, first, rc, b2, upOk, compact); if (l) return l;
+    for (const fuda of [box.fuda, box.fuda.map(f => [f[0], f[1], f[2], f[1] + (f[3] - f[1]) * 0.17])]) {   // カード ぜんぶ → 名前の 所 だけ の 順に よける
+      const b2 = box.slice(); b2[5] = (box[5] || []).concat(fuda); b2.near = box.near;
+      const l = tapDemoLayout(q, first, rc, b2, upOk, compact); if (l) return l;
+    }
   }
   const big = first === 'big', H = compact ? { w: 20, h: 20, move: 14, pad: 2 } : big ? DEMO_HAND1 : DEMO_HAND, Lb = big ? DEMO_LAB1 : DEMO_LAB, reach = H.h + H.move + H.pad;   // サイクル209：最初の 手本の 大きい 形（first === 'big'）
   const fits = b => b[0] >= box[0] && b[1] >= box[1] && b[2] <= box[2] && b[3] <= box[3] && !(box[4] && b[0] < box[4][2] && b[2] > box[4][0] && b[1] < box[4][3] && b[3] > box[4][1])   // box[4]：傾きの ボタン

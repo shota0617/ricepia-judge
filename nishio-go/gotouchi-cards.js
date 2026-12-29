@@ -1694,6 +1694,13 @@
       const e = document.getElementById('nazoFab'), b = e && !e.hidden ? e.getBoundingClientRect() : null;
       return b && b.width && b.left < r.left + 40 ? [b.left - r.left, b.top - r.top, b.right - r.left, b.bottom - r.top] : null;
     }
+    function tapBox(r) {   // 「タップ！」の 札の 四角（地図の 左上から の px）。出て いない ときは []。大きさは style.css の #tapDemo.first::after と 同じ
+      const e = document.getElementById('tapDemo');
+      if (!e || e.hidden || !e.classList.contains('first')) return [];
+      const has = n => e.classList.contains(n), big = has('big'), [w, h, gap, top, below] = big ? [146, 58, 3, 7, 61] : [96, 32, 4, 8, 46], b = e.getBoundingClientRect();
+      const x = (has('lr') ? b.right + gap : has('ll') ? b.left - gap - w : (b.left + b.right - w) / 2) - r.left, y = (has('dn') ? b.bottom - top - h : b.top + (has('lr') || has('ll') ? top : below)) - r.top;
+      return [[x, y - 4, x + w, y + h + 4]];
+    }
     function flagBox(P, r) {   // めざす 旗の まわり（地図の 左上から の px）。画面の 外なら null
       const g = window.nishioGo && window.nishioGo.guide;
       if (!onMaze() || !g || typeof g.lat !== 'number' || typeof g.lng !== 'number') return null;
@@ -1785,7 +1792,9 @@
         const foot = Math.min(q.y + pad / ky, gbr && gbr.height ? gbr.top : Infinity);
         // 傾きの ボタンに かかる 高さ まで のばすと 下で かくされる ので、横に 重なる なら ボタンの 下 まで に おさめる
         const tl = document.getElementById('pxTilt'), tlr = tl && !tl.hidden ? tl.getBoundingClientRect() : null;
-        const roof = (wcx => tlr && tlr.width > 0 && q.x - wcx / 2 < tlr.right + SPOT_GAP && q.x + wcx / 2 > tlr.left - SPOT_GAP ? tlr.bottom + SPOT_GAP : r.top + 4);
+        // 左上の「なぞ」の 札にも 題が かくれない ように、横に 重なる なら 札の 下 まで に おさめる
+        const nz = document.getElementById('nazoFab'), nzr = nz && !nz.hidden && r.height >= 500 ? nz.getBoundingClientRect() : null;
+        const roof = wcx => [tlr, nzr].reduce((y, b) => b && b.width > 0 && q.x - wcx / 2 < b.right + SPOT_GAP && q.x + wcx / 2 > b.left - SPOT_GAP ? Math.max(y, b.bottom + SPOT_GAP) : y, r.top + 4);
         wc = Math.min(wc, RICH_SPOT_MAX, 2 * (q.x - r.left - 4), 2 * (r.right - q.x - 4));
         wc = Math.min(wc, (foot - roof(wc)) / 1.4);
         if (!(wc >= RICH_SPOT_MIN)) { if (!spot.hidden) spot.hidden = true; return; }
@@ -2297,7 +2306,7 @@
         const sr0 = spot && !spot.hidden ? spot.getBoundingClientRect() : null;   // 大きく 出て いる カード（前の こま）にも 重ねない
         const avoid = sr0 && sr0.width > 0 ? [[sr0.left - r.left, sr0.top - r.top, sr0.right - r.left, sr0.bottom - r.top]] : [];
         const plainMarks = !!(window.nsgStyle && window.nsgStyle.simple);   // A/B style simple：小さな 同じ 大きさ の 印・名前 なし（docs/city-style.md）
-        const drawn = richMarkPlan(queued, { w: r.width, h: r.height, riceX: riceAt.x - r.left, riceY: riceAt.y - r.top, prev: lastMarks, walk: walkNow(roll), flag: flagBox(P, r), ue: nazoBox(r), mise: (window.nsgKeshiki && window.nsgKeshiki.mise) || [], fuda: (window.nsgMazePuzzle?.boxes?.() || []).map(m => [m[0] / kx, m[1] / ky, m[2] / kx, m[3] / ky]), avoid, road: roadKeep, plain: plainMarks, gum: true });
+        const drawn = richMarkPlan(queued, { w: r.width, h: r.height, riceX: riceAt.x - r.left, riceY: riceAt.y - r.top, prev: lastMarks, walk: walkNow(roll), flag: flagBox(P, r), ue: nazoBox(r), mise: (window.nsgKeshiki && window.nsgKeshiki.mise) || [], fuda: (window.nsgMazePuzzle?.boxes?.() || []).map(m => [m[0] / kx, m[1] / ky, m[2] / kx, m[3] / ky]).concat(tapBox(r)), avoid, road: roadKeep, plain: plainMarks, gum: true });
         for (const f of lastMarks.keys()) if (!drawn.some(p => p.file === f)) goneAt.set(f, performance.now());
         lastMarks = new Map(drawn.map(p => [p.file, p.slide]));
         const placed = [];

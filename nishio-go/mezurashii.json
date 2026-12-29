@@ -141,5 +141,113 @@
   "src": "https://www.city.nishio.aichi.jp/sangyo/norinsuisan/1001504/1003083.html",
   "srcName": "西尾市",
   "spot": "isshiki-sakana"
+ },
+ {
+  "id": "g01",
+  "title": "おしろの うしとらやぐら",
+  "place": "西尾市歴史公園",
+  "text": "江戸時代、西尾は 六万石の お城の 町でした。いまは、よみがえった やぐらの 中を 見られます。（絵は そうぞうで かいた もの）",
+  "color": "#2f9fb0",
+  "lat": 34.866111,
+  "lng": 137.0475,
+  "src": "https://aichinow.pref.aichi.jp/spots/detail/213/",
+  "srcName": "愛知県の観光サイト",
+  "spot": "nishio-castle"
+ },
+ {
+  "id": "g05",
+  "title": "おしろの あとの 京のにわ",
+  "place": "尚古荘",
+  "text": "西尾城の 東の丸の あとを いかして つくられた 庭。この あたりでは めずらしい、京都ふうの お庭です。（絵は そうぞうで かいた もの）",
+  "color": "#2f9fb0",
+  "lat": 34.865402,
+  "lng": 137.049225,
+  "src": "https://aichinow.pref.aichi.jp/samurai_garden/spot/detail/13/",
+  "srcName": "愛知県の観光サイト",
+  "spot": "shokoso"
+ },
+ {
+  "id": "g07",
+  "title": "県で いちばん ふるい たてもの",
+  "place": "金蓮寺（吉良）",
+  "text": "弥陀堂は 鎌倉時代の たてもの。県で いちばん 古い 木の たてもので、国宝です。やねは ひのきの 皮です。（絵は そうぞうで かいた もの）",
+  "color": "#2f9fb0",
+  "lat": 34.809367,
+  "lng": 137.07285,
+  "src": "https://nishiokanko.com/list/shop/konrenji/",
+  "srcName": "西尾観光",
+  "spot": "konrenji"
+ },
+ {
+  "id": "g08",
+  "title": "江戸時代から つづく 本堂",
+  "place": "花岳寺（吉良）",
+  "text": "いまの 本堂は 1684年に たてなおされた もの。江戸時代の 禅の お寺の 形を つたえています。（絵は そうぞうで かいた もの）",
+  "color": "#2f9fb0",
+  "lat": 34.84331,
+  "lng": 137.082246,
+  "src": "https://nishiokanko.com/list/shop/kagakuji/",
+  "srcName": "西尾観光",
+  "spot": "kagakuji"
+ },
+ {
+  "id": "g09",
+  "title": "吉良家が ねむる おてら",
+  "place": "華蔵寺（吉良）",
+  "text": "1600年に はじまった お寺。吉良家の 代々の お墓が ならんでいます。12月14日には 法要が あります。（絵は そうぞうで かいた もの）",
+  "color": "#2f9fb0",
+  "lat": 34.84275,
+  "lng": 137.0815,
+  "src": "https://nishiokanko.com/list/shop/kezouji/",
+  "srcName": "西尾観光",
+  "spot": "kezoji"
+ },
+ {
+  "id": "g10",
+  "title": "かねの ある 門",
+  "place": "養寿寺",
+  "text": "門の 上に 鐘が ある「鐘楼門」は、西尾市の 文化財。お寺は 806年に はじまったと つたえられています。（絵は そうぞうで かいた もの）",
+  "color": "#2f9fb0",
+  "lat": 34.847806,
+  "lng": 137.027472,
+  "src": "https://nishiokanko.com/list/shop/%e7%9f%a2%e7%94%b0%e3%81%ae%e3%81%8a%e3%81%8b%e3%81%92%e3%82%93%e3%80%80%e9%a4%8a%e5%af%bf%e5%af%ba/",
+  "srcName": "西尾観光",
+  "spot": "yojuji"
+ },
+ {
+  "id": "g11",
+  "title": "八ツ面山の 五百年の おやしろ",
+  "place": "久麻久神社",
+  "text": "本殿は 1527年に たてられました。ひのきの 皮の やねで、国の 重要文化財です。（絵は そうぞうで かいた もの）",
+  "color": "#2f9fb0",
+  "lat": 34.876111,
+  "lng": 137.073889,
+  "src": "https://nishiokanko.com/list/shop/kamakujinjya/",
+  "srcName": "西尾観光",
+  "spot": "kumaku-jinja"
+ },
+ {
+  "id": "g12",
+  "title": "そりかえる やねの おやしろ",
+  "place": "幡頭神社（吉良）",
+  "text": "本殿は 1580年に たてられました。大きく そりかえった ひのきの 皮の やねが きれいで、国の 重要文化財です。（絵は そうぞうで かいた もの）",
+  "color": "#2f9fb0",
+  "lat": 34.778111,
+  "lng": 137.087472,
+  "src": "https://nishiokanko.com/list/shop/hazujinjya/",
+  "srcName": "西尾観光",
+  "spot": "hazu-jinja"
+ },
+ {
+  "id": "g19",
+  "title": "おねがいの たき",
+  "place": "平原の滝",
+  "text": "五メートルの 大滝と、二メートルの 小滝。むかしから、長生きと 病気が なおる ことを ねがう 滝です。（絵は そうぞうで かいた もの）",
+  "color": "#2f9fb0",
+  "lat": 34.848264,
+  "lng": 137.122222,
+  "src": "https://nishiokanko.com/list/shop/heigennotaki/",
+  "srcName": "西尾観光",
+  "spot": "hirabara-taki"
  }
 ]

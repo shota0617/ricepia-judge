@@ -26,5 +26,6 @@ cards.forEach((c, i) => {
   execFileSync('cwebp', ['-quiet', '-q', '80', '-crop', '54', '54', '892', '700', '-resize', '200', '0', png, '-o', `${out}/${id}-s.webp`]);
   list.push(o);
 });
-fs.writeFileSync(R + '/nishio-go/mezurashii.json', JSON.stringify(list, null, 1) + '\n');
+const mae = JSON.parse(fs.readFileSync(R + '/nishio-go/mezurashii.json')).filter(x => !/^h/.test(x.id));   // g… は 別の 道具で 入れた カード（絵が そうぞうの もの）。のこす
+fs.writeFileSync(R + '/nishio-go/mezurashii.json', JSON.stringify(list.concat(mae), null, 1) + '\n');
 console.log(list.length + '枚');

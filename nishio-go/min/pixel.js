@@ -7850,8 +7850,10 @@ function demoHandClear(q, up, H, near) {
 }
 function tapDemoLayout(q, first, rc, box, upOk, compact) {
   if (first && box.fuda && box.fuda.length) {
-    const b2 = box.slice(); b2[5] = (box[5] || []).concat(box.fuda); b2.near = box.near;
-    const l = tapDemoLayout(q, first, rc, b2, upOk, compact); if (l) return l;
+    for (const fuda of [box.fuda, box.fuda.map(f => [f[0], f[1], f[2], f[1] + (f[3] - f[1]) * 0.17])]) {
+      const b2 = box.slice(); b2[5] = (box[5] || []).concat(fuda); b2.near = box.near;
+      const l = tapDemoLayout(q, first, rc, b2, upOk, compact); if (l) return l;
+    }
   }
   const big = first === 'big', H = compact ? { w: 20, h: 20, move: 14, pad: 2 } : big ? DEMO_HAND1 : DEMO_HAND, Lb = big ? DEMO_LAB1 : DEMO_LAB, reach = H.h + H.move + H.pad;
   const fits = b => b[0] >= box[0] && b[1] >= box[1] && b[2] <= box[2] && b[3] <= box[3] && !(box[4] && b[0] < box[4][2] && b[2] > box[4][0] && b[1] < box[4][3] && b[3] > box[4][1])

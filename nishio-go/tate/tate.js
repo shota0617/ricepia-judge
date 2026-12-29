@@ -1,4 +1,4 @@
-// 縦長の 一本の 町（?v3d=3＝立体・?tate=1＝平ら。店主 2026-12-27「縦スクロール」→「縦長の一本の町」・未公開）
+// 縦長の 一本の 町（?v3d=3＝立体・?tate=1＝平ら。店主 2026-12-27「縦スクロール」→「縦長の一本の町」）
 // 横は 動かず、お米が 上（北）へ 進むと 画面が 縦に 流れる。遊びの しくみは いまの ゲームの まま で、地図の 場所だけ 読みかえる。
 // 町の データは town.js と chunks/（tools/build-tate.js が 本物の 地図から 作る）。この ファイルは 縦の 町を 開いた とき だけ 読まれる
 (() => {
@@ -6,7 +6,7 @@
   const T = window.NISHIO_TATE_TOWN;
   if (!T) return;
   // きろくは いまの ゲームと 分ける：nsg で はじまる 名前を この ページの 中だけ tate_nsg… に 読みかえる（いまの ゲームの きろくは 読まない・書かない）。
-  // 未公開の 間は 計測を 送らない（nsg_noanalytics は いつも 1）
+  // 縦の 町からは 計測を 送らない（nsg_noanalytics は いつも 1）
   try {
     const P = Storage.prototype, k = s => (String(s).startsWith('nsg') ? 'tate_' + s : s), get = P.getItem, set = P.setItem, del = P.removeItem;
     P.getItem = function (a) { return a === 'nsg_noanalytics' ? '1' : get.call(this, k(a)); };
@@ -20,7 +20,7 @@
   } catch (e) { /* 保存が 使えない */ }
   // 地図の 区画は 縦の 町の ものを 読む
   const f0 = window.fetch;
-  window.fetch = (u, ...r) => typeof u === 'string' && u.startsWith('/api/') ? Promise.reject(new TypeError('未公開の 版からは 送らない')) : f0.call(window, typeof u === 'string' && u.startsWith('nishio-go/chunks/') ? u.replace('nishio-go/', 'nishio-go/tate/') : u, ...r);
+  window.fetch = (u, ...r) => typeof u === 'string' && u.startsWith('/api/') ? Promise.reject(new TypeError('縦の 町からは 送らない')) : f0.call(window, typeof u === 'string' && u.startsWith('nishio-go/chunks/') ? u.replace('nishio-go/', 'nishio-go/tate/') : u, ...r);
   // pixel.js の toTile・toLatLng と 同じ 式
   const M_LAT = 110950, M_LNG = 111320 * Math.cos(34.86 * Math.PI / 180);
   const toTile = (lat, lng) => ({ x: (lng - 136.9) * M_LNG / 8, y: (35 - lat) * M_LAT / 8 }), toLatLng = (x, y) => ({ lat: 35 - y * 8 / M_LAT, lng: 136.9 + x * 8 / M_LNG });
@@ -81,7 +81,7 @@
       N_T.set(i); N.setGuide(N.decideGuide(null));
     } catch (e) { /* つぎの 回に */ }
   }, 1500);
-  const css = document.createElement('style'); css.textContent = '#pxWorld,#reactBar,a[href="nishio-go/cards.html"]{display:none!important}'; document.head.append(css);   // せかいちず・別ページの アルバムは 本物の 地図・いまの ゲームの きろくなので 出さない
+  const css = document.createElement('style'); css.textContent = '#pxWorld,#reactBar,#fbCard,[data-voice-spot],[data-tab="voice"],[data-go="voice"],.row:has(#anaToggle),label:has(#anaToggle),a[href="nishio-go/cards.html"]{display:none!important}'; document.head.append(css);   // せかいちず・別ページの アルバムは 本物の 地図・いまの ゲームの きろくなので 出さない。声と 計測は 送らないので、おたよりと 計測の スイッチも 出さない
   // 説明の 文を 縦長の 町に 合わせる
   document.addEventListener('DOMContentLoaded', () => {
     const W = [['西尾の地図ぜんぶが、本物の道で できた 迷路に', '西尾の名所を 海から北へ つないだ 縦長の 町が 迷路に'], ['西尾の本物の地図ぜんぶが 迷路に', '西尾の名所を 海から北へ つないだ 縦長の 町が 迷路に'], ['本当の西尾の高低差で', '西尾の高低差を もとに']];

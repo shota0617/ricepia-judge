@@ -96,11 +96,13 @@
   function find(c) { if (got.has(c.id)) return; got.add(c.id); save(); wait.push(c); }
 
   /* ===== 地図の しるし ===== */
+  const kazu = {};   // 縦の 町：一つの 名所に かさねるのは 2まいまで。お店の 所には 置かない（一度に たくさん 出ない ように）
   function place(P, G) {
     for (const c of cards) {
       if (c.at) continue;
-      const t = window.NISHIO_TATE, q = t ? t.fakeLL(c.lat, c.lng) || (t.nearLL && t.nearLL(c.lat, c.lng)) : c;   // 縦の 町（未公開）でも 同じ 場所
+      const t = window.NISHIO_TATE, q = t ? t.fakeLL(c.lat, c.lng) || (t.nearLL && t.nearLL(c.lat, c.lng, id => kazu[id] >= 2 || id === 'f-ricepia')) : c;   // 縦の 町（未公開）でも 同じ 場所
       if (!q) { c.at = null; c.off = true; continue; }
+      if (t && q.id) kazu[q.id] = (kazu[q.id] || 0) + 1;
       const p = P.toTile(q.lat, q.lng);
       c.at = p; c.off = false;
     }

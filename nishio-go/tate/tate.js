@@ -38,9 +38,9 @@
     inside: (lat, lng) => { const q = toTile(lat, lng); return inX(q.x) && q.y >= T.top && q.y < T.bottom; },
     realLL: (lat, lng) => { const q = toTile(lat, lng); return q.x < 20000 ? { lat, lng } : ll(real(q.x, q.y)); },   // 本物の 緯度経度は そのまま
     fakeLL: (lat, lng) => { const q = toTile(lat, lng); return ll(fake(q.x, q.y)); },
-    nearLL(lat, lng) {   // 町の 窓に 入らない 場所：本物の 地図で いちばん 近い 名所の 所（めずらしい 話が ぜんぶ 集まる ように）
+    nearLL(lat, lng, ippai) {   // ippai(名所の id) が true の 所は とばす。町の 窓に 入らない 場所：本物の 地図で いちばん 近い 名所の 所（めずらしい 話が ぜんぶ 集まる ように）
       const q = toTile(lat, lng); let best = null;
-      for (const id of T.order) { const p = T.spots[id]; if (!p) continue; const r = real(p[0], p[1]), d = Math.hypot(r[0] - q.x, r[1] - q.y); if (!best || d < best.d) best = { d, p, id }; }
+      for (const id of T.order) { const p = T.spots[id]; if (!p || (ippai && ippai(id))) continue; const r = real(p[0], p[1]), d = Math.hypot(r[0] - q.x, r[1] - q.y); if (!best || d < best.d) best = { d, p, id }; }
       return best && { ...ll(best.p), id: best.id, m: Math.round(best.d * 8) };
     },
     // 名所の 表を 縦の 町の 場所へ（町に 無い 名所は のぞく）

@@ -537,5 +537,49 @@
   "lng": 137.050354,
   "src": "https://www.city.nishio.aichi.jp/sangyo/norinsuisan/1001501/1005692/1002619.html",
   "srcName": "西尾市"
+ },
+ {
+  "id": "g172",
+  "title": "きゅうりの「三河みどり」",
+  "place": "一色の 畑",
+  "text": "一色や 福地の ハウスで、きゅうりが たくさん そだちます。西尾や 近くの きゅうりは「三河みどり」という 名前で 親しまれています。（絵は そうぞうで かいた もの）",
+  "color": "#5b9f43",
+  "lat": 34.808453,
+  "lng": 137.046646,
+  "src": "https://www.city.nishio.aichi.jp/sangyo/norinsuisan/1001501/1003066.html",
+  "srcName": "西尾市"
+ },
+ {
+  "id": "g224",
+  "title": "一年中 さいている 鉢の花",
+  "place": "西尾の 鉢花",
+  "text": "ガーベラや プリムラ、 パンジーなど、 およそ 30しゅるい。季節の 花が とぎれる ことなく さいて、 全国へ とどけられます。（絵は そうぞうで かいた もの）",
+  "color": "#2f9fb0",
+  "lat": 34.834908,
+  "lng": 137.048218,
+  "src": "https://www.city.nishio.aichi.jp/sangyo/norinsuisan/1001501/1005692/1002619.html",
+  "srcName": "西尾市"
+ },
+ {
+  "id": "g251",
+  "title": "白い ちょうの ような 花",
+  "place": "西尾の 洋ラン",
+  "text": "西尾は、全国でも 指おりの 洋ランの まち。まいとぶ ちょうに にた コチョウランなど、 およそ 10しゅるいを そだてています。（絵は そうぞうで かいた もの）",
+  "color": "#2f9fb0",
+  "lat": 34.845844,
+  "lng": 137.055466,
+  "src": "https://www.city.nishio.aichi.jp/sangyo/norinsuisan/1001501/1005692/1002619.html",
+  "srcName": "西尾市"
+ },
+ {
+  "id": "g260",
+  "title": "せの たかい 青い 花",
+  "place": "西尾の デルフィニウム",
+  "text": "長い くきに、数えきれない ほどの 花が つきます。青い 花が 中心ですが、 ほかの 色も たくさん あります。（絵は そうぞうで かいた もの）",
+  "color": "#2f9fb0",
+  "lat": 34.84726,
+  "lng": 137.050095,
+  "src": "https://www.city.nishio.aichi.jp/sangyo/norinsuisan/1001501/1005692/1002619.html",
+  "srcName": "西尾市"
  }
 ]

@@ -249,5 +249,41 @@
   "src": "https://nishiokanko.com/list/shop/heigennotaki/",
   "srcName": "西尾観光",
   "spot": "hirabara-taki"
+ },
+ {
+  "id": "g30",
+  "title": "しおが ひいたら かいひろい",
+  "place": "トンボロ干潟（前島）",
+  "text": "三河湾の 海岸では、三月から 七月ごろまで 潮干狩りが できます。東はずの あさりは、おいしいと いわれます。（絵は そうぞうで かいた もの）",
+  "color": "#2f9fb0",
+  "lat": 34.77897,
+  "lng": 137.145,
+  "src": "https://nishiokanko.com/list/special/shiohigari",
+  "srcName": "西尾観光",
+  "spot": "tombolo"
+ },
+ {
+  "id": "g32",
+  "title": "お茶の たねを まいた お寺",
+  "place": "実相寺",
+  "text": "1271年、実相寺を ひらいた お坊さんが お茶の たねを まいたのが、西尾の お茶の はじまりと されます。（絵は そうぞうで かいた もの）",
+  "color": "#c98a3c",
+  "lat": 34.876417,
+  "lng": 137.036333,
+  "src": "https://nishiokanko.com/list/special/matcha",
+  "srcName": "西尾観光",
+  "spot": "jissoji"
+ },
+ {
+  "id": "g35",
+  "title": "一色うまれの えびせんべい",
+  "place": "一色さかな広場",
+  "text": "明治の 半ばに、一色の 町で 生まれた えびせんべい。いまも 三わりほどは、手で やいています。（絵は そうぞうで かいた もの）",
+  "color": "#5b9f43",
+  "lat": 34.794428,
+  "lng": 137.014115,
+  "src": "https://nishiokanko.com/list/special/cracker",
+  "srcName": "西尾観光",
+  "spot": "isshiki-sakana"
  }
 ]

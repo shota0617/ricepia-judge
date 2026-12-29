@@ -8011,6 +8011,19 @@ function tapDemoHide() { tapDemo.sp = null; if (tapDemo.el && !tapDemo.el.hidden
 const CITY_EDS = new Set(['anjo', 'hekinan', 'okazaki', 'gamagori', 'takahama', 'kota']);
 
 function cityEd() { return typeof window !== 'undefined' && typeof CITY_EDS !== 'undefined' && CITY_EDS.has(window.NSG_EDITION && window.NSG_EDITION.id); }
+function tapDemoYokeru(sp) {
+  const cr = cv.getBoundingClientRect(), of = e => e && !e.hidden ? e.getBoundingClientRect() : null, sh = of($('sheet')), tb = of(tiltBtn);
+  const dai = [...document.querySelectorAll('.gc-mm')].map(e => e.getBoundingClientRect()).filter(f => f.width > 20).map(f => [f.left, f.top, f.right, f.top + f.height * 0.17]);
+  const H = sp.big ? DEMO_HAND1 : DEMO_HAND, L = sp.big ? DEMO_LAB1 : DEMO_LAB, q = sp.q;
+  const x = sp.side === 'lr' ? q.x + H.w / 2 + L.gap : sp.side === 'll' ? q.x - H.w / 2 - L.gap - L.w : q.x - L.w / 2, y = sp.up ? q.y - L.top - L.h - H.move : q.y + (sp.side ? L.top : L.below);
+  if (!dai.some(d => x < d[2] && x + L.w > d[0] && y < d[3] && y + L.h + H.move > d[1])) return;
+  const box = [Math.max(0, cr.left), cr.top, Math.min(window.innerWidth, cr.right), Math.min(cr.bottom, sh && sh.height ? sh.top : cr.bottom), tb && tb.width ? [tb.left, tb.top, tb.right, tb.bottom] : null, dai];
+  box.near = [];
+  for (const form of sp.big ? ['big', true] : [true]) {
+    const l = tapDemoLayout(q, form, tileClient(rp.x - 0.5, rp.y - 0.5), box, up => up === !!sp.up);
+    if (l) { sp.side = l.side; sp.big = form === 'big'; return; }
+  }
+}
 function tapDemoTick() {
   tiltBtnSync();
   const now = performance.now();
@@ -8066,6 +8079,7 @@ function tapDemoTick() {
   mkEls();
   tapDemo.noSp = tapDemo.noSp || now;
   const sp = tapDemoSpot(path, first);
+  if (sp && first && typeof tapDemoYokeru === 'function') tapDemoYokeru(sp);
   tapDemo.sp = sp ? { x: sp.q.x, y: sp.q.y } : null;
   if (tapDemo.sp && typeof demoFarOn === 'function' && (far || demoFarOn(first))) tapDemo.sp.far = true;
   if (tapDemo.sp && first) { const H = sp.big ? DEMO_HAND1 : DEMO_HAND; Object.assign(tapDemo.sp, { hand: H.h + H.move + H.pad, hw: H.w, dn: !!sp.up }); }

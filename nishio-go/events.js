@@ -39,7 +39,7 @@ window.NISHIO_EVENTS = {
     { id: 'ohitsuwari', name: '御櫃割（おひつわり）', months: [10], when: '10月', date: '2026-10-18', place: '室町 室神明社', spot: null, desc: '赤飯を食べて1年の無病息災を祈る、江戸時代の末から続く農業のおまつり。' },
     { id: 'umakake', name: '瀬門神社 馬駈神事', months: [10], when: '10月', date: '2026-10-18', place: '吉良町 瀬門神社', spot: 'semon-jinja' },
     { id: 'menso', name: '棉祖祭（めんそさい）', months: [10], when: '10月', date: '2026-10-25', place: '天竹町 天竹神社', spot: 'tenjiku-jinja', desc: '綿の神様をまつる全国でただひとつの神社のおまつり。平安時代に漂着した天竺人が綿を伝えたという伝説が残ります。' },
-    { id: 'taiko', name: '佐久島太鼓フェスティバル', months: [10], when: '10月第4日曜日', place: '佐久島', spot: 'sakushima-nishi' },
+    { id: 'taiko', name: '佐久島太鼓フェスティバル', months: [10], when: '10月第4日曜日', place: '佐久島 大浦海水浴場', spot: 'oura-beach' },
     { id: 'shiromatsuri', name: 'にしお城まつり', months: [10], when: '10月', date: '2026-10-31', place: '西尾市歴史公園', spot: 'nishio-castle', desc: '歴史公園が舞台。忍者のステージや甲冑体験、丑寅櫓の見学ツアー、お茶席（野点）などが楽しめます（2026年は10月31日 10時〜16時）。' },
     { id: 'kiramatsuri', name: 'きらまつり', months: [11], when: '11月上旬の土・日曜日（予定）', place: '吉良のコミュニティ公園ほか', spot: null },
     { id: 'unabara-autumn', name: '歩け歩け海原三里（秋）', months: [11], when: '11月中旬', place: '佐久島', spot: 'sakushima-nishi' },

@@ -71,6 +71,16 @@
       const w = 0.5 + d / 18; return a * w + b * (1 - w);
     },
   };
+  // 旗を 通りこして ずっと 上へ 来たら、もどらせずに 上の 旗へ 切りかえる（上へ すすむ 町なので）。自分で えらんだ 行き先は かえない
+  const KOSHI = 55;   // マス。1画面より 多め
+  setInterval(() => {
+    try {
+      const N = window.nishioGo, r = window.nishioPixel && window.nishioPixel.roll, N_T = window.NISHIO_TATE, g = N && N.guide, p = g && T.spots[g.id];
+      if (!p || !r || r.y == null || N.guideKept() || r.y > p[1] - KOSHI) return;
+      let i = N_T.at(); while (i < T.order.length - 1 && T.spots[T.order[i]] && T.spots[T.order[i]][1] > r.y) i++;
+      N_T.set(i); N.setGuide(N.decideGuide(null));
+    } catch (e) { /* つぎの 回に */ }
+  }, 1500);
   const css = document.createElement('style'); css.textContent = '#pxWorld,#reactBar,a[href="nishio-go/cards.html"]{display:none!important}'; document.head.append(css);   // せかいちず・別ページの アルバムは 本物の 地図・いまの ゲームの きろくなので 出さない
   // 説明の 文を 縦長の 町に 合わせる
   document.addEventListener('DOMContentLoaded', () => {

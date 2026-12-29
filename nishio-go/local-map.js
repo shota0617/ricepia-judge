@@ -65,10 +65,11 @@
       const text=distance<30 ? name+' 付近' : name+'の'+side+' 約'+Math.round(distance/10)*10+'m';
       const width=Math.ceil(measure(text))+20*dpr;
       if(width<w*.6 && h>180*dpr) {
-        for(const left of [10*dpr,w-10*dpr-width]) {
-          const box=[left,h-40*dpr,left+width,h-14*dpr];
+        // 左下・右下。どちらも ふさがって いれば 少し 上へ
+        for(const [left,up] of [[10*dpr,0],[w-10*dpr-width,0],[10*dpr,34*dpr],[w-10*dpr-width,34*dpr]]) {
+          const box=[left,h-40*dpr-up,left+width,h-14*dpr-up];
           if(blocked.some(b=>overlaps(b,box))) continue;
-          labels.push({name:text,kind:'spot',x:left+width/2,y:h-27*dpr,box});
+          labels.push({name:text,kind:'spot',x:left+width/2,y:h-27*dpr-up,box});
           break;
         }
       }

@@ -35,6 +35,7 @@
 | 伊文神社の茅の輪 | 6月30日に茅輪（ちのわ）神事がある。ゲームは6月30日の8〜18時だけ。時刻・輪の大きさ・置いた場所（お宮の南）・人の形は目安 | [西尾市観光協会](https://nishiokanko.com/eventpage/) |
 | 仁吉まつりの行列 | 6月の第1日曜日。源徳寺の墓前の法要のあと、三度笠をかぶった旅姿の仁吉を先頭に、吉良小唄保存会の人たちが歩く（2018年の報告。毎年同じかは分からない）。ゲームでは10〜15時に、仁吉と踊りの人2人。時刻・場所・着物の色は目安 | [tabi-mag](https://tabi-mag.jp/nikichifes/)・[西尾市の資料](https://www.city.nishio.aichi.jp/_res/projects/default_project/_page_/001/003/356/20180626-110344.pdf) |
 | 天竹神社の棉祖祭 | 10月の第4日曜日（2019年は10月27日、2026年は10月25日）。船のみこしがかつがれ、弦で棉をほぐす「綿打ち」の儀式がある。2019年は14時ごろから。ゲームは13〜16時。船の形・人数・場所は目安 | [観光協会の資料](https://nishiokanko.com/wp-content/uploads/2019/09/model015.pdf)・[西尾市の広報](https://www.city.nishio.aichi.jp/_res/projects/default_project/_page_/001/003/409/a18-19wadai.pdf) |
+| 瀬門神社の馬駈神事 | 10月の第3日曜日（2018年は10月21日、2025年は10月19日。14時から）。裃に花笠の若者を乗せた飾り馬を奉納し、そのあと馬場で馬駈けをする。ゲームは13〜16時。馬の数・色・場所は目安 | [愛知県の観光サイト](https://aichinow.pref.aichi.jp/events/detail/3105/)・[西尾市の広報](https://www.city.nishio.aichi.jp/_res/projects/default_project/_page_/001/003/359/20180927-113541.pdf) |
 | 施設 | 抹茶ミュージアム 西条園 和く和く（製茶工場見学・石臼で碾く体験） | [tabi-mag](https://tabi-mag.jp/ai0370/) |
 
 ## 2. 一色のうなぎと三河湾の幸

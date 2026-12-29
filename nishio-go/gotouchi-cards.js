@@ -233,7 +233,7 @@
   // カードの 題（12/29）：「神下町で撮影されたうな丼」が「神下町で撮影された」に、「一色町池田・家並みを抜ける小道」が「一色町池田」に なり、何の カードか 分からなかった。
   // 町の 名前より 中身を 先に 出す。もとの 名前は full と 裏面に のこる。番号は もとの 題の 順の まま（buildCards で 並べた あとに つける）
   function midashi(full, disp) {
-    let t = String(full || '').replace(/^.{1,12}?で(撮影された|撮った)/, '').replace(/^(写真|風景)$/, '');
+    let t = String(full || '').replace(/^.{1,12}?で(撮影された|撮った)/, '').replace(/^(写真|風景)$/, '').replace(/^西尾市・/, '');
     if (!t) return disp;
     if (t.length <= 14 && t !== full) return t;
     if (t.length <= 14) return disp;
@@ -343,7 +343,7 @@
     cards.sort((a, b) => (order.get(a.theme) - order.get(b.theme))
       || (a.disp < b.disp ? -1 : a.disp > b.disp ? 1 : 0)
       || (a.file < b.file ? -1 : a.file > b.file ? 1 : 0));
-    if (!ED.id) for (const c of cards) c.moto = c.disp, c.disp = midashi(c.full, c.disp);
+    if (!ED.id) for (const c of cards) c.dai = midashi(c.full, c.disp);   // 見せる 題。disp（もとの 名前の 頭から 切った もの）は 並びと 場所あてに 使う
     cards.forEach((c, i) => { c.no = i + 1; c.noLabel = 'No.' + String(i + 1).padStart(3, '0'); });
     return cards;
   }
@@ -939,7 +939,7 @@
       const c = (cards || []).find(x => x.file === f);
       if (!c || !c.tile || have.has(f)) continue;
       const ll = toLatLng(c.tile.x + (c.dx || 0), c.tile.y + (c.dy || 0));
-      if (ll && isFinite(ll.lat) && isFinite(ll.lng)) out.push({ file: f, place: c.place || '', name: c.disp || c.place || '', lat: ll.lat, lng: ll.lng });
+      if (ll && isFinite(ll.lat) && isFinite(ll.lng)) out.push({ file: f, place: c.place || '', name: c.dai || c.disp || c.place || '', lat: ll.lat, lng: ll.lng });
     }
     return out;
   }
@@ -961,7 +961,7 @@
         const m = Math.max(10, Math.round(Math.hypot(dx, dy) * TODAY_TILE_M / 10) * 10);
         where = dirLabel(dx, dy) + 'へ やく ' + m + 'm';
       }
-      items.push({ file: f, name: c.disp || c.full || c.name, got: g, where });   // 名前は カードの 表と 同じ 短い 呼び名（14字 まで）
+      items.push({ file: f, name: c.dai || c.disp || c.full || c.name, got: g, where });   // 名前は カードの 表と 同じ 短い 呼び名（14字 まで）
     }
     const gotN = items.filter(it => it.got).length;
     return { items, n: items.length, gotN, done: items.length > 0 && gotN === items.length };
@@ -1147,7 +1147,7 @@
     const rice = typeof view.riceX === 'number' && typeof view.riceY === 'number';
     for (const it of items.slice().sort((a, b) => rankOf(a) - rankOf(b) || a.d2 - b.d2)) {
       if (kept.length >= limit) break;
-      const nm = it.c && String(it.c.disp || it.c.name || '');
+      const nm = it.c && String(it.c.dai || it.c.disp || it.c.name || '');
       if (nm && names.has(nm)) continue;
       let w = target, h = w * 1.42;
       if (it.cx < -w || it.cx > vw + w || it.cy < -h || it.cy > vh + h) continue;
@@ -1450,7 +1450,7 @@
         if (el.dataset.f !== m.c.file) {
           el.dataset.f = m.c.file;
           el.innerHTML = richDetailHTML(m.c, false);
-          el.style.setProperty('--chars', String(Math.max(4, String(m.c.disp || m.c.name || '').length)));
+          el.style.setProperty('--chars', String(Math.max(4, String(m.c.dai || m.c.disp || m.c.name || '').length)));
         }
         el.classList.toggle('gc-mm-star', !!m.star);
         el.classList.toggle('gc-mm-dim', !!m.dim);
@@ -1696,7 +1696,7 @@
         spotFile = c.file;
         spot.classList.toggle('gc-departure', !!departure);
         // 大きな カードも 地図の 印と 同じ リッチカード（店主 2026-12-17「全てのカード」）。はば 132px の 箱に 200px の カードを 縮めて 入れる
-        const nm = String(c.disp || c.name || '').length;
+        const nm = String(c.dai || c.disp || c.name || '').length;
         spot.innerHTML = `<div class="gc-spot-rich"><div class="gc-mm" style="--chars:${Math.max(4, nm)};transform:scale(${(132 / RICH_MARK_BASE).toFixed(3)})">${richDetailHTML(c, false)}</div></div>`;
         if (departure) {
           const t = spot.querySelector('.gr-title');
@@ -1801,7 +1801,7 @@
       }
       const ne = spot.querySelector('.gr-title strong') || spot.querySelector('.gc-name'), nr = ne ? ne.getBoundingClientRect() : null;
       const c = nr && nr.top < r.top + 2 ? cards.find(x => x.file === spotFile) : null;   // 名前の 行が 画面の 上に 切れて いる
-      const text = c ? c.disp + '　' + c.noLabel : '', nm = spotBar.firstChild, xb = spotBar.querySelector('.gs-x');
+      const text = c ? (c.dai || c.disp) + '　' + c.noLabel : '', nm = spotBar.firstChild, xb = spotBar.querySelector('.gs-x');
       if (nm.textContent !== text) nm.textContent = text;
       spotBar.hidden = false;
       xb.style.transform = `translate(${(xy.x - r.left).toFixed(1)}px,${(xy.y - r.top).toFixed(1)}px)`;
@@ -2008,7 +2008,7 @@
       // セットが そろった 知らせ（nishio-go/city-sets.js の「✨ セット…」）も 同じ：出て いる 間は 上書き しない
       try { const te = document.getElementById('toast'); if (te && te.classList.contains('show') && /^✨ セット/.test(te.textContent || '')) return; } catch (e) { /* 見られなくても 知らせる */ }
       noteAt = now;
-      const text = '🎴 ' + (c.disp || 'ここ') + 'は 1回に 1枚';   // 文字を 削る（2026-12-21）
+      const text = '🎴 ' + (c.dai || c.disp || 'ここ') + 'は 1回に 1枚';   // 文字を 削る（2026-12-21）
       try { const G = window.nishioGo, P = window.nishioPixel; if (G && typeof G.toast === 'function') G.toast(text); else if (P && typeof P.floatText === 'function') P.floatText(text); } catch (e) { /* 知らせられなくても 遊びは 止めない */ }
     };
     let gift0 = null;   // はじめての 1枚：カードが 読めた ときの お米の 場所
@@ -2086,7 +2086,7 @@
       riceTalk(hits[0][1], !!(tv && tv.done));
       const text = gift && premiumOf(hits[0][1]) ? '🎁 リッチカード GET！' : tv && tv.n ? (tv.done ? '🎉 きょうの ' + tv.n + '枚 そろった！' : '⭐ きょうの カード ' + tv.gotN + '/' + tv.n) : (gift ? (premiumOf(hits[0][1]) ? '🎁 リッチカード GET！' : '🎁 はじめての カード GET！') : placeGotNow() > n0 ? '📍 名所 ' + placeGotNow() + 'か所め！' : hits.length > 1 ? '🎴 +' + hits.length : '🎴 カード GET！');
       const leadCard = hits[0][1];
-      const label = shortName(leadCard.disp || leadCard.name, 10);
+      const label = shortName(leadCard.dai || leadCard.disp || leadCard.name, 10);
       const earned = hits.length === 1 ? label + '　' + gotSet.size + '枚目' : label + ' ほか' + (hits.length - 1) + '枚';
       announceCard('🎴 GET！ ' + (walking ? '歩いたごほうび ' : '') + earned, leadCard);
       if (!onMaze() && typeof P.floatText === 'function') { try { P.floatText(walking ? '🎴 歩いたごほうび' : text); } catch (e) { /* noop */ } }
@@ -2505,6 +2505,8 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
 #gcDex .gd-cell .gc-name{font-size:clamp(9px,9.6cqw,12px);line-height:1.16}
 #gcDex .gd-cell .gc-code,#gcDex .gd-cell .gc-num{font-size:clamp(9px,9.3cqw,11px)}
 #gcDex .gd-cell .gc-mark{font-size:clamp(9px,9cqw,11px);width:22cqw;height:22cqw}
+/* 小さい カードでは 記号（TWN など）と 番号が 重なって 読めない。種類は 赤い 丸の 字で 分かる */
+#gcDex .gd-cell .gc-card:not(.gc-locked) .gc-code{display:none}
 #gcDex .gd-cell .gc-photo{box-sizing:border-box}
 #gcDex .gd-tabs .gd-btn{font-size:clamp(12px,3.55vw,14px)}
 @media (max-width:374px),(max-height:720px){
@@ -2706,10 +2708,10 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
     return `<div class="gc-photo gc-prem"><img alt="" src="${esc(premiumSrc(c))}" onerror="this.onerror=function(){this.onerror=null;this.src='nishio-go/photodots/${esc(c.file)}'};this.src='nishio-go/photodots-s/${esc(base)}.webp'"/><span class="gc-prem-tag">PREMIUM</span></div>`;
   }
   function cardFrontHTML(c, locked) {
-    if (locked) return `<div class="gc-card gc-locked"><div class="gc-name" style="--chars:${Math.max(1, c.disp.length)}">${esc(c.disp)}</div><div class="gc-code">${esc(THEME_OF[c.theme].code)}</div>
+    if (locked) return `<div class="gc-card gc-locked"><div class="gc-name" style="--chars:${Math.max(1, (c.dai || c.disp).length)}">${esc((c.dai || c.disp))}</div><div class="gc-code">${esc(THEME_OF[c.theme].code)}</div>
       <div class="gc-photo"><div class="q">？</div></div><div class="gc-ver">Ver1.0(2026.12)</div><div class="gc-num">${esc(c.noLabel)}</div></div>`;
-    const furi = furiganaOf(c.disp);
-    return edImg(`<div class="gc-card${kiraClass(c)}"><div class="gc-furi" data-rank="${window.nsgAdventure ? window.nsgAdventure.rank(c.file) : ''}" style="--chars:${Math.max(1, furi.length)}">${esc(furi)}</div><div class="gc-name" style="--chars:${Math.max(1, c.disp.length)}">${esc(c.disp)}</div><div class="gc-code">${esc(THEME_OF[c.theme].code)}</div>
+    const furi = furiganaOf((c.dai || c.disp));
+    return edImg(`<div class="gc-card${kiraClass(c)}"><div class="gc-furi" data-rank="${window.nsgAdventure ? window.nsgAdventure.rank(c.file) : ''}" style="--chars:${Math.max(1, furi.length)}">${esc(furi)}</div><div class="gc-name" style="--chars:${Math.max(1, (c.dai || c.disp).length)}">${esc((c.dai || c.disp))}</div><div class="gc-code">${esc(THEME_OF[c.theme].code)}</div>
       ${photoHTML(c)}
       <div class="gc-mark">${esc(THEME_OF[c.theme].label)}</div><div class="gc-ver">Ver1.0(2026.12)</div><div class="gc-num">${esc(c.noLabel)}</div></div>`);
   }
@@ -2735,7 +2737,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
       return `<span class="${look} gr-front gr-dot">
         <span class="gr-top"><span>${esc(ED.city)}${ED.id === 'kota' ? '町' : '市'}　／　${esc(theme.label)}</span><span class="gr-code">${esc(theme.code)}</span></span>
         <span class="gr-picture"><span class="gr-mark">${esc(theme.label)}</span><img alt="${esc(c.full || c.name)}" src="${esc(c.artSrc)}"></span>
-        <span class="gr-title"><strong>${esc(c.disp)}</strong></span>
+        <span class="gr-title"><strong>${esc((c.dai || c.disp))}</strong></span>
         <span class="gr-bottom"><span>SANPO GO　／　ご当地カード</span><span>${esc(c.noLabel)}</span></span></span>`;
     }
     if (!back && !premiumOf(c)) {
@@ -2746,15 +2748,15 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
       return `<span class="${look} gr-front gr-dot">
         <span class="gr-top"><span>${esc(ED.city)}${ED.id === 'kota' ? '町' : '市'}　／　${esc(theme.label)}</span><span class="gr-code">${esc(theme.code)}</span></span>
         <span class="gr-picture"><span class="gr-mark">${esc(theme.label)}</span><img alt="${esc(c.full || c.name)}" src="${esc(src)}"${retry}></span>
-        <span class="gr-title"><strong>${esc(c.disp)}</strong></span>
+        <span class="gr-title"><strong>${esc((c.dai || c.disp))}</strong></span>
         <span class="gr-bottom"><span>SANPO GO　／　${c.license === 'ゲームオリジナル' ? '絵はがき' : '写真ドット'}</span><span>${esc(c.noLabel)}</span></span></span>`;
     }
     if (!back) {
-      const furi = furiganaOf(c.disp);
+      const furi = furiganaOf((c.dai || c.disp));
       const fallback = edSmall() ? ED.dir + 'photodots-s/' + encodeURIComponent(String(c.file).replace(/\.[^.]+$/, '')) + '.webp' : ED.dir + 'photodots/' + encodeURIComponent(c.file);
       return `<span class="${look} gr-front"><span class="gr-top"><span>${esc(ED.city)}　／　${esc(theme.label)}</span><span class="gr-code">${esc(feat ? feat[0] : theme.code)}</span></span>
         <span class="gr-picture"><span class="gr-mark">${esc(theme.label)}</span><img alt="" src="${esc(premiumSrc(c))}" data-fallback="${esc(fallback)}"${edSmall() ? ' data-fallback2="' + esc(ED.dir + 'photodots/' + encodeURIComponent(c.file)) + '"' : ''} onerror="if(this.dataset.fallback){const s=this.dataset.fallback;delete this.dataset.fallback;this.src=s}else if(this.dataset.fallback2){const s=this.dataset.fallback2;delete this.dataset.fallback2;this.src=s}else{this.hidden=true}"></span>
-        <span class="gr-title">${furi ? '<small>' + esc(furi) + '</small>' : ''}<strong>${esc(c.disp)}</strong></span>
+        <span class="gr-title">${furi ? '<small>' + esc(furi) + '</small>' : ''}<strong>${esc((c.dai || c.disp))}</strong></span>
         <span class="gr-bottom"><span>SANPO GO / ご当地カード</span><span>${esc(c.noLabel)}</span></span></span>`;
     }
     const fields = cardBackFields(c, when[c.file]).filter(([k]) => k === '所在地' || k === 'テーマ' || k === 'あつめた日');
@@ -2818,7 +2820,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
   async function shareQuestion(b) {
     const c = cards?.find(x => x.file === detailFile);
     if (!c || !gotSet.has(c.file) || b.disabled) return;
-    const msg = ED.app + 'で「' + (c.disp || c.name) + '」を見つけたよ。\n' + townQuestion(c);
+    const msg = ED.app + 'で「' + (c.dai || c.disp || c.name) + '」を見つけたよ。\n' + townQuestion(c);
     const status = b.nextElementSibling;
     b.disabled = true;
     try {
@@ -3119,7 +3121,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
     if (doneEl && !doneEl.hidden) { if (!ekiWait.includes(id)) ekiWait.push(id); return false; }
     const view = ekiView(cards || [], [...gotSet]);
     const last = [...gotSet].reverse().map(f => (cards || []).find(c => c.file === f)).filter(c => c && c.eki === id).slice(0, 3);
-    const v = ekiCertView(view, id, last.map(c => c.file), last.map(c => c.disp || c.place || ''), DONE_URL);
+    const v = ekiCertView(view, id, last.map(c => c.file), last.map(c => c.dai || c.disp || c.place || ''), DONE_URL);
     if (!v) return false;
     certNext = v;
     return doneShow();
@@ -3135,7 +3137,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
       if (c && c.meisho && c.place && !last.some(x => x.place === c.place)) last.push(c);
       if (last.length === 3) break;
     }
-    const v = certView(step, last.map(c => c.file), last.map(c => c.disp || c.place || ''), DONE_URL);
+    const v = certView(step, last.map(c => c.file), last.map(c => c.dai || c.disp || c.place || ''), DONE_URL);
     if (!v) return false;
     v.step = step;
     saveState();

@@ -5542,7 +5542,9 @@ function cardAreas() {
   const get = window.nishioGotouchiCards?.tapBoxes, r = cv.getBoundingClientRect(), k = r.width ? cv.width / r.width : 1;
   const boxes = get ? get().map(m => m.box) : [], tips = document.querySelectorAll('#toast.show, #gcTalk:not([hidden]), #gcEarned:not([hidden])');   // 知らせ（建物の 名前など）も よける：左下の「今 いる 所」の 札が 半分 かくれて いた
   for (const tip of tips) { const q = tip.getBoundingClientRect(); boxes.push([q.left, q.top, q.right, q.bottom]); }
-  return boxes.map(box => [(box[0] - r.left) * k, (box[1] - r.top) * k, (box[2] - r.left) * k, (box[3] - r.top) * k]);
+  const out = boxes.map(box => [(box[0] - r.left) * k, (box[1] - r.top) * k, (box[2] - r.left) * k, (box[3] - r.top) * k]);
+  if (typeof mzMap !== 'undefined' && mzMap.arrow) out.push(mzMap.arrow);   // 縁の 黄色い 矢印が 左下の「今 いる 所」の 札の 字を かくして いた
+  return out;
 }
 // 浮かぶ 文字は 地図の 絵に 描いて いたので、上に 乗る カードの うしろに かくれて「かくれ星 みつ…」の ように 読めなかった（遊んだ 写真で 分かった 2026-12-29）。
 // カードの 上の うすい 1まいを 用意して 返す（同じ 所・同じ 字の 形）。字が 出なくなったら すぐ 消す

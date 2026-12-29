@@ -99,8 +99,11 @@
     } catch (e) { /* 記録が 無い */ }
     return c && c.gotDay ? c.gotDay : '';
   }
+  // 裏の「種類」に 英語の ままの 物が あった
+  const SHURUI = { park: '公園', historic: '史跡', shrine: '神社', temple: 'お寺', worship: '寺社', station: '駅', view: '景色', townhall: '役所', sight: '見どころ', art: '芸術', beach: '海辺', library: '図書館', museum: '資料館' };
   function howOf(c) {
-    const name = (c && (c.disp || c.name)) || 'この 場所';
+    const name = (c && (c.dai || c.disp || c.name)) || 'この 場所';
+    if (/^(食べ物|人物|農作物|乗り物|その他|食・名産|祭り・行事|産業・工芸|まち・豆知識)$/.test((c && c.category) || '')) return '地図で この カードの 所へ 行くと もらえる';   // 「うな丼に 着くと」は 変
     return name + 'に 着くと もらえる';
   }
   function creditOf(c) {
@@ -161,7 +164,7 @@
     const area = c.area && c.cityName && c.area !== c.cityName ? c.cityName + '　' + c.area : (c.cityName || c.area || '');
     const pos = (typeof d.lat === 'number' && typeof d.lng === 'number') ? (d.lat.toFixed(5) + ' , ' + d.lng.toFixed(5)) : '';
     const era = d.era || c.era || '';
-    const kind = d.type || c.category || '';
+    const kind0 = d.type || c.category || '', kind = SHURUI[kind0] || kind0;
     const needs = !!(c.needsArt || (c.art && c.art.needsArt));
     const src = artSrc(c);
     const photo = !!(c.photoFace || (c.artSrc && /\.webp$/i.test(c.artSrc)) || /\.webp$/i.test(src));
@@ -170,7 +173,7 @@
       sheet.innerHTML = `<div class="xl-art"><img class="${photo ? 'xl-photo' : ''}" alt="" src="${esc(src)}" data-fb="${esc(fallback)}" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=''}"></div>
         <div class="xl-band">
           ${needs ? '<div class="xl-wait">専用の 絵 準備中</div>' : ''}
-          <h2>${esc(c.disp || c.name || '')}</h2>
+          <h2>${esc(c.dai || c.disp || c.name || '')}</h2>
           <div class="xl-meta"><span>${esc(area)}</span><span class="xl-chip">${esc(theme)} ${esc(codeText)}</span><span class="xl-stars" aria-label="めずらしさ">${stars(c.rarity)}</span><span class="xl-no">${esc(numOf(c))}</span></div>
           <div class="xl-foot"><span class="xl-unofficial">非公式 らいすぴあ</span><button type="button" class="xl-flip">うらを 見る</button></div>
         </div>`;
@@ -192,7 +195,7 @@
         ['出典', sourceHtml(c)],
         ['写真', esc(license)],
       ].filter(([, v]) => v);
-      sheet.innerHTML = `<div class="xl-back"><h2>${esc(c.disp || c.name || '')}</h2>
+      sheet.innerHTML = `<div class="xl-back"><h2>${esc(c.dai || c.disp || c.name || '')}</h2>
         ${bits.map(([k, v]) => `<div class="xl-row"><b>${esc(k)}</b><span>${v}</span></div>`).join('')}
         <button type="button" class="xl-flip">おもてを 見る</button>
         <p class="xl-unofficial">非公式・らいすぴあ制作</p></div>`;
@@ -247,7 +250,7 @@
     const Q = window.nishioPhotoQuiz;
     if (!Q || !Array.isArray(list) || list.length < 3) return;
     const day = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
-    const picked = Q.pick(list.map(c => ({ id: c.file || c.id, name: c.disp || c.name, area: c.area || '' })), day);
+    const picked = Q.pick(list.map(c => ({ id: c.file || c.id, name: c.dai || c.disp || c.name, area: c.area || '' })), day);
     if (!picked) return;
     const by = new Map(list.map(c => [c.file || c.id, c]));
     const ans = by.get(picked.id);
@@ -258,7 +261,7 @@
     root.classList.add('on');
     const choices = picked.choices.map(id => {
       const c = by.get(id);
-      return `<button type="button" class="xl-choice" data-qid="${esc(id)}">${esc((c && (c.disp || c.name)) || id)}</button>`;
+      return `<button type="button" class="xl-choice" data-qid="${esc(id)}">${esc((c && (c.dai || c.disp || c.name)) || id)}</button>`;
     }).join('');
     sheet.innerHTML = `<div class="xl-art"><img alt="" src="${esc(artSrc(ans || {}))}"></div><div class="xl-band"><h2>どこでしょう</h2><p class="xl-story">きょうの 1問。絵を 見て 名前を えらぶ。</p>${choices}<p class="xl-status" role="status"></p></div>`;
     sheet.onclick = e => {

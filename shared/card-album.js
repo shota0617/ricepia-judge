@@ -38,7 +38,7 @@
       file: c.file,
       id: c.id || c.file,
       name: c.name,
-      disp: c.disp || c.name,
+      disp: c.dai || c.disp || c.name,
       theme: c.theme,
       theme_code: c.theme_code,
       rarity: c.rarity || (c.xl ? 'N' : ''),

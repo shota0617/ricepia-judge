@@ -13006,6 +13006,7 @@ cv.addEventListener('click', e => {
     }
     else if (h.rival) rivalTalk();
     else { $('pxInfoBody').innerHTML = h.spot ? G.popupHtml(h.spot) : poiHtml(h.poi); $('pxInfo').hidden = false; }
+    if (h.rival) npcOnRouteWalk(x, y);
     return;
     }
   }

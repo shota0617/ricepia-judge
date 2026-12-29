@@ -52,6 +52,7 @@
 | 佐久島の名月十五夜祭り | 白山社。中秋の名月の日の13時半〜15時（2026年は9月25日）。江戸時代の終わりごろに始まったとされる大漁・豊作の祭り。島の人としおさい学校の生徒が太鼓を奉納する。2027年からの日は旧暦8月15日で出した目安。太鼓の数・服・人数も目安 | [佐久島公式の行事](https://sakushima.com/calendar-event/festival/) |
 | 佐久島のアサギマダラ | 白山社のあたりのフジバカマに、海をわたるチョウのアサギマダラが集まる。2018年10月23日に島で見つけた記事がある。ゲームでは10月の昼だけ。数は目安 | [佐久島公式の見どころ](https://sakushima.com/guide-top/sight/)、[2018年10月の記事](https://sakushima.com/all-event-repo/14288/) |
 | 佐久島 白山社のサザンカ | 白山社の参道は12月に、花びらでピンクのじゅうたんのようになる（花の表では11・12月）。木の数は目安 | [佐久島公式の見どころ](https://sakushima.com/guide-top/sight/)、[島の草花の表](https://sakushima.com/guide-top/flower/)、場所はOpenStreetMap（白山社 34.729971, 137.038888） |
+| 佐久島 大島の梅園 | 大島の「佐久島のお庭」にある梅園。2〜3月ごろ、紅白の梅が小道のそばに咲く。木の数・形・立つ所は目安 | [佐久島体験マップ](https://sakushima.com/sakupress/wp-content/uploads/12d655508417fb07b64e0f8bd1d02e66.pdf)、場所はOpenStreetMapの「佐久島のお庭」 |
 | 筒島のヤブツバキ | 弁天様の小島（筒島）は3・4月にヤブツバキが咲く。木の数は目安、赤い花はヤブツバキのふつうの色 | [佐久島公式の見どころ](https://sakushima.com/guide-top/sight/)、場所は国土地理院の住所検索 |
 | 佐久島のツツジ | 故郷の森、浅間神社のまわりは春にツツジが満開。花の月は5月。浅間神社は地図に2つあり、島の東の森の中の方に置いた。色と数は目安 | [佐久島公式の見どころ](https://sakushima.com/guide-top/sight/)、[島の草花の表](https://sakushima.com/guide-top/flower/)、場所はOpenStreetMap |
 | 佐久島のハマダイコン | 石垣海岸の「おひるねハウス」のまわりは、春にハマダイコンの花に包まれる。花の月は4月と5月。色と数は目安 | [佐久島公式の見どころ](https://sakushima.com/guide-top/sight/)、[島の草花の表](https://sakushima.com/guide-top/flower/) |

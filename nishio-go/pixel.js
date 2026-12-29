@@ -13006,6 +13006,7 @@ cv.addEventListener('click', e => {
     }
     else if (h.rival) rivalTalk();
     else { $('pxInfoBody').innerHTML = h.spot ? G.popupHtml(h.spot) : poiHtml(h.poi); $('pxInfo').hidden = false; }
+    if (h.rival) npcOnRouteWalk(x, y);   // 2026-12-29：行き先「吉良温泉」の 1歩 手前に 立って いて、何回 タップしても おしゃべり だけで 進めなかった
     return;
     }
   }

@@ -581,5 +581,27 @@
   "lng": 137.050095,
   "src": "https://www.city.nishio.aichi.jp/sangyo/norinsuisan/1001501/1005692/1002619.html",
   "srcName": "西尾市"
+ },
+ {
+  "id": "g274",
+  "title": "うすむらさきの はま",
+  "place": "佐久島の 新谷海岸",
+  "text": "くだけた 貝がらが 砂に まじって、浜が ほんのり むらさき色に 見えます。なみの そばには、うすい 岩が 何まいも かさなって います。（絵は そうぞうで かいた もの）",
+  "color": "#2f9fb0",
+  "lat": 34.7168,
+  "lng": 137.05375,
+  "src": "https://sakushima.com/guide-cat/alllist/",
+  "srcName": "佐久島 公式ホームページ"
+ },
+ {
+  "id": "g277",
+  "title": "二千本の 椿ロード",
+  "place": "佐久島の 北の 山みち",
+  "text": "島の 北がわを 東西に つらぬく 山みち。3月から 4月ごろ、およそ 2000本の ヤブツバキが、花の トンネルの ように つづきます。（絵は そうぞうで かいた もの）",
+  "color": "#2f9fb0",
+  "lat": 34.72947,
+  "lng": 137.04515,
+  "src": "https://sakushima.com/sakupress/wp-content/uploads/12d655508417fb07b64e0f8bd1d02e66.pdf",
+  "srcName": "佐久島体験マップ"
  }
 ]

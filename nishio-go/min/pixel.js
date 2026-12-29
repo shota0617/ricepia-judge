@@ -5540,7 +5540,9 @@ function floatText(t) {
 
 function cardAreas() {
   const get = window.nishioGotouchiCards?.tapBoxes, r = cv.getBoundingClientRect(), k = r.width ? cv.width / r.width : 1;
-  return get ? get().map(({ box }) => [(box[0] - r.left) * k, (box[1] - r.top) * k, (box[2] - r.left) * k, (box[3] - r.top) * k]) : [];
+  const boxes = get ? get().map(m => m.box) : [], tip = document.querySelector('#toast.show');
+  if (tip) { const q = tip.getBoundingClientRect(); boxes.push([q.left, q.top, q.right, q.bottom]); }
+  return boxes.map(box => [(box[0] - r.left) * k, (box[1] - r.top) * k, (box[2] - r.left) * k, (box[3] - r.top) * k]);
 }
 
 

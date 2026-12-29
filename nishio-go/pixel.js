@@ -5540,7 +5540,9 @@ function floatText(t) {   // 「ゴール！」の あと 待っていた 文字
 // 地図の 上に 乗って いる カードの 四角（キャンバスの 画素）。地名の 札は カードの うしろで 切れて 読めなかったので、よけて 置く（2026-12-29）
 function cardAreas() {
   const get = window.nishioGotouchiCards?.tapBoxes, r = cv.getBoundingClientRect(), k = r.width ? cv.width / r.width : 1;
-  return get ? get().map(({ box }) => [(box[0] - r.left) * k, (box[1] - r.top) * k, (box[2] - r.left) * k, (box[3] - r.top) * k]) : [];
+  const boxes = get ? get().map(m => m.box) : [], tip = document.querySelector('#toast.show');   // 知らせ（建物の 名前など）も よける：左下の「今 いる 所」の 札が 半分 かくれて いた
+  if (tip) { const q = tip.getBoundingClientRect(); boxes.push([q.left, q.top, q.right, q.bottom]); }
+  return boxes.map(box => [(box[0] - r.left) * k, (box[1] - r.top) * k, (box[2] - r.left) * k, (box[3] - r.top) * k]);
 }
 // 浮かぶ 文字は 地図の 絵に 描いて いたので、上に 乗る カードの うしろに かくれて「かくれ星 みつ…」の ように 読めなかった（遊んだ 写真で 分かった 2026-12-29）。
 // カードの 上の うすい 1まいを 用意して 返す（同じ 所・同じ 字の 形）。字が 出なくなったら すぐ 消す

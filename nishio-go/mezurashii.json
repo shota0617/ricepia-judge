@@ -460,5 +460,82 @@
   "src": "https://www.kodomo-aichi.jp/asahi/yaanaishi.html",
   "srcName": "愛知こどもの国",
   "spot": "aichi-kodomo"
+ },
+ {
+  "id": "g162",
+  "title": "かいがらが つもった むら",
+  "place": "八王子貝塚",
+  "text": "縄文時代の むらの あと。そのころは、海が すぐ そこまで 来ていました。食べた ハマグリや アサリの 貝がらが、あつい 所で 1メートル近く つもっています。（絵は そうぞうで かいた もの）",
+  "color": "#c98a3c",
+  "lat": 34.884621,
+  "lng": 137.040863,
+  "src": "https://www.city.nishio.aichi.jp/sportskanko/bunkazai/1001486/1004991/1002943.html",
+  "srcName": "西尾市"
+ },
+ {
+  "id": "g164",
+  "title": "おかゆで うらなう 米づくり",
+  "place": "金石神社",
+  "text": "その年の 新米 3合と、番号を つけた 青竹を 釜で たきます。竹に 入った 米つぶの 数で、つぎの 年の できを うらないます。（絵は そうぞうで かいた もの）",
+  "color": "#2f9fb0",
+  "lat": 34.880692,
+  "lng": 137.042816,
+  "src": "https://www.nishimikawanavi.jp/spots/detail/387/",
+  "srcName": "西三河ぐるっとナビ"
+ },
+ {
+  "id": "g167",
+  "title": "さむい 日の 煮みそ",
+  "place": "西尾の 農家",
+  "text": "大根や にんじんを、赤みその 味で にこみます。具も 味つけも 決まりは なく、家ごとの 味が あります。（絵は そうぞうで かいた もの）",
+  "color": "#5b9f43",
+  "lat": 34.844356,
+  "lng": 137.048457,
+  "src": "https://www.city.nishio.aichi.jp/kosodate/shokuiku/1005109/1007279.html",
+  "srcName": "西尾市"
+ },
+ {
+  "id": "g170",
+  "title": "うなぎを すくう 夏",
+  "place": "一色の うなぎの 池",
+  "text": "土用の 丑の日の 1か月ほど まえから、胸まで 水に つかって うなぎを すくいます。「ドウマン」と いう かごに つめて おくり出します。（絵は そうぞうで かいた もの）",
+  "color": "#2f9fb0",
+  "lat": 34.813622,
+  "lng": 137.003754,
+  "src": "https://nishiokanko.com/list/special/eel/",
+  "srcName": "西尾観光"
+ },
+ {
+  "id": "g171",
+  "title": "あかりに あつまる 小さな うなぎ",
+  "place": "一色町",
+  "text": "冬の 夕ぐれ。あかりに よってくる うなぎの 赤ちゃん「シラス」を すくいます。黒潮に のって、遠い 南の 海から 来ます。（絵は そうぞうで かいた もの）",
+  "color": "#2f9fb0",
+  "lat": 34.810116,
+  "lng": 137.024948,
+  "src": "https://nishiokanko.com/list/special/eel/",
+  "srcName": "西尾観光"
+ },
+ {
+  "id": "g180",
+  "title": "山の みちの すいせん",
+  "place": "三ヶ根山スカイライン",
+  "text": "三ヶ根山の 尾根を 走る 道。早春には、およそ 7万の 球根から すいせんが さきます。（絵は そうぞうで かいた もの）",
+  "color": "#2f9fb0",
+  "lat": 34.799042,
+  "lng": 137.137134,
+  "src": "https://nishioshi.jp/areamap/hazu.html",
+  "srcName": "西尾市の案内"
+ },
+ {
+  "id": "g184",
+  "title": "「和物」が うまれた まち",
+  "place": "西尾の 鉢物",
+  "text": "日本の 草花や 実の なる 木を、盆栽ふうに 育てた 鉢を「和物」と いいます。はじめて 売り出したのは 西尾で、昭和43年の ことです。（絵は そうぞうで かいた もの）",
+  "color": "#2f9fb0",
+  "lat": 34.831161,
+  "lng": 137.050354,
+  "src": "https://www.city.nishio.aichi.jp/sangyo/norinsuisan/1001501/1005692/1002619.html",
+  "srcName": "西尾市"
  }
 ]

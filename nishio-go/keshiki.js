@@ -304,6 +304,8 @@
     { id: 'yatsu', lat: 34.874731, lng: 137.076022, r: 10, n: 22, d: 2.3, only: ['P', 'K'], e: 'somei', when: hizuke(321, 410) },
     { id: 'genku', lat: 34.890171, lng: 137.097809, r: 7, n: 3, d: 3, e: 'shidare', when: hizuke(321, 405) },
     { id: 'munosato', lat: 34.846935, lng: 137.121475, r: 7, n: 1, d: 3, e: 'usuzumi', when: hizuke(311, 331) },
+    { id: 'rekishi', lat: 34.866745, lng: 137.048093, r: 9, n: 18, d: 2.2, only: ['P'], yoke: [[-7, -7, 3, -1], [-5, 3, 6, 10]], e: 'somei', when: hizuke(321, 410) },
+    { id: 'kodomo', lat: 34.789007, lng: 137.155914, r: 11, n: 28, d: 2.2, only: ['P', 'W', 'K'], yoke: [[-8, -7, 1, 1], [-11, 1, -3, 7]], e: 'somei', when: hizuke(321, 410) },
     { id: 'haisui', lat: 34.811605, lng: 137.027706, r: 12, when: haisuiToki },
     { id: 'midori', lat: 34.86522, lng: 137.055517, r: 13, when: midoriToki },
     { id: 'menso', lat: 34.830273, lng: 137.059875, r: 9, when: mensoToki },
@@ -471,7 +473,7 @@
     }
     if (p.e) {   // 桜の 名所：まん中の 絵を よけて、道でも 建物でも ない マスに 近い 順。上の 列から かく
       const C = P.meiroApi.C, X = Math.floor(cx), Y = Math.floor(cy), k = [];
-      for (let y = -p.r; y <= p.r; y++) for (let x = -p.r; x <= p.r; x++) if (!(Math.abs(x) < 3 && y > -5 && y < 3) && Math.hypot(x, y) <= p.r && (p.only || ['T', 'G', 'P', 'W', 'M']).some(q => C[q] === at(X + x, Y + y))) k.push([x, y]);
+      for (let y = -p.r; y <= p.r; y++) for (let x = -p.r; x <= p.r; x++) if (!(Math.abs(x) < 3 && y > -5 && y < 3) && Math.hypot(x, y) <= p.r && !(p.yoke || []).some(q => x >= q[0] && y >= q[1] && x <= q[2] && y <= q[3]) && (p.only || ['T', 'G', 'P', 'W', 'M']).some(q => C[q] === at(X + x, Y + y))) k.push([x, y]);
       k.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
       for (const [x, y] of k) if (out.length < p.n && out.every(m => Math.hypot(m.x - X - x - 0.5, m.y - Y - y - 0.6) >= p.d)) out.push({ x: X + x + 0.5, y: Y + y + 0.6, k: 0 });
       return out.sort((a, b) => a.y - b.y);

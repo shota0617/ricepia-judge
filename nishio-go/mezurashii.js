@@ -37,6 +37,7 @@
 #mzrDlg .mzr-big{width:min(100%,max(260px,calc((100dvh - 210px) * 5 / 7)),400px);margin:0 auto}#mzrDlg .mzr-src{display:block;margin:10px auto 0;text-align:center;color:#1d6b78;font-size:.9rem;padding:8px}
 #mzrDlg footer{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #ddd5ba}#mzrDlg footer button,.mzr-open{flex:1;min-height:46px;border-radius:999px;border:2px solid #0d2b5c;background:#fff;color:#0d2b5c;font:inherit;font-weight:700;cursor:pointer}
 .mzr-open{display:block;width:calc(100% - 24px);margin:8px 12px 0;flex:none}#gcDex:has(.gd-detail:not([hidden])) .mzr-open{display:none}
+@media (max-height:600px) and (min-height:481px){#mzrPop{bottom:calc(env(safe-area-inset-bottom,0px) + 126px);width:min(256px,calc(100vw - 24px));min-height:48px;padding:4px 10px 4px 4px;border-width:3px;font-size:14px}#mzrPop img{width:52px}#mzrPop small{font-size:12px}}
 @media (max-height:480px){#mzrPop{left:calc(50% + 55px);bottom:auto;top:calc(env(safe-area-inset-top,0px) + 60px);width:min(280px,calc(100vw - 24px));min-height:52px;font-size:14px}#mzrPop img{width:56px}}
 /* 横向きの 小さい スマホ（幅 600 まで）：左の「かたむけて ころがす」と 右の「なぞ」の 間に おさめる（568×320 で「なぞ」に 重なって いた） */
 @media (max-height:480px) and (max-width:600px){#mzrPop{left:calc(50% + 30px);width:min(250px,calc(100vw - 24px))}}

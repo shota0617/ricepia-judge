@@ -712,11 +712,12 @@
   function todayPick(cards, got, from, n, opt) {
     if (!okPos(from)) return [];
     const prefer = opt && typeof opt.prefer === 'function' ? opt.prefer : null, far = opt && opt.far > 0 ? opt.far : Infinity;
+    const min = Math.max(TODAY_MIN, (opt && opt.min) || 0), gap = Math.max(TODAY_GAP, (opt && opt.gap) || 0);   // opt.min・opt.gap：もっと 先・もっと はなして えらぶ とき
     const has = new Set(Array.isArray(got) ? got : []), want = n > 0 ? Math.floor(n) : TODAY_N, cand = [];
     for (const c of Array.isArray(cards) ? cards : []) {
       if (!c || !c.file || !okPos(c.tile) || has.has(c.file)) continue;
       const q = cardPos(c), d = Math.hypot(q.x - from.x, q.y - from.y);
-      if (d >= TODAY_MIN) cand.push([d, c]);
+      if (d >= min) cand.push([d, c]);
     }
     const avoid = opt && typeof opt.avoid === 'function' ? opt.avoid : null;   // opt.avoid(card) が 真の カードは いちばん あと（ほかに 無い とき だけ）
     const first = x => (prefer && x[0] <= far && prefer(x[1]) ? 0 : (avoid && avoid(x[1])) || x[1].air ? 2 : 1);   // air：空から 撮った 写真（市の 航空写真 など）も 後ろへ
@@ -725,7 +726,7 @@
     for (const [, c] of cand) {
       const k = coreOf(c.name) || c.file, q = cardPos(c);
       // 同じ 名所・すぐ となり（TODAY_GAP マス 以内。いっしょに あつまる）の カードは 2枚め に えらばない
-      if (names.has(k) || at.some(a => Math.hypot(a.x - q.x, a.y - q.y) < TODAY_GAP)) continue;
+      if (names.has(k) || at.some(a => Math.hypot(a.x - q.x, a.y - q.y) < gap)) continue;
       names.add(k); at.push(q); out.push(c.file);
       if (out.length >= want) break;
     }
@@ -1306,7 +1307,9 @@
     const now = performance.now();
     if (now - todayTry < 2000) return;
     todayTry = now;
-    const files = todayPick(cards, [...gotSet], roll, TODAY_N, { prefer: c => c.major, far: TODAY_MAJOR_FAR, avoid: c => c.aerial });   // メジャーな 場所の カード（2km 以内）を 先に（近い 順）。3枚に 足りない とき だけ ほかの カード（空から 見た 写真は いちばん あと）
+    // 西尾は 15マス（120m）より 先・たがいに 20マス はなす：西尾駅の すぐ よこで 3枚とも えらばれ、はじめて 10秒で「きょうの おさんぽ おわり」が 出て いた（2026-12-29）。3枚に 足りない ときは これまでの えらび方
+    const how = { prefer: c => c.major, far: TODAY_MAJOR_FAR, avoid: c => c.aerial }, wide = ED.id ? [] : todayPick(cards, [...gotSet], roll, TODAY_N, { ...how, min: 15, gap: 20 });
+    const files = wide.length >= TODAY_N ? wide : todayPick(cards, [...gotSet], roll, TODAY_N, how);   // メジャーな 場所の カード（2km 以内）を 先に（近い 順）。3枚に 足りない とき だけ ほかの カード（空から 見た 写真は いちばん あと）
     if (!files.length) return;
     today = { day, files };
     saveState(); paintCount();

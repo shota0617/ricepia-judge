@@ -86,7 +86,7 @@
   const suisenToki = () => new Date(Date.now() + 9 * 3600e3).getUTCMonth() <= 2;   // 佐久島の フラワーロードの 水仙（1〜3月）
   const higanToki = hizuke(915, 1005, 0, 24);   // 同じ 道の 彼岸花（9月15日〜10月5日。年で 前後する）
   const kawazuToki = hizuke(220, 310, 0, 24);   // 佐久島の 弁天島へ 続く 道の 河津桜（2026年は 3月2日に 満開の お知らせ。年で 前後する）
-  const sobaToki = hizuke(1001, 1031), akamiToki = hizuke(1101, 1130), rengeToki = hizuke(401, 430), shobuToki = hizuke(601, 630), azamiToki = hizuke(511, 531), yuriToki = hizuke(801, 831, 7, 18), sanshuyuToki = hizuke(301, 331);   // 西尾いきものふれあいの里の シャクチリソバの 花（10月）・赤い 実（11月）
+  const sobaToki = hizuke(1001, 1031), akamiToki = hizuke(1101, 1130), rengeToki = hizuke(401, 430), shobuToki = hizuke(601, 630), azamiToki = hizuke(511, 531), yuriToki = hizuke(801, 831, 7, 18), sanshuyuToki = hizuke(301, 331), mansakuToki = hizuke(201, 228), mizuhikiToki = hizuke(901, 930, 7, 18), fuyuToki = hizuke(1201, 1231);   // 西尾いきものふれあいの里の シャクチリソバの 花（10月）・赤い 実（11月）
   const tonboToki = hizuke(701, 731, 7, 18);   // 西尾いきものふれあいの里の トンボ（7月の 昼）
   const hinaToki = () => { const d = new Date(Date.now() + 9 * 3600e3); return d.getUTCDay() !== 1 && hizuke(221, 412, 9, 17)(); };   // 一色学びの館の おひなさま（2月21日〜4月12日 9時〜17時・月曜は 休み）
   const koboToki = hizuke(507, 507, 9, 12);   // 佐久島の 弘法祭り（5月7日 9時〜12時）
@@ -109,7 +109,7 @@
   const fuyu = () => month >= 10 || month <= 2;   // トラフグの 季節
   const COL = { 6: '#6485dc', 7: '#a9c0f6', 8: '#8a6fd0', 9: '#c7b2ee', 0: '#e07fae', 1: '#c98a5e', 2: '#a8683f', 3: '#7d4a2d', 4: '#dcc892', 5: '#c2a970', i: '#ee8b2d', I: '#c9661b', c: '#2f6b3a', G: '#4f9a4b', L: '#7cc062', M: '#4a4038', N: '#6d5f52', z: '#4f7f8f', x: '#b7795a', C: '#c9b27a', o: '#f3b6bd', v: '#e6e2da', q: '#24262c', Q: '#3a3d46', u: '#8d939c', U: '#6a7079', l: '#f3d58a', e: '#d8332f', E: '#a82320', p: '#f4cfa8', B: '#2c2622', t: '#fbf3df', D: '#8a4f2a', k: '#c9a45c', K: '#a47f3d', n: '#6b4a26', j: '#efe6cf', g: '#4f8a3c', d: '#35662b', b: '#7a5a38', w: '#fffdf4', s: '#d9dccb', y: '#f6e9a4', r: '#b8405e', h: '#8a5a33', H: '#5f3b20', m: '#d9b98a', S: '#f3ead2', T: '#d3c6a2', f: '#ffffff', a: '#bfe3ee', F: '#f2cf2e' };
   const omantoToki = () => { const d = new Date(Date.now() + 9 * 3600e3), h = d.getUTCHours(); return d.getUTCMonth() === 9 && d.getUTCDay() === 0 && d.getUTCDate() >= 15 && d.getUTCDate() <= 21 && h >= 10 && h < 16; };   // 中畑の おまんと祭（10月の 第3日曜）
-  const KUSA = { azami: 14, yuri: 14, sanshuyu: 2 };   // 里の 草地だけに 置く 物と、その 数
+  const KUSA = { azami: 14, yuri: 14, sanshuyu: 2, mansaku: 2, mizuhiki: 14, fuyu: 14 };   // 里の 草地だけに 置く 物と、その 数
   const ART = {
     // 瀬門神社の 馬駈神事：花笠と 裃の 若者を 乗せた 飾り馬 2頭と、引く 人
     kazari0: ['.....oewo........', '....oweoweo......', '.....BppB...BB...', '......pp...BDDD..', '....77z77.BDDBDD.', '....7zzz7BDDDeDD.', 'BB.leezzeeeDDl...', 'BDDDleeeelDDD....', 'B.DDlllllDDDl....', '..DDDhzhDDDD.....', '..DD.h.h..DD.....', '..DD......DD.....', '..B........B.....'],
@@ -154,6 +154,13 @@
     // タカサゴユリ：高い くきの 先に、よこを 向いた 白い ラッパの 花／ノカンゾウ：細い 葉の 間から 立つ、だいだい色の 花
     yuri0: ['ff.......ff', 'fwf.....fwf', '.wwwg.gwww.', '...wg.gw...', 'ff..g.g....', 'fwwwg.g.g..', '..gg..gg...', '...gg.g.g..', '..g.g.gg...', '....g.g....', '...gg.gg...'],
     yuri1: ['..i.i......', '.iiyii.i.i.', '..iIi.iiyii', '...g...iIi.', '...g....g..', 'g..g.g..g.g', '.g.g.g.gg.g', '.GggG.Ggg.G', '..GgGgGgGG.'],
+    // マンサク：葉の ない 枝に、リボンの ような 赤い 花（里の 木は 赤い 花）
+    mansaku0: ['....e.E.e....', '.E.eEe.eEe...', 'eEe.n.e.n.e.E', '.e.nn.nn.eEe.', 'E.e.n.n.n.e..', 'eEenn.nnn.E.e', '.e..nnn.neEe.', '..E..nn.n.e..', '.eEe.n.nn....', '..e.nnnn.....', '.....nn......', '......n......', '.....nnn.....'],
+    // ミズヒキ：細い 長い くきに、赤い つぶが ならぶ／ギンミズヒキは 白い つぶ
+    mizuhiki0: ['e.........e', '.e...e...e.', '..e...e.e..', 'e..e..ee..e', '.e..g.g..e.', '..e.g.g.g..', '...gg.gg...', '.GGg.g.gGG.', 'GgGGgGgGGgG', '.GG.GgG.GG.'],
+    mizuhiki1: ['f.........f', '.f...f...f.', '..f...f.f..', 'f..f..ff..f', '.f..g.g..f.', '..f.g.g.g..', '...gg.gg...', '.GGg.g.gGG.', 'GgGGgGgGGgG', '.GG.GgG.GG.'],
+    // フユイチゴ：地面に ひろがる 丸い 葉と、つぶつぶの 赤い 実
+    fuyu0: ['...GGg...GG..', '.GGgGGG.GgGG.', 'GgGGdGgGGGdGg', 'GGdee.GGdGGG.', '.GeEee.GGeeG.', 'GGgeeGGdeEeeG', 'GdGGGgGGgeeGg', '.GGg.GGg.GGG.'],
     // サンシュユ：葉の 出る 前の 枝いっぱいに、小さな 黄色い 花の まるい かたまり
     sanshuyu0: ['.....FyF.....', '..FyF.nFyF...', '.yFFnFyFn.FyF', '..n.nFFF.nFFy', 'FyF.n.n.FyFn.', 'yFFn.nnFFFy.F', '.n.FyFn.n.FyF', '..nyFFn.nnFF.', '...nn.nn.n...', '.....nnn.....', '......n......', '......nn.....', '.....nnn.....'],
     // ノアザミ：赤むらさきの まるい 花が、長い くきの 先に 上を むく／ヤマボウシ：緑の 葉の 上に、白い 4まいの 花（まん中が 黄緑）
@@ -419,6 +426,9 @@
     { id: 'suisen', lat: 34.7263516, lng: 137.0393215, r: 9, when: suisenToki },   // フラワーロードの 水仙
     { id: 'higan', lat: 34.7263516, lng: 137.0393215, r: 9, when: higanToki },   // フラワーロードの 彼岸花
     { id: 'kawazu', lat: 34.7164, lng: 137.0493, r: 9, when: kawazuToki },   // 弁天島へ 続く 道の 河津桜
+    { id: 'mansaku', lat: 34.862717, lng: 137.11618, r: 7, when: mansakuToki },   // 西尾いきものふれあいの里の 赤い マンサク
+    { id: 'mizuhiki', lat: 34.862717, lng: 137.11618, r: 7, when: mizuhikiToki },   // 同じ 里の ミズヒキと ギンミズヒキ
+    { id: 'fuyu', lat: 34.862717, lng: 137.11618, r: 7, when: fuyuToki },   // 同じ 里の フユイチゴの 赤い 実
     { id: 'yuri', lat: 34.862717, lng: 137.11618, r: 7, when: yuriToki },   // 西尾いきものふれあいの里の タカサゴユリと ノカンゾウ
     { id: 'sanshuyu', lat: 34.862717, lng: 137.11618, r: 7, when: sanshuyuToki },   // 同じ 里の サンシュユ（2本）
     { id: 'azami', lat: 34.862717, lng: 137.11618, r: 7, when: azamiToki },   // 西尾いきものふれあいの里の ノアザミと ヤマボウシ
@@ -720,8 +730,8 @@
       const aki = (x, y) => (at(x, y) === C.G || (S && !KUSA[p.id] && at(x, y) === C.F)) && !aruku(x, y);
       for (let y = -p.r; y <= p.r; y++) for (let x = -p.r; x <= p.r; x++) {
         const u = X + x, v = Y + y;
-        if (out.length >= (KUSA[p.id] || (S ? 14 : 7)) || (S && !KUSA[p.id] && hash(u, v) % 3 === 0) || Math.hypot(x, y) > p.r || Math.hypot(x, y) < 3.5 || !aki(u, v) || !aki(u + 1, v) || out.some(m => Math.hypot(m.x - u - 1, m.y - v - 0.8) < (p.id === 'sanshuyu' ? 3.4 : S ? 1.9 : 2.6))) continue;
-        out.push({ x: u + 1, y: v + 0.8, k: p.id === 'sanshuyu' ? 0 : p.id === 'yuri' ? out.length % 2 : p.id === 'azami' ? [2, 0, 1, 0][out.length % 4] : L && at(u, v) === C.G && at(u + 1, v) === C.G && hash(v, u) % 3 ? 2 : S ? out.length % 2 : hana[out.length] });
+        if (out.length >= (KUSA[p.id] || (S ? 14 : 7)) || (S && !KUSA[p.id] && hash(u, v) % 3 === 0) || Math.hypot(x, y) > p.r || Math.hypot(x, y) < 3.5 || !aki(u, v) || !aki(u + 1, v) || out.some(m => Math.hypot(m.x - u - 1, m.y - v - 0.8) < (p.id === 'sanshuyu' || p.id === 'mansaku' ? 3.4 : S ? 1.9 : 2.6))) continue;
+        out.push({ x: u + 1, y: v + 0.8, k: p.id === 'sanshuyu' || p.id === 'mansaku' || p.id === 'fuyu' ? 0 : p.id === 'mizuhiki' ? (out.length % 4 === 2 ? 1 : 0) : p.id === 'yuri' ? out.length % 2 : p.id === 'azami' ? [2, 0, 1, 0][out.length % 4] : L && at(u, v) === C.G && at(u + 1, v) === C.G && hash(v, u) % 3 ? 2 : S ? out.length % 2 : hana[out.length] });
       }
       return out;
     }

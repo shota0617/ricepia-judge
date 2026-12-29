@@ -2427,7 +2427,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
 .gc-mm.gc-gum .gr-code,#gcSpot .gc-mm .gr-code{font-size:12px;color:#ffe090;border-color:#e4be6e}
 .gc-mm.gc-gum .gr-title,#gcSpot .gc-mm .gr-title{grid-row:1;padding:0 50px 0 2px;color:#fff}
 .gc-mm.gc-gum .gr-title small,#gcSpot .gc-mm .gr-title small{display:block;font-size:10px;color:#ffe090}
-.gc-mm.gc-gum .gr-title strong,#gcSpot .gc-mm .gr-title strong{font-size:min(24px,calc(140px / var(--chars,8)));line-height:1.15;overflow:hidden;text-overflow:ellipsis}
+.gc-mm.gc-gum .gr-title strong,#gcSpot .gc-mm .gr-title strong{font-size:min(24px,max(calc(140px / var(--chars,8)),min(13px,calc(200px / var(--chars,8)))));line-height:1.15;overflow:hidden;white-space:normal;overflow-wrap:anywhere}
 .gc-mm.gc-gum .gr-picture,#gcSpot .gc-mm .gr-picture{grid-row:2;position:relative;border:3px solid #ebce87;border-radius:5px;background:#0c2034}
 .gc-mm.gc-gum .gr-picture img,#gcSpot .gc-mm .gr-picture img{object-fit:cover}
 .gc-mm.gc-gum .gr-mark,#gcSpot .gc-mm .gr-mark{display:flex;position:absolute;right:6px;bottom:6px;z-index:1;width:38px;height:38px;border-radius:50%;align-items:center;justify-content:center;background:#cf2b2b;color:#fff;font-size:17px;font-weight:700;box-shadow:0 0 0 3px #fff}

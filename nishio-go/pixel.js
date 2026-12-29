@@ -9128,6 +9128,7 @@ function drawMzCrows(ox, oy, T, now) {   // 地図の 飾りの カラス（Blen
   }
   if (!mzCrow.list.length) return;
   const si = DECO.img && DECO.idx ? DECO.idx.get('karasu') : undefined, left = mzScare.until - now, blink = left > 0 && left < 2000 && Math.floor(now / 160) % 2;
+  const bikkuri = [];
   for (const c of mzCrow.list) {
     const shake = c.scared ? Math.sin(now / 40 + c.id) * T * 0.12 : 0;
     const [X, Y] = typeof v3At === 'function' ? v3At(ox + (c.cx + (c.nx - c.cx) * c.t + 0.5) * S + shake, oy + (c.cy + (c.ny - c.cy) * c.t + 0.5) * S) : [ox + (c.cx + (c.nx - c.cx) * c.t + 0.5) * S + shake, oy + (c.cy + (c.ny - c.cy) * c.t + 0.5) * S], hop = Math.abs(Math.sin(now / 160 + c.id)) * T * 0.25;
@@ -9141,7 +9142,8 @@ function drawMzCrows(ox, oy, T, now) {   // 地図の 飾りの カラス（Blen
       ctx.fillStyle = '#1a1a1a'; ctx.fillRect(Math.round(X - sz * 0.3), Math.round(Y - sz * 0.3 - hop), Math.round(sz * 0.6), Math.round(sz * 0.5));
       ctx.fillStyle = '#f2c230'; ctx.fillRect(Math.round(X + sz * 0.3), Math.round(Y - sz * 0.15 - hop), Math.round(sz * 0.18), Math.max(2, Math.round(sz * 0.12)));
     }
-    if (c.chase && !c.scared) {   // 追いかけて いる ときは 頭の 上に「！」
+    if (c.chase && !c.scared && !bikkuri.some(q => Math.hypot(q[0] - X, q[1] - Y) < T * 1.2)) {   // 追いかけて いる ときは 頭の 上に「！」。近くに かたまって いる ときは 1つだけ
+      bikkuri.push([X, Y]);
       ctx.font = `bold ${Math.round(T * 0.8)}px "DotGothic16", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.lineWidth = Math.max(2, T / 6); ctx.strokeStyle = '#1a1a1a'; ctx.fillStyle = '#ff5a4a';
       ctx.strokeText('！', X, Y - sz * 0.8 - hop); ctx.fillText('！', X, Y - sz * 0.8 - hop);

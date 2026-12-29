@@ -25,6 +25,7 @@
 | 茶の始まり | 文永8年（1271）創建の実相寺の境内に、開祖の聖一国師が茶の種をまいたのが始まりといわれる。明治に紅樹院の住職が宇治から種と製茶技術を伝えて本格化、大正後期にてん茶が中心に | [西尾市 抹茶おもてなし条例](https://www.city.nishio.aichi.jp/_res/projects/default_project/_page_/001/005/678/omotenasi.pdf)・[愛知県の資料](https://www.pref.aichi.jp/uploaded/attachment/503298.pdf) |
 | 稲荷山茶園 | 西尾市の茶畑約200haの半分、約100haが稲荷山茶園。5月ごろ茶摘み。茶摘み体験では茶摘み娘（かすり）の衣装を着られる | [tabi-mag 稲荷山茶園公園](https://tabi-mag.jp/ai0370/)・[Aichi Now 一番茶茶摘み体験](https://aichinow.pref.aichi.jp/events/detail/2513/) |
 | てん茶の棚の覆い | 新芽が育つ4月上旬ごろから、茶園を黒い資材で覆い、日ざしをさえぎって育てる。「西尾の抹茶」は棚の上に広げて25日以上覆う（茶の木にじかにはかけない）。ゲームでは4・5月だけ出す（終わりの月は、5月ごろの茶摘みに合わせた目安） | [愛知県 西尾のてん茶](https://www.pref.aichi.jp/uploaded/attachment/554260.pdf)・[愛知県 てん茶被覆法の判別](https://www.pref.aichi.jp/uploaded/attachment/316261.pdf) |
+| 米津の万灯流し | 8月15日の夜（万灯流しは19時〜20時半）、矢作川の米津橋下流で、約1,000個の万灯を川に流す。水難者や戦没者の霊を慰めるために始まった。荒天や増水のときは延期。万灯の形は書いていないので、ゲームでは小さな四角の明かりにした。ゲームに名前や説明は出さない | [愛知県の観光サイト 西尾・米津の川まつり](https://aichinow.pref.aichi.jp/spots/detail/1524/) |
 | 施設 | 抹茶ミュージアム 西条園 和く和く（製茶工場見学・石臼で碾く体験） | [tabi-mag](https://tabi-mag.jp/ai0370/) |
 
 ## 2. 一色のうなぎと三河湾の幸

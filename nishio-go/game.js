@@ -2600,8 +2600,8 @@ function rivalSay(g, next) {
   S.rival = go ? { at: next.id } : null;
   save();
   // きそう 相手では なく、行く先々で 会える さんぽ仲間（運営者の声「競わない設計」2026-10-28：「おそかったじゃん」「もう見たじゃん」で あおらない）
-  if (met) toastAfter(`🏃 ${RIVAL}「また 会えたね！ ${g.name}、いい所だら。${go ? `おれは 次、${to}へ 行ってみるね` : 'またね'}」`);
-  else if (go) toastAfter(`🏃 ${RIVAL}「${g.name}、いい所だね。おれは ${to}へ 行ってみるね。また 会えるかも」`);
+  if (met) toastAfter(`🏃 ${RIVAL}「また 会えたね！${go ? ` 次は ${to}へ 行くね` : ''}」`);
+  else if (go) toastAfter(`🏃 ${RIVAL}「先に ${to}へ 行くね」`);
 }
 // タップで話の全文と、ほかの行き先（2つまで）。ほかの行き先を押すと、そこへ変える
 $('guide').addEventListener('click', e => {

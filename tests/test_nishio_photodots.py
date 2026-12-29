@@ -171,7 +171,8 @@ def test_alias_named_photos_are_placed_at_their_sites():
     expected = {
         "Antai-ji_Hazu_bell_ac_1__dot.png": [34.792561, 137.129608],
         "Antai-ji_Hazu_bell_ac_3__dot.png": [34.792561, 137.129608],
-        "Ganjo-ji_onigawara_ac_1__dot.png": [34.907102, 137.159667],
+        # 2026-12-29：もとの 写真の 説明の 住所（巨海町西脇56）で 確かめた 場所。前の 座標は 岡崎市がわの べつの 所だった
+        "Ganjo-ji_onigawara_ac_1__dot.png": [34.83667, 137.012863],
         "Nishio_City_Hazu_Library_exterior_ac_3__dot.png": [34.789882, 137.124969],
         "祟運寺付近_愛知県西尾市_佐久島_-_panoramio_dot.png": [34.726694, 137.033722],
         "Sakushima_Tsutsushima_Benzaiten_ac_1__dot.png": [34.714218, 137.047444],

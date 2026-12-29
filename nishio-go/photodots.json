@@ -51,13 +51,17 @@
  },
  {
   "file": "25番_西福寺-1_dot.png",
-  "name": "西福寺(西尾市・三河新四国霊場25番札所)",
-  "subject": "石柱の門と八角形の朱色の堂",
+  "name": "宝珠院 六角鐘楼門（西尾市吉良町）",
+  "subject": "石柱の門と、朱色の六角の鐘楼門",
   "category": "名所",
-  "caption": "石柱の門の奥に朱色の八角堂が見える寺院",
+  "caption": "石柱の門の奥に、朱色の六角鐘楼門が見える。",
   "license": "CC0",
   "artist": "Ukulele123",
-  "source": "https://commons.wikimedia.org/wiki/File:25%E7%95%AA_%E8%A5%BF%E7%A6%8F%E5%AF%BA-1.jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:25%E7%95%AA_%E8%A5%BF%E7%A6%8F%E5%AF%BA-1.jpg",
+  "at": [
+   34.795963,
+   137.069109
+  ]
  },
  {
   "file": "63番_64番_千手院_dot.png",
@@ -1015,7 +1019,7 @@
  },
  {
   "file": "Ankyuji1_dot.png",
-  "name": "安休寺(南湖山)",
+  "name": "安休寺（西尾市一色町）の山門",
   "subject": "瓦屋根の山門と「安休寺」の寺号標",
   "category": "名所",
   "caption": "瓦葺きの立派な山門が構える、西尾市の寺院の入口。",
@@ -1035,8 +1039,8 @@
  },
  {
   "file": "Ankyūji01_dot.png",
-  "name": "安休寺（西尾市）山門",
-  "subject": "安休寺の山門と「南漸山 安休寺」の石碑",
+  "name": "安休寺（西尾市一色町）の山門",
+  "subject": "安休寺の山門と寺の名の石柱",
   "category": "名所",
   "caption": "瓦屋根が美しい安休寺の山門",
   "license": "CC BY-SA 3.0",
@@ -1085,17 +1089,17 @@
  },
  {
   "file": "Antai-ji_Hazu_2026-06_ac_2__dot.png",
-  "name": "安泰寺（幡豆）",
-  "subject": "「吉谷山」の額が掛かる寺の山門と石段、松や植え込み",
+  "name": "安泰寺（西尾市西幡豆町）",
+  "subject": "山門と石段、松や植え込み",
   "category": "名所",
-  "caption": "緑に包まれた「吉谷山」の山門へ続く石段",
+  "caption": "緑に包まれた山門へ、石段が続く。幡豆小笠原氏の菩提寺。",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Antai-ji_Hazu_2026-06_ac_(2).jpg"
  },
  {
   "file": "Antai-ji_Hazu_bell_ac_1__dot.png",
-  "name": "吉良山安泰寺（西尾市吉良町／幡豆）の梵鐘",
+  "name": "安泰寺の梵鐘（西尾市西幡豆町）",
   "subject": "木造の鐘楼に吊るされた梵鐘（「南無釈迦牟尼仏」の銘）",
   "category": "名所",
   "caption": "乳（突起）が並ぶ青銅の釣鐘。縦帯に「南無釈迦牟尼仏」の文字がある。",
@@ -1105,17 +1109,17 @@
  },
  {
   "file": "Antai-ji_Hazu_bell_ac_3__dot.png",
-  "name": "吉良山安泰寺（西尾市）の梵鐘",
-  "subject": "鐘楼の梵鐘（「吉良山安泰寺」の銘）と背後のミカンの木",
+  "name": "安泰寺の梵鐘（西尾市西幡豆町）",
+  "subject": "鐘楼の梵鐘と背後のミカンの木",
   "category": "名所",
-  "caption": "「吉良山安泰寺」と刻まれた梵鐘。背景にミカンの実る木が見える。",
+  "caption": "寺の名が刻まれた梵鐘。うしろにミカンの実る木が見える。",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Antai-ji_Hazu_bell_ac_(3).jpg"
  },
  {
   "file": "Antai-ji_Hazu_bell_ac_4__dot.png",
-  "name": "安泰寺（西尾市吉良町・幡豆）の梵鐘",
+  "name": "安泰寺の梵鐘（西尾市西幡豆町）",
   "subject": "鐘楼に吊るされた青銅製の梵鐘（乳の突起と銘文が見える）",
   "category": "名所",
   "caption": "緑青をまとった安泰寺の梵鐘。乳が並ぶ重厚な姿。",
@@ -1125,8 +1129,8 @@
  },
  {
   "file": "Antai-ji_Hazu_bell_ac_5__dot.png",
-  "name": "安泰寺（西尾市吉良町・幡豆）の梵鐘",
-  "subject": "梵鐘の正面に刻まれた「古谷山 安泰寺」の寺名と蓮華の撞座",
+  "name": "安泰寺の梵鐘（西尾市西幡豆町）",
+  "subject": "梵鐘の正面に刻まれた寺の名と蓮華の撞座",
   "category": "名所",
   "caption": "寺名が刻まれた梵鐘と蓮華文の撞座。",
   "license": "CC BY-SA 4.0",
@@ -1505,7 +1509,11 @@
   "caption": "六角形の石を積んだ基壇に、反り屋根の鐘楼がたたずむ。",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Eikaku-ji_Nishio_2025-10_ac_(2).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Eikaku-ji_Nishio_2025-10_ac_(2).jpg",
+  "at": [
+   34.86837,
+   137.063828
+  ]
  },
  {
   "file": "Emblem_of_Nishio_Aichi.svg_dot.png",
@@ -1869,7 +1877,11 @@
   "caption": "鬼まんじゅうとわらび餅ののぼりが目印の町の和菓子屋さん",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Fugetsudo_Kashiho_ac.jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Fugetsudo_Kashiho_ac.jpg",
+  "at": [
+   34.798096,
+   137.04364
+  ]
  },
  {
   "file": "Fukatsu-Isshiki_dot.png",
@@ -1933,13 +1945,17 @@
  },
  {
   "file": "Fukusen-ji_Hazu_2026-06_ac_3__dot.png",
-  "name": "福泉寺(西尾市幡豆町)の鐘楼",
+  "name": "福泉寺の鐘楼（西尾市東幡豆町）",
   "subject": "石垣の上に建つ鐘楼と南無阿弥陀仏の石碑",
   "category": "名所",
   "caption": "石垣の上にそびえる瓦屋根の古い鐘楼",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Fukusen-ji_Hazu_2026-06_ac_(3).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Fukusen-ji_Hazu_2026-06_ac_(3).jpg",
+  "at": [
+   34.795574,
+   137.151703
+  ]
  },
  {
   "file": "Fukusho-ji_Nishio_2026-06_ac_dot.png",
@@ -1973,33 +1989,45 @@
  },
  {
   "file": "Ganjo-ji_Komi_ac_2__dot.png",
-  "name": "西尾市 願成寺（山門）",
+  "name": "願成寺の山門（西尾市巨海町）",
   "subject": "瓦屋根の山門と寺名の札、両脇の地蔵",
   "category": "名所",
   "caption": "どっしりした瓦屋根の山門が構える願成寺の入口。",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Ganjo-ji_Komi_ac_(2).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Ganjo-ji_Komi_ac_(2).jpg",
+  "at": [
+   34.83667,
+   137.012863
+  ]
  },
  {
   "file": "Ganjo-ji_Komi_ac_3__dot.png",
-  "name": "願成寺（西尾市小松島町付近、三河新四国霊場の札所）",
+  "name": "願成寺（西尾市巨海町）",
   "subject": "願成寺の山門と「五十八番」の石標",
   "category": "名所",
   "caption": "瓦屋根が特徴的な願成寺の山門と札所の石標",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Ganjo-ji_Komi_ac_(3).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Ganjo-ji_Komi_ac_(3).jpg",
+  "at": [
+   34.83667,
+   137.012863
+  ]
  },
  {
   "file": "Ganjo-ji_onigawara_ac_1__dot.png",
-  "name": "海会山 願成寺（西尾市）",
+  "name": "願成寺（西尾市巨海町）",
   "subject": "願成寺の本堂大屋根の鬼瓦（記念展示2基）",
   "category": "名所",
   "caption": "平成の本堂修復を記念して展示された渦巻き模様の黒い鬼瓦",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Ganjo-ji_onigawara_ac_(1).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Ganjo-ji_onigawara_ac_(1).jpg",
+  "at": [
+   34.83667,
+   137.012863
+  ]
  },
  {
   "file": "Gansho-ji_Nishio_2025-10_ac_2__dot.png",
@@ -2177,43 +2205,59 @@
  },
  {
   "file": "Hakken-jinja_Komi_ac_2__dot.png",
-  "name": "八剱神社（西尾市・小見地区）参道入口",
+  "name": "八劔神社の参道入口（西尾市巨海町）",
   "subject": "神社の鳥居としめ縄、「郷社八劔神社」の社号標",
   "category": "名所",
   "caption": "大きなしめ縄の鳥居と社号標が迎える参道入口。",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Hakken-jinja_Komi_ac_(2).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Hakken-jinja_Komi_ac_(2).jpg",
+  "at": [
+   34.835735,
+   137.015503
+  ]
  },
  {
   "file": "Hakken-jinja_Komi_ac_3__dot.png",
-  "name": "八劔神社（西尾市 小島・駒場周辺の八劔神社）の手水舎",
+  "name": "八劔神社の手水舎（西尾市巨海町）",
   "subject": "神社の手水舎と社号標・石碑",
   "category": "名所",
   "caption": "瓦屋根が目を引く手水舎。大きな屋根と柱のシルエットがはっきりしている。",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Hakken-jinja_Komi_ac_(3).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Hakken-jinja_Komi_ac_(3).jpg",
+  "at": [
+   34.835735,
+   137.015503
+  ]
  },
  {
   "file": "Hakken-jinja_sessha_ac_1__dot.png",
-  "name": "八劔神社境内の摂社・秋葉社",
+  "name": "八劔神社の秋葉社（西尾市巨海町）",
   "subject": "秋葉社の鳥居としめ縄、社号標、石灯籠",
   "category": "名所",
   "caption": "しめ縄をかけた白い鳥居と「秋葉社」の石柱が並ぶ境内の小さな社。",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Hakken-jinja_sessha_ac_(1).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Hakken-jinja_sessha_ac_(1).jpg",
+  "at": [
+   34.835735,
+   137.015503
+  ]
  },
  {
   "file": "Hakken-jinja_sessha_ac_2__dot.png",
-  "name": "八劔神社境内の摂社・合祀社（琴平社・津島社・平島社など）",
+  "name": "八劔神社の境内の社（西尾市巨海町）",
   "subject": "合祀社の鳥居、社号標、狛犬、石灯籠",
   "category": "名所",
   "caption": "鳥居と石灯籠が左右対称に並ぶ、参道の奥に社がある合祀社。",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Hakken-jinja_sessha_ac_(2).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Hakken-jinja_sessha_ac_(2).jpg",
+  "at": [
+   34.835735,
+   137.015503
+  ]
  },
  {
   "file": "Hamakaze_in_Sakushima_East_Port_ac_dot.png",
@@ -2368,7 +2412,7 @@
  {
   "file": "Honnen-ji_Kira_2026-06_ac_4__dot.png",
   "name": "本縁寺の参道（西尾市吉良町友国）",
-  "subject": "「山塚王 寺縁布」と刻まれた寺号石と石段、奥に本堂の屋根",
+  "subject": "寺の名を刻んだ石と石段、奥に本堂の屋根",
   "category": "名所",
   "caption": "寺号石の奥に石段が続く、本縁寺の参道入口。",
   "license": "CC BY-SA 4.0",
@@ -4881,13 +4925,14 @@
  },
  {
   "file": "Memorial_monument_of_Sachio_Endo_Imperial_Japanese_navy_aviator_2017.08.14__dot.png",
-  "name": "遠藤幸男中佐ら「愛機月光最後の地」慰霊碑(西尾市内)",
+  "name": "遠藤幸男中佐ら「愛機月光最後の地」慰霊碑（田原市）",
   "subject": "「慰霊」と刻まれた黒い石碑と供花",
   "category": "名所",
   "caption": "錆びたトタン板を背に立つ戦没者の慰霊碑",
   "license": "CC BY-SA 4.0",
   "artist": "Edotih Yno",
-  "source": "https://commons.wikimedia.org/wiki/File:Memorial_monument_of_Sachio_Endo,_Imperial_Japanese_navy_aviator_(2017.08.14).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Memorial_monument_of_Sachio_Endo,_Imperial_Japanese_navy_aviator_(2017.08.14).jpg",
+  "at": []
  },
  {
   "file": "Menya-Kokoro-Nishio_dot.png",
@@ -5058,7 +5103,11 @@
   "caption": "黒い板壁と瓦屋根の小さな櫓が目を引く、松に囲まれた寺の建物。",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Muryoju-ji_Heisaka_ac_(2).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Muryoju-ji_Heisaka_ac_(2).jpg",
+  "at": [
+   34.864197,
+   137.013962
+  ]
  },
  {
   "file": "Muryoju-ji_Heisaka_ac_3__dot.png",
@@ -6256,7 +6305,7 @@
   "name": "浄賢寺（西尾市）",
   "subject": "寺院の山門と参道",
   "category": "名所",
-  "caption": "瓦屋根と木の門が印象的な常賢寺の山門。",
+  "caption": "瓦屋根と木の門が印象的な浄賢寺の山門。",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Nishio_Joken-ji_2021-10_ac_(1).jpg"
@@ -6297,13 +6346,17 @@
  },
  {
   "file": "Nishio_Sakanamachi_Kojimaya_ac_dot.png",
-  "name": "西尾市 魚町 小嶋屋",
+  "name": "小嶋屋（西尾市肴町）",
   "subject": "瓦屋根と木造二階建ての古い商家、小嶋屋の看板",
   "category": "店舗",
   "caption": "瓦屋根と白い日除けが印象的な、レトロな町家のお店。",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Nishio_Sakanamachi_Kojimaya_ac.jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Nishio_Sakanamachi_Kojimaya_ac.jpg",
+  "at": [
+   34.869453,
+   137.053421
+  ]
  },
  {
   "file": "Nishio_Sakanamachi_Street_2020-12_ac_3__dot.png",
@@ -6637,7 +6690,7 @@
  },
  {
   "file": "Nishio_city_Soukaku-ji_ac_dot.png",
-  "name": "総角寺（西尾市）",
+  "name": "崇覚寺（西尾市順海町）",
   "subject": "寺の本堂と、参道、庭の石灯籠",
   "category": "名所",
   "caption": "大きな瓦屋根と参道が印象的な寺院の本堂。",
@@ -6777,13 +6830,14 @@
  },
  {
   "file": "Ogawa-cho_tea_plantation_ac_3__dot.png",
-  "name": "西尾市小川町の茶畑（抹茶用の覆下茶園）",
+  "name": "西尾茶の茶畑（安城市小川町）",
   "subject": "黒い遮光ネットで覆われた茶畑と青空、電柱",
   "category": "農作物",
-  "caption": "黒い覆いの下で育つ、西尾名産の抹茶用の茶畑。",
+  "caption": "黒い覆いの下で育つ、抹茶用の茶畑。おとなりの安城市でも、西尾茶が育つ。",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Ogawa-cho_tea_plantation_ac_(3).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Ogawa-cho_tea_plantation_ac_(3).jpg",
+  "at": []
  },
  {
   "file": "Okashi-Daikichiya-Yazone-Nishio_dot.png",
@@ -7157,8 +7211,8 @@
  },
  {
   "file": "Ramen-Ikkoku-sakigake-dou-Nishio_dot.png",
-  "name": "らーめん一刻堂(西尾店)",
-  "subject": "ラーメン店「一刻堂」の縦長看板と店舗、駐車場",
+  "name": "らーめん一刻魁堂（西尾店）",
+  "subject": "ラーメン店の縦長看板と店舗、駐車場",
   "category": "店舗",
   "caption": "赤い巨大看板が目印のラーメン店。駐車場にはワゴン車や軽トラが並ぶ。",
   "license": "CC BY-SA 4.0",
@@ -7197,7 +7251,7 @@
  },
  {
   "file": "Ryusan-ji_Nishio_2025-06_ac_1__dot.png",
-  "name": "龍山寺（西尾市）の鐘楼",
+  "name": "龍讃寺（西尾市）の鐘楼",
   "subject": "寺院の鐘楼と鐘、手前の木々",
   "category": "名所",
   "caption": "瓦屋根が美しい寺の鐘楼。青空に映える和風シルエット。",
@@ -7497,13 +7551,17 @@
  },
  {
   "file": "Santan-unagi-ten_dot.png",
-  "name": "憩の農園 Eat-Village(西尾市・うなぎ店)",
-  "subject": "うなぎと珈琲の店「憩の農園 Eat-Village」の外観",
+  "name": "三淡うなぎ店（西尾市 憩の農園）",
+  "subject": "憩の農園にある、うなぎと珈琲の店の外観",
   "category": "店舗",
   "caption": "黒い外壁の平屋とゆるやかな曲線の塀が目印の、うなぎと珈琲の店。",
   "license": "CC BY-SA 4.0",
   "artist": "HQA02330",
-  "source": "https://commons.wikimedia.org/wiki/File:Santan-unagi-ten.jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Santan-unagi-ten.jpg",
+  "at": [
+   34.877726,
+   137.177205
+  ]
  },
  {
   "file": "Sanyodo-Nishio_dot.png",
@@ -7733,7 +7791,11 @@
   "caption": "大きな屋根と石灯籠が目を引く静かな本堂",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Shokaku-ji_Kira_Okayama_2026-06_ac_(1).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Shokaku-ji_Kira_Okayama_2026-06_ac_(1).jpg",
+  "at": [
+   34.843285,
+   137.084061
+  ]
  },
  {
   "file": "Shokaku-ji_Kira_Okayama_2026-06_ac_3__dot.png",
@@ -7743,7 +7805,11 @@
   "caption": "石段の先に構える風格ある木造の山門",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Shokaku-ji_Kira_Okayama_2026-06_ac_(3).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Shokaku-ji_Kira_Okayama_2026-06_ac_(3).jpg",
+  "at": [
+   34.843285,
+   137.084061
+  ]
  },
  {
   "file": "Shokaku-ji_Kira_Okayama_bell_ac_3__dot.png",
@@ -7753,7 +7819,11 @@
   "caption": "乳の並ぶ緑青色の梵鐘を見上げた一枚",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Shokaku-ji_Kira_Okayama_bell_ac_(3).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Shokaku-ji_Kira_Okayama_bell_ac_(3).jpg",
+  "at": [
+   34.843285,
+   137.084061
+  ]
  },
  {
   "file": "Shokaku-ji_Kira_Okayama_bell_ac_4__dot.png",
@@ -7763,7 +7833,11 @@
   "caption": "どっしりした梵鐘の形がわかる別アングル",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Shokaku-ji_Kira_Okayama_bell_ac_(4).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Shokaku-ji_Kira_Okayama_bell_ac_(4).jpg",
+  "at": [
+   34.843285,
+   137.084061
+  ]
  },
  {
   "file": "Shokaku-ji_Kira_ac_2__dot.png",
@@ -7927,7 +8001,11 @@
   "caption": "どっしりした瓦屋根の山門と石柱が目印の、一色町の静かなお寺",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Souyou-ji_Isshiki_ac_(2).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Souyou-ji_Isshiki_ac_(2).jpg",
+  "at": [
+   34.810863,
+   137.024399
+  ]
  },
  {
   "file": "Star-bowl-Nishio_dot.png",
@@ -8182,9 +8260,9 @@
  {
   "file": "Terazu_Hachimansha_stele_ac_3__dot.png",
   "name": "寺津八幡社（西尾市寺津町）",
-  "subject": "「大河内氏發跡地」と刻まれた石柱と石灯籠",
+  "subject": "「大河内氏発跡地」と刻まれた石柱と石灯籠",
   "category": "名所",
-  "caption": "大河内氏ゆかりの地を示す高い石柱。石灯籠と合わせるとシンボルになりやすい。",
+  "caption": "大河内氏ゆかりの地を示す高い石柱。石灯籠と並んで立つ。",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Terazu_Hachimansha_stele_ac_(3).jpg"
@@ -8704,7 +8782,11 @@
   "caption": "松と石灯籠に挟まれた、どっしりとした瓦屋根の本堂。",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Yorin-ji_Isshiki_2026-06_ac_(1).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Yorin-ji_Isshiki_2026-06_ac_(1).jpg",
+  "at": [
+   34.815777,
+   137.023697
+  ]
  },
  {
   "file": "Yorin-ji_Isshiki_onigawara_2026-06_ac_1__dot.png",
@@ -8714,7 +8796,11 @@
   "caption": "古い鬼瓦を三角の台座に据えた記念碑。雲形の渦模様が特徴的。",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Yorin-ji_Isshiki_onigawara_2026-06_ac_(1).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Yorin-ji_Isshiki_onigawara_2026-06_ac_(1).jpg",
+  "at": [
+   34.815777,
+   137.023697
+  ]
  },
  {
   "file": "Yoroigabuchi_dot.png",
@@ -9899,23 +9985,31 @@
  },
  {
   "file": "愛知県西尾市_20250215_1447-1_dot.png",
-  "name": "西尾市駁馬町付近の交差点（「駁馬」は「ばくろう」と読む）",
-  "subject": "「駁馬」の交差点名標識と押ボタン式信号機",
+  "name": "駮馬の交差点（西尾市吉良町）",
+  "subject": "「駮馬」の交差点名の標識と、押ボタン式の信号機",
   "category": "その他",
-  "caption": "青信号の押ボタン式信号機と地名「駁馬」の交差点名板",
+  "caption": "「駮馬」と書いて「まだらめ」と読む、吉良町の地名。",
   "license": "CC BY-SA 4.0",
   "artist": "円周率３パーセント",
-  "source": "https://commons.wikimedia.org/wiki/File:%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_20250215_1447-1.jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_20250215_1447-1.jpg",
+  "at": [
+   34.838131,
+   137.103745
+  ]
  },
  {
   "file": "愛知県西尾市_20250215_1447-2_dot.png",
-  "name": "西尾市 駮馬(ばくば)交差点付近",
+  "name": "駮馬の交差点（西尾市吉良町）",
   "subject": "「駮馬」と書かれた交差点名標識と信号機",
   "category": "その他",
-  "caption": "難読地名「駮馬」の交差点名標識",
+  "caption": "「まだらめ」と読む。読み方がむずかしい地名の標識。",
   "license": "CC BY-SA 4.0",
   "artist": "円周率３パーセント",
-  "source": "https://commons.wikimedia.org/wiki/File:%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_20250215_1447-2.jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:%E6%84%9B%E7%9F%A5%E7%9C%8C%E8%A5%BF%E5%B0%BE%E5%B8%82_20250215_1447-2.jpg",
+  "at": [
+   34.838131,
+   137.103745
+  ]
  },
  {
   "file": "愛知県西尾市_20250215_1448_dot.png",
@@ -10390,7 +10484,7 @@
  {
   "file": "愛知県西尾市_佐久島_-_panoramio_10__dot.png",
   "name": "佐久島の畑",
-  "subject": "草むらに置かれた錆びた耕運機（SEIKI）",
+  "subject": "草むらに置かれた、さびた耕運機",
   "category": "乗り物",
   "caption": "草に埋もれた古い耕運機。島ののどかな農風景",
   "license": "CC BY 3.0",
@@ -10729,7 +10823,7 @@
  },
  {
   "file": "殉國七士廟_-_panoramio_dot.png",
-  "name": "殉國七士廟（佐久島）",
+  "name": "殉國七士廟（西尾市・三ヶ根山）",
   "subject": "「殉國七士廟」と刻まれた石碑と木々に囲まれた道",
   "category": "名所",
   "caption": "道ばたに立つ、墨入れの大きな文字が目を引く石碑。",
@@ -23761,7 +23855,7 @@
  },
  {
   "file": "Akabane_Betsuin_Shinsen-ji_ac_3__dot.png",
-  "name": "赤羽別院 真宗寺の境内(西尾市)",
+  "name": "赤羽別院 親宣寺の境内（西尾市一色町）",
   "subject": "石碑と解説板",
   "category": "名所",
   "caption": "境内に建つ縦長の石碑と、その由来を記した説明板",
@@ -24231,17 +24325,25 @@
   "caption": "龍の浮き彫りと蓮華の撞座が目を引く、永覚寺の古い梵鐘。",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Eikaku-ji_Nishio_bell_2025-10_ac_(1).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Eikaku-ji_Nishio_bell_2025-10_ac_(1).jpg",
+  "at": [
+   34.86837,
+   137.063828
+  ]
  },
  {
   "file": "Eikaku-ji_Nishio_bell_2025-10_ac_2__dot.png",
   "name": "永覚寺（西尾市寄住町）の梵鐘",
-  "subject": "梵鐘の側面。「京都 三和鐘鋳株式会社 謹鋳」の銘と寺伝の文字、龍の浮き彫り",
+  "subject": "梵鐘の側面。鋳造した会社の銘と寺の話の文字、龍の浮き彫り",
   "category": "名所",
   "caption": "鋳造者の銘と寺伝が刻まれた鐘の側面。文字が細かい。",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Eikaku-ji_Nishio_bell_2025-10_ac_(2).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Eikaku-ji_Nishio_bell_2025-10_ac_(2).jpg",
+  "at": [
+   34.86837,
+   137.063828
+  ]
  },
  {
   "file": "Eikaku-ji_Nishio_bell_2025-10_ac_3__dot.png",
@@ -24251,7 +24353,11 @@
   "caption": "寺の歴史がびっしり刻まれた銘文。ドット絵には細かすぎる。",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Eikaku-ji_Nishio_bell_2025-10_ac_(3).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Eikaku-ji_Nishio_bell_2025-10_ac_(3).jpg",
+  "at": [
+   34.86837,
+   137.063828
+  ]
  },
  {
   "file": "Elevated-line-between-Nishio-Fukuchi_dot.png",
@@ -24395,7 +24501,7 @@
  },
  {
   "file": "Former-Nishi-Ishiki-station-platform_dot.png",
-  "name": "西一色駅跡(名鉄蒲郡線の旧西一色駅、西尾市一色町)",
+  "name": "西一色駅跡（名鉄三河線の旧駅、西尾市一色町）",
   "subject": "廃駅の線路跡に残るホームと柵、周囲の住宅",
   "category": "風景",
   "caption": "草が生えた廃駅のホームが残る、青空の下の線路跡",
@@ -24405,7 +24511,7 @@
  },
  {
   "file": "Former-Terazu-station-site-2021_dot.png",
-  "name": "寺津駅跡(名鉄蒲郡線の旧寺津駅、西尾市寺津町)",
+  "name": "寺津駅跡（名鉄三河線の旧駅、西尾市寺津町）",
   "subject": "更地になった駅跡と道路、カーブミラー、住宅街",
   "category": "風景",
   "caption": "駅の面影がなく、住宅地の中で空き地になった跡地",
@@ -24441,7 +24547,11 @@
   "caption": "瓦屋根の古い郵便局を使ったカテキン堂。屋根の形は特徴的だが、細部が多い",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Former_Nishio_Post_Office_2021-10_ac_(1).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Former_Nishio_Post_Office_2021-10_ac_(1).jpg",
+  "at": [
+   34.868931,
+   137.051132
+  ]
  },
  {
   "file": "Former_Nishio_Post_Office_2021-10_ac_2__dot.png",
@@ -24451,7 +24561,11 @@
   "caption": "瓦屋根と板張りの外壁が残る、レトロな旧郵便局の建物。",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Former_Nishio_Post_Office_2021-10_ac_(2).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Former_Nishio_Post_Office_2021-10_ac_(2).jpg",
+  "at": [
+   34.868931,
+   137.051132
+  ]
  },
  {
   "file": "Former_Nishio_Post_Office_2021-10_ac_3__dot.png",
@@ -24461,7 +24575,11 @@
   "caption": "街角に残る古い郵便局の建物と、隣の楽器店ビルが並ぶ風景。",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Former_Nishio_Post_Office_2021-10_ac_(3).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Former_Nishio_Post_Office_2021-10_ac_(3).jpg",
+  "at": [
+   34.868931,
+   137.051132
+  ]
  },
  {
   "file": "Fukami_Clinic_ac_dot.png",
@@ -24541,7 +24659,11 @@
   "caption": "大きな瓦屋根が目を引く福泉寺の本堂。左右に石灯籠が立つ。",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Fukusen-ji_Hazu_2026-06_ac_(1).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Fukusen-ji_Hazu_2026-06_ac_(1).jpg",
+  "at": [
+   34.795574,
+   137.151703
+  ]
  },
  {
   "file": "Fukusen-ji_Hazu_2026-06_ac_2__dot.png",
@@ -24551,27 +24673,39 @@
   "caption": "石段の上に構える福泉寺の山門。手前に寺名を刻んだ石碑がある。",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Fukusen-ji_Hazu_2026-06_ac_(2).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Fukusen-ji_Hazu_2026-06_ac_(2).jpg",
+  "at": [
+   34.795574,
+   137.151703
+  ]
  },
  {
   "file": "Fukusen-ji_Hazu_2026-06_ac_4__dot.png",
-  "name": "西尾市吉良町の福泉寺(巴豆)の手水鉢",
+  "name": "福泉寺の手水鉢（西尾市東幡豆町）",
   "subject": "「洗心除垢」と刻まれた石の手水鉢",
   "category": "名所",
   "caption": "「洗心除垢」の文字が刻まれた、苔むした古い石の手水鉢。",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Fukusen-ji_Hazu_2026-06_ac_(4).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Fukusen-ji_Hazu_2026-06_ac_(4).jpg",
+  "at": [
+   34.795574,
+   137.151703
+  ]
  },
  {
   "file": "Fukusen-ji_Hazu_2026-06_ac_5__dot.png",
-  "name": "西尾市の福泉寺(巴豆)境内",
+  "name": "福泉寺の鯱瓦（西尾市東幡豆町）",
   "subject": "黒い鯱(しゃち)の瓦像と手水鉢",
   "category": "名所",
   "caption": "境内の砂利の上に据えられた、尾を立てた鯱の瓦像。",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Fukusen-ji_Hazu_2026-06_ac_(5).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Fukusen-ji_Hazu_2026-06_ac_(5).jpg",
+  "at": [
+   34.795574,
+   137.151703
+  ]
  },
  {
   "file": "Fukusen-ji_Hazu_bell_2026-06_ac_1__dot.png",
@@ -24581,7 +24715,11 @@
   "caption": "緑青をまとった乳(突起)付きの大きな釣鐘",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Fukusen-ji_Hazu_bell_2026-06_ac_(1).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Fukusen-ji_Hazu_bell_2026-06_ac_(1).jpg",
+  "at": [
+   34.795574,
+   137.151703
+  ]
  },
  {
   "file": "Fukusen-ji_Hazu_bell_2026-06_ac_2__dot.png",
@@ -24591,7 +24729,11 @@
   "caption": "「東谷山 福泉寺」と刻まれた鐘の銘文",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Fukusen-ji_Hazu_bell_2026-06_ac_(2).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Fukusen-ji_Hazu_bell_2026-06_ac_(2).jpg",
+  "at": [
+   34.795574,
+   137.151703
+  ]
  },
  {
   "file": "Ganjo-ji_Komi_ac_1__dot.png",
@@ -24601,17 +24743,25 @@
   "caption": "緑の屋根と木造の壁が落ち着いた願成寺の本堂。",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Ganjo-ji_Komi_ac_(1).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Ganjo-ji_Komi_ac_(1).jpg",
+  "at": [
+   34.83667,
+   137.012863
+  ]
  },
  {
   "file": "Ganjo-ji_Komi_ac_4__dot.png",
-  "name": "願成寺（西尾市小松島町・小見地区）",
+  "name": "願成寺（西尾市巨海町）",
   "subject": "石垣の上の回廊状の小堂に並ぶ赤い前掛けのお地蔵さま",
   "category": "名所",
   "caption": "瓦屋根の小堂にずらりと並ぶ、赤い前掛けのお地蔵さま。",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Ganjo-ji_Komi_ac_(4).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Ganjo-ji_Komi_ac_(4).jpg",
+  "at": [
+   34.83667,
+   137.012863
+  ]
  },
  {
   "file": "Ganjo-ji_Komi_ac_5__dot.png",
@@ -24621,7 +24771,11 @@
   "caption": "金襴の飾りと白い掛け幅が並ぶ、静かな本堂の内部。",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Ganjo-ji_Komi_ac_(5).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Ganjo-ji_Komi_ac_(5).jpg",
+  "at": [
+   34.83667,
+   137.012863
+  ]
  },
  {
   "file": "Gansho-ji_Nishio_2025-10_ac_1__dot.png",
@@ -24787,13 +24941,17 @@
  },
  {
   "file": "Hakken-jinja_Komi_ac_4__dot.png",
-  "name": "八劔神社（西尾市）の社殿",
+  "name": "八劔神社の社殿（西尾市巨海町）",
   "subject": "神社の社殿（拝殿）と石灯籠",
   "category": "名所",
   "caption": "金色の飾りが入った新しい社殿と、手前の石灯籠。",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
-  "source": "https://commons.wikimedia.org/wiki/File:Hakken-jinja_Komi_ac_(4).jpg"
+  "source": "https://commons.wikimedia.org/wiki/File:Hakken-jinja_Komi_ac_(4).jpg",
+  "at": [
+   34.835735,
+   137.015503
+  ]
  },
  {
   "file": "Hazu-jinja_Nishio_Kumano-sha_dot.png",

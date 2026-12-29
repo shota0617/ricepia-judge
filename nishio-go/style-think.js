@@ -165,6 +165,9 @@ window.nsgStyleThink = (() => {
     } catch (e) { /* 矢印 は 見ない */ }
     return out;
   }
+  function cardTitles() {   // 地図の 上の カードの 題の 所
+    try { return W.nishioGotouchiCards.tapBoxes().map(m => ({ left: m.box[0], top: m.box[1], right: m.box[2], bottom: m.box[1] + (m.box[3] - m.box[1]) * 0.2 })); } catch (e) { return []; }
+  }
   function ask() {
     const G = game();
     if (!G) return null;
@@ -279,7 +282,7 @@ window.nsgStyleThink = (() => {
     const maxW = map ? Math.max(120, Math.min(260, map.right - map.left - 16)) : 240;
     el.style.maxWidth = maxW + 'px';
     const w = el.offsetWidth || 200, h = el.offsetHeight || 80;
-    const p = spotFor(map, w, h, avoidRects(), 8, st.at);
+    const yoke = avoidRects(), p = spotFor(map, w, h, yoke.concat(cardTitles()), 8, st.at) || spotFor(map, w, h, yoke, 8, st.at);   // カードの 題も よける。どこも だめなら 題の 上でも 出す
     if (!p) { el.hidden = true; st.at = ''; watchDom(false); return false; }
     el.style.transform = 'translate(' + Math.round(p.x) + 'px,' + Math.round(p.y) + 'px)';
     st.at = p.at;

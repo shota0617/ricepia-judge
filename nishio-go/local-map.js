@@ -81,6 +81,19 @@
     const {dpr,w,T,ox,oy,avoid,path}=view;
     // 道案内・手本・主人公と左右の操作ボタンを優先する。
     avoid.push([0,0,62*dpr,65*dpr],[w-58*dpr,0,w,58*dpr]);
+    // カードの 題・カードを 取った 知らせ・「なぞ」の 札にも 重ねない
+    try {
+      const cv=document.getElementById('pxCanvas'),r=cv.getBoundingClientRect(),k=w/r.width;
+      const yoke=(l,t,rr,b)=>avoid.push([(l-r.left)*k,(t-r.top)*k,(rr-r.left)*k,(b-r.top)*k]);
+      for(const m of window.nishioGotouchiCards.tapBoxes()) yoke(m.box[0],m.box[1],m.box[2],m.box[1]+(m.box[3]-m.box[1])*.2);
+      for(const s of ['#gcGet.on','#nazoFab:not([hidden])']) { const e=document.querySelector(s),q=e&&e.getBoundingClientRect(); if(q&&q.width) yoke(q.left,q.top,q.right,q.bottom); }
+      // 時の 景色（朝市・初日の出など）の 人や 店にも 重ねない
+      const P=window.nishioPixel,L=window.nsgKeshiki,t=T/dpr;
+      for(const p of (L?L.PLACES:[])) if(p.put&&p.when&&p.put.length<16&&p.when()) for(const m of p.put) {
+        const q=P.tileToClient(m.x,m.y);
+        if(q.x>r.left-t&&q.x<r.right+t&&q.y>r.top-t&&q.y<r.bottom+t) yoke(q.x-t*.9,q.y-t*1.1,q.x+t*.9,q.y+t*.5);
+      }
+    } catch(e) { /* よけられない だけ */ }
     for(const [cx,cy] of (path||[]).slice(0,40)) {
       const x=ox+(cx+.5)*T*view.cell,y=oy+(cy+.5)*T*view.cell;
       avoid.push([x-T*.65,y-T*.65,x+T*.65,y+T*.65]);

@@ -84,7 +84,12 @@
     if (!c) return '';
     if (c.xlStory) return c.xlStory;
     if (c.story) return c.story;
-    return c.desc || '';
+    return c.caption || c.desc || '';   // その カードの 絵の 話が 先（前は 名所の 説明 だけで、絵の 話が 出て いなかった）
+  }
+  // 名所の 説明。絵の 話と 同じ なら 出さない
+  function placeOf(c) {
+    const d = (c && c.desc) || '';
+    return d && d !== storyOf(c) ? d : '';
   }
   function dayOf(c) {
     try {
@@ -181,6 +186,7 @@
         ['緯度・経度', esc(pos)],
         ['種類', esc(kind)],
         ['ひとこと', esc(storyOf(c))],
+        ['ここは', esc(placeOf(c))],
         ['手に 入れ方', esc(howOf(c))],
         ['手に 入れた 日', esc(dayOf(c))],
         ['出典', sourceHtml(c)],

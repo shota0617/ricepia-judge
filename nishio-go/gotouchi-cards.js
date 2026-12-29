@@ -165,6 +165,20 @@
   // カードの 絵（artSrc）を そのまま 出す カードか：写真の カードと、名所の id だけの カード（写真の ファイルが 無い。天竹神社 など 165枚）。
   // 前は 名所の id を 写真の 名前と して 読み、絵が 出ず、地図の 印も 出なかった（2026-12-28 に 遊んで 見つけた）
   const artFace = c => !!c && !!((c.photoFace && c.artSrc) || (c.artSrc && !/\.[a-z]+$/i.test(String(c.file))));
+  // みどころの 文の うしろに ついた 出典・加工の ことわりを はずす（同じ ことわりは カードの 下の 1行（creditHTML）と 写真の 一覧に 出る）
+  const CREDIT_TAIL = /\s*（(?:[^（）]|（[^（）]*）)*(?:原写真|原題|出典|ドット絵|撮影者|権利者)(?:[^（）]|（[^（）]*）)*）。?\s*$/;
+  const noCredit = s => {
+    const all = String(s == null ? '' : s).trim(), old = /1923年刊行時の資料『愛知県幡豆郡誌』/.test(all);
+    let t = all;
+    for (let n = 0; n < 3; n++) {
+      const b = t, u = t.replace(CREDIT_TAIL, '').trim();
+      if (u) t = u;
+      const ps = t.match(/[^。]+。?/g) || [];
+      if (ps.length > 1 && /ドット絵|原写真|フォトギャラリー/.test(ps[ps.length - 1])) t = ps.slice(0, -1).join('').trim();
+      if (b === t) break;
+    }
+    return old && t !== all ? t + '（1923年の本『愛知県幡豆郡誌』の写真から）' : t;
+  };
   const noFileName = s => { const t = String(s == null ? '' : s).trim(); return /\.(jpe?g|png|gif|tiff?|webp|svg)$/i.test(t) ? '' : t; };
 
   /* ===== 名前の ならし方（純粋関数） ===== */
@@ -250,7 +264,17 @@
     const cards = [];
     const seen = new Set();
     const addCard = (file, name, it, pin) => {
-      const spot = spotFor({ name });
+      let spot = spotFor({ name });
+      // 名前の 一部が 同じ だけの ちがう 場所に、名所の 説明を つけない（白山神社に 佐久島の「山神社」、北安城駅に「安城駅」など）。
+      // カードの 場所が 名所から 500m より はなれて いたら 結ばない。広い 公園の 中（愛知こどもの国の あさひが丘 など、名前が 名所の 名前で 始まる もの）は 1.2km まで
+      if (spot) {
+        const pc = coreM(name), sc = coreM(spot.name);
+        if (sc === pc + '古墳' || pc === ED.city + '市') spot = null;   // 正法寺（お寺）と 正法寺古墳。市の 旗や しるし
+        else if (pin && Number.isFinite(spot.lat) && Number.isFinite(spot.lng)) {
+          const far = Math.hypot((pin.lat - spot.lat) * 111000, (pin.lng - spot.lng) * 91000);
+          if (far > (pc !== sc && pc.startsWith(sc) ? 1200 : 500)) spot = null;
+        } else if (!pin && Array.isArray(it.at)) spot = null;   // 西尾の 外と 確かめた 写真
+      }
       // 表示名：名所の 短い 呼び名（match）が 写真の 名前に 含まれていれば それ。無ければ 括弧を 外した 名前
       let disp = '';
       if (spot && Array.isArray(spot.match)) {
@@ -272,7 +296,7 @@
         air: aerial || fromAir(it) || TODAY_SKIP.has(file),
         major: isMajor({ file, name, subject: it.subject || '', caption: it.caption || '', category: it.category || '', aerial, license: it.license || '', place: spot && !aerial ? spot.name : '' }),
         lat: pin ? pin.lat : null, lng: pin ? pin.lng : null, placed: !!pin,
-        theme, subject: noFileName(it.subject), caption: noFileName(it.caption), category: it.category || '',
+        theme, subject: noFileName(it.subject), caption: noCredit(noFileName(it.caption)), category: it.category || '',
         license: it.license || '', artist: it.artist || '', source: it.source || '',
         desc: spot ? (spot.desc || '') : '', area: spot ? (AREA_LABEL[spot.area] || '') : '',
         url: spot ? (spot.url || '') : '',
@@ -2598,7 +2622,8 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
     }
     const fields = cardBackFields(c, when[c.file]).filter(([k]) => k === '所在地' || k === 'テーマ' || k === 'あつめた日');
     if (c.placed && Number.isFinite(c.lat) && Number.isFinite(c.lng)) {
-      fields.push(['地図の位置', c.lat.toFixed(4) + '°N ' + c.lng.toFixed(4) + '°E']);
+      const at = window.NISHIO_TATE ? window.NISHIO_TATE.realLL(c.lat, c.lng) : c;   // 縦長の 町でも 本物の 位置を 書く
+      fields.push(['地図の位置', at.lat.toFixed(4) + '°N ' + at.lng.toFixed(4) + '°E']);
     }
     const rows = fields.map(([k, v]) => {
       const label = feat && k === 'テーマ' ? 'ジャンル' : k;

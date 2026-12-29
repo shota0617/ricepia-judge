@@ -99,7 +99,7 @@
   function place(P, G) {
     for (const c of cards) {
       if (c.at) continue;
-      const t = window.NISHIO_TATE, q = t ? t.fakeLL(c.lat, c.lng) : c;   // 縦の 町（未公開）でも 同じ 場所
+      const t = window.NISHIO_TATE, q = t ? t.fakeLL(c.lat, c.lng) || (t.nearLL && t.nearLL(c.lat, c.lng)) : c;   // 縦の 町（未公開）でも 同じ 場所
       if (!q) { c.at = null; c.off = true; continue; }
       const p = P.toTile(q.lat, q.lng);
       c.at = p; c.off = false;

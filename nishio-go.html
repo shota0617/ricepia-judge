@@ -535,6 +535,7 @@
 <!-- チェックインのあとの ひとこと（ワンタップ。みんなの声として名所の窓に出る） -->
 <div class="react-bar" id="reactBar" role="group" aria-label="この名所の ひとこと" hidden></div>
 
+<script>/* 縦長の 一本の 町（未公開）：?v3d=3（立体）・?tate=1（平ら）の とき だけ 読む */if(/[?&](v3d=3|tate=1)(&|$)/.test(location.search))document.write('<script src="nishio-go/tate/town.js"><\/script><script src="nishio-go/tate/tate.js"><\/script>');</script>
 <script src="nishio-go/ab.js" data-ed="nishio"></script>
 <script src="nishio-go/ab-style.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>

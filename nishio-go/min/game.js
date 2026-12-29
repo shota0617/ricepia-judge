@@ -34,6 +34,8 @@ const CFG = {
 };
 
 
+const TATE = window.NISHIO_TATE || null;
+if (TATE) CFG.center = [TATE.startLL.lat, TATE.startLL.lng];
 const REGION = (window.NISHIO_REGION && Array.isArray(window.NISHIO_REGION.cities)) ? window.NISHIO_REGION.cities : [];
 
 function inRing(lat, lng, r) {
@@ -45,6 +47,7 @@ function inRing(lat, lng, r) {
 }
 
 function cityAt(lat, lng) {
+  if (TATE) ({ lat, lng } = TATE.realLL(lat, lng));
   for (const c of REGION) {
     if (lat < c.bbox[0][0] || lat > c.bbox[1][0] || lng < c.bbox[0][1] || lng > c.bbox[1][1]) continue;
     if (c.rings.some(r => inRing(lat, lng, r))) return c;
@@ -62,6 +65,7 @@ function cityNear(lat, lng) {
 
 const AROUND = (window.NISHIO_REGION && Array.isArray(window.NISHIO_REGION.around)) ? window.NISHIO_REGION.around : [];
 function aroundAt(lat, lng) {
+  if (TATE) ({ lat, lng } = TATE.realLL(lat, lng));
   for (const c of AROUND) {
     if (lat < c.bbox[0][0] || lat > c.bbox[1][0] || lng < c.bbox[0][1] || lng > c.bbox[1][1]) continue;
     if (c.rings.some(r => inRing(lat, lng, r))) return c;
@@ -81,7 +85,8 @@ const playBounds = REGION.reduce((b, c) => [[Math.min(b[0][0], c.bbox[0][0]), Ma
 const NEAR_AREAS = new Set(['okazaki', 'anjo', 'hekinan', 'kota', 'gamagori', 'takahama']);
 
 const PLAY_PAD = 0.003;
-const inPlay = (lat, lng) => (lat > CFG.nishioBounds[0][0] && lat < CFG.nishioBounds[1][0] && lng > CFG.nishioBounds[0][1] && lng < CFG.nishioBounds[1][1])
+const inPlay = (lat, lng) => (TATE ? TATE.inside(lat, lng) : inPlayReal(lat, lng));
+const inPlayReal = (lat, lng) => (lat > CFG.nishioBounds[0][0] && lat < CFG.nishioBounds[1][0] && lng > CFG.nishioBounds[0][1] && lng < CFG.nishioBounds[1][1])
   || homeDist(lat, lng) <= CFG.home.r + 300
   || [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]].some(([a, b]) => !!cityAt(lat + a * PLAY_PAD, lng + b * PLAY_PAD));
 
@@ -274,7 +279,7 @@ function nameMatches(osmName, m) {
 
 function buildSpots(config, osmItems) {
 
-  const osm = osmItems.filter(it => inPlay(it[3], it[4])).map(([id, name, cat, lat, lng, raw]) => ({ id, name, raw: raw || name, cat, lat, lng }));
+  const osm = osmItems.filter(it => inPlayReal(it[3], it[4])).map(([id, name, cat, lat, lng, raw]) => ({ id, name, raw: raw || name, cat, lat, lng }));
 
   for (const c of config) if (c && c.normal && c.id && c.name && Number.isFinite(c.lat) && Number.isFinite(c.lng))
     osm.push({ id: 'n-' + c.id, name: String(c.name), raw: String(c.name), cat: CATS[c.cat] ? c.cat : 'sight', lat: c.lat, lng: c.lng });
@@ -331,7 +336,7 @@ function buildSpots(config, osmItems) {
     });
     if (!clash) add(o);
   }
-  return kept;
+  return TATE ? TATE.places(kept) : kept;
 }
 
 
@@ -432,7 +437,7 @@ async function doLoadSpots(force) {
   } catch (e) {  }
 
 
-  if (!spots.length) { spots = buildSpots(config.filter(c => c && !c.approx), []); spotsVersion++; renderMarkers(); refreshNearby(); }
+  if (!spots.length && !TATE) { spots = buildSpots(config.filter(c => c && !c.approx), []); spotsVersion++; renderMarkers(); refreshNearby(); }
 
   let ok = false;
   const names = [...new Set(config.flatMap(c => (c ? matchesOf(c) : [])))], query = buildQuery(names);
@@ -532,7 +537,7 @@ function popupHtml(s) {
     ${shopInside(s)}${shopMascot(s)}
     ${s.shop ? shopInfoHtml(s) : ''}
     ${s.shop ? `<p class="shop-links">${s.url ? `<a class="btn mini" href="${esc(s.url)}" target="_blank" rel="noopener">お店のサイト</a>` : ''}
-      <a class="btn mini" href="https://www.google.com/maps/dir/?api=1&amp;destination=${s.lat},${s.lng}" target="_blank" rel="noopener">道案内（Googleマップ）</a></p>` : ''}
+      <a class="btn mini" href="https://www.google.com/maps/dir/?api=1&amp;destination=${realPos(s)}" target="_blank" rel="noopener">道案内（Googleマップ）</a></p>` : ''}
     ${canSearch(s) ? `<button type="button" class="btn mini" data-search="${esc(s.id)}">🔍 しらべる（${esc(S.heard[s.id].by)}の手がかり）</button>` : ''}
     ${movieBtn(s, false)}
     ${demo ? `<button type="button" class="btn mini" data-move="${esc(s.id)}">ここへ移動（操作モード）</button>` : ''}
@@ -554,7 +559,7 @@ function popupPic(s, c, v, left, d) {
     ${shopInside(s)}${shopMascot(s)}
     ${s.shop ? shopInfoHtml(s) : ''}
     ${s.shop ? `<p class="shop-links">${s.url ? `<a class="btn mini" href="${esc(s.url)}" target="_blank" rel="noopener">お店のサイト</a>` : ''}
-      <a class="btn mini" href="https://www.google.com/maps/dir/?api=1&amp;destination=${s.lat},${s.lng}" target="_blank" rel="noopener">道案内（Googleマップ）</a></p>` : ''}
+      <a class="btn mini" href="https://www.google.com/maps/dir/?api=1&amp;destination=${realPos(s)}" target="_blank" rel="noopener">道案内（Googleマップ）</a></p>` : ''}
     ${canSearch(s) ? `<button type="button" class="btn mini" data-search="${esc(s.id)}" aria-label="しらべる（${esc(S.heard[s.id].by)}の手がかり）">🔍 しらべる</button>` : ''}
     ${movieBtn(s, true)}
     ${demo ? `<button type="button" class="btn mini" data-move="${esc(s.id)}">${PIA('feet', '')} ここへ</button>` : ''}
@@ -848,6 +853,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) demoP
 
 
 const KIRA_FAR = [[8000, 2], [4000, 1.5]];
+const realPos = s => { const q = TATE ? TATE.realLL(s.lat, s.lng) : s; return `${q.lat},${q.lng}`; };
 const kiraFar = () => { if (!me) return 1; const d = dist(me, { lat: CFG.center[0], lng: CFG.center[1] }); return (KIRA_FAR.find(([m]) => d >= m) || [0, 1])[1]; };
 
 function farNotice() {
@@ -1953,6 +1959,7 @@ function decideGuide(from) {
   if (near && store.get('nsg_mzgoals', 0) < 1) { const f = decideGuide0(from, false, true); if (f) return { ...f, near: true }; }
   return near ? decideGuide0(from, true) || decideGuide0(from, true, true) : null;
 }
+if (TATE) decideGuide = () => TATE.next(spots);
 
 
 
@@ -2542,6 +2549,7 @@ function checkGuide() {
   guideEndAt.id = '';
   guideArrived.id = g.id; guideArrived.at = performance.now();
   const pts = guideReward(g);
+  if (TATE) TATE.arrive(g.id);
   if (g.card) { todayTried.add(g.card); try { window.nishioGotouchiCards.take(g.card); } catch (e) {  } }
   const next = decideGuide(null);
   setGuide(next);
@@ -2710,7 +2718,7 @@ function renderKoyomi() {
   const pc = px ? place : { city: ((me && placeAt(me.lat, me.lng)) || {}).name || '', town: '' };
   const key = ymd() + ':' + now.getHours() + ':' + pc.city + ':' + pc.town;
   if (WX) {
-    const at = me || { lat: CFG.center[0], lng: CFG.center[1] }, east = WX.isEast(at.lat, at.lng);
+    const at0 = me || { lat: CFG.center[0], lng: CFG.center[1] }, at = TATE ? TATE.realLL(at0.lat, at0.lng) : at0, east = WX.isEast(at.lat, at.lng);
     if (Date.now() - (renderKoyomi.wt || 0) > 60000 || east !== renderKoyomi.we) { renderKoyomi.wt = Date.now(); renderKoyomi.we = east; WX.refresh(at.lat, at.lng); }
   }
   if (renderKoyomi.key === key) return;
@@ -3941,6 +3949,7 @@ $('resetBtn').addEventListener('click', () => {
   save(); renderHeader(); renderLog(); renderMarkers(); refreshNearby(); closeCoupon();
   store.del(posKey()); posSaved.off = true;
   if (window.nishioPixel && nishioPixel.trailClear) nishioPixel.trailClear();
+  if (TATE) { TATE.set(0); onFix(TATE.startLL.lat, TATE.startLL.lng, 5, Date.now()); }
   toast('記録を削除しました');
 });
 
@@ -4370,6 +4379,12 @@ async function readCode(code) {
     return o && o.s && o.s.v === 1 && typeof o.s.points === 'number' ? o : null;
   } catch (e) { return null; }
 }
+
+if (TATE) {
+  const mk = makeCode, rd = readCode;
+  makeCode = async () => `TATE${TATE.at()}.${await mk()}`;
+  readCode = async c => { const m = c.replace(/\s+/g, '').match(/^TATE(\d+)\.(.+)$/), o = m && await rd(m[2]); return o ? { ...o, tate: +m[1] } : null; };
+}
 $('codeMake').addEventListener('click', async () => {
   $('codeBox').value = await makeCode();
   $('codeCopy').hidden = false;
@@ -4384,6 +4399,7 @@ $('codeLoad').addEventListener('click', async () => {
   if (!o) { toast('🔑 あいことばが ちがうみたい（さいごまで コピーできたかな）'); return; }
   if (!confirm(`この端末の いまの記録（${S.points}pt）は、あいことばの記録（${o.s.points}pt・めぐった所 ${Object.keys(o.s.visits || {}).length}か所）に おきかわります。よろしいですか？`)) return;
   store.set(stateKey(), o.s);
+  if (TATE) { TATE.set(o.tate); store.del(posKey()); posSaved.off = true; }
   if (o.started && !store.get('nsg_started', null)) store.set('nsg_started', o.started);
   track('code_load', { mode: demo ? 'play' : 'walk' });
   location.reload();

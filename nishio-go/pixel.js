@@ -15,6 +15,7 @@ const SIMPLE = () => document.body.classList.contains('simple');
 const BTN_ART = { globe: 'btn-globe', feet: 'stat-feet', car: 'btn-car', walker: 'btn-walker', compass: 'btn-compass', flag: 'stat-flag', book: 'stat-book', map: 'tab-map', pixmap: 'pixmap' };   // Blender で作った 32×32 の絵（tools/blender/pixel-art.py）
 const ICO = (n, emoji, alt) => (BTN_ART[n] ? `<img class="pi art" src="nishio-go/art/${BTN_ART[n]}.png" alt="${alt}" width="32" height="32"/>`
   : window.NSG_ICONS && NSG_ICONS.ART[n] ? NSG_ICONS.html(n, alt) : emoji);   // ボタンの絵（ドット絵。なければ絵文字）   // 文字を少なく（せってい の「文字を多めに出す」がオフ）
+const TATE = window.NISHIO_TATE || null;   // 縦長の 一本の 町（nishio-go/tate/tate.js。いつもは null）
 const CHUNK = 128;         // 1区画 = 128×128マス（約1km四方）ごとに地図データを取得
 const ORG_LAT = 35.0, ORG_LNG = 136.9;
 const M_LAT = 110950, M_LNG = 111320 * Math.cos(34.86 * Math.PI / 180);
@@ -59,6 +60,7 @@ function luAt(lat, lng) {   // その場所の土地利用（1文字）。表の
   const y = LU.h - 1 - Math.floor((lat - LU.lat0) / LU.dLat), x = Math.floor((lng - LU.lng0) / LU.dLng);
   return x < 0 || y < 0 || x >= LU.w || y >= LU.h ? '' : String.fromCharCode(LU.g[y * LU.w + x]);
 }
+if (TATE) { const f = luAt; luAt = (a, b) => { const q = TATE.realLL(a, b); return f(q.lat, q.lng); }; }   // 縦長の 町：土地利用は 本物の 場所で しらべる
 const BLOCK = new Set([C.A, C.B, C.M, C.X]);    // デモで歩けないマス（水・建物・山・まだ読み込んでいない所）
 const HILL_M = 35, MOUNTAIN_M = 110;        // 標高（m）：これ以上の草地は丘、さらに高い所（幡豆の尾根・茶臼山・三ヶ根山）は山
 
@@ -114,6 +116,7 @@ function afterLoad(fn) {
 afterLoad(() => fetch('nishio-go/landmarks.json').then(r => (r.ok ? r.json() : null)).then(j => {
   if (!j || !Array.isArray(j.items)) return;
   landmarks = j.items.filter(m => POI_LABEL[m[2]]).map(([lat, lng, kind, name]) => { const q = toTile(lat, lng); return [+q.x.toFixed(2), +q.y.toFixed(2), kind, name, 'lm']; });
+  if (TATE) landmarks = landmarks.flatMap(m => { const q = TATE.fake(m[0], m[1]); return q ? [[+q[0].toFixed(2), +q[1].toFixed(2), ...m.slice(2)]] : []; });
   poiCache.key = ''; dirty = true;
 }).catch(() => { /* 目印なしで続行 */ }));
 // 町名（せかいちずの地名のうち町・字。world.json の l の 'tw'）：[マスx, マスy, 名前, 市町名（7市町と まわりの市町。どこでもなければ ''）]。歩く地図に町名の札を出し、いまいる町を左上に出す
@@ -141,6 +144,7 @@ function toastFoot() {   // 画面の 上に 出て いる 知らせの 下の �
 }
 function updateHere() {
   const t = targetTile(), me = G.me, c = me && (G.placeAt || G.cityAt)(me.lat, me.lng), city = c ? c.name : '';
+  if (TATE) [t.x, t.y] = TATE.real(t.x, t.y);
   // 同じ市町の町名だけから選ぶ（境のそばで「西尾市 金平町（蒲郡市）」のようにならないように）
   let best = null, bd = 150;
   for (const x of towns) { if (x[3] !== city) continue; const d = Math.hypot(x[0] - t.x, x[1] - t.y); if (d < bd) { bd = d; best = x; } }
@@ -493,6 +497,9 @@ function demPx(X, Y) {   // ズーム14の画素の標高（m）。海は 0、�
 }
 function heightAt(x, y) {   // マスの座標 → 標高（m。となりの画素となめらかに まぜる）
   if (heightFn) return heightFn(x, y);
+  return TATE ? TATE.height(x, y, demAt) : demAt(x, y);
+}
+function demAt(x, y) {
   const ll = toLatLng(x, y), m = merc(ll.lat, ll.lng), px = m.x - 0.5, py = m.y - 0.5, X = Math.floor(px), Y = Math.floor(py), fx = px - X, fy = py - Y;
   const a = demPx(X, Y), b = demPx(X + 1, Y), c = demPx(X, Y + 1), d = demPx(X + 1, Y + 1);
   if (a === null || b === null || c === null || d === null) return null;
@@ -578,6 +585,7 @@ let gridAt = codeAt, nbrCur = nbrCache;
 
 // 区画を作るか：西尾市の範囲（佐久島を含む長方形）にかかるか、となりの市町（region.js）の境界から約300m以内にかかるもの
 function chunkInPlay(cx, cy) {
+  if (TATE) return cx === Math.floor(TATE.x / CHUNK) && cy >= 0 && cy < TATE.h / CHUNK;
   const b = chunkBox(cx, cy);
   if (!(b.n < nb[0][0] - 0.01 || b.s > nb[1][0] + 0.01 || b.e < nb[0][1] - 0.01 || b.w > nb[1][1] + 0.01)) return true;
   // 本店から半径15km（＋約300m）の円にかかる区画（区画の中で本店にいちばん近い点で調べる）
@@ -605,6 +613,7 @@ function chunksAgain() {
   return n;
 }
 window.addEventListener('online', () => chunksAgain());
+if (TATE) overpass = () => Promise.reject(new Error('縦長の 町は 用意した 区画だけ'));   // 読めない ときに 別の 土地で うめない（1分 おいて 取りなおす）
 function ensureChunk(cx, cy) {
   const k = cx + '_' + cy;
   const c = chunks.get(k);
@@ -5368,6 +5377,7 @@ let ctx = ctx0, rec = null;
 // 1ドット＝画面の点のちょうど整数こ にして、どのマスも人も建物も同じ大きさのドットで描く。scale は 🔍 の大きさ（2 がポケモンと同じ・1 は半分・3 は1.5倍・4 は2倍）
 function fieldT(dpr) {
   const cw = cv.clientWidth || 390, ch = cv.clientHeight || 780;
+  if (TATE) return Math.max(8, Math.floor(Math.min(cw / TATE.w * (v3Wanted() ? 0.88 : 1), ch / 24) * dpr));   // 縦長の 町：横は いつも 町の 幅 ぴったり（よこ長の 画面では 左右が あく）
   return 16 * Math.max(1, Math.round(Math.min(cw / 160, ch / 144) * dpr * curScale() / 2));
 }
 // 絵を描く大きさ：絵の1点が、マスの1ドットと同じ大きさになるように（16×16 の絵は1マス、24×24 は1.5マス、48×48 は3マス、96×96 は6マス。細かい 絵（fine＝2）は 点が 半分の 大きさで、96×96 でも 3マス）
@@ -5877,7 +5887,7 @@ function drawTile(tx, ty, X, Y, T, f, now, hints) {
 // 立体の 絵（tools/view3d → view3d.js。店主 2026-12-26「いまの2Dゲームをそのまま3D化する」）：西尾の 歩く地図だけ。?v3d=1 の ときだけ 立体（いつもの 住所は これまでの 絵。店主 2026-12-27「2D と 3D を 公開」）。
 // 遊びの しくみは そのまま。家・木・生け垣・お米・名所を 立体の 層（#px3d）に、文字と 案内を 手前の 透明な キャンバス（#pxCanvas）に 描く
 let v3 = null, v3Started = false, flat3d = false;
-const v3Wanted = () => /^\/nishio-go(\.html)?$/.test(location.pathname) && new URLSearchParams(location.search).get('v3d') === '1';
+const v3Wanted = () => /^\/nishio-go(\.html)?$/.test(location.pathname) && ['1', '3'].includes(new URLSearchParams(location.search).get('v3d'));
 function flatTile(code, tx, ty, X, Y, T) {   // 建物・家・木の 下の 地面
   const u = T / 16, h = ((tx * 73856093) ^ (ty * 19349663)) >>> 0;
   if (code === C.W || code === C.M || code === C.K) { const g = tiles[C.G]; ctx.drawImage(g[h % g.length][0], X, Y, T, T); if (code === C.W) { ctx.fillStyle = 'rgba(30,70,35,.28)'; ctx.fillRect(X, Y, T, T); } return; }
@@ -6093,6 +6103,7 @@ function frame(now) {
   const hp = rolling ? { x: rp.x, y: rp.y } : { x: cam.x, y: cam.y };   // お米のいる所（転がす：rp・ほかは 画面のまん中）
   if (rolling) { walkGlideStep(dt, walkGlideGap()); cam.x += walkGlide.x; cam.y += walkGlide.y; hp.x += walkGlide.x; hp.y += walkGlide.y; }   // 1歩（1マスの とび）を、絵の 上では 一定の 速さで すべらせる（上の walkGlide）
   else walkGlide.x = walkGlide.y = 0;
+  if (TATE) { if (!rolling) { hp.x = tgt.x; hp.y = tgt.y; } cam.x = TATE.midX; if (rolling) cam.y -= Math.min(6, (h - cover * dpr) / T * 0.14); }   // 縦長の 町：カメラは 横へ 動かない。お米は 少し 下に（これから 行く 上が よく 見える）
   bigHero.x = hp.x; bigHero.y = hp.y;
   rpV.x = rolling ? walkGlide.x : 0; rpV.y = rolling ? walkGlide.y : 0;
   if (roll.last) { const ddx = hp.x - roll.last.x, ddy = hp.y - roll.last.y, d = Math.hypot(ddx, ddy); if (d < 3) roll.d += d; riceSpin(ddx, ddy, dt); }
@@ -6491,7 +6502,8 @@ function frame(now) {
       const hHalf = cityEd && typeof fs === 'number' ? Array.from(hLabel).reduce((a, c) => a + (c.charCodeAt(0) < 128 ? 0.5 : 1), 0) * fs / 2 + pad + 3 : 0;
       board(Math.round(w / 2 + heroScr.x + (cityEd ? T + hHalf : T * 1.9)), Math.round(cy + heroScr.y - T * 1.5), hLabel, '#fffbe8', '#5a3a18');
     }
-    if (!SIMPLE()) for (const x of towns) {
+    if (!SIMPLE()) for (const x0 of towns) {
+      const q = TATE && TATE.fake(x0[0], x0[1]), x = q ? [q[0], q[1], x0[2]] : x0;   // 縦長の 町に 無い 町名は 本物の 場所の まま＝画面の 外
       if (x[0] < tx0 - 4 || x[0] > tx1 + 4 || x[1] < ty0 - 2 || x[1] > ty1 + 2) continue;
       board(Math.round(ox + x[0] * T), Math.round(oy + x[1] * T), short(x[2], 10), '#1b4fa0', '#fff');
     }
@@ -7335,6 +7347,7 @@ worldReturn.addEventListener('click', () => {
 });
 $('pxView').appendChild(worldReturn);
 function setWorld(on) {
+  if (window.NISHIO_TATE) on = false;   // 縦長の 町に せかいちずは 無い（本物の 地図の 場所と ちがう）
   worldMode = on;
   worldReturn.hidden = !on;
   if (!on && G.toastDismiss) G.toastDismiss('🌏 ゴールは 🏁 の 所（👣 で めいろに もどる）');
@@ -7356,6 +7369,7 @@ function showOnWorld(lat, lng) {
   wcam = { x: p.x, y: p.y }; wcamOnMe = false; dirty = true;
   return true;
 }
+if (window.NISHIO_TATE) showOnWorld = () => false;   // 縦長の 町に せかいちずは 無い
 $('pxWorld').addEventListener('click', () => setWorld(!worldMode));
 // 下の「マップ」：せかいちずを 見て いる ときに おすと、転がす 地図へ もどる（2026-12-29 に でたらめに おして 遊んで 見つけた：何度 おしても 何も 起きず、
 // 右上の ボタンに 気づかない 人は 転がせない まま だった）。アルバムなどを とじる ときの 自動の おしは 数えない（isTrusted）。ほかの 画面から もどる 1回めも、そのまま
@@ -11705,6 +11719,7 @@ function mzGoalWorld() {
   setWorld(true);
   G.toast('🌏 ゴールは 🏁 の 所（👣 で めいろに もどる）');
 }
+if (TATE) mzGoalWorld = TATE.hint;   // せかいちずの かわり
 // ゆるい めいろの 生け垣：道すじを 太い 線で なぞって、外がわの 帯（MZ_HEDGE）を 生け垣に、内がわ（MZ_HALF）を くりぬいて 通路に する。
 // 重ねた 絵（くりぬき）を 使うので 下絵に 描いて から 貼る。下絵は 地図の 1/8 マスを 1点に した 小さな 絵（ドット絵の 地図に そろい、スマホでも 軽い）。影は 右下へ ずらした 帯
 const mzLayer = { a: null, b: null, c: null, pats: null, key: '', geo: null };

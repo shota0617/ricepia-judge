@@ -100,5 +100,6 @@ class Static(unittest.TestCase):
                            cwd=ROOT, capture_output=True, text=True, check=True).stdout   # サイクル215：min/ は 元から 作る コピー（元の 行で 見る）
         added = [l for l in d.splitlines() if l.startswith("+") and not l.startswith("+++")]
         for l in added:
+            l = re.sub(r'https?://[^"\s]+', '', l)   # 2026-12-29：写真の もとの ページの アドレス（File:20%E7… は「20番」の 字）は 見ない
             for b in BAD:
                 self.assertNotIn(b, l)

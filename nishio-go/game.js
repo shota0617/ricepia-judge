@@ -34,6 +34,8 @@ const CFG = {
 };
 
 // 遊べる市町（西尾市と となりの市町）の境界は region.js（tools/bake-region.js が OpenStreetMap から作る）
+const TATE = window.NISHIO_TATE || null;   // 縦長の 一本の 町（nishio-go/tate/tate.js。いつもは null）
+if (TATE) CFG.center = [TATE.startLL.lat, TATE.startLL.lng];
 const REGION = (window.NISHIO_REGION && Array.isArray(window.NISHIO_REGION.cities)) ? window.NISHIO_REGION.cities : [];
 // 点が輪の中か（偶奇規則）
 function inRing(lat, lng, r) {
@@ -45,6 +47,7 @@ function inRing(lat, lng, r) {
 }
 // いまいる市町（region.js の city）。どこにも入らなければ null
 function cityAt(lat, lng) {
+  if (TATE) ({ lat, lng } = TATE.realLL(lat, lng));
   for (const c of REGION) {
     if (lat < c.bbox[0][0] || lat > c.bbox[1][0] || lng < c.bbox[0][1] || lng > c.bbox[1][1]) continue;
     if (c.rings.some(r => inRing(lat, lng, r))) return c;
@@ -62,6 +65,7 @@ function cityNear(lat, lng) {
 // 本店から15kmの円にかかる、7市町より外の市町の境界（region.js の around。遊べる範囲には使わず、いまどのまちにいるかだけ）
 const AROUND = (window.NISHIO_REGION && Array.isArray(window.NISHIO_REGION.around)) ? window.NISHIO_REGION.around : [];
 function aroundAt(lat, lng) {
+  if (TATE) ({ lat, lng } = TATE.realLL(lat, lng));
   for (const c of AROUND) {
     if (lat < c.bbox[0][0] || lat > c.bbox[1][0] || lng < c.bbox[0][1] || lng > c.bbox[1][1]) continue;
     if (c.rings.some(r => inRing(lat, lng, r))) return c;
@@ -81,7 +85,8 @@ const playBounds = REGION.reduce((b, c) => [[Math.min(b[0][0], c.bbox[0][0]), Ma
 const NEAR_AREAS = new Set(['okazaki', 'anjo', 'hekinan', 'kota', 'gamagori', 'takahama']);
 // 境界は約60mに間引いてあるので、境のすぐ外（約300m以内）も遊べる範囲にする（境の上にある名所が外にならないように。区画の判定と同じ幅）
 const PLAY_PAD = 0.003;
-const inPlay = (lat, lng) => (lat > CFG.nishioBounds[0][0] && lat < CFG.nishioBounds[1][0] && lng > CFG.nishioBounds[0][1] && lng < CFG.nishioBounds[1][1])
+const inPlay = (lat, lng) => (TATE ? TATE.inside(lat, lng) : inPlayReal(lat, lng));
+const inPlayReal = (lat, lng) => (lat > CFG.nishioBounds[0][0] && lat < CFG.nishioBounds[1][0] && lng > CFG.nishioBounds[0][1] && lng < CFG.nishioBounds[1][1])
   || homeDist(lat, lng) <= CFG.home.r + 300
   || [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]].some(([a, b]) => !!cityAt(lat + a * PLAY_PAD, lng + b * PLAY_PAD));
 
@@ -274,7 +279,7 @@ function nameMatches(osmName, m) {
 
 function buildSpots(config, osmItems) {
   // 遊べる範囲の中だけ（OpenStreetMap には本店から15kmの円を囲む長方形で問い合わせるので、円の外の角のものを除く）
-  const osm = osmItems.filter(it => inPlay(it[3], it[4])).map(([id, name, cat, lat, lng, raw]) => ({ id, name, raw: raw || name, cat, lat, lng }));
+  const osm = osmItems.filter(it => inPlayReal(it[3], it[4])).map(([id, name, cat, lat, lng, raw]) => ({ id, name, raw: raw || name, cat, lat, lng }));
   // spots.json の normal: true は、ふつうのスポットとして足す（OpenStreetMap にない社寺を Wikidata から足したもの）
   for (const c of config) if (c && c.normal && c.id && c.name && Number.isFinite(c.lat) && Number.isFinite(c.lng))
     osm.push({ id: 'n-' + c.id, name: String(c.name), raw: String(c.name), cat: CATS[c.cat] ? c.cat : 'sight', lat: c.lat, lng: c.lng });
@@ -331,7 +336,7 @@ function buildSpots(config, osmItems) {
     });
     if (!clash) add(o);
   }
-  return kept;
+  return TATE ? TATE.places(kept) : kept;
 }
 
 /* ---------- 地区（西尾・一色・吉良・幡豆・佐久島）：areas.json ---------- */
@@ -432,7 +437,7 @@ async function doLoadSpots(force) {
   } catch (e) { /* 注目スポットなしで続行 */ }
 
   // 取得を待つ間も、位置が確かな注目スポット（概算でないもの）は先に見せる
-  if (!spots.length) { spots = buildSpots(config.filter(c => c && !c.approx), []); spotsVersion++; renderMarkers(); refreshNearby(); }
+  if (!spots.length && !TATE) { spots = buildSpots(config.filter(c => c && !c.approx), []); spotsVersion++; renderMarkers(); refreshNearby(); }
 
   let ok = false;
   const names = [...new Set(config.flatMap(c => (c ? matchesOf(c) : [])))], query = buildQuery(names);   // query はキャッシュの見分けに使う
@@ -532,7 +537,7 @@ function popupHtml(s) {
     ${shopInside(s)}${shopMascot(s)}
     ${s.shop ? shopInfoHtml(s) : ''}
     ${s.shop ? `<p class="shop-links">${s.url ? `<a class="btn mini" href="${esc(s.url)}" target="_blank" rel="noopener">お店のサイト</a>` : ''}
-      <a class="btn mini" href="https://www.google.com/maps/dir/?api=1&amp;destination=${s.lat},${s.lng}" target="_blank" rel="noopener">道案内（Googleマップ）</a></p>` : ''}
+      <a class="btn mini" href="https://www.google.com/maps/dir/?api=1&amp;destination=${realPos(s)}" target="_blank" rel="noopener">道案内（Googleマップ）</a></p>` : ''}
     ${canSearch(s) ? `<button type="button" class="btn mini" data-search="${esc(s.id)}">🔍 しらべる（${esc(S.heard[s.id].by)}の手がかり）</button>` : ''}
     ${movieBtn(s, false)}
     ${demo ? `<button type="button" class="btn mini" data-move="${esc(s.id)}">ここへ移動（操作モード）</button>` : ''}
@@ -554,7 +559,7 @@ function popupPic(s, c, v, left, d) {
     ${shopInside(s)}${shopMascot(s)}
     ${s.shop ? shopInfoHtml(s) : ''}
     ${s.shop ? `<p class="shop-links">${s.url ? `<a class="btn mini" href="${esc(s.url)}" target="_blank" rel="noopener">お店のサイト</a>` : ''}
-      <a class="btn mini" href="https://www.google.com/maps/dir/?api=1&amp;destination=${s.lat},${s.lng}" target="_blank" rel="noopener">道案内（Googleマップ）</a></p>` : ''}
+      <a class="btn mini" href="https://www.google.com/maps/dir/?api=1&amp;destination=${realPos(s)}" target="_blank" rel="noopener">道案内（Googleマップ）</a></p>` : ''}
     ${canSearch(s) ? `<button type="button" class="btn mini" data-search="${esc(s.id)}" aria-label="しらべる（${esc(S.heard[s.id].by)}の手がかり）">🔍 しらべる</button>` : ''}
     ${movieBtn(s, true)}
     ${demo ? `<button type="button" class="btn mini" data-move="${esc(s.id)}">${PIA('feet', '')} ここへ</button>` : ''}
@@ -848,6 +853,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) demoP
 // 遠いほど めずらしい（昔のドット絵RPGの「城から遠いほど 強い敵・よい宝」）：西尾城跡のあたり（CFG.center）から 4km で 1.5倍・8km で 2倍
 // （一色・吉良・幡豆・佐久島まで足をのばすと 出やすい）。キラの時間とは かけあわせる
 const KIRA_FAR = [[8000, 2], [4000, 1.5]];
+const realPos = s => { const q = TATE ? TATE.realLL(s.lat, s.lng) : s; return `${q.lat},${q.lng}`; };   // 外の 地図へ わたす 本物の 場所
 const kiraFar = () => { if (!me) return 1; const d = dist(me, { lat: CFG.center[0], lng: CFG.center[1] }); return (KIRA_FAR.find(([m]) => d >= m) || [0, 1])[1]; };
 // 遠いほど めずらしい：西尾城跡から 4km・8km の さかいを こえたら、その日 1回ずつ知らせる（ここから先は キラが出やすい）
 function farNotice() {
@@ -1953,6 +1959,7 @@ function decideGuide(from) {   // めいろは まず 近く（5分）、なけ�
   if (near && store.get('nsg_mzgoals', 0) < 1) { const f = decideGuide0(from, false, true); if (f) return { ...f, near: true }; }   // はじめてのゴール：200m の 帯に 何も なければ、近すぎる 所を 60m まで 許して もう 1回（それも なければ 広い 範囲へ）
   return near ? decideGuide0(from, true) || decideGuide0(from, true, true) : null;   // 広い範囲でも まず 近すぎる 所は のぞき、なければ 近い所も 許す
 }
+if (TATE) decideGuide = () => TATE.next(spots);   // 縦長の 町：いつも つぎの（上の）名所
 // 2つめの ゴールも 近く（運営者 2026-12-05「2つ目のゴールもちかく」）：はじめての ゴール（120〜200m）の つぎが まっすぐ 350〜900m（道のり 1km 以上）で、
 // 1分すぎ から 4分 ほど 何も 起きなかった。2つめ だけ、まっすぐ SECOND_MIN〜SECOND_MAX の 名所が あれば そちらに する（3つめ から は「基本 5分」の まま）。
 // 近くに 無ければ g の まま。もとの 行き先は ほかの 候補（札から 選べる）に のこす
@@ -2542,6 +2549,7 @@ function checkGuide() {
   guideEndAt.id = '';
   guideArrived.id = g.id; guideArrived.at = performance.now();
   const pts = guideReward(g);
+  if (TATE) TATE.arrive(g.id);
   if (g.card) { todayTried.add(g.card); try { window.nishioGotouchiCards.take(g.card); } catch (e) { /* カードの 部品が 無い */ } }   // きょうの カードが 行き先：着いたら 取れる
   const next = decideGuide(null);
   setGuide(next);
@@ -2710,7 +2718,7 @@ function renderKoyomi() {
   const pc = px ? place : { city: ((me && placeAt(me.lat, me.lng)) || {}).name || '', town: '' };
   const key = ymd() + ':' + now.getHours() + ':' + pc.city + ':' + pc.town;
   if (WX) {   // 天気は10分ごとに取り直す（weather.js）。予報の地域（東部・西部）をまたいだら、1分を待たずにすぐ
-    const at = me || { lat: CFG.center[0], lng: CFG.center[1] }, east = WX.isEast(at.lat, at.lng);
+    const at0 = me || { lat: CFG.center[0], lng: CFG.center[1] }, at = TATE ? TATE.realLL(at0.lat, at0.lng) : at0, east = WX.isEast(at.lat, at.lng);
     if (Date.now() - (renderKoyomi.wt || 0) > 60000 || east !== renderKoyomi.we) { renderKoyomi.wt = Date.now(); renderKoyomi.we = east; WX.refresh(at.lat, at.lng); }
   }
   if (renderKoyomi.key === key) return;
@@ -3941,6 +3949,7 @@ $('resetBtn').addEventListener('click', () => {
   save(); renderHeader(); renderLog(); renderMarkers(); refreshNearby(); closeCoupon();
   store.del(posKey()); posSaved.off = true;   // サイクル238：おぼえた お米の 位置も 消す（次は スタートから。238b：この ページ の 間 は 書き直さない）
   if (window.nishioPixel && nishioPixel.trailClear) nishioPixel.trailClear();   // あしあと（別のかぎに保存）も消す
+  if (TATE) { TATE.set(0); onFix(TATE.startLL.lat, TATE.startLL.lng, 5, Date.now()); }   // 縦長の 町：海から やりなおし
   toast('記録を削除しました');
 });
 
@@ -4370,6 +4379,12 @@ async function readCode(code) {
     return o && o.s && o.s.v === 1 && typeof o.s.points === 'number' ? o : null;
   } catch (e) { return null; }
 }
+// 縦長の 町の あいことばは 頭に TATE と すすんだ 数を つける（いまの ゲームと たがいに 読めない）
+if (TATE) {
+  const mk = makeCode, rd = readCode;
+  makeCode = async () => `TATE${TATE.at()}.${await mk()}`;
+  readCode = async c => { const m = c.replace(/\s+/g, '').match(/^TATE(\d+)\.(.+)$/), o = m && await rd(m[2]); return o ? { ...o, tate: +m[1] } : null; };
+}
 $('codeMake').addEventListener('click', async () => {
   $('codeBox').value = await makeCode();
   $('codeCopy').hidden = false;
@@ -4384,6 +4399,7 @@ $('codeLoad').addEventListener('click', async () => {
   if (!o) { toast('🔑 あいことばが ちがうみたい（さいごまで コピーできたかな）'); return; }
   if (!confirm(`この端末の いまの記録（${S.points}pt）は、あいことばの記録（${o.s.points}pt・めぐった所 ${Object.keys(o.s.visits || {}).length}か所）に おきかわります。よろしいですか？`)) return;
   store.set(stateKey(), o.s);
+  if (TATE) { TATE.set(o.tate); store.del(posKey()); posSaved.off = true; }
   if (o.started && !store.get('nsg_started', null)) store.set('nsg_started', o.started);
   track('code_load', { mode: demo ? 'play' : 'walk' });
   location.reload();

@@ -15,6 +15,7 @@ const SIMPLE = () => document.body.classList.contains('simple');
 const BTN_ART = { globe: 'btn-globe', feet: 'stat-feet', car: 'btn-car', walker: 'btn-walker', compass: 'btn-compass', flag: 'stat-flag', book: 'stat-book', map: 'tab-map', pixmap: 'pixmap' };
 const ICO = (n, emoji, alt) => (BTN_ART[n] ? `<img class="pi art" src="nishio-go/art/${BTN_ART[n]}.png" alt="${alt}" width="32" height="32"/>`
   : window.NSG_ICONS && NSG_ICONS.ART[n] ? NSG_ICONS.html(n, alt) : emoji);
+const TATE = window.NISHIO_TATE || null;
 const CHUNK = 128;
 const ORG_LAT = 35.0, ORG_LNG = 136.9;
 const M_LAT = 110950, M_LNG = 111320 * Math.cos(34.86 * Math.PI / 180);
@@ -59,6 +60,7 @@ function luAt(lat, lng) {
   const y = LU.h - 1 - Math.floor((lat - LU.lat0) / LU.dLat), x = Math.floor((lng - LU.lng0) / LU.dLng);
   return x < 0 || y < 0 || x >= LU.w || y >= LU.h ? '' : String.fromCharCode(LU.g[y * LU.w + x]);
 }
+if (TATE) { const f = luAt; luAt = (a, b) => { const q = TATE.realLL(a, b); return f(q.lat, q.lng); }; }
 const BLOCK = new Set([C.A, C.B, C.M, C.X]);
 const HILL_M = 35, MOUNTAIN_M = 110;
 
@@ -114,6 +116,7 @@ function afterLoad(fn) {
 afterLoad(() => fetch('nishio-go/landmarks.json').then(r => (r.ok ? r.json() : null)).then(j => {
   if (!j || !Array.isArray(j.items)) return;
   landmarks = j.items.filter(m => POI_LABEL[m[2]]).map(([lat, lng, kind, name]) => { const q = toTile(lat, lng); return [+q.x.toFixed(2), +q.y.toFixed(2), kind, name, 'lm']; });
+  if (TATE) landmarks = landmarks.flatMap(m => { const q = TATE.fake(m[0], m[1]); return q ? [[+q[0].toFixed(2), +q[1].toFixed(2), ...m.slice(2)]] : []; });
   poiCache.key = ''; dirty = true;
 }).catch(() => {  }));
 
@@ -141,6 +144,7 @@ function toastFoot() {
 }
 function updateHere() {
   const t = targetTile(), me = G.me, c = me && (G.placeAt || G.cityAt)(me.lat, me.lng), city = c ? c.name : '';
+  if (TATE) [t.x, t.y] = TATE.real(t.x, t.y);
 
   let best = null, bd = 150;
   for (const x of towns) { if (x[3] !== city) continue; const d = Math.hypot(x[0] - t.x, x[1] - t.y); if (d < bd) { bd = d; best = x; } }
@@ -493,6 +497,9 @@ function demPx(X, Y) {
 }
 function heightAt(x, y) {
   if (heightFn) return heightFn(x, y);
+  return TATE ? TATE.height(x, y, demAt) : demAt(x, y);
+}
+function demAt(x, y) {
   const ll = toLatLng(x, y), m = merc(ll.lat, ll.lng), px = m.x - 0.5, py = m.y - 0.5, X = Math.floor(px), Y = Math.floor(py), fx = px - X, fy = py - Y;
   const a = demPx(X, Y), b = demPx(X + 1, Y), c = demPx(X, Y + 1), d = demPx(X + 1, Y + 1);
   if (a === null || b === null || c === null || d === null) return null;
@@ -578,6 +585,7 @@ let gridAt = codeAt, nbrCur = nbrCache;
 
 
 function chunkInPlay(cx, cy) {
+  if (TATE) return cx === Math.floor(TATE.x / CHUNK) && cy >= 0 && cy < TATE.h / CHUNK;
   const b = chunkBox(cx, cy);
   if (!(b.n < nb[0][0] - 0.01 || b.s > nb[1][0] + 0.01 || b.e < nb[0][1] - 0.01 || b.w > nb[1][1] + 0.01)) return true;
 
@@ -605,6 +613,7 @@ function chunksAgain() {
   return n;
 }
 window.addEventListener('online', () => chunksAgain());
+if (TATE) overpass = () => Promise.reject(new Error('縦長の 町は 用意した 区画だけ'));
 function ensureChunk(cx, cy) {
   const k = cx + '_' + cy;
   const c = chunks.get(k);
@@ -5368,6 +5377,7 @@ let ctx = ctx0, rec = null;
 
 function fieldT(dpr) {
   const cw = cv.clientWidth || 390, ch = cv.clientHeight || 780;
+  if (TATE) return Math.max(8, Math.floor(Math.min(cw / TATE.w * (v3Wanted() ? 0.88 : 1), ch / 24) * dpr));
   return 16 * Math.max(1, Math.round(Math.min(cw / 160, ch / 144) * dpr * curScale() / 2));
 }
 
@@ -5877,7 +5887,7 @@ function drawTile(tx, ty, X, Y, T, f, now, hints) {
 
 
 let v3 = null, v3Started = false, flat3d = false;
-const v3Wanted = () => /^\/nishio-go(\.html)?$/.test(location.pathname) && new URLSearchParams(location.search).get('v3d') === '1';
+const v3Wanted = () => /^\/nishio-go(\.html)?$/.test(location.pathname) && ['1', '3'].includes(new URLSearchParams(location.search).get('v3d'));
 function flatTile(code, tx, ty, X, Y, T) {
   const u = T / 16, h = ((tx * 73856093) ^ (ty * 19349663)) >>> 0;
   if (code === C.W || code === C.M || code === C.K) { const g = tiles[C.G]; ctx.drawImage(g[h % g.length][0], X, Y, T, T); if (code === C.W) { ctx.fillStyle = 'rgba(30,70,35,.28)'; ctx.fillRect(X, Y, T, T); } return; }
@@ -6093,6 +6103,7 @@ function frame(now) {
   const hp = rolling ? { x: rp.x, y: rp.y } : { x: cam.x, y: cam.y };
   if (rolling) { walkGlideStep(dt, walkGlideGap()); cam.x += walkGlide.x; cam.y += walkGlide.y; hp.x += walkGlide.x; hp.y += walkGlide.y; }
   else walkGlide.x = walkGlide.y = 0;
+  if (TATE) { if (!rolling) { hp.x = tgt.x; hp.y = tgt.y; } cam.x = TATE.midX; if (rolling) cam.y -= Math.min(6, (h - cover * dpr) / T * 0.14); }
   bigHero.x = hp.x; bigHero.y = hp.y;
   rpV.x = rolling ? walkGlide.x : 0; rpV.y = rolling ? walkGlide.y : 0;
   if (roll.last) { const ddx = hp.x - roll.last.x, ddy = hp.y - roll.last.y, d = Math.hypot(ddx, ddy); if (d < 3) roll.d += d; riceSpin(ddx, ddy, dt); }
@@ -6491,7 +6502,8 @@ function frame(now) {
       const hHalf = cityEd && typeof fs === 'number' ? Array.from(hLabel).reduce((a, c) => a + (c.charCodeAt(0) < 128 ? 0.5 : 1), 0) * fs / 2 + pad + 3 : 0;
       board(Math.round(w / 2 + heroScr.x + (cityEd ? T + hHalf : T * 1.9)), Math.round(cy + heroScr.y - T * 1.5), hLabel, '#fffbe8', '#5a3a18');
     }
-    if (!SIMPLE()) for (const x of towns) {
+    if (!SIMPLE()) for (const x0 of towns) {
+      const q = TATE && TATE.fake(x0[0], x0[1]), x = q ? [q[0], q[1], x0[2]] : x0;
       if (x[0] < tx0 - 4 || x[0] > tx1 + 4 || x[1] < ty0 - 2 || x[1] > ty1 + 2) continue;
       board(Math.round(ox + x[0] * T), Math.round(oy + x[1] * T), short(x[2], 10), '#1b4fa0', '#fff');
     }
@@ -7335,6 +7347,7 @@ worldReturn.addEventListener('click', () => {
 });
 $('pxView').appendChild(worldReturn);
 function setWorld(on) {
+  if (window.NISHIO_TATE) on = false;
   worldMode = on;
   worldReturn.hidden = !on;
   if (!on && G.toastDismiss) G.toastDismiss('🌏 ゴールは 🏁 の 所（👣 で めいろに もどる）');
@@ -7356,6 +7369,7 @@ function showOnWorld(lat, lng) {
   wcam = { x: p.x, y: p.y }; wcamOnMe = false; dirty = true;
   return true;
 }
+if (window.NISHIO_TATE) showOnWorld = () => false;
 $('pxWorld').addEventListener('click', () => setWorld(!worldMode));
 
 
@@ -11705,6 +11719,7 @@ function mzGoalWorld() {
   setWorld(true);
   G.toast('🌏 ゴールは 🏁 の 所（👣 で めいろに もどる）');
 }
+if (TATE) mzGoalWorld = TATE.hint;
 
 
 const mzLayer = { a: null, b: null, c: null, pats: null, key: '', geo: null };

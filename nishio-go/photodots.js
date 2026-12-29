@@ -181,7 +181,7 @@
   function pinSig(list, spotsJ, osmJ, lmJ, placesJ) {
     let h = 2166136261;
     const eat = s => { for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= 124; h = Math.imul(h, 16777619); };
-    for (const it of list || []) eat(it && it.file && it.name ? it.file + '\n' + it.name : '-');   // 照合が 読む のは file と name だけ
+    for (const it of list || []) eat(it && it.file && it.name ? it.file + '\n' + it.name + (it.at ? '\n' + it.at : '') : '-');   // 照合が 読む のは file と name だけ
     for (const j of [spotsJ, osmJ, lmJ, placesJ]) eat(JSON.stringify(j === undefined ? null : j));
     return (h >>> 0).toString(16) + ':' + (list ? list.length : 0);
   }
@@ -195,7 +195,11 @@
     }
     return out;
   }
-  function matchAll(list, spotsJ, osmJ, lmJ, placesJ, pre) {
+  function matchAll(...a) {   // 縦長の 町（nishio-go/tate/tate.js）では カードの 場所も 読みかえる（町に 無い 場所の カードは 出さない）
+    const pins = matchAllReal(...a), t = window.NISHIO_TATE;
+    return t ? pins.flatMap(p => { const q = t.fakeLL(p.lat, p.lng); return q ? [{ ...p, lat: q.lat, lng: q.lng }] : []; }) : pins;
+  }
+  function matchAllReal(list, spotsJ, osmJ, lmJ, placesJ, pre) {
     if (pre && typeof pre.sig === 'string') {
       try { if (pre.sig === pinSig(list, spotsJ, osmJ, lmJ, placesJ)) { const p = pinsFromPre(list, pre); if (p) return p; } } catch (e) { /* 下で 計算する */ }
     }
@@ -210,6 +214,7 @@
     for (const it of list) {
       if (!it || !it.file || !it.name) continue;
       const name = it.name;
+      if (Array.isArray(it.at)) { if (it.at.length === 2 && inNishio(it.at[0], it.at[1])) matched.set(it.file, { name, key: '', lat: it.at[0], lng: it.at[1], method: 'at' }); else blocked.add(it.file); continue; }   // at：撮った 所・住所を 確かめた 写真。空（[]）は 西尾の 外なので 置かない
       if (name.includes('直方')) continue;   // 直方市（福岡）の西尾郵便局など、西尾ではない同名を避ける
       if (/所在地は\s*不明/.test(name)) { blocked.add(it.file); continue; }   // 名前に「所在地は不明」と ある 写真は 置かない（保留）。同じ 名前の 店が 市外に あると そこへ 置かれて しまう（和食さと。店主 2026-12-06）
       let done = false, specificAmbiguous = false;

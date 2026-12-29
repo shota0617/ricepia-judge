@@ -246,6 +246,7 @@ def test_photo_with_unknown_location_is_held_not_placed():
     done = subprocess.run(["node", str(ROOT / "tests" / "nishio_photodot_match.cjs")], capture_output=True, text=True, check=True)
     now = json.loads(done.stdout)
     rows = json.loads((EDITION / "photodots.json").read_text(encoding="utf-8"))
-    unknown = [r["file"] for r in rows if "所在地は不明" in r["name"]]
+    # 2026-12-29：もとの 写真の ページで 名古屋市西区と 確かめた 分・岐阜県の「西尾城跡」は、台帳の at が 空（[]）
+    unknown = [r["file"] for r in rows if "所在地は不明" in r["name"] or r.get("at") == []]
     assert "Nishi_20200802-10_dot.png" in unknown, "登録は のこす"
     assert not [f for f in unknown if f in now], "所在地が 不明の 写真は 置かない"

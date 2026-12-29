@@ -230,6 +230,30 @@
     }
     return cut > 0 ? t.slice(0, cut) : t.slice(0, max);
   }
+  // カードの 題（12/29）：「神下町で撮影されたうな丼」が「神下町で撮影された」に、「一色町池田・家並みを抜ける小道」が「一色町池田」に なり、何の カードか 分からなかった。
+  // 町の 名前より 中身を 先に 出す。もとの 名前は full と 裏面に のこる。番号は もとの 題の 順の まま（buildCards で 並べた あとに つける）
+  function midashi(full, disp) {
+    let t = String(full || '').replace(/^.{1,12}?で(撮影された|撮った)/, '').replace(/^(写真|風景)$/, '');
+    if (!t) return disp;
+    if (t.length <= 14 && t !== full) return t;
+    if (t.length <= 14) return disp;
+    const m = /^([^・]{1,9}?(?:町|丁目|[町村]?[^・]{0,4}))・(.+)$/.exec(t);
+    const machi = m && /^(.{0,6}町.{0,5}|.{1,7}丁目)$/.test(m[1]);   // 町の 名前だけの ときは「・」の 後ろが 中身
+    if (machi) t = m[2];
+    t = t.replace(/を(上空|空)から$/, '');
+    if (t.length <= 14) return t;
+    const head = t.split(/[・／。、「（(※]/)[0].trim();
+    if (!machi && head.length >= 4 && head.length <= 14) return head;   // 「西尾中央幼稚園・水路と…」は 名前の ほう
+    // 長い 文：後ろの 名前（「岩場でカニを食べるキョウジョシギ」→「キョウジョシギ」）
+    const tail = /^.*[一-龠ぁ-ん](?:る|た|ぶ|む|す|い|く)([一-龠ァ-ヶーA-Za-z0-9０-９][^（(]*)$/.exec(t);
+    if (tail && tail[1].length >= 3 && tail[1].length <= 14) return tail[1];
+    const no = t !== full && !m && t.slice(t.lastIndexOf('の') + 1);   // 「ヤリイカと野菜のペペロンチーノ」は 料理の 名前
+    if (no && no.length >= 3 && no.length <= 14) return no;
+    let cut = shortName(t, 14);
+    const to = cut.lastIndexOf('と');
+    if (t[cut.length] === 'の' && to >= 5) cut = cut.slice(0, to);   // 「路地と青緑（の屋根）」→「路地」
+    return cut.length >= 3 ? cut.replace(/[(（「].{0,6}$/, '') || cut : disp;
+  }
   // 地区（spots.json の area）の 表示名
   const AREA_LABEL = { isshiki: '一色町', kira: '吉良町', hazu: '幡豆町', terazu: '寺津町', hirasaka: '平坂町', yonezu: '米津町', fukuchi: '福地町', sakae: '栄町' };
 
@@ -319,6 +343,7 @@
     cards.sort((a, b) => (order.get(a.theme) - order.get(b.theme))
       || (a.disp < b.disp ? -1 : a.disp > b.disp ? 1 : 0)
       || (a.file < b.file ? -1 : a.file > b.file ? 1 : 0));
+    if (!ED.id) for (const c of cards) c.moto = c.disp, c.disp = midashi(c.full, c.disp);
     cards.forEach((c, i) => { c.no = i + 1; c.noLabel = 'No.' + String(i + 1).padStart(3, '0'); });
     return cards;
   }
@@ -1115,7 +1140,8 @@
     const ue0 = Array.isArray(view.ue) && vh >= 500 ? view.ue : null;
     let ue = ue0;   // 左上の「なぞ」の 札。カードの 名前が 下に かくれない ように、札の 下から 置く（横向きの 低い 画面は 今までどおり）
     const mise = Array.isArray(view.mise) ? view.mise : [];
-    let yokeru = true;
+    let yokeru = true, daiMo = false;
+    const dai = b => [b[0], b[1], b[2], b[1] + (b[3] - b[1]) * 0.17];   // カードの 題の 所。ほかの カードを ここに かさねない（題が 読めなく なる）
     const onMise = bx => yokeru && mise.some(a => boxesHit(a, bx, 0));
     const names = new Set();   // 同じ 名所の カードは 1枚 だけ（安城駅 が 3枚 ならんで いた）
     const rice = typeof view.riceX === 'number' && typeof view.riceY === 'number';
@@ -1131,7 +1157,7 @@
       const onRice = bx => rice && view.riceX + 40 + wide > bx[0] && view.riceX - 40 - wide < bx[2] && view.riceY + 20 + 40 * walk > bx[1] && view.riceY - 100 - 20 * walk < bx[3];   // お米（足もとから 上へ 100px）を かくさない
       const flag = Array.isArray(view.flag) ? view.flag : null;   // いま めざす 旗も かくさない
       const onFlag = bx => !!flag && boxesHit(flag, bx, 0);
-      const busy = bx => roadBusy(bx) || onRice(bx) || onFlag(bx) || onMise(bx) || kept.some(k => markOverlap(k.box, bx) > RICH_MARK_OVERLAP) || avoid.some(a => markOverlap(a, bx) > RICH_MARK_OVERLAP);
+      const busy = bx => roadBusy(bx) || onRice(bx) || onFlag(bx) || onMise(bx) || kept.some(k => markOverlap(k.box, bx) > RICH_MARK_OVERLAP) || avoid.some(a => markOverlap(a, bx) > RICH_MARK_OVERLAP) || (daiMo && kept.some(k => boxesHit(dai(k.box), bx, 0) || boxesHit(k.box, dai(bx), 0)));
       // 道にだけ重なるとき、少し横へ避けてから縮める。大きさ・3枚上限・取得の座標は従来どおり。
       let slide = 0;   // 横へ よけた 幅
       const clearBox = (ww, hh) => {
@@ -1145,8 +1171,8 @@
         return [-ww * .55, ww * .55, ...side].map(dx => { const bx = boxOf(ww, hh, dx); return busy(bx) ? null : (slide = dx, bx); }).find(Boolean) || orig;
       };
       let box = null;
-      for (const [y, u] of mise.length ? [[true, ue0], [true, null], [false, ue0]] : [[false, ue0]]) {   // 景色も 名前も → 景色だけ → 今までどおり
-      yokeru = y; ue = u; w = target; h = w * 1.42; box = null;
+      for (const [y, u, dm] of mise.length ? [[true, ue0, true], [true, null, true], [false, ue0, true], [false, ue0]] : [[false, ue0, true], [false, ue0]]) {   // 景色も 名前も → 景色だけ → 名前だけ → 今までどおり
+      yokeru = y; ue = u; daiMo = !!dm; w = target; h = w * 1.42; box = null;
       if (prev && prev.has(it.file)) {   // まず 前と 同じ 側で（足りなければ ちぢめて）
         slide = prev.get(it.file);
         for (let ww = w; ; ww = Math.max(minW, ww * 0.9)) {
@@ -1207,7 +1233,7 @@
     }
     return kept;
   }
-  window.nishioGotouchiCards = { richMarkPlan, HADE_MS, hadeFx, hadePiece, RICH_MARK_GUM_N, RICH_MARK_GUM_AREA, RICH_MARK_PLAIN, RICH_MARK_OVERLAP, RICH_MARK_VW, RICH_MARK_VH, RICH_MARK_MAX, RICH_MARK_MIN, RICH_MARK_BASE, BIG_W, RICH_SPOT_MAX, RICH_SPOT_MIN, RICH_SPOT_NEAR, getBigPlace, placeKey, stayLeft, stayNext, stayBlocks, movedSince, giftIdleDue, GIFT_IDLE, GIFT_READY_CAP, spotClosed, spotXAt, albumGroups, cityTabLabel, cityThemeFirst, cityThemePublic, onePerPlace, cardTapped, TAP_SAME_MS, TAP_SAME_PX, tapPick, TAP_MIN, TAP_PAD, boxesHit, SPOT_GAP, placeBook, cityBook, cityBookLabel, riceTopBox, giftPick, GIFT_MOVE, editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, cardBackFields, readFaceHTML, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, EKI, EKI_ALL, EKI_M, ekiOf, ekiView, ekiCrossed, ekiCertView, touchBox, markBox, touching, TOUCH_STEP, spreadPiles, SPREAD_NEAR, SPREAD_FAR, SPREAD_START, SPREAD_W, SPREAD_H, NISHIO_START, certOf, certCrossed, certView, walkPick, walkStep, certStepsFor, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
+  window.nishioGotouchiCards = { richMarkPlan, HADE_MS, hadeFx, hadePiece, RICH_MARK_GUM_N, RICH_MARK_GUM_AREA, RICH_MARK_PLAIN, RICH_MARK_OVERLAP, RICH_MARK_VW, RICH_MARK_VH, RICH_MARK_MAX, RICH_MARK_MIN, RICH_MARK_BASE, BIG_W, RICH_SPOT_MAX, RICH_SPOT_MIN, RICH_SPOT_NEAR, getBigPlace, placeKey, stayLeft, stayNext, stayBlocks, movedSince, giftIdleDue, GIFT_IDLE, GIFT_READY_CAP, spotClosed, spotXAt, albumGroups, cityTabLabel, cityThemeFirst, cityThemePublic, onePerPlace, cardTapped, TAP_SAME_MS, TAP_SAME_PX, tapPick, TAP_MIN, TAP_PAD, boxesHit, SPOT_GAP, placeBook, cityBook, cityBookLabel, riceTopBox, giftPick, GIFT_MOVE, editionOf, edition: ED.id, HENSHIN, HENSHIN_CITY, FORMS, henshinOf, henshinNext, shatterPiece, SHATTER_N, SHATTER_MS, henshinBox, henshinFx, HENSHIN_MS, getPopPlace, popTopFor, POP_OUT, showAt, SHOW_MS, SHOW_MAX, THEMES, THEME_OF, themeOf, coreOf, furiganaOf, shortName, buildCards, midashi, cardBackFields, readFaceHTML, albumView, ALBUM_PAGE, fromAir, TODAY_SKIP, collectPick, COLLECT_MAX, COLLECT_LEAVE, EKI, EKI_ALL, EKI_M, ekiOf, ekiView, ekiCrossed, ekiCertView, touchBox, markBox, touching, TOUCH_STEP, spreadPiles, SPREAD_NEAR, SPREAD_FAR, SPREAD_START, SPREAD_W, SPREAD_H, NISHIO_START, certOf, certCrossed, certView, walkPick, walkStep, certStepsFor, CERT_STEPS, dayText, todayTargetsOf, todayPick, todayView, dirLabel, placeOfHits, isMajor, TODAY_MAJOR_FAR, creditOf, safeSource, CREDIT_PAGE, todayDoneView, DONE_DELAY, DONE_MS, TODAY_N, TODAY_MIN, TODAY_GAP, TODAY_MEISHO_FAR };
 
   /* ===== 記録（この端末だけ） ===== */
   // 迷路では小さな地図の印・音・浮き文字だけ。大きな札で道やタップをふさがない。

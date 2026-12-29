@@ -7847,6 +7847,10 @@ function demoHandClear(q, up, H, near) {
   return true;
 }
 function tapDemoLayout(q, first, rc, box, upOk, compact) {
+  if (first && box.fuda && box.fuda.length) {
+    const b2 = box.slice(); b2[5] = (box[5] || []).concat(box.fuda); b2.near = box.near;
+    const l = tapDemoLayout(q, first, rc, b2, upOk, compact); if (l) return l;
+  }
   const big = first === 'big', H = compact ? { w: 20, h: 20, move: 14, pad: 2 } : big ? DEMO_HAND1 : DEMO_HAND, Lb = big ? DEMO_LAB1 : DEMO_LAB, reach = H.h + H.move + H.pad;
   const fits = b => b[0] >= box[0] && b[1] >= box[1] && b[2] <= box[2] && b[3] <= box[3] && !(box[4] && b[0] < box[4][2] && b[2] > box[4][0] && b[1] < box[4][3] && b[3] > box[4][1])
     && !(box[5] || []).some(r => b[0] < r[2] && b[2] > r[0] && b[1] < r[3] && b[3] > r[1]);
@@ -7906,6 +7910,7 @@ function tapDemoSpot(path, first) {
   const c = camTile(), near = G.spots.filter(s => (p => Math.abs(p.x - c.x) < 30 && Math.abs(p.y - c.y) < 40)(toTile(s.lat, s.lng)));
   const cr = cv.getBoundingClientRect(), sh = $('sheet') ? $('sheet').getBoundingClientRect() : null, tb = tiltBtn && !tiltBtn.hidden ? tiltBtn.getBoundingClientRect() : null;
   const box = [Math.max(0, cr.left), cr.top, Math.min(window.innerWidth, cr.right), Math.min(cr.bottom, sh && sh.height ? sh.top : cr.bottom), tb && tb.width ? [tb.left, tb.top, tb.right, tb.bottom] : null];
+  box.fuda = [...document.querySelectorAll('.gc-mm')].map(e => e.getBoundingClientRect()).filter(f => f.width > 20 && f.bottom > cr.top + 10).map(f => [f.left, f.top, f.right, f.bottom]);
   box.near = near;
   if (first === 'big') box[5] = [...document.querySelectorAll('#pxView button')].filter(b => b !== tiltBtn && !b.closest('#pxInfo')).map(b => b.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 0).map(r => [r.left - 4, r.top - 4, r.right + 4, r.bottom + 4]);
 

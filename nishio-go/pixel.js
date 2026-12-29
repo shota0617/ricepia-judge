@@ -7847,6 +7847,10 @@ function demoHandClear(q, up, H, near) {   // 手の 絵の 四角の 中の 点
   return true;
 }
 function tapDemoLayout(q, first, rc, box, upOk, compact) {   // upOk(up)：その 向きを 使って よいか（なければ どちらも よい）。この 点を 指す ときの 向き（up：さかさ）と 札の 場所（''：指の 下・lr：右・ll：左）。地図の 中に 収まらなければ null
+  if (first && box.fuda && box.fuda.length) {   // まず カードに かからない 置き方。なければ これまでどおり
+    const b2 = box.slice(); b2[5] = (box[5] || []).concat(box.fuda); b2.near = box.near;
+    const l = tapDemoLayout(q, first, rc, b2, upOk, compact); if (l) return l;
+  }
   const big = first === 'big', H = compact ? { w: 20, h: 20, move: 14, pad: 2 } : big ? DEMO_HAND1 : DEMO_HAND, Lb = big ? DEMO_LAB1 : DEMO_LAB, reach = H.h + H.move + H.pad;   // サイクル209：最初の 手本の 大きい 形（first === 'big'）
   const fits = b => b[0] >= box[0] && b[1] >= box[1] && b[2] <= box[2] && b[3] <= box[3] && !(box[4] && b[0] < box[4][2] && b[2] > box[4][0] && b[1] < box[4][3] && b[3] > box[4][1])   // box[4]：傾きの ボタン
     && !(box[5] || []).some(r => b[0] < r[2] && b[2] > r[0] && b[1] < r[3] && b[3] > r[1]);   // box[5]：地図の 上の ほかの ボタン（最初の 手本 だけ。サイクル209）
@@ -7906,6 +7910,7 @@ function tapDemoSpot(path, first) {   // 手本の 指先を 置く 点と 置�
   const c = camTile(), near = G.spots.filter(s => (p => Math.abs(p.x - c.x) < 30 && Math.abs(p.y - c.y) < 40)(toTile(s.lat, s.lng)));   // 画面の 近くの 名所だけ（名所は 2千こ ある。点ごとに ぜんぶ 調べると 重い）
   const cr = cv.getBoundingClientRect(), sh = $('sheet') ? $('sheet').getBoundingClientRect() : null, tb = tiltBtn && !tiltBtn.hidden ? tiltBtn.getBoundingClientRect() : null;
   const box = [Math.max(0, cr.left), cr.top, Math.min(window.innerWidth, cr.right), Math.min(cr.bottom, sh && sh.height ? sh.top : cr.bottom), tb && tb.width ? [tb.left, tb.top, tb.right, tb.bottom] : null];
+  box.fuda = [...document.querySelectorAll('.gc-mm')].map(e => e.getBoundingClientRect()).filter(f => f.width > 20 && f.bottom > cr.top + 10).map(f => [f.left, f.top, f.right, f.bottom]);
   box.near = near;   // サイクル209 の 直し：最初の 手本の 手の 絵の 四角を 確かめる とき（tapDemoLayout の demoHandClear）
   if (first === 'big') box[5] = [...document.querySelectorAll('#pxView button')].filter(b => b !== tiltBtn && !b.closest('#pxInfo')).map(b => b.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 0).map(r => [r.left - 4, r.top - 4, r.right + 4, r.bottom + 4]);   // サイクル209：最初の 大きい 手本は 地図の 上の ボタン（🌏・🌀 など）の まわり 4px にも かけない
   // サイクル200（はじめの 1分・見えた 絵を タップする 人）：指の 絵（手）を タップする 人は 指先より 20px ほど 手の がわを 押す。2つめの ゴールの 手前で、手が 駅の 特大の 絵に

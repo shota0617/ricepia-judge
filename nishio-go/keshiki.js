@@ -161,6 +161,8 @@
     // タカサゴユリ：高い くきの 先に、よこを 向いた 白い ラッパの 花／ノカンゾウ：細い 葉の 間から 立つ、だいだい色の 花
     yuri0: ['ff.......ff', 'fwf.....fwf', '.wwwg.gwww.', '...wg.gw...', 'ff..g.g....', 'fwwwg.g.g..', '..gg..gg...', '...gg.g.g..', '..g.g.gg...', '....g.g....', '...gg.gg...'],
     yuri1: ['..i.i......', '.iiyii.i.i.', '..iIi.iiyii', '...g...iIi.', '...g....g..', 'g..g.g..g.g', '.g.g.g.gg.g', '.GggG.Ggg.G', '..GgGgGgGG.'],
+    // 一色町大塚の ブルーベリーの 木：青と むらさきの 実
+    blue: ['....gGLGg...', '..gGL66GLGg.', '.gG66GLG88Gg', 'gGL6GG88G8LG', 'gG88GL8GG66G', 'gGL8GG66GL6g', '.gG66G6LG88.', '..gG6GG88Gg.', '....dhghd...', '.....hh.....', '....dHHd....'],
     // 尚古荘の もみじ：赤・朱の 葉と、根もとに ちった 葉
     momiji: ['....ieeie.....', '..eieeEeeie...', '.eeEeieeeEeei.', 'ieeeeEeeieeeee', 'eEeieeeeeeEeie', 'eeeeEeniEeeeee', '.ieeenneeeeEi.', '...Eennnei....', '......nn......', '......nn...i..', '.i...nnnn..e..', '..e.......ei..'],
     // 佐久島の 39の市：三角の 旗の 白い テントの 店と、大漁旗を かけた 赤い テントの 焼きものの 店
@@ -447,6 +449,7 @@
     { id: 'ikada', lat: 34.782768, lng: 137.129266, r: 16, when: ikadaToki },
     { id: 'hanabi', lat: 34.781273, lng: 137.096084, r: 16, when: hanabiToki },
     { id: 'hanabi2', lat: 34.887614, lng: 137.0559, r: 14, when: hanabi2Toki },
+    { id: 'blue', lat: 34.812597, lng: 137.048283, r: 8, n: 12, d: 2.1, only: ['T'], yoke: [[-4, -5, 4, 2], [0, 1, 5, 5]], e: 'blue', when: hizuke(530, 815, 9, 17) },   // 一色町大塚の ブルーベリー畑
     { id: 'momiji', lat: 34.865402, lng: 137.049225, r: 6, n: 7, d: 2.3, only: ['T'], yoke: [[-4, -5, 4, 2], [-9, -1, -2, 3]], e: 'momiji', when: hizuke(1120, 1210) },   // 尚古荘の もみじ（日にちは 目安）
     { id: 'saku', lat: 34.722866, lng: 137.04579, r: 13, when: sakuToki },   // 佐久島の 39の市
     { id: 'shimataiko', lat: 34.722866, lng: 137.04579, r: 10, when: shimaTaikoToki },

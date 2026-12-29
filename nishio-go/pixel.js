@@ -5540,7 +5540,7 @@ function floatText(t) {   // 「ゴール！」の あと 待っていた 文字
 // 地図の 上に 乗って いる カードの 四角（キャンバスの 画素）。地名の 札は カードの うしろで 切れて 読めなかったので、よけて 置く（2026-12-29）
 function cardAreas() {
   const get = window.nishioGotouchiCards?.tapBoxes, r = cv.getBoundingClientRect(), k = r.width ? cv.width / r.width : 1;
-  const boxes = get ? get().map(m => m.box) : [], tips = document.querySelectorAll('#toast.show, #gcTalk:not([hidden]), #gcEarned:not([hidden]), #nsgThink:not([hidden])');   // 知らせ（建物の 名前など）も よける：左下の「今 いる 所」の 札が 半分 かくれて いた
+  const boxes = get ? get().map(m => m.box) : [], tips = document.querySelectorAll('#toast.show, #gcTalk:not([hidden]), #gcEarned:not([hidden]), #nsgThink:not([hidden]), #nazoFab:not([hidden])');   // 知らせ（建物の 名前など）も よける：左下の「今 いる 所」の 札が 半分 かくれて いた
   for (const tip of tips) { const q = tip.getBoundingClientRect(); boxes.push([q.left, q.top, q.right, q.bottom]); }
   const out = boxes.map(box => [(box[0] - r.left) * k, (box[1] - r.top) * k, (box[2] - r.left) * k, (box[3] - r.top) * k]);
   if (typeof mzMap !== 'undefined' && mzMap.arrow) out.push(mzMap.arrow);   // 縁の 黄色い 矢印が 左下の「今 いる 所」の 札の 字を かくして いた

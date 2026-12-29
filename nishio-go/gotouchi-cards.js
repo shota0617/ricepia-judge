@@ -260,7 +260,10 @@
   function hontoTheme(c) {
     let n = c.name.replace(CHIMEI, '');
     if (/佐久島|おひるねハウス/.test((c.place || '') + c.name) && themeOf(n, c.category) === 'machi') return 'sea';   // 「おひるねハウス」の 1枚だけ まち だった
-    if (/カモメの駐車場/.test(n)) return 'sea';   // 佐久島の アート
+    if (/カモメの駐車場|キョウジョシギ/.test(n)) return 'sea';   // 佐久島の アート
+    if (/^名鉄(西尾線|\d+系)|モハ52/.test(n) && c.category === '乗り物') return 'station';   // 電車
+    if (/^鳥居/.test(n)) return 'jinja';
+    if (/葵製茶/.test(n)) return 'matcha';
     if (/^西尾劇場/.test(n)) return 'machi';   // もと 映画館。かっこの 中の「駄菓子屋」で 食べ物に なって いた
     const mise = c.category === '店舗' || c.category === '食べ物';
     if (/うなぎ/.test(n)) n = n.replace(/水産/g, '');
@@ -1926,8 +1929,14 @@
       const v = view.getBoundingClientRect(), dais = tapBoxes.map(m => [m.box[0] - v.left, m.box[1] - v.top, m.box[2] - v.left, m.box[1] - v.top + (m.box[3] - m.box[1]) * 0.17]);
       const kara = y => !dais.some(a => boxesHit(a, [v.width * 0.08, y, v.width * 0.92, y + 48], 0));
       if (first) noteY = 112;
-      if (v.height >= 480 && !kara(noteY)) noteY = [112, 62, 150, 190, 230].find(kara) || noteY;
-      earnedNote.style.top = v.height < 480 || noteY === 112 ? '' : noteY + 'px';
+      if (v.height < 480) {   // 横向き：左上が ふさがって いたら 左下へ
+        const te = document.querySelector('#toast.show'), q = te && te.getBoundingClientRect();   // 左下の 短い 知らせ（店の 名前）も よける
+        if (q && q.left < v.left + 190) dais.push([q.left - v.left, q.top - v.top, q.right - v.left, q.bottom - v.top]);
+        const y = [62, v.height - 62, 4, v.height - 112].find(y => !dais.some(a => boxesHit(a, [8, y, 8 + Math.min(180, v.width * 0.28), y + 56], 0)));
+        earnedNote.style.top = y && y !== 62 ? y + 'px' : ''; return;
+      }
+      if (!kara(noteY)) noteY = [112, 62, 150, 190, 230].find(kara) || noteY;
+      earnedNote.style.top = noteY === 112 ? '' : noteY + 'px';
     }
     function announceCard(message, card) {
       const view = document.getElementById('pxView');

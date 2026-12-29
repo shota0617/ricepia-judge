@@ -2008,8 +2008,10 @@
       if (!talkEl) { talkEl = document.createElement('div'); talkEl.id = 'gcTalk'; talkEl.setAttribute('role', 'status'); view.appendChild(talkEl); }
       if (talkEl.textContent !== talk.t) talkEl.textContent = talk.t;
       talkEl.hidden = false;
-      const v = view.getBoundingClientRect(), half = talkEl.offsetWidth / 2 + 6, x = r.left - v.left + (b[0] + b[2]) / 2 / kx, x1 = Math.max(half, Math.min(v.width - half, x));
-      talkEl.style.left = x1.toFixed(0) + 'px'; talkEl.style.top = (r.top - v.top + b[3] / ky + 12).toFixed(0) + 'px';
+      const v = view.getBoundingClientRect(), half = talkEl.offsetWidth / 2 + 6, x = r.left - v.left + (b[0] + b[2]) / 2 / kx, y1 = r.top - v.top + b[3] / ky + 12, sh = document.getElementById('sheet'), s = sh && sh.getBoundingClientRect();
+      const kakaru = s && s.left - v.left > 100 && y1 + talkEl.offsetHeight > s.top - v.top;   // 横向き：右下の 黒い 札の うらに かくれる 時は 左へ よける
+      const x1 = Math.max(half, Math.min((kakaru ? s.left - v.left : v.width) - half, x));
+      talkEl.style.left = x1.toFixed(0) + 'px'; talkEl.style.top = y1.toFixed(0) + 'px';
       talkEl.style.setProperty('--saki', (x - x1).toFixed(0) + 'px');   // 先は いつも お米を さす
     }
     function popCards(P, list0) {

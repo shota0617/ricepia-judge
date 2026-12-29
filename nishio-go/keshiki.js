@@ -168,6 +168,8 @@
     blue: ['....gGLGg...', '..gGL66GLGg.', '.gG66GLG88Gg', 'gGL6GG88G8LG', 'gG88GL8GG66G', 'gGL8GG66GL6g', '.gG66G6LG88.', '..gG6GG88Gg.', '....dhghd...', '.....hh.....', '....dHHd....'],
     // 里の コナラ：みきの 樹液に カブトムシと コムラサキ（チョウ）
     jueki: ['...gLLGLLGg...', '.gLLGLLGLLGLg.', 'gLGLLGLLGLLGLG', 'GgGLGGLLGGLGgG', '.GgGGhmmhGGgG.', '..Gg.hmhmh.G..', '.....mmBmh....', '8.8..mBmBm....', '898.8mmBmm....', '.8898yBBBm....', '..88yyBDBm....', '.....yBDBh....', '.....hmBmh....', '.....mhmmm....', '....mmhmhmm...', '..dGudGudGud..'],
+    // 里の 野鳥の森：木の 幹を のぼって 白い 花が さく イワガラミ
+    iwagarami: ['...gLGGLGg....', '.gGLGGLGGLGGg.', 'gLGGgLGGLgGGLg', 'GGgGLGGgGGLGgG', '.GgGGHmmHGGgG.', '..Gg.Hmmh.fG..', '..ff.HmmhfffG.', '.fffGHGmhGfG..', '..fGGhGGhG....', '.G.ffHmGhffG..', '...fffmmGfff..', '....fGGmhGf...', '...G.HGGh.G...', '..fffGmmhff...', '...fGhmGhGf...', '..dGnhmmhnGd..'],
     // 万灯山の 山頂：枝が たれて 赤むらさきの 小さな 花が さく 萩
     hagi: ['....Go..GoG.....', '..8GGcoGGcGGo...', '.GGc8GGGoGGcGGo.', '8GoGGcGoGGc8GGG.', 'GGcGoGGGcGGGocG8', '.oGGGcGoGGc8GGG.', 'G.GoGGGGoGGG.8G.', '.o.GGcoGGc8G..Go', 'G...oGhGhG8..o..', '..o...hhh...f...', '.f.f.nhhnn.f.f..'],
     // 長円寺：白い 花の オガタマノキ（花びらの もとは 赤い）と、うすい 黄色の 花が 下がる ボダイジュ
@@ -467,6 +469,7 @@
     { id: 'hanabi', lat: 34.781273, lng: 137.096084, r: 16, when: hanabiToki },
     { id: 'hanabi2', lat: 34.887614, lng: 137.0559, r: 14, when: hanabi2Toki },
     { id: 'jueki', lat: 34.862717, lng: 137.11618, r: 10, n: 4, d: 3.2, only: ['W'], yoke: [[-10, -10, 4, 10]], e: 'jueki', when: hizuke(701, 731, 7, 18) },   // 西尾いきものふれあいの里の 樹液に 集まる 虫
+    { id: 'iwagarami', lat: 34.862717, lng: 137.11618, r: 10, n: 3, d: 3.6, only: ['W'], yoke: [[-10, -10, 4, 10]], e: 'iwagarami', when: hizuke(601, 630, 6, 19) },   // 里の 野鳥の森の イワガラミ
     { id: 'hagi', lat: 34.870398, lng: 137.124073, r: 9, n: 2, d: 5, only: ['M'], yoke: [[-9, -9, 2, 9]], e: 'hagi', when: hizuke(901, 930, 6, 18) },   // 万灯山の 山頂の 萩
     { id: 'ogatama', lat: 34.873415, lng: 137.122862, r: 9, n: 1, d: 6, only: ['W'], yoke: [[-9, -9, 5, 9]], e: 'ogatama', when: hizuke(221, 229, 6, 18) },   // 長円寺の オガタマノキ
     { id: 'bodaiju', lat: 34.873415, lng: 137.122862, r: 9, n: 1, d: 6, only: ['W'], yoke: [[-9, -9, 5, 9]], e: 'bodaiju', when: hizuke(601, 630, 6, 19) },   // 長円寺の ボダイジュ

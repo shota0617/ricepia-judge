@@ -170,6 +170,8 @@
     jueki: ['...gLLGLLGg...', '.gLLGLLGLLGLg.', 'gLGLLGLLGLLGLG', 'GgGLGGLLGGLGgG', '.GgGGhmmhGGgG.', '..Gg.hmhmh.G..', '.....mmBmh....', '8.8..mBmBm....', '898.8mmBmm....', '.8898yBBBm....', '..88yyBDBm....', '.....yBDBh....', '.....hmBmh....', '.....mhmmm....', '....mmhmhmm...', '..dGudGudGud..'],
     // 里の 野鳥の森：木の 幹を のぼって 白い 花が さく イワガラミ
     iwagarami: ['...gLGGLGg....', '.gGLGGLGGLGGg.', 'gLGGgLGGLgGGLg', 'GGgGLGGgGGLGgG', '.GgGGHmmHGGgG.', '..Gg.Hmmh.fG..', '..ff.HmmhfffG.', '.fffGHGmhGfG..', '..fGGhGGhG....', '.G.ffHmGhffG..', '...fffmmGfff..', '....fGGmhGf...', '...G.HGGh.G...', '..fffGmmhff...', '...fGhmGhGf...', '..dGnhmmhnGd..'],
+    // 里の ハンノキ広場：長い 雄花が たれる カワラハンノキ（葉は まだ ない）
+    hannoki: ['......e..h....', '...h..h..h..e.', '..Fhh.h.hh.hh.', '..m.FhhhF.hF..', '.hF.m.hhm.hm..', 'hh..F.hhF..F..', 'F.hh..hh..h..e', 'm..Fhhhh.hhhhh', 'F..m..hhhhF..F', '...Fh.hh..m..m', '....hhhhh.F..F', '....F.hhhh....', '....m.hh.F....', '....F.hh.m....', '......hh.F....', '....dGhhGd....'],
     // 里の 林：赤い がくから 白い 花が 出る クサギ（低い 木）
     kusagi: ['.....f.f......', '...f.fof.f....', '..fofGeGfofG..', '.GGeGLGGGeGfG.', '.fGGLLGGLLGofo', 'fofGGGfGGGGGeG', '.eGLGfofGLLGGG', 'GGGLLGeGGGLGfG', '.GfGGGGGLGGfof', '.fofGLLGGGGGe.', '..eGGLGfGLGGG.', '..GGGGfofGGG..', '....GGheGG....', '.....hmh......', '......mh......', '....dGmhGd....'],
     // 万灯山の 山頂：枝が たれて 赤むらさきの 小さな 花が さく 萩
@@ -472,6 +474,7 @@
     { id: 'hanabi2', lat: 34.887614, lng: 137.0559, r: 14, when: hanabi2Toki },
     { id: 'jueki', lat: 34.862717, lng: 137.11618, r: 10, n: 4, d: 3.2, only: ['W'], yoke: [[-10, -10, 4, 10]], e: 'jueki', when: hizuke(701, 731, 7, 18) },   // 西尾いきものふれあいの里の 樹液に 集まる 虫
     { id: 'iwagarami', lat: 34.862717, lng: 137.11618, r: 10, n: 3, d: 3.6, only: ['W'], yoke: [[-10, -10, 4, 10]], e: 'iwagarami', when: hizuke(601, 630, 6, 19) },   // 里の 野鳥の森の イワガラミ
+    { id: 'hannoki', lat: 34.862717, lng: 137.11618, r: 10, n: 3, d: 3.4, only: ['W'], yoke: [[-10, -10, 4, 10]], e: 'hannoki', when: hizuke(201, 228, 6, 19) },   // 里の ハンノキ広場の カワラハンノキの 花
     { id: 'kusagi', lat: 34.862717, lng: 137.11618, r: 10, n: 4, d: 3.4, only: ['W'], yoke: [[-10, -10, 4, 10]], e: 'kusagi', when: hizuke(801, 831, 6, 19) },   // 里の 林の クサギの 花
     { id: 'hagi', lat: 34.870398, lng: 137.124073, r: 9, n: 2, d: 5, only: ['M'], yoke: [[-9, -9, 2, 9]], e: 'hagi', when: hizuke(901, 930, 6, 18) },   // 万灯山の 山頂の 萩
     { id: 'ogatama', lat: 34.873415, lng: 137.122862, r: 9, n: 1, d: 6, only: ['W'], yoke: [[-9, -9, 5, 9]], e: 'ogatama', when: hizuke(221, 229, 6, 18) },   // 長円寺の オガタマノキ

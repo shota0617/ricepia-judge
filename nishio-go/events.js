@@ -48,6 +48,7 @@ window.NISHIO_EVENTS = {
     { id: 'kabocha', name: 'かぼちゃサミット', months: [12], when: '冬至の日（12月21日ごろ）', place: 'ハズ観音 かぼちゃ寺（妙善寺）', spot: 'myozenji', desc: '冬至に全国のかぼちゃが集まる、かぼちゃ寺のおまつり。' },
     { id: 'tenteko', name: 'てんてこ祭', months: [1], when: '1月3日', place: '熱池八幡社', spot: 'atsuike-hachiman', desc: '天下の奇祭として知られる県の無形民俗文化財。大根を下げ、「てんてこ。てんてこ。」という太鼓のお囃子に合わせて腰を振りながら町内を練り歩きます。' },
     { id: 'shichifukujin', name: '三河七福神大祭', months: [1], when: '1月上旬', place: '長圓寺', spot: 'choenji' },
+    { id: 'marathon', name: 'にしおマラソン', months: [1], when: '1月17日（2027年）', place: '西尾市役所から横須賀公園まで', spot: 'nishio-cityhall', desc: '市役所を出て、茶畑や三河湾のそばを走る大会。' },
     { id: 'dondo', name: '三ヶ根山 どんどまつり', months: [1], when: '1月中旬', place: '三ヶ根山一帯', spot: 'sangane-kannon' },
     { id: 'kurokabe', name: '黒壁運動', months: [2], when: '2月第1日曜日', place: '佐久島', spot: 'kurokabe' },
     { id: 'setsubun', name: '節分会（豆まき）', months: [1, 2], when: '節分の直前の日曜日', place: '勝山寺', spot: 'shozanji' },

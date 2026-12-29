@@ -614,5 +614,27 @@
   "lng": 137.05073,
   "src": "https://www.city.nishio.aichi.jp/_res/projects/default_project/_page_/001/010/241/0001.pdf",
   "srcName": "西尾市"
+ },
+ {
+  "id": "g321",
+  "title": "二か所で おれまがる かべ",
+  "place": "西尾市歴史公園",
+  "text": "やぐらから 天守台へ つづく 白い かべ。「屏風折れ」と いって、二か所で おれまがっています。むかしの 資料を もとに、2020年に つくりなおしました。（絵は そうぞうで かいた もの）",
+  "color": "#c98a3c",
+  "lat": 34.86555,
+  "lng": 137.04735,
+  "src": "https://www.city.nishio.aichi.jp/_res/projects/default_project/_page_/001/007/557/hozonkatsuyou.pdf",
+  "srcName": "西尾市"
+ },
+ {
+  "id": "g329",
+  "title": "千石船を つないだ くい",
+  "place": "佐久島の 西の 入り江",
+  "text": "江戸時代、大阪と 江戸を 行き来する 千石船が 佐久島に とまりました。岸まで 来られない 大きな 船を、沖で つなぐ ための 杭です。（絵は そうぞうで かいた もの）",
+  "color": "#c98a3c",
+  "lat": 34.7214,
+  "lng": 137.0367,
+  "src": "https://www.city.nishio.aichi.jp/_res/projects/default_project/_page_/001/007/557/hozonkatsuyou.pdf",
+  "srcName": "西尾市"
  }
 ]

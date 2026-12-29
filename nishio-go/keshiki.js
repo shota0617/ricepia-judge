@@ -81,6 +81,7 @@
   const asagiToki = () => { const d = new Date(Date.now() + 9 * 3600e3), h = d.getUTCHours(); return d.getUTCMonth() === 9 && h >= 7 && h < 17; };   // 佐久島の アサギマダラ（10月の 昼）
   const haisuiToki = () => { const d = new Date(Date.now() + 9 * 3600e3), n = (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); return n >= 321 && n <= 410; };   // 一色排水路の 桜（3月下旬〜4月上旬）
   const hizuke = (a, b, h0 = 0, h1 = 24) => () => { const d = new Date(Date.now() + 9 * 3600e3), n = (d.getUTCMonth() + 1) * 100 + d.getUTCDate(), h = d.getUTCHours(); return n >= a && n <= b && h >= h0 && h < h1; };   // 日にちと 時間の あいだ だけ
+  const mizudori = () => hizuke(1201, 1231, 7, 17)() || hizuke(101, 229, 7, 17)();   // 小草池に 水鳥が 来る 冬の 昼
   const honMatsuri = hizuke(1024, 1025, 9, 17);   // にしお本まつり（2026年は 10月24・25日 9時〜17時。日にちは 年で 変わる）
   const kiraToki = hizuke(1114, 1115, 10, 15);   // きらまつり（2026年は 11月14・15日。日にちは 年で 変わる。時刻は 目安）
   const maraStart = hizuke(117, 117, 8, 10), maraGoal = hizuke(117, 117, 10, 16);   // にしおマラソン（2027年は 1月17日。日にちは 年で 変わる。9時に 市役所を 出て、横須賀公園へ）
@@ -167,6 +168,9 @@
     blue: ['....gGLGg...', '..gGL66GLGg.', '.gG66GLG88Gg', 'gGL6GG88G8LG', 'gG88GL8GG66G', 'gGL8GG66GL6g', '.gG66G6LG88.', '..gG6GG88Gg.', '....dhghd...', '.....hh.....', '....dHHd....'],
     // 里の コナラ：みきの 樹液に カブトムシと コムラサキ（チョウ）
     jueki: ['...gLLGLLGg...', '.gLLGLLGLLGLg.', 'gLGLLGLLGLLGLG', 'GgGLGGLLGGLGgG', '.GgGGhmmhGGgG.', '..Gg.hmhmh.G..', '.....mmBmh....', '8.8..mBmBm....', '898.8mmBmm....', '.8898yBBBm....', '..88yyBDBm....', '.....yBDBh....', '.....hmBmh....', '.....mhmmm....', '....mmhmhmm...', '..dGudGudGud..'],
+    // 小草池の 冬の 水鳥：オシドリの めおと・マガモの めおとと オオバン
+    oshidori: ['..iii..................', '.iffff...i.............', 'eeqfiii.iI....uuu......', '..iiii8.iIi..Uufquu....', '...888fIImmD...uuu..UU.', '...88mmmmmDD...uUfUUUUU', '..aa8mmmmmaa..aafuuUuua', 'aaaaa.aaaaaaa.aaaa.aaaa'],
+    kamo: ['..ccc...................', '.Fcqcc..................', 'FF.ccc........mmm.......', '...fff..uuq...imqmm.....', '...DDDuuuuuq....mmm..mD.', '..aDDDuuuufq....mDmDmDm.', 'aaaaa.aaaaaaaa.aammDmDaa', '........................', '..qq....................', '.fqqq...qq..............', 'ff.qqqqqqqq.............', '..aqqqqqqqaa............', 'aaaa.aaaaaa.............'],
     // 尚古荘の もみじ：赤・朱の 葉と、根もとに ちった 葉
     momiji: ['....ieeie.....', '..eieeEeeie...', '.eeEeieeeEeei.', 'ieeeeEeeieeeee', 'eEeieeeeeeEeie', 'eeeeEeniEeeeee', '.ieeenneeeeEi.', '...Eennnei....', '......nn......', '......nn...i..', '.i...nnnn..e..', '..e.......ei..'],
     // 佐久島の 39の市：三角の 旗の 白い テントの 店と、大漁旗を かけた 赤い テントの 焼きものの 店
@@ -458,6 +462,8 @@
     { id: 'hanabi', lat: 34.781273, lng: 137.096084, r: 16, when: hanabiToki },
     { id: 'hanabi2', lat: 34.887614, lng: 137.0559, r: 14, when: hanabi2Toki },
     { id: 'jueki', lat: 34.862717, lng: 137.11618, r: 10, n: 4, d: 3.2, only: ['W'], yoke: [[-10, -10, 4, 10]], e: 'jueki', when: hizuke(701, 731, 7, 18) },   // 西尾いきものふれあいの里の 樹液に 集まる 虫
+    { id: 'oshidori', lat: 34.86344, lng: 137.1168, r: 9, n: 1, d: 5, only: ['A'], yoke: [[-9, -9, 1, 9]], e: 'oshidori', when: mizudori },   // 小草池（いきものふれあいの里）の 冬の オシドリ
+    { id: 'kamo', lat: 34.8630, lng: 137.11706, r: 9, n: 1, d: 6, only: ['A'], yoke: [[-9, -9, 1, 9]], e: 'kamo', when: mizudori },   // 同じ 池の マガモと オオバン
     { id: 'blue', lat: 34.812597, lng: 137.048283, r: 8, n: 12, d: 2.1, only: ['T'], yoke: [[-4, -5, 4, 2], [0, 1, 5, 5]], e: 'blue', when: hizuke(530, 815, 9, 17) },   // 一色町大塚の ブルーベリー畑
     { id: 'momiji', lat: 34.865402, lng: 137.049225, r: 6, n: 7, d: 2.3, only: ['T'], yoke: [[-4, -5, 4, 2], [-9, -1, -2, 3]], e: 'momiji', when: hizuke(1120, 1210) },   // 尚古荘の もみじ（日にちは 目安）
     { id: 'saku', lat: 34.722866, lng: 137.04579, r: 13, when: sakuToki },   // 佐久島の 39の市

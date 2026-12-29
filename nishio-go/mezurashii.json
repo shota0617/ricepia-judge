@@ -368,5 +368,40 @@
   "lng": 137.021697,
   "src": "https://nishio-imono.jp/what/",
   "srcName": "西尾市鋳物工業協同組合"
+ },
+ {
+  "id": "g121",
+  "title": "一本の木に 紅と 白",
+  "place": "三ヶ根観音",
+  "text": "一本で 紅い 花と 白い 花を さかせる ツバキ。高さは 10メートルあまり。250さい くらいと いわれ、市の 天然記念物です。（絵は そうぞうで かいた もの）",
+  "color": "#2f9fb0",
+  "lat": 34.814953,
+  "lng": 137.160004,
+  "src": "https://www.city.nishio.aichi.jp/sportskanko/bunkazai/1001485/1001610/1001687/1002922.html",
+  "srcName": "西尾市",
+  "spot": "sangane-kannon"
+ },
+ {
+  "id": "g125",
+  "title": "村を まもった つつみ",
+  "place": "花蔵寺町",
+  "text": "1661年、村を 大水から まもる ために、まわりを 土の つつみで かこみました。いまも 四百メートルほど のこり、大きな 木が しげっています。（絵は そうぞうで かいた もの）",
+  "color": "#c98a3c",
+  "lat": 34.8536895,
+  "lng": 137.0858387,
+  "src": "https://www.city.nishio.aichi.jp/sportskanko/bunkazai/1001485/1001610/1001685/1002896.html",
+  "srcName": "西尾市"
+ },
+ {
+  "id": "g128",
+  "title": "ごはんに 下味 したじ飯",
+  "place": "西尾の 東の ほう",
+  "text": "とり肉や ごぼうを まぜた ごはん。「したじ飯」と よぶ 所は、西尾でも 東の ほうに かぎられると いわれます。（絵は そうぞうで かいた もの）",
+  "color": "#5b9f43",
+  "lat": 34.87678,
+  "lng": 137.08314,
+  "src": "https://www.city.nishio.aichi.jp/kosodate/shokuiku/1005109/1007279.html",
+  "srcName": "西尾市",
+  "spot": "michinoeki-okanoyama"
  }
 ]

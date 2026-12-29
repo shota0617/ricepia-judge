@@ -39,6 +39,8 @@
 | 一色のカーネーション | 旧一色町で昭和35年から。温室などの施設で育て、取り入れは9月下旬〜6月中旬、いちばん多いのは母の日の前。ゲームは9月21日〜6月15日の7〜17時に、一色学びの館の近くに出す。畑の場所は目安（一色町の中という事だけ確か）。温室の形・花の色・人の服も目安 | [JA西三河](https://www.ja-nishimikawa.or.jp/agriculture/products/introduce.php)、[愛知県](https://www.pref.aichi.jp/uploaded/attachment/489928.pdf) |
 | 佐久島太鼓フェスティバル | 毎年10月の第4日曜、大浦海水浴場。佐久島の太鼓は皮がゆるく張ってあり、低い音がひびく。時刻は書いていないので、ゲームは10〜15時（目安）。太鼓の数・形・服・人数も目安 | [西尾観光](https://nishiokanko.com/list/special/sakushima) |
 | 筒島の弁財天祭典（弁天祭り） | 8月16日の9〜11時、筒島の弁天様。佐久島太鼓を奉納する。太鼓の数・服・人数は目安 | [佐久島公式の行事](https://sakushima.com/calendar-event/festival/)、場所は[国土地理院の住所検索](https://msearch.gsi.go.jp/address-search/AddressSearch?q=筒島) |
+| 佐久島 白山社のサザンカ | 白山社の参道は12月に、花びらでピンクのじゅうたんのようになる（花の表では11・12月）。木の数は目安 | [佐久島公式の見どころ](https://sakushima.com/guide-top/sight/)、[島の草花の表](https://sakushima.com/guide-top/flower/)、場所はOpenStreetMap（白山社 34.729971, 137.038888） |
+| 筒島のヤブツバキ | 弁天様の小島（筒島）は3・4月にヤブツバキが咲く。木の数は目安、赤い花はヤブツバキのふつうの色 | [佐久島公式の見どころ](https://sakushima.com/guide-top/sight/)、場所は国土地理院の住所検索 |
 | 佐久島のツツジ | 故郷の森、浅間神社のまわりは春にツツジが満開。花の月は5月。浅間神社は地図に2つあり、島の東の森の中の方に置いた。色と数は目安 | [佐久島公式の見どころ](https://sakushima.com/guide-top/sight/)、[島の草花の表](https://sakushima.com/guide-top/flower/)、場所はOpenStreetMap |
 | 佐久島のハマダイコン | 石垣海岸の「おひるねハウス」のまわりは、春にハマダイコンの花に包まれる。花の月は4月と5月。色と数は目安 | [佐久島公式の見どころ](https://sakushima.com/guide-top/sight/)、[島の草花の表](https://sakushima.com/guide-top/flower/) |
 | 戸ヶ崎公園のバラ | 通称「ばら公園」。戸ヶ崎3丁目12番地。園内各所のバラの花壇が5月上旬から中旬に見頃（20日までは目安）。花の色と花壇の並びは想像 | [西尾観光](https://nishiokanko.com/list/special/rose)、場所は[国土地理院の住所検索](https://msearch.gsi.go.jp/address-search/AddressSearch?q=愛知県西尾市戸ケ崎3丁目12) |

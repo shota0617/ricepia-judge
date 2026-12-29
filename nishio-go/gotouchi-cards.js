@@ -251,7 +251,8 @@
     if (no && no.length >= 3 && no.length <= 14) return no;
     let cut = shortName(t, 14);
     const to = cut.lastIndexOf('と');
-    if (t[cut.length] === 'の' && to >= 5) cut = cut.slice(0, to);   // 「路地と青緑（の屋根）」→「路地」
+    if (t[cut.length] === 'の' && to >= 5) cut = cut.slice(0, to);
+    if (cut.length > 5) cut = cut.replace(/と$/, '');   // 「外観と（「南安城駅」の 看板）」→「外観」。「路地と青緑（の屋根）」→「路地」
     return cut.length >= 3 ? cut.replace(/[(（「].{0,6}$/, '') || cut : disp;
   }
   // 地区（spots.json の area）の 表示名
@@ -343,6 +344,8 @@
     cards.sort((a, b) => (order.get(a.theme) - order.get(b.theme))
       || (a.disp < b.disp ? -1 : a.disp > b.disp ? 1 : 0)
       || (a.file < b.file ? -1 : a.file > b.file ? 1 : 0));
+    // 「安城」「鶴城」「城山」などの 字だけで 城の カードに なって いた 物（桜井駅・郵便局 など）を、本当の 種類へ。番号は もとの まま
+    if (!ED.id) for (const c of cards) if (c.theme === 'castle') c.theme = themeOf(c.name.replace(/安城|鶴城|名城|城山|大城|王ノ城/g, ''), c.category);
     if (!ED.id) for (const c of cards) c.dai = midashi(c.full, c.disp);   // 見せる 題。disp（もとの 名前の 頭から 切った もの）は 並びと 場所あてに 使う
     cards.forEach((c, i) => { c.no = i + 1; c.noLabel = 'No.' + String(i + 1).padStart(3, '0'); });
     return cards;
@@ -1184,6 +1187,16 @@
       if (!box) box = clearBox(w, h);
       while (busy(box) && w > minW + 0.5) { w = Math.max(minW, w * 0.9); h = w * 1.42; box = clearBox(w, h); }
       if (!busy(box)) break;
+      if (ue && ue[2] < vw * .5) {   // 「なぞ」の 札の 右へ ずらして みる（カードの 名前が 札の 下に なって いた）
+        let ok = null;
+        const sai = Math.min(minW, 106);   // ここだけ 少し 小さく しても よい（名前は 読める）
+        for (let ww = target; !ok; ww = Math.max(sai, ww * 0.94)) {
+          const dx = ue[2] + 5 - (it.cx - ww / 2), bx = dx > 0 && dx < ww * .7 ? boxOf(ww, ww * 1.42, dx) : null;
+          if (bx && !busy(bx)) { ok = box = bx; w = ww; h = ww * 1.42; slide = dx; }
+          if (ww <= sai + 0.5) break;
+        }
+        if (ok) break;
+      }
       }
       if (busy(box)) continue;
       if (nm) names.add(nm);

@@ -161,6 +161,8 @@
     // タカサゴユリ：高い くきの 先に、よこを 向いた 白い ラッパの 花／ノカンゾウ：細い 葉の 間から 立つ、だいだい色の 花
     yuri0: ['ff.......ff', 'fwf.....fwf', '.wwwg.gwww.', '...wg.gw...', 'ff..g.g....', 'fwwwg.g.g..', '..gg..gg...', '...gg.g.g..', '..g.g.gg...', '....g.g....', '...gg.gg...'],
     yuri1: ['..i.i......', '.iiyii.i.i.', '..iIi.iiyii', '...g...iIi.', '...g....g..', 'g..g.g..g.g', '.g.g.g.gg.g', '.GggG.Ggg.G', '..GgGgGgGG.'],
+    // 尚古荘の もみじ：赤・朱の 葉と、根もとに ちった 葉
+    momiji: ['....ieeie.....', '..eieeEeeie...', '.eeEeieeeEeei.', 'ieeeeEeeieeeee', 'eEeieeeeeeEeie', 'eeeeEeniEeeeee', '.ieeenneeeeEi.', '...Eennnei....', '......nn......', '......nn...i..', '.i...nnnn..e..', '..e.......ei..'],
     // 佐久島の 39の市：三角の 旗の 白い テントの 店と、大漁旗を かけた 赤い テントの 焼きものの 店
     saku0: ['.....ffffff.....', '...ffffffffff...', '.ffffffffffffff.', 'ffffffffffffffff', 'fzFegfffffFegzff', 'f.F.g.z.F.g.z..f', 'f....BB...BB...f', 'f...BBBB.BBBB..f', 'f...pppp.pppp..f', 'f...6zz6.eeee..f', 'f...zzzz.eeee..f', 'fkkkkkkkkkkkkkkf', 'fktFktektftkgtkf', 'fkkkkkkkkkkkkkkf', 'f..............f'],
     saku1: ['.....eeeeee.....', '...eeeeeeeeee...', '.eeeeeeeeeeeeee.', 'eEeeEeeEeeEeeEee', 'EFeFFeFFeFFeFFeE', 'E6FFeeFFFFeeFF6E', 'E66FFeBBBBeFF66E', 'EzzzzffffffzzzzE', 'Ezzzz.pppp.zzzzE', 'E....eeeeee....E', 'E...peeeeeep...E', 'EkkkkQQQQQQkkkkE', 'EkkkkQxoxoQkkkkE', 'EkkkkkkkkkkkkkkE', 'E..............E'],
@@ -445,6 +447,7 @@
     { id: 'ikada', lat: 34.782768, lng: 137.129266, r: 16, when: ikadaToki },
     { id: 'hanabi', lat: 34.781273, lng: 137.096084, r: 16, when: hanabiToki },
     { id: 'hanabi2', lat: 34.887614, lng: 137.0559, r: 14, when: hanabi2Toki },
+    { id: 'momiji', lat: 34.865402, lng: 137.049225, r: 6, n: 7, d: 2.3, only: ['T'], yoke: [[-4, -5, 4, 2], [-9, -1, -2, 3]], e: 'momiji', when: hizuke(1120, 1210) },   // 尚古荘の もみじ（日にちは 目安）
     { id: 'saku', lat: 34.722866, lng: 137.04579, r: 13, when: sakuToki },   // 佐久島の 39の市
     { id: 'shimataiko', lat: 34.722866, lng: 137.04579, r: 10, when: shimaTaikoToki },
     { id: 'benten', lat: 34.714175, lng: 137.047356, r: 10, when: bentenToki },

@@ -80,7 +80,7 @@
     const {dpr,w,T,ox,oy,avoid,path}=view;
     // 道案内・手本・主人公と左右の操作ボタンを優先する。
     avoid.push([0,0,62*dpr,65*dpr],[w-58*dpr,0,w,58*dpr]);
-    for(const [cx,cy] of (path||[]).slice(0,17)) {
+    for(const [cx,cy] of (path||[]).slice(0,40)) {
       const x=ox+(cx+.5)*T*view.cell,y=oy+(cy+.5)*T*view.cell;
       avoid.push([x-T*.65,y-T*.65,x+T*.65,y+T*.65]);
     }

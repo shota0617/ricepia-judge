@@ -53,7 +53,8 @@
       lat: arrive ? d.lat : null, lng: arrive ? d.lng : null, placed: arrive,
       dx: 0, dy: 0, laid: false, tile: null, xl: true, xlArrive: arrive,
       rarity: raw.rarity || 'N', needsArt: !!(raw.art && raw.art.needsArt),
-      artSrc: raw.art && raw.art.src, story: raw.story || '', xlStory: raw.story || '',
+      artSrc: raw.art && raw.art.src && raw.art.src.replace('art/gotouchi/NSO-', 'art/gotouchi-e/NSO-'),   // 西尾：カードの 中には 絵だけを 入れる（カードの 中に もう1枚 カードが 入り、字が つぶれて いた）
+      story: raw.story || '', xlStory: raw.story || '',
       data: d, xlData: d, credit: raw.credit || '', area: raw.area || '',
       category: raw.category || '', era: d.era || null,
       xlNo: raw.no, noLabel: raw.no, no,

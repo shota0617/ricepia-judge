@@ -5540,8 +5540,8 @@ function floatText(t) {   // 「ゴール！」の あと 待っていた 文字
 // 地図の 上に 乗って いる カードの 四角（キャンバスの 画素）。地名の 札は カードの うしろで 切れて 読めなかったので、よけて 置く（2026-12-29）
 function cardAreas() {
   const get = window.nishioGotouchiCards?.tapBoxes, r = cv.getBoundingClientRect(), k = r.width ? cv.width / r.width : 1;
-  const boxes = get ? get().map(m => m.box) : [], tip = document.querySelector('#toast.show');   // 知らせ（建物の 名前など）も よける：左下の「今 いる 所」の 札が 半分 かくれて いた
-  if (tip) { const q = tip.getBoundingClientRect(); boxes.push([q.left, q.top, q.right, q.bottom]); }
+  const boxes = get ? get().map(m => m.box) : [], tips = document.querySelectorAll('#toast.show, #gcTalk:not([hidden]), #gcEarned:not([hidden])');   // 知らせ（建物の 名前など）も よける：左下の「今 いる 所」の 札が 半分 かくれて いた
+  for (const tip of tips) { const q = tip.getBoundingClientRect(); boxes.push([q.left, q.top, q.right, q.bottom]); }
   return boxes.map(box => [(box[0] - r.left) * k, (box[1] - r.top) * k, (box[2] - r.left) * k, (box[3] - r.top) * k]);
 }
 // 浮かぶ 文字は 地図の 絵に 描いて いたので、上に 乗る カードの うしろに かくれて「かくれ星 みつ…」の ように 読めなかった（遊んだ 写真で 分かった 2026-12-29）。
@@ -6534,7 +6534,7 @@ function frame(now) {
     if (localMap) {
       const {guide,reachOf} = G, hand = mzArtDemoShown();
       localMap.draw(ctx, {points:V ? pois.map(p => { const q = warp(p[0], p[1]); return [q[0], q[1], p[2], p[3]]; }) : pois, spots, guide, toTile:V ? (la, ln) => { const p = toTile(la, ln), q = warp(p.x, p.y); return { x: q[0], y: q[1] }; } : toTile, w, h:vh, T, ox, oy, dpr, hero:hp, meters:TILE_M, reach:guide && reachOf ? reachOf(guide)/TILE_M : 5,
-        avoid:labelBoxes.concat(hand ? [hand] : [], cardAreas()), path:V && mzRt.path ? mzRt.path.slice(0, 17).map(q => warp((q[0] + 0.5) * MZ_K, (q[1] + 0.5) * MZ_K).map(v => v / MZ_K - 0.5)) : mzRt.path, cell:MZ_K});
+        avoid:labelBoxes.concat(hand ? [hand] : [], cardAreas()), path:V && mzRt.path ? mzRt.path.slice(0, 40).map(q => warp((q[0] + 0.5) * MZ_K, (q[1] + 0.5) * MZ_K).map(v => v / MZ_K - 0.5)) : mzRt.path, cell:MZ_K});
     } else if (!SIMPLE()) for (const sp of spots) {
       if ((sp.kind || sp.cat) !== 'station') continue;
       const q = toTile(sp.lat, sp.lng);

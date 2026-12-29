@@ -206,7 +206,8 @@
         theme_code: raw.theme_code,
         rarity: raw.rarity,
         needsArt: !!(raw.art && raw.art.needsArt),
-        artSrc: raw.art && raw.art.src,
+        artSrc: raw.art && raw.art.src && raw.art.src.replace('art/gotouchi/NSO-', 'art/gotouchi-e/NSO-'),   // 西尾：カードの 中には 絵だけを 入れる（カードの 中に もう1枚 カードが 入り、字が つぶれて いた）
+     
         photoFace: !!(raw.art && raw.art.kind === 'photo'),
         story: raw.story || '',
         data: d,

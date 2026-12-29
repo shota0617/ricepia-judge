@@ -309,5 +309,64 @@
   "src": "https://sakushima.com/guide-top/outline/",
   "srcName": "佐久島の案内",
   "spot": "oura-beach"
+ },
+ {
+  "id": "g106",
+  "title": "川に うかぶ 千の あかり",
+  "place": "米津町の 矢作川",
+  "text": "8月15日の 夜、およそ 千この 万灯を 矢作川に うかべます。水の 事故や 戦争で なくなった 人を しのぶ 行事です。（絵は そうぞうで かいた もの）",
+  "color": "#c98a3c",
+  "lat": 34.894932,
+  "lng": 137.057343,
+  "src": "https://nishimikawanavi.jp/spots/detail/378/",
+  "srcName": "西三河ぐるっとナビ",
+  "spot": "yonezu-jinja"
+ },
+ {
+  "id": "g110",
+  "title": "お日さまと 風で つくる しお",
+  "place": "吉良饗庭塩の里",
+  "text": "吉良の 海べでは、むかし お日さまの 熱と 風の 力で 塩を つくりました。いまも 塩づくりを ためせます。（絵は そうぞうで かいた もの）",
+  "color": "#c98a3c",
+  "lat": 34.783257,
+  "lng": 137.083189,
+  "src": "https://www.city.nishio.aichi.jp/shisetsu/bunka/1001579/1004047.html",
+  "srcName": "西尾市",
+  "spot": "shio-no-sato"
+ },
+ {
+  "id": "g114",
+  "title": "ほたるの とぶ さと",
+  "place": "平原ゲンジボタルの里",
+  "text": "ほたるの えさの カワニナが すむ 沢。地元の 人たちが 会を つくって、ほたるを まもっています。（絵は そうぞうで かいた もの）",
+  "color": "#2f9fb0",
+  "lat": 34.846935,
+  "lng": 137.121475,
+  "src": "https://www.city.nishio.aichi.jp/shisetsu/bunka/1001583/1004053.html",
+  "srcName": "西尾市",
+  "spot": "munosato"
+ },
+ {
+  "id": "g117",
+  "title": "五千人の お茶つみ",
+  "place": "稲荷山茶園公園",
+  "text": "5月、市内の 小学生と 中学生が 茶畑へ 出かけます。あわせて およそ 五千人。昭和10年代から つづいています。（絵は そうぞうで かいた もの）",
+  "color": "#c98a3c",
+  "lat": 34.88184,
+  "lng": 137.041995,
+  "src": "https://www.ja-nishimikawa.or.jp/wp/archives/13803",
+  "srcName": "JA西三河",
+  "spot": "inariyama-chaen"
+ },
+ {
+  "id": "g118",
+  "title": "すなと みなとの いもの町",
+  "place": "平坂の 鋳物",
+  "text": "1716年、西尾の 殿さまが 鋳物の 職人を まねきました。よい 砂と 港が あった 平坂で、鐘などが つくられました。（絵は そうぞうで かいた もの）",
+  "color": "#c98a3c",
+  "lat": 34.861135,
+  "lng": 137.021697,
+  "src": "https://nishio-imono.jp/what/",
+  "srcName": "西尾市鋳物工業協同組合"
  }
 ]

@@ -5537,6 +5537,23 @@ function floatText(t) {   // 「ゴール！」の あと 待っていた 文字
     floatLast = t0 - FLOAT_GAP;
   }
 }
+// 浮かぶ 文字は 地図の 絵に 描いて いたので、上に 乗る カードの うしろに かくれて「かくれ星 みつ…」の ように 読めなかった（遊んだ 写真で 分かった 2026-12-29）。
+// カードの 上の うすい 1まいを 用意して 返す（同じ 所・同じ 字の 形）。字が 出なくなったら すぐ 消す
+let floatCv = null, floatOff = 0;
+function floatOver(n, fy, lh, fz) {
+  const at = document.getElementById('gcMarks');
+  if (!at || !cv.width) return null;   // カードの 層が まだ ない ときは 今までどおり 地図へ
+  if (!floatCv) { floatCv = document.createElement('canvas'); floatCv.id = 'floatOver'; floatCv.setAttribute('aria-hidden', 'true'); floatCv.style.cssText = 'position:absolute;pointer-events:none;z-index:1'; }
+  if (floatCv.previousSibling !== at) at.after(floatCv);
+  const k = cv.clientWidth / cv.width, H = Math.round(lh * n + fz), top = Math.round(fy - H + fz * 0.4);
+  if (floatCv.width !== cv.width || floatCv.height !== H) { floatCv.width = cv.width; floatCv.height = H; }
+  Object.assign(floatCv.style, { left: cv.offsetLeft + 'px', top: cv.offsetTop + top * k + 'px', width: cv.width * k + 'px', height: H * k + 'px', display: 'block' });
+  const c = floatCv.getContext('2d');
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, H); c.setTransform(1, 0, 0, 1, 0, -top);
+  for (const p of ['font', 'textAlign', 'textBaseline', 'lineJoin', 'lineWidth', 'strokeStyle', 'fillStyle', 'globalAlpha']) c[p] = ctx[p];
+  clearTimeout(floatOff); floatOff = setTimeout(() => { floatCv.style.display = 'none'; }, 120);
+  return c;
+}
 /* ---------- 町を走る乗り物（Blender の絵：tools/blender/maptiles.py → nishio-go/maptiles/vehicles.png） ----------
    線路には赤い電車（4両）、道には乗用車、ひろい水の上には漁船。見えている所のまわり（画面の外）に出して、マスに沿って走らせる。
    ただの景色なので、主人公や名所とはぶつからない。進む向きは trafficTurn（これまでの向きに近い向き・まっすぐ・その先も続く道を好む）。
@@ -6616,7 +6633,10 @@ function frame(now) {
         }
       }
     }
+    const under = ctx; ctx = floatOver(ls.length, fy, lh, fz) || under;   // カードの 上の 層へ
+    try {
     ls.forEach((s, n) => { const y = fy - lh * (ls.length - 1 - n); ctx.strokeText(s, fx, y); ctx.fillText(s, fx, y); });
+    } finally { ctx = under; }
     ctx.globalAlpha = 1;
   }
   if (floatWait >= 0) {   // 待っている 文字は 出はじめの まま、あとの 文字は その うしろへ（いっしょに 出ると 重なる）

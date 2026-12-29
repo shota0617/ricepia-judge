@@ -5539,6 +5539,23 @@ function floatText(t) {
 }
 
 
+let floatCv = null, floatOff = 0;
+function floatOver(n, fy, lh, fz) {
+  const at = document.getElementById('gcMarks');
+  if (!at || !cv.width) return null;
+  if (!floatCv) { floatCv = document.createElement('canvas'); floatCv.id = 'floatOver'; floatCv.setAttribute('aria-hidden', 'true'); floatCv.style.cssText = 'position:absolute;pointer-events:none;z-index:1'; }
+  if (floatCv.previousSibling !== at) at.after(floatCv);
+  const k = cv.clientWidth / cv.width, H = Math.round(lh * n + fz), top = Math.round(fy - H + fz * 0.4);
+  if (floatCv.width !== cv.width || floatCv.height !== H) { floatCv.width = cv.width; floatCv.height = H; }
+  Object.assign(floatCv.style, { left: cv.offsetLeft + 'px', top: cv.offsetTop + top * k + 'px', width: cv.width * k + 'px', height: H * k + 'px', display: 'block' });
+  const c = floatCv.getContext('2d');
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, H); c.setTransform(1, 0, 0, 1, 0, -top);
+  for (const p of ['font', 'textAlign', 'textBaseline', 'lineJoin', 'lineWidth', 'strokeStyle', 'fillStyle', 'globalAlpha']) c[p] = ctx[p];
+  clearTimeout(floatOff); floatOff = setTimeout(() => { floatCv.style.display = 'none'; }, 120);
+  return c;
+}
+
+
 
 
 const VDIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
@@ -6616,7 +6633,10 @@ function frame(now) {
         }
       }
     }
+    const under = ctx; ctx = floatOver(ls.length, fy, lh, fz) || under;
+    try {
     ls.forEach((s, n) => { const y = fy - lh * (ls.length - 1 - n); ctx.strokeText(s, fx, y); ctx.fillText(s, fx, y); });
+    } finally { ctx = under; }
     ctx.globalAlpha = 1;
   }
   if (floatWait >= 0) {

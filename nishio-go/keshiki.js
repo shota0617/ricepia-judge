@@ -168,6 +168,9 @@
     blue: ['....gGLGg...', '..gGL66GLGg.', '.gG66GLG88Gg', 'gGL6GG88G8LG', 'gG88GL8GG66G', 'gGL8GG66GL6g', '.gG66G6LG88.', '..gG6GG88Gg.', '....dhghd...', '.....hh.....', '....dHHd....'],
     // 里の コナラ：みきの 樹液に カブトムシと コムラサキ（チョウ）
     jueki: ['...gLLGLLGg...', '.gLLGLLGLLGLg.', 'gLGLLGLLGLLGLG', 'GgGLGGLLGGLGgG', '.GgGGhmmhGGgG.', '..Gg.hmhmh.G..', '.....mmBmh....', '8.8..mBmBm....', '898.8mmBmm....', '.8898yBBBm....', '..88yyBDBm....', '.....yBDBh....', '.....hmBmh....', '.....mhmmm....', '....mmhmhmm...', '..dGudGudGud..'],
+    // 長円寺：白い 花の オガタマノキ（花びらの もとは 赤い）と、うすい 黄色の 花が 下がる ボダイジュ
+    ogatama: ['....cGGcGGc.....', '..cGGfGcGGGGc...', '.cGGcGGGfGcGGGc.', 'cGfGGGcGGGGGfGcc', 'GGGcGGGGcGfGGGGc', 'cGGGGfGGGGGGcGGG', '.cGfGGGcGGfGGGc.', '..ccGGGGGcGGcc..', '....ccchhccc....', '......nhhn......', '......nhhn......', '...f..nhhn..f...', '.f...fnnhhnn..f.', '...e..f..f.e.f..'],
+    bodaiju: ['....GLLgLLG.....', '..GLLgLLLLLGG...', '.GLLLLyLLgLyLLG.', 'GLyLLgLyLLLLLgLG', 'LLLgyLLLLgyLLLLG', 'GLLLLLgLLLLLyLLG', '.GyLLLLLyLLgLLG.', '..GGLyLLLLLyGG..', '...yGGGmmGGyG...', '...y..nmmn.y....', '......nmmn......', '......nmmn......', '...y..nmmn..y...', '.y...nnmmnn...y.'],
     // 小草池の 冬の 水鳥：オシドリの めおと・マガモの めおとと オオバン
     oshidori: ['..iii..................', '.iffff...i.............', 'eeqfiii.iI....uuu......', '..iiii8.iIi..Uufquu....', '...888fIImmD...uuu..UU.', '...88mmmmmDD...uUfUUUUU', '..aa8mmmmmaa..aafuuUuua', 'aaaaa.aaaaaaa.aaaa.aaaa'],
     kamo: ['..ccc...................', '.Fcqcc..................', 'FF.ccc........mmm.......', '...fff..uuq...imqmm.....', '...DDDuuuuuq....mmm..mD.', '..aDDDuuuufq....mDmDmDm.', 'aaaaa.aaaaaaaa.aammDmDaa', '........................', '..qq....................', '.fqqq...qq..............', 'ff.qqqqqqqq.............', '..aqqqqqqqaa............', 'aaaa.aaaaaa.............'],
@@ -462,6 +465,8 @@
     { id: 'hanabi', lat: 34.781273, lng: 137.096084, r: 16, when: hanabiToki },
     { id: 'hanabi2', lat: 34.887614, lng: 137.0559, r: 14, when: hanabi2Toki },
     { id: 'jueki', lat: 34.862717, lng: 137.11618, r: 10, n: 4, d: 3.2, only: ['W'], yoke: [[-10, -10, 4, 10]], e: 'jueki', when: hizuke(701, 731, 7, 18) },   // 西尾いきものふれあいの里の 樹液に 集まる 虫
+    { id: 'ogatama', lat: 34.873415, lng: 137.122862, r: 9, n: 1, d: 6, only: ['W'], yoke: [[-9, -9, 5, 9]], e: 'ogatama', when: hizuke(221, 229, 6, 18) },   // 長円寺の オガタマノキ
+    { id: 'bodaiju', lat: 34.873415, lng: 137.122862, r: 9, n: 1, d: 6, only: ['W'], yoke: [[-9, -9, 5, 9]], e: 'bodaiju', when: hizuke(601, 630, 6, 19) },   // 長円寺の ボダイジュ
     { id: 'oshidori', lat: 34.86344, lng: 137.1168, r: 9, n: 1, d: 5, only: ['A'], yoke: [[-9, -9, 1, 9]], e: 'oshidori', when: mizudori },   // 小草池（いきものふれあいの里）の 冬の オシドリ
     { id: 'kamo', lat: 34.8630, lng: 137.11706, r: 9, n: 1, d: 6, only: ['A'], yoke: [[-9, -9, 1, 9]], e: 'kamo', when: mizudori },   // 同じ 池の マガモと オオバン
     { id: 'blue', lat: 34.812597, lng: 137.048283, r: 8, n: 12, d: 2.1, only: ['T'], yoke: [[-4, -5, 4, 2], [0, 1, 5, 5]], e: 'blue', when: hizuke(530, 815, 9, 17) },   // 一色町大塚の ブルーベリー畑

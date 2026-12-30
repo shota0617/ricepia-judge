@@ -322,3 +322,7 @@
 - 立体さんぽの 吉良の 金蓮寺（国宝 弥陀堂）：つくりは ウィキペディア「金蓮寺 (西尾市)」、形と 色は https://commons.wikimedia.org/wiki/Category:Konren-ji_(Nishio) の 写真（2016〜2026年）、場所と 大きさは 国土地理院の 地図と 空の 写真（2022年）。高さ・柱の 太さ・石の 数は 目安
 - 立体さんぽの 佐久島の 崇運寺：形は https://commons.wikimedia.org/wiki/Category:Sounji_(Nishio) の 写真（2011〜2021年）、場所は 同じく 地図と 空の 写真。お墓の 数・高さは 目安
 - 立体さんぽの 吉良の 旧糟谷邸：形は https://commons.wikimedia.org/wiki/Category:Old_Kasuya_House の 写真（2017年）、場所は 国土地理院の 住所さがし（吉良町荻原大道通）と 空の 写真。戸の 数・高さは 目安。長屋門の 道路がわの 見た目は 中庭がわの 写真から 考えた
+- 久麻久神社（八ツ面町）の 場所：前は 約290m 北西の お寺の 墓地に なって いた。国土地理院の 地図・住所さがし（八ツ面町麓77）・空の 写真（2022年）で 見て、34.87468,137.07662 に 直した（2D・縦・立体・カード g11）。立体の 本殿は 西尾市「久麻久神社本殿」（ https://www.city.nishio.aichi.jp/sportskanko/bunkazai/1001485/1001608/1001659/1002706.html ）、拝殿と 石がきは https://commons.wikimedia.org/wiki/File:Kumakujinja.jpg （CC BY-SA 4.0、2016年）。高さ・石段の 数は 目安
+- 立体さんぽの 吉良の 花岳寺：正面の 形と 色は https://commons.wikimedia.org/wiki/File:Kagakuji.jpg （2016年）、場所・大きさは 国土地理院の 地図と 空の 写真（2022年）。高さ・横と うしろ・庫裏の かべは 目安。山門は 確かめられないので 立てて いない
+- 立体さんぽの 三ヶ根観音：形は 西尾市観光協会の 頁（ https://nishiokanko.com/list/shop/sanganekannon/ ）の 写真、場所は 国土地理院の 地図と 空の 写真（2010・2022年）。高さ・石碑の 数・椿の 位置・のぼりの 数は 目安
+- カード g515「花道の あった 映画館」：ウィキペディア「西尾劇場」（ https://ja.wikipedia.org/wiki/%E8%A5%BF%E5%B0%BE%E5%8A%87%E5%A0%B4 ）。岡崎の 芝居小屋を 移して 1940年に 開館、2014年に 取りこわし。絵は 中の 写真（atsushi masegi、CC BY-SA 2.0）を 見て かいた ドット絵

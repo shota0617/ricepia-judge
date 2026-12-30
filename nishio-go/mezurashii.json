@@ -220,8 +220,8 @@
   "place": "久麻久神社",
   "text": "本殿は 1527年に たてられました。ひのきの 皮の やねで、国の 重要文化財です。（絵は そうぞうで かいた もの）",
   "color": "#2f9fb0",
-  "lat": 34.876111,
-  "lng": 137.073889,
+  "lat": 34.87468,
+  "lng": 137.07662,
   "src": "https://nishiokanko.com/list/shop/kamakujinjya/",
   "srcName": "西尾観光",
   "spot": "kumaku-jinja"
@@ -907,5 +907,16 @@
   "lng": 137.03497,
   "src": "https://ja.wikipedia.org/wiki/%E4%BD%90%E4%B9%85%E5%B3%B6",
   "srcName": "ウィキペディア・もとの写真 CC BY-SA 4.0"
+ },
+ {
+  "id": "g515",
+  "title": "花道の あった 映画館",
+  "place": "花ノ木町",
+  "text": "西尾劇場の あった ところ。岡崎の 芝居小屋を はこんで、1940年に できました。のちに 映画館に なりました。2014年に とりこわされ、今は ありません。（絵は 写真を 見て かいた もの）",
+  "color": "#c98a3c",
+  "lat": 34.864675,
+  "lng": 137.056428,
+  "src": "https://ja.wikipedia.org/wiki/%E8%A5%BF%E5%B0%BE%E5%8A%87%E5%A0%B4",
+  "srcName": "atsushi masegi CC BY-SA 2.0・ウィキペディア"
  }
 ]

@@ -297,3 +297,6 @@
 - 立体さんぽの 八ツ面山の 展望台：場所は 国土地理院の 空の 写真（34.87515, 137.07542）。八角の 屋根・白い 手すり・黄土色の タイルは 写真（ https://commons.wikimedia.org/wiki/File:Observation_deck_of_Mount_Yatsuomote.jpg ）で 見た。高さと 向きは 目安
 - 立体さんぽの 米津の 矢作川：川底の 高さ（国土地理院の 標高）で 低い 所に 浅い 水を はった。川の 形は 空の 写真と くらべた。水面の 高さは 目安
 - 立体さんぽの 旧近衛邸：場所は 国土地理院の 空の 写真と OpenStreetMap（© OpenStreetMap contributors）が 同じ 所。数寄屋づくりの 書院と 茶室（ https://aichinow.pref.aichi.jp/spots/detail/213/ ）。かべと 屋根の 色は 目安
+- 立体さんぽの 西尾城 二の丸：鍮石門と 二の丸 丑寅櫓（2020年に 復元）の 場所は 国土地理院の 空の 写真と 地図の 建物の 形が 同じ 所（34.86664, 137.04865 と 34.86699, 137.048894）。門の 場所は 写真に ついた 位置とも 合う（ https://commons.wikimedia.org/wiki/File:Nishio-cjk-gate.jpg ）。櫓と 白い 土べいの 形は 写真（ https://commons.wikimedia.org/wiki/File:Nishio_Castle_Yagura.jpg 、 https://commons.wikimedia.org/wiki/File:Ninomaru-Ushitora-Yagura-1.jpg ）で 見た。高さは 目安
+- 立体さんぽの 西尾駅 東口の 駐車場、伊文神社の 緑の 屋根：国土地理院の 空の 写真で 見た。屋根の 高さは 目安
+- カード g506「打って 知らせる 雲の 板」：西尾市の 文化財の 頁「雲版（所蔵：下矢田町 養寿寺）」（ https://www.city.nishio.aichi.jp/sportskanko/bunkazai/1001485/1001609/1001668/1002744.html ）。応永2年（1395）、木づちで 打って 時や 座禅・法要の 合図に した 仏具。遠江（今の 静岡県）の お寺から うつされた。今は 岩瀬文庫に あずけられて いる

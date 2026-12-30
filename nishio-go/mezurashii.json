@@ -807,5 +807,17 @@
   "lng": 137.1305,
   "src": "https://www.city.nishio.aichi.jp/sportskanko/bunkazai/1001485/1001610/1001680/1002859.html",
   "srcName": "西尾市"
+ },
+ {
+  "id": "g506",
+  "title": "打って 知らせる 雲の 板",
+  "place": "養寿寺（下矢田町）",
+  "text": "室町時代の 1395年に つくられた「雲版」。お寺で 木づちで 打ち、時や 座禅、法要の 合図に した 道具です。今の 静岡県の お寺から、うつって きました。（絵は 写真を 見て かいた もの）",
+  "color": "#c98a3c",
+  "lat": 34.847806,
+  "lng": 137.027472,
+  "src": "https://www.city.nishio.aichi.jp/sportskanko/bunkazai/1001485/1001609/1001668/1002744.html",
+  "srcName": "西尾市",
+  "spot": "yojuji"
  }
 ]

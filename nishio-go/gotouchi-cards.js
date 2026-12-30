@@ -2404,7 +2404,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
 #gcDex .gd-stamps:not([hidden]){display:grid;grid-template-columns:minmax(115px,1.85fr) repeat(3,minmax(0,1fr));align-items:center;gap:5px;margin-top:6px}
 #gcDex .gd-stamp-title{color:#183654;line-height:1.35;font-size:12px}
 #gcDex .gd-stamp-title.done{color:#934314}
-#gcDex .gd-stamp-title small{display:block;font-size:11px;color:#625942}
+#gcDex .gd-stamp-title small{display:block;font-size:12px;color:#625942}
 #gcDex .gd-stamps .gd-ink,#gcDex .gd-blank{box-sizing:border-box;display:grid;place-items:center;min-width:0;min-height:44px;border-radius:10px;background:#faf7eb;border:1px dashed #988c72;color:#746a54;font:bold 13px/1.2 system-ui}
 #gcDex .gd-stamps .gd-ink{padding:2px 3px;color:#9c351e;background:#fff7e8;border:3px double currentColor;cursor:pointer;font-size:11px}
 #gcDex .gd-ink span{max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
@@ -2439,9 +2439,9 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
 #gcDex .gd-today[hidden]{display:none}
 #gcDex .gd-today b{display:block;font-size:.85rem;color:#0d2b5c;margin-bottom:6px}
 #gcDex .gd-today .gd-trow{display:flex;gap:6px}
-#gcDex .gd-today button.gd-tcard{flex:1 1 0;min-width:0;min-height:48px;border-radius:12px;border-color:#c79a00;padding:4px 8px;font-size:.74rem;line-height:1.25;text-align:left;overflow-wrap:anywhere}
+#gcDex .gd-today button.gd-tcard{flex:1 1 0;min-width:0;min-height:48px;border-radius:12px;border-color:#c79a00;padding:6px 8px;font-size:.84rem;line-height:1.3;text-align:left;overflow-wrap:anywhere;word-break:auto-phrase}
 #gcDex .gd-today button.gd-tcard.on{background:#f5c81e;color:#0d2b5c}
-#gcDex .gd-tcard small{display:block;font-size:.66rem;color:#6a6250}
+#gcDex .gd-tcard small{display:block;font-size:.72rem;color:#6a6250}
 #gcDex .gd-cell .gc-no{font-size:.68rem;color:#6a6250;margin-top:3px;text-align:center}
 #gcDex .gd-detail{overflow:auto;padding:10px 16px 18px;display:flex;flex-direction:column;align-items:center;gap:10px}
 #gcDex .gd-talk{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;width:100%;max-width:390px;padding:9px 12px;border:1px solid #dcc690;border-left:5px solid #e6af23;border-radius:10px;color:#142e4e;background:#fffbec;box-sizing:border-box}
@@ -2586,7 +2586,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
 #gcDex .gd-index{display:contents}
 #gcDex .gd-cell{display:flex;flex-direction:column;align-items:stretch;min-width:0}
 #gcDex .gd-cell .gc-card{flex:none;container-type:inline-size}
-#gcDex .gd-cell .gc-no{overflow-wrap:anywhere;line-height:1.35}
+#gcDex .gd-cell .gc-no{overflow-wrap:anywhere;word-break:auto-phrase;font-size:.78rem;line-height:1.35}
 #gcDex .gd-cell .gc-name{font-size:clamp(9px,9.6cqw,12px);line-height:1.16}
 #gcDex .gd-cell .gc-code,#gcDex .gd-cell .gc-num{font-size:clamp(9px,9.3cqw,11px)}
 #gcDex .gd-cell .gc-mark{font-size:clamp(9px,9cqw,11px);width:22cqw;height:22cqw}
@@ -3072,7 +3072,7 @@ body:has(#gcDex:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 6p
     const todayEl = dex.querySelector('.gd-today'), tv = todayNow();
     todayEl.hidden = !tv.n || !!c || v.tab === 'book' || v.tab === 'eki';   // めぐり帳 では ますを 広く 見せる（小さい 画面で ますが かくれない ように）
     todayEl.innerHTML = tv.n ? `<b>⭐ きょうの ${tv.n}枚　${tv.gotN}/${tv.n}${tv.done ? '　そろった！ あしたは べつの ' + TODAY_N + '枚' : ''}</b><div class="gd-trow">`
-      + tv.items.map(it => `<button type="button" class="gd-btn gd-tcard${it.got ? ' on' : ''}" data-file="${esc(it.file)}">${it.got ? '✓ ' : ''}${esc(it.name)}${it.where ? '<small>' + esc(it.where) + '</small>' : ''}</button>`).join('') + '</div>' : '';
+      + tv.items.map(it => `<button type="button" class="gd-btn gd-tcard${it.got ? ' on' : ''}" data-file="${esc(it.file)}">${it.got ? '✓ ' : ''}${esc(it.name).replace(/喫茶/g, '<span style="white-space:nowrap">喫茶</span>')}${it.where ? '<small>' + esc(it.where) + '</small>' : ''}</button>`).join('') + '</div>' : '';
     if (c) {
       grid.style.display = 'none'; themesEl.hidden = true; det.hidden = false;
       dex.classList.add('gd-in-detail');

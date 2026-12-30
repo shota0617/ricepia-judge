@@ -86,6 +86,7 @@
   const takenokoToki = () => { const d = new Date(Date.now() + 9 * 3600e3), n = d.getUTCDate(), h = d.getUTCHours(); return d.getUTCMonth() === 3 && d.getUTCDay() === 0 && n <= 14 && h >= 9 && h < 12; };   // 里の 竹林の タケノコ掘り（2026年 4月5日・12日＝第1・第2日曜の 朝）
   const akebiToki = hizuke(401, 430, 6, 18);
   const unagiToki = () => { const h = new Date(Date.now() + 9 * 3600e3).getUTCHours(); return (h >= 6 && h < 8) || (h >= 16 && h < 18); };   // 一色の 養鰻場の えさやり（えさは 朝と 夕方の 2回）
+  const uekiToki = () => { const d = new Date(Date.now() + 9 * 3600e3), n = d.getUTCDate(), h = d.getUTCHours(); return (n === 3 || n === 18) && h >= 9 && h < 12; };   // 野々宮町の 植木市場の 競り（毎月 3日と 18日。ない 月も ある。時こくは 目安）
   const ogawaToki = () => { const d = new Date(Date.now() + 9 * 3600e3), h = d.getUTCHours(); return d.getUTCMonth() === 7 && d.getUTCDay() === 0 && d.getUTCDate() <= 7 && h >= 9 && h < 12; };   // 里の 小川の 生きもの探し（2025年 8月3日・2026年 8月2日＝第1日曜の 朝）
   const honMatsuri = hizuke(1024, 1025, 9, 17);   // にしお本まつり（2026年は 10月24・25日 9時〜17時。日にちは 年で 変わる）
   const kiraToki = hizuke(1114, 1115, 10, 15);   // きらまつり（2026年は 11月14・15日。日にちは 年で 変わる。時刻は 目安）
@@ -209,6 +210,10 @@
     unagiEsa: ['......uuuuuuuu......', '....uuwwawwawwuu....', '...uwwwawwwawwwwu...', '..uwwawwwwawwwwawu..', '.uwwawwyyywwawwwawu.', '.uwawwyyyyywwawwwwu.', '.uwwwwwpppwwwwawwwu.', '.uwawweeeepDwwwwawu.', '.uwwwweeeeDkDwwwwwu.', '.uw7777117777777wwu.', '.u766q7776w67667q7u.', '.u6766qq66w6w776q6u.', '.u777677q6w67qq777u.', '.uUUUUUUUUUUUUUUUUu.'],
     // 万灯山：クサイチゴの 赤い 実
     kusaichigo: ['......G......G......', '...GgLG...GgGLg.....', '..GLGgGg.GLGgGgG....', '.GgGe.gGgGgee.GgLG..', '.G.eeegLGg.eee.gGg..', '..geOe.gGgeOeeG.gG..', '.Gg.e.Gg.G.eee.g....', '..GgLgGee.G.egGgLG..', '.gGgG.eeOe.GgLgG.gG.', 'GgLgGg.eee.gGgGee.Gg', '.gG.gGg.e.GgGgeOeg..', '..g.k.gG.gG.k..e.G..', '....k...k...k.......', '..GgkGgGkgGgkGgGg...'],
+    // 里の しめった 草地：ムラサキサギゴケの 花
+    sagigoke: ['.......99...........', '..99..9998....99....', '.9998.9w98.G.9998...', '.9w98.8ww8.Gg9w98.G.', '.8ww8..yw..gG8ww8Gg.', '..yw.Gg.G.gG..yw.gG.', '.Gg.gGgG.99.GgG.99..', 'GgGg.g.Gg9998gGg9998', '.gG.99.gG9w98.G.9w98', 'G.g9998Gg8ww8Gg.8ww8', 'gGg9w98.g.yw.gGg.yw.', '.Gg8ww8Gg.G.Gg.Gg.G.', '..Gg.yw.gGgGg.GgGgG.', '...gGgG..Gg.G..gG...'],
+    // 野々宮町の 植木市場：台の 上で 手を あげる 競りの 人と、鉢の 松・買う 人
+    uekiSeri: ['.....BBB..................', '....BBBBB...........BBB...', '.p..Bpppp....gg.....pppp..', '.p...ppp....gGGg....ppp...', '.6...666..gGGGGGg..88888..', '.66666666..ggdgg..p88888p.', '..6666666.gGGdGGg...888...', '....66666..g.h.g....1.1...', 'kkkkkkkkk....h....BB..BBB.', 'k1k1k1k1k.44444..Bpp.Bppp.', 'kkkkkkkkk.4333.4..ppp.pp..', 'k.......k..444...eeee3333.', '.gg..og...gg.....eeee3333.', 'gGGgeGGe.gGGg...peee..333p', '.44..44...44.....1.1..1.1.'],
     // 里の 林：赤い がくから 白い 花が 出る クサギ（低い 木）
     kusagi: ['.....f.f......', '...f.fof.f....', '..fofGeGfofG..', '.GGeGLGGGeGfG.', '.fGGLLGGLLGofo', 'fofGGGfGGGGGeG', '.eGLGfofGLLGGG', 'GGGLLGeGGGLGfG', '.GfGGGGGLGGfof', '.fofGLLGGGGGe.', '..eGGLGfGLGGG.', '..GGGGfofGGG..', '....GGheGG....', '.....hmh......', '......mh......', '....dGmhGd....'],
     // 万灯山の 山頂：枝が たれて 赤むらさきの 小さな 花が さく 萩
@@ -528,6 +533,8 @@
     { id: 'risuakane', lat: 34.873415, lng: 137.122862, r: 9, n: 2, d: 5, only: ['W'], yoke: [[-9, -9, 5, 9]], e: 'risuakane', when: hizuke(801, 831, 7, 18) },   // 長円寺の リスアカネ
     { id: 'unagiEsa', lat: 34.795564, lng: 137.014106, r: 9, n: 1, d: 5, only: ['T'], yoke: [[-9, -9, 9, -1]], e: 'unagiEsa', when: unagiToki },   // 一色町の 養鰻場の えさやり
     { id: 'kusaichigo', lat: 34.870398, lng: 137.124073, r: 9, n: 2, d: 5, only: ['M'], yoke: [[-9, -9, 2, 9]], e: 'kusaichigo', when: hizuke(501, 531, 6, 18) },   // 万灯山の クサイチゴの 赤い 実
+    { id: 'sagigoke', lat: 34.862717, lng: 137.11618, r: 12, n: 2, d: 2.6, only: ['G'], yoke: [[-12, -12, 4, 12], [-12, 0, 12, 12], [-12, -12, 12, -4]], e: 'sagigoke', when: hizuke(301, 331, 6, 18) },   // 里の 池の そばの しめった 草地の ムラサキサギゴケ
+    { id: 'uekiSeri', lat: 34.831161, lng: 137.050354, r: 9, n: 1, d: 5, only: ['T'], yoke: [[-9, -9, 2, 9], [-9, -4, 9, 9], [5, -9, 9, 9]], e: 'uekiSeri', when: uekiToki },   // 野々宮町の 植木市場の 競り
     { id: 'kusagi', lat: 34.862717, lng: 137.11618, r: 10, n: 4, d: 3.4, only: ['W'], yoke: [[-10, -10, 4, 10]], e: 'kusagi', when: hizuke(801, 831, 6, 19) },   // 里の 林の クサギの 花
     { id: 'hagi', lat: 34.870398, lng: 137.124073, r: 9, n: 2, d: 5, only: ['M'], yoke: [[-9, -9, 2, 9]], e: 'hagi', when: hizuke(901, 930, 6, 18) },   // 万灯山の 山頂の 萩
     { id: 'ogatama', lat: 34.873415, lng: 137.122862, r: 9, n: 1, d: 6, only: ['W'], yoke: [[-9, -9, 5, 9]], e: 'ogatama', when: hizuke(221, 229, 6, 18) },   // 長円寺の オガタマノキ

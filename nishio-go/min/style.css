@@ -1033,7 +1033,7 @@ body.meet-flash #pxCanvas{animation:meetFlash .42s steps(1) 1}
 .co-box h3{margin:0 0 6px;font-size:20px}.co-box h4{margin:8px 0 2px;font-size:17px}
 
 .co-box h3 .co-close-t{float:right}
-.co-box .co-close-b{position:sticky;bottom:0}
+.co-box .co-close-b{position:sticky;bottom:0}.co-box .co-close-b{display:block;margin-left:auto}
 .co-hi{margin:0 0 6px;font-weight:700;color:#b36b00}
 .co-item{border-top:1px solid #e5e5e5;padding:6px 0}.co-item.on{background:#fff9ec}
 .co-m{margin:0;font-size:14px;color:var(--sub)}

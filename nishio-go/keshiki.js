@@ -184,6 +184,10 @@
     hazakake: ['.K.............K.', 'KKKKKKKKKKKKKKKKK', 'h454.454.454.454h', '.454.454.454.454K', '.5G5.5G5.5G5.5G5K', '.454.454.454.454K', 'y454y454y454y454K', 'yFyFyFyFyFyFyFyFK', 'FyFyFyFyFyFyFyFyK', '.F.yFy.FyF.yFy.FK', '.K..F...y...F..K.', '.K.............K.', 'gKg....g......gKg'],
     // 里の 林：早ざきの 白い 梅と、ジョウビタキ
     shiraume: ['...ff.....ff....', '..ffFf...fFff...', '...ffh....ff.ff.', '.ff..h...h..ffFf', 'ffFf.h..h....ff.', '.ff.hh.h..www...', '..h..hhh.wwwqq..', '...h..hh.wqqqqk.', '....hhh.qqii....', '.....hhqfiii....', '.....hqqqii.....', '.....hq.ihhhhh..', '....hhI..h......', '....hhI.h.......', '....hhhh........', '...hhhh.........'],
+    // 里の 林：春の スミレと、羽を ひろげた テングチョウ
+    satosumire: ['.99.99...........', '.99899....99.99..', '..8f8.....99899..', '.99999.....8f8...', '..999.....99999..', '...g..gg...999...', '..gg.gLLg...g....', '.gLLggLLg..gg.g..', 'gLLLgggg..gLLgLg.', '.gLg.......gLLLg.', '..g.hh..q..hhgg..', '....hiihqhiih....', '....hhiiqiihh....', '.....hwhqhwh.....', '.....hiihiih.....', '......hh.hh......'],
+    // 里の 林：下むきの 白い 花が たくさん つく エゴノキと、青い オカタツナミソウ
+    egonoki: ['....gggggg......', '..ggLLGGLLggg...', '.gLLGGgGGLLGgg..', 'gLGGGgGGGgGLGLg.', 'gGgGGGGgGGGGgLGg', '.GgwGGwgGwGGwGgg', '.gwwwgwwwwwgwwwg', '..wFw.wFwwFw.wF.', '...f.hh.f.f...f.', '.w...hhh...w....', '.....hhh........', '..7..hhh......7.', '.767.hhh.7...767', '..6..hhhh67...6.', '.g6g.hhhg6g..g6g', '.ggg.hhhhggg.ggg'],
     // 里の 林：赤い がくから 白い 花が 出る クサギ（低い 木）
     kusagi: ['.....f.f......', '...f.fof.f....', '..fofGeGfofG..', '.GGeGLGGGeGfG.', '.fGGLLGGLLGofo', 'fofGGGfGGGGGeG', '.eGLGfofGLLGGG', 'GGGLLGeGGGLGfG', '.GfGGGGGLGGfof', '.fofGLLGGGGGe.', '..eGGLGfGLGGG.', '..GGGGfofGGG..', '....GGheGG....', '.....hmh......', '......mh......', '....dGmhGd....'],
     // 万灯山の 山頂：枝が たれて 赤むらさきの 小さな 花が さく 萩
@@ -493,6 +497,8 @@
     { id: 'donguri', lat: 34.862717, lng: 137.11618, r: 10, n: 4, d: 3.4, only: ['W'], yoke: [[-10, -10, 4, 10]], e: 'donguri', when: hizuke(1101, 1130, 6, 18) },   // 里の どんぐりと アケビの 実
     { id: 'hazakake', lat: 34.862717, lng: 137.11618, r: 7, n: 2, d: 1.6, only: ['G'], yoke: [[-7, -7, 3, 7], [-7, -7, 7, -3]], e: 'hazakake', when: hizuke(1004, 1017, 6, 18) },   // 里の 棚田の はざかけ（いねかりから だっこくまで）
     { id: 'shiraume', lat: 34.862717, lng: 137.11618, r: 10, n: 4, d: 3.4, only: ['W'], yoke: [[-10, -10, 4, 10]], e: 'shiraume', when: hizuke(101, 131, 6, 18) },   // 里の 早ざきの 白い 梅と ジョウビタキ
+    { id: 'satosumire', lat: 34.862717, lng: 137.11618, r: 10, n: 4, d: 3.4, only: ['W'], yoke: [[-10, -10, 4, 10]], e: 'satosumire', when: hizuke(301, 331, 7, 18) },   // 里の 林の スミレと 日なたの テングチョウ
+    { id: 'egonoki', lat: 34.862717, lng: 137.11618, r: 10, n: 4, d: 3.4, only: ['W'], yoke: [[-10, -10, 4, 10]], e: 'egonoki', when: hizuke(501, 531, 6, 19) },   // 里の エゴノキの 花と オカタツナミソウ
     { id: 'kusagi', lat: 34.862717, lng: 137.11618, r: 10, n: 4, d: 3.4, only: ['W'], yoke: [[-10, -10, 4, 10]], e: 'kusagi', when: hizuke(801, 831, 6, 19) },   // 里の 林の クサギの 花
     { id: 'hagi', lat: 34.870398, lng: 137.124073, r: 9, n: 2, d: 5, only: ['M'], yoke: [[-9, -9, 2, 9]], e: 'hagi', when: hizuke(901, 930, 6, 18) },   // 万灯山の 山頂の 萩
     { id: 'ogatama', lat: 34.873415, lng: 137.122862, r: 9, n: 1, d: 6, only: ['W'], yoke: [[-9, -9, 5, 9]], e: 'ogatama', when: hizuke(221, 229, 6, 18) },   // 長円寺の オガタマノキ

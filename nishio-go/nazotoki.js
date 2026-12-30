@@ -381,7 +381,7 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}
    地図を ふさがない・暗く しない・ゲームを 止めない。左上の「🔎」の 下に 小さな 半とうめいの 札で 出す */
 .nazo-win{background:transparent;pointer-events:none;justify-content:flex-start;align-items:flex-start;padding:calc(112px + env(safe-area-inset-top,0px)) 8px 0}
 .nazo-win .nazo-box{pointer-events:auto;background:rgba(20,16,8,.8);color:#fff;width:min(340px,calc(100vw - 16px));max-height:46vh;max-height:46dvh;border-radius:12px;padding:6px 10px 10px;box-shadow:0 2px 10px rgba(0,0,0,.35)}
-.nazo-win .nazo-box h2{background:transparent;margin:0 0 4px;padding-bottom:2px}
+.nazo-win .nazo-box h2{background:#1d180d;margin:0 -10px 4px;padding:2px 10px}
 .nazo-win .nazo-q{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25)}
 .nazo-win .nazo-q.now{background:rgba(201,167,90,.3);border-color:#c9a75a}
 .nazo-win .nazo-q.done{background:rgba(120,180,90,.2)}

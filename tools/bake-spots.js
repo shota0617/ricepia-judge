@@ -23,6 +23,8 @@ async function fetchParts(parts, conv, key) {
   const q = buildQuery(names);   // ゲームの問い合わせと1文字でも違うと使われないので、同じ作り方にする
   console.log(`注目スポットの名前 ${names.length} 件で問い合わせ`);
   const items = await fetchParts(buildQueryParts(names), toItems, it => it[0]);
+  // 元の地図の 書きまちがい（市の フォトギャラリーでは「寺津４号公園」）
+  for (const it of items) for (const k of [1, 5]) if (it[k] === '寺津第4合公園') it[k] = '寺津4号公園';
   if (items.length < 100) throw new Error(`スポットが少なすぎます（${items.length} 件）。取得に失敗した可能性があります`);
   const count = {};
   for (const it of items) count[it[2]] = (count[it[2]] || 0) + 1;

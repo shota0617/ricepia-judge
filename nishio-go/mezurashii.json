@@ -751,5 +751,16 @@
   "src": "https://nishio-museum.jp/exhibition/permanent/",
   "srcName": "西尾市資料館",
   "spot": "nishio-shiryokan"
+ },
+ {
+  "id": "g501",
+  "title": "石を おくり出す みなと",
+  "place": "東幡豆港の 洲崎",
+  "text": "三河湾に むいた 東幡豆港は、3つの 地区に 分かれ、洲崎は その 1つ。うしろの 山では 良い 石が とれ、幡豆の 石が 船で おくり出されます。まわりの 海では のりや アサリも とれます。（絵は 写真を 見て かいた もの）",
+  "color": "#2f9fb0",
+  "lat": 34.786236,
+  "lng": 137.160324,
+  "src": "https://www.pref.aichi.jp/soshiki/kowan/0000039911.html",
+  "srcName": "愛知県　もとの写真 ButuCC（CC BY-SA 4.0）"
  }
 ]

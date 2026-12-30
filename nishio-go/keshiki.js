@@ -234,6 +234,8 @@
     otogiri: ['....y........y..', '...yFy..y...yFy.', '....y..yFy...y..', '..y.g...y.y..g..', '.yFygL..gyFyLg..', '..y.gg.Lg.y.gg..', '.LgLg..gg.gLg.L.', '..gg.LgguuggLg..', '.uuuuuguuuguuuu.', 'uUuuUuuuUuuuUuuU', 'uuuUuuuUuuuUuuuu', 'UuuuuUuuuuUuuuUu', 'aaaaaaaaaaaaaaaa'],
     // 里の 林：ネジキの つりがねの 形の 白い 花と、ねじれた 幹
     nejiki: ['.....gLGg......', '..gGLGGgLGg....', '.GgLGGgGLgGLgG.', 'gLLLLLLGLLLLLLg', '.w.w.w.Gw.w.w.w', '.w.w.w.hw.w.w.w', '.gGLGGhHgGLGGg.', 'LLLLLLhnLLLLLLL', 'w.w.w.Hhw.w.w.w', 'w.w.w.hHw.w.w.w', '.....Hh........', '.....hnH.......', '......Hh.......', '.....hHh.......', '....HhnhH......'],
+    // 里の 中央広場の 入り口：ウツギの 白い 花
+    utsugi: ['....w..gw...w...', '..wgLwgGwgLwg...', '.gLGwLGgLwGLgw..', 'wGLwgGLwGgLGwLg.', 'gwLGLwgGLwLgGwLw', 'LgwGLGhLwGLwLGwg', '.wLgwLHGLgwGLwg.', 'w.gLw.hH.wLg.w..', '..w...Hh..w.....', '......hH........'],
     // 里の 林：赤い がくから 白い 花が 出る クサギ（低い 木）
     kusagi: ['.....f.f......', '...f.fof.f....', '..fofGeGfofG..', '.GGeGLGGGeGfG.', '.fGGLLGGLLGofo', 'fofGGGfGGGGGeG', '.eGLGfofGLLGGG', 'GGGLLGeGGGLGfG', '.GfGGGGGLGGfof', '.fofGLLGGGGGe.', '..eGGLGfGLGGG.', '..GGGGfofGGG..', '....GGheGG....', '.....hmh......', '......mh......', '....dGmhGd....'],
     // 万灯山の 山頂：枝が たれて 赤むらさきの 小さな 花が さく 萩
@@ -565,6 +567,7 @@
     { id: 'okera', lat: 34.870398, lng: 137.124073, r: 9, n: 2, d: 3.6, only: ['M'], yoke: [[-9, -5, 9, 9], [-9, -9, -1, 9]], e: 'okera', when: hizuke(1001, 1031, 6, 18) },   // 万灯山の オケラ
     { id: 'otogiri', lat: 34.862717, lng: 137.11618, r: 18, n: 1, d: 3, only: ['F'], yoke: [[-10, -18, 18, 18], [-18, -18, 18, 4]], e: 'otogiri', when: hizuke(801, 831, 6, 12) },   // 里の 水路の 石垣の オトギリソウ（昼を すぎると しぼむ）
     { id: 'nejiki', lat: 34.862717, lng: 137.11618, r: 13, n: 3, d: 2.6, only: ['W'], yoke: [[-13, -9, 13, 13], [-4, -13, 13, 13], [-13, -13, -12, 13]], e: 'nejiki', when: hizuke(501, 531, 6, 19) },   // 里の 林の ネジキの 花
+    { id: 'utsugi', lat: 34.862717, lng: 137.11618, r: 9, n: 2, d: 3, only: ['G'], yoke: [[-9, -9, 9, -2], [-9, 0, 9, 9], [-9, -9, 2, 9], [8, -9, 9, 9]], e: 'utsugi', when: hizuke(501, 531, 6, 19) },   // 里の 中央広場の 入り口の ウツギの 花
     { id: 'kusagi', lat: 34.862717, lng: 137.11618, r: 10, n: 4, d: 3.4, only: ['W'], yoke: [[-10, -10, 4, 10]], e: 'kusagi', when: hizuke(801, 831, 6, 19) },   // 里の 林の クサギの 花
     { id: 'hagi', lat: 34.870398, lng: 137.124073, r: 9, n: 2, d: 5, only: ['M'], yoke: [[-9, -9, 2, 9]], e: 'hagi', when: hizuke(901, 930, 6, 18) },   // 万灯山の 山頂の 萩
     { id: 'ogatama', lat: 34.873415, lng: 137.122862, r: 9, n: 1, d: 6, only: ['W'], yoke: [[-9, -9, 5, 9]], e: 'ogatama', when: hizuke(221, 229, 6, 18) },   // 長円寺の オガタマノキ

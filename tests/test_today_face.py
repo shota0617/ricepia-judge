@@ -32,7 +32,7 @@ console.log(JSON.stringify({ n: cards.length, skip: skip.length, unknown: skip.f
 ''' % json.dumps(str(ROOT / 'nishio-go' / 'photodots.json'))
         r = json.loads(node_run(code).stdout)
         ledger = json.loads((ROOT / 'nishio-go' / 'photodots.json').read_text())
-        self.assertEqual(len(ledger), 3238)
+        self.assertEqual(len(ledger), 3234, '3238枚から、店の人が 決めて 外した 4枚（2026-12-30）を 引いた 数')
         self.assertEqual(r['n'], len(ledger), '台帳の全件を1枚ずつカード化する')
         self.assertEqual(r['skip'], 93, '91枚 ＋ ヴェルサウォーク西尾の 2枚（字が ちがう 絵・料理）')
         self.assertEqual(r['unknown'], [], '一覧の 名前は ぜんぶ 登録に ある')

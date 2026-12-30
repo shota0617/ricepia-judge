@@ -1932,6 +1932,7 @@
     let earnedNote, earnedText, earnedArt, earnedTimer;
     // 「GET！」の 帯が カードの 題に かかる ときは、上か 下へ ずらす（12/29）。出て いる 間も、カードが 動いて かかったら ずらす。横向きの 低い 画面は 今までどおり
     let noteY = 112;
+    const tateMachi = typeof location !== 'undefined' && /[?&](v3d=3|tate=1)(&|$)/.test(location.search || '');
     function placeNote(first) {
       const view = document.getElementById('pxView');
       if (!view || !earnedNote || earnedNote.hidden) return;
@@ -1946,6 +1947,12 @@
         if (z && z.width) dais.push([z.left - v.left, z.top - v.top, z.right - v.left, z.bottom - v.top]);
         const y = [62, sita, 4, sita - 50].find(y => !dais.some(a => boxesHit(a, [8, y, 8 + Math.min(180, v.width * 0.28), y + nh], 0)));
         earnedNote.style.top = y && y !== 62 ? y + 'px' : ''; return;
+      }
+      if (tateMachi) {   // 縦の 町は 上へ すすむ：行き先の 旗と 道を ふさがない よう、下の あいた 所に 出す（お米の ことばは よける）
+        const sh = document.getElementById('sheet'), tk = document.getElementById('gcTalk'), t = tk && !tk.hidden && tk.getBoundingClientRect(), nh = Math.max(48, earnedNote.offsetHeight || 0);
+        const soko = Math.floor(Math.min(v.height, sh ? sh.getBoundingClientRect().top - v.top : v.height) - nh - 62), aku = y => y > v.height * 0.5 && kara(y) && !(t && t.width && t.top - v.top < y + nh && t.bottom - v.top > y);
+        const y = [soko, soko - 40, soko - 80].find(aku);
+        if (y) { earnedNote.style.top = y + 'px'; return; }
       }
       if (!kara(noteY)) noteY = [112, 62, 150, 190, 230].find(kara) || noteY;
       earnedNote.style.top = noteY === 112 ? '' : noteY + 'px';

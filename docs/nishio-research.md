@@ -293,3 +293,7 @@
 - 「しらせ」のスクリュー：寺津八幡社ではなく吉良町瀬戸の瀬門神社（写真の分類と https://tabi-mag.jp/ai0199/ ）。
 - 立体さんぽの 本丸 丑寅櫓：場所は 国土地理院の 空の 写真と OpenStreetMap（© OpenStreetMap contributors）の 両方で 同じ 所（34.866334, 137.048003）。三層の 形と 石垣は 写真（https://commons.wikimedia.org/wiki/File:Nishio-usitora-yagura.jpg ）で 見た 目安。北東の ほりばたは 木が ない
 - 立体さんぽの 森：国土地理院の 空の 写真で 木が しげって いた 所（51か所と 華蔵寺の うら）。1本ずつの 場所と 高さは 目安
+- カード g505「ふたを なくした うつわ」：西尾市の 文化財の 頁「高杯」（ https://www.city.nishio.aichi.jp/sportskanko/bunkazai/1001485/1001610/1001680/1002859.html ）。6世紀、ふたは 失われ、四角い 穴が 2段 3か所の 計6つ、三の山古墳から 出たと つたえられる。置く 所は 持ち主の お寺が ある 上羽角町の 中の 目安
+- 立体さんぽの 八ツ面山の 展望台：場所は 国土地理院の 空の 写真（34.87515, 137.07542）。八角の 屋根・白い 手すり・黄土色の タイルは 写真（ https://commons.wikimedia.org/wiki/File:Observation_deck_of_Mount_Yatsuomote.jpg ）で 見た。高さと 向きは 目安
+- 立体さんぽの 米津の 矢作川：川底の 高さ（国土地理院の 標高）で 低い 所に 浅い 水を はった。川の 形は 空の 写真と くらべた。水面の 高さは 目安
+- 立体さんぽの 旧近衛邸：場所は 国土地理院の 空の 写真と OpenStreetMap（© OpenStreetMap contributors）が 同じ 所。数寄屋づくりの 書院と 茶室（ https://aichinow.pref.aichi.jp/spots/detail/213/ ）。かべと 屋根の 色は 目安

@@ -313,3 +313,7 @@
 - 立体さんぽの 一色学びの館：まるい 塔と 柱の 通り道は 写真（ https://commons.wikimedia.org/wiki/File:Isshiki_Manabinoyakata_exterior_ac.jpg ）、場所は 国土地理院の 空の 写真（2022年）と OpenStreetMap（© OpenStreetMap contributors、ODbL）で 見た。高さ・柱の 数は 目安
 - カード g510「海へ むかう 駅」：ウィキペディア「宮崎口駅」（ https://ja.wikipedia.org/wiki/%E5%AE%AE%E5%B4%8E%E5%8F%A3%E9%A7%85 ）。1929年 仮設・1935年 正式開業・1944年 休止・1970年 廃止、海水浴場まで 3km以上。絵の もとの 写真と 場所は https://commons.wikimedia.org/wiki/File:MT-Miyazki_Guchi_station_was_there.jpg （CC BY-SA 4.0、2018年）
 - 立体さんぽの 岩瀬文庫の 前の 芝生・小道・すなの 広場：広がりは 国土地理院の 空の 写真（2022年）、色は 写真（ https://commons.wikimedia.org/wiki/File:Iwase_Bunko_Library_exterior_ac_(1).jpg ）で 見た。はしの 形は 目安
+- カード g511「三州がわらの みなと」：ウィキペディア「平坂町」（ https://ja.wikipedia.org/wiki/%E5%B9%B3%E5%9D%82%E7%94%BA ）。絵の もとの 写真と 場所は https://commons.wikimedia.org/wiki/File:Heisaka-Minato-Nishio.jpg （CC BY-SA 4.0、2020年）
+- カード g512「村で 作った 駅」：ウィキペディア「鎌谷駅」（ https://ja.wikipedia.org/wiki/%E9%8E%8C%E8%B0%B7%E9%A7%85 ）。1928年 開業（費用は 地元）・2006年 廃止。もとの 写真 https://commons.wikimedia.org/wiki/File:Kamaya-station_1.JPG （CC BY-SA 3.0、2006年）
+- 立体さんぽの 平坂の 無量寿寺：住所（平坂町奥背戸31）と 形は https://commons.wikimedia.org/wiki/Category:Muryoju-ji_(Nishio) の 写真（2024年）、場所と 大きさは 国土地理院の 地図・空の 写真（2022年）と 住所さがし。高さ・柱の 数・となりの 建物の 色は 目安
+- 立体さんぽの 佐久島 西の 黒い 家なみ：黒い かべ・灰色の かわら・まどの 少なさを https://commons.wikimedia.org/wiki/Category:Saku_Island の「西地区」の 写真（2011年）で 見た。1けんごとの 高さと まどは 目安

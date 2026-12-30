@@ -1948,13 +1948,16 @@
         const y = [62, sita, 4, sita - 50].find(y => !dais.some(a => boxesHit(a, [8, y, 8 + Math.min(180, v.width * 0.28), y + nh], 0)));
         earnedNote.style.top = y && y !== 62 ? y + 'px' : ''; return;
       }
+      { const te = document.querySelector('#toast.show'), q = te && te.getBoundingClientRect(); if (q && q.width) dais.push([0, q.top - v.top - 4, v.width, q.bottom - v.top + 4]); }   // ほかの 知らせと 重なって 読めない ことが あった（12/31）
       if (tateMachi) {   // 縦の 町は 上へ すすむ：行き先の 旗と 道を ふさがない よう、下の あいた 所に 出す（お米の ことばは よける）
         const sh = document.getElementById('sheet'), tk = document.getElementById('gcTalk'), t = tk && !tk.hidden && tk.getBoundingClientRect(), nh = Math.max(48, earnedNote.offsetHeight || 0);
         const soko = Math.floor(Math.min(v.height, sh ? sh.getBoundingClientRect().top - v.top : v.height) - nh - 62), aku = y => y > v.height * 0.5 && kara(y) && !(t && t.width && t.top - v.top < y + nh && t.bottom - v.top > y);
         const y = [soko, soko - 40, soko - 80].find(aku);
         if (y) { earnedNote.style.top = y + 'px'; return; }
       }
-      if (!kara(noteY)) noteY = [112, 62, 150, 190, 230].find(kara) || noteY;
+      const sh2 = document.getElementById('sheet'), sue = sh2 && !sh2.hidden && sh2.getBoundingClientRect().height ? sh2.getBoundingClientRect().top - v.top - 48 : 1e9;   // 下の 案内を 大きく ひらいた 時に、その うらへ かくれない
+      const te2 = document.querySelector('#toast.show'), q2 = te2 && te2.getBoundingClientRect(), hanare = y => !(q2 && q2.width && y < q2.bottom - v.top + 4 && y + 48 > q2.top - v.top - 4);
+      if (!kara(noteY) || noteY > sue) noteY = [112, 62, 150, 190, 230].find(y => y <= sue && kara(y)) || [112, 62, 150, 8].find(y => y <= sue && hanare(y)) || noteY;
       earnedNote.style.top = noteY === 112 ? '' : noteY + 'px';
     }
     function announceCard(message, card) {

@@ -80,7 +80,9 @@
 
   /* ===== 見つけた 知らせ（さわると 読める。さわらなければ ひとりでに 消える） ===== */
   function hidePop() { clearTimeout(popT); popT = 0; if (pop) pop.hidden = true; }
+  const mado = () => { const e = document.getElementById('pxInfo'); return !!(e && !e.hidden && e.getClientRects().length); };   // 名所や 人の 話の 窓
   function busy() {   // ほかの 窓・知らせが 出て いる 間は 待つ
+    if (mado()) return true;
     const G = window.nishioGo, C = window.nishioGotouchiCards;
     if (document.querySelector('[role="dialog"]:not([hidden]):not(#mzrDlg)')) { for (const el of document.querySelectorAll('[role="dialog"]:not([hidden])')) if (el.getClientRects().length) return true; }
     return !!((G && G.rewardBusy && G.rewardBusy()) || (C && C.shows && C.shows().length));
@@ -102,6 +104,11 @@
     const g = document.getElementById('gcEarned'), q = g && !g.hidden && g.getBoundingClientRect();   // カードの 知らせが 左上に 出て いる 間は かさねない
     if (q && q.width && q.top < b.bottom && q.left < 220) return;
     pop.style.left = '113px'; pop.style.width = '210px';
+  }
+  function matsu() {   // 窓が 開いたら 札は いったん ひっこみ、とじた あとで また 出る（窓の「とじる」に かさねない）
+    if (!pop || pop.hidden || !mado()) return;
+    const c = cards.find(x => x.id === pop.dataset.id);
+    hidePop(); if (c) wait.unshift(c);
   }
   function yokeru() {   // 下の 短い 知らせ（バッジ など）と かさなったら、札が 上へ よける（上の ぼうには かからない 所まで）
     const te = pop && !pop.hidden && document.querySelector('#toast.show');
@@ -151,7 +158,7 @@
         if (c.el.hidden === on) c.el.hidden = !on;
         if (on) { const q = P.tileToClient(c.at.x, c.at.y); c.el.style.transform = `translate(${(q.x - b.left).toFixed(1)}px,${(q.y - b.top).toFixed(1)}px)`; }
       }
-      nextPop(); yokeru();
+      matsu(); nextPop(); yokeru();
     } catch (e) { /* 見た目が こけても ゲームは 止めない */ }
   }
   const visited = (G, id) => !!(id && G.state && G.state.visits && (G.state.visits[id] || G.state.visits['f-' + id]));

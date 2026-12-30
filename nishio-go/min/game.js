@@ -2541,7 +2541,7 @@ function checkGuide() {
 
 
 
-  const farLimit = mazeNow() && !g.mine ? (g.near ? MAZE_NEAR * 1.3 : GUIDE_RANGE.play * 1.5) : g.refer ? GUIDE_FAR : GUIDE_RANGE[demo ? 'play' : 'walk'] * 2;
+  const farLimit = mazeNow() && !g.mine ? (g.near ? MAZE_NEAR * 1.3 : GUIDE_RANGE.play * 1.5) : g.mine ? GUIDE_FAR * 3  : g.refer ? GUIDE_FAR : GUIDE_RANGE[demo ? 'play' : 'walk'] * 2;
   if (dist(me, g) > farLimit && fixOk()) { setGuide(decideGuide(null)); return; }
   if (g.kind === 'npc') return;
   const atEnd = guideEndAt.id === g.id && guideEndAt.card === (g.card || '') && mazeNow() && dist(me, g) <= guideRadius(g) * GUIDE_END_K;

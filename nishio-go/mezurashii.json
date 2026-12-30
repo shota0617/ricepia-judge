@@ -830,5 +830,16 @@
   "lng": 137.030014,
   "src": "https://www.city.nishio.aichi.jp/sportskanko/kanko/1005620/1001475/1001606/1002608.html",
   "srcName": "西尾市・Asturio Cantabrio（CC BY-SA 4.0）"
+ },
+ {
+  "id": "g508",
+  "title": "駅が あった ふみきり",
+  "place": "吉良町富田",
+  "text": "西尾線の「東富田駅」が あった あたりです。大正4年に できて、1945年ごろ お休みに なり、1969年に なくなりました。線路は 今も つかわれて います。（絵は 写真を 見て かいた もの）",
+  "color": "#c98a3c",
+  "lat": 34.815556,
+  "lng": 137.067841,
+  "src": "https://ja.wikipedia.org/wiki/%E6%9D%B1%E5%AF%8C%E7%94%B0%E9%A7%85",
+  "srcName": "ウィキペディア・HQA02330（CC BY-SA 4.0）"
  }
 ]

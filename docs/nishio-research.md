@@ -304,3 +304,6 @@
 - 立体さんぽの 一色さかな広場：北の 入口（こげ茶の かべ・白い 字・まるい 布の 屋根・のぼり）は 写真（ https://commons.wikimedia.org/wiki/File:Isshiki-Sakana-Hiroba-001.jpg ）、赤い 屋根と「朝市広場」の 字は 国土地理院の 空の 写真（2022年）で 見た。高さは 目安
 - 立体さんぽの 華蔵寺の 本堂：形は 写真（ https://commons.wikimedia.org/wiki/File:Kezoujihondou.jpg ）、場所と 向きは 国土地理院の 空の 写真で 見た。高さ・柱の 数は 目安
 - 立体さんぽの 佐久島行 船のりば（一色）：白い ふちの 平らな 屋根の 建物は 国土地理院の 空の 写真（2022年）で 見た。かべの 色と 高さは 目安
+- カード g508「駅が あった ふみきり」：ウィキペディア「東富田駅」（ https://ja.wikipedia.org/wiki/%E6%9D%B1%E5%AF%8C%E7%94%B0%E9%A7%85 ）。1915年（大正4）開業、1945年ごろ 休止、1969年 廃止。絵の もとの 写真と 場所は https://commons.wikimedia.org/wiki/File:MT-Higashi-tomida-station-ruin.jpg （HQA02330、CC BY-SA 4.0、2020年）
+- 立体さんぽの 道の駅 にしお岡ノ山：駐車場の 形・白い 線の ならび・緑の ひさしは 国土地理院の 空の 写真（2022年）で 見た。台数の めやす（大型34・ふつう66）は 愛知県の 観光サイト（ https://www.aichinow.pref.aichi.jp/spots/detail/1433/ ）。線の 数・ひさしの 高さは 目安
+- 立体さんぽの 岩瀬文庫の 林と 西尾市立図書館：林の 広がりと 図書館の 白い 平らな 屋根は 国土地理院の 空の 写真（2022年）で 見た。図書館の 場所は OpenStreetMap（© OpenStreetMap contributors、ODbL）でも 確かめた。かべの 色と 高さは 目安

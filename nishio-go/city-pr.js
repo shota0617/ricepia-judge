@@ -191,6 +191,7 @@
         + '#prLinks,#prOfficial,#prCourses{border:1px solid var(--pr-accent);border-radius:10px;margin:8px 0;padding:8px 10px}'
         + '#prCourses summary{border-bottom:2px solid var(--pr-line);display:block}'
         + '#prOfficial summary,#prCourses summary{cursor:pointer;font-weight:700}'
+        + '#prCourses ul{list-style:none;margin:4px 0 10px;padding:0}#prCourses .pr-go{display:block;width:100%;min-height:44px;margin:4px 0;padding:6px 12px;border:1px solid var(--pr-accent);border-radius:10px;background:#fff;color:#1f2925;font:inherit;text-align:left;cursor:pointer}'
         + '#prOfficial a,#prLinks a,#prCourses a{display:inline-block;min-height:44px;line-height:44px;margin-right:12px}';
       document.head.appendChild(st);
     } catch (e) { /* 色が 無くても 文は 出す */ }
@@ -215,7 +216,7 @@
       } catch (e) { /* 1つの 欄が だめでも ほかは 残す */ }
     };
     fetch(id + '-go/spots.json').then(r => (r && r.ok ? r.json() : null)).then(j => {
-      for (const s of (j && j.spots) || []) if (s && s.id) { names.set(s.id, s.name || s.id); have.add(s.id); }
+      for (const s of (j && j.spots) || []) if (s && s.id) { names.set(s.id, s.name || s.id); have.add(s.id); if (isFinite(s.lat) && isFinite(s.lng)) places.set(s.id, s); }
     }).catch(() => {}).then(paint);
     paint();
     setInterval(paint, 2000);
@@ -251,6 +252,34 @@
     p.textContent = '';
     p.appendChild(document.createTextNode(c.text + ' '));
     p.appendChild(link(typeof c.label === 'string' && c.label ? c.label : '観光協会の サイト', url));
+  }
+
+  // 一覧の 名前を おすと、そこへ 道案内（12/31：おしても 何も おきず、行き先の かえ方が 分からなかった）
+  const places = new Map();
+  function placeItem(id, label) {
+    const G = window.nishioGo, p = places.get(id);
+    if (!p || !G || typeof G.setGuide !== 'function') return el('li', label);
+    const li = document.createElement('li'), b = el('button', label);
+    b.type = 'button';
+    b.className = 'pr-go';
+    b.setAttribute('aria-label', p.name + 'へ 行く');
+    b.addEventListener('click', () => {
+      const T = window.NISHIO_TATE && window.NISHIO_TATE_TOWN;
+      if (T) {   // 縦の 町は 一本道：行き先は かえず、上（下）へ いくつ先かを こたえる
+        const r = window.nishioPixel && window.nishioPixel.roll, at = T.spots['f-' + id] || T.spots[id];
+        if (!at || !r || r.y == null || !G.toast) return;
+        const up = at[1] < r.y, lo = Math.min(at[1], r.y), hi = Math.max(at[1], r.y);
+        const n = T.order.filter(k => { const q = T.spots[k]; return q && q !== at && q[1] > lo && q[1] < hi; }).length + 1;   // なぞときの 答え方と 同じ 数え方
+        G.toast('🧭 ' + p.name + '：' + (Math.abs(at[1] - r.y) < 12 ? 'すぐ そこ！' : (up ? '⬆ 上' : '⬇ 下') + 'へ ' + n + 'か所め'));
+        return;
+      }
+      G.setGuide({ kind: 'spot', id: p.id, name: p.name, lat: p.lat, lng: p.lng, why: 'コースの 名所', mine: true, alts: [] });
+      const f = document.getElementById('sheetFold');
+      if (f && f.getAttribute('aria-expanded') === 'true') f.click();   // 案内を しまって、地図の 道しるべを 見せる
+      if (G.toast) G.toast('🧭 ' + p.name + 'へ 行こう');
+    });
+    li.appendChild(b);
+    return li;
   }
 
   function courses(id, data, been, names, have) {
@@ -290,7 +319,7 @@
       const ul = document.createElement('ul');
       for (const s of spots) {
         const name = names.get(s);
-        if (name) ul.appendChild(el('li', (been.has(s) ? '✓ ' : '') + name));   // 名前が まだ 無い ときは 出さない（内がわの 名前を 見せない）
+        if (name) ul.appendChild(placeItem(s, (been.has(s) ? '✓ ' : '') + name));   // 名前が まだ 無い ときは 出さない（内がわの 名前を 見せない）
       }
       wrap.appendChild(ul);
     }

@@ -83,6 +83,8 @@
   const hizuke = (a, b, h0 = 0, h1 = 24) => () => { const d = new Date(Date.now() + 9 * 3600e3), n = (d.getUTCMonth() + 1) * 100 + d.getUTCDate(), h = d.getUTCHours(); return n >= a && n <= b && h >= h0 && h < h1; };   // 日にちと 時間の あいだ だけ
   const mizudori = () => hizuke(1201, 1231, 7, 17)() || hizuke(101, 229, 7, 17)();   // 小草池に 水鳥が 来る 冬の 昼
   const taueToki = () => { const d = new Date(Date.now() + 9 * 3600e3), n = d.getUTCDate(), h = d.getUTCHours(); return d.getUTCMonth() === 4 && d.getUTCDay() === 0 && n >= 15 && n <= 21 && h >= 9 && h < 12; };   // 里の 棚田の 田植え（2025年 5月18日・2026年 5月17日＝第3日曜の 朝）
+  const takenokoToki = () => { const d = new Date(Date.now() + 9 * 3600e3), n = d.getUTCDate(), h = d.getUTCHours(); return d.getUTCMonth() === 3 && d.getUTCDay() === 0 && n <= 14 && h >= 9 && h < 12; };   // 里の 竹林の タケノコ掘り（2026年 4月5日・12日＝第1・第2日曜の 朝）
+  const akebiToki = hizuke(401, 430, 6, 18);
   const honMatsuri = hizuke(1024, 1025, 9, 17);   // にしお本まつり（2026年は 10月24・25日 9時〜17時。日にちは 年で 変わる）
   const kiraToki = hizuke(1114, 1115, 10, 15);   // きらまつり（2026年は 11月14・15日。日にちは 年で 変わる。時刻は 目安）
   const maraStart = hizuke(117, 117, 8, 10), maraGoal = hizuke(117, 117, 10, 16);   // にしおマラソン（2027年は 1月17日。日にちは 年で 変わる。9時に 市役所を 出て、横須賀公園へ）
@@ -193,6 +195,10 @@
     taue: ['....yyy......yyy...', '...yyyyy....yyyyy..', '....ppp......ppp...', '...zzzz.....eeee...', '..zzzzzp...eeeeep..', '.uuzz..g..uuee..gu.', 'ua66aaaLaaa66aaaLau', 'uaaaaaaaaaaaaaaaaau', 'uagaagaagaagaagaagu', 'uaLaaLaaLaaLaaLaaLu', 'uaaaaaaaaaaaaaaaaau', 'uagaagaagaagaagaagu', 'uaLaaLaaLaaLaaLaaLu', '.uuuuuuuuuuuuuuuuu.', '..GgGG.GgG.GGgG.G..'],
     // 万灯山：葉より 先に うすい 赤むらさきの 花が さく コバノミツバツツジ
     mitsuba: ['.....99..9..99....', '..9.9o99.99.9o9...', '.9o9.99.9o9..99.9.', '..99h.9..99h9.99o9', '9..h9o9h99.h..h99.', '.99.h99.h.9h.h..9.', '9o9..hh.h9oh.h99..', '.99h..hhh.h.h9o9..', '....hh.hh.hh..9...', '......hhh.h.......', '.......hhhh..G....', '.G.....hhh..GgG...', 'GgG..G.hhh.G.g.G..'],
+    // 里の 竹林：くわで タケノコを 掘る 人
+    takenoko: ['g.Lg..gLg...Lg..g', 'ggLgg.gLgg.gLg.gg', '.gLg...Lg..gLggL.', '..L.g..L.g..Lg.L.', '..L.yyyL....L..L.', '..LyyyyyL...L..L.', '..L.ppp.L...LD.L.', '..L.666.LL..DD.L.', '..L66666p.DDL..L.', '..L6666.pD..L..L.', '..L.55..Du..L5.L.', '.5L.55.uuu.5555L.', '55555.D..D.5m5m5.', '5m5m5......mmmmm.', 'GgGGg.GgG.GGgGgGg'],
+    // 長円寺：葉より 先に 赤い 花が さく ハナノキ（愛知県の 木）
+    hananoki: ['.....e..e.e......', '...eEe.eeeEe.e...', '..e.heEhe.hee.e..', '.eEe.heEheehEee..', 'e.eehEeheEhe.heE.', '.eE.heehEhheeh.e.', '..eehheehEheEhe..', '.e..eEhhehhee.eE.', '...e..ehhheE.e...', '.......hhe.......', '.......hHh.......', '.......hHh.......', '.......hHh.......', '..e....hHh..e....', '.G.eGg.hHHhG.eGg.'],
     // 里の 林：赤い がくから 白い 花が 出る クサギ（低い 木）
     kusagi: ['.....f.f......', '...f.fof.f....', '..fofGeGfofG..', '.GGeGLGGGeGfG.', '.fGGLLGGLLGofo', 'fofGGGfGGGGGeG', '.eGLGfofGLLGGG', 'GGGLLGeGGGLGfG', '.GfGGGGGLGGfof', '.fofGLLGGGGGe.', '..eGGLGfGLGGG.', '..GGGGfofGGG..', '....GGheGG....', '.....hmh......', '......mh......', '....dGmhGd....'],
     // 万灯山の 山頂：枝が たれて 赤むらさきの 小さな 花が さく 萩
@@ -498,7 +504,7 @@
     { id: 'hannoki', lat: 34.862717, lng: 137.11618, r: 10, n: 3, d: 3.4, only: ['W'], yoke: [[-10, -10, 4, 10]], e: 'hannoki', when: hizuke(201, 228, 6, 19) },   // 里の ハンノキ広場の カワラハンノキの 花
     { id: 'yatsude', lat: 34.862717, lng: 137.11618, r: 10, n: 4, d: 3.4, only: ['W'], yoke: [[-10, -10, 4, 10]], e: 'yatsude', when: hizuke(1201, 1231, 6, 19) },   // 里の 林の ヤツデの 花
     { id: 'tsuyukusa', lat: 34.862717, lng: 137.11618, r: 10, n: 4, d: 3.4, only: ['W'], yoke: [[-10, -10, 4, 10]], e: 'tsuyukusa', when: hizuke(901, 930, 6, 12) },   // 里の ツユクサの 花（朝 咲いて 昼に しぼむ）
-    { id: 'akebi', lat: 34.862717, lng: 137.11618, r: 10, n: 4, d: 3.4, only: ['W'], yoke: [[-10, -10, 4, 10]], e: 'akebi', when: hizuke(401, 430, 6, 18) },   // 里の アケビと ミツバアケビの 花
+    { id: 'akebi', lat: 34.862717, lng: 137.11618, r: 10, n: 4, d: 3.4, only: ['W'], yoke: [[-10, -10, 4, 10]], e: 'akebi', when: () => akebiToki() && !takenokoToki() },   // 里の アケビと ミツバアケビの 花
     { id: 'donguri', lat: 34.862717, lng: 137.11618, r: 10, n: 4, d: 3.4, only: ['W'], yoke: [[-10, -10, 4, 10]], e: 'donguri', when: hizuke(1101, 1130, 6, 18) },   // 里の どんぐりと アケビの 実
     { id: 'hazakake', lat: 34.862717, lng: 137.11618, r: 7, n: 2, d: 1.6, only: ['G'], yoke: [[-7, -7, 3, 7], [-7, -7, 7, -3]], e: 'hazakake', when: hizuke(1004, 1017, 6, 18) },   // 里の 棚田の はざかけ（いねかりから だっこくまで）
     { id: 'shiraume', lat: 34.862717, lng: 137.11618, r: 10, n: 4, d: 3.4, only: ['W'], yoke: [[-10, -10, 4, 10]], e: 'shiraume', when: hizuke(101, 131, 6, 18) },   // 里の 早ざきの 白い 梅と ジョウビタキ
@@ -506,6 +512,8 @@
     { id: 'egonoki', lat: 34.862717, lng: 137.11618, r: 10, n: 4, d: 3.4, only: ['W'], yoke: [[-10, -10, 4, 10]], e: 'egonoki', when: hizuke(501, 531, 6, 19) },   // 里の エゴノキの 花と オカタツナミソウ
     { id: 'taue', lat: 34.862717, lng: 137.11618, r: 7, n: 1, d: 1.6, only: ['G'], yoke: [[-7, -7, 3, 7], [-7, -7, 7, -3]], e: 'taue', when: taueToki },   // 里の 棚田の 田植え
     { id: 'mitsuba', lat: 34.870398, lng: 137.124073, r: 9, n: 3, d: 4, only: ['M'], yoke: [[-9, -9, 2, 9]], e: 'mitsuba', when: hizuke(325, 407, 6, 18) },   // 万灯山の 山頂の コバノミツバツツジ
+    { id: 'takenoko', lat: 34.862717, lng: 137.11618, r: 10, n: 2, d: 5, only: ['W'], yoke: [[-10, -10, 4, 10]], e: 'takenoko', when: takenokoToki },   // 里の 竹林の タケノコ掘り
+    { id: 'hananoki', lat: 34.873415, lng: 137.122862, r: 9, n: 1, d: 6, only: ['W'], yoke: [[-9, -9, 5, 9]], e: 'hananoki', when: hizuke(312, 324, 6, 18) },   // 長円寺の ハナノキ（愛知県の 木）
     { id: 'kusagi', lat: 34.862717, lng: 137.11618, r: 10, n: 4, d: 3.4, only: ['W'], yoke: [[-10, -10, 4, 10]], e: 'kusagi', when: hizuke(801, 831, 6, 19) },   // 里の 林の クサギの 花
     { id: 'hagi', lat: 34.870398, lng: 137.124073, r: 9, n: 2, d: 5, only: ['M'], yoke: [[-9, -9, 2, 9]], e: 'hagi', when: hizuke(901, 930, 6, 18) },   // 万灯山の 山頂の 萩
     { id: 'ogatama', lat: 34.873415, lng: 137.122862, r: 9, n: 1, d: 6, only: ['W'], yoke: [[-9, -9, 5, 9]], e: 'ogatama', when: hizuke(221, 229, 6, 18) },   // 長円寺の オガタマノキ

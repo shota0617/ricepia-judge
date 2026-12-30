@@ -291,3 +291,5 @@
 - 御剱八幡宮の「社門」→拝殿。「ホテルアクセス西尾」→アクセスイン西尾（ https://www.access-inn.jp/nishio/access/index.html ）。
 - 松の紋は「西尾市の市章」ではなく、写真の元の頁の説明は西尾家の家紋。
 - 「しらせ」のスクリュー：寺津八幡社ではなく吉良町瀬戸の瀬門神社（写真の分類と https://tabi-mag.jp/ai0199/ ）。
+- 立体さんぽの 本丸 丑寅櫓：場所は 国土地理院の 空の 写真と OpenStreetMap（© OpenStreetMap contributors）の 両方で 同じ 所（34.866334, 137.048003）。三層の 形と 石垣は 写真（https://commons.wikimedia.org/wiki/File:Nishio-usitora-yagura.jpg ）で 見た 目安。北東の ほりばたは 木が ない
+- 立体さんぽの 森：国土地理院の 空の 写真で 木が しげって いた 所（51か所と 華蔵寺の うら）。1本ずつの 場所と 高さは 目安

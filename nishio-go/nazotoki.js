@@ -449,13 +449,30 @@ body:has(#pxInfo:not([hidden])) .nazo-fab{visibility:hidden}
     if (tips.length) h += `<h2><span aria-label="あつめた ひとこと">💬</span></h2>` + tips.map(t => `<p class="nazo-q">💬 ${esc(t.t)}</p>`).join('');
     const used = [...new Set([...allQ().filter(gotHint).flatMap(q => q.src || []), ...ZUKAN.filter(zukanHas).flatMap(z => z.src)])];
     if (used.length) h += `<p class="nazo-src">📚 ${used.map(k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`).join('・')}</p>`;
+    // 縦の 町には せかいちずが 無い（押しても 何も 起きなかった 2026-12-30）。ここから いくつ先かを 答える
+    if (window.NISHIO_TATE) h = h.replace('ボタンは広域地図で場所を見るだけ。お米や行き先は変わりません。👣で戻って転がそう。', 'ボタンで、ここから いくつ先か わかるよ。').split('の場所を地図で見る').join('の場所は どこ？').split('を地図で見る').join('は どこ？').replace(/最後に地図で表示：[^<]*/, preview ? esc(tateDoko(preview)) : '');
     box.innerHTML = h + '<div class="nazo-pad" aria-hidden="true"></div>';
   }
 
+  // 縦の 町：お米の いる 所から 何か所 上（下）か
+  function tateDoko(id) {
+    const T = window.NISHIO_TATE_TOWN, r = window.nishioPixel && window.nishioPixel.roll, p = T && (T.spots['f-' + id] || T.spots[id]);
+    if (!p || !r || !Number.isFinite(r.y)) return spotName(id) + '：この 町には ありません';
+    const up = p[1] < r.y, a = Math.min(p[1], r.y), b = Math.max(p[1], r.y);
+    const n = T.order.filter(k => { const q = T.spots[k]; return q && q !== p && q[1] > a && q[1] < b; }).length + 1;
+    return Math.abs(p[1] - r.y) < 12 ? spotName(id) + '：すぐ そこ！' : `${spotName(id)}：${up ? '⬆ 上' : '⬇ 下'}へ ${n}か所め`;
+  }
   box.addEventListener('click', e => {
     if (e.target.closest('[data-nazo-close]')) { close(); return; }
     const go = e.target.closest('[data-nazo-go]');
     if (!go) return;
+    if (window.NISHIO_TATE) {
+      preview = go.getAttribute('data-nazo-go');
+      const note = box.querySelector('.nazo-preview');
+      if (note) { note.textContent = tateDoko(preview); note.scrollIntoView({ block: 'nearest' }); }
+      for (const b of box.querySelectorAll('[data-nazo-go]')) b.dataset.preview = String(b === go);
+      return;
+    }
     const sp = spotOf(go.getAttribute('data-nazo-go'));
     const P = window.nishioPixel;
     if (sp && P && typeof P.showOnWorld === 'function' && P.showOnWorld(sp.lat, sp.lng) === true) {

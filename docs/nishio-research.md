@@ -274,8 +274,19 @@
 - 一色のうなぎの池：ハウスの中の温水の池（水温28℃前後）http://www.katch.ne.jp/~unagi/works_breeding.html 、水車で酸素を送る https://www.city.nishio.aichi.jp/sangyo/norinsuisan/1001504/1003083.html 、露地の池から加温式のハウスへ https://www.jstage.jst.go.jp/article/jjhg/70/1/70_73/_pdf 。ハウスの場所は地図の「かべのない建物」と空中写真。どのハウスがうなぎの池かは大きさからの目安で、1つずつ確かめていない。
 - 一色さかな広場：本館は2階建て・朝市広場 https://www.aichinow.pref.aichi.jp/spots/detail/915/ 。こい赤のかべと看板は写真ドットの写真から。
 - 道の駅 にしお岡ノ山：高さ20mの「風の塔」 https://tabi-mag.jp/ai0264/ 。上の風車の形は目安。
-- 三ヶ根山の三ヶ根観音 https://aichinow.pref.aichi.jp/spots/detail/1335/ 。お堂の形は目安。
+- 三ヶ根山の三ヶ根観音 https://aichinow.pref.aichi.jp/spots/detail/1335/ 。空中写真では、平らな白い屋根の建物と砂利の広場で、大きな瓦屋根の本堂は見えない。だから門や本堂は足さず、名前の札だけ立てた。
 - 正法寺古墳：墳長約94m、円筒埴輪など https://tabi-mag.jp/ai0379/ 。はにわのカードの形は目安。
 - 佐久島の西集落：コールタールで黒くぬった家（三河湾の黒真珠） https://aichinow.pref.aichi.jp/features/detail/357/ 。場所は地図で家が集まる西の港の近く。どの家が黒いかは1軒ずつ確かめていない。
 - 矢作川の川原：砂州の形は標高タイルのまま。空中写真とくらべて、水がとぎれて見える所は本当の砂州と確かめた。岸の草むらは空中写真から、草の種類（ヨシ）と高さは目安。
 - 佐久島へ行く船：横の形は目安。
+- 西尾駅の東口：駅舎・車まわし・時計塔の広場の場所は空中写真で測った。白いかべ、横に長い窓、「西尾駅」の看板、緑の丸い屋根、石のくいは写真 https://commons.wikimedia.org/wiki/File:MT-Nishio_Station-EastGate_3.jpg https://commons.wikimedia.org/wiki/File:MT-Nishio_Station-EastGate_4.jpg 、白い時計塔とれんがの輪は https://openphoto.app/c/nishiocity/photo/13763 。高さと細かい形、木の数は目安。東口に北の時計台広場と南の芝生広場がある事は https://www.city.nishio.aichi.jp/_res/projects/default_project/_page_/001/007/229/ekihigashi_guide1.pdf 。
+
+## カードの文の直し（2026-12-30・100回目）
+
+写真の元の頁（Wikimedia Commons）の説明を1枚ずつ読んで、名前や町名がちがっていた29枚を直した。
+- 桜町7丁目→桜木町7丁目（北浜川）、小林勘次郎・寛二郎→小林勘治郎家住宅（4枚・寺津町）、仮宿→刈宿町（熊野神社）、魚町→肴町（龍光社）、新小屋→新小家（寺津町）、井財天→弁財天（佐久島の道標）。
+- 駅：東幡豆駅は東幡豆町、西幡豆駅は西幡豆町、こどもの国駅・三河鳥羽駅は蒲郡線。吉良吉田駅としていた券売機は、写真の場所の記録（34.788772,137.162741）と分類からこどもの国駅。
+- お寺：徳林寺・祐正寺・安泰寺は西幡豆町、善證寺は鳥羽町、福泉寺は東幡豆町。鳥羽神明社は鳥羽町。
+- 御剱八幡宮の「社門」→拝殿。「ホテルアクセス西尾」→アクセスイン西尾（ https://www.access-inn.jp/nishio/access/index.html ）。
+- 松の紋は「西尾市の市章」ではなく、写真の元の頁の説明は西尾家の家紋。
+- 「しらせ」のスクリュー：寺津八幡社ではなく吉良町瀬戸の瀬門神社（写真の分類と https://tabi-mag.jp/ai0199/ ）。

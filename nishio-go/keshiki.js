@@ -182,7 +182,7 @@
     donguri: ['.....KK.......', '..8KK..GL.....', '.898...LGG....', '.8w98...K.HH..', '.8wa98..HHHHH.', '.8aw98.HHhHhHH', '..8w98.mnnnnnn', '...88..fmnnnnh', 'HHHH...mnnnnnh', 'HhHhHI..mnnnh.', 'fmnnnhI..mnh..', 'mnnnnhII..H...', '.mnnhI.yIIIy..', '..mhIIyyIyyII.'],
     // 里の 棚田：かった いねを たばねて、はざに かけて ほす
     hazakake: ['.K.............K.', 'KKKKKKKKKKKKKKKKK', 'h454.454.454.454h', '.454.454.454.454K', '.5G5.5G5.5G5.5G5K', '.454.454.454.454K', 'y454y454y454y454K', 'yFyFyFyFyFyFyFyFK', 'FyFyFyFyFyFyFyFyK', '.F.yFy.FyF.yFy.FK', '.K..F...y...F..K.', '.K.............K.', 'gKg....g......gKg'],
-    // 里の 林：早ざきの 白い 梅と、えだに とまる ジョウビタキ
+    // 里の 林：早ざきの 白い 梅と、ジョウビタキ
     shiraume: ['...ff.....ff....', '..ffFf...fFff...', '...ffh....ff.ff.', '.ff..h...h..ffFf', 'ffFf.h..h....ff.', '.ff.hh.h..www...', '..h..hhh.wwwqq..', '...h..hh.wqqqqk.', '....hhh.qqii....', '.....hhqfiii....', '.....hqqqii.....', '.....hq.ihhhhh..', '....hhI..h......', '....hhI.h.......', '....hhhh........', '...hhhh.........'],
     // 里の 林：赤い がくから 白い 花が 出る クサギ（低い 木）
     kusagi: ['.....f.f......', '...f.fof.f....', '..fofGeGfofG..', '.GGeGLGGGeGfG.', '.fGGLLGGLLGofo', 'fofGGGfGGGGGeG', '.eGLGfofGLLGGG', 'GGGLLGeGGGLGfG', '.GfGGGGGLGGfof', '.fofGLLGGGGGe.', '..eGGLGfGLGGG.', '..GGGGfofGGG..', '....GGheGG....', '.....hmh......', '......mh......', '....dGmhGd....'],

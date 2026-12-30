@@ -11,7 +11,7 @@
  },
  {
   "file": "19番_太山寺-1_dot.png",
-  "name": "太山寺（西尾市、三河新四国八十八ヶ所霊場の19番札所）",
+  "name": "太山寺（西尾市、三河三十三観音霊場の19番札所）",
   "subject": "赤い柱と灰色の瓦屋根のお堂を正面から見た景色、左右に石灯籠",
   "category": "名所",
   "caption": "赤い柱と石灯籠が目を引く、札所のお堂。",
@@ -41,7 +41,7 @@
  },
  {
   "file": "23番_正法寺-1_dot.png",
-  "name": "正法寺（西尾市、三河新四国八十八ヶ所霊場の23番札所）",
+  "name": "正法寺（西尾市、三河三十三観音霊場の23番札所）",
   "subject": "「正法寺」「医王山」と刻まれた石柱と、境内へ続く長い石段",
   "category": "名所",
   "caption": "寺名の石柱と、まっすぐ上へ延びる石段が印象的な入口。",
@@ -155,10 +155,10 @@
  },
  {
   "file": "Aichi-Prefectural-Nishio-High-School-2_dot.png",
-  "name": "愛知県立西尾高等学校 正門（西尾市）",
+  "name": "愛知県立西尾高等学校 通用門（西尾市）",
   "subject": "西尾高校の石造りの門柱と赤茶色の門扉、奥に校舎",
   "category": "名所",
-  "caption": "歴史を感じさせる石の門柱と赤茶色の門扉。西尾高校の正門。",
+  "caption": "歴史を感じさせる門柱と赤茶色の門扉。1930年ごろにできた、もとの正門。",
   "license": "CC0",
   "artist": "Evelyn-rose",
   "source": "https://commons.wikimedia.org/wiki/File:Aichi-Prefectural-Nishio-High-School-2.jpg"
@@ -275,7 +275,7 @@
  },
  {
   "file": "Aichi_Nishio_c20260505_1552a_dot.png",
-  "name": "JAあいち西三河 西三河配送センター（西尾市）周辺",
+  "name": "JAあいちエネルギー 西三河配送センター（西尾市）周辺",
   "subject": "JAあいちエネルギーの灯油配達トラック（トヨタ ダイナ）",
   "category": "乗り物",
   "caption": "「灯油 配達承り中」の文字と黄色い「危」マークが目印の白い灯油配達トラック",
@@ -2171,7 +2171,7 @@
  },
  {
   "file": "Hadzu_Etake_Vil_km_zero_dot.png",
-  "name": "西尾市幡豆町 家武(旧幡豆郡家武村)",
+  "name": "西尾市家武町(旧幡豆郡家武村)",
   "subject": "家武村道路元標の石柱",
   "category": "名所",
   "caption": "草むらのそばに立つ、旧家武村の道路元標",
@@ -2311,7 +2311,7 @@
  },
  {
   "file": "Hazu_shrine3_dot.png",
-  "name": "幡頭神社（西尾市幡豆地区）",
+  "name": "幡頭神社（西尾市吉良町）",
   "subject": "石の鳥居と社号標「式内 幡頭神社」、松並木の参道",
   "category": "名所",
   "caption": "松に囲まれた石鳥居と石畳の参道",
@@ -2341,7 +2341,7 @@
  },
  {
   "file": "Hazu_town_office_101013_dot.png",
-  "name": "旧幡豆町役場（西尾市幡豆総合支所）",
+  "name": "旧幡豆町役場（いまの西尾市幡豆支所）",
   "subject": "3階建ての役場庁舎と駐車場の車",
   "category": "名所",
   "caption": "青空の下に建つ、幡豆の旧町役場庁舎",
@@ -2842,9 +2842,9 @@
  {
   "file": "Jisso-ji_Nishio_ac_1__dot.png",
   "name": "実相寺（西尾市）",
-  "subject": "白壁と黒い板張りの寺院本堂（瓦屋根）",
+  "subject": "白壁と黒い板張りの庫裡（瓦屋根）",
   "category": "名所",
-  "caption": "青空に映える入母屋造りの瓦屋根と白壁の本堂",
+  "caption": "青空に映える入母屋造りの瓦屋根と白壁の庫裡（くり）",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Jisso-ji_Nishio_ac_(1).jpg"
@@ -3011,7 +3011,7 @@
  },
  {
   "file": "Joyfull-restaurant-Isshiki-Nishio_dot.png",
-  "name": "ジョイフル 西尾一色店（西尾市一色町）",
+  "name": "ジョイフル 幡豆一色店（西尾市一色町）",
   "subject": "ジョイフル一色店の外観と24時間営業の看板",
   "category": "店舗",
   "caption": "黄色い外壁と「Joyfull」ロゴが目を引くファミレス。24時間営業の矢印看板つき。",
@@ -23097,7 +23097,7 @@
  },
  {
   "file": "19番_太山寺-2_dot.png",
-  "name": "太山寺（西尾市、三河新四国八十八ヶ所霊場の19番札所）",
+  "name": "太山寺（西尾市、三河三十三観音霊場の19番札所）",
   "subject": "お堂を斜め横から見た景色、手前に石灯籠と赤い柵、奥に石仏",
   "category": "名所",
   "caption": "斜めから見た太山寺のお堂。境内には石仏が並ぶ。",
@@ -23117,7 +23117,7 @@
  },
  {
   "file": "22番_運光院-2_dot.png",
-  "name": "運光院（西尾市、三河新四国八十八ヶ所霊場の22番札所）",
+  "name": "運光院（西尾市、三河三十三観音霊場の22番札所）",
   "subject": "石段の上にある小さなお堂と、石段の両側に並ぶ墓石",
   "category": "名所",
   "caption": "墓石と石段に囲まれた、山あいの静かなお堂。",
@@ -24038,17 +24038,17 @@
   "name": "吉良山安泰寺（西尾市）の梵鐘",
   "subject": "鐘楼の梵鐘（竜頭と池の間の銘文が見える）",
   "category": "名所",
-  "caption": "銘文がびっしりと刻まれた、古い梵鐘。",
+  "caption": "銘文がびっしりと刻まれた梵鐘。",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Antai-ji_Hazu_bell_ac_(2).jpg"
  },
  {
   "file": "Antai-ji_Hazu_bell_ac_6__dot.png",
-  "name": "安泰寺（西尾市吉良町・幡豆）の梵鐘の銘文",
+  "name": "安泰寺（西尾市西幡豆町）の梵鐘の銘文",
   "subject": "梵鐘の胴に刻まれた漢文の銘文（再鋳の由来・昭和24年）",
   "category": "名所",
-  "caption": "細かい漢字がびっしり刻まれた梵鐘の銘文。",
+  "caption": "漢字がならぶ梵鐘の銘文。昭和24年5月の日づけも見える。",
   "license": "CC BY-SA 4.0",
   "artist": "Asturio Cantabrio",
   "source": "https://commons.wikimedia.org/wiki/File:Antai-ji_Hazu_bell_ac_(6).jpg"

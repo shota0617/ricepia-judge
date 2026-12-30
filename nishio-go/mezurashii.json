@@ -636,5 +636,85 @@
   "lng": 137.0367,
   "src": "https://www.city.nishio.aichi.jp/_res/projects/default_project/_page_/001/007/557/hozonkatsuyou.pdf",
   "srcName": "西尾市"
+ },
+ {
+  "id": "g409",
+  "title": "島の 人気もの 白い ヤギ",
+  "place": "佐久島",
+  "text": "佐久島の アイドル、「ノンとビリー」。のんびり 草を 食べて います。島の「のぞき箱」の アートの モデルにも なりました。（絵は 写真を 見て かいた もの）",
+  "color": "#2f9fb0",
+  "lat": 34.72641,
+  "lng": 137.03931,
+  "src": "https://sakushima.com/guide-top/sight/",
+  "srcName": "佐久島 公式ホームページ"
+ },
+ {
+  "id": "g410",
+  "title": "おち葉の 下の 小さな 貝",
+  "place": "花蔵寺町",
+  "text": "ミカワギセルは、陸に すむ 細長い 巻き貝。高さは 2センチほど。しめった おち葉の 中で くらします。西尾の すみかは、県の 天然記念物です。（絵は 写真を 見て かいた もの）",
+  "color": "#2f9fb0",
+  "lat": 34.851223,
+  "lng": 137.079471,
+  "src": "https://www.city.nishio.aichi.jp/sportskanko/bunkazai/1001485/1001609/1001673/1002762.html",
+  "srcName": "西尾市"
+ },
+ {
+  "id": "g411",
+  "title": "ヤシの 実の 水のみ",
+  "place": "安泰寺（西幡豆町）",
+  "text": "徳川家康から もらったと つたえられる 水のみ。ヤシの 実を 半分に 割り、内がわに 赤い 漆を ぬっています。市の 文化財です。（絵は 写真を 見て かいた もの）",
+  "color": "#c98a3c",
+  "lat": 34.792561,
+  "lng": 137.129608,
+  "src": "https://www.city.nishio.aichi.jp/sportskanko/bunkazai/1001485/1001610/1001678/1002842.html",
+  "srcName": "西尾市",
+  "spot": "antaiji"
+ },
+ {
+  "id": "g412",
+  "title": "七百年 まえの 水さし",
+  "place": "実相寺",
+  "text": "銅で できた 水さし「水瓶」。ほっそりした 首に、たまごの ような 胴。禅宗の お寺などの 儀式で よく つかわれた 形です。県の 文化財です。（絵は 写真を 見て かいた もの）",
+  "color": "#c98a3c",
+  "lat": 34.876417,
+  "lng": 137.036333,
+  "src": "https://www.city.nishio.aichi.jp/sportskanko/bunkazai/1001485/1001609/1001668/1002747.html",
+  "srcName": "西尾市",
+  "spot": "jissoji"
+ },
+ {
+  "id": "g416",
+  "title": "たたいて ならす「磬」",
+  "place": "桂岩寺（上矢田町）",
+  "text": "「けい」と 読みます。お経の ときなどに、棒で たたいて ならす 道具。表は 花、うらは とんでくる 2羽の 鶴。もようが ちがうのは めずらしい ことです。（絵は 写真を 見て かいた もの）",
+  "color": "#c98a3c",
+  "lat": 34.85116,
+  "lng": 137.02534,
+  "src": "https://www.city.nishio.aichi.jp/sportskanko/bunkazai/1001485/1001610/1001678/1002841.html",
+  "srcName": "西尾市"
+ },
+ {
+  "id": "g418",
+  "title": "古墳から 出た つぼ",
+  "place": "上羽角町",
+  "text": "6世紀の 焼きもの。あしに 四角い 穴が あき、肩には 灰が 自然に とけて ついています。最明寺山の 古墳から 出た 中で、いちばん りっぱな 品です。（絵は 写真を 見て かいた もの）",
+  "color": "#c98a3c",
+  "lat": 34.882458,
+  "lng": 137.131912,
+  "src": "https://www.city.nishio.aichi.jp/sportskanko/bunkazai/1001485/1001610/1001680/1002858.html",
+  "srcName": "西尾市"
+ },
+ {
+  "id": "g420",
+  "title": "井戸の 底から 銅鐸",
+  "place": "西尾市資料館",
+  "text": "明治時代、小島町で 井戸を ほると、4.5メートルほどの 深さから 出てきました。ほぼ もとの 形です。資料館で うつしを 見られます。（絵は 写真を 見て かいた もの）",
+  "color": "#c98a3c",
+  "lat": 34.866205,
+  "lng": 137.048352,
+  "src": "https://nishio-museum.jp/exhibition/permanent/",
+  "srcName": "西尾市資料館",
+  "spot": "nishio-shiryokan"
  }
 ]

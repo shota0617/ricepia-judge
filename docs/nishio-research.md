@@ -300,3 +300,7 @@
 - 立体さんぽの 西尾城 二の丸：鍮石門と 二の丸 丑寅櫓（2020年に 復元）の 場所は 国土地理院の 空の 写真と 地図の 建物の 形が 同じ 所（34.86664, 137.04865 と 34.86699, 137.048894）。門の 場所は 写真に ついた 位置とも 合う（ https://commons.wikimedia.org/wiki/File:Nishio-cjk-gate.jpg ）。櫓と 白い 土べいの 形は 写真（ https://commons.wikimedia.org/wiki/File:Nishio_Castle_Yagura.jpg 、 https://commons.wikimedia.org/wiki/File:Ninomaru-Ushitora-Yagura-1.jpg ）で 見た。高さは 目安
 - 立体さんぽの 西尾駅 東口の 駐車場、伊文神社の 緑の 屋根：国土地理院の 空の 写真で 見た。屋根の 高さは 目安
 - カード g506「打って 知らせる 雲の 板」：西尾市の 文化財の 頁「雲版（所蔵：下矢田町 養寿寺）」（ https://www.city.nishio.aichi.jp/sportskanko/bunkazai/1001485/1001609/1001668/1002744.html ）。応永2年（1395）、木づちで 打って 時や 座禅・法要の 合図に した 仏具。遠江（今の 静岡県）の お寺から うつされた。今は 岩瀬文庫に あずけられて いる
+- カード g507「おおいを かける お茶の 畑」：西尾市の「お茶のお話2」（ https://www.city.nishio.aichi.jp/sportskanko/kanko/1005620/1001475/1001606/1002608.html ）。4月上旬から 茶園全体を おおい、直射日光を さえぎる。場所は 国土地理院の 住所の さがし方で 出た 小間町
+- 立体さんぽの 一色さかな広場：北の 入口（こげ茶の かべ・白い 字・まるい 布の 屋根・のぼり）は 写真（ https://commons.wikimedia.org/wiki/File:Isshiki-Sakana-Hiroba-001.jpg ）、赤い 屋根と「朝市広場」の 字は 国土地理院の 空の 写真（2022年）で 見た。高さは 目安
+- 立体さんぽの 華蔵寺の 本堂：形は 写真（ https://commons.wikimedia.org/wiki/File:Kezoujihondou.jpg ）、場所と 向きは 国土地理院の 空の 写真で 見た。高さ・柱の 数は 目安
+- 立体さんぽの 佐久島行 船のりば（一色）：白い ふちの 平らな 屋根の 建物は 国土地理院の 空の 写真（2022年）で 見た。かべの 色と 高さは 目安

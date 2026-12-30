@@ -1174,7 +1174,7 @@
     const onMise = bx => yokeru && mise.some(a => boxesHit(a, bx, 0));
     const fuda = Array.isArray(view.fuda) ? view.fuda : [];   // 宝箱などの 印。カードの 題に かさねない
     const onFuda = bx => daiMo && fuda.some(a => boxesHit(a, dai(bx), 0));
-    const names = new Set();   // 同じ 名所の カードは 1枚 だけ（安城駅 が 3枚 ならんで いた）
+    const names = new Set(view.deteru ? [view.deteru] : []);   // deteru＝大きく 出て いる カードの 名前。同じ 名所の カードは 1枚 だけ（安城駅 が 3枚 ならんで いた）
     const rice = typeof view.riceX === 'number' && typeof view.riceY === 'number';
     for (const it of items.slice().sort((a, b) => rankOf(a) - rankOf(b) || a.d2 - b.d2)) {
       if (kept.length >= limit) break;
@@ -1188,7 +1188,7 @@
       const onRice = bx => rice && view.riceX + 40 + wide > bx[0] && view.riceX - 40 - wide < bx[2] && view.riceY + 20 + 40 * walk > bx[1] && view.riceY - 100 - 20 * walk < bx[3];   // お米（足もとから 上へ 100px）を かくさない
       const flag = Array.isArray(view.flag) ? view.flag : null;   // いま めざす 旗も かくさない
       const onFlag = bx => !!flag && boxesHit(flag, bx, 0);
-      const busy = bx => roadBusy(bx) || onRice(bx) || onFlag(bx) || onMise(bx) || kept.some(k => markOverlap(k.box, bx) > RICH_MARK_OVERLAP) || avoid.some(a => markOverlap(a, bx) > RICH_MARK_OVERLAP) || (ue0 && !ue && boxesHit(ue0, dai(bx), 0)) || onFuda(bx) || (daiMo && kept.some(k => boxesHit(dai(k.box), bx, 0) || boxesHit(k.box, dai(bx), 0)));
+      const busy = bx => roadBusy(bx) || onRice(bx) || onFlag(bx) || onMise(bx) || kept.some(k => markOverlap(k.box, bx) > RICH_MARK_OVERLAP) || avoid.some(a => markOverlap(a, bx) > RICH_MARK_OVERLAP) || (ue0 && !ue && boxesHit(ue0, dai(bx), 0)) || onFuda(bx) || kept.some(k => boxesHit(dai(k.box), bx, 0) || boxesHit(k.box, dai(bx), 0));   // 題の 上に カードを のせない。のせる しか ない 時は 1枚 へらして 待つ（題の 無い カードに 見えて いた）
       // 道にだけ重なるとき、少し横へ避けてから縮める。大きさ・3枚上限・取得の座標は従来どおり。
       let slide = 0;   // 横へ よけた 幅
       const clearBox = (ww, hh) => {
@@ -2322,7 +2322,7 @@
         const sr0 = spot && !spot.hidden ? spot.getBoundingClientRect() : null;   // 大きく 出て いる カード（前の こま）にも 重ねない
         const avoid = sr0 && sr0.width > 0 ? [[sr0.left - r.left, sr0.top - r.top, sr0.right - r.left, sr0.bottom - r.top]] : [];
         const plainMarks = !!(window.nsgStyle && window.nsgStyle.simple);   // A/B style simple：小さな 同じ 大きさ の 印・名前 なし（docs/city-style.md）
-        const drawn = richMarkPlan(queued, { w: r.width, h: r.height, riceX: riceAt.x - r.left, riceY: riceAt.y - r.top, prev: lastMarks, walk: walkNow(roll), flag: flagBox(P, r), ue: nazoBox(r), mise: (window.nsgKeshiki && window.nsgKeshiki.mise) || [], fuda: (window.nsgMazePuzzle?.boxes?.() || []).map(m => [m[0] / kx, m[1] / ky, m[2] / kx, m[3] / ky]).concat(tapBox(r)), avoid, road: roadKeep, plain: plainMarks, gum: true });
+        const drawn = richMarkPlan(queued, { w: r.width, h: r.height, riceX: riceAt.x - r.left, riceY: riceAt.y - r.top, prev: lastMarks, walk: walkNow(roll), deteru: spot && !spot.hidden ? (c => c ? String(c.dai || c.disp || c.name || '') : '')(cards.find(c => c.file === spotFile)) : '', flag: flagBox(P, r), ue: nazoBox(r), mise: (window.nsgKeshiki && window.nsgKeshiki.mise) || [], fuda: (window.nsgMazePuzzle?.boxes?.() || []).map(m => [m[0] / kx, m[1] / ky, m[2] / kx, m[3] / ky]).concat(tapBox(r)), avoid, road: roadKeep, plain: plainMarks, gum: true });
         for (const f of lastMarks.keys()) if (!drawn.some(p => p.file === f)) goneAt.set(f, performance.now());
         lastMarks = new Map(drawn.map(p => [p.file, p.slide]));
         const placed = [];

@@ -317,3 +317,8 @@
 - カード g512「村で 作った 駅」：ウィキペディア「鎌谷駅」（ https://ja.wikipedia.org/wiki/%E9%8E%8C%E8%B0%B7%E9%A7%85 ）。1928年 開業（費用は 地元）・2006年 廃止。もとの 写真 https://commons.wikimedia.org/wiki/File:Kamaya-station_1.JPG （CC BY-SA 3.0、2006年）
 - 立体さんぽの 平坂の 無量寿寺：住所（平坂町奥背戸31）と 形は https://commons.wikimedia.org/wiki/Category:Muryoju-ji_(Nishio) の 写真（2024年）、場所と 大きさは 国土地理院の 地図・空の 写真（2022年）と 住所さがし。高さ・柱の 数・となりの 建物の 色は 目安
 - 立体さんぽの 佐久島 西の 黒い 家なみ：黒い かべ・灰色の かわら・まどの 少なさを https://commons.wikimedia.org/wiki/Category:Saku_Island の「西地区」の 写真（2011年）で 見た。1けんごとの 高さと まどは 目安
+- カード g513「17年だけの 駅」：ウィキペディア「寺津駅」の 北寺津駅の 節（ https://ja.wikipedia.org/wiki/%E5%AF%BA%E6%B4%A5%E9%A7%85 ）。1927年7月 設置・1944年 休止・1969年 廃止。場所は「寺津駅から 0.5km」と 空の 写真に のこる 線路の あとから 決めた 目安。もとの 写真 https://commons.wikimedia.org/wiki/File:MT-Kita_Terazu_Station-Platform.JPG （CC BY-SA 4.0、2012年）
+- カード g514「三河湾の 黒真珠」：ウィキペディア「佐久島」（ https://ja.wikipedia.org/wiki/%E4%BD%90%E4%B9%85%E5%B3%B6 ）。絵は 島の 如意輪観音菩薩堂で、もとの 写真 https://commons.wikimedia.org/wiki/File:Sakushima_Nyoiwa-Kannon_Bosatudo_ac.jpg （CC BY-SA 4.0、2020年）
+- 立体さんぽの 吉良の 金蓮寺（国宝 弥陀堂）：つくりは ウィキペディア「金蓮寺 (西尾市)」、形と 色は https://commons.wikimedia.org/wiki/Category:Konren-ji_(Nishio) の 写真（2016〜2026年）、場所と 大きさは 国土地理院の 地図と 空の 写真（2022年）。高さ・柱の 太さ・石の 数は 目安
+- 立体さんぽの 佐久島の 崇運寺：形は https://commons.wikimedia.org/wiki/Category:Sounji_(Nishio) の 写真（2011〜2021年）、場所は 同じく 地図と 空の 写真。お墓の 数・高さは 目安
+- 立体さんぽの 吉良の 旧糟谷邸：形は https://commons.wikimedia.org/wiki/Category:Old_Kasuya_House の 写真（2017年）、場所は 国土地理院の 住所さがし（吉良町荻原大道通）と 空の 写真。戸の 数・高さは 目安。長屋門の 道路がわの 見た目は 中庭がわの 写真から 考えた

@@ -2309,6 +2309,11 @@
         roadKeep = (onMaze() ? (P.maze?.routeClientPoints?.() || []) : [])
           .filter(q => Number.isFinite(q.x) && Number.isFinite(q.y) && q.x >= r.left && q.x <= r.right && q.y >= r.top && q.y <= r.bottom)
           .map(q => [q.x - r.left - 14, q.y - r.top - 14, q.x - r.left + 14, q.y - r.top + 14]);
+        // 縦の 町は 道が 上へ 長く 見えて、5〜12マス 先の 道が カードに かくれて いた（12/31）。そこも あける
+        if (tateMachi && roadKeep.length) for (const c of (P.maze?.routePath?.() || []).slice(5, 13)) {
+          const q = P.tileToClient(c[0] * 3 + 1, c[1] * 3 + 1);
+          if (q && Number.isFinite(q.x) && Number.isFinite(q.y)) roadKeep.push([q.x - r.left - 10, q.y - r.top - 10, q.x - r.left + 10, q.y - r.top + 10]);
+        }
         const queued = [];
         for (const [, c, star] of marks) {
           const im = imgFor(c.file);

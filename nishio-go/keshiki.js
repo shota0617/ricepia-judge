@@ -222,6 +222,10 @@
     hiretagobo: ['.........yF.........', '........yFFy....yF..', '..yF.....Fy....yFFy.', '.yFFy.L..g......Fy..', '..Fy..gL.g.L.yF.g...', '...g...gLgLg.FFyg.L.', '.L.gL...gg...yFggL..', '..Lgg.L.Gg.L..ggg...', '...gG..LgGL....Gg.L.', '.L.gGL..Gg..L.gGgL..', '..LGg..LGgL..L.Gg...', '...Gg...Gg....LGg...', '.g.Gg.g.Gg.g.g.Gg.g.', 'gGgGGgGgGGgGgGgGGgGg'],
     // 万灯山の 山頂：ツリガネニンジンの 下向きの つりがね形の 花
     tsurigane: ['.....g........g.....', '.....g..g.....g..g..', '....999.g....999.g..', '....989999...9899999', '..9998.989.9998..989', '..989.g...g989.g....', '...g999...g.g999....', '.99.989.99g.g989.99.', '.89..g..989g..g..89.', '.g..g999..g...g999g.', '..g.g989.g..g.g989g.', '.g.Gg.g.gG.g.gGg.gG.', 'gGgGGgGgGGgGgGgGGgGg', '.gG.gGg.gG.gGg.gG.g.'],
+    // 万灯山の 山頂：アキノキリンソウの 黄色い 穂
+    kirinso: ['....y.........y.....', '...yFy...y...yFy....', '..yFyF..yFy..FyFy...', '...FyFy.FyF.yFyF..y.', '..yFgF.yFgFy.FgFy.yF', '...FyF..FyF..yFy..Fy', '....g...yFg...g..yg.', '..L.g.L..g..L.g...g.', '...gg..L.gL..gg.L.g.', '.L..gL..gg....gL..gg', '..ggg...Lg..L.gg.Lg.', '...Gg.g..Gg..gG...G.', '.g.Gg.gG.Gg.g.Gg.gG.', 'gGgGGgGgGGgGgGgGGgGg'],
+    // 里の 田んぼの そば：ヒメウズの 小さな 下向きの 白い 花
+    himeuzu: ['.....gg.......gg....', '....g..g.....g..g...', '...g...ww...g...ww..', '..www..wF..www..wF..', '..wFw..ww..wFw..ww..', '...w.g.....w.g......', '.....gLL.....gLL....', '..LL.gLLL.LL.gLLL...', '.LLLLg.L.LLLLg.L..g.', '..L..g....L..g...g..', '.gg..Gg.g.g..Gg.gg..', 'gGgGgGgGgGgGgGgGgGg.'],
     // 里の 林：赤い がくから 白い 花が 出る クサギ（低い 木）
     kusagi: ['.....f.f......', '...f.fof.f....', '..fofGeGfofG..', '.GGeGLGGGeGfG.', '.fGGLLGGLLGofo', 'fofGGGfGGGGGeG', '.eGLGfofGLLGGG', 'GGGLLGeGGGLGfG', '.GfGGGGGLGGfof', '.fofGLLGGGGGe.', '..eGGLGfGLGGG.', '..GGGGfofGGG..', '....GGheGG....', '.....hmh......', '......mh......', '....dGmhGd....'],
     // 万灯山の 山頂：枝が たれて 赤むらさきの 小さな 花が さく 萩
@@ -547,6 +551,8 @@
     { id: 'yamasanae', lat: 34.862717, lng: 137.11618, r: 12, n: 2, d: 2.6, only: ['G'], yoke: [[-12, -12, 4, 12], [-12, 0, 12, 12], [-12, -12, 12, -4]], e: 'yamasanae', when: hizuke(501, 510, 7, 17) },   // 里の ヤマサナエ
     { id: 'hiretagobo', lat: 34.862717, lng: 137.11618, r: 12, n: 3, d: 3.4, only: ['F'], yoke: [[-3, -3, 12, 12]], e: 'hiretagobo', when: hizuke(801, 831, 6, 18) },   // 里の 田んぼの ヒレタゴボウ
     { id: 'tsurigane', lat: 34.870398, lng: 137.124073, r: 9, n: 3, d: 4, only: ['M'], yoke: [[-9, -9, 2, 9]], e: 'tsurigane', when: hizuke(1001, 1031, 6, 18) },   // 万灯山の 山頂の ツリガネニンジン
+    { id: 'kirinso', lat: 34.870398, lng: 137.124073, r: 9, n: 3, d: 3.4, only: ['M'], yoke: [[-9, -9, 9, 4], [3, -9, 9, 9]], e: 'kirinso', when: hizuke(1001, 1031, 6, 18) },   // 万灯山の 山頂の アキノキリンソウ
+    { id: 'himeuzu', lat: 34.862717, lng: 137.11618, r: 12, n: 2, d: 4, only: ['F'], yoke: [[-3, -3, 12, 12]], e: 'himeuzu', when: hizuke(301, 331, 7, 18) },   // 里の 田んぼの 休けい所の 近くの ヒメウズ
     { id: 'kusagi', lat: 34.862717, lng: 137.11618, r: 10, n: 4, d: 3.4, only: ['W'], yoke: [[-10, -10, 4, 10]], e: 'kusagi', when: hizuke(801, 831, 6, 19) },   // 里の 林の クサギの 花
     { id: 'hagi', lat: 34.870398, lng: 137.124073, r: 9, n: 2, d: 5, only: ['M'], yoke: [[-9, -9, 2, 9]], e: 'hagi', when: hizuke(901, 930, 6, 18) },   // 万灯山の 山頂の 萩
     { id: 'ogatama', lat: 34.873415, lng: 137.122862, r: 9, n: 1, d: 6, only: ['W'], yoke: [[-9, -9, 5, 9]], e: 'ogatama', when: hizuke(221, 229, 6, 18) },   // 長円寺の オガタマノキ

@@ -352,8 +352,8 @@
   "place": "稲荷山茶園公園",
   "text": "5月、市内の 小学生と 中学生が 茶畑へ 出かけます。あわせて およそ 五千人。昭和10年代から つづいています。（絵は そうぞうで かいた もの）",
   "color": "#c98a3c",
-  "lat": 34.88184,
-  "lng": 137.041995,
+  "lat": 34.88262,
+  "lng": 137.04157,
   "src": "https://www.ja-nishimikawa.or.jp/wp/archives/13803",
   "srcName": "JA西三河",
   "spot": "inariyama-chaen"
@@ -918,5 +918,17 @@
   "lng": 137.056428,
   "src": "https://ja.wikipedia.org/wiki/%E8%A5%BF%E5%B0%BE%E5%8A%87%E5%A0%B4",
   "srcName": "atsushi masegi CC BY-SA 2.0・ウィキペディア"
+ },
+ {
+  "id": "g516",
+  "title": "江戸時代の 山門",
+  "place": "貝吹町",
+  "text": "長圓寺の 門。1630年、板倉重宗が お寺を 岡崎の 中島から ここへ うつした ころの 門が、今も のこります。西尾市の 文化財です。（絵は 写真を 見て かいた もの）",
+  "color": "#c98a3c",
+  "lat": 34.873415,
+  "lng": 137.122862,
+  "src": "https://ja.wikipedia.org/wiki/%E9%95%B7%E5%9C%93%E5%AF%BA_(%E8%A5%BF%E5%B0%BE%E5%B8%82)",
+  "srcName": "Asturio Cantabrio CC BY-SA 4.0・ウィキペディア",
+  "spot": "choenji"
  }
 ]

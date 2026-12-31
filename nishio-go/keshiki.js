@@ -616,7 +616,7 @@
     { id: 'shogatsu', lat: 34.788807, lng: 137.155816, r: 13, when: shogatsuToki },   // 愛知こどもの国の お正月あそび
     { id: 'teppo', lat: 34.8664, lng: 137.04785, r: 9, when: teppoToki },   // 西尾藩鉄砲衆の 演武（歴史公園の 二之丸広場）
     { id: 'dezome', lat: 34.863743, lng: 137.045731, r: 11, when: dezomeToki },   // 文化会館の 消防出初式
-    { id: 'hachiju', lat: 34.88184, lng: 137.041995, r: 9, when: hachijuToki },   // 稲荷山茶園公園の 八十八夜の 茶摘み
+    { id: 'hachiju', lat: 34.88262, lng: 137.04157, r: 9, when: hachijuToki },   // 稲荷山茶園公園の 八十八夜の 茶摘み
     { id: 'kayu', lat: 34.880692, lng: 137.042816, r: 8, when: kayuToki },   // 金石神社の 管粥神事
     { id: 'taki', lat: 34.848264, lng: 137.122222, r: 9, when: takiToki },   // 平原の滝の 滝開き
     { id: 'hotaru', lat: 34.848264, lng: 137.122222, r: 9, when: hotaruToki },

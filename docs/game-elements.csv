@@ -3184,12 +3184,12 @@
 名所,tombolo,トンボロ干潟（前島）,○,,,,beach,🏖️,干潮のとき、前島まで歩いて渡れる干潟。潮の時刻に注意。,,,,nishio-go/spots.json,34.77897,137.145
 名所,kodomonokuni-st,名鉄 こどもの国駅,○,,,,station,🚉,愛知こどもの国の最寄り駅。,,,,nishio-go/spots.json,34.788611,137.163056
 名所,aichi-kodomo,愛知こどもの国,○,,,,park,🎡,三河湾を望む丘陵にある大きな児童遊園。,,,,nishio-go/spots.json,34.788807,137.155816
-名所,sangane-kannon,三ヶ根観音,○,,,,temple,🙏,三ヶ根山の山頂付近の観音さま。三河湾の眺めも。,,,,nishio-go/spots.json,34.814953,137.160004
+名所,sangane-kannon,三ヶ根観音,○,,,,temple,🙏,三ヶ根山の山頂付近の観音さま。三河湾の眺めも。,,,,nishio-go/spots.json,34.81547,137.16063
 名所,toba-shinmei,鳥羽神明社（鳥羽の火祭り）,○,,,,shrine,🔥,約1200年続く国の重要無形民俗文化財「鳥羽の火祭り」の舞台。毎年2月第2日曜。,,,,nishio-go/spots.json,34.80127,137.101974
 名所,antaiji,安泰寺（家康公鎧掛けの松）,○,,,,temple,🪷,幡豆小笠原氏の菩提寺（1513年創建）。家康が鎧を掛けたと伝わる松の根が残る。,,,,nishio-go/spots.json,34.792561,137.129608
 名所,fukusenji,福泉寺（吉良）,○,,,,temple,🪷,『人生劇場』の作家・尾﨑士郎の墓と文学碑があるお寺。,,,,nishio-go/spots.json,34.832672,137.069992
 名所,genkuin,源空院,○,,,,temple,🌸,樹齢250年以上といわれる枝垂れ桜の古木が咲くお寺。1523年に松平康孝が創建したと伝わる。,,,,nishio-go/spots.json,34.890171,137.097809
-名所,jofukuji,常福寺（刈宿の大仏）,○,,,,temple,🪷,高さ14mのコンクリートの大仏「刈宿の大仏」が海の方を向いて座る。昭和の初めに海難者の冥福を祈って建てられた。,,,,nishio-go/spots.json,34.830536,137.014816
+名所,jofukuji,常福寺（刈宿の大仏）,○,,,,temple,🪷,高さ13mのコンクリートの大仏「刈宿の大仏」が海の方を向いて座る。昭和の初めに海難者の冥福を祈って建てられた。,,,,nishio-go/spots.json,34.830536,137.014816
 名所,jomyoji,浄名寺（円空仏）,○,,,,temple,🪷,像の高さ270cmの円空仏（観音菩薩立像・市の文化財）があるお寺。,,,,nishio-go/spots.json,34.84185,137.021362
 名所,kasuya-tei,旧糟谷邸（吉良）,○,,,,historic,🏯,三河木綿問屋などで栄えた吉良の豪農・豪商、糟谷家の屋敷。主屋や長屋門などが県の文化財。,,,,nishio-go/spots.json,34.806454,137.06517
 名所,anakobo,見影山穴弘法,○,,,,historic,🙏,江戸時代の末から、見影山のふもとから山頂まで88体の弘法さんがまつられた八十八ヶ所めぐり。,,,,nishio-go/spots.json,34.794975,137.120041
@@ -4739,7 +4739,7 @@
 カード,cKlg3nJ44PsxMkW9GM6JQfklqakpWPVQhJtoaudQ_dot.png,米津1号公園,○,,,,風景,,米津１号公園の船をかたどった遊具,https://openphoto.app/c/nishiocity/photo/13700,CC BY 4.0,西尾市,nishio-go/photodots.json,34.89132,137.052066
 カード,103945_dot.png,上永良神明社（神明社の大シイ）,○,,,,風景,,川沿いに木々が集まる上永良神明社の境内,https://cyberjapandata.gsi.go.jp/xyz/ort/18/230915/103945.jpg,公共データ利用規約（第1.0版）,国土地理院,nishio-go/photodots.json,34.875057,137.11409
 カード,104033_dot.png,衣崎海岸（一色干潟）,○,,,,風景,,衣崎海岸の堤防と砂の浜,https://cyberjapandata.gsi.go.jp/xyz/ort/18/230861/104033.jpg,公共データ利用規約（第1.0版）,国土地理院,nishio-go/photodots.json,34.775954,137.040153
-カード,51999_dot.png,三ヶ根観音,○,,,,風景,,山の木々に囲まれた三ヶ根観音,https://cyberjapandata.gsi.go.jp/xyz/ort/17/115474/51999.jpg,公共データ利用規約（第1.0版）,国土地理院,nishio-go/photodots.json,34.814953,137.160004
+カード,51999_dot.png,三ヶ根観音,○,,,,風景,,山の木々に囲まれた三ヶ根観音,https://cyberjapandata.gsi.go.jp/xyz/ort/17/115474/51999.jpg,公共データ利用規約（第1.0版）,国土地理院,nishio-go/photodots.json,34.81547,137.16063
 カード,52012_dot.png,一色海浜公園,○,,,,風景,,一色海浜公園の球場と護岸,https://cyberjapandata.gsi.go.jp/xyz/ort/17/115423/52012.jpg,公共データ利用規約（第1.0版）,国土地理院,nishio-go/photodots.json,34.786381,137.019874
 カード,103987_dot.png,横須賀公園,○,,,,風景,,横須賀公園の運動広場とテニスコート,https://cyberjapandata.gsi.go.jp/xyz/ort/18/230889/103987.jpg,公共データ利用規約（第1.0版）,国土地理院,nishio-go/photodots.json,34.827579,137.078143
 カード,103952_dot.png,おしろタウンシャオ,○,,,,風景,,おしろタウンシャオの白い大屋根,https://cyberjapandata.gsi.go.jp/xyz/ort/18/230865/103952.jpg,公共データ利用規約（第1.0版）,国土地理院,nishio-go/photodots.json,34.867625,137.04541

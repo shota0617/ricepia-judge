@@ -375,8 +375,8 @@
   "place": "三ヶ根観音",
   "text": "一本で 紅い 花と 白い 花を さかせる ツバキ。高さは 10メートルあまり。250さい くらいと いわれ、市の 天然記念物です。（絵は そうぞうで かいた もの）",
   "color": "#2f9fb0",
-  "lat": 34.814953,
-  "lng": 137.160004,
+  "lat": 34.81547,
+  "lng": 137.16063,
   "src": "https://www.city.nishio.aichi.jp/sportskanko/bunkazai/1001485/1001610/1001687/1002922.html",
   "srcName": "西尾市",
   "spot": "sangane-kannon"
@@ -930,5 +930,17 @@
   "src": "https://ja.wikipedia.org/wiki/%E9%95%B7%E5%9C%93%E5%AF%BA_(%E8%A5%BF%E5%B0%BE%E5%B8%82)",
   "srcName": "Asturio Cantabrio CC BY-SA 4.0・ウィキペディア",
   "spot": "choenji"
+ },
+ {
+  "id": "g517",
+  "title": "13メートルの 大仏さま",
+  "place": "刈宿町",
+  "text": "常福寺の「刈宿の大仏」。地面から 光の 輪の 上まで 13メートル。鉄の 棒を 入れた コンクリートで 作り、1928年4月6日に 開眼の 日を むかえました。（絵は 写真を 見て かいた もの）",
+  "color": "#c98a3c",
+  "lat": 34.830536,
+  "lng": 137.014816,
+  "src": "https://www.city.nishio.aichi.jp/sportskanko/bunkazai/1001485/1001610/1001675/1010952.html",
+  "srcName": "Asturio Cantabrio CC BY-SA 4.0・西尾市",
+  "spot": "jofukuji"
  }
 ]

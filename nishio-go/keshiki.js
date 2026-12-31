@@ -498,7 +498,7 @@
     { id: 'ishi', lat: 34.778883, lng: 137.144239, r: 14, when: asaYuu },
     { id: 'usagi', lat: 34.778883, lng: 137.144239, r: 13, codes: [0, 3], every: 23 },
     { id: 'hula', lat: 34.781273, lng: 137.096084, r: 10, when: hulaToki },
-    { id: 'sangahi', lat: 34.814953, lng: 137.160004, r: 10, when: hatsuhiToki },   // 三ヶ根山の 山頂の 初日の出（元日）
+    { id: 'sangahi', lat: 34.81547, lng: 137.16063, r: 10, when: hatsuhiToki },   // 三ヶ根山の 山頂の 初日の出（元日）
     { id: 'marastart', lat: 34.86194, lng: 137.06194, r: 10, when: maraStart },
     { id: 'maragoal', lat: 34.827393, lng: 137.07814, r: 10, when: maraGoal },
     { id: 'kiramatsuri', lat: 34.827393, lng: 137.07814, r: 10, when: kiraToki },

@@ -1,0 +1,98 @@
+name: Nishio GO mobile
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        type: choice
+        options: [both, ios, android]
+        required: true
+      stage:
+        type: choice
+        options: [check, test, production]
+        required: true
+      build:
+        description: 'Build number (test = new, production = tested)'
+        type: string
+        required: true
+      confirm:
+        description: 'Production only, type RELEASE-<build number>'
+        type: string
+permissions:
+  contents: read
+jobs:
+  mobile:
+    if: github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(inputs.platform == 'both' && '["ios","android"]' || format('["{0}"]', inputs.platform)) }}
+    runs-on: ${{ matrix.os == 'ios' && 'macos-15' || 'ubuntu-latest' }}
+    environment: mobile-${{ inputs.stage }}
+    concurrency: nishio-store-${{ matrix.os }}
+    timeout-minutes: 75
+    env:
+      BUILD: ${{ inputs.build }}
+      STAGE: ${{ inputs.stage }}
+      PLATFORM: ${{ matrix.os }}
+      FASTLANE_SKIP_UPDATE_CHECK: '1'
+      FASTLANE_OPT_OUT_USAGE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /nishio-go.html
+            /nishio-go.webmanifest
+            /nishio-go/
+            !/nishio-go/photodots/
+            /shared/
+            /mobile-release/
+            /${{ matrix.os }}-nishio-go/
+      - name: Validate request
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+        run: bash mobile-release/run.sh validate
+      - uses: actions/setup-node@v4
+        if: inputs.stage != 'production'
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        if: matrix.os == 'android' && inputs.stage != 'production'
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Check sources and build without store credentials
+        if: inputs.stage != 'production'
+        run: bash mobile-release/run.sh check
+      - name: Sign Android bundle
+        if: matrix.os == 'android' && inputs.stage == 'test'
+        env:
+          STORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          NISHIOGO_KEYSTORE_PASSWORD: ${{ secrets.NISHIOGO_KEYSTORE_PASSWORD }}
+          NISHIOGO_KEY_ALIAS: ${{ secrets.NISHIOGO_KEY_ALIAS }}
+          NISHIOGO_KEY_PASSWORD: ${{ secrets.NISHIOGO_KEY_PASSWORD }}
+        run: bash mobile-release/run.sh sign
+      - name: Sign iOS archive
+        if: matrix.os == 'ios' && inputs.stage == 'test'
+        env:
+          TEAM: ${{ secrets.IOS_TEAM_ID }}
+          CERT: ${{ secrets.IOS_P12_B64 }}
+          PASSWORD: ${{ secrets.IOS_P12_PASSWORD }}
+          PROFILE: ${{ secrets.IOS_PROFILE_B64 }}
+        run: bash mobile-release/run.sh sign
+      - uses: ruby/setup-ruby@v1
+        if: inputs.stage != 'check'
+        with:
+          ruby-version: '3.3'
+      - if: inputs.stage != 'check'
+        run: gem install fastlane --no-document --conservative
+      - name: Send selected build to store
+        if: inputs.stage != 'check'
+        working-directory: mobile-release
+        env:
+          ASC_ID: ${{ matrix.os == 'ios' && secrets.ASC_KEY_ID || '' }}
+          ASC_ISSUER: ${{ matrix.os == 'ios' && secrets.ASC_ISSUER_ID || '' }}
+          ASC_P8: ${{ matrix.os == 'ios' && secrets.ASC_P8_B64 || '' }}
+          PLAY_JSON: ${{ matrix.os == 'android' && secrets.PLAY_SERVICE_JSON || '' }}
+        run: fastlane deploy_mobile

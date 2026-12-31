@@ -1,0 +1,45 @@
+lane :deploy_mobile do
+  app = "jp.ricepia.nishiogo"
+  number = ENV.fetch("BUILD")
+  tmp = ENV.fetch("RUNNER_TEMP")
+  production = ENV.fetch("STAGE") == "production"
+  UI.user_error!("Unexpected stage") unless %w[test production].include?(ENV.fetch("STAGE"))
+  case ENV.fetch("PLATFORM")
+  when "ios"
+    api = app_store_connect_api_key(
+      key_id: ENV.fetch("ASC_ID"), issuer_id: ENV.fetch("ASC_ISSUER"),
+      key_content: ENV.fetch("ASC_P8"), is_key_content_base64: true, in_house: false
+    )
+    if production
+      project = File.read(File.join(ENV.fetch("GITHUB_WORKSPACE"), "ios-nishio-go/NishioGo.xcodeproj/project.pbxproj"))
+      versions = project.scan(/MARKETING_VERSION = ([0-9.]+);/).flatten.uniq
+      UI.user_error!("Check iOS version") unless versions.size == 1
+      upload_to_app_store(
+        api_key: api, app_identifier: app, app_version: versions.first, build_number: number,
+        skip_binary_upload: true, skip_metadata: true, skip_screenshots: true,
+        run_precheck_before_submit: false, submit_for_review: true, automatic_release: true,
+        force: true
+      )
+    else
+      upload_to_testflight(api_key: api, app_identifier: app,
+                           ipa: File.join(tmp, "export/NishioGo.ipa"),
+                           skip_waiting_for_build_processing: true)
+    end
+  when "android"
+    opts = { package_name: app, json_key_data: ENV.fetch("PLAY_JSON"),
+             skip_upload_metadata: true, skip_upload_images: true,
+             skip_upload_screenshots: true, skip_upload_changelogs: true,
+             track: "internal", release_status: "completed" }
+    if production
+      codes = google_play_track_version_codes(package_name: app, track: "internal",
+                                               json_key_data: ENV.fetch("PLAY_JSON"))
+      UI.user_error!("Expected exactly one matching internal build") unless codes.map(&:to_s) == [number]
+      upload_to_play_store(opts.merge(track_promote_to: "production", version_code: number.to_i,
+                                      skip_upload_apk: true, skip_upload_aab: true))
+    else
+      upload_to_play_store(opts.merge(aab: File.join(tmp, "mobile.aab")))
+    end
+  else
+    UI.user_error!("Unexpected platform")
+  end
+end

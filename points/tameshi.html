@@ -217,8 +217,8 @@
       line-height: 1.6;
     }
 
-    /* ===== その場で加算: 結果の画面(scan.html と同じ見た目) ===== */
-    #screen-scan-result .card { background: var(--card); border-radius: 20px; padding: 32px 24px; box-shadow: var(--shadow); text-align: center; transition: opacity 0.3s ease; }
+    /* ===== QRを読んだ結果(scan.html と同じ見た目。作り方.py が取り出した) ===== */
+    #screen-scan-result { background: var(--card); border-radius: 20px; padding: 32px 24px; box-shadow: var(--shadow); text-align: center; transition: opacity 0.3s ease; }
     #screen-scan-result .loading { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 48px 0; }
     #screen-scan-result .spinner { width: 44px; height: 44px; border: 4px solid var(--primary-light); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.9s linear infinite; }
     #screen-scan-result .loading-text { color: var(--text-soft); font-size: 14px; }
@@ -248,29 +248,14 @@
     #screen-scan-result .friend-add { margin-top: 22px; text-align: center; font-size: 12px; color: var(--text-soft); line-height: 1.6; }
     #screen-scan-result .friend-add a { display: inline-block; margin-top: 6px; padding: 6px 16px; border: 1px solid var(--primary); border-radius: 999px; color: var(--primary-dark); text-decoration: none; font-size: 12px; font-weight: 600; }
     #screen-scan-result .friend-add a:active { opacity: 0.7; }
-    #screen-scan-result .meyasu { margin-top: 20px; padding: 16px 14px; border: 1px solid #d5e3d6; border-radius: 14px; }
-    #screen-scan-result .meyasu h2 { font-size: 17px; color: var(--primary-dark); }
-    #screen-scan-result .meyasu p { font-size: 13px; line-height: 1.6; }
-    #screen-scan-result .my-people { max-width: 250px; margin: 10px auto 12px; }
-    #screen-scan-result .my-row { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
-    #screen-scan-result .my-label { font-size: 14px; font-weight: 600; line-height: 1.3; text-align: left; }
-    #screen-scan-result .my-label small { display: block; font-size: 11px; font-weight: 400; }
-    #screen-scan-result .my-step { display: flex; align-items: center; }
-    #screen-scan-result .my-num { min-width: 40px; font-size: 16px; font-weight: 700; }
-    #screen-scan-result .my-step button, #screen-scan-result .my-bags button { min-width: 44px; height: 44px; border: 1px solid var(--primary); border-radius: 12px; background: #fff; color: var(--primary-dark); font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; touch-action: manipulation; }
-    #screen-scan-result .my-step button:disabled { opacity: 0.3; }
-    #screen-scan-result .my-bags { display: flex; gap: 8px; }
-    #screen-scan-result .my-bags button { flex: 1; }
-    #screen-scan-result .my-bags button[aria-pressed="true"] { background: var(--primary); color: #fff; }
-    #screen-scan-result .my-out { margin-top: 12px; padding: 12px 10px; border-radius: 12px; background: var(--primary-light); }
-    #screen-scan-result .my-date { font-size: 26px; font-weight: 700; line-height: 1.4; color: var(--primary-dark); }
-    #screen-scan-result .meyasu .my-rest { margin: 4px 0; white-space: pre-line; font-weight: 700; color: var(--error); }
-    #screen-scan-result .meyasu .my-note { margin-top: 10px; font-weight: 600; }
-    #screen-scan-result .meyasu .my-small { margin-top: 4px; font-size: 12px; color: var(--text-soft); }
+    /* ホームの決まりが混ざらないようにする */
     #screen-scan-result { --warn: #c98a3a; }
-    .scan-note { margin-top: 10px; font-size: 13px; line-height: 1.6; text-align: center; color: var(--error); }
     #screen-scan-result .btn { flex: none; }
+    #screen-scan-result .btn-primary:active { transform: none; }
     #screen-scan-result .friend-add { margin-bottom: 0; }
+    body.scan-view .header { padding-bottom: 24px; }
+    body.scan-view .header .subtitle { display: none; }
+    body.scan-view .footer { padding-top: 28px; }
 
     .hidden { display: none !important; }
 
@@ -641,7 +626,6 @@
         <span class="scan-emoji" aria-hidden="true">📷</span>
         <span>QRコードを読み取る</span>
       </button>
-      <p class="scan-note hidden" id="scan-note" role="status">さきほど読み取ったQRは、ポイントに入っていません。<br>もう一度「QRコードを読み取る」を押してください。</p>
     </section>
 
     <section class="balance-card">
@@ -656,15 +640,6 @@
 
       <div class="reward-banner hidden" id="reward-banner">
         🎁 100円引き券が使えます!下のボタンからどうぞ
-      </div>
-    </section>
-
-    <section class="info-card hidden" id="redeem-notice" role="status">
-      <div id="redeem-notice-title" style="font-weight:700;margin-bottom:8px"></div>
-      <div id="redeem-notice-body" style="line-height:1.7;white-space:pre-line"></div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
-        <button class="btn" id="redeem-notice-check" type="button" style="flex:none;padding:12px 16px">もう一度確認する</button>
-        <button class="btn" id="redeem-notice-close" type="button" style="flex:none;padding:12px 16px">確認しました</button>
       </div>
     </section>
 
@@ -690,81 +665,6 @@
       LINEで友だち追加すると、いつでも残高確認できます
       <br>
       <a href="https://ricepia.jp/go/lin.ee/uPhkiiv?from=points-1" id="friend-add-link" rel="noopener">友だち追加する</a>
-    </div>
-  </main>
-
-  <!-- ============================================== -->
-  <!-- ▼ QRをその場で加算した結果(scan.html と同じ)   -->
-  <!-- ============================================== -->
-  <main id="screen-scan-result" class="screen hidden">
-    <div class="card">
-    <div class="loading" id="sr-loading">
-      <div class="spinner"></div>
-      <div class="loading-text">QRを読み取っています…</div>
-    </div>
-
-    <div id="sr-result" class="hidden">
-      <div class="result-icon" id="sr-result-icon"></div>
-      <div class="result-headline" id="sr-result-headline"></div>
-      <div class="result-sub" id="sr-result-sub"></div>
-
-      <div class="points-block" id="sr-points-block">
-        <div class="points-label">現在のポイント</div>
-        <div>
-          <span class="points-value" id="sr-points-value">--</span><span class="points-unit">pt</span>
-        </div>
-      </div>
-
-      <div class="progress-block" id="sr-progress-block">
-        <div class="progress-text"><span id="sr-progress-message"></span></div>
-        <div class="progress-dots" id="sr-progress-dots"></div>
-      </div>
-
-      <div class="reward-banner hidden" id="sr-reward-banner">
-        🎁 100円引き券が使えます!レジでお声かけください
-      </div>
-
-      <div class="actions">
-        <a class="btn btn-redeem hidden" id="sr-btn-redeem" href="./?redeem=1">🎁 100円引きを使う</a>
-        <button class="btn btn-primary" id="sr-close-btn">閉じる</button>
-      </div>
-
-      <!-- meyasu:start 次のお米の目安。+1ptが付いた直後だけJSで表示。何も送信しない -->
-      <section class="meyasu hidden" id="meyasu" aria-labelledby="my-title">
-        <h2 id="my-title">次のお米の目安</h2>
-        <p>人数を合わせて、<br>今日買ったお米の袋を押してください</p>
-        <div class="my-people">
-          <div class="my-row">
-            <div class="my-label">大人</div>
-            <div class="my-step"><button type="button" id="my-a-minus" aria-label="大人を減らす">−</button><span class="my-num" id="my-a" aria-live="polite"></span><button type="button" id="my-a-plus" aria-label="大人を増やす">＋</button></div>
-          </div>
-          <div class="my-row">
-            <div class="my-label">子ども<small>小学生くらいまで</small></div>
-            <div class="my-step"><button type="button" id="my-k-minus" aria-label="子どもを減らす">−</button><span class="my-num" id="my-k" aria-live="polite"></span><button type="button" id="my-k-plus" aria-label="子どもを増やす">＋</button></div>
-          </div>
-        </div>
-        <div class="my-bags" id="my-bags">
-          <button type="button" data-kg="5" aria-pressed="false">5kg</button>
-          <button type="button" data-kg="10" aria-pressed="false">10kg</button>
-          <button type="button" data-kg="30" aria-pressed="false">30kg</button>
-        </div>
-        <div class="my-out hidden" id="my-out" aria-live="polite">
-          <p id="my-lead"></p>
-          <div class="my-date" id="my-date"></div>
-          <p class="my-rest hidden" id="my-rest"></p>
-          <p id="my-tail"></p>
-        </div>
-        <p class="my-note">ごはんの量で変わります。<br>賞味期限ではありません。</p>
-        <p class="my-small">1日2食、お茶碗1杯（大人150g・子ども100g）で計算。人数はこのスマホの中だけに覚えます。</p>
-      </section>
-      <!-- meyasu:end -->
-
-      <div class="friend-add" id="sr-friend-add">
-        LINEで友だち追加すると、いつでも残高確認できます
-        <br>
-        <a href="https://ricepia.jp/go/lin.ee/uPhkiiv?from=points-scan-1" id="sr-friend-add-link" rel="noopener">友だち追加する</a>
-      </div>
-    </div>
     </div>
   </main>
 
@@ -834,6 +734,51 @@
     </section>
   </main>
 
+  <!-- ============================================== -->
+  <!-- ▼ QRを読んだ結果(scan.html と同じ)            -->
+  <!-- ============================================== -->
+  <main id="screen-scan-result" class="hidden"></main>
+  <template id="scan-result-template">
+    <div class="loading" id="sr-loading">
+      <div class="spinner"></div>
+      <div class="loading-text">QRを読み取っています…</div>
+    </div>
+
+    <div id="sr-result" class="hidden">
+      <div class="result-icon" id="sr-result-icon"></div>
+      <div class="result-headline" id="sr-result-headline"></div>
+      <div class="result-sub" id="sr-result-sub"></div>
+
+      <div class="points-block" id="sr-points-block">
+        <div class="points-label">現在のポイント</div>
+        <div>
+          <span class="points-value" id="sr-points-value">--</span><span class="points-unit">pt</span>
+        </div>
+      </div>
+
+      <div class="progress-block" id="sr-progress-block">
+        <div class="progress-text"><span id="sr-progress-message"></span></div>
+        <div class="progress-dots" id="sr-progress-dots"></div>
+      </div>
+
+      <div class="reward-banner hidden" id="sr-reward-banner">
+        🎁 100円引き券が使えます!レジでお声かけください
+      </div>
+
+      <div class="actions">
+        <a class="btn btn-redeem hidden" id="sr-btn-redeem" href="index.html?redeem=1">🎁 100円引きを使う</a>
+        <button class="btn btn-primary" id="sr-close-btn">閉じる</button>
+      </div>
+
+
+      <div class="friend-add" id="sr-friend-add">
+        LINEで友だち追加すると、いつでも残高確認できます
+        <br>
+        <a href="https://ricepia.jp/go/lin.ee/uPhkiiv?from=points-scan-1" id="sr-friend-add-link" rel="noopener">友だち追加する</a>
+      </div>
+    </div>
+  </template>
+
   <footer class="footer">
     <p>近藤米穀店 らいすぴあ</p>
     <p>愛知県西尾市米津町蓮台3-1</p>
@@ -872,86 +817,7 @@
   <div id="loading-overlay" class="loading-overlay hidden">
     <div class="spinner-large"></div>
     <div class="loading-msg" id="loading-msg">クーポンを発行しています…</div>
-    <button class="btn hidden" id="leave-retry" type="button" style="flex:none;margin-top:20px;padding:14px 20px">進まない時は、ここを押してホームへ</button>
   </div>
-
-  <!-- meyasu:start 本体と別のscriptにして、ここが壊れてもポイント画面は動くようにする -->
-  <script>
-    (function () {
-      var KEY = 'ricepia_meyasu_family', A_MAX = 8, K_MAX = 6;
-      // 店頭の札・早見表(10_店頭素材/作成元/make.py の days())と同じ式。1日2食
-      function days(a, k, kg) {
-        return Math.floor(kg * 1000 * 330 / ((a * 150 + k * 100) * 2 * 150) + 1e-9);
-      }
-      // 端末の地域設定に関係なく日本の日付で数える
-      function addDays(now, n) {
-        var t = new Date(now + 9 * 3600000);
-        return new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate() + n));
-      }
-      // 2027年の年始の休みだけ。永吉1/1〜3、本店1/1〜5
-      function restNote(d) {
-        if (d.getUTCFullYear() !== 2027 || d.getUTCMonth() !== 0 || d.getUTCDate() > 5) return '';
-        return d.getUTCDate() <= 3
-          ? '1月1日〜3日は両店ともお休みです。\n永吉は4日、本店は6日から営業します。'
-          : '本店は1月5日までお休みです。\n永吉は営業しています。';
-      }
-      function valid(n, min, max) { return typeof n === 'number' && n % 1 === 0 && n >= min && n <= max; }
-
-      function start() {
-        var $ = function (id) { return document.getElementById(id); };
-        var box = $('meyasu'), base = Date.now(), a = 2, k = 0, kg = 0;
-        try {
-          var saved = JSON.parse(localStorage.getItem(KEY));
-          if (saved && valid(saved.a, 1, A_MAX) && valid(saved.k, 0, K_MAX)) { a = saved.a; k = saved.k; }
-        } catch (e) {}
-        function save() {
-          try { localStorage.setItem(KEY, JSON.stringify({ a: a, k: k })); } catch (e) {}
-        }
-        function draw() {
-          $('my-a').textContent = a + '人';
-          $('my-k').textContent = k + '人';
-          $('my-a-minus').disabled = a <= 1;
-          $('my-a-plus').disabled = a >= A_MAX;
-          $('my-k-minus').disabled = k <= 0;
-          $('my-k-plus').disabled = k >= K_MAX;
-          var bags = $('my-bags').children;
-          for (var i = 0; i < bags.length; i++) {
-            bags[i].setAttribute('aria-pressed', String(Number(bags[i].getAttribute('data-kg')) === kg));
-          }
-          if (!kg) return;
-          var n = days(a, k, kg), far = n > 90, d = addDays(base, n), rest = far ? '' : restNote(d);
-          $('my-lead').textContent = far ? '90日より先になるため、日付は出していません。' : 'お米がなくなるころ';
-          $('my-date').textContent = far ? '' : (d.getUTCMonth() + 1) + '月' + d.getUTCDate() + '日ごろ';
-          $('my-tail').textContent = far ? '' : rest && d.getUTCDate() <= 3 ? 'お休みの前か、休み明けにお待ちしています。' : 'そのころ、またお待ちしています。';
-          $('my-rest').textContent = rest;
-          $('my-rest').classList.toggle('hidden', !rest);
-          $('my-out').classList.remove('hidden');
-        }
-        // 途中で失敗したら、この欄だけを消して元の画面に戻す
-        function on(el, change) {
-          el.addEventListener('click', function () {
-            try {
-              change();
-              draw();
-              save();
-              if (kg) box.scrollIntoView({ block: 'nearest' });
-            } catch (e) { box.classList.add('hidden'); }
-          });
-        }
-        on($('my-a-minus'), function () { a = Math.max(1, a - 1); });
-        on($('my-a-plus'), function () { a = Math.min(A_MAX, a + 1); });
-        on($('my-k-minus'), function () { k = Math.max(0, k - 1); });
-        on($('my-k-plus'), function () { k = Math.min(K_MAX, k + 1); });
-        Array.prototype.forEach.call($('my-bags').children, function (b) {
-          on(b, function () { kg = Number(b.getAttribute('data-kg')); });
-        });
-        draw();
-        box.classList.remove('hidden');
-      }
-      window.ricepiaMeyasu = { start: start, days: days };
-    })();
-  </script>
-  <!-- meyasu:end -->
 
   <script>
     // ========================================
@@ -991,7 +857,6 @@
 
         await loadBalance();
         bindEvents();
-        showRedeemNotice(); // 結果が分からない引換・店の確認が済んでいない引換がある時だけ出る
         maybeAutoOpenRedeem();
       } catch (err) {
         console.error('[home] init error:', err);
@@ -1096,8 +961,6 @@
       document.getElementById('redeem-btn').addEventListener('click', openConfirmModal);
       document.getElementById('modal-cancel').addEventListener('click', closeConfirmModal);
       document.getElementById('modal-confirm').addEventListener('click', performRedeem);
-      document.getElementById('redeem-notice-check').addEventListener('click', showRedeemNotice);
-      document.getElementById('redeem-notice-close').addEventListener('click', closeRedeemNotice);
       document.getElementById('mark-used-btn').addEventListener('click', goToThanks);
       document.getElementById('confirm-modal').addEventListener('click', (e) => {
         if (e.target.id === 'confirm-modal') closeConfirmModal();
@@ -1141,36 +1004,38 @@
         openScanFallback();
         return;
       }
-      document.getElementById('scan-note').classList.add('hidden');
+      const before = scanAccepted;
       try {
         const result = await liff.scanCodeV2();
         const value = result && result.value;
         if (!value) return;
-        if (scanSent) return; // 加算はもう送った。2つ目の結果では何もしない
-        if (isProcessing) {
-          // 引換の通信中〜レジで見せる画面の間は、移動も加算もしない。ホームに戻った時に案内する
-          document.getElementById('scan-note').classList.remove('hidden');
-          return;
-        }
+        if (scanAccepted !== before) return; // ボタンの連打。先に読めた方をもう受け取っている
         if (isStoreQr(value)) {
-          if (!addPointHere(value)) leaveTo(value);
+          const token = isProcessing ? '' : storeQrToken(value);
+          if (token && lineUserId) addPoint(token);
+          else location.href = value;
         } else {
           alert('当店のQRではないようです。店内に掲示しているQRコードを読み取ってください。');
         }
       } catch (err) {
         if (err && err.code === 'USER_CANCEL') return;
+        if (scanAccepted !== before) return;
         console.error('[home] scanCodeV2 error:', err);
-        if (isProcessing) return; // 引換の画面の上に案内を重ねない
         openScanFallback();
       }
     }
 
     // ========================================
-    // その場で加算: 店のQRとはっきり分かる時だけ、画面を開き直さずに加算する
+    // QRを読んだ後: 画面を開き直さずに加算を頼む。文・判定・処理は scan.html と同じ
+    // 1日1回かどうかは、今までどおりサーバーが毎回決める(画面では決めない)
     // ========================================
-    let scanSent = false; // この画面から加算を送るのは1回だけ。結果が出ても戻さない
+    let scanAccepted = 0;   // 受け取った読み取りの数。連打で遅れて届いた古い読み取りを捨てるため
+    let scanWaiting = false; // 返事を待つ間は、もう1つ送らない
+    let scanOpen = false;
+    const HOME_TITLE = document.title;
+    const SCAN_TITLE = '🌾 らいすぴあ ポイント加算';
 
-    // 店内QRの形なら番号を返す。少しでも違えば '' を返し、今までの道(画面の開き直し)に任せる
+    // 店内QRの形なら番号を返す。少しでも違えば '' を返し、今までどおり画面を開き直す
     function storeQrToken(value) {
       let u;
       try { u = new URL(value); } catch (_) { return ''; }
@@ -1183,199 +1048,187 @@
       return u.searchParams.get('token');
     }
 
-    // 今までの道(画面の開き直し)。移り終わるまで引換を始めさせない(引いた後に画面が消えるのを防ぐ)
-    function leaveTo(url) {
-      isProcessing = true; // 時間では戻さない。戻すのは、画面を開き直した時だけ
-      closeConfirmModal();
-      showLoading('画面を開き直しています…');
-      setTimeout(() => document.getElementById('leave-retry').classList.remove('hidden'), 10000);
-      document.getElementById('leave-retry').onclick = () => location.replace(location.pathname); // 待っている移動は取り消される
-      window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); }); // 「戻る」で戻ってきた時
-      location.href = url;
-    }
-
-    // 戻り値 true = ここで引き受けた(呼んだ側は何もしない)
-    function addPointHere(value) {
-      const token = storeQrToken(value);
-      if (!token || !lineUserId) return false;
-      scanSent = true;
-      isProcessing = true; // 加算の間と結果の画面では、引換の確認を開かせない
+    function openScanView() {
+      const el = document.getElementById('screen-scan-result');
+      el.replaceChildren(document.getElementById('scan-result-template').content.cloneNode(true)); // 毎回まっさらにする
       closeConfirmModal();
       document.getElementById('screen-home').classList.add('hidden');
-      document.getElementById('screen-scan-result').classList.remove('hidden');
+      el.classList.remove('hidden');
+      document.body.classList.add('scan-view');
+      document.title = SCAN_TITLE;
       window.scrollTo(0, 0);
-      sendScan(token);
-      return true;
+      if (!scanOpen) history.pushState({ scan: 1 }, ''); // 「戻る」と「閉じる」が、今までどおりホームへ戻るように
+      scanOpen = true;
     }
 
-    // 今日この端末から送った加算の記録。利用者ごとに分け、日本時間のその日だけ使う(LINEの番号そのものは残さない)
-    const BUSY_MS = 120000; // 返事がないまま終わった送信は、この間はまだサーバーで動いているかもしれない
-    const HISTORY_WAIT_MS = 10000; // 履歴の返事を待つ長さ
-    function jstYmd(ms) { return new Date(ms + 9 * 3600000).toISOString().slice(0, 10); }
-    function recordKey(kind, userId) {
-      let h = 0x811c9dc5;
-      for (const c of String(userId)) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193);
-      return 'ricepia_' + kind + '_' + (h >>> 0).toString(36);
-    }
-    // 同じ端末の画面どうしの鍵。同じ人の同じ処理は、1つの画面だけが進める。閉じた画面の鍵は、端末が自動で外す
-    // work(true) = 鍵が取れた / work(false) = 鍵の仕組みがない端末 / busy() = 別の画面が今まさに動いている
-    async function oneAtATime(kind, userId, work, busy) {
-      if (!(navigator.locks && navigator.locks.request)) return work(false);
-      let started = false;
-      try {
-        return await navigator.locks.request(recordKey(kind, userId), { ifAvailable: true }, (lock) => { started = true; return lock ? work(true) : busy(); });
-      } catch (err) {
-        if (started) throw err;
-        return work(false);
-      }
-    }
-    const NO_LOCK_MS = 80; // 鍵がない端末だけ: 記録を書いてから見直すまでの間。別の画面の記録が届くのを待つ
-    function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); } // 1回の送信ごとの番号(この端末の中だけで使う)
-    // 今日の加算の記録。1回の送信ごとに置き場所を分け、書くのも消すのもその送信をした画面だけにする(古い返事が、別の画面の記録を消さないため)
-    // s: 'sent' = 送った(結果はまだ分からない。失敗の返事でも、サーバーの奥で後から済むことがあるので同じ扱い) / 'ok' = 済んだと返事が来た
-    function scanKey(userId, id) { return recordKey('scan', userId) + '_' + id; }
-    function putScan(userId, id, s) {
-      try { localStorage.setItem(scanKey(userId, id), JSON.stringify({ d: jstYmd(Date.now()), at: Date.now(), s })); } catch (_) {}
-    }
-    function dropScan(userId, id) {
-      try { localStorage.removeItem(scanKey(userId, id)); } catch (_) {}
-    }
-    function listScan(userId) {
-      const out = [], head = scanKey(userId, ''), today = jstYmd(Date.now());
-      try {
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          if (!k.startsWith(head)) continue;
-          try { const v = JSON.parse(localStorage.getItem(k)); if (v && v.d === today) out.push({ id: k.slice(head.length), ...v }); } catch (_) {}
-        }
-      } catch (_) {}
-      return out.sort((a, b) => (a.id < b.id ? -1 : 1));
-    }
-    function maybeBusy(rec) { return rec.s === 'sent' && Math.abs(Date.now() - rec.at) < BUSY_MS; }
-    // 新しい順の履歴。読めない・返事がない時は null。ポイントは動かさない(サーバーは最終アクセスの日時だけ更新する)
-    async function readHistory(userId) {
-      const c = new AbortController(), timer = setTimeout(() => c.abort(), HISTORY_WAIT_MS);
-      try {
-        const res = await fetch(`${API_BASE}/history?lineUserId=${encodeURIComponent(userId)}&limit=50`, { signal: c.signal });
-        const data = await res.json();
-        const list = res.ok && data && data.history;
-        return Array.isArray(list) && list.every((h) => h && typeof h === 'object' && !isNaN(Date.parse(h.created_at))) ? list : null;
-      } catch (err) {
-        console.error('[points] history error:', err);
-        return null;
-      } finally { clearTimeout(timer); }
-    }
-    // 加算を送る前の確認。送ってよい時は、自分の記録を書いてから 'send' を返す
-    // 'send' = 送ってよい / 'done' = 今日の分は付いている / 'wait' = まだ分からない(送らない)
-    async function checkScan(userId, id, locked) {
-      const recs = listScan(userId);
-      if (recs.length) { // ふだんは空。今日もう送っている時だけ、履歴を見る
-        const list = await readHistory(userId);
-        if (!list) return { go: 'wait' };
-        const today = jstYmd(Date.now());
-        if (list.some((h) => h.description === 'QRスキャン: ' + today)) return { go: 'done', total: list[0].balance_after };
-        const last = list[list.length - 1];
-        if (list.length >= 50 && jstYmd(Date.parse(last.created_at)) === today) return { go: 'wait' }; // 今日の分が50件で切れている
-        if (recs.some(maybeBusy)) return { go: 'wait' };
-      }
-      putScan(userId, id, 'sent');
-      if (!locked) await new Promise((r) => setTimeout(r, NO_LOCK_MS));
-      // 書いた後で見直す。初めに見た時から別の画面の記録が増えた・変わった時は、自分の記録を下げて見合わせる
-      if (JSON.stringify(listScan(userId).filter((r) => r.id !== id)) !== JSON.stringify(recs)) { dropScan(userId, id); return { go: 'wait' }; }
-      return { go: 'send' };
-    }
-    const SCAN_WAIT_TEXT = ['前の読み取りを確認中です', 'まだ結果が分かりません。二重に付かないように、今回は送っていません。2分ほどあけて、もう一度QRを読み取ってください。'];
-    const SCAN_SLOW_TEXT = ['確認に時間がかかっています', 'できるだけ閉じずに、このままお待ちください。閉じた時は、2分ほどあけてから開き直してください。'];
-    const SCAN_UNKNOWN = 'ポイントが付いたか確認できませんでした。少し時間をおいてこの画面を開き直すと、今のポイントを確認できます。';
-    const SCAN_WAIT_MS = 12000; // これだけ待っても返事がなければ、待つだけの画面をやめて案内する
+    window.addEventListener('popstate', () => {
+      if (!scanOpen) return;
+      scanOpen = false;
+      document.getElementById('screen-scan-result').classList.add('hidden');
+      document.getElementById('screen-home').classList.remove('hidden');
+      document.body.classList.remove('scan-view');
+      document.title = HOME_TITLE;
+      loadBalance();
+    });
 
-    // 加算を1回だけ送る。記録は送る前に付け、成功しても消さない(サーバーが「今日読んだ印」に失敗しても成功と答えるため)
-    async function sendScanOnce(token, userId, id) {
+    async function addPoint(token) {
+      scanAccepted++;
+      openScanView();
+      if (scanWaiting) return; // 前の返事がまだ。届いたら、この画面に出る
+      scanWaiting = true;
       try {
-        const res = await fetch(`${API_BASE}/qr/scan?token=${encodeURIComponent(token)}&lineUserId=${encodeURIComponent(userId)}`);
+        // --- Step 5: API 呼び出し ---
+        const url = `${API_BASE}/qr/scan?token=${encodeURIComponent(token)}&lineUserId=${encodeURIComponent(lineUserId)}`;
+        const res = await fetch(url);
         const data = await res.json().catch(() => ({}));
-        if (res.ok && data.ok) putScan(userId, id, 'ok');
-        else if (res.status === 401) dropScan(userId, id); // 番号が違う。何も加算されていない。消すのは、この送信の記録だけ
-        else putScan(userId, id, 'sent'); // 結果が分からない。2分は、返事が来た今から数え直す
-        return { status: res.status, ok: res.ok && !!data.ok, total: data.total, alreadyToday: data.alreadyToday };
+
+        if (!res.ok || !data.ok) {
+          if (res.status === 401) {
+            scanView.showError('QRコードが無効です', '最新の店内QRをお試しください');
+          } else {
+            scanView.showError('申し訳ありません', '少し時間をおいてもう一度お試しください');
+          }
+          return;
+        }
+
+        // --- Step 6: 結果表示 ---
+        if (data.alreadyToday) {
+          scanView.showAlreadyToday(data.total);
+        } else {
+          scanView.showSuccess(data.total);
+        }
       } catch (err) {
-        console.error('[points] scan error:', err);
-        putScan(userId, id, 'sent'); // 同じく、今から2分
-        return { status: 0, ok: false };
+        const msg = (err && err.message) || String(err);
+        console.error('[scan] error:', err);
+        scanView.showError('申し訳ありません', msg.slice(0, 140));
+      } finally {
+        scanWaiting = false;
       }
     }
-    // 確認から返事が来るまで、鍵を持ったまま進める。別の画面が送っている間は、時計に頼らずに見合わせる
-    function scanSafely(token, userId) {
-      const id = newId();
-      return oneAtATime('scan', userId, async (locked) => {
-        const before = await checkScan(userId, id, locked);
-        return before.go === 'send' ? { go: 'send', r: await sendScanOnce(token, userId, id) } : before;
-      }, () => ({ go: 'wait' }));
+
+    const scanView = (() => {
+    function show(elId) {
+      document.getElementById('sr-loading').classList.add('hidden');
+      document.getElementById('sr-' + elId).classList.remove('hidden');
     }
 
-    async function sendScan(token) {
-      const slow = setTimeout(() => showScanError(...SCAN_SLOW_TEXT), SCAN_WAIT_MS); // 読み取った時から数える。通信は切らず、後で返事が届いたら本当の結果に置きかえる
-      let before;
-      try {
-        before = await scanSafely(token, lineUserId);
-      } catch (err) {
-        console.error('[home] scan error:', err);
-        showScanError('申し訳ありません', SCAN_UNKNOWN);
-        return;
-      } finally { clearTimeout(slow); } // 途中で止まっても、後から案内が上書きしないように必ず止める
-      if (before.go === 'done') { showScanResult(before.total, true); return; }
-      if (before.go === 'wait') { showScanError(...SCAN_WAIT_TEXT); return; }
-      const r = before.r;
-      if (r.ok) showScanResult(r.total, r.alreadyToday);
-      else if (r.status === 401) showScanError('QRコードが無効です', '最新の店内QRをお試しください');
-      else showScanError('申し訳ありません', SCAN_UNKNOWN);
+    function showSuccess(total) {
+      setIcon('✅');
+      setHeadline('+1pt 加算しました', 'ok');
+      setSub('ご来店ありがとうございます🌾');
+      setPoints(total);
+      setProgress(total);
+      setRedeemAction(total);
+      bindClose();
+      setupFriendAddLink();
+      show('result');
     }
 
-    function sr(id) { return document.getElementById('sr-' + id); }
-
-    function openScanResult(icon, headline, kind, sub) {
-      sr('result-icon').textContent = icon;
-      sr('result-headline').textContent = headline;
-      sr('result-headline').classList.remove('ok', 'warn', 'error');
-      sr('result-headline').classList.add(kind);
-      sr('result-sub').textContent = sub;
-      sr('close-btn').onclick = () => {
-        if (liff.isInClient && liff.isInClient()) liff.closeWindow();
-        else location.href = './';
-      };
-      sr('loading').classList.add('hidden');
-      sr('result').classList.remove('hidden');
+    function showAlreadyToday(total) {
+      setIcon('🌾');
+      setHeadline('本日はすでに加算済みです', 'warn');
+      setSub('ポイントは1日1回加算できます');
+      setPoints(total);
+      setProgress(total);
+      setRedeemAction(total);
+      bindClose();
+      setupFriendAddLink();
+      show('result');
     }
 
-    function showScanResult(total, already) {
-      const filled = total % 10;
-      const count = filled === 0 && total > 0 ? 10 : filled;
-      let dots = '';
-      for (let i = 0; i < 10; i++) dots += `<div class="dot${i < count ? ' filled' : ''}"></div>`;
-      sr('progress-dots').innerHTML = dots;
-      const msg = sr('progress-message');
-      if (total >= 10 && filled === 0) msg.innerHTML = '<strong>100円引き</strong> が使えます!';
-      else msg.innerHTML = `あと <strong>${10 - filled}回</strong> で${total >= 10 ? '次の' : ''}100円引き!`;
-      sr('points-value').textContent = Number(total).toLocaleString();
-      ['points-block', 'progress-block', 'friend-add'].forEach((x) => sr(x).classList.remove('hidden')); // 案内の後に届いた時のため
-      sr('reward-banner').classList.toggle('hidden', total < 10);
-      sr('btn-redeem').classList.toggle('hidden', total < 10);
-      sr('friend-add-link').addEventListener('click', (e) => {
-        e.preventDefault();
-        liff.openWindow({ url: 'https://lin.ee/uPhkiiv', external: true });
-      });
-      if (already) {
-        openScanResult('🌾', '本日はすでに加算済みです', 'warn', 'ポイントは1日1回加算できます');
+    function showError(headline, sub) {
+      setIcon('🙏');
+      setHeadline(headline, 'error');
+      setSub(sub || '');
+      document.getElementById('sr-points-block').classList.add('hidden');
+      document.getElementById('sr-progress-block').classList.add('hidden');
+      document.getElementById('sr-friend-add').classList.add('hidden');
+      document.getElementById('sr-btn-redeem').classList.add('hidden');
+      bindClose();
+      show('result');
+    }
+
+    function setRedeemAction(total) {
+      const btn = document.getElementById('sr-btn-redeem');
+      if (!btn) return;
+      if (total >= 10) {
+        btn.classList.remove('hidden');
       } else {
-        openScanResult('✅', '+1pt 加算しました', 'ok', 'ご来店ありがとうございます🌾');
-        try { window.ricepiaMeyasu.start(); } catch (e) {}
+        btn.classList.add('hidden');
       }
     }
 
-    function showScanError(headline, sub) {
-      ['points-block', 'progress-block', 'friend-add', 'btn-redeem'].forEach((x) => sr(x).classList.add('hidden'));
-      openScanResult('🙏', headline, 'error', sub);
+    function setIcon(emoji) {
+      document.getElementById('sr-result-icon').textContent = emoji;
     }
+    function setHeadline(text, kind) {
+      const el = document.getElementById('sr-result-headline');
+      el.textContent = text;
+      el.classList.remove('warn', 'error');
+      if (kind === 'warn')  el.classList.add('warn');
+      if (kind === 'error') el.classList.add('error');
+    }
+    function setSub(text) {
+      document.getElementById('sr-result-sub').textContent = text;
+    }
+    function setPoints(total) {
+      document.getElementById('sr-points-value').textContent = Number(total).toLocaleString();
+    }
+
+    function setProgress(total) {
+      const filled = total % 10;
+      const remaining = filled === 0 && total > 0 ? 0 : 10 - filled;
+      const messageEl = document.getElementById('sr-progress-message');
+      const dotsEl    = document.getElementById('sr-progress-dots');
+      const banner    = document.getElementById('sr-reward-banner');
+
+      const dotCount = filled === 0 && total > 0 ? 10 : (filled || 0);
+      let dotsHtml = '';
+      for (let i = 0; i < 10; i++) {
+        dotsHtml += `<div class="dot${i < dotCount ? ' filled' : ''}"></div>`;
+      }
+      dotsEl.innerHTML = dotsHtml;
+
+      if (total >= 10) {
+        if (filled === 0) {
+          messageEl.innerHTML = '<strong>100円引き</strong> が使えます!';
+        } else {
+          messageEl.innerHTML = `あと <strong>${remaining}回</strong> で次の100円引き!`;
+        }
+        banner.classList.remove('hidden');
+      } else {
+        messageEl.innerHTML = `あと <strong>${10 - filled}回</strong> で100円引き!`;
+        banner.classList.add('hidden');
+      }
+    }
+
+    function bindClose() {
+      const btn = document.getElementById('sr-close-btn');
+      btn.addEventListener('click', () => {
+        if (window.liff && liff.isInClient && liff.isInClient()) {
+          liff.closeWindow();
+        } else {
+          history.length > 1 ? history.back() : window.close();
+        }
+      });
+    }
+
+    function setupFriendAddLink() {
+      const friendAddLink = document.getElementById('sr-friend-add-link');
+      if (!friendAddLink || friendAddLink.dataset.bound === '1') return;
+      friendAddLink.dataset.bound = '1';
+      friendAddLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        const url = 'https://lin.ee/uPhkiiv';
+        if (typeof liff !== 'undefined' && typeof liff.openWindow === 'function') {
+          liff.openWindow({ url, external: true });
+        } else {
+          window.location.href = url;
+        }
+      });
+    }
+      return { showSuccess, showAlreadyToday, showError };
+    })();
 
     function openScanFallback() {
       document.getElementById('scan-fallback-modal').classList.remove('hidden');
@@ -1386,7 +1239,6 @@
 
     function openConfirmModal() {
       if (isProcessing) return;
-      if (listRedeem().length) { showRedeemNotice(); document.getElementById('redeem-notice').scrollIntoView({ block: 'center' }); return; } // 前の引換の確認が済むまでは、始めさせない
       document.getElementById('modal-error').textContent = '';
       document.getElementById('modal-confirm').disabled = false;
       document.getElementById('modal-cancel').disabled = false;
@@ -1400,139 +1252,9 @@
     // ========================================
     // 引換 API 呼び出し
     // ========================================
-    // ---- 引換の記録。1回の引換ごとに、別の番号・別の置き場所に残す(次の引換や、別に開いた画面の記録を上書きしないため) ----
-    // s: 'sent' = 送った(結果はまだ分からない) / 'got' = 引かれたと返事が来た(店の確認はまだ)
-    // 書くのも消すのも、その引換をした画面だけ(「使用済みにする」・はっきり断られた時)。「確認しました」は、消さずに控えを書く。1つでも残っている間は、次の引換を始めない
-    // 履歴には依頼ごとの番号がなく、どの引換が今回の分かは言い切れない。だから割引の画面は自動で出し直さず、事実だけを知らせる
-    const REDEEM_KEEP_MS = 86400000;
-    const redeemMemo = new Map(); // 端末に書けなかった記録(null = 消せなかった記録)。開いている間は、こちらを先に見る
-    let couponId = null; // 今、割引の画面に出している引換の番号
-    let noticeSeq = 0; // お知らせを作り直すたびに増やす。古い照会の返事で上書きしないため
-    let noticeShown = []; // 今のお知らせに出している記録
-    const kakuninIds = new Set(); // この画面で「確認しました」を押した引換
-    // 押したのと同時に別の画面で結果が変わると、その変化は少し遅れて届く。届いた時に、もう一度知らせる
-    window.addEventListener('storage', (e) => { if (e.newValue && [...kakuninIds].some((id) => e.key === redeemKey(id))) showRedeemNotice(); });
-    function redeemKey(id) { return recordKey('redeem', lineUserId) + '_' + id; }
-    function putRedeem(id, v) {
-      const text = v && JSON.stringify(v);
-      try {
-        if (v) localStorage.setItem(redeemKey(id), text); else localStorage.removeItem(redeemKey(id));
-        if (localStorage.getItem(redeemKey(id)) === text) { redeemMemo.delete(id); return; } // 書けたことを読んで確かめる
-      } catch (_) {}
-      redeemMemo.set(id, v);
-    }
-    // 残っている記録。古い順。ここでは何も消さない(時計がずれた時に、記録を失わないため)
-    // 結果が分からない引換は、「確認しました」が押されるまで、何日たっても残す。引かれたと分かっている引換だけ、1日で知らせるのをやめる
-    function listRedeem() {
-      const all = new Map(), head = redeemKey('');
-      try {
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          if (!k.startsWith(head)) continue;
-          try { all.set(k.slice(head.length), JSON.parse(localStorage.getItem(k))); } catch (_) {}
-        }
-      } catch (_) {}
-      redeemMemo.forEach((v, id) => all.set(id, v));
-      return [...all].filter(([id, v]) => v && (v.s !== 'got' || Math.abs(Date.now() - v.at) < REDEEM_KEEP_MS) && readKakunin(id) !== JSON.stringify(v)).map(([id, v]) => ({ id, ...v })).sort((a, b) => a.at - b.at);
-    }
-    // 「確認しました」の控え。引換の記録は消さず、確認した中身をそのまま別の場所に書く
-    // 後から中身が変われば控えと合わなくなり、また知らせる。確認と書きかえが同時でも、新しい記録は消えない
-    const kakuninMemo = new Map(); // 端末に書けなかった控え
-    function kakuninKey(id) { return recordKey('redeemok', lineUserId) + '_' + id; }
-    function readKakunin(id) {
-      if (kakuninMemo.has(id)) return kakuninMemo.get(id);
-      try { return localStorage.getItem(kakuninKey(id)); } catch (_) { return null; }
-    }
-    function writeKakunin({ id, ...v }) {
-      const text = JSON.stringify(v);
-      try {
-        localStorage.setItem(kakuninKey(id), text);
-        if (localStorage.getItem(kakuninKey(id)) === text) { kakuninMemo.delete(id); return; }
-      } catch (_) {}
-      kakuninMemo.set(id, text);
-    }
-
-    // 画面に出した記録と、今残っている記録が、時刻まで全部同じか(同じ番号でも、2分を数え直した記録は別のものとして扱う)
-    function sameRedeem(r) { return JSON.stringify(listRedeem().find((x) => x.id === r.id)) === JSON.stringify(r); }
-    // まだサーバーで動いているかもしれない引換か
-    function redeemBusy(r) { return r.s !== 'got' && Math.abs(Date.now() - (r.e || r.at)) < BUSY_MS; }
-
-    async function showRedeemNotice() {
-      const seq = ++noticeSeq;
-      const recs = listRedeem();
-      const g = (x) => document.getElementById('redeem-notice' + x);
-      if (!recs.length) { noticeShown = []; g('').classList.add('hidden'); return; }
-      const unknown = recs.filter((r) => r.s !== 'got');
-      const show = unknown.length ? unknown : recs; // 結果が分からないものを先に知らせる
-      const say = (title, body, canClose) => {
-        noticeShown = show;
-        g('-title').textContent = title;
-        g('-body').textContent = body + '\n※これは割引の画面ではありません。';
-        g('-close').classList.toggle('hidden', !canClose);
-        g('-check').classList.toggle('hidden', !unknown.length);
-        g('-check').disabled = false;
-        g('').classList.remove('hidden');
-      };
-      if (!unknown.length) {
-        say('10ptを使った引換があります', '使用日時 ' + show.map((r) => formatJstDateTime(r.t)).join(' と ') + '\n「使用済みにする」が押されていません。まだお店で見せていない時は、お店の人にお声がけください。\n次の引換は、「確認しました」を押してからできます。', true);
-        return;
-      }
-      say('前の引換を確認しています', 'このままお待ちください。', false);
-      g('-check').disabled = true;
-      const list = await readHistory(lineUserId);
-      if (seq !== noticeSeq) return; // もっと新しい確認が始まっている。古い返事では書きかえない
-      if (!show.every(sameRedeem)) { showRedeemNotice(); return; } // 待っている間に、結果が変わった
-      if (!list) { say('前の引換の結果が分かりません', '記録を読めませんでした。二重に使わないように、引換を止めています。少し待って「もう一度確認する」を押すか、お店の人にお声がけください。', false); return; }
-      const used = list.filter((h) => h.type === 'used' && h.amount === -REDEEM_POINTS);
-      const hits = used.filter((h) => Date.parse(h.created_at) >= show[0].at - 300000);
-      const early = show.some(redeemBusy); // まだサーバーで動いているかもしれない
-      const wait = early ? '\n次の引換は、2分ほどあけてから「もう一度確認する」を押してください。' : '\nお店の人と確かめてから、「確認しました」を押してください。';
-      if (list.length) renderBalance(list[0].balance_after);
-      const now = Number.isFinite(show[0].b) && list.length ? `\n引換の前の表示 ${show[0].b}pt / 今の記録 ${list[0].balance_after}pt` : '';
-      if (hits.length) {
-        say('10ptを使った記録があります', '使用日時 ' + hits.slice(0, 3).map((h) => formatJstDateTime(h.created_at)).join(' と ') + now + '\nこの記録が今の引換かどうかは、画面では決められません。お店の人にお声がけください。' + wait, !early);
-      } else { // 時計のずれや、履歴が最新50件までのこともあるので、「記録はない」とは言い切らない
-        const last = used.length ? `\n見つかった中でいちばん新しい10ptの使用は ${formatJstDateTime(used[0].created_at)} です。` : '';
-        say('今回の引換に当たる記録を確認できませんでした', '確認できたのは、最近の記録だけです。' + last + now + '\nポイントが減っている時は、もう一度使わずに、お店の人にお声がけください。' + wait, !early);
-      }
-    }
-
-    // 「確認しました」: 画面に出していた中身だけを、確認したことにする。出した後に中身(時刻も)が変わった時と、押した時にまだ2分たっていない時は、出し直す
-    function closeRedeemNotice() {
-      const now = listRedeem();
-      const mine = noticeShown.filter((r) => now.some((x) => x.id === r.id)); // 別の画面でもう消した分は除く
-      if (mine.every((r) => sameRedeem(r) && !redeemBusy(r))) mine.forEach((r) => { kakuninIds.add(r.id); writeKakunin(r); });
-      showRedeemNotice();
-    }
-
-    // 引換は、確認から返事が来るまで鍵を持ったまま進める。別の画面が引換中なら始めない
     async function performRedeem() {
       if (isProcessing) return;
       isProcessing = true;
-      const stop = () => { isProcessing = false; closeConfirmModal(); showRedeemNotice(); };
-      try {
-        await oneAtATime('redeem', lineUserId, (locked) => {
-          if (listRedeem().length) { stop(); return; }
-          return redeemOnce(locked, stop);
-        }, () => {
-          isProcessing = false;
-          showModalError('別の画面で引換を進めています。その画面を見てください');
-          showRedeemNotice();
-        });
-      } catch (err) { // 送る前に止まった時だけここへ来る(送った後の失敗は redeemOnce の中で扱う)
-        console.error('[redeem] error:', err);
-        isProcessing = false;
-        showModalError('もう一度お試しください');
-      }
-    }
-
-    async function redeemOnce(locked, stop) {
-      const id = newId(); // この引換だけの番号
-      let rec = { s: 'sent', at: Date.now(), b: currentTotal };
-      putRedeem(id, rec);
-      if (!locked) await new Promise((r) => setTimeout(r, NO_LOCK_MS));
-      // 書いた後で見直す。別の画面の引換も始まっていたら、自分の記録を下げて始めない
-      if (listRedeem().some((r) => r.id !== id)) { putRedeem(id, null); stop(); return; }
 
       // ボタン連打防止
       document.getElementById('modal-confirm').disabled = true;
@@ -1540,24 +1262,6 @@
       document.getElementById('redeem-btn').disabled = true;
 
       showLoading('クーポンを発行しています…');
-      // 返事を待つ長さの案内。通信は切らない。後で返事が届いたら、割引の画面を出す
-      const retry = document.getElementById('leave-retry');
-      const slow = setTimeout(() => showLoading('時間がかかっています。できるだけ閉じずに、このままお待ちください'), 12000);
-      const stuck = setTimeout(() => {
-        retry.onclick = () => location.replace(location.pathname);
-        retry.classList.remove('hidden');
-      }, 30000);
-      const finish = () => { clearTimeout(slow); clearTimeout(stuck); retry.classList.add('hidden'); };
-      const unknown = () => { // 結果が分からない。もう一度は送らせず、分かっている事だけを知らせる
-        finish();
-        closeConfirmModal();
-        ['modal-confirm', 'modal-cancel', 'redeem-btn'].forEach((x) => { document.getElementById(x).disabled = false; });
-        isProcessing = false;
-        hideLoading();
-        putRedeem(id, { ...rec, e: Date.now() }); // 2分は、結果が分からないと決まった今から数え直す
-        showRedeemNotice();
-        document.getElementById('redeem-notice').scrollIntoView({ block: 'center' });
-      };
 
       try {
         const res = await fetch(`${API_BASE}/qr/redeem`, {
@@ -1568,9 +1272,6 @@
         const data = await res.json().catch(() => ({}));
 
         if (!res.ok || !data.ok) {
-          if (!(res.status >= 400 && res.status < 500 && data.error)) { unknown(); return; }
-          finish();
-          putRedeem(id, null); // はっきり断られた。引かれていない
           // 残高不足は事前チェックで弾けているはずだが念のため
           if (data.error === 'insufficient_balance') {
             showModalError(`残高が不足しています(現在 ${data.current ?? '?'} pt)`);
@@ -1587,10 +1288,6 @@
         }
 
         // 成功 → クーポン画面へ
-        finish();
-        rec = { ...rec, s: 'got', t: data.redeemedAt };
-        putRedeem(id, rec); // 店の確認が終わる(使用済みを押す)まで残す
-        couponId = id;
         hideLoading();
         closeConfirmModal();
         showCoupon(data.redeemedAt, data.balanceAfter);
@@ -1598,7 +1295,12 @@
         // isProcessing は使用済みボタン押下までロックを保つ
       } catch (err) {
         console.error('[redeem] network error:', err);
-        unknown();
+        showModalError('通信エラーです。もう一度お試しください');
+        document.getElementById('modal-confirm').disabled = false;
+        document.getElementById('modal-cancel').disabled = false;
+        document.getElementById('redeem-btn').disabled = false;
+        isProcessing = false;
+        hideLoading();
       }
     }
 
@@ -1622,9 +1324,6 @@
       const btn = document.getElementById('mark-used-btn');
       if (btn.disabled) return;
       btn.disabled = true;
-      if (couponId) putRedeem(couponId, null); // 見せていた引換の分だけを消す
-      couponId = null;
-      showRedeemNotice();
       switchScreen('thanks');
       startCountdown();
     }

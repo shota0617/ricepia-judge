@@ -791,7 +791,7 @@
     <div class="modal-card">
       <div class="modal-icon">🎁</div>
       <div class="modal-title">100円引きクーポンを使いますか?</div>
-      <div class="modal-sub">10pt を消費します</div>
+      <div class="modal-sub" id="modal-sub">10pt を消費します</div>
       <div class="modal-error" id="modal-error"></div>
       <div class="modal-actions">
         <button class="btn btn-secondary" id="modal-cancel">キャンセル</button>
@@ -834,6 +834,7 @@
     let lineUserId = null;
     let currentTotal = 0;
     let isProcessing = false;
+    let zanri = null; // 引かれたのに返事が届かなかった引換 { id, at }。次に使う時は、引かずにこれを出す
 
     // ========================================
     // メイン
@@ -875,7 +876,7 @@
       try { history.replaceState(null, '', cleanUrl); } catch (_) {}
 
       // 残高不足や引換ボタンが無効なら開かない
-      if (currentTotal < REDEEM_POINTS) return;
+      if (currentTotal < REDEEM_POINTS && !zanri) return;
       const btn = document.getElementById('redeem-btn');
       if (!btn || btn.disabled) return;
 
@@ -887,13 +888,15 @@
     async function loadBalance() {
       const no = ++balanceNo;
       try {
-        const res = await fetch(`${API_BASE}/qr/balance?lineUserId=${encodeURIComponent(lineUserId)}`);
+        const id = peekRedeemId(); // 結果の分からない引換がある時だけ、済んでいるかも一緒に聞く
+        const res = await fetch(`${API_BASE}/qr/balance?lineUserId=${encodeURIComponent(lineUserId)}${id ? '&requestId=' + id : ''}`);
         const data = await res.json().catch(() => ({}));
         if (no !== balanceNo) return;
         if (!res.ok || !data.ok) {
           showLoadError();
           return;
         }
+        zanri = id && data.redeem && id === peekRedeemId() ? { id, at: data.redeem.redeemedAt } : null;
         renderBalance(data.total);
       } catch (err) {
         if (no !== balanceNo) return;
@@ -913,7 +916,7 @@
 
       // 「使う」ボタンの表示制御
       const action = document.getElementById('redeem-action');
-      if (total >= REDEEM_POINTS) {
+      if (total >= REDEEM_POINTS || zanri) {
         action.classList.remove('hidden');
       } else {
         action.classList.add('hidden');
@@ -1271,6 +1274,9 @@
     function openConfirmModal() {
       if (isProcessing) return;
       document.getElementById('modal-error').textContent = '';
+      document.getElementById('modal-sub').textContent = zanri
+        ? `前の引換(${formatJstDateTime(zanri.at)})の続きです。ポイントは引かれません`
+        : '10pt を消費します';
       document.getElementById('modal-confirm').disabled = false;
       document.getElementById('modal-cancel').disabled = false;
       document.getElementById('confirm-modal').classList.remove('hidden');
@@ -1281,10 +1287,41 @@
     }
 
     // ========================================
+    // 引換の番号: 結果が分かるまで同じ番号を使う(返事が届かずにやり直しても、2回引かれないため)
+    // ========================================
+    const REDEEM_ID_KEY = 'raispia_redeem_id';
+    let redeemIdMemo = null; // 端末に保存できない時だけ使う
+    function peekRedeemId() { // 結果の分からない引換の番号。無ければ ''
+      let id = redeemIdMemo;
+      if (!id) { try { id = localStorage.getItem(REDEEM_ID_KEY); } catch (_) {} }
+      return /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id || '') ? id : '';
+    }
+    function getRedeemId() {
+      let id = peekRedeemId();
+      if (!id) {
+        const b = crypto.getRandomValues(new Uint8Array(16));
+        b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+        id = Array.from(b, (x) => ('0' + x.toString(16)).slice(-2)).join('').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
+        try { localStorage.setItem(REDEEM_ID_KEY, id); } catch (_) { redeemIdMemo = id; }
+      }
+      return id;
+    }
+    function clearRedeemId() {
+      redeemIdMemo = null;
+      try { localStorage.removeItem(REDEEM_ID_KEY); } catch (_) {}
+    }
+
+    // ========================================
     // 引換 API 呼び出し
     // ========================================
     async function performRedeem() {
       if (isProcessing) return;
+      if (zanri && zanri.id !== peekRedeemId()) { // 続きのはずが、ほかの画面でもう出している。新しく引かない
+        zanri = null;
+        pointsChanged();
+        loadBalance();
+        return;
+      }
       isProcessing = true;
 
       // ボタン連打防止
@@ -1298,11 +1335,19 @@
         const res = await fetch(`${API_BASE}/qr/redeem`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ lineUserId, points: REDEEM_POINTS }),
+          body: JSON.stringify({ lineUserId, points: REDEEM_POINTS, requestId: getRedeemId(), seenTotal: currentTotal }),
         });
         const data = await res.json().catch(() => ({}));
 
         if (!res.ok || !data.ok) {
+          if (data.error && res.status < 500) clearRedeemId(); // はっきり断られた時だけ。500番台は、引かれたか分からない
+          if (data.error === 'balance_changed') { // ほかの画面で先に使った。引かれていない
+            isProcessing = false;
+            hideLoading();
+            renderBalance(data.current);
+            pointsChanged();
+            return;
+          }
           // 残高不足は事前チェックで弾けているはずだが念のため
           if (data.error === 'insufficient_balance') {
             showModalError(`残高が不足しています(現在 ${data.current ?? '?'} pt)`);
@@ -1319,6 +1364,8 @@
         }
 
         // 成功 → クーポン画面へ
+        clearRedeemId();
+        zanri = null;
         hideLoading();
         closeConfirmModal();
         showCoupon(data.redeemedAt, data.balanceAfter);
@@ -1333,6 +1380,14 @@
         isProcessing = false;
         hideLoading();
       }
+    }
+
+    // 見えていた残高と違う時: 確定は押せないままにして、いったん閉じてもらう
+    function pointsChanged() {
+      showModalError('ポイントの数が変わりました。いったん閉じて、残りを見てから、もう一度押してください');
+      document.getElementById('modal-confirm').disabled = true;
+      document.getElementById('modal-cancel').disabled = false;
+      document.getElementById('redeem-btn').disabled = false;
     }
 
     function showModalError(msg) {

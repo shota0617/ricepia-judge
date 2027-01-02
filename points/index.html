@@ -217,6 +217,46 @@
       line-height: 1.6;
     }
 
+    /* ===== QRを読んだ結果(scan.html と同じ見た目。作り方.py が取り出した) ===== */
+    #screen-scan-result { background: var(--card); border-radius: 20px; padding: 32px 24px; box-shadow: var(--shadow); text-align: center; transition: opacity 0.3s ease; }
+    #screen-scan-result .loading { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 48px 0; }
+    #screen-scan-result .spinner { width: 44px; height: 44px; border: 4px solid var(--primary-light); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.9s linear infinite; }
+    #screen-scan-result .loading-text { color: var(--text-soft); font-size: 14px; }
+    #screen-scan-result .result-icon { font-size: 56px; line-height: 1; margin-bottom: 12px; }
+    #screen-scan-result .result-headline { font-size: 22px; font-weight: 700; color: var(--primary-dark); margin-bottom: 4px; }
+    #screen-scan-result .result-headline.warn { color: var(--warn); }
+    #screen-scan-result .result-headline.error { color: var(--error); }
+    #screen-scan-result .result-sub { color: var(--text-soft); font-size: 14px; margin-bottom: 24px; }
+    #screen-scan-result .points-block { background: var(--primary-light); border-radius: 14px; padding: 18px 20px; margin-bottom: 18px; }
+    #screen-scan-result .points-label { font-size: 12px; color: var(--text-soft); letter-spacing: 0.08em; margin-bottom: 4px; }
+    #screen-scan-result .points-value { font-size: 36px; font-weight: 700; color: var(--primary-dark); letter-spacing: 0.02em; }
+    #screen-scan-result .points-unit { font-size: 14px; color: var(--text-soft); margin-left: 4px; }
+    #screen-scan-result .progress-block { margin: 8px 0 4px; }
+    #screen-scan-result .progress-text { font-size: 13px; color: var(--text-soft); margin-bottom: 8px; }
+    #screen-scan-result .progress-text strong { color: var(--primary-dark); font-weight: 700; }
+    #screen-scan-result .progress-dots { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
+    #screen-scan-result .dot { width: 18px; height: 18px; border-radius: 50%; background: #e1e6dc; transition: background 0.3s ease; }
+    #screen-scan-result .dot.filled { background: var(--primary); }
+    #screen-scan-result .reward-banner { margin-top: 14px; background: linear-gradient(135deg, #f7c873, #e09a3a); color: #fff; border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 600; letter-spacing: 0.03em; }
+    #screen-scan-result .actions { margin-top: 24px; display: flex; flex-direction: column; gap: 10px; }
+    #screen-scan-result .btn { display: block; width: 100%; padding: 14px; border: none; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: none; text-align: center; transition: opacity 0.15s; }
+    #screen-scan-result .btn:active { opacity: 0.7; }
+    #screen-scan-result .btn-primary { background: var(--primary); color: #fff; }
+    #screen-scan-result .btn-secondary { background: transparent; color: var(--primary-dark); border: 1px solid var(--primary); }
+    #screen-scan-result .btn-redeem { background: linear-gradient(135deg, #f7c873, #e09a3a); color: #fff; box-shadow: 0 4px 12px rgba(224, 154, 58, 0.28); font-size: 16px; letter-spacing: 0.02em; }
+    #screen-scan-result .btn-redeem:active { opacity: 0.85; transform: translateY(1px); }
+    #screen-scan-result .friend-add { margin-top: 22px; text-align: center; font-size: 12px; color: var(--text-soft); line-height: 1.6; }
+    #screen-scan-result .friend-add a { display: inline-block; margin-top: 6px; padding: 6px 16px; border: 1px solid var(--primary); border-radius: 999px; color: var(--primary-dark); text-decoration: none; font-size: 12px; font-weight: 600; }
+    #screen-scan-result .friend-add a:active { opacity: 0.7; }
+    /* ホームの決まりが混ざらないようにする */
+    #screen-scan-result { --warn: #c98a3a; }
+    #screen-scan-result .btn { flex: none; }
+    #screen-scan-result .btn-primary:active { transform: none; }
+    #screen-scan-result .friend-add { margin-bottom: 0; }
+    body.scan-view .header { padding-bottom: 24px; }
+    body.scan-view .header .subtitle { display: none; }
+    body.scan-view .footer { padding-top: 28px; }
+
     .hidden { display: none !important; }
 
     /* ===== 友だち追加(任意・控えめ) ===== */
@@ -694,6 +734,51 @@
     </section>
   </main>
 
+  <!-- ============================================== -->
+  <!-- ▼ QRを読んだ結果(scan.html と同じ)            -->
+  <!-- ============================================== -->
+  <main id="screen-scan-result" class="hidden"></main>
+  <template id="scan-result-template">
+    <div class="loading" id="sr-loading">
+      <div class="spinner"></div>
+      <div class="loading-text">QRを読み取っています…</div>
+    </div>
+
+    <div id="sr-result" class="hidden">
+      <div class="result-icon" id="sr-result-icon"></div>
+      <div class="result-headline" id="sr-result-headline"></div>
+      <div class="result-sub" id="sr-result-sub"></div>
+
+      <div class="points-block" id="sr-points-block">
+        <div class="points-label">現在のポイント</div>
+        <div>
+          <span class="points-value" id="sr-points-value">--</span><span class="points-unit">pt</span>
+        </div>
+      </div>
+
+      <div class="progress-block" id="sr-progress-block">
+        <div class="progress-text"><span id="sr-progress-message"></span></div>
+        <div class="progress-dots" id="sr-progress-dots"></div>
+      </div>
+
+      <div class="reward-banner hidden" id="sr-reward-banner">
+        🎁 100円引き券が使えます!レジでお声かけください
+      </div>
+
+      <div class="actions">
+        <a class="btn btn-redeem hidden" id="sr-btn-redeem" href="index.html?redeem=1">🎁 100円引きを使う</a>
+        <button class="btn btn-primary" id="sr-close-btn">閉じる</button>
+      </div>
+
+
+      <div class="friend-add" id="sr-friend-add">
+        LINEで友だち追加すると、いつでも残高確認できます
+        <br>
+        <a href="https://ricepia.jp/go/lin.ee/uPhkiiv?from=points-scan-1" id="sr-friend-add-link" rel="noopener">友だち追加する</a>
+      </div>
+    </div>
+  </template>
+
   <footer class="footer">
     <p>近藤米穀店 らいすぴあ</p>
     <p>愛知県西尾市米津町蓮台3-1</p>
@@ -798,16 +883,20 @@
       setTimeout(openConfirmModal, 300);
     }
 
+    let balanceNo = 0; // 後から届いた古い残高で、新しい残高を上書きしないため
     async function loadBalance() {
+      const no = ++balanceNo;
       try {
         const res = await fetch(`${API_BASE}/qr/balance?lineUserId=${encodeURIComponent(lineUserId)}`);
         const data = await res.json().catch(() => ({}));
+        if (no !== balanceNo) return;
         if (!res.ok || !data.ok) {
           showLoadError();
           return;
         }
         renderBalance(data.total);
       } catch (err) {
+        if (no !== balanceNo) return;
         console.error('[home] balance fetch error:', err);
         showLoadError();
       }
@@ -919,21 +1008,258 @@
         openScanFallback();
         return;
       }
+      const before = scanAccepted;
       try {
         const result = await liff.scanCodeV2();
         const value = result && result.value;
         if (!value) return;
+        if (scanAccepted !== before) return; // ボタンの連打。先に読めた方をもう受け取っている
         if (isStoreQr(value)) {
-          location.href = value;
+          const token = isProcessing ? '' : storeQrToken(value);
+          if (token && lineUserId) addPoint(token);
+          else location.href = value;
         } else {
           alert('当店のQRではないようです。店内に掲示しているQRコードを読み取ってください。');
         }
       } catch (err) {
         if (err && err.code === 'USER_CANCEL') return;
+        if (scanAccepted !== before) return;
         console.error('[home] scanCodeV2 error:', err);
         openScanFallback();
       }
     }
+
+    // ========================================
+    // QRを読んだ後: 画面を開き直さずに加算を頼む。文・判定・処理は scan.html と同じ
+    // 1日1回かどうかは、今までどおりサーバーが毎回決める(画面では決めない)
+    // ========================================
+    let scanAccepted = 0;   // 受け取った読み取りの数。連打で遅れて届いた古い読み取りを捨てるため
+    let scanWaiting = null; // 返事を待つ間は、もう1つ送らない
+    const SCAN_RETRY_MS = 10000; // これより長く返事が無い時だけ、読み直しで送り直す
+    let scanOpen = false;
+    const HOME_TITLE = document.title;
+    const SCAN_TITLE = '🌾 らいすぴあ ポイント加算';
+
+    // 店内QRの形なら番号を返す。少しでも違えば '' を返し、今までどおり画面を開き直す
+    function storeQrToken(value) {
+      let u;
+      try { u = new URL(value); } catch (_) { return ''; }
+      if (u.protocol !== 'https:' || u.port || u.username || u.password) return '';
+      const isLiff = u.hostname === 'liff.line.me' && u.pathname === '/' + LIFF_ID;
+      const isPage = u.hostname === 'ricepia.jp' && (u.pathname === '/points/scan.html' || u.pathname === '/points/scan');
+      if (!isLiff && !isPage) return '';
+      const keys = Array.from(u.searchParams.keys());
+      if (keys.length !== 1 || keys[0] !== 'token') return '';
+      return u.searchParams.get('token');
+    }
+
+    function openScanView() {
+      const el = document.getElementById('screen-scan-result');
+      el.textContent = ''; // 毎回まっさらにする
+      el.appendChild(document.getElementById('scan-result-template').content.cloneNode(true));
+      closeConfirmModal();
+      document.getElementById('screen-home').classList.add('hidden');
+      el.classList.remove('hidden');
+      document.body.classList.add('scan-view');
+      document.title = SCAN_TITLE;
+      window.scrollTo(0, 0);
+      if (!scanOpen) history.pushState({ scan: 1 }, ''); // 「戻る」と「閉じる」が、今までどおりホームへ戻るように
+      scanOpen = true;
+    }
+
+    window.addEventListener('popstate', () => {
+      if (!scanOpen) {
+        // 「進む」で結果へ行った時は、旧版と同じく読み取り画面を開く
+        if (/\/points\/scan(\.html)?$/.test(location.pathname)) location.reload();
+        return;
+      }
+      scanOpen = false;
+      document.getElementById('screen-scan-result').classList.add('hidden');
+      document.getElementById('screen-home').classList.remove('hidden');
+      document.body.classList.remove('scan-view');
+      document.title = HOME_TITLE;
+      resetHome();
+      loadBalance();
+    });
+
+    // 開き直した時と同じ「読み込み中」に戻す。前の残高や引換ボタンを見せない
+    function resetHome() {
+      currentTotal = 0;
+      document.getElementById('balance').innerHTML = '<span class="skeleton"></span>';
+      document.getElementById('balance-unit').textContent = '';
+      document.getElementById('progress-message').textContent = '読み込み中…';
+      document.getElementById('progress-dots').innerHTML = '';
+      document.getElementById('reward-banner').classList.add('hidden');
+      document.getElementById('redeem-action').classList.add('hidden');
+    }
+
+    async function addPoint(token) {
+      scanAccepted++;
+      openScanView();
+      if (scanWaiting && Date.now() - scanWaiting.at < SCAN_RETRY_MS) return; // 前の返事がまだ。届いたら、この画面に出る
+      if (scanWaiting) scanWaiting.abort.abort();
+      const me = scanWaiting = { at: Date.now(), abort: new AbortController() };
+      try {
+        // --- Step 5: API 呼び出し ---
+        const url = `${API_BASE}/qr/scan?token=${encodeURIComponent(token)}&lineUserId=${encodeURIComponent(lineUserId)}`;
+        const res = await fetch(url, { signal: me.abort.signal });
+        const data = await res.json().catch(() => ({}));
+        if (scanWaiting !== me) return; // やめた頼みの返事は使わない
+
+        if (!res.ok || !data.ok) {
+          if (res.status === 401) {
+            scanView.showError('QRコードが無効です', '最新の店内QRをお試しください');
+          } else {
+            scanView.showError('申し訳ありません', '少し時間をおいてもう一度お試しください');
+          }
+          return;
+        }
+
+        // --- Step 6: 結果表示 ---
+        if (data.alreadyToday) {
+          scanView.showAlreadyToday(data.total);
+        } else {
+          scanView.showSuccess(data.total);
+        }
+      } catch (err) {
+        if (scanWaiting !== me) return;
+        const msg = (err && err.message) || String(err);
+        console.error('[scan] error:', err);
+        scanView.showError('申し訳ありません', msg.slice(0, 140));
+      } finally {
+        const last = scanWaiting === me;
+        if (last) scanWaiting = null;
+        // 結果が出た後の「更新」を旧版と同じにする(読み取り画面が開き、サーバーに聞き直す)。
+        // 返事を待つ間は住所を変えない。待つ間の更新で2つ目を送らないため
+        if (last && scanOpen) {
+          try { history.replaceState({ scan: 1 }, '', 'scan.html?token=' + encodeURIComponent(token)); } catch (_) {}
+        }
+      }
+    }
+
+    const scanView = (() => {
+    function show(elId) {
+      document.getElementById('sr-loading').classList.add('hidden');
+      document.getElementById('sr-' + elId).classList.remove('hidden');
+    }
+
+    function showSuccess(total) {
+      setIcon('✅');
+      setHeadline('+1pt 加算しました', 'ok');
+      setSub('ご来店ありがとうございます🌾');
+      setPoints(total);
+      setProgress(total);
+      setRedeemAction(total);
+      bindClose();
+      setupFriendAddLink();
+      show('result');
+    }
+
+    function showAlreadyToday(total) {
+      setIcon('🌾');
+      setHeadline('本日はすでに加算済みです', 'warn');
+      setSub('ポイントは1日1回加算できます');
+      setPoints(total);
+      setProgress(total);
+      setRedeemAction(total);
+      bindClose();
+      setupFriendAddLink();
+      show('result');
+    }
+
+    function showError(headline, sub) {
+      setIcon('🙏');
+      setHeadline(headline, 'error');
+      setSub(sub || '');
+      document.getElementById('sr-points-block').classList.add('hidden');
+      document.getElementById('sr-progress-block').classList.add('hidden');
+      document.getElementById('sr-friend-add').classList.add('hidden');
+      document.getElementById('sr-btn-redeem').classList.add('hidden');
+      bindClose();
+      show('result');
+    }
+
+    function setRedeemAction(total) {
+      const btn = document.getElementById('sr-btn-redeem');
+      if (!btn) return;
+      if (total >= 10) {
+        btn.classList.remove('hidden');
+      } else {
+        btn.classList.add('hidden');
+      }
+    }
+
+    function setIcon(emoji) {
+      document.getElementById('sr-result-icon').textContent = emoji;
+    }
+    function setHeadline(text, kind) {
+      const el = document.getElementById('sr-result-headline');
+      el.textContent = text;
+      el.classList.remove('warn', 'error');
+      if (kind === 'warn')  el.classList.add('warn');
+      if (kind === 'error') el.classList.add('error');
+    }
+    function setSub(text) {
+      document.getElementById('sr-result-sub').textContent = text;
+    }
+    function setPoints(total) {
+      document.getElementById('sr-points-value').textContent = Number(total).toLocaleString();
+    }
+
+    function setProgress(total) {
+      const filled = total % 10;
+      const remaining = filled === 0 && total > 0 ? 0 : 10 - filled;
+      const messageEl = document.getElementById('sr-progress-message');
+      const dotsEl    = document.getElementById('sr-progress-dots');
+      const banner    = document.getElementById('sr-reward-banner');
+
+      const dotCount = filled === 0 && total > 0 ? 10 : (filled || 0);
+      let dotsHtml = '';
+      for (let i = 0; i < 10; i++) {
+        dotsHtml += `<div class="dot${i < dotCount ? ' filled' : ''}"></div>`;
+      }
+      dotsEl.innerHTML = dotsHtml;
+
+      if (total >= 10) {
+        if (filled === 0) {
+          messageEl.innerHTML = '<strong>100円引き</strong> が使えます!';
+        } else {
+          messageEl.innerHTML = `あと <strong>${remaining}回</strong> で次の100円引き!`;
+        }
+        banner.classList.remove('hidden');
+      } else {
+        messageEl.innerHTML = `あと <strong>${10 - filled}回</strong> で100円引き!`;
+        banner.classList.add('hidden');
+      }
+    }
+
+    function bindClose() {
+      const btn = document.getElementById('sr-close-btn');
+      btn.addEventListener('click', () => {
+        if (window.liff && liff.isInClient && liff.isInClient()) {
+          liff.closeWindow();
+        } else {
+          history.length > 1 ? history.back() : window.close();
+        }
+      });
+    }
+
+    function setupFriendAddLink() {
+      const friendAddLink = document.getElementById('sr-friend-add-link');
+      if (!friendAddLink || friendAddLink.dataset.bound === '1') return;
+      friendAddLink.dataset.bound = '1';
+      friendAddLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        const url = 'https://lin.ee/uPhkiiv';
+        if (typeof liff !== 'undefined' && typeof liff.openWindow === 'function') {
+          liff.openWindow({ url, external: true });
+        } else {
+          window.location.href = url;
+        }
+      });
+    }
+      return { showSuccess, showAlreadyToday, showError };
+    })();
 
     function openScanFallback() {
       document.getElementById('scan-fallback-modal').classList.remove('hidden');
